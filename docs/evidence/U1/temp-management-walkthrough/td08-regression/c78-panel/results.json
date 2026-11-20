@@ -1,0 +1,47 @@
+{
+  "check": "U1-C78",
+  "base": "http://127.0.0.1:5341/index.html",
+  "at": "2026-11-20T18:55:32.464Z",
+  "results": [
+    {
+      "name": "01 Main tabs show plain names, no count badges",
+      "pass": true
+    },
+    {
+      "name": "02 Every registered part is one closed line with name and status; Overdue, then Due soon first",
+      "pass": true
+    },
+    {
+      "name": "03 Clicking a line opens the full record; a second line closes the first; clicking again closes",
+      "pass": true
+    },
+    {
+      "name": "04 Picking a registered part in the 3D model opens its line",
+      "pass": true
+    },
+    {
+      "name": "05 Flag filter, search and History still work on lines",
+      "pass": true
+    },
+    {
+      "name": "06 Flat look: no shadows or side strips on lines and job rows",
+      "pass": true
+    },
+    {
+      "name": "07 Read-only role: lines open, no edit actions",
+      "pass": true
+    },
+    {
+      "name": "07b Open in Jobs buttons: hidden for Management only, kept for EQ Team and Admin",
+      "pass": true
+    },
+    {
+      "name": "08 Phone width: lines fit, tap target at least 44 px",
+      "pass": true
+    },
+    {
+      "name": "09 No browser errors",
+      "pass": true
+    }
+  ]
+}

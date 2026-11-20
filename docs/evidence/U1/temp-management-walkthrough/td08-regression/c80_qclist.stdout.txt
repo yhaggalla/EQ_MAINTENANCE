@@ -1,0 +1,11 @@
+PASS L1 List data: 400 rows are the Excel items, 118 Major, 11 Oil change, all present as QC01 parts
+PASS L2 Tree: mechanisms first; Excel items only hides parts not in the list; Major and Oil change badges
+PASS L3 Oil changes sit at their unit with the tag (Hoist reducer oil -> M House > Hoist Drive > Gearbox)
+PASS L4 A list row without its own model part selects and labels its unit in 3D
+PASS L5 Numbering of the location tabs: No. 1 at the gate house end (-Z); round the trolley 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT (U1-C81)
+PASS L6 Mechanism scope: 3D labels start at the mechanisms and drill down; panels read through the mechanism
+PASS L7 Technical tab of a major assembly lists list rows with List row, badges and approved codes
+PASS L10 Revised placement: original workbook rows select the actual rail, twist lock, manifold or load cell
+PASS L8 Phone: tree fits, no horizontal scroll
+PASS L9 No script errors
+10/10 passed

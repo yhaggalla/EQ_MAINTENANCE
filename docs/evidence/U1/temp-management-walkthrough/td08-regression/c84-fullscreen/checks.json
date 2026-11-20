@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-20T18:56:48.948Z",
+  "base": "http://127.0.0.1:5341/index.html",
+  "passed": 5,
+  "total": 5,
+  "results": [
+    {
+      "name": "F1 Full screen: the button fills the window with the model, Exit restores it",
+      "pass": true
+    },
+    {
+      "name": "F2 Full screen survives a selection re-render; Esc returns to normal",
+      "pass": true
+    },
+    {
+      "name": "F3 Leaving the page in full screen restores normal scrolling",
+      "pass": true
+    },
+    {
+      "name": "T1 Mechanisms tree keeps its scroll position when a lower row is selected",
+      "pass": true
+    },
+    {
+      "name": "X No script errors",
+      "pass": true
+    }
+  ]
+}

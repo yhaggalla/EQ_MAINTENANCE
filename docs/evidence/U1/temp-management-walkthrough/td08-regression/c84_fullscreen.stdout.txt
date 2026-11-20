@@ -1,0 +1,6 @@
+PASS F1 Full screen: the button fills the window with the model, Exit restores it
+PASS F2 Full screen survives a selection re-render; Esc returns to normal
+PASS F3 Leaving the page in full screen restores normal scrolling
+PASS T1 Mechanisms tree keeps its scroll position when a lower row is selected
+PASS X No script errors
+5/5 passed

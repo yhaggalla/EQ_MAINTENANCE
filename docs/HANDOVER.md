@@ -1,5 +1,23 @@
 # Handover
 
+## U1-T01 REMOVE - 21 November 2026 (TD07/TD08)
+
+Runtime record: recommended P02/P02B Repair profile Codex gpt-6.1-sol/high or Claude Code claude-opus-5-5/high; client **Claude Code subagent eq-build-opus-high**; model **claude-opus-5-5**; effort **high (per agent definition)**; no fallback/escalation. IDs: TEMP06, TD07, TD08, D-203/D-204/D-205, D-236. Exact prompt: `docs/runs/U1-T01-REMOVE-20261121.md`. User instruction: "Yes, start removal" (not U1 approval).
+
+Removed: both `serve.mjs` hunks (reverse of `patches/serve.mjs.patch`; file byte-identical to `8303f8b`), `artifacts/prototypes/p02-ui/temp-management/` (6 files), `tools/u1/check_temp_management.mjs`. Also undone outside the manifest: Portal-entry packaging in `.github/workflows/deploy-demo.yml` (now packages the app `index.html` as site root; local dry run only, not dispatched) and login/launcher wording in `tools/start-demo.ps1`. Shared `img/cict-logo.png` retained. README run line updated. Added verification tools `tools/u1/check_u1_t01_remove_td07.mjs` and `tools/u1/check_u1_t01_remove_td08.mjs`. Evidence (new files only; BUILD TD01-TD06 evidence untouched): `docs/evidence/U1/temp-management-walkthrough/REMOVAL_REPORT.md`, `removal-pre-state.json`, `removal-post-state.json`, `td07-reconciliation.json`, `td08/`, `td08-regression/`.
+
+Checks actually run: TD07 16/18 (removal proven; reconciliation fails on 4 unregistered runtime commits `9e455f4`, `7fdf70d`, `4218b3d`, `cb0fc59` and the missing C78 decision record). TD08 direct entry 23/23 in a fresh headless Chrome profile on 127.0.0.1:5341. Affected checks 377/378 across 16 runners (c63 browser 68/68, c63 tabs 20/20, c64 63/63, r02b round2 10/10, c50 49/49 + 23/23, c51 browser 20/20, c57 34/34, c35 11/11, c66 14/14, c68 13/13, c69 17/17, c78 10/10, c80 10/10, c84 5/5, unified viewer 10/11); `check_u1_c63_model`/`check_u1_c51` harnesses crash at `views-jobs.js:86` (pre-existing since C79). Local synthetic browser evidence only; no target environment, deployment or production acceptance.
+
+Open issues needing the user's decision before U1 approval:
+1. Unregistered runtime changes (kept as found): Fleet card spare-overdue tag (`9e455f4`); fifth Fleet KPI "Spare parts overdue" and RTG group rename (`7fdf70d`) - conflicts with the four-KPI rule (C63 / SOW V2 revision 7); FAC Dashboard Completed KPI removed (`4218b3d`); QC equipment page 3D-only / collapsed tree / Excel default / Specs-History (`cb0fc59`). Accept as U1 refinements (register IDs/decisions, update the four-KPI requirement) or reject via Repair.
+2. U1-C78 (`c459c63`) has no DECISIONS entry (D-228 unused); confirm and record.
+3. `check_unified_viewer` step 01: 12 U1-C85 position keys (rail sides, four load cells, twistlocks 2-4, two TLS manifolds) are absent from QC01's shared tree; pre-existing at `e2b07f0`, not caused by removal; needs a C85 follow-up fix or a recorded check update.
+4. Pre-existing VM harness crash of `check_u1_c63_model.mjs`/`check_u1_c51.mjs` (since C79).
+
+Operational note: the demo server on 127.0.0.1:5312 (PID 8400, not started by this run, left running) still holds the old root mapping in memory, so `/` returns 404 there until it is restarted; `/index.html` works.
+
+Git: `main`, HEAD `e2b07f0`, uncommitted; cleaned tree = working tree on top of `e2b07f0` (commit id to be filled in by the orchestrator). Portal clean at `47f7bd9`. **U1 remains IN PROGRESS / NOT APPROVED; P04/P05 Not started.** Next: independent review of this removal (repeat of the affected U1 check), the user's decisions on items 1-3, then explicit user U1 approval against the cleaned tree plus accepted refinements. Do not start P04.
+
 ## QC numbering — 20 November 2026 (U1-C81 / D-231)
 
 The user relabelled the location tabs in their own file. Numbering lives in `fitted-components.mjs` (hoist sheave loop at the top; trolley sheave `move()` loop; the C80 `FROM` swap is removed) and in the importer `MAP` (rows 9-12 trolley wheels). `correct_qc_list_c80.py` now asserts the user's tab labels instead of rewriting them, and only adds end labels and notes. Model revision 17. Headblock sheaves 02 / 04 were then swapped on the user's instruction (U1-C82 / D-232, revision 18), so every set uses the same corner order. U1 NOT APPROVED.

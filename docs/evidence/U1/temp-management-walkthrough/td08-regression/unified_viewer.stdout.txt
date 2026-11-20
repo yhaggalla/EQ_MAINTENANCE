@@ -1,0 +1,12 @@
+FAIL 01 shared model and single viewport: model position omitted from shared tree
+PASS 02 tree selection and all three panels survive display mode changes
+PASS 03 3D orbit, pan, zoom and aspect ratio
+PASS 04 scene label clicks drill down through tree and panel
+PASS 05 technical isolation, labels, markers and reset retain 3D
+PASS 06 equipment-specific identity, direct URL and refresh
+PASS 07 legacy P03 route resolves exact semantic key into shared page
+PASS 08 phone, landscape and keyboard tree disclosure
+PASS 09 context loss recovery and lifecycle disposal
+PASS 10 actual model load failure preserves records and retry succeeds
+PASS 11 actual WebGL unavailable
+10/11 PASS

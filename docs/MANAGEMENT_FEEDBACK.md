@@ -1,5 +1,7 @@
 # Management walkthrough feedback register
 
+21 November 2026 U1-T01 REMOVE (D-236): the temporary login/launcher is removed; accepted rows (MF-01..MF-04) are preserved in the cleaned tree (working tree on top of `e2b07f0`, commit to be recorded). Four runtime changes made on 28 October and 11 November (Fleet spare-overdue tag and fifth KPI, FAC Completed KPI removal, QC equipment page simplification) have no register row or decision: Pending decision by the user. Evidence `docs/evidence/U1/temp-management-walkthrough/REMOVAL_REPORT.md`. U1 NOT APPROVED.
+
 28 October 2026 final U1-C63 result: all eight management changes implemented; 342/342 authored checks across 11 suites passed; fresh independent fallback R02B review PASS with all findings closed. All 97 formal cases reviewed; working-app acceptance NOT RUN. Evidence: `docs/evidence/U1/asset-management-c63/REPORT.md`; independent report: `docs/evidence/R02B/review-20261028-U1-C63.md`. U1 NOT APPROVED; P04/P05 Not started; TD07-TD08 cleanup pending.
 
 

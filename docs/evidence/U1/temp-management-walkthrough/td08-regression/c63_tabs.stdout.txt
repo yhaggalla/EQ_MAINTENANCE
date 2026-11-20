@@ -1,0 +1,1 @@
+{"pass":20,"total":20,"out":"docs/evidence/U1/temp-management-walkthrough/td08-regression/c63-tabs/cross-tab-checks.json"}

@@ -1,0 +1,37 @@
+=== c63_model :: node tools/p02b/check_u1_c63_model.mjs docs/evidence/U1/temp-management-walkthrough/td08-regression/c63-model/model-checks.json :: start 2026-11-20T18:46:29Z
+=== c63_model exit=1 end 2026-11-20T18:46:30Z :: PASS=0 FAIL=0 :: Node.js v24.15.0
+=== c63_browser :: node tools/p02b/check_u1_c63_browser.mjs http://127.0.0.1:5341/index.html docs/evidence/U1/temp-management-walkthrough/td08-regression/c63-browser :: start 2026-11-20T18:46:30Z
+=== c63_browser exit=0 end 2026-11-20T18:48:39Z :: PASS=0 FAIL=0 :: {"pass":68,"total":68,"out":"docs/evidence/U1/temp-management-walkthrough/td08-regression/c63-browser"}
+=== c63_tabs :: node tools/p02b/check_u1_c63_tabs.mjs http://127.0.0.1:5341/index.html docs/evidence/U1/temp-management-walkthrough/td08-regression/c63-tabs/cross-tab-checks.json :: start 2026-11-20T18:48:40Z
+=== c63_tabs exit=0 end 2026-11-20T18:48:50Z :: PASS=0 FAIL=0 :: {"pass":20,"total":20,"out":"docs/evidence/U1/temp-management-walkthrough/td08-regression/c63-tabs/cross-tab-checks.json"}
+=== c64_browser :: node tools/p02b/check_u1_c64_browser.mjs http://127.0.0.1:5341/index.html docs/evidence/U1/temp-management-walkthrough/td08-regression/c64-browser :: start 2026-11-20T18:48:50Z
+=== c64_browser exit=0 end 2026-11-20T18:50:59Z :: PASS=0 FAIL=0 :: {"pass":63,"total":63,"out":"docs/evidence/U1/temp-management-walkthrough/td08-regression/c64-browser"}
+=== r02b_round2 :: node tools/p02b/check_r02b_round2.mjs docs/evidence/U1/temp-management-walkthrough/td08-regression/r02b-round2/probes.json :: start 2026-11-20T18:50:59Z
+=== r02b_round2 exit=0 end 2026-11-20T18:51:00Z :: PASS=10 FAIL=0 :: PASS F2-nonempty-mode-pic-and-combined
+=== c50_model :: node tools/p02b/check_u1_c50.mjs docs/evidence/U1/temp-management-walkthrough/td08-regression/c50-model/model-checks.json :: start 2026-11-20T18:51:01Z
+=== c50_model exit=0 end 2026-11-20T18:51:01Z :: PASS=0 FAIL=0 :: {"passed":49,"failed":0,"last":{"name":"Crane current-state projection excludes progress fields/history","pass":true}}
+=== c50_browser :: node tools/p02b/check_u1_c50_browser.mjs http://127.0.0.1:5341/ docs/evidence/U1/temp-management-walkthrough/td08-regression/c50-browser :: start 2026-11-20T18:51:02Z
+=== c50_browser exit=0 end 2026-11-20T18:51:13Z :: PASS=0 FAIL=0 :: {"passed":23,"failed":0,"last":{"name":"No browser errors","pass":true,"detail":[]}}
+=== c51_model :: node tools/p02b/check_u1_c51.mjs docs/evidence/U1/temp-management-walkthrough/td08-regression/c51-model/model-checks.json :: start 2026-11-20T18:51:14Z
+=== c51_model exit=1 end 2026-11-20T18:51:14Z :: PASS=0 FAIL=0 :: Node.js v24.15.0
+=== c51_browser :: node tools/p02b/check_u1_c51_browser.mjs http://127.0.0.1:5341/ docs/evidence/U1/temp-management-walkthrough/td08-regression/c51-browser :: start 2026-11-20T18:51:15Z
+=== c51_browser exit=0 end 2026-11-20T18:51:28Z :: PASS=0 FAIL=0 :: {"passed":20,"failed":0,"last":{"name":"No browser errors","pass":true,"detail":[]}}
+=== c57_fac :: node tools/p02b/check_u1_c57.mjs http://127.0.0.1:5341/ docs/evidence/U1/temp-management-walkthrough/td08-regression/c57-fac :: start 2026-11-20T18:51:28Z
+=== c57_fac exit=0 end 2026-11-20T18:51:42Z :: PASS=0 FAIL=0 :: {"passed":34,"failed":0,"last":{"name":"No browser errors","pass":true,"detail":[]}}
+=== c35_spare :: node tools/p02b/check_u1_c35.mjs http://127.0.0.1:5341/ docs/evidence/U1/temp-management-walkthrough/td08-regression/c35-spare :: start 2026-11-20T18:51:43Z
+=== c35_spare exit=0 end 2026-11-20T18:52:02Z :: PASS=11 FAIL=0 :: 11/11 PASS
+=== unified_viewer :: node tools/p02b/check_unified_viewer.mjs http://127.0.0.1:5341/ docs/evidence/U1/temp-management-walkthrough/td08-regression/unified-viewer :: start 2026-11-20T18:52:02Z
+=== unified_viewer exit=1 end 2026-11-20T18:52:58Z :: PASS=10 FAIL=1 :: 10/11 PASS
+=== c66_labels :: node tools/p02b/check_u1_c66.mjs http://127.0.0.1:5341/index.html docs/evidence/U1/temp-management-walkthrough/td08-regression/c66-labels :: start 2026-11-20T18:52:58Z
+=== c66_labels exit=0 end 2026-11-20T18:53:31Z :: PASS=14 FAIL=0 :: 14/14 PASS
+=== c68_params :: node tools/p02b/check_u1_c68.mjs http://127.0.0.1:5341/index.html docs/evidence/U1/temp-management-walkthrough/td08-regression/c68-params :: start 2026-11-20T18:53:32Z
+=== c68_params exit=0 end 2026-11-20T18:54:01Z :: PASS=13 FAIL=0 :: 13/13 PASS
+=== c69_history :: node tools/p02b/check_u1_c69.mjs http://127.0.0.1:5341/index.html docs/evidence/U1/temp-management-walkthrough/td08-regression/c69-history :: start 2026-11-20T18:54:01Z
+=== c69_history exit=0 end 2026-11-20T18:54:51Z :: PASS=17 FAIL=0 :: 17/17 passed
+=== c78_panel :: node tools/p02b/check_u1_c78.mjs http://127.0.0.1:5341/index.html docs/evidence/U1/temp-management-walkthrough/td08-regression/c78-panel :: start 2026-11-20T18:54:51Z
+=== c78_panel exit=0 end 2026-11-20T18:55:33Z :: PASS=10 FAIL=0 :: 10/10 passed
+=== c80_qclist :: node tools/p02b/check_u1_c80.mjs http://127.0.0.1:5341/index.html docs/evidence/U1/temp-management-walkthrough/td08-regression/c80-qclist :: start 2026-11-20T18:55:33Z
+=== c80_qclist exit=0 end 2026-11-20T18:56:27Z :: PASS=10 FAIL=0 :: 10/10 passed
+=== c84_fullscreen :: node tools/p02b/check_u1_c84.mjs http://127.0.0.1:5341/index.html docs/evidence/U1/temp-management-walkthrough/td08-regression/c84-fullscreen :: start 2026-11-20T18:56:28Z
+=== c84_fullscreen exit=0 end 2026-11-20T18:56:49Z :: PASS=5 FAIL=0 :: 5/5 passed
+ALL DONE 2026-11-20T18:56:50Z

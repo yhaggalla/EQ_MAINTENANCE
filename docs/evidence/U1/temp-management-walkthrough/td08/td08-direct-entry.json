@@ -1,0 +1,419 @@
+{
+  "phase": "U1-T01 REMOVE",
+  "case": "TD08",
+  "dateUtc": "2026-11-20T18:45:57.720Z",
+  "method": "Fresh throwaway headless Chrome profile (tools/p03/cdp.mjs), CDP network/console capture, SwiftShader WebGL; local serve.mjs on http://127.0.0.1:5341",
+  "root": "http://127.0.0.1:5341/",
+  "browser": "Chrome/158.0.8127.36",
+  "results": [
+    {
+      "id": "TD08-1920-a",
+      "name": "1920px fresh root opens the cleaned app default directly: path /, EQ Fleet, EQ Team persona, 67 cards",
+      "pass": true,
+      "detail": {
+        "href": "http://127.0.0.1:5341/#/eq/fleet",
+        "path": "/",
+        "title": "EQ & FAC Asset Management prototype - Fleet",
+        "route": "/eq/fleet",
+        "role": "eqTeam",
+        "cards": 67,
+        "noWrapper": true,
+        "inputs": 0,
+        "overflow": 0,
+        "keys": [
+          "eq-maintenance:last-route:u-eq-a:eq",
+          "eq-maintenance:last-route:u-eq-a"
+        ],
+        "session": 0,
+        "cookies": ""
+      }
+    },
+    {
+      "id": "TD08-1920-b",
+      "name": "1920px no login, launcher, placeholder cards, password field or wrapper asset in the document",
+      "pass": true
+    },
+    {
+      "id": "TD08-1920-c",
+      "name": "1920px no wrapper/external request, no HTTP failure, no console error",
+      "pass": true,
+      "detail": {
+        "label": "root-1920",
+        "requests": 42,
+        "failures": [],
+        "loadFail": [],
+        "external": [],
+        "wrapper": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "id": "TD08-1920-d",
+      "name": "1920px only app-owned storage keys, no session storage or cookie",
+      "pass": true,
+      "detail": {
+        "keys": [
+          "eq-maintenance:last-route:u-eq-a:eq",
+          "eq-maintenance:last-route:u-eq-a"
+        ]
+      }
+    },
+    {
+      "id": "TD08-1366-a",
+      "name": "1366px fresh root opens the cleaned app default directly: path /, EQ Fleet, EQ Team persona, 67 cards",
+      "pass": true,
+      "detail": {
+        "href": "http://127.0.0.1:5341/#/eq/fleet",
+        "path": "/",
+        "title": "EQ & FAC Asset Management prototype - Fleet",
+        "route": "/eq/fleet",
+        "role": "eqTeam",
+        "cards": 67,
+        "noWrapper": true,
+        "inputs": 0,
+        "overflow": 0,
+        "keys": [
+          "eq-maintenance:last-route:u-eq-a:eq",
+          "eq-maintenance:last-route:u-eq-a"
+        ],
+        "session": 0,
+        "cookies": ""
+      }
+    },
+    {
+      "id": "TD08-1366-b",
+      "name": "1366px no login, launcher, placeholder cards, password field or wrapper asset in the document",
+      "pass": true
+    },
+    {
+      "id": "TD08-1366-c",
+      "name": "1366px no wrapper/external request, no HTTP failure, no console error",
+      "pass": true,
+      "detail": {
+        "label": "root-1366",
+        "requests": 42,
+        "failures": [],
+        "loadFail": [],
+        "external": [],
+        "wrapper": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "id": "TD08-1366-d",
+      "name": "1366px only app-owned storage keys, no session storage or cookie",
+      "pass": true,
+      "detail": {
+        "keys": [
+          "eq-maintenance:last-route:u-eq-a:eq",
+          "eq-maintenance:last-route:u-eq-a"
+        ]
+      }
+    },
+    {
+      "id": "TD08-375-a",
+      "name": "375px fresh root opens the cleaned app default directly: path /, EQ Fleet, EQ Team persona, 67 cards",
+      "pass": true,
+      "detail": {
+        "href": "http://127.0.0.1:5341/#/eq/fleet",
+        "path": "/",
+        "title": "EQ & FAC Asset Management prototype - Fleet",
+        "route": "/eq/fleet",
+        "role": "eqTeam",
+        "cards": 67,
+        "noWrapper": true,
+        "inputs": 0,
+        "overflow": 0,
+        "keys": [
+          "eq-maintenance:last-route:u-eq-a:eq",
+          "eq-maintenance:last-route:u-eq-a"
+        ],
+        "session": 0,
+        "cookies": ""
+      }
+    },
+    {
+      "id": "TD08-375-b",
+      "name": "375px no login, launcher, placeholder cards, password field or wrapper asset in the document",
+      "pass": true
+    },
+    {
+      "id": "TD08-375-c",
+      "name": "375px no wrapper/external request, no HTTP failure, no console error",
+      "pass": true,
+      "detail": {
+        "label": "root-375",
+        "requests": 42,
+        "failures": [],
+        "loadFail": [],
+        "external": [],
+        "wrapper": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "id": "TD08-375-d",
+      "name": "375px only app-owned storage keys, no session storage or cookie",
+      "pass": true,
+      "detail": {
+        "keys": [
+          "eq-maintenance:last-route:u-eq-a:eq",
+          "eq-maintenance:last-route:u-eq-a"
+        ]
+      }
+    },
+    {
+      "id": "TD08-375-e",
+      "name": "375px phone view has no horizontal page overflow",
+      "pass": true,
+      "detail": {
+        "overflow": 0
+      }
+    },
+    {
+      "id": "TD08-02",
+      "name": "root and /index.html serve the identical app document; every former wrapper path returns 404",
+      "pass": true,
+      "detail": {
+        "rootStatus": 200,
+        "indexStatus": 200,
+        "same": true,
+        "gone": [
+          {
+            "u": "/temp-management/index.html",
+            "status": 404
+          },
+          {
+            "u": "/temp-management/walkthrough.js",
+            "status": 404
+          },
+          {
+            "u": "/temp-management/walkthrough.css",
+            "status": 404
+          },
+          {
+            "u": "/temp-management/portal-source.css",
+            "status": 404
+          },
+          {
+            "u": "/temp-management/assets/cict-logo.png",
+            "status": 404
+          },
+          {
+            "u": "/temp-management/assets/cict-umms-background.jpg",
+            "status": 404
+          }
+        ]
+      }
+    },
+    {
+      "id": "TD08-03",
+      "name": "saved root-hash, explicit index and legacy equipment links open the app directly",
+      "pass": true,
+      "detail": [
+        {
+          "label": "root hash link",
+          "url": "http://127.0.0.1:5341/#/fac/dashboard",
+          "path": "/",
+          "route": "/fac/dashboard",
+          "noWrapper": true,
+          "ok": true
+        },
+        {
+          "label": "explicit index link",
+          "url": "http://127.0.0.1:5341/index.html?role=eqTeam#/eq/fleet",
+          "path": "/index.html",
+          "route": "/eq/fleet",
+          "noWrapper": true,
+          "ok": true
+        },
+        {
+          "label": "legacy equipment link",
+          "url": "http://127.0.0.1:5341/index.html?role=eqTeam#/equipment/eq-qc-demo-01",
+          "path": "/index.html",
+          "route": "/eq/equipment/eq-qc-demo-01",
+          "noWrapper": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "TD08-04",
+      "name": "keyboard: first Tab focuses an app control (no sign-in field exists)",
+      "pass": true,
+      "detail": {
+        "tag": "A",
+        "type": "",
+        "inApp": true,
+        "text": "Skip to content"
+      }
+    },
+    {
+      "id": "TD08-05",
+      "name": "EQ Jobs opens with EQ Team writer actions",
+      "pass": true
+    },
+    {
+      "id": "TD08-06",
+      "name": "QC01 equipment page loads the checksum-verified shared 3D model with the C84 full-screen control",
+      "pass": true,
+      "detail": {
+        "ready": true,
+        "checksum": true,
+        "canvases": 1,
+        "id": "eq-qc-demo-01",
+        "full": true
+      }
+    },
+    {
+      "id": "TD08-07",
+      "name": "FAC Dashboard keeps the 114-job register, KPIs and TV control",
+      "pass": true
+    },
+    {
+      "id": "TD08-08",
+      "name": "FAC Jobs opens",
+      "pass": true
+    },
+    {
+      "id": "TD08-09",
+      "name": "browse produced no wrapper/external request, no HTTP failure and no console error",
+      "pass": true,
+      "detail": {
+        "label": "browse",
+        "requests": 19,
+        "failures": [],
+        "loadFail": [],
+        "external": [],
+        "wrapper": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "id": "TD08-10",
+      "name": "Portal repository unchanged and clean (read-only)",
+      "pass": true,
+      "detail": {
+        "before": {
+          "head": "47f7bd9d8296fda56114d8239e10ae9ad7850460",
+          "status": ""
+        },
+        "after": {
+          "head": "47f7bd9d8296fda56114d8239e10ae9ad7850460",
+          "status": ""
+        }
+      }
+    },
+    {
+      "id": "TD08-11",
+      "name": "server binds 127.0.0.1 only and maps / to /index.html",
+      "pass": true
+    }
+  ],
+  "passed": 23,
+  "total": 23,
+  "traffic": [
+    {
+      "label": "root-1920",
+      "requests": 42,
+      "failures": [],
+      "loadFail": [],
+      "external": [],
+      "wrapper": [],
+      "consoleErrors": []
+    },
+    {
+      "label": "root-1366",
+      "requests": 42,
+      "failures": [],
+      "loadFail": [],
+      "external": [],
+      "wrapper": [],
+      "consoleErrors": []
+    },
+    {
+      "label": "root-375",
+      "requests": 42,
+      "failures": [],
+      "loadFail": [],
+      "external": [],
+      "wrapper": [],
+      "consoleErrors": []
+    },
+    {
+      "label": "probe",
+      "requests": 8,
+      "failures": [
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5341/temp-management/index.html"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5341/temp-management/walkthrough.js"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5341/temp-management/walkthrough.css"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5341/temp-management/portal-source.css"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5341/temp-management/assets/cict-logo.png"
+        },
+        {
+          "status": 404,
+          "url": "http://127.0.0.1:5341/temp-management/assets/cict-umms-background.jpg"
+        }
+      ],
+      "loadFail": [],
+      "external": [],
+      "wrapper": [
+        "http://127.0.0.1:5341/temp-management/index.html",
+        "http://127.0.0.1:5341/temp-management/walkthrough.js",
+        "http://127.0.0.1:5341/temp-management/walkthrough.css",
+        "http://127.0.0.1:5341/temp-management/portal-source.css",
+        "http://127.0.0.1:5341/temp-management/assets/cict-logo.png",
+        "http://127.0.0.1:5341/temp-management/assets/cict-umms-background.jpg"
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "label": "saved-links",
+      "requests": 138,
+      "failures": [],
+      "loadFail": [],
+      "external": [],
+      "wrapper": [],
+      "consoleErrors": []
+    },
+    {
+      "label": "keyboard",
+      "requests": 43,
+      "failures": [],
+      "loadFail": [],
+      "external": [],
+      "wrapper": [],
+      "consoleErrors": []
+    },
+    {
+      "label": "browse",
+      "requests": 19,
+      "failures": [],
+      "loadFail": [],
+      "external": [],
+      "wrapper": [],
+      "consoleErrors": []
+    }
+  ]
+}

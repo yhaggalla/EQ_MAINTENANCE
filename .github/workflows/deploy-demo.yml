@@ -26,7 +26,7 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Package walkthrough and 3D viewer
+      - name: Package app and 3D viewer
         shell: bash
         run: |
           python3 - <<'PY'
@@ -43,20 +43,8 @@ jobs:
           # Keep the application assets at one level so relative URLs work.
           for folder in ('css', 'js', 'img'):
               shutil.copytree(app / folder, out / folder)
-          shutil.copyfile(app / 'index.html', out / 'app.html')
-
-          # Reproduce the local server's Portal entry using static files.
-          temporary = app / 'temp-management'
-          shutil.copytree(temporary, out / 'temp-management',
-                          ignore=shutil.ignore_patterns('index.html'))
-          portal = (temporary / 'index.html').read_text(encoding='utf-8')
-          portal = portal.replace('/temp-management/', './temp-management/')
-          portal = portal.replace('/index.html', './app.html')
-          portal = portal.replace('href="/"', 'href="./"')
-          (out / 'index.html').write_text(portal, encoding='utf-8')
-          script = out / 'temp-management/walkthrough.js'
-          script.write_text(script.read_text(encoding='utf-8').replace(
-              '/index.html', './app.html'), encoding='utf-8')
+          # U1-T01 REMOVE (21 November 2026): the temporary Portal entry is gone; the site root is the app.
+          shutil.copyfile(app / 'index.html', out / 'index.html')
 
           # Publish the shared renderer, its licensed library and active model.
           (out / 'qc/js').mkdir(parents=True)

@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-20T18:56:27.122Z",
+  "base": "http://127.0.0.1:5341/index.html",
+  "passed": 10,
+  "total": 10,
+  "results": [
+    {
+      "name": "L1 List data: 400 rows are the Excel items, 118 Major, 11 Oil change, all present as QC01 parts",
+      "pass": true
+    },
+    {
+      "name": "L2 Tree: mechanisms first; Excel items only hides parts not in the list; Major and Oil change badges",
+      "pass": true
+    },
+    {
+      "name": "L3 Oil changes sit at their unit with the tag (Hoist reducer oil -> M House > Hoist Drive > Gearbox)",
+      "pass": true
+    },
+    {
+      "name": "L4 A list row without its own model part selects and labels its unit in 3D",
+      "pass": true
+    },
+    {
+      "name": "L5 Numbering of the location tabs: No. 1 at the gate house end (-Z); round the trolley 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT (U1-C81)",
+      "pass": true
+    },
+    {
+      "name": "L6 Mechanism scope: 3D labels start at the mechanisms and drill down; panels read through the mechanism",
+      "pass": true
+    },
+    {
+      "name": "L7 Technical tab of a major assembly lists list rows with List row, badges and approved codes",
+      "pass": true
+    },
+    {
+      "name": "L10 Revised placement: original workbook rows select the actual rail, twist lock, manifold or load cell",
+      "pass": true
+    },
+    {
+      "name": "L8 Phone: tree fits, no horizontal scroll",
+      "pass": true
+    },
+    {
+      "name": "L9 No script errors",
+      "pass": true
+    }
+  ]
+}

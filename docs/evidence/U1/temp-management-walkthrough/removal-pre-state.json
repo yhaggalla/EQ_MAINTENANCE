@@ -1,0 +1,12 @@
+{"phase":"U1-T01 REMOVE","recordedUtc":"2026-11-20T18:39:08Z","head":"e2b07f012b2e42635c568b6c79e31fd9d409c25e","preRemovalFiles":[
+{"path":"artifacts/prototypes/p02-ui/serve.mjs","bytes":2021,"sha256":"002e6bbbfe398a6f403421d3b14e9bb075759704c1131a4dbf7b5a2e3c007f54","headBlob":"181ebad94fe865dda781f4f30b05d83183a97925"},
+{"path":"artifacts/prototypes/p02-ui/temp-management/assets/cict-logo.png","bytes":23398,"sha256":"d7af90fbb0a7f2bff38d199f9ebf5c812d14493d3953f33580b968661eeb9965","headBlob":"55757e1f13e1f6679e30a0d02720a45575956f4d"},
+{"path":"artifacts/prototypes/p02-ui/temp-management/assets/cict-umms-background.jpg","bytes":299456,"sha256":"7d4f2c5528ebde681a23fe17833dc2aeea3a43cd79e07aa078e3df60a2227da0","headBlob":"777733150ade9454dee2a1c736a55062e449bbf4"},
+{"path":"artifacts/prototypes/p02-ui/temp-management/index.html","bytes":12222,"sha256":"7d5d90ce4bee7d9e056ae0a9d6ff53ac1cdc5330bcc41f4296717b41bae383be","headBlob":"208b7532e56c524e9e2f20d76c16439b598234c3"},
+{"path":"artifacts/prototypes/p02-ui/temp-management/portal-source.css","bytes":42126,"sha256":"734d50427e12b4169a0354530153cbac8f3c36169443807858b7692a9a14049b","headBlob":"d555cc067bc4383667deb0de73885d9e123d0bd8"},
+{"path":"artifacts/prototypes/p02-ui/temp-management/walkthrough.css","bytes":290,"sha256":"ef75fd35f4bfc3e4ff8e1b4b0b57404713e40fb6b3a1f937f1f47341641cf5df","headBlob":"77d5b34be73b9c644e2599075256109f3f84426b"},
+{"path":"artifacts/prototypes/p02-ui/temp-management/walkthrough.js","bytes":5788,"sha256":"37b9f4a40b6dcd28ea2a563f958982cfbf4a332219882bf11970db7b1b0be31c","headBlob":"3028125796036c1245335d4eb0474989a4b57d91"},
+{"path":"tools/u1/check_temp_management.mjs","bytes":16152,"sha256":"1a36db2e2f013535b39100e4b6411a1397cdfa589640db24b2b415c488e114c1","headBlob":"59c8196a2d480cd81b020623d4d5af9e70c6a7db"},
+{"path":"tools/start-demo.ps1","bytes":3254,"sha256":"f2b5d48bd5121320acaf68aa0e94d213028dd22ae2f7ca02c0fe2536e7e9ea61","headBlob":"d385bfe3185ca13e80add507af4275f95d555176"},
+{"path":".github/workflows/deploy-demo.yml","bytes":3135,"sha256":"f7365870f84f230198c706717afc93ecd501411ccddf4e06f7fe8d2bc9c6dc11","headBlob":"0fb246d0487d003b07133b82d24e7d71bfa950d1"},
+{"path":"artifacts/prototypes/p02-ui/README.md","bytes":18182,"sha256":"8d3071ce7ad115b3ebd3108a948407187cb990b1e2dfa7d7ab410b5af112d8d0","headBlob":"bc3c8f580a623c8e17a83ee7ac017fffdf105835"}]}

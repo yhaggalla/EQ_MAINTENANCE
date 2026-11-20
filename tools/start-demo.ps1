@@ -1,8 +1,8 @@
 <#
   Starts the local EQ & FAC Maintenance demo (synthetic prototype, 127.0.0.1 only).
   At startup choose what to open:
-    1  Full demo app  - http://127.0.0.1:5312/  (temporary Portal login -> launcher -> EQ/FAC; after the
-                        U1 wrapper cleanup the same URL opens EQ/FAC directly)
+    1  Full demo app  - http://127.0.0.1:5312/  (opens EQ/FAC directly; the temporary U1-T01 Portal
+                        login/launcher was removed on 21 November 2026)
     2  3D model only  - the shared crane viewer on the QC equipment page, opened in 3D (read-only Management view)
   Examples:
     .\tools\start-demo.ps1                 # asks which mode
@@ -29,7 +29,7 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
 if (-not $Mode) {
     Write-Host ''
     Write-Host 'CICT EQ & FAC Maintenance - local demo' -ForegroundColor Cyan
-    Write-Host '  1  Full demo app (Portal login, launcher, EQ and FAC)'
+    Write-Host '  1  Full demo app (EQ and FAC)'
     Write-Host '  2  3D model only (QC crane viewer)'
     Write-Host ''
     do { $choice = (Read-Host 'Select 1 or 2 [1]').Trim() } until ($choice -in '', '1', '2')

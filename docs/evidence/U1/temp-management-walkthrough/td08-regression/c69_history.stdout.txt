@@ -1,0 +1,18 @@
+PASS J1 Bare EQ Jobs link opens Spare parts condition, listed first
+PASS J2 Fleet > Jobs link and unknown tab land on Spare parts condition; other tabs and filters still work
+PASS J3 Remembered Jobs route from before the change resolves to the new default; Daily work still redirects safely
+PASS J4 Jobs register History expansion still lists revisions
+PASS J5 Jobs flag chips filter the register and keep whole-selection counts
+PASS H1 Only replaced cards offer History
+PASS H2 History opens over the model, keeping the 3D session and the URL
+PASS H3 Hoist rope shows its demo previous specs, removal date and job
+PASS H4 Two replacements list both previous motors, newest removal first
+PASS H5 Recording a replacement makes the removed original available in History
+PASS H6 Escape closes the history and returns focus to its History button
+PASS H7 Stays open across display modes; Close, a second History click, selecting a part and Reset close it
+PASS H8 Management (read-only) sees History but no Update condition; without EQ Jobs access History is not offered
+PASS H9 Other equipment types: RTG01 history lays over the viewport message
+PASS H10 Phone: History in the Details drawer closes the drawer, shows the history over the viewer, Close returns to Details
+PASS H12 Crane-view flag chips filter the cards, combine with search and survive a re-render
+PASS H11 No script errors
+17/17 passed
