@@ -11,7 +11,7 @@ Checks actually run: TD07 16/18 (removal proven; reconciliation fails on 4 unreg
 Open issues needing the user's decision before U1 approval:
 1. Resolved 21 Nov: the four unregistered runtime changes were accepted by the user (U1-C86..C89 / D-237..D-240) and the U1-C78 record gap closed (D-228); TD07 rerun 18/18 (`td07-reconciliation-registered.json`; the 16/18 run is kept). Protected SOW V2 / prompt-pack text still says four Fleet KPIs and Flat/3D for QC and needs a revision on the user's instruction.
 2. (merged into 1)
-3. `check_unified_viewer` step 01: 12 U1-C85 position keys (rail sides, four load cells, twistlocks 2-4, two TLS manifolds) are absent from QC01's shared tree; pre-existing at `e2b07f0`, not caused by removal; needs a C85 follow-up fix or a recorded check update.
+3. Resolved 21 Nov (D-241): the 12 U1-C85 parts are in QC01's tree through their workbook rows (`list.*` keys with `modelPartKey`); `check_unified_viewer` step 01 now accepts that mapping, as the viewer does, and 11/11 pass (`docs/evidence/U1/qc-placement-c85/unified-viewer/`). No app change.
 4. Pre-existing VM harness crash of `check_u1_c63_model.mjs`/`check_u1_c51.mjs` (since C79).
 
 Operational note: the demo server on 127.0.0.1:5312 (PID 8400, not started by this run, left running) still holds the old root mapping in memory, so `/` returns 404 there until it is restarted; `/index.html` works.

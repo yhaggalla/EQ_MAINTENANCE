@@ -20,7 +20,10 @@ try {
   await step('01 shared model and single viewport', async () => {
     await go();
     assert(await ev(`(()=>{window.savedViewer=EQ.qc.session.viewer;window.savedRoot=savedViewer.root;return document.querySelectorAll('canvas').length===1&&document.querySelectorAll('[role=tree]').length===1&&document.querySelectorAll('[role=tablist]').length===1&&!document.querySelector('#scene-svg')&&savedViewer.checksumVerified})()`), 'single shared checked model');
-    assert(await ev(`EQ.qc.manifest.nodes.filter(n=>n.kind==='position').every(n=>EQ.positionsOf('eq-qc-demo-01').some(p=>p.key===n.key))`), 'model position omitted from shared tree');
+    // U1-C85: a list row may keep its own record key and show a model part through modelPartKey (qc-tree.js); the
+    // viewer's prepare() treats such a part as present, so the check accepts either an exact key or that mapping.
+    const omitted = await ev(`EQ.qc.manifest.nodes.filter(n=>n.kind==='position').filter(n=>!EQ.positionsOf('eq-qc-demo-01').some(p=>p.state!=='deactivated'&&(p.key===n.key||EQ.qcTree.modelPartKey(p.key)===n.key))).map(n=>n.key)`);
+    assert(omitted.length === 0, 'model position omitted from shared tree: ' + omitted.join(', '));
     await b.screenshot(out + '/3d-desktop.png', { fullPage: true });
   });
   await step('02 tree selection and all three panels survive display mode changes', async () => {

@@ -1,3 +1,5 @@
+**21 November 2026 C85 follow-up / D-241:** the 12 C85 parts are in the QC01 tree through their workbook rows; `check_unified_viewer` step 01 updated to the `modelPartKey` mapping the viewer already uses; 11/11. No app change. Open before U1 approval: SOW V2 / prompt-pack wording (protected), fresh independent review, explicit U1 approval.
+
 **21 November 2026 TD07 reconciliation closed:** user accepted the four unregistered changes as U1-C86..C89 (D-237..D-240); U1-C78 recorded as D-228. TD07 18/18 (`docs/evidence/U1/temp-management-walkthrough/td07-reconciliation-registered.json`), TD08 23/23. Open before U1 approval: C85 parts missing from the QC01 tree (`check_unified_viewer` 10/11), SOW V2 / prompt-pack text for the fifth KPI and QC 3D-only (protected), fresh independent review. U1 remains NOT APPROVED.
 
 # Implementation status
