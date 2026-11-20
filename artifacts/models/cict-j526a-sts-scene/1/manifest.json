@@ -3,8 +3,8 @@
   "modelCode": "cict-j526a-sts-scene",
   "equipmentModelCode": "CICT-J526A-STS",
   "version": 1,
-  "revision": 16,
-  "revisionNote": "U1-C80 (2026-11-20): QC component list of 20 Nov 2026 and its location tabs. Trolley main hoist sheaves 01/04 at the gate house end and 02/03 at the SAGT end ((i) landside, (ii) seaside shaft); headblock sheaves 01 land GH, 02 land SAGT, 03 sea SAGT, 04 sea GH; trolley sheaves 1-4 moved from the girder tail / boom tip onto the trolley corners at the trolley-rope lanes; trolley wheel bearings and catenary wheels / bearings renumbered to the trolley pattern (1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT) by moving the C70 shapes. No key added, removed or renamed. Previous: U1-C77 (2026-11-12): follow-up to the reference review. Boom latch (stowage device) rebuilt from J526A62: two hook levers 5750 apart, hooks 2700 from the A-frame centre and 850 above a latch platform between the A-frame legs (new key boom.latch.frame; platform elevation about 62.2 m scaled from J526A00, the apex placement is withdrawn). Machinery house seaside wall at -31865 from the printed 1200 and the 1330 beam width (D10); house contents moved with it. Portal upper beams 1330 wide, landside beam zone 3350 (J526A010100). ZPMC plate decal from the user-supplied artwork (documents/zpmc flag.jpg, cleaned and enlarged) replaces the plain panel. Prior: U1-C76 (2026-11-12): reference review against the as-built drawings and photos (docs/evidence/U1/qc-reference-review/REPORT.md). Machinery house centred from J526A3000 (walls -9.2 .. +9.0; main hoist on the crane centreline; house and contents moved toward -Z); roof pitch from sections A-A / B-B; cabin home position from the printed 7250 parked-trolley dimension (J526A00); gantry cable reel dia 5600 in the 1225 plane (J526A4000); A-frame stair flights run along the rails beside leg A; walkway steps over the portal upper beams; haunched portal and sill corners; white portal markings (generated lettering, plain panel for the ZPMC plate) as a decal, with the crane number on a separate decal that the viewer fills for the selected crane; parts that touched nothing attached or seated (floating-part sweep). All existing keys retained. Draw-call budget 350 by the user. Prior: U1-C75: cabin entrance mirrored to elevator (-Z) side, distinct boarding gate and fixed third-landing home access added. Exact home station/route offsets provisional. Prior: U1-C74 (2026-11-09): busbar and cabin connection moved to opposite (+Z) girder as requested; cabin rebuilt from J526A3100 with raked glazing, rising floor window, rear cabinets, suspended chair, twin joysticks, panels and attached instruments. All existing keys retained. Prior: U1-C73 (2026-11-09): user-confirmed busbar beneath the boom, with the power/communication slipring connection carried by the cabin. Removes the generic fixed-girder festoon loops; preserves the existing 023 identity. Dimensions and mounting details remain estimated. Previous: U1-C72 (2026-11-06): floating-part repair; single physical trolley/headblock sheaves and gantry buffers, reel-datum accessories, mounted trip wires and sensors; optional attachments retained as records but absent from displayed arrangement. C71 TLS geometry preserved. Previous: U1-C71 (2026-11-05): back-reach TLS rebuilt from J526A1000 normal-operation pose. Four cylinders and sheaves in transverse pairs; stable component keys retained; rope edits confined to the tail. Mounting datum and fabrication profiles remain estimated. Previous: U1-C70 (2026-11-05): 222 parts from the QC component workbook (QC01-QC14 list) and the ZPMC manual list (QC ALL Components) that the drawing-based model did not draw, placed from the workbook locations (LHS = gate house end = -Z, front catenary = seaside), the drawings and the manual, as simple located shapes in one instanced carrier per area (Technical mode, approximate location; D-220). Previous: U1-C65 (2026-10-29): trolley rails (A75, rubber pads, clips, hinge-joint short rails, end stops; J526A0104) and the catenary trolley system (landside and seaside catenary trolleys, boom-tip catenary sheaves, girder-tail catenary rope tensioners, catenary ropes; J526A2200 set) added in container.trolley-runway; rope re-reeving device added in the machinery house (J526A1500); anti-snag tail sheave (J526A1000), trolley rope tension-device sheave (J526A2103) and spreader cable reel (Cavotec SC-121216-ME2a) diameters corrected to measured values. Previous: U1 round 7 (2026-10-23): 013 load cells moved from the in-line position about 2.6 m inboard to the boom tip end, in-line on the horizontal cross-over of the main hoist ropes at the very end of the boom (user reference image, U1-C27; closes U-36; points estimated). Previous: U1 round 6 (2026-10-23): 013 load cell moved from the boom-tip rope-end anchor pins to in-line load cells in the horizontal main hoist ropes at the boom tip (user answer to U-23, U1-C25; point estimated); the J526A2000 Detail I rope-end anchors stay in reeving.sheave.boom-tip. Previous: U1 round 3 (2026-10-22): trolley rebuilt from J526A0200 / J526A2100 (4 wheels instead of 8, four sheave shafts with two sheaves each, open frame and centre body, trolley-rope equalizer sheaves, spreader cable reel, main hoist and trolley rope paths on the trolley); headblock re-read from J526A1200 and spreader remodelled (STS45 drawing still not supplied; ISO 1161 corner positions, DT1500F cradle spacing). Previous: U1 round 2 (2026-10-22): load cells at the trolley sheave shafts, girder-tail platforms and stairs, apex platform and boom-hoist sheave arrangement, floodlight fittings on the boom and girder, elevator position/car/landings and every location marker drawn as a simplified part (J526A0200, J526A2300, J526A5000, J526A5100). Previous: U1 repair (2026-10-21): back-reach area, CICT logo, stair tower orientation, cab remodel, reeving paths and machinery-house layout re-checked against J526A00, J526A1000, J526A3000, J526A3100, J526A5000, J526A7100. Draft v1 revised in place: no equipment binding is active.",
+  "revision": 17,
+  "revisionNote": "U1-C81 (2026-11-20): the user adjusted the numbering on the location tabs. Trolley wheel bearings, trolley sheaves 1-4 and catenary wheels / bearings now run round the trolley: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT (the bearings and catenary parts return to their C70 positions; trolley sheaves move between the trolley corners). Trolley main hoist sheaves from the labelled screenshot: one pair per corner, 01 land GH, 02 sea GH, 03 sea SAGT, 04 land SAGT, (i) the gate-house-side sheave of the pair, (ii) the SAGT-side one; the eight sheave positions are unchanged. Headblock sheaves unchanged. No key added, removed or renamed. Previous: U1-C80 (2026-11-20): QC component list of 20 Nov 2026 and its location tabs. Trolley main hoist sheaves 01/04 at the gate house end and 02/03 at the SAGT end ((i) landside, (ii) seaside shaft); headblock sheaves 01 land GH, 02 land SAGT, 03 sea SAGT, 04 sea GH; trolley sheaves 1-4 moved from the girder tail / boom tip onto the trolley corners at the trolley-rope lanes; trolley wheel bearings and catenary wheels / bearings renumbered to the trolley pattern (1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT) by moving the C70 shapes. No key added, removed or renamed. Previous: U1-C77 (2026-11-12): follow-up to the reference review. Boom latch (stowage device) rebuilt from J526A62: two hook levers 5750 apart, hooks 2700 from the A-frame centre and 850 above a latch platform between the A-frame legs (new key boom.latch.frame; platform elevation about 62.2 m scaled from J526A00, the apex placement is withdrawn). Machinery house seaside wall at -31865 from the printed 1200 and the 1330 beam width (D10); house contents moved with it. Portal upper beams 1330 wide, landside beam zone 3350 (J526A010100). ZPMC plate decal from the user-supplied artwork (documents/zpmc flag.jpg, cleaned and enlarged) replaces the plain panel. Prior: U1-C76 (2026-11-12): reference review against the as-built drawings and photos (docs/evidence/U1/qc-reference-review/REPORT.md). Machinery house centred from J526A3000 (walls -9.2 .. +9.0; main hoist on the crane centreline; house and contents moved toward -Z); roof pitch from sections A-A / B-B; cabin home position from the printed 7250 parked-trolley dimension (J526A00); gantry cable reel dia 5600 in the 1225 plane (J526A4000); A-frame stair flights run along the rails beside leg A; walkway steps over the portal upper beams; haunched portal and sill corners; white portal markings (generated lettering, plain panel for the ZPMC plate) as a decal, with the crane number on a separate decal that the viewer fills for the selected crane; parts that touched nothing attached or seated (floating-part sweep). All existing keys retained. Draw-call budget 350 by the user. Prior: U1-C75: cabin entrance mirrored to elevator (-Z) side, distinct boarding gate and fixed third-landing home access added. Exact home station/route offsets provisional. Prior: U1-C74 (2026-11-09): busbar and cabin connection moved to opposite (+Z) girder as requested; cabin rebuilt from J526A3100 with raked glazing, rising floor window, rear cabinets, suspended chair, twin joysticks, panels and attached instruments. All existing keys retained. Prior: U1-C73 (2026-11-09): user-confirmed busbar beneath the boom, with the power/communication slipring connection carried by the cabin. Removes the generic fixed-girder festoon loops; preserves the existing 023 identity. Dimensions and mounting details remain estimated. Previous: U1-C72 (2026-11-06): floating-part repair; single physical trolley/headblock sheaves and gantry buffers, reel-datum accessories, mounted trip wires and sensors; optional attachments retained as records but absent from displayed arrangement. C71 TLS geometry preserved. Previous: U1-C71 (2026-11-05): back-reach TLS rebuilt from J526A1000 normal-operation pose. Four cylinders and sheaves in transverse pairs; stable component keys retained; rope edits confined to the tail. Mounting datum and fabrication profiles remain estimated. Previous: U1-C70 (2026-11-05): 222 parts from the QC component workbook (QC01-QC14 list) and the ZPMC manual list (QC ALL Components) that the drawing-based model did not draw, placed from the workbook locations (LHS = gate house end = -Z, front catenary = seaside), the drawings and the manual, as simple located shapes in one instanced carrier per area (Technical mode, approximate location; D-220). Previous: U1-C65 (2026-10-29): trolley rails (A75, rubber pads, clips, hinge-joint short rails, end stops; J526A0104) and the catenary trolley system (landside and seaside catenary trolleys, boom-tip catenary sheaves, girder-tail catenary rope tensioners, catenary ropes; J526A2200 set) added in container.trolley-runway; rope re-reeving device added in the machinery house (J526A1500); anti-snag tail sheave (J526A1000), trolley rope tension-device sheave (J526A2103) and spreader cable reel (Cavotec SC-121216-ME2a) diameters corrected to measured values. Previous: U1 round 7 (2026-10-23): 013 load cells moved from the in-line position about 2.6 m inboard to the boom tip end, in-line on the horizontal cross-over of the main hoist ropes at the very end of the boom (user reference image, U1-C27; closes U-36; points estimated). Previous: U1 round 6 (2026-10-23): 013 load cell moved from the boom-tip rope-end anchor pins to in-line load cells in the horizontal main hoist ropes at the boom tip (user answer to U-23, U1-C25; point estimated); the J526A2000 Detail I rope-end anchors stay in reeving.sheave.boom-tip. Previous: U1 round 3 (2026-10-22): trolley rebuilt from J526A0200 / J526A2100 (4 wheels instead of 8, four sheave shafts with two sheaves each, open frame and centre body, trolley-rope equalizer sheaves, spreader cable reel, main hoist and trolley rope paths on the trolley); headblock re-read from J526A1200 and spreader remodelled (STS45 drawing still not supplied; ISO 1161 corner positions, DT1500F cradle spacing). Previous: U1 round 2 (2026-10-22): load cells at the trolley sheave shafts, girder-tail platforms and stairs, apex platform and boom-hoist sheave arrangement, floodlight fittings on the boom and girder, elevator position/car/landings and every location marker drawn as a simplified part (J526A0200, J526A2300, J526A5000, J526A5100). Previous: U1 repair (2026-10-21): back-reach area, CICT logo, stair tower orientation, cab remodel, reeving paths and machinery-house layout re-checked against J526A00, J526A1000, J526A3000, J526A3100, J526A5000, J526A7100. Draft v1 revised in place: no equipment binding is active.",
   "status": "draft",
   "statusNote": "P03 prototype, revised in the U1 repair while still a draft with no active binding. Not assigned to any equipment; bindings are made by Admin per equipment (DATA_CONTRACT s10.5).",
   "units": "m",
@@ -18,7 +18,7 @@
   "generator": {
     "name": "eq-model-generator",
     "version": "1.0.0",
-    "sourceCommit": "c459c63613948d3bcbcc5e4c2c0ec6a96e21f32c",
+    "sourceCommit": "65a7e092449e5c10d5a18ceabb532ac7fc0929f6",
     "sourceDirty": true,
     "three": "0.186.1",
     "node": "v24.15.0"
@@ -29,7 +29,7 @@
   },
   "asset": {
     "file": "scene.glb",
-    "sha256": "cc662dc5e906795c8580b4b9a1a9ae43810ebd961be3ab1741abd7badb516ba6",
+    "sha256": "4220624e854a3ec4ae3a5b8b7cf8c8d79a52444c1cd1de5f96352b58bf32d3e8",
     "bytes": 4214340,
     "triangles": 96102,
     "drawCallsEstimate": 237,
@@ -10324,14 +10324,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          70.400002,
+          68.599998,
           52.299999,
-          -2.7785
+          -2.5335
         ],
         "max": [
-          71.400002,
+          69.599998,
           53.299999,
-          -2.6665
+          -2.4215
         ]
       },
       "cameraHint": null
@@ -10390,14 +10390,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          68.599998,
+          70.400002,
           52.299999,
-          2.5865
+          -2.7785
         ],
         "max": [
-          69.599998,
+          71.400002,
           53.299999,
-          2.6985
+          -2.6665
         ]
       },
       "cameraHint": null
@@ -10458,12 +10458,12 @@
         "min": [
           70.400002,
           52.299999,
-          2.6665
+          -2.6135
         ],
         "max": [
           71.400002,
           53.299999,
-          2.7785
+          -2.5015
         ]
       },
       "cameraHint": null
@@ -10522,14 +10522,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          68.599998,
+          70.400002,
           52.299999,
-          2.4215
+          2.5015
         ],
         "max": [
-          69.599998,
+          71.400002,
           53.299999,
-          2.5335
+          2.6135
         ]
       },
       "cameraHint": null
@@ -10590,12 +10590,12 @@
         "min": [
           70.400002,
           52.299999,
-          2.5015
+          2.6665
         ],
         "max": [
           71.400002,
           53.299999,
-          2.6135
+          2.7785
         ]
       },
       "cameraHint": null
@@ -10656,12 +10656,12 @@
         "min": [
           68.599998,
           52.299999,
-          -2.5335
+          2.4215
         ],
         "max": [
           69.599998,
           53.299999,
-          -2.4215
+          2.5335
         ]
       },
       "cameraHint": null
@@ -10720,14 +10720,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          70.400002,
+          68.599998,
           52.299999,
-          -2.6135
+          2.5865
         ],
         "max": [
-          71.400002,
+          69.599998,
           53.299999,
-          -2.5015
+          2.6985
         ]
       },
       "cameraHint": null
@@ -19121,7 +19121,7 @@
           {
             "drawing": "QC component list 20 Nov 2026",
             "pdfPage": 1,
-            "note": "U1-C72: U1-C80: on the trolley corner at the trolley-rope lane (user location tab); exact sheave seat and envelope approximate."
+            "note": "U1-C72: U1-C81: on the trolley corner at the trolley-rope lane (user location tab: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT); exact sheave seat and envelope approximate."
           }
         ]
       },
@@ -19186,7 +19186,7 @@
           {
             "drawing": "QC component list 20 Nov 2026",
             "pdfPage": 1,
-            "note": "U1-C72: U1-C80: on the trolley corner at the trolley-rope lane (user location tab); exact sheave seat and envelope approximate."
+            "note": "U1-C72: U1-C81: on the trolley corner at the trolley-rope lane (user location tab: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT); exact sheave seat and envelope approximate."
           }
         ]
       },
@@ -19194,14 +19194,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          67.489999,
+          71.409998,
           52.330006,
-          0.969994
+          -1.130006
         ],
         "max": [
-          68.289999,
+          72.209998,
           53.129993,
-          1.130006
+          -0.969994
         ]
       },
       "cameraHint": null
@@ -19251,7 +19251,7 @@
           {
             "drawing": "QC component list 20 Nov 2026",
             "pdfPage": 1,
-            "note": "U1-C72: U1-C80: on the trolley corner at the trolley-rope lane (user location tab); exact sheave seat and envelope approximate."
+            "note": "U1-C72: U1-C81: on the trolley corner at the trolley-rope lane (user location tab: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT); exact sheave seat and envelope approximate."
           }
         ]
       },
@@ -19261,12 +19261,12 @@
         "min": [
           71.389998,
           52.310006,
-          -1.130006
+          0.969993
         ],
         "max": [
           72.229998,
           53.149993,
-          -0.969993
+          1.130006
         ]
       },
       "cameraHint": null
@@ -19316,7 +19316,7 @@
           {
             "drawing": "QC component list 20 Nov 2026",
             "pdfPage": 1,
-            "note": "U1-C72: U1-C80: on the trolley corner at the trolley-rope lane (user location tab); exact sheave seat and envelope approximate."
+            "note": "U1-C72: U1-C81: on the trolley corner at the trolley-rope lane (user location tab: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT); exact sheave seat and envelope approximate."
           }
         ]
       },
@@ -19324,12 +19324,12 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          71.389998,
+          67.469999,
           52.310006,
           0.969993
         ],
         "max": [
-          72.229998,
+          68.309999,
           53.149993,
           1.130006
         ]
@@ -19427,11 +19427,6 @@
             "drawing": "ZT2-020935-00",
             "pdfPage": 1,
             "note": "trolley wheel assembly: split pillow block and spherical aligning bearing per wheel (manual 1.3.3.6)"
-          },
-          {
-            "drawing": "QC component list 20 Nov 2026",
-            "pdfPage": 1,
-            "note": "U1-C72: U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged."
           }
         ]
       },
@@ -19439,14 +19434,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          67.479997,
+          71.92,
           52.625003,
-          3.289998
+          -3.390002
         ],
         "max": [
-          67.779997,
+          72.22,
           52.925,
-          3.390002
+          -3.289998
         ]
       },
       "cameraHint": null
@@ -19487,11 +19482,6 @@
             "drawing": "ZT2-020935-00",
             "pdfPage": 1,
             "note": "trolley wheel assembly: split pillow block and spherical aligning bearing per wheel (manual 1.3.3.6)"
-          },
-          {
-            "drawing": "QC component list 20 Nov 2026",
-            "pdfPage": 1,
-            "note": "U1-C72: U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged."
           }
         ]
       },
@@ -19501,12 +19491,12 @@
         "min": [
           71.92,
           52.625003,
-          -3.390002
+          3.289998
         ],
         "max": [
           72.22,
           52.925,
-          -3.289998
+          3.390002
         ]
       },
       "cameraHint": null
@@ -19547,11 +19537,6 @@
             "drawing": "ZT2-020935-00",
             "pdfPage": 1,
             "note": "trolley wheel assembly: split pillow block and spherical aligning bearing per wheel (manual 1.3.3.6)"
-          },
-          {
-            "drawing": "QC component list 20 Nov 2026",
-            "pdfPage": 1,
-            "note": "U1-C72: U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged."
           }
         ]
       },
@@ -19559,12 +19544,12 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          71.92,
+          67.479997,
           52.625003,
           3.289998
         ],
         "max": [
-          72.22,
+          67.779997,
           52.925,
           3.390002
         ]
@@ -20877,11 +20862,6 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
-          },
-          {
-            "drawing": "QC component list 20 Nov 2026",
-            "pdfPage": 1,
-            "note": "U1-C72: U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged."
           }
         ]
       },
@@ -20889,14 +20869,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          73.095003,
+          74.405,
           52.430004,
-          3.159998
+          -3.240002
         ],
         "max": [
-          73.395003,
+          74.705,
           52.73,
-          3.240002
+          -3.159998
         ]
       },
       "cameraHint": null
@@ -20942,11 +20922,6 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
-          },
-          {
-            "drawing": "QC component list 20 Nov 2026",
-            "pdfPage": 1,
-            "note": "U1-C72: U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged."
           }
         ]
       },
@@ -20956,12 +20931,12 @@
         "min": [
           74.405,
           52.430004,
-          -3.240002
+          3.159998
         ],
         "max": [
           74.705,
           52.73,
-          -3.159998
+          3.240002
         ]
       },
       "cameraHint": null
@@ -21007,11 +20982,6 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
-          },
-          {
-            "drawing": "QC component list 20 Nov 2026",
-            "pdfPage": 1,
-            "note": "U1-C72: U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged."
           }
         ]
       },
@@ -21019,12 +20989,12 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          74.405,
+          73.095003,
           52.430004,
           3.159998
         ],
         "max": [
-          74.705,
+          73.395003,
           52.73,
           3.240002
         ]
@@ -21132,11 +21102,6 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
-          },
-          {
-            "drawing": "QC component list 20 Nov 2026",
-            "pdfPage": 1,
-            "note": "U1-C72: U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged."
           }
         ]
       },
@@ -21144,14 +21109,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          73.155003,
+          74.465,
           52.490003,
-          3.284999
+          -3.355001
         ],
         "max": [
-          73.335003,
+          74.645,
           52.670001,
-          3.355001
+          -3.284999
         ]
       },
       "cameraHint": null
@@ -21197,11 +21162,6 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
-          },
-          {
-            "drawing": "QC component list 20 Nov 2026",
-            "pdfPage": 1,
-            "note": "U1-C72: U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged."
           }
         ]
       },
@@ -21211,12 +21171,12 @@
         "min": [
           74.465,
           52.490003,
-          -3.355001
+          3.284999
         ],
         "max": [
           74.645,
           52.670001,
-          -3.284999
+          3.355001
         ]
       },
       "cameraHint": null
@@ -21262,11 +21222,6 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
-          },
-          {
-            "drawing": "QC component list 20 Nov 2026",
-            "pdfPage": 1,
-            "note": "U1-C72: U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged."
           }
         ]
       },
@@ -21274,12 +21229,12 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          74.465,
+          73.155003,
           52.490003,
           3.284999
         ],
         "max": [
-          74.645,
+          73.335003,
           52.670001,
           3.355001
         ]
@@ -21387,11 +21342,6 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
-          },
-          {
-            "drawing": "QC component list 20 Nov 2026",
-            "pdfPage": 1,
-            "note": "U1-C72: U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged."
           }
         ]
       },
@@ -21399,14 +21349,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          0.495,
+          1.805,
           52.430004,
-          3.159998
+          -3.240002
         ],
         "max": [
-          0.795,
+          2.105,
           52.73,
-          3.240002
+          -3.159998
         ]
       },
       "cameraHint": null
@@ -21452,11 +21402,6 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
-          },
-          {
-            "drawing": "QC component list 20 Nov 2026",
-            "pdfPage": 1,
-            "note": "U1-C72: U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged."
           }
         ]
       },
@@ -21466,12 +21411,12 @@
         "min": [
           1.805,
           52.430004,
-          -3.240002
+          3.159998
         ],
         "max": [
           2.105,
           52.73,
-          -3.159998
+          3.240002
         ]
       },
       "cameraHint": null
@@ -21517,11 +21462,6 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
-          },
-          {
-            "drawing": "QC component list 20 Nov 2026",
-            "pdfPage": 1,
-            "note": "U1-C72: U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged."
           }
         ]
       },
@@ -21529,12 +21469,12 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          1.805,
+          0.495,
           52.430004,
           3.159998
         ],
         "max": [
-          2.105,
+          0.795,
           52.73,
           3.240002
         ]
@@ -21642,11 +21582,6 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
-          },
-          {
-            "drawing": "QC component list 20 Nov 2026",
-            "pdfPage": 1,
-            "note": "U1-C72: U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged."
           }
         ]
       },
@@ -21654,14 +21589,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          0.555,
+          1.865,
           52.490003,
-          3.284999
+          -3.355001
         ],
         "max": [
-          0.735,
+          2.045,
           52.670001,
-          3.355001
+          -3.284999
         ]
       },
       "cameraHint": null
@@ -21707,11 +21642,6 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
-          },
-          {
-            "drawing": "QC component list 20 Nov 2026",
-            "pdfPage": 1,
-            "note": "U1-C72: U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged."
           }
         ]
       },
@@ -21721,12 +21651,12 @@
         "min": [
           1.865,
           52.490003,
-          -3.355001
+          3.284999
         ],
         "max": [
           2.045,
           52.670001,
-          -3.284999
+          3.355001
         ]
       },
       "cameraHint": null
@@ -21772,11 +21702,6 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
-          },
-          {
-            "drawing": "QC component list 20 Nov 2026",
-            "pdfPage": 1,
-            "note": "U1-C72: U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged."
           }
         ]
       },
@@ -21784,12 +21709,12 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          1.865,
+          0.555,
           52.490003,
           3.284999
         ],
         "max": [
-          2.045,
+          0.735,
           52.670001,
           3.355001
         ]

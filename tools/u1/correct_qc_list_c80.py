@@ -10,7 +10,8 @@ Writes:
 The file is edited at XML level so the drawing tabs, styles, yellow fills and the external link survive (openpyxl would drop
 the shapes). User answers, 20 Nov 2026: keep the list as given (no added items); oil-change rows move to their unit with an
 "Oil change" tag; No. 1 / 01 is at the gate house end; catenary wheels use the trolley pattern (1-2 landside, 1/3 gate house
-end); corrected copy in outputs/.
+end); corrected copy in outputs/. U1-C81: the user then adjusted the tabs' numbering in their own file (1 land GH, 2 sea GH,
+3 sea SAGT, 4 land SAGT; labelled hoist sheave screenshot); the labels are kept as drawn.
 
 Run: python -I tools/u1/correct_qc_list_c80.py
 """
@@ -317,43 +318,46 @@ def add_note(xml, ref_name, new_id, name, col0, row0, col1, row1, text, size=100
     return xml.replace('</xdr:wsDr>', a + '</xdr:wsDr>')
 
 drw = {}
-# Catenary tab: renumber to the trolley pattern (1 landside gate house, 2 landside SAGT, 3 seaside gate house, 4 seaside SAGT)
+# U1-C81: the user adjusted the tabs themselves (20 Nov 2026): trolley wheels / bearings, trolley sheaves and catenary wheels run round
+# the trolley (1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT), and the Hoist Sheaves tab has a labelled model screenshot. The labels are
+# kept as the user drew them; only end labels and numbering notes are added.
 d3 = z.read('xl/drawings/drawing3.xml').decode('utf-8')
-for shape, txt in [('Oval 4', 'Wheel 1'), ('Oval 5', 'Wheel 3'), ('Oval 6', 'Wheel 4'), ('Oval 7', 'Wheel 2'),
-                   ('Oval 11', 'Wheel 1'), ('Oval 12', 'Wheel 3'), ('Oval 13', 'Wheel 4'), ('Oval 14', 'Wheel 2')]:
-    d3 = set_text(d3, shape, txt)
-d3 = add_note(d3, 'TextBox 16', 900, 'C80 note', 6, 31, 25, 35,
-              'Corrected 20 Nov 2026 (user answer): catenary wheels and bearings follow the trolley pattern -\n'
-              'Wheel 1 landside / gate house end, 2 landside / SAGT end, 3 seaside / gate house end, 4 seaside / SAGT end.\n'
+for shape, txt in [('Oval 4', 'Wheel 1'), ('Oval 5', 'Wheel 2'), ('Oval 6', 'Wheel 3'), ('Oval 7', 'Wheel 4'),
+                   ('Oval 11', 'Wheel1'), ('Oval 12', 'Wheel2'), ('Oval 13', 'Wheel 3'), ('Oval 14', 'Wheel 4')]:
+    assert re.search(r'name="%s"(?:(?!</xdr:sp>).)*?<a:t>%s</a:t>' % (shape, txt), d3, re.S), ('user label changed', shape, txt)
+d3 = add_note(d3, 'TextBox 16', 900, 'C81 note', 6, 31, 25, 35,
+              'Numbering (user tab, 20 Nov 2026): catenary wheels and bearings follow the trolley -\n'
+              'Wheel 1 landside / gate house end, 2 seaside / gate house end, 3 seaside / SAGT end, 4 landside / SAGT end.\n'
               'Catenary sheaves: Front Sheave 1 / 2 = list 05 / 06, Rear Sheave 1 / 2 = list 07 / 08 (1 = gate house end).')
 drw['xl/drawings/drawing3.xml'] = d3
-log.append(('tab', 'Catenery tab', 'Wheel labels renumbered: top-left 3->1, top-right 4->3, bottom-right 2->4, bottom-left 1->2 (both catenary trolleys); note added', 'User answer: trolley pattern'))
+log.append(('tab', 'Catenery tab', 'Numbering note added (wheel labels as adjusted by the user: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT)', 'User tab'))
 # Trolley tab: mark the ends
 d2 = z.read('xl/drawings/drawing2.xml').decode('utf-8')
+for shape, txt in [('Oval 7', 'Sheave 1'), ('Oval 4', 'Sheave 2'), ('Oval 5', 'Sheave 3'), ('Oval 6', 'Sheave 4'), ('TextBox 16', 'Trolley Wheel 1'), ('TextBox 13', 'Trolley Wheel 2')]:
+    sp = re.search(r'name="%s".*?</xdr:sp>' % shape, d2, re.S).group(0)
+    assert ''.join(re.findall(r'<a:t>([^<]*)</a:t>', sp)).startswith(txt), ('user label changed', shape, txt)
 d2 = add_note(d2, 'TextBox 2', 900, 'C80 gate house end', 3, 16, 6, 19, 'Gate House End', 1100)
 d2 = add_note(d2, 'TextBox 2', 901, 'C80 SAGT end', 13, 16, 16, 19, 'SAGT End', 1100)
-d2 = add_note(d2, 'TextBox 2', 902, 'C80 note', 3, 33, 16, 36,
-              'Confirmed 20 Nov 2026: No. 1 is at the gate house end (left).\n'
-              'Wheels / bearings: 1 landside GH, 2 landside SAGT, 3 seaside GH, 4 seaside SAGT. Trolley sheaves 1-4 on the trolley corners, same pattern.')
+d2 = add_note(d2, 'TextBox 2', 902, 'C81 note', 3, 33, 16, 36,
+              'Numbering (user tab, 20 Nov 2026): No. 1 is at the gate house end (left).\n'
+              'Wheels / bearings and trolley sheaves 1-4: 1 landside GH, 2 seaside GH, 3 seaside SAGT, 4 landside SAGT.')
 drw['xl/drawings/drawing2.xml'] = d2
-log.append(('tab', 'Trolley Wheel & Sheaves tab', 'Gate House End / SAGT End labels and a numbering note added', 'User answer: No. 1 at the gate house end'))
-# Hoist sheaves tab: numbering note under the picture
+log.append(('tab', 'Trolley Wheel & Sheaves tab', 'Gate House End / SAGT End labels and a numbering note added (labels as adjusted by the user)', 'User answer: No. 1 at the gate house end'))
+# Hoist sheaves tab: numbering note under the original picture (the user's labelled screenshot sits to its right)
 d1 = z.read('xl/drawings/drawing1.xml').decode('utf-8')
-if 'name="TextBox' in d1:
-    ref = re.search(r'name="(TextBox[^"]*)"', d1).group(1)
-d1n = d1
-# the hoist tab only has text boxes inside a group; build a stand-alone anchor from the trolley tab's text box instead
+assert 'name="Picture 23"' in d1 and '<a:t>04(ii)</a:t>' in d1, 'user screenshot missing'
+# the hoist tab has no stand-alone text box; build the note anchor from the trolley tab's text box
 tb_anchor = re.search(r'<xdr:twoCellAnchor[^>]*>(?:(?!</xdr:twoCellAnchor>).)*?name="TextBox 2".*?</xdr:twoCellAnchor>', z.read('xl/drawings/drawing2.xml').decode('utf-8'), re.S).group(0)
 tmp = '<xdr:wsDr>' + tb_anchor + '</xdr:wsDr>'
-tmp = add_note(tmp, 'TextBox 2', 900, 'C80 note', 1, 22, 10, 27,
-               'Confirmed 20 Nov 2026: 01 is at the gate house end.\n'
+tmp = add_note(tmp, 'TextBox 2', 900, 'C81 note', 1, 22, 10, 28,
+               'Numbering (user screenshot, right; 20 Nov 2026): 01 is at the gate house end.\n'
+               'Trolley hoist sheaves, one pair per corner: 01 landside GH, 02 seaside GH, 03 seaside SAGT, 04 landside SAGT;\n'
+               '(i) is the sheave of the pair on the gate house side, (ii) the one on the SAGT side.\n'
                'Back-reach sheaves 01-04 (on the TLS cylinders) run from the gate house end.\n'
-               'Trolley sheaves: 01 and 04 at the gate house end, 02 and 03 at the SAGT end; (i) landside shaft, (ii) seaside shaft.\n'
                'Headblock sheaves: 01 landside GH, 02 landside SAGT, 03 seaside SAGT, 04 seaside GH. The four unlabelled sheaves are the boom-tip hoist sheaves.')
 note = tmp[len('<xdr:wsDr>') + len(tb_anchor):-len('</xdr:wsDr>')]
-d1n = d1.replace('</xdr:wsDr>', note + '</xdr:wsDr>')
-drw['xl/drawings/drawing1.xml'] = d1n
-log.append(('tab', 'Hoist Sheaves tab', 'Numbering note added under the picture', 'User answer: 01 at the gate house end'))
+drw['xl/drawings/drawing1.xml'] = d1.replace('</xdr:wsDr>', note + '</xdr:wsDr>')
+log.append(('tab', 'Hoist Sheaves tab', 'Numbering note added under the original picture (the user\'s labelled screenshot defines the trolley hoist sheaves)', 'User tab'))
 
 # ------------------------------------------------------------------------------------------------ 7. change log sheet
 log_rows = [('#', 'List row (original)', 'Row in this copy', 'Item', 'Change', 'Reason')]

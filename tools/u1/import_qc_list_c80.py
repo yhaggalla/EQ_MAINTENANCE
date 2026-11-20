@@ -11,7 +11,8 @@ Writes (generated, do not edit by hand):
 
 User answers (20 Nov 2026): every row of the new list is an "Excel item" (the tick shows only them); yellow rows are the major
 tracked components ("Major" badge); oil-change rows sit at their unit with an "Oil change" tag; nothing is added beyond the list;
-No. 1 / 01 is at the gate house end (-Z); catenary wheels follow the trolley pattern. Parts that are not in the list stay in the
+No. 1 / 01 is at the gate house end (-Z); catenary wheels follow the trolley pattern. U1-C81: the user's adjusted tabs number
+trolley wheels, bearings, trolley sheaves, hoist sheave pairs and catenary wheels 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT. Parts that are not in the list stay in the
 tree (shown when the tick is off). A list row that has no own model part is a list item shown at its unit in 3D (anchorKey).
 
 Run: python -I tools/u1/import_qc_list_c80.py
@@ -78,7 +79,7 @@ assert len({s['id'] for s in subgroups}) == len(subgroups)
 MAP = {}
 for i in range(4):
     MAP[5 + i] = 'reeving.trolley-sheave.%d' % (i + 1)                       # moved onto the trolley corners in the model (C80)
-    MAP[9 + i] = ['trolley.wheel.ls-b.1', 'trolley.wheel.ls-a.1', 'trolley.wheel.ws-b.1', 'trolley.wheel.ws-a.1'][i]  # 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT
+    MAP[9 + i] = ['trolley.wheel.ls-b.1', 'trolley.wheel.ws-b.1', 'trolley.wheel.ws-a.1', 'trolley.wheel.ls-a.1'][i]  # C81: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT
     MAP[13 + i] = 'trolley.wheel-bearing.%d' % (i + 1)
     MAP[93 + i] = 'trolley.buffers.%d' % (i + 1)                              # 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT
     MAP[102 + i] = 'headblock.hoist-sheave.%d' % (i + 1)
@@ -317,7 +318,7 @@ doc = {'schemaVersion': 2, 'change': 'U1-C80', 'decision': 'D-230', 'generatedBy
        'source': {'file': LIST.relative_to(ROOT).as_posix(), 'sha256': hashlib.sha256(LIST.read_bytes()).hexdigest(),
                   'userFile': 'documents/QC Major Components Update 20_11_2026.xlsx', 'sheet': 'QC', 'rows': len(rows),
                   'basis': 'assets/reference/qc-component-hierarchy-c70.json', 'modelManifest': MANIFEST.relative_to(ROOT).as_posix()},
-       'orientation': {**c70['orientation'], 'numbering': 'No. 1 / 01 at the gate house end (-Z); trolley and catenary wheels 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT'},
+       'orientation': {**c70['orientation'], 'numbering': 'No. 1 / 01 at the gate house end (-Z); trolley wheels, bearings, trolley sheaves, hoist sheave pairs and catenary wheels 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT; hoist sheave (i) on the gate house side of its pair'},
        'mechanisms': mechs, 'groups': groups, 'subgroups': subgroups, 'items': items,
        'systemPlacement': {'byCode': by_code, 'byKey': by_key}, 'counts': counts}
 OUT_JSON.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')

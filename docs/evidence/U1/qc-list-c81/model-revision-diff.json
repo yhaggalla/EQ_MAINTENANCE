@@ -1,0 +1,125 @@
+{
+  "base": "HEAD",
+  "baseAsset": {
+    "sha256": "cc662dc5e906795c8580b4b9a1a9ae43810ebd961be3ab1741abd7badb516ba6",
+    "bytes": 4214340,
+    "nodes": 411
+  },
+  "revised": {
+    "revision": 17,
+    "sha256": "4220624e854a3ec4ae3a5b8b7cf8c8d79a52444c1cd1de5f96352b58bf32d3e8",
+    "bytes": 4214340,
+    "nodes": 411
+  },
+  "summary": {
+    "added": 0,
+    "removed": 0,
+    "changed": 25,
+    "identityChanges": 0
+  },
+  "note": "Draft v1 revised in place (no binding active). Keys, kinds, classification and instancing of existing nodes are unchanged unless listed; bounds changes are geometry corrections.",
+  "added": [],
+  "removed": [],
+  "changed": [
+    {
+      "key": "trolley.hoist-sheave.1-ii",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.2-i",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.2-ii",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.3-i",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.3-ii",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.4-i",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.4-ii",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-sheave.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-sheave.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-sheave.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel-bearing.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel-bearing.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel-bearing.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.wheel.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.wheel.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.wheel.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.bearing.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.bearing.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.bearing.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.4",
+      "boundsChanged": true
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "generatedFrom": "artifacts/models/cict-j526a-sts-scene/1/manifest.json",
+  "sha256": "4220624e854a3ec4ae3a5b8b7cf8c8d79a52444c1cd1de5f96352b58bf32d3e8",
+  "synthetic": true,
+  "results": [
+    {
+      "id": "QC01-v1-exact-binding",
+      "rule": "B2,B3,B4,B5",
+      "pass": true,
+      "detail": {
+        "positions": 376,
+        "exactKey": 376,
+        "problems": [],
+        "newlyUnboundNodes": []
+      }
+    },
+    {
+      "id": "QC01-hotspots-to-sub-instances",
+      "rule": "B4 (hotspot)",
+      "pass": true,
+      "detail": "19 hotspots resolve to sub instances of QC01"
+    },
+    {
+      "id": "QC02-v1-exact-binding",
+      "rule": "B2,B3,B4,B5",
+      "pass": true,
+      "detail": {
+        "positions": 376,
+        "exactKey": 376,
+        "problems": [],
+        "newlyUnboundNodes": []
+      }
+    },
+    {
+      "id": "QC02-hotspots-to-sub-instances",
+      "rule": "B4 (hotspot)",
+      "pass": true,
+      "detail": "19 hotspots resolve to sub instances of QC02"
+    },
+    {
+      "id": "two-equipment-independent",
+      "rule": "B8 / HIS01",
+      "pass": true,
+      "detail": {
+        "nodeKey": "hoist.drive.motor.a",
+        "QC01": "pp-q01-057",
+        "QC02": "pp-q02-057",
+        "sharedPositionIds": 0
+      }
+    },
+    {
+      "id": "reordered-scene-same-identities",
+      "rule": "VIS05",
+      "pass": true,
+      "detail": {
+        "keyedNodes": 145,
+        "identicalResolutions": true,
+        "wouldBreakIfIndexBased": "124 of 145 nodes change index after reordering"
+      }
+    },
+    {
+      "id": "instanced-identity-via-map",
+      "rule": "DATA s10.3 instanceMaps",
+      "pass": true,
+      "detail": {
+        "carrier": "gantry.wheels.instanced",
+        "instanceId": 2,
+        "key": "gantry.wheel.ws-a.3",
+        "QC01": "pp-q01-105",
+        "QC02": "pp-q02-105"
+      }
+    },
+    {
+      "id": "v2-orphans-reported",
+      "rule": "B6",
+      "pass": true,
+      "detail": {
+        "orphans": [
+          {
+            "positionId": "pp-q01-057",
+            "previousNode": "hoist.drive.motor.a"
+          },
+          {
+            "positionId": "pp-q01-079",
+            "previousNode": "trolley.wheel.ls-a.1"
+          }
+        ],
+        "newlyUnboundNodes": [
+          "hoist.drive.motor-a",
+          "trolley.frame.extension"
+        ]
+      }
+    },
+    {
+      "id": "v2-no-fuzzy-match",
+      "rule": "B2",
+      "pass": true,
+      "detail": "renamed node with an identical label is NOT matched automatically"
+    },
+    {
+      "id": "v2-activation-refused-while-orphans",
+      "rule": "B6",
+      "pass": true,
+      "detail": {
+        "canActivate": false,
+        "unresolved": [
+          "pp-q01-057",
+          "pp-q01-079"
+        ]
+      }
+    },
+    {
+      "id": "v2-admin-repair-activates",
+      "rule": "B3,B6,B7",
+      "pass": true,
+      "detail": {
+        "changed": [
+          {
+            "positionId": "pp-q01-057",
+            "from": "hoist.drive.motor.a",
+            "to": "hoist.drive.motor-a"
+          }
+        ],
+        "noVisual": [
+          {
+            "positionId": "pp-q01-079",
+            "nodeKey": null,
+            "mode": "noVisual",
+            "note": "wheel removed from model v2 (simulated); reachable through the tree"
+          }
+        ],
+        "positionIdsUnchanged": true,
+        "note": "activation changes no position, installation, job or history row (B7): history stays on position IDs"
+      }
+    }
+  ],
+  "summary": {
+    "passed": 11,
+    "failed": 0
+  }
+}

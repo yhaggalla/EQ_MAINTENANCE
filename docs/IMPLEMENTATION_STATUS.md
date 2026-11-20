@@ -1,5 +1,7 @@
 # Implementation status
 
+**20 November 2026 U1-C81 / D-231:** model revision 17 follows the user's adjusted location-tab numbering: trolley wheels / bearings, trolley sheaves, hoist sheave pairs and catenary wheels 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT; hoist sheave (i) on the gate house side of its pair; headblock unchanged. Corrected copy and app tree rebuilt. Checks: C80 9/9 (L5 updated), model 26/26, floating 0, bindings 11/11, unified viewer 11/11, C66 14/14, C69 17/17, C68 13/13, C63 browser 68/68. Evidence `docs/evidence/U1/qc-list-c81/REPORT.md`. Prototype only; U1 remains NOT APPROVED.
+
 **20 November 2026 U1-C80 / D-230:** QC tree replaced by the user's updated component list (Mechanism > Major Assembly > Sub Assembly > Major Component; 400 rows = "Excel items", 118 Major, 11 Oil change at their unit); corrected copy `outputs/QC Major Components Update 20_11_2026 - corrected.xlsx` (Change Log tab); model revision 16 follows the location tabs. Checks: C80 9/9, model 26/26, bindings 11/11, floating 0, unified viewer 11/11, C66 14/14, C69 17/17, C63 browser 68/68. Evidence `docs/evidence/U1/qc-list-c80/REPORT.md`. Prototype only; U1 remains NOT APPROVED.
 
 **12 November 2026 U1-C79 / D-229:** EQ Jobs rearranged to match the EQ Fleet tab: filter tiles, one filter bar, grouped compact spare-part table, compact job cards (Update progress + more menu, eye switch), EQ status grouped with Isolated first and a collapsed history; descriptions moved to tooltips (UX_SPEC 16.1). Prototype only; U1 remains NOT APPROVED.

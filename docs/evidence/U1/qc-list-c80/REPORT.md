@@ -48,6 +48,8 @@
 
 ## 3. Model (draft v1 revision 16)
 
+> Numbering superseded by U1-C81 (`../qc-list-c81/REPORT.md`): the user adjusted the tabs to 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT, hoist sheave pairs per corner. Assumptions 1-2 of section 4 are replaced by the user's tabs.
+
 `fitted-components.mjs` holds the corrections, so a later import cannot undo them:
 
 | Part | Before (C70 / C72) | Now (user's tabs) |

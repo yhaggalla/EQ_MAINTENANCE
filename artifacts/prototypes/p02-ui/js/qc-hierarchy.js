@@ -8,7 +8,7 @@ EQ.qcHierarchy = {
  },
  "source": {
   "file": "outputs/QC Major Components Update 20_11_2026 - corrected.xlsx",
-  "sha256": "4166e638a004ea6a218310d0313cc5df1fb976a09d073bb40ca24d335c239d13",
+  "sha256": "adc61d01e2462e91988127e83377b15880ddc2bd1dbb8c1d139784d52465483c",
   "userFile": "documents/QC Major Components Update 20_11_2026.xlsx",
   "sheet": "QC",
   "rows": 400,
@@ -20,7 +20,7 @@ EQ.qcHierarchy = {
   "sagtEnd": "+Z (a side)",
   "lhs": "gate house end, looking from the back reach to the sea",
   "frontCatenary": "seaside (waterside) catenary trolley",
-  "numbering": "No. 1 / 01 at the gate house end (-Z); trolley and catenary wheels 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT"
+  "numbering": "No. 1 / 01 at the gate house end (-Z); trolley wheels, bearings, trolley sheaves, hoist sheave pairs and catenary wheels 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT; hoist sheave (i) on the gate house side of its pair"
  },
  "mechanisms": [
   {
@@ -1339,15 +1339,15 @@ EQ.qcHierarchy = {
    "anchorKey": null
   },
   {
-   "key": "trolley.wheel.ls-a.1",
+   "key": "trolley.wheel.ws-b.1",
    "name": "Trolley wheel 02",
    "excelName": "Trolley wheel 02",
    "subgroupId": "s-trolley-trolley-trolley-wheel",
    "excel": true,
    "origin": "list",
-   "excelRow": 12,
+   "excelRow": 10,
    "manualRef": null,
-   "location": "back (landside), SAGT end",
+   "location": "front (seaside), gate house end",
    "code": "021",
    "binding": "existing",
    "note": "Numbered like the catenary wheels in the workbook (1 back gate house, 2 front gate house, 3 front SAGT, 4 back SAGT); to confirm",
@@ -1369,15 +1369,15 @@ EQ.qcHierarchy = {
    "anchorKey": null
   },
   {
-   "key": "trolley.wheel.ws-b.1",
+   "key": "trolley.wheel.ws-a.1",
    "name": "Trolley wheel 03",
    "excelName": "Trolley wheel 03",
    "subgroupId": "s-trolley-trolley-trolley-wheel",
    "excel": true,
    "origin": "list",
-   "excelRow": 10,
+   "excelRow": 11,
    "manualRef": null,
-   "location": "front (seaside), gate house end",
+   "location": "front (seaside), SAGT end",
    "code": "021",
    "binding": "existing",
    "note": "Numbered like the catenary wheels in the workbook (1 back gate house, 2 front gate house, 3 front SAGT, 4 back SAGT); to confirm",
@@ -1399,15 +1399,15 @@ EQ.qcHierarchy = {
    "anchorKey": null
   },
   {
-   "key": "trolley.wheel.ws-a.1",
+   "key": "trolley.wheel.ls-a.1",
    "name": "Trolley wheel 04",
    "excelName": "Trolley wheel 04",
    "subgroupId": "s-trolley-trolley-trolley-wheel",
    "excel": true,
    "origin": "list",
-   "excelRow": 11,
+   "excelRow": 12,
    "manualRef": null,
-   "location": "front (seaside), SAGT end",
+   "location": "back (landside), SAGT end",
    "code": "021",
    "binding": "existing",
    "note": "Numbered like the catenary wheels in the workbook (1 back gate house, 2 front gate house, 3 front SAGT, 4 back SAGT); to confirm",

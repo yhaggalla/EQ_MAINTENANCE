@@ -14,12 +14,15 @@ export function fitComponents({ S, kit, THREE, P, components, context: C }) {
     S.instanced(name, { parentKey, modes: ['overall', 'technical'] }, draw, list);
   };
   const trolley = [];
-  // U1-C80 (user's Hoist Sheaves tab, 20 Nov 2026): 01 and 04 at the gate house end (-Z), 02 and 03 at the SAGT end; (i) landside shaft,
-  // (ii) seaside shaft. C72 had 01/02 at the gate house end.
-  for (let n = 1; n <= 4; n++) for (const [suffix, x, lanes] of [['i', C.XT - C.SO, C.LANE_LS], ['ii', C.XT + C.SO, C.LANE_WS]]) {
-    const s = n === 1 || n === 4 ? -1 : 1, lane = n === 1 || n === 2 ? 1 : 0;
-    trolley.push({ ...metadata(`trolley.hoist-sheave.${n}-${suffix}`, 'J526A0200', 'Owns one of the eight existing dia 1000 sheaves on four shafts; no duplicate proxy. Shaft height scaled; workbook numbering retained.', 'drawing-derived'),
-      matrix: tr([x, C.yTSh, s * (C.ZH + lanes[lane])]) });
+  // U1-C81 (user's labelled model screenshot on the Hoist Sheaves tab, 20 Nov 2026): one sheave pair per corner, 01 landside gate house,
+  // 02 seaside gate house, 03 seaside SAGT, 04 landside SAGT; (i) is the sheave of the pair nearer the gate house end (-Z), (ii) the one
+  // nearer the SAGT end. The eight sheave positions are unchanged; only their numbering moves. (C80 had 01/04 GH, 02/03 SAGT, (i) landside.)
+  for (let n = 1; n <= 4; n++) {
+    const land = n === 1 || n === 4, s = n <= 2 ? -1 : 1, x = land ? C.XT - C.SO : C.XT + C.SO, lanes = land ? C.LANE_LS : C.LANE_WS;
+    // lane 1 is the outer sheave of a pair (larger |z|): at the gate house end that is the gate-house-side one
+    for (const [suffix, lane] of [['i', s < 0 ? 1 : 0], ['ii', s < 0 ? 0 : 1]])
+      trolley.push({ ...metadata(`trolley.hoist-sheave.${n}-${suffix}`, 'J526A0200', 'Owns one of the eight existing dia 1000 sheaves on four shafts; no duplicate proxy. Shaft height scaled; workbook numbering retained.', 'drawing-derived'),
+        matrix: tr([x, C.yTSh, s * (C.ZH + lanes[lane])]) });
   }
   instances('trolley.hoist-sheaves.instanced', 'container.trolley', trolley,
     g => g.add('steel', ...sheave([0, 0, 0], 'z', P('trolleyMainSheaveDia'), .07, 28)));
@@ -67,18 +70,15 @@ export function fitComponents({ S, kit, THREE, P, components, context: C }) {
     move('boom.collision.switches.' + i, [C.tripX0, C.G_TOP + .43, s * (C.ZG + C.GW / 2 + .05)], 'J526A6300', 'Switch on the rear support upright; not at an unsupported cable end. Small envelope simplified.');
     move('gantry.buffer.limit-switches.' + i, [.30, 1.75, s * (C.ZB + 4.65)], 'J526A0600', 'Switch at the outer equalizer, with its base on the frame; exact location approximate.');
   }
-  // U1-C80: numbering of the user's component list and location tabs (20 Nov 2026), trolley pattern for trolley and catenary wheels:
-  // 1 landside gate house, 2 landside SAGT, 3 seaside gate house, 4 seaside SAGT. C70 used 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT,
-  // so number n takes the C70 position of number FROM[n]; keys (and any records on them) keep their number.
-  const FROM = { 2: 4, 3: 2, 4: 3 };
-  for (const pre of ['trolley.wheel-bearing.', 'trolley.catenary-front.wheel.', 'trolley.catenary-front.bearing.', 'trolley.catenary-rear.wheel.', 'trolley.catenary-rear.bearing.'])
-    for (const n of [2, 3, 4]) move(pre + n, byKey.get(pre + FROM[n]).shape.c, 'QC component list 20 Nov 2026', 'U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged.');
-  // Trolley sheaves 1-4 sit on the trolley corners (Trolley Wheel & Sheaves tab), at the trolley-rope lanes beside the rope clamps:
-  // 1 landside GH, 2 landside SAGT, 3 seaside GH, 4 seaside SAGT. C70 drew them at the girder tail / boom tip.
+  // U1-C81: the user's location tabs (20 Nov 2026, adjusted) number trolley wheels, bearings, trolley sheaves and catenary wheels round the
+  // trolley: 1 landside gate house, 2 seaside gate house, 3 seaside SAGT, 4 landside SAGT. That is the C70 order of the wheel bearings and
+  // catenary wheels / bearings, so the C80 position swap is withdrawn and they keep their C70 positions.
+  // Trolley sheaves 1-4 sit on the trolley corners (Trolley Wheel & Sheaves tab), at the trolley-rope lanes beside the rope clamps, in the
+  // same order. C70 drew them at the girder tail / boom tip.
   for (let i = 1; i <= 4; i++) {
-    const land = i <= 2, x = C.XT + (land ? -P('trolleyEqualizerSheaveXLandside') + 0.45 : P('trolleyEqualizerSheaveXWaterside') - 0.45);
-    move('reeving.trolley-sheave.' + i, [x, C.RT + P('trolleyRopeAboveRail'), (i % 2 ? -1 : 1) * P('trolleyRopeLaneZ')], 'QC component list 20 Nov 2026',
-      'U1-C80: on the trolley corner at the trolley-rope lane (user location tab); exact sheave seat and envelope approximate.', { parentKey: 'container.trolley' });
+    const land = i === 1 || i === 4, x = C.XT + (land ? -P('trolleyEqualizerSheaveXLandside') + 0.45 : P('trolleyEqualizerSheaveXWaterside') - 0.45);
+    move('reeving.trolley-sheave.' + i, [x, C.RT + P('trolleyRopeAboveRail'), (i <= 2 ? -1 : 1) * P('trolleyRopeLaneZ')], 'QC component list 20 Nov 2026',
+      'U1-C81: on the trolley corner at the trolley-rope lane (user location tab: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT); exact sheave seat and envelope approximate.', { parentKey: 'container.trolley' });
   }
   // The extended-end stroke switches rested on the C70 tail trolley sheaves moved above; seat them on top of their cylinder's extended end.
   for (const i of [3, 4]) { const k = 'reeving.trolley-tension.proximity-switches.' + i, c0 = byKey.get(k).shape.c, cy = byKey.get('reeving.trolley-tension.cylinder.' + (i - 2)).shape;

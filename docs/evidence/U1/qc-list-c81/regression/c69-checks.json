@@ -1,0 +1,76 @@
+{
+  "date": "2026-11-20T10:56:05.902Z",
+  "base": "http://127.0.0.1:5312/index.html",
+  "passed": 17,
+  "total": 17,
+  "results": [
+    {
+      "name": "J1 Bare EQ Jobs link opens Spare parts condition, listed first",
+      "pass": true
+    },
+    {
+      "name": "J2 Fleet > Jobs link and unknown tab land on Spare parts condition; other tabs and filters still work",
+      "pass": true
+    },
+    {
+      "name": "J3 Remembered Jobs route from before the change resolves to the new default; Daily work still redirects safely",
+      "pass": true
+    },
+    {
+      "name": "J4 Jobs register History expansion still lists revisions",
+      "pass": true
+    },
+    {
+      "name": "J5 Jobs flag chips filter the register and keep whole-selection counts",
+      "pass": true
+    },
+    {
+      "name": "H1 Only replaced cards offer History",
+      "pass": true
+    },
+    {
+      "name": "H2 History opens over the model, keeping the 3D session and the URL",
+      "pass": true
+    },
+    {
+      "name": "H3 Hoist rope shows its demo previous specs, removal date and job",
+      "pass": true
+    },
+    {
+      "name": "H4 Two replacements list both previous motors, newest removal first",
+      "pass": true
+    },
+    {
+      "name": "H5 Recording a replacement makes the removed original available in History",
+      "pass": true
+    },
+    {
+      "name": "H6 Escape closes the history and returns focus to its History button",
+      "pass": true
+    },
+    {
+      "name": "H7 Stays open across display modes; Close, a second History click, selecting a part and Reset close it",
+      "pass": true
+    },
+    {
+      "name": "H8 Management (read-only) sees History but no Update condition; without EQ Jobs access History is not offered",
+      "pass": true
+    },
+    {
+      "name": "H9 Other equipment types: RTG01 history lays over the viewport message",
+      "pass": true
+    },
+    {
+      "name": "H10 Phone: History in the Details drawer closes the drawer, shows the history over the viewer, Close returns to Details",
+      "pass": true
+    },
+    {
+      "name": "H12 Crane-view flag chips filter the cards, combine with search and survive a re-render",
+      "pass": true
+    },
+    {
+      "name": "H11 No script errors",
+      "pass": true
+    }
+  ]
+}

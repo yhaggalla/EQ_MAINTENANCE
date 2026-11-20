@@ -67,17 +67,21 @@ try {
     await shot('02-anchored-row');
   });
 
-  await step('L5 Numbering of the location tabs: No. 1 at the gate house end (-Z); trolley pattern 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT', async () => {
+  await step('L5 Numbering of the location tabs: No. 1 at the gate house end (-Z); round the trolley 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT (U1-C81)', async () => {
     const r = await ev(`(()=>{const it=(n,sub)=>EQ.qcHierarchy.items.find(i=>i.excel&&i.name.trim()===n&&(!sub||i.path[2]===sub));
       const C=(n,sub)=>{const b=EQ.qc.manifest.nodes.find(x=>x.key===it(n,sub).key).bounds;return [(b.min[0]+b.max[0])/2,(b.min[2]+b.max[2])/2]};
       const xc=((b)=>(b.min[0]+b.max[0])/2)(EQ.qc.manifest.nodes.find(n=>n.key==='trolley.frame').bounds);const q=(p)=>(p[0]<xc?'L':'S')+(p[1]<0?'G':'A');
       const four=(f)=>[1,2,3,4].map(f).join(',');const o=C('Front catenary wheel 01');return {
       wheel:four(n=>q(C('Trolley wheel 0'+n))),bearing:four(n=>q(C('Trolley Wheel Bearing 0'+n))),sheave:four(n=>q(C('Trolley sheave '+n))),
-      hb:four(n=>q(C('Sheave 0'+n,'Headblock'))),hs:four(n=>q(C('Hoist sheave 0'+n+'(i)'))[1]),
+      hb:four(n=>q(C('Sheave 0'+n,'Headblock'))),hs:four(n=>q(C('Hoist sheave 0'+n+'(i)'))),hs2:four(n=>q(C('Hoist sheave 0'+n+'(ii)'))),
+      hsOrder:[1,2,3,4].every(n=>C('Hoist sheave 0'+n+'(i)')[1]<C('Hoist sheave 0'+n+'(ii)')[1]),
       front:four(n=>{const p=C('Front catenary wheel 0'+n);return (p[0]<=o[0]+0.01?'L':'S')+(p[1]<0?'G':'A')}),
       brake1:C('Wheel Brake No 01','Wheel brake')[1]<0, br:[1,2,3,4].map(n=>C('Back-reach sheave 0'+n)[1])}})()`);
-    assert(r.wheel === 'LG,LA,SG,SA' && r.bearing === r.wheel && r.sheave === r.wheel && r.front === r.wheel, JSON.stringify(r));
-    assert(r.hb === 'LG,LA,SA,SG' && r.hs === 'G,A,A,G' && r.brake1 && r.br.every((z, i, a) => !i || z > a[i - 1]), JSON.stringify(r));
+    // U1-C81: the user's adjusted tabs run round the trolley (1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT); hoist sheave pairs follow the
+    // same corners with (i) on the gate house side of its pair
+    assert(r.wheel === 'LG,SG,SA,LA' && r.bearing === r.wheel && r.sheave === r.wheel && r.front === r.wheel, JSON.stringify(r));
+    assert(r.hs === r.wheel && r.hs2 === r.wheel && r.hsOrder, JSON.stringify(r));
+    assert(r.hb === 'LG,LA,SA,SG' && r.brake1 && r.br.every((z, i, a) => !i || z > a[i - 1]), JSON.stringify(r));
   });
 
   await step('L6 Mechanism scope: 3D labels start at the mechanisms and drill down; panels read through the mechanism', async () => {

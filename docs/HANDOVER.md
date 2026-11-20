@@ -1,5 +1,9 @@
 # Handover
 
+## QC numbering — 20 November 2026 (U1-C81 / D-231)
+
+The user relabelled the location tabs in their own file. Numbering lives in `fitted-components.mjs` (hoist sheave loop at the top; trolley sheave `move()` loop; the C80 `FROM` swap is removed) and in the importer `MAP` (rows 9-12 trolley wheels). `correct_qc_list_c80.py` now asserts the user's tab labels instead of rewriting them, and only adds end labels and notes. Model revision 17. Headblock numbering was not relabelled by the user (still the C80 reading). U1 NOT APPROVED.
+
 ## QC component list — 20 November 2026 (U1-C80 / D-230)
 
 The QC tree follows the user's list. Pipeline: `python -I tools/u1/correct_qc_list_c80.py` (user file -> corrected copy in `outputs/`, Change Log tab, XML-level so the drawing tabs survive) then `python -I tools/u1/import_qc_list_c80.py` (corrected copy + frozen `assets/reference/qc-component-hierarchy-c70.json` -> `qc-component-hierarchy.json` schema 2 and `js/qc-hierarchy.js`). Do not rerun the C70 importer (`import_qc_components.py`): it would regenerate `reference-components.mjs` from the old workbook against the current manifest. Mapping list row -> part key and the unit each anchored row is shown at are the `MAP` / `SUB_ANCHOR` / `ROW_ANCHOR` tables (keyed by the user's original row, column U). `qc-tree.js` adds the mechanism level (`mechs`, `chain`, `nodeKey`, `shortName`); `qc-viewer.mjs` resolves anchored rows through `nodeKey`. Location fixes are in `fitted-components.mjs` (revision 16). Open assumptions: REPORT section 4. U1 NOT APPROVED.
