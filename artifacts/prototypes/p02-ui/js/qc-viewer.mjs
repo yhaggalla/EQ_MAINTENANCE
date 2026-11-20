@@ -59,22 +59,27 @@ function pick(s, key) {
   }
   message(s, 'This shape has no active part binding. Use the mechanism tree.');
 }
-// U1-C70: QC labels follow the component workbook (assemblies > sub assemblies > parts, workbook names; 'Excel items only' honoured).
+// U1-C70 / C80: QC labels follow the component list (mechanisms > major assemblies > sub assemblies > parts, list names; 'Excel items
+// only' honoured). A list row without its own model part is shown at its unit (T.nodeKey); it gets no separate label.
 function workbookCandidates(s, nodes, work) {
   const { eq, sel, q } = s, T = EQ.qcTree, m = T.model(eq);
   const byKey = new Map(nodes.map(n => [n.key, n])), xl = EQ.eqUI.excelOnly;
   const keep = p => byKey.has(p.key) && (!xl || T.isExcel(p));
+  const shown = ps => [...new Set(ps.filter(p => !xl || T.isExcel(p)).map(p => T.nodeKey(p.key)).filter(k => byKey.has(k)))];
   const part = EQ.pos(sel.part);
-  const partLabel = (p, selected) => { const n = byKey.get(p.key); return { id: n.key, text: p.name, keys: [n.key], next: { key: n.key }, tier: 3, allowHidden: true, priority: selected ? 100 : 50, selected,
+  const partLabel = (p, selected) => { const n = byKey.get(p.key); return { id: n.key, text: T.shortName(p), keys: [n.key], next: { key: n.key }, tier: 3, allowHidden: true, priority: selected ? 100 : 50, selected,
     work: EQ.eqUI.showWork ? work.get(n.key) || 0 : 0, badge: n.kind === 'hotspot' || n.provenance.kind === 'approximate-location' ? 'Approx.' : null }; };
-  const groupLabel = (id, text, ps, tier, selected) => ({ id, text, keys: ps.filter(keep).map(p => p.key), next: { grp: id }, tier, allowHidden: true, priority: selected ? 100 : 50, selected,
+  const groupLabel = (id, text, ps, tier, selected) => ({ id, text, keys: shown(ps), next: { grp: id }, tier, allowHidden: true, priority: selected ? 100 : 50, selected,
     work: EQ.eqUI.showWork ? EQ.openCount(eq.id, { level: 'group', id }) : 0 });
-  const subOf = part ? T.pathOf(eq, part.id)[1] : T.kindOf(sel.grp) === 'subgroup' ? sel.grp : null;
+  const subOf = part ? T.pathOf(eq, part.id)[2] : T.kindOf(sel.grp) === 'subgroup' ? sel.grp : null;
   if (subOf) {
     const sg = m.groups.flatMap(g => g.subs).find(x => x.id === subOf);
     // larger units first (landmarks); small sub-components get the remaining label room (placement keeps this order)
     const vol = p => { const b = byKey.get(p.key).bounds; return [0, 1, 2].reduce((a, i) => a * Math.max(0.05, b.max[i] - b.min[i]), 1); };
     const ls = (sg ? sg.positions : []).filter(keep).sort((a, b) => vol(b) - vol(a)).map(p => partLabel(p, p.id === part?.id));
+    // U1-C80: a selected list row without its own model part is labelled at its unit
+    if (part && !byKey.has(part.key) && byKey.has(T.nodeKey(part.key)))
+      ls.unshift({ id: 'at:' + part.key, text: T.shortName(part), keys: [T.nodeKey(part.key)], next: { key: T.nodeKey(part.key) }, tier: 3, allowHidden: true, priority: 100, selected: true, work: 0, badge: 'At unit' });
     if (ls.length) return ls;
   }
   if (sel.grp && T.kindOf(sel.grp) === 'group') {
@@ -82,7 +87,13 @@ function workbookCandidates(s, nodes, work) {
     const ls = (g ? g.subs : []).map(sg => groupLabel(sg.id, sg.name, sg.positions, 2, false)).filter(x => x.keys.length);
     if (ls.length) return ls;
   }
-  return m.groups.filter(g => s.mode !== 'overall' || g.excel).map(g => groupLabel(g.id, (g.mainCode ? g.mainCode + ' ' : '') + g.name, g.subs.flatMap(x => x.positions), 1, g.id === sel.grp)).filter(x => x.keys.length);
+  if (sel.grp && T.kindOf(sel.grp) === 'mech') {
+    const mc = m.mechs.find(x => x.id === sel.grp);
+    const ls = (mc ? mc.groups : []).map(g => groupLabel(g.id, (g.mainCode ? g.mainCode + ' ' : '') + g.name, g.subs.flatMap(x => x.positions), 2, false)).filter(x => x.keys.length);
+    if (ls.length) return ls;
+  }
+  const mechOf = part ? T.pathOf(eq, part.id)[0] : sel.grp ? T.chain(sel.grp)[0] : null;
+  return m.mechs.filter(mc => s.mode !== 'overall' || mc.excel).map(mc => groupLabel(mc.id, mc.name, mc.groups.flatMap(g => g.subs.flatMap(x => x.positions)), 1, mc.id === mechOf)).filter(x => x.keys.length);
 }
 function candidates(s, nodes, work) {
   const { eq, sel, q } = s;
@@ -114,13 +125,13 @@ function labelCandidates(s, nodes, work) {
   const part = EQ.pos(sel.part), sub = eq.subs.find(x => x.id === sel.sub), main = eq.mains.find(m => m.id === sel.main);
   let own = null;
   if (part) {
-    const n = nodes.find(x => x.key === part.key);
-    if (n) own = { id: n.key, text: EQ.qcTree?.applies(eq) ? part.name : n.label, keys: [n.key], next: { key: n.key }, tier: 3, allowHidden: true, priority: 100, selected: true,
+    const nk = EQ.qcTree ? EQ.qcTree.nodeKey(part.key) : part.key, n = nodes.find(x => x.key === nk);
+    if (n) own = { id: n.key, text: EQ.qcTree?.applies(eq) ? EQ.qcTree.shortName(part) : n.label, keys: [n.key], next: { key: n.key }, tier: 3, allowHidden: true, priority: 100, selected: true,
       work: EQ.eqUI.showWork ? work.get(n.key) || 0 : 0, badge: n.kind === 'hotspot' || n.provenance.kind === 'approximate-location' ? 'Approx.' : null };
   } else if (sel.grp && EQ.qcTree?.applies(eq)) {
     const ids = new Set(EQ.qcTree.positionIds(eq, sel.grp, EQ.eqUI.excelOnly));
-    const ks = EQ.positionsOf(eq.id).filter(p => ids.has(p.id) && nodes.some(n => n.key === p.key)).map(p => p.key);
-    if (ks.length) own = { id: sel.grp, text: EQ.qcTree.label(sel.grp), keys: ks, next: { grp: sel.grp }, tier: EQ.qcTree.kindOf(sel.grp) === 'group' ? 1 : 2, allowHidden: true, priority: 100, selected: true, work: 0 };
+    const ks = [...new Set(EQ.positionsOf(eq.id).filter(p => ids.has(p.id)).map(p => EQ.qcTree.nodeKey(p.key)))].filter(k => nodes.some(n => n.key === k));
+    if (ks.length) own = { id: sel.grp, text: EQ.qcTree.label(sel.grp), keys: ks, next: { grp: sel.grp }, tier: EQ.qcTree.kindOf(sel.grp) === 'subgroup' ? 2 : 1, allowHidden: true, priority: 100, selected: true, work: 0 };
   } else if (sub || main) {
     const ns = nodes.filter(n => sub ? n.classification.sub === sub.code : n.classification.main === main.code);
     if (ns.length) own = { id: (sub || main).id, text: sub ? sub.code + ' ' + EQ.defLabel(sub.code) : main.code + ' ' + EQ.defLabel(main.code), keys: ns.map(n => n.key),
@@ -145,8 +156,10 @@ function update(s) {
     (n.kind === 'hotspot' && eq.subs.some(x => x.code === n.classification.sub)));
   const main = eq.mains.find(m => m.id === sel.main), sub = eq.subs.find(x => x.id === sel.sub), part = EQ.pos(sel.part);
   const container = q.container ? 'container.' + q.container : null;
-  const grpIds = !part && sel.grp && EQ.qcTree ? new Set(EQ.qcTree.positionIds(eq, sel.grp).map(id => EQ.pos(id)?.key)) : null;
-  const keys = part ? (byKey.has(part.key) ? [part.key] : []) : grpIds ? nodes.filter(n => grpIds.has(n.key)).map(n => n.key)
+  // U1-C80: a list row without its own model part selects its unit (nodeKey)
+  const nk = k => EQ.qcTree ? EQ.qcTree.nodeKey(k) : k;
+  const grpIds = !part && sel.grp && EQ.qcTree ? new Set(EQ.qcTree.positionIds(eq, sel.grp).map(id => EQ.pos(id)?.key).filter(Boolean).map(nk)) : null;
+  const keys = part ? (byKey.has(nk(part.key)) && nodes.some(n => n.key === nk(part.key)) ? [nk(part.key)] : []) : grpIds ? nodes.filter(n => grpIds.has(n.key)).map(n => n.key)
     : nodes.filter(n => sub ? n.classification.sub === sub.code : main ? n.classification.main === main.code : false).map(n => n.key);
   const sig = JSON.stringify([eq.id, keys, container, mode, iso]);
   v.setSelection(keys, { container, focus: false });
@@ -291,7 +304,8 @@ EQ.qc = { prepare, render,
     const area = EQ.route.query.area;
     if (!area || !manifest) return '';
     const ps = EQ.positionsOf(eq.id).filter(p => sel.part ? p.id === sel.part : sel.sub ? p.subId === sel.sub : sel.main ? p.mainId === sel.main : false);
-    return ps.some(p => descendants(manifest.nodes.find(n => n.key === p.key), 'container.' + area)) ? area : '';
+    const nk = k => EQ.qcTree ? EQ.qcTree.nodeKey(k) : k; // U1-C80: list rows without their own part keep the area of their unit
+    return ps.some(p => descendants(manifest.nodes.find(n => n.key === nk(p.key)), 'container.' + area)) ? area : '';
   },
   containerName(key) { return manifest?.nodes.find(n => n.key === 'container.' + key)?.label; },
   containerPositions(eq, key) { return manifest && EQ.positionsOf(eq.id).filter(p => p.state === 'active' && descendants(manifest.nodes.find(n => n.key === p.key), 'container.' + key)); },

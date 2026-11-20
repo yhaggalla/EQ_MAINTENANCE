@@ -230,6 +230,10 @@ button.tag.spare-flag:disabled { cursor: default; opacity: .7; }
 /* U1-C70: QC tree follows the component workbook; parts not in the workbook are muted, and a tick shows workbook items only */
 .equipment-page .ti .ti-extra { color: var(--pa-muted); }
 .equipment-page [role="treeitem"][aria-selected="true"] > .ti .ti-extra { color: var(--pa-ink); }
+/* U1-C80: list badges in the QC tree and the assembly tab */
+.ti-badge { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 3px; font-size: 10px; font-weight: 650; line-height: 15px; vertical-align: 1px; white-space: nowrap; }
+.ti-badge.major { background: #fff1b8; color: #5d4100; }
+.ti-badge.oil { background: #e3eef8; color: #24496b; }
 .equipment-page .tree-excel-only { display: flex; align-items: center; gap: 7px; margin: 9px 1px 0; font-size: 12px; font-weight: 600; color: var(--pa-ink); }
 .equipment-page .tree-excel-only input { width: 16px; height: 16px; margin: 0; }
 .equipment-page .tree-excel-only .tree-count { margin-left: auto; font-size: 10.5px; font-weight: 500; color: var(--pa-muted); }

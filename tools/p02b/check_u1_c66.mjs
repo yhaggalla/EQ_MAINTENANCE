@@ -20,21 +20,23 @@ await b.goto(base + '#/eq/equipment/eq-qc-demo-01?view=3d&mode=overall'); await 
 let s = await state();
 check('01 default: Key parts pressed, overview labels, no selected label', s.labelMode === 'key' && s.pressed.join() === 'labels-key' && s.count > 1 && s.sel.length === 0, s);
 // mechanism selection from the tree -> Selection
-// U1-C70: the QC tree follows the component workbook: Main Hoist > Hoist Drive Mechanism replace 01 > 011
+// U1-C80: the QC tree follows the component list: M House > Hoist Drive > Motor (C70: Main Hoist > Hoist Drive Mechanism) replace 01 > 011
 await click('[data-fk="open-tree"]');
 await click('[data-fk="excel-only"]');
-await b.eval(`(()=>{const e=[...document.querySelectorAll('[role=treeitem] .ti')].find(x=>x.textContent.trim().startsWith('Main Hoist'));e.click();return 1})()`); await b.wait(700);
-await b.eval(`(()=>{const e=[...document.querySelectorAll('[role=treeitem] .ti')].find(x=>x.textContent.trim().startsWith('Hoist Drive Mechanism'));e.click();return 1})()`); await b.wait(900);
+await b.eval(`(()=>{const e=[...document.querySelectorAll('[role=treeitem] .ti')].find(x=>x.textContent.trim().startsWith('M House'));e.click();return 1})()`); await b.wait(700);
+await b.eval(`(()=>{const e=[...document.querySelectorAll('[role=treeitem] .ti')].find(x=>x.textContent.trim().startsWith('Hoist Drive'));e.click();return 1})()`); await b.wait(700);
 s = await state();
-check('02 sub assembly from the tree: Selection mode, mode unchanged (Overall)', s.labelMode === 'selection' && s.pressed.join() === 'labels-selection' && s.mode === 'overall', s);
+check('02 major assembly from the tree: Selection mode, mode unchanged (Overall)', s.labelMode === 'selection' && s.pressed.join() === 'labels-selection' && s.mode === 'overall', s);
 // technical-only part from the tree while in Overall -> Technical, Selected only, one highlighted label, no hidden notice
-await b.eval(`(()=>{const e=[...document.querySelectorAll('[role=treeitem] .ti')].find(x=>x.textContent.trim()==='Main hoist motor A');e.click();return 1})()`); await b.wait(1200);
+// U1-C80: unfold Hoist Drive > Motor with its fold icon (selecting the sub would switch to Technical: none of its parts is drawn in Overall)
+await b.eval(`(()=>{const e=[...document.querySelectorAll('[role=treeitem] .ti')].find(x=>x.textContent.trim().startsWith('Motor'));e.querySelector('.twist').click();return 1})()`); await b.wait(500);
+await b.eval(`(()=>{const e=[...document.querySelectorAll('[role=treeitem] .ti')].find(x=>x.textContent.trim()==='Motor 2');e.click();return 1})()`); await b.wait(1200);
 s = await state();
 check('03 part from the tree in Overall switches to Technical and shows it', s.mode === 'technical' && s.viewerMode === 'technical' && s.part === 'pp-q01-007' && !/no visible representation/i.test(s.notice), s);
-check('04 part selection: Selected only, exactly one label and it is the selected part', s.labelMode === 'selected' && s.pressed.join() === 'labels-selected' && s.count === 1 && s.sel.length === 1 && s.sel[0].startsWith('Main hoist motor A'), s);
+check('04 part selection: Selected only, exactly one label and it is the selected part', s.labelMode === 'selected' && s.pressed.join() === 'labels-selected' && s.count === 1 && s.sel.length === 1 && s.sel[0].startsWith('Motor 2'), s);
 await b.screenshot(out + '/selected-only.png');
 await click('[data-fk="labels-selection"]'); s = await state();
-check('05 Selection: selected label plus related part labels', s.count > 1 && s.sel.length === 1 && s.sel[0].startsWith('Main hoist motor A'), s);
+check('05 Selection: selected label plus related part labels', s.count > 1 && s.sel.length === 1 && s.sel[0].startsWith('Motor 2'), s);
 await b.screenshot(out + '/selection.png');
 await click('[data-fk="labels-key"]'); s = await state();
 check('06 Key parts with a selection: overview labels plus the selected label', s.count > 1 && s.sel.length === 1, s);

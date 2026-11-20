@@ -1,9 +1,9 @@
 {
-  "assets/models/source/cict-j526a-sts/params.json": "0e0230d86bb64628dd6dd419b33f4af7b6da3b633d55496d846f0b336435e243",
+  "assets/models/source/cict-j526a-sts/params.json": "2b75244ef4a0996cb5255f926f0240f0c511b68687c59b1f0d48628aae7ac501",
   "assets/models/source/cict-j526a-sts/build.mjs": "0747025d68db6a2e93ab8dc7b1376fa10ee70725357b9763c48ced77885223ba",
   "assets/models/source/cict-j526a-sts/reference-components.mjs": "1a3420afcb83291cde5a4c3d2eff3a9bca50adef865ab995291ef163d3f5405e",
   "assets/models/source/cict-j526a-sts/backreach.mjs": "f503fe3ae138f62c0f4ec4d47fbed1e0eee5dc1de9b7e8f6b54f1014cb134f11",
-  "assets/models/source/cict-j526a-sts/fitted-components.mjs": "9e9227b2cacfc43f74df251e9d5aa1b45b54a1a544d51888ebb1b9e935c1e791",
+  "assets/models/source/cict-j526a-sts/fitted-components.mjs": "2718d8663060284afbacb3619c2ec71b1ff02e38b97be2e6001aa455152dad6a",
   "assets/models/source/cict-j526a-sts/cabin.mjs": "5c23d221484b9ece6ca9343a6edba7d4918e796cdc7ef14a457e5d69a339af95",
   "assets/models/source/cict-j526a-sts/textures/portal-markings.png": "32556f5c34e945a354d804d88077215120cdbe205d3504afac74e4158747a9e5",
   "assets/models/source/cict-j526a-sts/textures/zpmc-plate.png": "0dfa9430e860fb6f6cdaef80e277ea739dad11dafbc84599b6563cf7d6be747b",
@@ -13,8 +13,8 @@
   "tools/model-generator/lib/kit.mjs": "e8fa3960c9f0cefc3ad4b9691d6617ae24192336e43f5382e4b7b7c2fe688025",
   "tools/model-generator/lib/scene-builder.mjs": "e035eb1a704e2f207e6a6cd749596761537fb9e2457036fbdbd10b8694f93bf0",
   "tools/model-generator/package-lock.json": "13c35ee69b0c30a86d2f99086f4fb50b84b4a11a67f51f3cbd6e7aa9ba840849",
-  "artifacts/models/cict-j526a-sts-scene/1/scene.glb": "d977177df95b0bedf64c73fa8fad5f9dc9b7ae2a199d4db0f4b7618977ff7323",
-  "artifacts/models/cict-j526a-sts-scene/1/manifest.json": "1efcf6ffb37d65683e2f32e2c0a2f7b55b4d8d926d94f3c15e8c977c8f428282",
-  "artifacts/models/cict-j526a-sts-scene/1/provenance.md": "ca778561d841f949040e93d1690a1cf7aea279fbf2145e763c78afbc0d6c7560",
+  "artifacts/models/cict-j526a-sts-scene/1/scene.glb": "cc662dc5e906795c8580b4b9a1a9ae43810ebd961be3ab1741abd7badb516ba6",
+  "artifacts/models/cict-j526a-sts-scene/1/manifest.json": "ee1404ae71e800ee98353dea0c83b74b7809f0ae5850d9e82b36552f50d079fb",
+  "artifacts/models/cict-j526a-sts-scene/1/provenance.md": "c5f5e583f7ac52330419e16f82daf67dce6a9a7037146724052da4c5156ff190",
   "artifacts/models/cict-j526a-sts-scene/1/landmarks.json": "ec827fae9f86d416c203ccd4aa22c620bd4db177458fc25ef7b5d7497f263a16"
 }

@@ -26,7 +26,8 @@ try {
   await step('02 tree selection and all three panels survive display mode changes', async () => {
     await click('open-tree');
     await click('excel-only');
-    await click('ti-g-main-hoist'); await click('ti-mh-drive'); await click('ti-pp-q01-007');
+    // U1-C80: the QC tree has the Mechanism level: M House > Hoist Drive > Motor > Motor 2 (hoist.drive.motor.a)
+    await click('ti-m-mhouse'); await click('ti-g-mhouse-hoist-drive'); await click('ti-s-mhouse-hoist-drive-motor'); await click('ti-pp-q01-007');
     for (const tab of ['spareParts', 'special', 'technical']) {
       await click('mode-technical');
       await click('tab-' + tab); await panelLoaded(); await b.wait(150);
@@ -60,7 +61,7 @@ try {
   });
   await step('04 scene label clicks drill down through tree and panel', async () => {
     await click('reset'); await b.wait(900);
-    for (const wanted of ['g-main-hoist', 'mh-drive', 'hoist.drive.motor.a']) {
+    for (const wanted of ['m-mhouse', 'g-mhouse-hoist-drive', 's-mhouse-hoist-drive-motor', 'hoist.drive.motor.a']) { // U1-C80: mechanism level first
       let rect;
       // Read placed labels after camera/DOM updates; wall-clock sleeps can sample an intermediate focus frame.
       for (let attempt = 0; attempt < 40; attempt++) {
@@ -98,8 +99,8 @@ try {
     await b.goto(new URL('qc/?eq=eq-qc-demo-02&part=pp-q02-049&view=side&panel=technical', base).href); await waitReady(); await b.wait(500);
     assert(await ev(`location.hash.includes('/eq/equipment/eq-qc-demo-02')&&EQ.qc.session.viewer.camera.isPerspectiveCamera&&EQ.pos(EQ.route.query.part).equipmentId==='eq-qc-demo-02'&&!EQ.route.query.pkey`), 'legacy route');
     await click('open-tree');
-    await click('ti-g-trolley'); // U1-C70: workbook assembly in place of mechanism 02
-    assert(await ev(`EQ.route.query.grp==='g-trolley'&&!EQ.route.query.part`), 'legacy part stuck');
+    await click('ti-m-trolley'); // U1-C80: component-list mechanism in place of mechanism 02 (C70: workbook assembly)
+    assert(await ev(`EQ.route.query.grp==='m-trolley'&&!EQ.route.query.part`), 'legacy part stuck');
   });
   await step('08 phone, landscape and keyboard tree disclosure', async () => {
     await b.viewport(390, 844); await go('01');

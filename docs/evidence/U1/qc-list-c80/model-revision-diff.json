@@ -1,0 +1,798 @@
+{
+  "base": "HEAD",
+  "baseAsset": {
+    "sha256": "d977177df95b0bedf64c73fa8fad5f9dc9b7ae2a199d4db0f4b7618977ff7323",
+    "bytes": 4214372,
+    "nodes": 411
+  },
+  "revised": {
+    "revision": 16,
+    "sha256": "cc662dc5e906795c8580b4b9a1a9ae43810ebd961be3ab1741abd7badb516ba6",
+    "bytes": 4214340,
+    "nodes": 411
+  },
+  "summary": {
+    "added": 0,
+    "removed": 0,
+    "changed": 70,
+    "identityChanges": 52
+  },
+  "note": "Draft v1 revised in place (no binding active). Keys, kinds, classification and instancing of existing nodes are unchanged unless listed; bounds changes are geometry corrections.",
+  "added": [],
+  "removed": [],
+  "changed": [
+    {
+      "key": "trolley.hoist-sheave.2-i",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.2-ii",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.4-i",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.4-ii",
+      "boundsChanged": true
+    },
+    {
+      "key": "headblock.hoist-sheave.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "headblock.hoist-sheave.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-sheave.1",
+      "parentKey": [
+        "container.back-reach",
+        "container.trolley"
+      ],
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 0
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 0
+        }
+      ],
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-sheave.2",
+      "parentKey": [
+        "container.back-reach",
+        "container.trolley"
+      ],
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 1
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 1
+        }
+      ],
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 2
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 0
+        }
+      ]
+    },
+    {
+      "key": "reeving.catenary-sheave.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 3
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 1
+        }
+      ]
+    },
+    {
+      "key": "reeving.trolley-tension.cylinder.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 4
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 2
+        }
+      ]
+    },
+    {
+      "key": "reeving.trolley-tension.cylinder.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 5
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 3
+        }
+      ]
+    },
+    {
+      "key": "reeving.catenary-tension.cylinder.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 6
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 4
+        }
+      ]
+    },
+    {
+      "key": "reeving.catenary-tension.cylinder.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 7
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 5
+        }
+      ]
+    },
+    {
+      "key": "reeving.oil-point.tls-power-unit",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 8
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 6
+        }
+      ]
+    },
+    {
+      "key": "reeving.tls-cylinder.transducers.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 9
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "key": "reeving.tls-cylinder.transducers.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 10
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 8
+        }
+      ]
+    },
+    {
+      "key": "reeving.tls-cylinder.transducers.3",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 11
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 9
+        }
+      ]
+    },
+    {
+      "key": "reeving.tls-cylinder.transducers.4",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 12
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 10
+        }
+      ]
+    },
+    {
+      "key": "reeving.tls-cylinder.pressure-switches.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 13
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 11
+        }
+      ]
+    },
+    {
+      "key": "reeving.tls-cylinder.pressure-switches.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 14
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 12
+        }
+      ]
+    },
+    {
+      "key": "reeving.tls-cylinder.pressure-switches.3",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 15
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 13
+        }
+      ]
+    },
+    {
+      "key": "reeving.tls-cylinder.pressure-switches.4",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 16
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 14
+        }
+      ]
+    },
+    {
+      "key": "reeving.trolley-tension.proximity-switches.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 17
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 15
+        }
+      ]
+    },
+    {
+      "key": "reeving.trolley-tension.proximity-switches.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 18
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 16
+        }
+      ]
+    },
+    {
+      "key": "reeving.trolley-tension.proximity-switches.3",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 19
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 17
+        }
+      ],
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-tension.proximity-switches.4",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 20
+        },
+        {
+          "gltfNodeName": "reference.back-reach.instanced",
+          "index": 18
+        }
+      ],
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-sheave.3",
+      "parentKey": [
+        "container.boom",
+        "container.trolley"
+      ],
+      "instancing": [
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 0
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 2
+        }
+      ],
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-sheave.4",
+      "parentKey": [
+        "container.boom",
+        "container.trolley"
+      ],
+      "instancing": [
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 1
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 3
+        }
+      ],
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.limit.boom-end-lever-switches.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 2
+        },
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 0
+        }
+      ]
+    },
+    {
+      "key": "trolley.limit.boom-end-lever-switches.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 3
+        },
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 1
+        }
+      ]
+    },
+    {
+      "key": "trolley.limit.proximity-switches.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 4
+        },
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 2
+        }
+      ]
+    },
+    {
+      "key": "trolley.limit.proximity-switches.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 5
+        },
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 3
+        }
+      ]
+    },
+    {
+      "key": "boom.collision.trip-wires.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 6
+        },
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 4
+        }
+      ]
+    },
+    {
+      "key": "boom.collision.trip-wires.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 7
+        },
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 5
+        }
+      ]
+    },
+    {
+      "key": "boom.collision.switches.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 8
+        },
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 6
+        }
+      ]
+    },
+    {
+      "key": "boom.collision.switches.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 9
+        },
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 7
+        }
+      ]
+    },
+    {
+      "key": "auxiliary.obstruction-lights.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 10
+        },
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 8
+        }
+      ]
+    },
+    {
+      "key": "auxiliary.jib-cranes.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 11
+        },
+        {
+          "gltfNodeName": "reference.boom.instanced",
+          "index": 9
+        }
+      ]
+    },
+    {
+      "key": "trolley.wheel-bearing.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 0
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 4
+        }
+      ]
+    },
+    {
+      "key": "trolley.wheel-bearing.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 1
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 5
+        }
+      ],
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel-bearing.3",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 2
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 6
+        }
+      ],
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel-bearing.4",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 3
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 7
+        }
+      ],
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.spreader-cable-reel.bollard-damper",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 4
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 8
+        }
+      ]
+    },
+    {
+      "key": "trolley.spreader-cable-reel.main-reducer-bearing",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 5
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 9
+        }
+      ]
+    },
+    {
+      "key": "trolley.spreader-cable-reel.pre-reducer-bearing",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 6
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 10
+        }
+      ]
+    },
+    {
+      "key": "trolley.oil-point.spreader-cable-reel",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 7
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 11
+        }
+      ]
+    },
+    {
+      "key": "trolley.limit.weight-lever-switch",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 8
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 12
+        }
+      ]
+    },
+    {
+      "key": "trolley.rope-clamp.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 9
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 13
+        }
+      ]
+    },
+    {
+      "key": "trolley.rope-clamp.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 10
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 14
+        }
+      ]
+    },
+    {
+      "key": "trolley.rope-clamp.3",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 11
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 15
+        }
+      ]
+    },
+    {
+      "key": "trolley.rope-clamp.4",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 12
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 16
+        }
+      ]
+    },
+    {
+      "key": "trolley.buffers.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 13
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 17
+        }
+      ]
+    },
+    {
+      "key": "trolley.buffers.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 14
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 18
+        }
+      ]
+    },
+    {
+      "key": "trolley.buffers.3",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 15
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 19
+        }
+      ]
+    },
+    {
+      "key": "trolley.buffers.4",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 16
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 20
+        }
+      ]
+    },
+    {
+      "key": "cabin.access-gate.switches.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 17
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 21
+        }
+      ]
+    },
+    {
+      "key": "cabin.access-gate.switches.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 18
+        },
+        {
+          "gltfNodeName": "reference.trolley.instanced",
+          "index": 22
+        }
+      ]
+    },
+    {
+      "key": "trolley.catenary-front.wheel.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.wheel.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.wheel.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.bearing.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.bearing.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.bearing.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.4",
+      "boundsChanged": true
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 # Handover
 
+## QC component list — 20 November 2026 (U1-C80 / D-230)
+
+The QC tree follows the user's list. Pipeline: `python -I tools/u1/correct_qc_list_c80.py` (user file -> corrected copy in `outputs/`, Change Log tab, XML-level so the drawing tabs survive) then `python -I tools/u1/import_qc_list_c80.py` (corrected copy + frozen `assets/reference/qc-component-hierarchy-c70.json` -> `qc-component-hierarchy.json` schema 2 and `js/qc-hierarchy.js`). Do not rerun the C70 importer (`import_qc_components.py`): it would regenerate `reference-components.mjs` from the old workbook against the current manifest. Mapping list row -> part key and the unit each anchored row is shown at are the `MAP` / `SUB_ANCHOR` / `ROW_ANCHOR` tables (keyed by the user's original row, column U). `qc-tree.js` adds the mechanism level (`mechs`, `chain`, `nodeKey`, `shortName`); `qc-viewer.mjs` resolves anchored rows through `nodeKey`. Location fixes are in `fitted-components.mjs` (revision 16). Open assumptions: REPORT section 4. U1 NOT APPROVED.
+
 ## EQ Jobs layout — 12 November 2026 (U1-C79 / D-229)
 
 EQ Jobs now follows the EQ Fleet layout (UX_SPEC 16.1): `views-eqjobs.js` (tiles, shared filter bar, spare table grouped by equipment, EQ status groups), `views-jobs.js` (`EQ.specialBoard(q)` returns `{ tiles, fields, body }`; compact cards with a `details.more-menu`; `EQ.displaySwitch({ eye: true })`), styles at the end of `css/jobs.css` (scoped `.pa.eqjobs-page`). New hooks: `jflag-dueSoon`, `jflag-notRecorded`, `jws-<status>`, `jprio-high`, `flt-canc` (now a tile), `jst-<status>`, `jtype-<type>`, `job-more-<id>`, `job-edit/start/pending/complete/cancel/reopen-<id>`, `status-history`. Removed: `flt-flag`, `flt-df`, `jl-*`, `jt-*`.

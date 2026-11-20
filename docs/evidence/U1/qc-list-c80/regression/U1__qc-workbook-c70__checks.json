@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-20T08:50:04.863Z",
+  "base": "http://127.0.0.1:5312/index.html",
+  "passed": 2,
+  "total": 12,
+  "results": [
+    {
+      "name": "W1 Workbook data: 136 Excel items (QC01-QC14 list), all present as QC01 parts with the workbook names",
+      "pass": false,
+      "error": "{\"n\":400,\"missing\":[\"list.trolley-trolley.trolley-sheave.sheave-bearing\",\"list.trolley-trolley.hoist-sheave.sheave-bearing\",\"list.trolley-trolley.hoist-sheave.seals-and-end-covers\",\"list.trolley-trolley.hoist-sheave.spacer-dummy-plates\",\"list.trolley-scr.gearbox.torque-unit-gearbox\",\"list.trolley-scr.slip-ring-box.rotary-limit-switch\",\"list.trolley-scr.slip-ring-box.anti-condensation-heater\",\"list"
+    },
+    {
+      "name": "W2 Existing system parts take the workbook names; other system parts are kept",
+      "pass": false,
+      "error": "{\"red\":\"Hoist Reducer\",\"w1\":\"Trolley wheel 01\",\"gcr\":\"GCR Cable Drum\",\"rope\":\"Hoist Wire Rope\",\"seat\":\"Operator seat\",\"motor\":\"Motor 2 (Hoist Drive > Motor)\",\"legs\":true}"
+    },
+    {
+      "name": "W3 Tree: the 8 workbook assemblies first, then the approved mechanisms without a workbook group; RTG unchanged",
+      "pass": false,
+      "error": "[\"m-trolley\",\"m-mhouse\",\"m-gantry\",\"m-boom-apex\",\"m-systems\"]"
+    },
+    {
+      "name": "W4 3D and Excel-only are the defaults; the tree expands, filters and collapses",
+      "pass": false,
+      "error": "click: no element [data-fk=\"ti-g-main-hoist\"] > .ti"
+    },
+    {
+      "name": "W5 Sub assembly selection: URL, breadcrumb, panel, Technical tab and 3D highlight of its parts",
+      "pass": false,
+      "error": "eval failed: TypeError: Cannot read properties of null (reading 'getAttribute')\n    at <anonymous>:2:159\n    at <anonymous>:2:192"
+    },
+    {
+      "name": "W6 Placement follows the workbook locations: LHS / gate house end = -Z, front catenary = seaside, numbering from the gate house end",
+      "pass": false,
+      "error": "trolley sheaves {\"ts1z\":-1.05,\"ts1x\":67.88999899999999,\"ts4z\":1.0499995,\"ts4x\":71.80999800000001,\"b1\":-10.68,\"b4\":-5.12,\"b5\":5.12,\"b8\":10.68,\"gcr\":-12.321000000000002,\"fw1\":-3.2,\"fw1x\":73.245003,\"rw1x\":0.645,\"fw3\":-3.2,\"lc1\":-3.2,\"rc7x\":66.5,\"lc1x\":-55.165001000000004,\"hb\":false}"
+    },
+    {
+      "name": "W7 Group scope: spare parts and special jobs are read through the group; jobs links stay equipment-wide",
+      "pass": false,
+      "error": "spare rows {\"want\":[],\"got\":[\"pp-q01-006\",\"pp-q01-007\",\"pp-q01-008\",\"pp-q01-009\",\"pp-q01-011\",\"pp-q01-013\",\"pp-q01-015\",\"pp-q01-016\",\"pp-q01-017\",\"pp-q01-022\"],\"open\":0,\"badge\":\"\",\"link\":\"#/eq/jobs/spare-parts?equipment=eq-qc-demo-01\"}"
+    },
+    {
+      "name": "W8 3D labels use the workbook names; a group label drills down; choosing an Area clears the group",
+      "pass": false,
+      "error": "overview labels [\"Trolley\",\"M House (Machinery House)2\",\"Gantry\",\"Boom & Apex\"]"
+    },
+    {
+      "name": "W9 Old mechanism links (main / sub / part) still open on the workbook tree",
+      "pass": false,
+      "error": "{\"part\":\"pp-q01-007\",\"perspective\":true,\"sel\":\"true\",\"crumb\":\"Whole equipmentM House (Machinery House)Hoist DriveMotorMotor 2 (Hoist Drive > Motor)\",\"title\":\"Motor 2 (Hoist Drive > Motor)\"}"
+    },
+    {
+      "name": "W10 QC03 (draft positions) gets the workbook tree too; jobs keep the approved codes",
+      "pass": false,
+      "error": "{\"c\":{\"all\":498,\"excel\":400},\"tops\":4,\"code\":\"021\",\"state\":\"draft\"}"
+    },
+    {
+      "name": "W11 Phone: tick in the Mechanisms drawer with a 44 px target, no page overflow",
+      "pass": true
+    },
+    {
+      "name": "W12 No script errors",
+      "pass": true
+    }
+  ]
+}

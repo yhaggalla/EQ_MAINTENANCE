@@ -89,7 +89,7 @@ try {
         title:document.querySelector('#sp-history-title')?.textContent,focus:document.activeElement?.id,same:EQ.qc.session.viewer.renderer===c69&&location.hash===c69Hash,
         exp:document.querySelector('[data-fk="spare-history-${motor}"]').getAttribute('aria-expanded'),tool:!!document.querySelector('.unified-qc .vp-bar')&&!!document.querySelector('.unified-qc .vp-tools')}})()`);
     assert(r.inStage && r.cover, 'not a floating panel over the stage with the model visible ' + JSON.stringify(r));
-    assert(r.title === 'Main hoist motor A' && r.focus === 'sp-history-title', 'title/focus ' + JSON.stringify(r));
+    assert(r.title === 'Motor 2 (Hoist Drive > Motor)' && r.focus === 'sp-history-title', 'title/focus ' + JSON.stringify(r));
     assert(r.same && r.exp === 'true' && r.tool, 'viewer session/URL/state ' + JSON.stringify(r));
     await shot('02-crane-history-motor-a');
   });
@@ -109,7 +109,7 @@ try {
     const r = await ev(`(()=>{const o=document.querySelector('.sp-history');return {
       title:o.querySelector('h2').textContent,heading:o.querySelector('h3').textContent,
       items:[...o.querySelectorAll('.sp-inst > li')].map(e=>e.textContent),text:o.textContent}})()`);
-    assert(r.title === 'Main hoist motor A' && r.heading === 'Previous spares' && r.items.length === 2, JSON.stringify(r));
+    assert(r.title === 'Motor 2 (Hoist Drive > Motor)' && r.heading === 'Previous spares' && r.items.length === 2, JSON.stringify(r));
     const [latest, first] = await ev(`['2026-09-30', '2026-02-04'].map(EQ.fmtDate)`);
     assert(r.items[0].startsWith('Removed ' + latest) && /Synthetic Motors Ltd.*SYN-HM-450.*SYN-0009.*EQJ-2026-000202/.test(r.items[0]), r.items[0]);
     assert(r.items[1].startsWith('Removed ' + first) && /Demo Motors.*DEMO-HM-A.*DEMO-QC02-M01/.test(r.items[1]) && !r.text.includes('SYN-0017'), r.text);

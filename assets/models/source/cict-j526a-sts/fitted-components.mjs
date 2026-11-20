@@ -14,14 +14,17 @@ export function fitComponents({ S, kit, THREE, P, components, context: C }) {
     S.instanced(name, { parentKey, modes: ['overall', 'technical'] }, draw, list);
   };
   const trolley = [];
+  // U1-C80 (user's Hoist Sheaves tab, 20 Nov 2026): 01 and 04 at the gate house end (-Z), 02 and 03 at the SAGT end; (i) landside shaft,
+  // (ii) seaside shaft. C72 had 01/02 at the gate house end.
   for (let n = 1; n <= 4; n++) for (const [suffix, x, lanes] of [['i', C.XT - C.SO, C.LANE_LS], ['ii', C.XT + C.SO, C.LANE_WS]]) {
-    const s = n <= 2 ? -1 : 1, lane = n === 1 || n === 4 ? 1 : 0;
+    const s = n === 1 || n === 4 ? -1 : 1, lane = n === 1 || n === 2 ? 1 : 0;
     trolley.push({ ...metadata(`trolley.hoist-sheave.${n}-${suffix}`, 'J526A0200', 'Owns one of the eight existing dia 1000 sheaves on four shafts; no duplicate proxy. Shaft height scaled; workbook numbering retained.', 'drawing-derived'),
       matrix: tr([x, C.yTSh, s * (C.ZH + lanes[lane])]) });
   }
   instances('trolley.hoist-sheaves.instanced', 'container.trolley', trolley,
     g => g.add('steel', ...sheave([0, 0, 0], 'z', P('trolleyMainSheaveDia'), .07, 28)));
-  const headblock = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z], i) => ({
+  // U1-C80 (Hoist Sheaves tab): 01 landside gate house, 02 landside SAGT, 03 seaside SAGT, 04 seaside gate house (x -1 = landside, z -1 = gate house)
+  const headblock = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([x, z], i) => ({
     ...metadata('headblock.hoist-sheave.' + (i + 1), 'J526A1200', 'Owns one existing dia 1000 sheave; 1010 pitch, 970 above base, two sheaves per box; no duplicate proxy.', 'drawing-derived'),
     matrix: tr([C.XT + x * C.HSP, C.yHS, z * C.span])
   }));
@@ -64,6 +67,22 @@ export function fitComponents({ S, kit, THREE, P, components, context: C }) {
     move('boom.collision.switches.' + i, [C.tripX0, C.G_TOP + .43, s * (C.ZG + C.GW / 2 + .05)], 'J526A6300', 'Switch on the rear support upright; not at an unsupported cable end. Small envelope simplified.');
     move('gantry.buffer.limit-switches.' + i, [.30, 1.75, s * (C.ZB + 4.65)], 'J526A0600', 'Switch at the outer equalizer, with its base on the frame; exact location approximate.');
   }
+  // U1-C80: numbering of the user's component list and location tabs (20 Nov 2026), trolley pattern for trolley and catenary wheels:
+  // 1 landside gate house, 2 landside SAGT, 3 seaside gate house, 4 seaside SAGT. C70 used 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT,
+  // so number n takes the C70 position of number FROM[n]; keys (and any records on them) keep their number.
+  const FROM = { 2: 4, 3: 2, 4: 3 };
+  for (const pre of ['trolley.wheel-bearing.', 'trolley.catenary-front.wheel.', 'trolley.catenary-front.bearing.', 'trolley.catenary-rear.wheel.', 'trolley.catenary-rear.bearing.'])
+    for (const n of [2, 3, 4]) move(pre + n, byKey.get(pre + FROM[n]).shape.c, 'QC component list 20 Nov 2026', 'U1-C80 numbering: 1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT (user location tabs); shape unchanged.');
+  // Trolley sheaves 1-4 sit on the trolley corners (Trolley Wheel & Sheaves tab), at the trolley-rope lanes beside the rope clamps:
+  // 1 landside GH, 2 landside SAGT, 3 seaside GH, 4 seaside SAGT. C70 drew them at the girder tail / boom tip.
+  for (let i = 1; i <= 4; i++) {
+    const land = i <= 2, x = C.XT + (land ? -P('trolleyEqualizerSheaveXLandside') + 0.45 : P('trolleyEqualizerSheaveXWaterside') - 0.45);
+    move('reeving.trolley-sheave.' + i, [x, C.RT + P('trolleyRopeAboveRail'), (i % 2 ? -1 : 1) * P('trolleyRopeLaneZ')], 'QC component list 20 Nov 2026',
+      'U1-C80: on the trolley corner at the trolley-rope lane (user location tab); exact sheave seat and envelope approximate.', { parentKey: 'container.trolley' });
+  }
+  // The extended-end stroke switches rested on the C70 tail trolley sheaves moved above; seat them on top of their cylinder's extended end.
+  for (const i of [3, 4]) { const k = 'reeving.trolley-tension.proximity-switches.' + i, c0 = byKey.get(k).shape.c, cy = byKey.get('reeving.trolley-tension.cylinder.' + (i - 2)).shape;
+    move(k, [c0[0] - 0.1, cy.c[1] + cy.s[0] / 2 + 0.035, c0[2]], 'J526A2100', 'U1-C80: seated on its tension cylinder (it rested on a trolley sheave proxy that moved to the trolley); location approximate.'); }
   C.corners.forEach((c, i) => move('gantry.obstacle-sensors.' + (i + 1), [c.X0 + .36, .55, c.Zc + c.s * 4.55], 'J526A0600', 'Obstacle sensor fixed to the outer sub-bogie side plate; envelope and location approximate.'));
   move('auxiliary.jib-cranes.1', [73.9, C.G_TOP + .9, 2.9], 'J526A0100', 'Mast base seated on the boom girder; small jib envelope/location remain approximate.');
   move('auxiliary.jib-cranes.2', [C.XMAST + C.APW - .4, C.yAP + .8, C.APZ - .4], 'J526A5000', 'Mast base seated on the apex platform; parent corrected to A-frame; envelope/location approximate.', { parentKey: 'container.a-frame' });

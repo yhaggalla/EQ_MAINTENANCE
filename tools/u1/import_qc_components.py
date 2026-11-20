@@ -1,5 +1,8 @@
 """U1-C70: import the QC component workbook into the QC hierarchy (D-220).
 
+SUPERSEDED for the hierarchy by U1-C80 (tools/u1/import_qc_list_c80.py, D-230). Do not rerun: it would rewrite
+reference-components.mjs from the old workbook against the current manifest. Kept as the record of how the C70 parts were made.
+
 Reads documents/QC_Component__Auto_Update_for_Dashboard_FIXED (1).xlsx (read only):
   * QC01 sheet (all 14 QC sheets share columns B:D; checked)  -> the "Excel items" (Major Assembly > Sub Assembly > Major Component)
   * component sheets (location columns: LHS/RHS, back reach / boom end / trolley / head block, gate house / SAGT end)

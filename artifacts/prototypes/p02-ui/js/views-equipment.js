@@ -33,7 +33,7 @@ window.EQ = window.EQ || {};
     if (sel.part && (extra.mode || EQ.route.query.mode) !== 'technical') extra.mode = 'technical';
     // U1-C70: a workbook group keeps the camera mode like a mechanism (D-215), unless none of its parts is drawn in Overall
     if (sel.grp && (extra.mode || EQ.route.query.mode) !== 'technical' && EQ.qc?.manifest) {
-      const keys = new Set(EQ.qcTree.positionIds(eq, sel.grp).map((id) => EQ.pos(id)?.key));
+      const keys = new Set(EQ.qcTree.positionIds(eq, sel.grp).map((id) => EQ.pos(id)?.key).filter(Boolean).map(EQ.qcTree.nodeKey)); // U1-C80: list items show at their unit
       if (!EQ.qc.manifest.nodes.some((n) => keys.has(n.key) && n.modes.includes('overall'))) extra.mode = 'technical';
     }
     ui.labelMode = sel.part ? 'selected' : sel.main || sel.sub || sel.grp ? 'selection' : 'key';
@@ -63,22 +63,28 @@ window.EQ = window.EQ || {};
     return nodes.map(prune).filter(Boolean);
   }
 
-  /** U1-C70: QC tree from the component workbook: assembly > sub assembly > part, workbook names; 'Excel items only' filter. */
+  /** U1-C80: QC tree from the user's component list: mechanism > major assembly > sub assembly > part, list names; 'Excel items only'
+      shows only the list rows; yellow rows carry a Major badge and oil changes an Oil change tag. (U1-C70 introduced the tree.) */
   function buildQcNodes(eq, filter) {
     const T = EQ.qcTree, m = T.model(eq), f = filter.trim().toLowerCase();
     const match = (t) => !f || t.toLowerCase().includes(f);
     const scopeJobs = (id) => EQ.openCount(eq.id, { level: 'group', id });
     const out = [];
-    for (const g of m.groups) {
-      const gNode = { id: g.id, kind: 'group', level: 2, code: g.mainCode || '', label: g.name, excel: g.excel, sel: { grp: g.id }, jobs: scopeJobs(g.id), children: [] };
-      for (const sg of g.subs) {
-        const parts = sg.positions.filter((p) => !ui.excelOnly || T.isExcel(p));
-        if (!parts.length) continue;
-        const sNode = { id: sg.id, kind: 'sub', level: 3, code: '', label: sg.name, excel: sg.excel, sel: { grp: sg.id }, jobs: scopeJobs(sg.id), children: [] };
-        parts.forEach((p) => { const it = T.item(p.key); sNode.children.push({ id: p.id, kind: 'part', level: 4, code: '', label: p.name, excel: !!it?.excel, search: (it?.excelName || '') + ' ' + (it?.location || ''), draft: p.state === 'draft', sel: { part: p.id }, jobs: EQ.openCount(eq.id, { level: 'part', id: p.id }), children: [] }); });
-        gNode.children.push(sNode);
+    for (const mc of m.mechs) {
+      const mNode = { id: mc.id, kind: 'mech', level: 2, code: '', label: mc.name, excel: mc.excel, sel: { grp: mc.id }, jobs: scopeJobs(mc.id), children: [] };
+      for (const g of mc.groups) {
+        const gNode = { id: g.id, kind: 'group', level: 3, code: g.mainCode || '', label: g.name, excel: g.excel, sel: { grp: g.id }, jobs: scopeJobs(g.id), children: [] };
+        for (const sg of g.subs) {
+          const parts = sg.positions.filter((p) => !ui.excelOnly || T.isExcel(p));
+          if (!parts.length) continue;
+          const sNode = { id: sg.id, kind: 'sub', level: 4, code: '', label: sg.name, excel: sg.excel, sel: { grp: sg.id }, jobs: scopeJobs(sg.id), children: [] };
+          parts.forEach((p) => { const it = T.item(p.key); sNode.children.push({ id: p.id, kind: 'part', level: 5, code: '', label: T.shortName(p), excel: !!it?.excel, major: !!it?.major, tag: it?.tag || null,
+            search: (it?.excelName || '') + ' ' + (it?.location || '') + ' ' + (it?.major ? 'major' : '') + ' ' + (it?.tag || ''), draft: p.state === 'draft', sel: { part: p.id }, jobs: EQ.openCount(eq.id, { level: 'part', id: p.id }), children: [] }); });
+          gNode.children.push(sNode);
+        }
+        if (gNode.children.length) mNode.children.push(gNode);
       }
-      if (gNode.children.length) out.push(gNode);
+      if (mNode.children.length) out.push(mNode);
     }
     if (!f) return out;
     const prune = (n) => { n.children = n.children.map(prune).filter(Boolean); return match(n.code + ' ' + n.label + ' ' + (n.search || '')) || n.children.length ? n : null; };
@@ -96,7 +102,7 @@ window.EQ = window.EQ || {};
     if (ui.treeSelSig !== selSig) {
       ui.treeSelSig = selSig;
       if (qcTree) {
-        const path = sel.part ? EQ.qcTree.pathOf(eq, sel.part) : sel.grp ? [EQ.qcTree.parentOf(sel.grp), sel.grp].filter(Boolean) : [];
+        const path = sel.part ? EQ.qcTree.pathOf(eq, sel.part) : sel.grp ? EQ.qcTree.chain(sel.grp) : [];
         path.forEach((id) => exp.add(eq.id + ':' + id));
       } else {
         if (sel.main) exp.add(eq.id + ':' + sel.main);
@@ -113,12 +119,14 @@ window.EQ = window.EQ || {};
     const li = (n) => {
       const open = n.children.length ? isOpen(n) : null;
       const row = h('div', { class: 'ti',
-        onClick: (e) => { EQ.eqUI.treeFocus = n.id; if (e.target.closest('.twist') && n.children.length) { toggle(n); return; } if (n.children.length && (n.kind === 'main' || n.kind === 'group')) exp.add(eq.id + ':' + n.id); select(eq, n.sel); } },
+        onClick: (e) => { EQ.eqUI.treeFocus = n.id; if (e.target.closest('.twist') && n.children.length) { toggle(n); return; } if (n.children.length && (n.kind === 'main' || n.kind === 'group' || n.kind === 'mech')) exp.add(eq.id + ':' + n.id); select(eq, n.sel); } },
         h('span', { class: 'twist', 'aria-hidden': 'true', 'data-fk': 'tw-' + n.id, title: n.children.length ? (open ? 'Fold' : 'Unfold') : null }, n.children.length ? icon(open ? 'chevron-d' : 'chevron-r') : null),
         n.code ? h('span', { class: 'code' }, n.code) : null,
-        h('span', { class: 'grow' + (qcTree && !n.excel ? ' ti-extra' : '') }, n.label, n.draft ? h('span', { class: 'tag dashed', style: 'margin-left:.3rem' }, 'draft') : null),
+        h('span', { class: 'grow' + (qcTree && !n.excel ? ' ti-extra' : '') }, n.label, n.draft ? h('span', { class: 'tag dashed', style: 'margin-left:.3rem' }, 'draft') : null,
+          n.major ? h('span', { class: 'ti-badge major', title: 'Major component (highlighted in the component list)' }, 'Major') : null,
+          n.tag ? h('span', { class: 'ti-badge oil', title: n.tag }, n.tag) : null),
         n.jobs ? h('span', { class: 'jobs' }, n.jobs + ' open') : null);
-      return h('li', { role: 'treeitem', tabindex: n.id === focusId ? '0' : '-1', 'aria-level': String(n.level), 'aria-selected': n.id === selId ? 'true' : 'false', 'aria-expanded': open == null ? null : String(open), 'aria-label': (n.code ? n.code + ' ' : '') + n.label + (qcTree && !n.excel ? ', not in the workbook' : '') + (n.jobs ? ', ' + n.jobs + ' open jobs' : '') + (n.draft ? ', draft' : ''), 'data-fk': 'ti-' + n.id, 'data-nid': n.id },
+      return h('li', { role: 'treeitem', tabindex: n.id === focusId ? '0' : '-1', 'aria-level': String(n.level), 'aria-selected': n.id === selId ? 'true' : 'false', 'aria-expanded': open == null ? null : String(open), 'aria-label': (n.code ? n.code + ' ' : '') + n.label + (qcTree && !n.excel ? ', not in the component list' : '') + (n.major ? ', major component' : '') + (n.tag ? ', ' + n.tag : '') + (n.jobs ? ', ' + n.jobs + ' open jobs' : '') + (n.draft ? ', draft' : ''), 'data-fk': 'ti-' + n.id, 'data-nid': n.id },
         row, n.children.length && open ? h('ul', { role: 'group' }, n.children.map(li)) : null);
     };
     function toggle(n) { const k = eq.id + ':' + n.id; if (exp.has(k)) exp.delete(k); else exp.add(k); EQ.rerender(); }
@@ -153,8 +161,8 @@ window.EQ = window.EQ || {};
   }
   function scopeOf(sel) { return sel.part ? { level: 'part', id: sel.part } : sel.grp ? { level: 'group', id: sel.grp } : sel.sub ? { level: 'sub', id: sel.sub } : sel.main ? { level: 'main', id: sel.main } : { level: 'equipment', id: null }; }
   function crumbs(eq, sel, q) {
-    if (EQ.qcTree?.applies(eq) && (sel.part || sel.grp) && !q.container) { // U1-C70: workbook path
-      const path = sel.part ? EQ.qcTree.pathOf(eq, sel.part) : [EQ.qcTree.parentOf(sel.grp), sel.grp].filter(Boolean);
+    if (EQ.qcTree?.applies(eq) && (sel.part || sel.grp) && !q.container) { // U1-C70 / C80: component-list path
+      const path = sel.part ? EQ.qcTree.pathOf(eq, sel.part) : EQ.qcTree.chain(sel.grp);
       const items = [{ label: 'Whole equipment', sel: {} }, ...path.map((id) => ({ label: EQ.qcTree.label(id), sel: { grp: id }, cur: !sel.part && id === sel.grp }))];
       if (sel.part) items.push({ label: EQ.pos(sel.part).name, cur: true });
       return h('nav', { 'aria-label': 'Breadcrumb' }, h('ol', { class: 'breadcrumb' }, items.map((c) => h('li', null, c.cur ? h('span', { 'aria-current': 'page' }, c.label) : h('a', { href: '#', onClick: (e) => { e.preventDefault(); select(eq, c.sel); } }, c.label)))));
@@ -340,15 +348,17 @@ window.EQ = window.EQ || {};
     box.appendChild(h('div', { class: 'sec' }, h('h3', null, 'Drawings and photos'), h('ul', { class: 'lines', style: 'margin:0' }, (sel.part ? [EQ.pos(sel.part).src] : ['J526A00 p1 general arrangement', 'J526A0300 p1 main hoist drive']).map((t) => h('li', { 'data-panel-search-item': '' }, icon('file'), ' ' + t + ' ', h('span', { class: 'tag dashed', title: 'Reference only in this prototype; opening drawings requires sign-in.' }, 'Reference'))))));
     return box;
   }
-  /** U1-C70: Technical tab of a workbook assembly / sub assembly: its parts with workbook name, location and code. */
+  /** U1-C80: Technical tab of a mechanism / major assembly / sub assembly: its parts with list name, list row, location and code. */
   function groupTab(eq, id) {
     const T = EQ.qcTree, m = T.model(eq), box = h('div', { class: 'stack' });
-    const subs = m.groups.flatMap((g) => g.subs.filter((s) => g.id === id || s.id === id));
-    box.appendChild(h('p', { class: 'small muted', style: 'margin:0' }, EQ.plural(subs.reduce((a, s) => a + s.positions.length, 0), 'part') + '. Names follow the QC component workbook; codes are the approved mechanism codes used for jobs.'));
-    subs.forEach((s) => box.appendChild(h('div', { class: 'sec' }, h('h3', null, s.name), h('ul', { class: 'tl' }, s.positions.map((p) => {
+    const subs = m.groups.flatMap((g) => g.subs.filter((s) => g.mechanismId === id || g.id === id || s.id === id).map((s) => ({ ...s, group: g })));
+    const multi = new Set(subs.map((s) => s.group.id)).size > 1;
+    box.appendChild(h('p', { class: 'small muted', style: 'margin:0' }, EQ.plural(subs.reduce((a, s) => a + s.positions.length, 0), 'part') + '. Names follow the QC component list (20 Nov 2026); codes are the approved mechanism codes used for jobs.'));
+    subs.forEach((s) => box.appendChild(h('div', { class: 'sec' }, h('h3', null, (multi ? s.group.name + ' > ' : '') + s.name), h('ul', { class: 'tl' }, s.positions.map((p) => {
       const it = T.item(p.key), code = eq.subs.find((x) => x.id === p.subId)?.code;
-      return h('li', { 'data-panel-search-item': '' }, h('a', { href: '#', onClick: (e) => { e.preventDefault(); select(eq, { main: p.mainId, sub: p.subId, part: p.id }, { mode: 'technical' }); } }, p.name),
-        h('span', { class: 'when' }, [it?.excel ? 'Workbook row ' + it.excelRow : it?.origin === 'manual' ? 'Manual list (' + (it.manualRef?.ref || '') + ')' : 'System part', it?.location, code ? code + ' ' + EQ.defLabel(code) : null].filter(Boolean).join(' · ')));
+      return h('li', { 'data-panel-search-item': '' }, h('a', { href: '#', onClick: (e) => { e.preventDefault(); select(eq, { main: p.mainId, sub: p.subId, part: p.id }, { mode: 'technical' }); } }, T.shortName(p)),
+        it?.major ? h('span', { class: 'ti-badge major' }, 'Major') : null, it?.tag ? h('span', { class: 'ti-badge oil' }, it.tag) : null,
+        h('span', { class: 'when' }, [it?.excel ? 'List row ' + it.listRow : 'Not in the component list', it?.location, code ? code + ' ' + EQ.defLabel(code) : null].filter(Boolean).join(' · ')));
     })))));
     return box;
   }
@@ -416,7 +426,7 @@ window.EQ = window.EQ || {};
     const treePanel = h('aside', { id: 'equipment-mechanisms', class: 'panel tree-panel' + (treeOpen ? ' open' : ''), hidden: !treeOpen, 'aria-label': 'Mechanisms' },
       h('div', { class: 'tp-head' }, h('div', { class: 'row between' }, h('h2', null, 'Mechanisms'), h('button', { type: 'button', class: 'btn-sm', 'data-fk': 'close-tree', 'aria-label': 'Collapse mechanisms', onClick: () => closeDrawer() }, icon('x'))),
         h('div', { class: 'field', style: 'margin-top:.4rem' }, h('label', { for: 'tf', class: 'sr-only' }, 'Filter mechanisms'), h('input', { id: 'tf', type: 'search', 'data-fk': 'tf', placeholder: 'Filter mechanisms', value: ui.treeFilter, autocomplete: 'off', onInput: (e) => { ui.treeFilter = e.target.value; EQ.rerender(); } })),
-        EQ.qcTree?.applies(eq) ? (() => { const c = EQ.qcTree.counts(eq); return h('label', { class: 'check tree-excel-only', title: 'Unticked: all ' + c.all + ' parts. Ticked: only the ' + c.excel + ' parts of the QC component workbook.' },
+        EQ.qcTree?.applies(eq) ? (() => { const c = EQ.qcTree.counts(eq); return h('label', { class: 'check tree-excel-only', title: 'Unticked: all ' + c.all + ' parts. Ticked: only the ' + c.excel + ' parts of the QC component list (20 Nov 2026).' },
           h('input', { type: 'checkbox', 'data-fk': 'excel-only', checked: ui.excelOnly ? true : null, onChange: (e) => { ui.excelOnly = e.target.checked; EQ.rerender(); } }),
           'Excel items only', h('span', { class: 'tree-count' }, ui.excelOnly ? c.excel + ' of ' + c.all : c.all + ' parts')); })() : null),
       eq.mains.length ? treeView(eq, sel) : h('div', { class: 'panel-pad small muted' }, eq.assoc === 'verified' ? 'No applicable mechanisms are configured for this model.' : 'No mechanism instances: this equipment has no verified model association or instantiated template.'));
@@ -432,7 +442,7 @@ window.EQ = window.EQ || {};
 
     // U1-C78: plain tab names; the counts stay inside each tab (filters), not on the tabs.
     const sideHead = h('div', { class: 'sp-head' },
-      h('div', { class: 'scope-context row between' + (scope.level === 'equipment' ? ' whole-equipment' : '') }, h('div', null, h('p', { class: 'eyebrow' }, sel.part ? 'Part position' : sel.grp ? (EQ.qcTree.kindOf(sel.grp) === 'group' ? 'Assembly' : 'Sub assembly') : sel.sub ? 'Submechanism' : sel.main ? 'Main mechanism' : q.container ? 'Physical area' : 'Equipment'), h('h2', { 'data-fk': 'scope-title' }, q.container ? (EQ.qc?.containerName(q.container) || 'Physical area') : scopeLabel(eq, sel))), h('button', { type: 'button', class: 'btn-sm drawer-btns', 'aria-label': 'Close details', onClick: () => closeDrawer() }, icon('x'))),
+      h('div', { class: 'scope-context row between' + (scope.level === 'equipment' ? ' whole-equipment' : '') }, h('div', null, h('p', { class: 'eyebrow' }, sel.part ? 'Part position' : sel.grp ? ({ mech: 'Mechanism', group: 'Major assembly', subgroup: 'Sub assembly' }[EQ.qcTree.kindOf(sel.grp)] || 'Assembly') : sel.sub ? 'Submechanism' : sel.main ? 'Main mechanism' : q.container ? 'Physical area' : 'Equipment'), h('h2', { 'data-fk': 'scope-title' }, q.container ? (EQ.qc?.containerName(q.container) || 'Physical area') : scopeLabel(eq, sel))), h('button', { type: 'button', class: 'btn-sm drawer-btns', 'aria-label': 'Close details', onClick: () => closeDrawer() }, icon('x'))),
       h('div', { class: 'tabs three', role: 'tablist', 'aria-label': 'Current state of the selection' }, EQ.panelTabs.TABS.map(([k, long, short]) => {
         return h('button', { type: 'button', role: 'tab', id: 'tab-' + k, 'aria-controls': 'tabpanel', 'aria-selected': panelTab === k ? 'true' : 'false', tabindex: panelTab === k ? '0' : '-1', 'data-fk': 'tab-' + k,
           onKeydown: (e) => { const keys = EQ.panelTabs.KEYS; const i = keys.indexOf(k); const j = e.key === 'ArrowRight' ? (i + 1) % keys.length : e.key === 'ArrowLeft' ? (i + keys.length - 1) % keys.length : e.key === 'Home' ? 0 : e.key === 'End' ? keys.length - 1 : -1; if (j >= 0) { e.preventDefault(); EQ.nav('/eq/equipment/' + eq.id, { ...q, panel: keys[j] }); setTimeout(() => document.querySelector('[data-fk="tab-' + keys[j] + '"]')?.focus(), 0); } },
