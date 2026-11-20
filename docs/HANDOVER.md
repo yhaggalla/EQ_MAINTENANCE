@@ -16,7 +16,7 @@ Open issues needing the user's decision before U1 approval:
 
 Operational note: the demo server on 127.0.0.1:5312 (PID 8400, not started by this run, left running) still holds the old root mapping in memory, so `/` returns 404 there until it is restarted; `/index.html` works.
 
-Git: `main`, HEAD `e2b07f0`, uncommitted; cleaned tree = working tree on top of `e2b07f0` (commit id to be filled in by the orchestrator). Portal clean at `47f7bd9`. **U1 remains IN PROGRESS / NOT APPROVED; P04/P05 Not started.** Next: independent review of this removal (repeat of the affected U1 check), the user's decisions on items 1-3, then explicit user U1 approval against the cleaned tree plus accepted refinements. Do not start P04.
+Git: `main`, cleaned app committed as `4ae5e85` (tree `1b3406293370`) on top of `e2b07f0`; not pushed. Portal clean at `47f7bd9`. **U1 remains IN PROGRESS / NOT APPROVED; P04/P05 Not started.** Next: independent review of this removal (repeat of the affected U1 check), the user's decisions on items 1-3, then explicit user U1 approval against the cleaned tree plus accepted refinements. Do not start P04.
 
 ## QC numbering — 20 November 2026 (U1-C81 / D-231)
 
