@@ -318,7 +318,7 @@ doc = {'schemaVersion': 2, 'change': 'U1-C80', 'decision': 'D-230', 'generatedBy
        'source': {'file': LIST.relative_to(ROOT).as_posix(), 'sha256': hashlib.sha256(LIST.read_bytes()).hexdigest(),
                   'userFile': 'documents/QC Major Components Update 20_11_2026.xlsx', 'sheet': 'QC', 'rows': len(rows),
                   'basis': 'assets/reference/qc-component-hierarchy-c70.json', 'modelManifest': MANIFEST.relative_to(ROOT).as_posix()},
-       'orientation': {**c70['orientation'], 'numbering': 'No. 1 / 01 at the gate house end (-Z); trolley wheels, bearings, trolley sheaves, hoist sheave pairs and catenary wheels 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT; hoist sheave (i) on the gate house side of its pair'},
+       'orientation': {**c70['orientation'], 'numbering': 'No. 1 / 01 at the gate house end (-Z); trolley wheels, bearings, trolley sheaves, hoist sheave pairs, headblock sheaves and catenary wheels 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT; hoist sheave (i) on the gate house side of its pair'},
        'mechanisms': mechs, 'groups': groups, 'subgroups': subgroups, 'items': items,
        'systemPlacement': {'byCode': by_code, 'byKey': by_key}, 'counts': counts}
 OUT_JSON.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')

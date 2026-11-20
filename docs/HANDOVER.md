@@ -2,7 +2,7 @@
 
 ## QC numbering — 20 November 2026 (U1-C81 / D-231)
 
-The user relabelled the location tabs in their own file. Numbering lives in `fitted-components.mjs` (hoist sheave loop at the top; trolley sheave `move()` loop; the C80 `FROM` swap is removed) and in the importer `MAP` (rows 9-12 trolley wheels). `correct_qc_list_c80.py` now asserts the user's tab labels instead of rewriting them, and only adds end labels and notes. Model revision 17. Headblock numbering was not relabelled by the user (still the C80 reading). U1 NOT APPROVED.
+The user relabelled the location tabs in their own file. Numbering lives in `fitted-components.mjs` (hoist sheave loop at the top; trolley sheave `move()` loop; the C80 `FROM` swap is removed) and in the importer `MAP` (rows 9-12 trolley wheels). `correct_qc_list_c80.py` now asserts the user's tab labels instead of rewriting them, and only adds end labels and notes. Model revision 17. Headblock sheaves 02 / 04 were then swapped on the user's instruction (U1-C82 / D-232, revision 18), so every set uses the same corner order. U1 NOT APPROVED.
 
 ## QC component list — 20 November 2026 (U1-C80 / D-230)
 

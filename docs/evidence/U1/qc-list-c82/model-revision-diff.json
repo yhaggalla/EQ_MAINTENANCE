@@ -1,0 +1,33 @@
+{
+  "base": "HEAD",
+  "baseAsset": {
+    "sha256": "4220624e854a3ec4ae3a5b8b7cf8c8d79a52444c1cd1de5f96352b58bf32d3e8",
+    "bytes": 4214340,
+    "nodes": 411
+  },
+  "revised": {
+    "revision": 18,
+    "sha256": "9af8b10ad08f73cdfb8abd0ceac0471013a5e8fc4948bbd240e9fa63f6c02512",
+    "bytes": 4214340,
+    "nodes": 411
+  },
+  "summary": {
+    "added": 0,
+    "removed": 0,
+    "changed": 2,
+    "identityChanges": 0
+  },
+  "note": "Draft v1 revised in place (no binding active). Keys, kinds, classification and instancing of existing nodes are unchanged unless listed; bounds changes are geometry corrections.",
+  "added": [],
+  "removed": [],
+  "changed": [
+    {
+      "key": "headblock.hoist-sheave.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "headblock.hoist-sheave.4",
+      "boundsChanged": true
+    }
+  ]
+}

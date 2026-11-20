@@ -354,7 +354,7 @@ tmp = add_note(tmp, 'TextBox 2', 900, 'C81 note', 1, 22, 10, 28,
                'Trolley hoist sheaves, one pair per corner: 01 landside GH, 02 seaside GH, 03 seaside SAGT, 04 landside SAGT;\n'
                '(i) is the sheave of the pair on the gate house side, (ii) the one on the SAGT side.\n'
                'Back-reach sheaves 01-04 (on the TLS cylinders) run from the gate house end.\n'
-               'Headblock sheaves: 01 landside GH, 02 landside SAGT, 03 seaside SAGT, 04 seaside GH. The four unlabelled sheaves are the boom-tip hoist sheaves.')
+               'Headblock sheaves (user, swap 2 and 4): 01 landside GH, 02 seaside GH, 03 seaside SAGT, 04 landside SAGT. The four unlabelled sheaves are the boom-tip hoist sheaves.')
 note = tmp[len('<xdr:wsDr>') + len(tb_anchor):-len('</xdr:wsDr>')]
 drw['xl/drawings/drawing1.xml'] = d1.replace('</xdr:wsDr>', note + '</xdr:wsDr>')
 log.append(('tab', 'Hoist Sheaves tab', 'Numbering note added under the original picture (the user\'s labelled screenshot defines the trolley hoist sheaves)', 'User tab'))

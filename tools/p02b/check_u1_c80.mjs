@@ -81,7 +81,7 @@ try {
     // same corners with (i) on the gate house side of its pair
     assert(r.wheel === 'LG,SG,SA,LA' && r.bearing === r.wheel && r.sheave === r.wheel && r.front === r.wheel, JSON.stringify(r));
     assert(r.hs === r.wheel && r.hs2 === r.wheel && r.hsOrder, JSON.stringify(r));
-    assert(r.hb === 'LG,LA,SA,SG' && r.brake1 && r.br.every((z, i, a) => !i || z > a[i - 1]), JSON.stringify(r));
+    assert(r.hb === r.wheel && r.brake1 && r.br.every((z, i, a) => !i || z > a[i - 1]), JSON.stringify(r));
   });
 
   await step('L6 Mechanism scope: 3D labels start at the mechanisms and drill down; panels read through the mechanism', async () => {

@@ -26,8 +26,9 @@ export function fitComponents({ S, kit, THREE, P, components, context: C }) {
   }
   instances('trolley.hoist-sheaves.instanced', 'container.trolley', trolley,
     g => g.add('steel', ...sheave([0, 0, 0], 'z', P('trolleyMainSheaveDia'), .07, 28)));
-  // U1-C80 (Hoist Sheaves tab): 01 landside gate house, 02 landside SAGT, 03 seaside SAGT, 04 seaside gate house (x -1 = landside, z -1 = gate house)
-  const headblock = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([x, z], i) => ({
+  // U1-C82 (user, 20 Nov 2026: swap 2 and 4): 01 landside gate house, 02 seaside gate house, 03 seaside SAGT, 04 landside SAGT, the same
+  // corner order as the trolley (x -1 = landside, z -1 = gate house). C80 had 02 land SAGT and 04 sea GH.
+  const headblock = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z], i) => ({
     ...metadata('headblock.hoist-sheave.' + (i + 1), 'J526A1200', 'Owns one existing dia 1000 sheave; 1010 pitch, 970 above base, two sheaves per box; no duplicate proxy.', 'drawing-derived'),
     matrix: tr([C.XT + x * C.HSP, C.yHS, z * C.span])
   }));

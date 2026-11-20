@@ -9,7 +9,7 @@
  },
  "source": {
   "file": "outputs/QC Major Components Update 20_11_2026 - corrected.xlsx",
-  "sha256": "adc61d01e2462e91988127e83377b15880ddc2bd1dbb8c1d139784d52465483c",
+  "sha256": "9d411e3aea14383361ff0c4fedec416e268ba374fad4f636827cd44b2376e9c2",
   "userFile": "documents/QC Major Components Update 20_11_2026.xlsx",
   "sheet": "QC",
   "rows": 400,
@@ -21,7 +21,7 @@
   "sagtEnd": "+Z (a side)",
   "lhs": "gate house end, looking from the back reach to the sea",
   "frontCatenary": "seaside (waterside) catenary trolley",
-  "numbering": "No. 1 / 01 at the gate house end (-Z); trolley wheels, bearings, trolley sheaves, hoist sheave pairs and catenary wheels 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT; hoist sheave (i) on the gate house side of its pair"
+  "numbering": "No. 1 / 01 at the gate house end (-Z); trolley wheels, bearings, trolley sheaves, hoist sheave pairs, headblock sheaves and catenary wheels 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT; hoist sheave (i) on the gate house side of its pair"
  },
  "mechanisms": [
   {
