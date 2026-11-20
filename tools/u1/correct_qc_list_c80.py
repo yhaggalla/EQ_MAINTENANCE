@@ -11,7 +11,8 @@ The file is edited at XML level so the drawing tabs, styles, yellow fills and th
 the shapes). User answers, 20 Nov 2026: keep the list as given (no added items); oil-change rows move to their unit with an
 "Oil change" tag; No. 1 / 01 is at the gate house end; catenary wheels use the trolley pattern (1-2 landside, 1/3 gate house
 end); corrected copy in outputs/. U1-C81: the user then adjusted the tabs' numbering in their own file (1 land GH, 2 sea GH,
-3 sea SAGT, 4 land SAGT; labelled hoist sheave screenshot); the labels are kept as drawn.
+3 sea SAGT, 4 land SAGT; labelled hoist sheave screenshot); the labels are kept as drawn. U1-C83: catenary sheave and wheel names
+follow the Catenery tab (per catenary trolley Wheel 1-4 with its corner, Sheave 1 gate house side / 2 SAGT side).
 
 Run: python -I tools/u1/correct_qc_list_c80.py
 """
@@ -68,6 +69,23 @@ for r, d in rows.items():
             # trailing-space-only fixes are not worth a log line each
             if t != d[field].strip(): setf(r, field, t, 'Spelling / capitalisation')
             else: d[field] = t
+
+# U1-C83 (user, 20 Nov 2026: "adjust catenary sheave and wheel numbering and naming", reference: Catenery tab). On each catenary
+# trolley the tab numbers Wheel 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT and Sheave 1 (gate house side), Sheave 2 (SAGT side).
+# The list names take that numbering and location; the back-reach and boom-end sheaves follow it (LHS = gate house side).
+CAT_WHERE = ['land side, gate house end', 'sea side, gate house end', 'sea side, SAGT end', 'land side, SAGT end']
+CAT_NAMES = {360: 'Back reach catenary sheave 1 (gate house side)', 361: 'Back reach catenary sheave 2 (SAGT side)',
+             362: 'Boom end catenary sheave 1 (gate house side)', 363: 'Boom end catenary sheave 2 (SAGT side)',
+             364: 'Front catenary sheave 1 (gate house side)', 365: 'Front catenary sheave 2 (SAGT side)',
+             366: 'Rear catenary sheave 1 (gate house side)', 367: 'Rear catenary sheave 2 (SAGT side)'}
+for i in range(4):
+    CAT_NAMES[368 + i] = 'Front catenary wheel %d (%s)' % (i + 1, CAT_WHERE[i])
+    CAT_NAMES[372 + i] = 'Front catenary wheel bearing %d (%s)' % (i + 1, CAT_WHERE[i])
+    CAT_NAMES[376 + i] = 'Rear catenary wheel %d (%s)' % (i + 1, CAT_WHERE[i])
+    CAT_NAMES[380 + i] = 'Rear catenary wheel bearing %d (%s)' % (i + 1, CAT_WHERE[i])
+for r, nm in CAT_NAMES.items():
+    assert re.match(r'(Front|Rear) catenary wheel|Catenary sheave 0%d' % (r - 359), rows[r]['comp']), (r, rows[r]['comp'])
+    setf(r, 'comp', nm, 'Catenary numbering and naming from the Catenery tab (user, 20 Nov 2026): per catenary trolley Wheel 1-4 and Sheave 1 / 2, 1 = gate house end')
 
 # ------------------------------------------------------------------------------------------------ 2. oil-change rows to their unit
 MH, GT, TR, BA = 'M House (Machinery House)', 'Gantry', 'Trolley', 'Boom & Apex'
@@ -323,14 +341,16 @@ drw = {}
 # kept as the user drew them; only end labels and numbering notes are added.
 d3 = z.read('xl/drawings/drawing3.xml').decode('utf-8')
 for shape, txt in [('Oval 4', 'Wheel 1'), ('Oval 5', 'Wheel 2'), ('Oval 6', 'Wheel 3'), ('Oval 7', 'Wheel 4'),
-                   ('Oval 11', 'Wheel1'), ('Oval 12', 'Wheel2'), ('Oval 13', 'Wheel 3'), ('Oval 14', 'Wheel 4')]:
+                   ('Oval 11', 'Wheel1'), ('Oval 12', 'Wheel2'), ('Oval 13', 'Wheel 3'), ('Oval 14', 'Wheel 4'),
+                   ('Oval 21', 'Sheave 1'), ('Oval 22', 'Sheave 2'), ('Oval 23', 'Sheave 1'), ('Oval 24', 'Sheave 2')]:
     assert re.search(r'name="%s"(?:(?!</xdr:sp>).)*?<a:t>%s</a:t>' % (shape, txt), d3, re.S), ('user label changed', shape, txt)
-d3 = add_note(d3, 'TextBox 16', 900, 'C81 note', 6, 31, 25, 35,
-              'Numbering (user tab, 20 Nov 2026): catenary wheels and bearings follow the trolley -\n'
-              'Wheel 1 landside / gate house end, 2 seaside / gate house end, 3 seaside / SAGT end, 4 landside / SAGT end.\n'
-              'Catenary sheaves: Front Sheave 1 / 2 = list 05 / 06, Rear Sheave 1 / 2 = list 07 / 08 (1 = gate house end).')
+d3 = add_note(d3, 'TextBox 16', 900, 'C83 note', 6, 31, 25, 36,
+              'Numbering (user tab, 20 Nov 2026): on each catenary trolley the wheels and wheel bearings run -\n'
+              'Wheel 1 land side / gate house end, 2 sea side / gate house end, 3 sea side / SAGT end, 4 land side / SAGT end.\n'
+              'Sheave 1 on the gate house side, Sheave 2 on the SAGT side (list: Front / Rear catenary sheave 1 / 2;\n'
+              'formerly Catenary sheave 05 / 06 front, 07 / 08 rear). Back-reach and boom-end catenary sheaves: 1 gate house side, 2 SAGT side.')
 drw['xl/drawings/drawing3.xml'] = d3
-log.append(('tab', 'Catenery tab', 'Numbering note added (wheel labels as adjusted by the user: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT)', 'User tab'))
+log.append(('tab', 'Catenery tab', 'Numbering note added (labels as drawn by the user: wheels 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT; sheave 1 gate house side, 2 SAGT side)', 'User tab'))
 # Trolley tab: mark the ends
 d2 = z.read('xl/drawings/drawing2.xml').decode('utf-8')
 for shape, txt in [('Oval 7', 'Sheave 1'), ('Oval 4', 'Sheave 2'), ('Oval 5', 'Sheave 3'), ('Oval 6', 'Sheave 4'), ('TextBox 16', 'Trolley Wheel 1'), ('TextBox 13', 'Trolley Wheel 2')]:

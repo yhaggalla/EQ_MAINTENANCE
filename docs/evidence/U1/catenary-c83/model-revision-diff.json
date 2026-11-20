@@ -1,0 +1,768 @@
+{
+  "base": "HEAD",
+  "baseAsset": {
+    "sha256": "9af8b10ad08f73cdfb8abd0ceac0471013a5e8fc4948bbd240e9fa63f6c02512",
+    "bytes": 4214340,
+    "nodes": 411
+  },
+  "revised": {
+    "revision": 19,
+    "sha256": "9cfb2b0d20eff1a9b4ee7af3f2e5061dfabde350ae634cdbc29c37f6c316ea4a",
+    "bytes": 4169752,
+    "nodes": 411
+  },
+  "summary": {
+    "added": 0,
+    "removed": 0,
+    "changed": 43,
+    "identityChanges": 39
+  },
+  "note": "Draft v1 revised in place (no binding active). Keys, kinds, classification and instancing of existing nodes are unchanged unless listed; bounds changes are geometry corrections.",
+  "added": [],
+  "removed": [],
+  "changed": [
+    {
+      "key": "reeving.catenary-sheave.1",
+      "label": [
+        "Catenary Sheave 01 (back reach LHS)",
+        "Back Reach Catenary Sheave 1 (gate house side)"
+      ]
+    },
+    {
+      "key": "reeving.catenary-sheave.2",
+      "label": [
+        "Catenary Sheave 02 (back reach RHS)",
+        "Back Reach Catenary Sheave 2 (SAGT side)"
+      ]
+    },
+    {
+      "key": "reeving.catenary-sheave.3",
+      "label": [
+        "Catenary Sheave 03 (Boom end LHS)",
+        "Boom End Catenary Sheave 1 (gate house side)"
+      ]
+    },
+    {
+      "key": "reeving.catenary-sheave.4",
+      "label": [
+        "Catenary Sheave 04 (Boom end RHS)",
+        "Boom End Catenary Sheave 2 (SAGT side)"
+      ]
+    },
+    {
+      "key": "reeving.catenary-sheave.5",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 2
+        },
+        {
+          "gltfNodeName": "reeving.catenary-trolley-sheaves.instanced",
+          "index": 0
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Catenary Sheave 05 (Front Cat. LHS)",
+        "Front Catenary Sheave 1 (gate house side)"
+      ],
+      "modes": [
+        [
+          "technical"
+        ],
+        [
+          "overall",
+          "technical"
+        ]
+      ]
+    },
+    {
+      "key": "reeving.catenary-sheave.6",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 3
+        },
+        {
+          "gltfNodeName": "reeving.catenary-trolley-sheaves.instanced",
+          "index": 1
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Catenary Sheave 06 (Front Cat. RHS)",
+        "Front Catenary Sheave 2 (SAGT side)"
+      ],
+      "modes": [
+        [
+          "technical"
+        ],
+        [
+          "overall",
+          "technical"
+        ]
+      ]
+    },
+    {
+      "key": "reeving.catenary-sheave.7",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 4
+        },
+        {
+          "gltfNodeName": "reeving.catenary-trolley-sheaves.instanced",
+          "index": 2
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Catenary Sheave 07 (Back Cat. LHS)",
+        "Rear Catenary Sheave 1 (gate house side)"
+      ],
+      "modes": [
+        [
+          "technical"
+        ],
+        [
+          "overall",
+          "technical"
+        ]
+      ]
+    },
+    {
+      "key": "reeving.catenary-sheave.8",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 5
+        },
+        {
+          "gltfNodeName": "reeving.catenary-trolley-sheaves.instanced",
+          "index": 3
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Catenary Sheave 08 (Back Cat. RHS)",
+        "Rear Catenary Sheave 2 (SAGT side)"
+      ],
+      "modes": [
+        [
+          "technical"
+        ],
+        [
+          "overall",
+          "technical"
+        ]
+      ]
+    },
+    {
+      "key": "trolley.catenary-front.wheel.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 6
+        },
+        {
+          "gltfNodeName": "trolley.catenary-wheels.instanced",
+          "index": 0
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Front Catenary Wheel 1 (back gate house end)",
+        "Front Catenary Wheel 1 (land side, gate house end)"
+      ],
+      "modes": [
+        [
+          "technical"
+        ],
+        [
+          "overall",
+          "technical"
+        ]
+      ]
+    },
+    {
+      "key": "trolley.catenary-front.wheel.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 7
+        },
+        {
+          "gltfNodeName": "trolley.catenary-wheels.instanced",
+          "index": 1
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Front Catenary Wheel 2 (Front gate house end)",
+        "Front Catenary Wheel 2 (sea side, gate house end)"
+      ],
+      "modes": [
+        [
+          "technical"
+        ],
+        [
+          "overall",
+          "technical"
+        ]
+      ]
+    },
+    {
+      "key": "trolley.catenary-front.wheel.3",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 8
+        },
+        {
+          "gltfNodeName": "trolley.catenary-wheels.instanced",
+          "index": 2
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Front Catenary Wheel 3 (Front SAGT end)",
+        "Front Catenary Wheel 3 (sea side, SAGT end)"
+      ],
+      "modes": [
+        [
+          "technical"
+        ],
+        [
+          "overall",
+          "technical"
+        ]
+      ]
+    },
+    {
+      "key": "trolley.catenary-front.wheel.4",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 9
+        },
+        {
+          "gltfNodeName": "trolley.catenary-wheels.instanced",
+          "index": 3
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Front Catenary Wheel 4 (Back SAGT end)",
+        "Front Catenary Wheel 4 (land side, SAGT end)"
+      ],
+      "modes": [
+        [
+          "technical"
+        ],
+        [
+          "overall",
+          "technical"
+        ]
+      ]
+    },
+    {
+      "key": "trolley.catenary-front.bearing.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 10
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 2
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Front Catenary Wheel Bearing 1 (back gate house end)",
+        "Front Catenary Wheel Bearing 1 (land side, gate house end)"
+      ]
+    },
+    {
+      "key": "trolley.catenary-front.bearing.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 11
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 3
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Front Catenary Wheel Bearing 2 (Front gate house end)",
+        "Front Catenary Wheel Bearing 2 (sea side, gate house end)"
+      ]
+    },
+    {
+      "key": "trolley.catenary-front.bearing.3",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 12
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 4
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Front Catenary Wheel Bearing 3 (Front SAGT end)",
+        "Front Catenary Wheel Bearing 3 (sea side, SAGT end)"
+      ]
+    },
+    {
+      "key": "trolley.catenary-front.bearing.4",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 13
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 5
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Front Catenary Wheel Bearing 4 (Back SAGT end)",
+        "Front Catenary Wheel Bearing 4 (land side, SAGT end)"
+      ]
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 14
+        },
+        {
+          "gltfNodeName": "trolley.catenary-wheels.instanced",
+          "index": 4
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Rear Catenary Wheel 1 (back gate house end)",
+        "Rear Catenary Wheel 1 (land side, gate house end)"
+      ],
+      "modes": [
+        [
+          "technical"
+        ],
+        [
+          "overall",
+          "technical"
+        ]
+      ]
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 15
+        },
+        {
+          "gltfNodeName": "trolley.catenary-wheels.instanced",
+          "index": 5
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Rear Catenary Wheel 2 (Front gate house end)",
+        "Rear Catenary Wheel 2 (sea side, gate house end)"
+      ],
+      "modes": [
+        [
+          "technical"
+        ],
+        [
+          "overall",
+          "technical"
+        ]
+      ]
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.3",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 16
+        },
+        {
+          "gltfNodeName": "trolley.catenary-wheels.instanced",
+          "index": 6
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Rear Catenary Wheel 3 (Front SAGT end)",
+        "Rear Catenary Wheel 3 (sea side, SAGT end)"
+      ],
+      "modes": [
+        [
+          "technical"
+        ],
+        [
+          "overall",
+          "technical"
+        ]
+      ]
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.4",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 17
+        },
+        {
+          "gltfNodeName": "trolley.catenary-wheels.instanced",
+          "index": 7
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Rear Catenary Wheel 4 (Back SAGT end)",
+        "Rear Catenary Wheel 4 (land side, SAGT end)"
+      ],
+      "modes": [
+        [
+          "technical"
+        ],
+        [
+          "overall",
+          "technical"
+        ]
+      ]
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 18
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 6
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Rear Catenary Wheel Bearing 1 (back gate house end)",
+        "Rear Catenary Wheel Bearing 1 (land side, gate house end)"
+      ]
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 19
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 7
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Rear Catenary Wheel Bearing 2 (Front gate house end)",
+        "Rear Catenary Wheel Bearing 2 (sea side, gate house end)"
+      ]
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.3",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 20
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 8
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Rear Catenary Wheel Bearing 3 (Front SAGT end)",
+        "Rear Catenary Wheel Bearing 3 (sea side, SAGT end)"
+      ]
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.4",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 21
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 9
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Rear Catenary Wheel Bearing 4 (Back SAGT end)",
+        "Rear Catenary Wheel Bearing 4 (land side, SAGT end)"
+      ]
+    },
+    {
+      "key": "trolley.rail.long-rail",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 22
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 10
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.rest-plate.left",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 23
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 11
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.base-plate.left",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 24
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 12
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.rest-plate.right",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 25
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 13
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.base-plate.right",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 26
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 14
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.carpet.left.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 27
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 15
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.carpet.left.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 28
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 16
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.carpet.left.3",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 29
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 17
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.carpet.left.4",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 30
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 18
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.carpet.left.5",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 31
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 19
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.carpet.left.6",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 32
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 20
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.carpet.left.7",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 33
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 21
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.carpet.right.1",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 34
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 22
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.carpet.right.2",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 35
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 23
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.carpet.right.3",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 36
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 24
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.carpet.right.4",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 37
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 25
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.carpet.right.5",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 38
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 26
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.carpet.right.6",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 39
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 27
+        }
+      ]
+    },
+    {
+      "key": "trolley.rail.carpet.right.7",
+      "instancing": [
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 40
+        },
+        {
+          "gltfNodeName": "reference.trolley-runway.instanced",
+          "index": 28
+        }
+      ]
+    }
+  ]
+}

@@ -33,3 +33,10 @@
   .unified-qc .qc-area { order: 2; flex: 1 0 100%; min-width: 0; }
   .unified-qc .qc-area select { max-width: none; }
 }
+
+/* Full-screen 3D model (toggle in the camera tools). Toasts (z 250) stay above; dialogs use the top layer. */
+body.qc-full { overflow: hidden; }
+.unified-qc.is-full { position: fixed; inset: 0; z-index: 200; margin: 0; border-radius: 0; display: flex; flex-direction: column; max-width: none; width: auto; height: auto; }
+.unified-qc.is-full > .unified-qc-stage { flex: 1 1 auto; height: auto; min-height: 0; }
+.unified-qc.is-full > :not(.unified-qc-stage) { flex: 0 0 auto; }
+.unified-qc [data-fk="fullscreen"] { font-weight: 600; }

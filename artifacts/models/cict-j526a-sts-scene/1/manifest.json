@@ -3,8 +3,8 @@
   "modelCode": "cict-j526a-sts-scene",
   "equipmentModelCode": "CICT-J526A-STS",
   "version": 1,
-  "revision": 18,
-  "revisionNote": "U1-C82 (2026-11-20): headblock sheaves 02 and 04 swapped on the user's instruction, so the headblock follows the trolley corner order: 01 land GH, 02 sea GH, 03 sea SAGT, 04 land SAGT. Positions unchanged; no key added, removed or renamed. Previous: U1-C81 (2026-11-20): the user adjusted the numbering on the location tabs. Trolley wheel bearings, trolley sheaves 1-4 and catenary wheels / bearings now run round the trolley: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT (the bearings and catenary parts return to their C70 positions; trolley sheaves move between the trolley corners). Trolley main hoist sheaves from the labelled screenshot: one pair per corner, 01 land GH, 02 sea GH, 03 sea SAGT, 04 land SAGT, (i) the gate-house-side sheave of the pair, (ii) the SAGT-side one; the eight sheave positions are unchanged. Headblock sheaves unchanged. No key added, removed or renamed. Previous: U1-C80 (2026-11-20): QC component list of 20 Nov 2026 and its location tabs. Trolley main hoist sheaves 01/04 at the gate house end and 02/03 at the SAGT end ((i) landside, (ii) seaside shaft); headblock sheaves 01 land GH, 02 land SAGT, 03 sea SAGT, 04 sea GH; trolley sheaves 1-4 moved from the girder tail / boom tip onto the trolley corners at the trolley-rope lanes; trolley wheel bearings and catenary wheels / bearings renumbered to the trolley pattern (1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT) by moving the C70 shapes. No key added, removed or renamed. Previous: U1-C77 (2026-11-12): follow-up to the reference review. Boom latch (stowage device) rebuilt from J526A62: two hook levers 5750 apart, hooks 2700 from the A-frame centre and 850 above a latch platform between the A-frame legs (new key boom.latch.frame; platform elevation about 62.2 m scaled from J526A00, the apex placement is withdrawn). Machinery house seaside wall at -31865 from the printed 1200 and the 1330 beam width (D10); house contents moved with it. Portal upper beams 1330 wide, landside beam zone 3350 (J526A010100). ZPMC plate decal from the user-supplied artwork (documents/zpmc flag.jpg, cleaned and enlarged) replaces the plain panel. Prior: U1-C76 (2026-11-12): reference review against the as-built drawings and photos (docs/evidence/U1/qc-reference-review/REPORT.md). Machinery house centred from J526A3000 (walls -9.2 .. +9.0; main hoist on the crane centreline; house and contents moved toward -Z); roof pitch from sections A-A / B-B; cabin home position from the printed 7250 parked-trolley dimension (J526A00); gantry cable reel dia 5600 in the 1225 plane (J526A4000); A-frame stair flights run along the rails beside leg A; walkway steps over the portal upper beams; haunched portal and sill corners; white portal markings (generated lettering, plain panel for the ZPMC plate) as a decal, with the crane number on a separate decal that the viewer fills for the selected crane; parts that touched nothing attached or seated (floating-part sweep). All existing keys retained. Draw-call budget 350 by the user. Prior: U1-C75: cabin entrance mirrored to elevator (-Z) side, distinct boarding gate and fixed third-landing home access added. Exact home station/route offsets provisional. Prior: U1-C74 (2026-11-09): busbar and cabin connection moved to opposite (+Z) girder as requested; cabin rebuilt from J526A3100 with raked glazing, rising floor window, rear cabinets, suspended chair, twin joysticks, panels and attached instruments. All existing keys retained. Prior: U1-C73 (2026-11-09): user-confirmed busbar beneath the boom, with the power/communication slipring connection carried by the cabin. Removes the generic fixed-girder festoon loops; preserves the existing 023 identity. Dimensions and mounting details remain estimated. Previous: U1-C72 (2026-11-06): floating-part repair; single physical trolley/headblock sheaves and gantry buffers, reel-datum accessories, mounted trip wires and sensors; optional attachments retained as records but absent from displayed arrangement. C71 TLS geometry preserved. Previous: U1-C71 (2026-11-05): back-reach TLS rebuilt from J526A1000 normal-operation pose. Four cylinders and sheaves in transverse pairs; stable component keys retained; rope edits confined to the tail. Mounting datum and fabrication profiles remain estimated. Previous: U1-C70 (2026-11-05): 222 parts from the QC component workbook (QC01-QC14 list) and the ZPMC manual list (QC ALL Components) that the drawing-based model did not draw, placed from the workbook locations (LHS = gate house end = -Z, front catenary = seaside), the drawings and the manual, as simple located shapes in one instanced carrier per area (Technical mode, approximate location; D-220). Previous: U1-C65 (2026-10-29): trolley rails (A75, rubber pads, clips, hinge-joint short rails, end stops; J526A0104) and the catenary trolley system (landside and seaside catenary trolleys, boom-tip catenary sheaves, girder-tail catenary rope tensioners, catenary ropes; J526A2200 set) added in container.trolley-runway; rope re-reeving device added in the machinery house (J526A1500); anti-snag tail sheave (J526A1000), trolley rope tension-device sheave (J526A2103) and spreader cable reel (Cavotec SC-121216-ME2a) diameters corrected to measured values. Previous: U1 round 7 (2026-10-23): 013 load cells moved from the in-line position about 2.6 m inboard to the boom tip end, in-line on the horizontal cross-over of the main hoist ropes at the very end of the boom (user reference image, U1-C27; closes U-36; points estimated). Previous: U1 round 6 (2026-10-23): 013 load cell moved from the boom-tip rope-end anchor pins to in-line load cells in the horizontal main hoist ropes at the boom tip (user answer to U-23, U1-C25; point estimated); the J526A2000 Detail I rope-end anchors stay in reeving.sheave.boom-tip. Previous: U1 round 3 (2026-10-22): trolley rebuilt from J526A0200 / J526A2100 (4 wheels instead of 8, four sheave shafts with two sheaves each, open frame and centre body, trolley-rope equalizer sheaves, spreader cable reel, main hoist and trolley rope paths on the trolley); headblock re-read from J526A1200 and spreader remodelled (STS45 drawing still not supplied; ISO 1161 corner positions, DT1500F cradle spacing). Previous: U1 round 2 (2026-10-22): load cells at the trolley sheave shafts, girder-tail platforms and stairs, apex platform and boom-hoist sheave arrangement, floodlight fittings on the boom and girder, elevator position/car/landings and every location marker drawn as a simplified part (J526A0200, J526A2300, J526A5000, J526A5100). Previous: U1 repair (2026-10-21): back-reach area, CICT logo, stair tower orientation, cab remodel, reeving paths and machinery-house layout re-checked against J526A00, J526A1000, J526A3000, J526A3100, J526A5000, J526A7100. Draft v1 revised in place: no equipment binding is active.",
+  "revision": 20,
+  "revisionNote": "U1-C85 (2026-11-20): four main hoist load cells at their boom-tip rope terminations beneath the sheave blocks (ZPMC manual Figure 1-4); the last local rope segments terminate at the cells. Selectable left/right long and short rails, four headblock twist locks, and both manifold types on top of each TLS cylinder. Previous: U1-C83 (2026-11-20): catenary sheave and wheel naming from the user's Catenery tab. On each catenary trolley the four wheels (1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT) and the two catenary rope sheaves (Sheave 1 gate house side, Sheave 2 SAGT side; list keys reeving.catenary-sheave.5-8) are now keyed parts that own the drawn wheels and sheaves (they were technical-mode proxies beside the drawn ones); wheel bearings sit on their wheel's outboard axle end; back-reach and boom-end catenary sheaves named 1 gate house side / 2 SAGT side. No key added, removed or renamed. Previous: U1-C82 (2026-11-20): headblock sheaves 02 and 04 swapped on the user's instruction, so the headblock follows the trolley corner order: 01 land GH, 02 sea GH, 03 sea SAGT, 04 land SAGT. Positions unchanged; no key added, removed or renamed. Previous: U1-C81 (2026-11-20): the user adjusted the numbering on the location tabs. Trolley wheel bearings, trolley sheaves 1-4 and catenary wheels / bearings now run round the trolley: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT (the bearings and catenary parts return to their C70 positions; trolley sheaves move between the trolley corners). Trolley main hoist sheaves from the labelled screenshot: one pair per corner, 01 land GH, 02 sea GH, 03 sea SAGT, 04 land SAGT, (i) the gate-house-side sheave of the pair, (ii) the SAGT-side one; the eight sheave positions are unchanged. Headblock sheaves unchanged. No key added, removed or renamed. Previous: U1-C80 (2026-11-20): QC component list of 20 Nov 2026 and its location tabs. Trolley main hoist sheaves 01/04 at the gate house end and 02/03 at the SAGT end ((i) landside, (ii) seaside shaft); headblock sheaves 01 land GH, 02 land SAGT, 03 sea SAGT, 04 sea GH; trolley sheaves 1-4 moved from the girder tail / boom tip onto the trolley corners at the trolley-rope lanes; trolley wheel bearings and catenary wheels / bearings renumbered to the trolley pattern (1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT) by moving the C70 shapes. No key added, removed or renamed. Previous: U1-C77 (2026-11-12): follow-up to the reference review. Boom latch (stowage device) rebuilt from J526A62: two hook levers 5750 apart, hooks 2700 from the A-frame centre and 850 above a latch platform between the A-frame legs (new key boom.latch.frame; platform elevation about 62.2 m scaled from J526A00, the apex placement is withdrawn). Machinery house seaside wall at -31865 from the printed 1200 and the 1330 beam width (D10); house contents moved with it. Portal upper beams 1330 wide, landside beam zone 3350 (J526A010100). ZPMC plate decal from the user-supplied artwork (documents/zpmc flag.jpg, cleaned and enlarged) replaces the plain panel. Prior: U1-C76 (2026-11-12): reference review against the as-built drawings and photos (docs/evidence/U1/qc-reference-review/REPORT.md). Machinery house centred from J526A3000 (walls -9.2 .. +9.0; main hoist on the crane centreline; house and contents moved toward -Z); roof pitch from sections A-A / B-B; cabin home position from the printed 7250 parked-trolley dimension (J526A00); gantry cable reel dia 5600 in the 1225 plane (J526A4000); A-frame stair flights run along the rails beside leg A; walkway steps over the portal upper beams; haunched portal and sill corners; white portal markings (generated lettering, plain panel for the ZPMC plate) as a decal, with the crane number on a separate decal that the viewer fills for the selected crane; parts that touched nothing attached or seated (floating-part sweep). All existing keys retained. Draw-call budget 350 by the user. Prior: U1-C75: cabin entrance mirrored to elevator (-Z) side, distinct boarding gate and fixed third-landing home access added. Exact home station/route offsets provisional. Prior: U1-C74 (2026-11-09): busbar and cabin connection moved to opposite (+Z) girder as requested; cabin rebuilt from J526A3100 with raked glazing, rising floor window, rear cabinets, suspended chair, twin joysticks, panels and attached instruments. All existing keys retained. Prior: U1-C73 (2026-11-09): user-confirmed busbar beneath the boom, with the power/communication slipring connection carried by the cabin. Removes the generic fixed-girder festoon loops; preserves the existing 023 identity. Dimensions and mounting details remain estimated. Previous: U1-C72 (2026-11-06): floating-part repair; single physical trolley/headblock sheaves and gantry buffers, reel-datum accessories, mounted trip wires and sensors; optional attachments retained as records but absent from displayed arrangement. C71 TLS geometry preserved. Previous: U1-C71 (2026-11-05): back-reach TLS rebuilt from J526A1000 normal-operation pose. Four cylinders and sheaves in transverse pairs; stable component keys retained; rope edits confined to the tail. Mounting datum and fabrication profiles remain estimated. Previous: U1-C70 (2026-11-05): 222 parts from the QC component workbook (QC01-QC14 list) and the ZPMC manual list (QC ALL Components) that the drawing-based model did not draw, placed from the workbook locations (LHS = gate house end = -Z, front catenary = seaside), the drawings and the manual, as simple located shapes in one instanced carrier per area (Technical mode, approximate location; D-220). Previous: U1-C65 (2026-10-29): trolley rails (A75, rubber pads, clips, hinge-joint short rails, end stops; J526A0104) and the catenary trolley system (landside and seaside catenary trolleys, boom-tip catenary sheaves, girder-tail catenary rope tensioners, catenary ropes; J526A2200 set) added in container.trolley-runway; rope re-reeving device added in the machinery house (J526A1500); anti-snag tail sheave (J526A1000), trolley rope tension-device sheave (J526A2103) and spreader cable reel (Cavotec SC-121216-ME2a) diameters corrected to measured values. Previous: U1 round 7 (2026-10-23): 013 load cells moved from the in-line position about 2.6 m inboard to the boom tip end, in-line on the horizontal cross-over of the main hoist ropes at the very end of the boom (user reference image, U1-C27; closes U-36; points estimated). Previous: U1 round 6 (2026-10-23): 013 load cell moved from the boom-tip rope-end anchor pins to in-line load cells in the horizontal main hoist ropes at the boom tip (user answer to U-23, U1-C25; point estimated); the J526A2000 Detail I rope-end anchors stay in reeving.sheave.boom-tip. Previous: U1 round 3 (2026-10-22): trolley rebuilt from J526A0200 / J526A2100 (4 wheels instead of 8, four sheave shafts with two sheaves each, open frame and centre body, trolley-rope equalizer sheaves, spreader cable reel, main hoist and trolley rope paths on the trolley); headblock re-read from J526A1200 and spreader remodelled (STS45 drawing still not supplied; ISO 1161 corner positions, DT1500F cradle spacing). Previous: U1 round 2 (2026-10-22): load cells at the trolley sheave shafts, girder-tail platforms and stairs, apex platform and boom-hoist sheave arrangement, floodlight fittings on the boom and girder, elevator position/car/landings and every location marker drawn as a simplified part (J526A0200, J526A2300, J526A5000, J526A5100). Previous: U1 repair (2026-10-21): back-reach area, CICT logo, stair tower orientation, cab remodel, reeving paths and machinery-house layout re-checked against J526A00, J526A1000, J526A3000, J526A3100, J526A5000, J526A7100. Draft v1 revised in place: no equipment binding is active.",
   "status": "draft",
   "statusNote": "P03 prototype, revised in the U1 repair while still a draft with no active binding. Not assigned to any equipment; bindings are made by Admin per equipment (DATA_CONTRACT s10.5).",
   "units": "m",
@@ -18,7 +18,7 @@
   "generator": {
     "name": "eq-model-generator",
     "version": "1.0.0",
-    "sourceCommit": "211712b16e2feedd12201a861ded10ccc6dd45ad",
+    "sourceCommit": "16cd8d22a584a758b0a4d8c6ee3dfdee509ad176",
     "sourceDirty": true,
     "three": "0.186.1",
     "node": "v24.15.0"
@@ -29,19 +29,19 @@
   },
   "asset": {
     "file": "scene.glb",
-    "sha256": "9af8b10ad08f73cdfb8abd0ceac0471013a5e8fc4948bbd240e9fa63f6c02512",
-    "bytes": 4214340,
-    "triangles": 96102,
-    "drawCallsEstimate": 237,
+    "sha256": "42c80699978385c65613530b47c66e60cf32883fdc8f388469534ffa6c76c6cc",
+    "bytes": 4195796,
+    "triangles": 96350,
+    "drawCallsEstimate": 248,
     "overallMode": {
-      "triangles": 80366,
-      "drawCallsEstimate": 174,
-      "meshObjects": 116
+      "triangles": 80662,
+      "drawCallsEstimate": 181,
+      "meshObjects": 123
     },
     "technicalMode": {
-      "triangles": 96064,
-      "drawCallsEstimate": 235,
-      "meshObjects": 158
+      "triangles": 96312,
+      "drawCallsEstimate": 246,
+      "meshObjects": 168
     }
   },
   "budgets": {
@@ -2096,13 +2096,8 @@
           },
           {
             "drawing": "J526A2000",
-            "pdfPage": null,
-            "note": "reeving sheet not detailed in P03"
-          },
-          {
-            "drawing": "J526A2000",
             "pdfPage": 1,
-            "note": "Detail I (1:20): rope clamp device (2, 2 off) on an anchor pin 480 above the boom top; anchors kept here since U1 round 6 (the 013 load cell moved to the horizontal rope, U1-C25)"
+            "note": "Detail I and View A: four rope-end clamp devices at the boom tip; pin centre 480 above the boom top. Local rope routing and sheave/anchor envelopes simplified."
           }
         ]
       },
@@ -2110,7 +2105,7 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          73.099998,
+          73.904999,
           52.299999,
           -3
         ],
@@ -2240,13 +2235,13 @@
     {
       "key": "trolley.rail.girder",
       "kind": "position",
-      "label": "Trolley rails on the girder (A and B, A75, 60.2 m)",
+      "label": "Girder trolley rail beds, clips and end stops",
       "parentKey": "container.trolley-runway",
       "classification": {
         "main": "02",
         "sub": "021"
       },
-      "classificationNote": "Trolley rails: 021 trolley mechanism (\"roller\") proposed; Admin to confirm",
+      "classificationNote": null,
       "gltfNodeNames": [
         "trolley.rail.girder"
       ],
@@ -2267,7 +2262,7 @@
           {
             "drawing": "J526A0100",
             "pdfPage": 44,
-            "note": "J526A0104 trolley rail: item 3 A75 rail 2 off, 60200 from the hinge joint to the tail end, 6300 +/-3 gauge; ZGD190 rubber pad (item 5) 8 x 190; YB33c clip pairs (item 9) at 600; end stop (item 8) 250 beyond the rail end; clip and pad shapes simplified"
+            "note": "J526A0104 trolley rail: item 3 A75 rail run at 6300 +/-3 gauge; item 6 ZGD190 rubber pad, 8 x 190; item 9 clip pairs at 600; item 8 end stops 250 beyond the rails"
           }
         ]
       },
@@ -2290,13 +2285,13 @@
     {
       "key": "trolley.rail.boom",
       "kind": "position",
-      "label": "Trolley rails on the boom (A and B, A75, 74.6 m)",
+      "label": "Boom trolley rail beds, clips and end stops",
       "parentKey": "container.trolley-runway",
       "classification": {
         "main": "02",
         "sub": "021"
       },
-      "classificationNote": "Trolley rails: 021 trolley mechanism (\"roller\") proposed; Admin to confirm",
+      "classificationNote": null,
       "gltfNodeNames": [
         "trolley.rail.boom"
       ],
@@ -2317,7 +2312,7 @@
           {
             "drawing": "J526A0100",
             "pdfPage": 44,
-            "note": "J526A0104 trolley rail: item 2 A75 rail 2 off, 74600 from the hinge joint toward the boom tip, 6300 +/-3 gauge; ZGD190 rubber pad (item 6) 8 x 190; YB33c clip pairs at 600; end stop (item 8) 250 beyond the rail end; clip and pad shapes simplified"
+            "note": "J526A0104 trolley rail: item 2 A75 rail run at 6300 +/-3 gauge; item 5 ZGD190 rubber pad, 8 x 190; item 9 clip pairs at 600; item 8 end stops 250 beyond the rails"
           }
         ]
       },
@@ -2340,13 +2335,13 @@
     {
       "key": "trolley.rail.hinge-joint",
       "kind": "position",
-      "label": "Trolley rail joint at the boom hinge (short rails, gap 6 +/- 2)",
+      "label": "Trolley rail hinge joint hardware",
       "parentKey": "container.trolley-runway",
       "classification": {
         "main": "02",
         "sub": "021"
       },
-      "classificationNote": "Rail joint at the boom hinge: 021 proposed; Admin to confirm",
+      "classificationNote": null,
       "gltfNodeNames": [
         "trolley.rail.hinge-joint"
       ],
@@ -2367,7 +2362,7 @@
           {
             "drawing": "J526A0100",
             "pdfPage": 44,
-            "note": "J526A0104 trolley rail: short rails J526A010401 (item 1, 4 off, 1500) either side of the boom hinge centreline; joint gap 6 +/- 2 (Detail IV); fix blocks J526A010402 (item 12) and YB55c / YB1313a clips (items 10 / 11) at the joint; steel pads -7.5 x 190 x 800 (item 4)"
+            "note": "J526A0104 trolley rail: items 4, 10, 11 and 12: steel pads, joint clips and fix blocks; Detail IV gap 6 +/- 2"
           }
         ]
       },
@@ -2381,8 +2376,208 @@
         ],
         "max": [
           1.5,
-          52.419998,
+          52.400002,
           3.345
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "trolley.rail.long-rail",
+      "kind": "position",
+      "label": "Long trolley rails - left (Gate House)",
+      "parentKey": "container.trolley-runway",
+      "classification": {
+        "main": "02",
+        "sub": "021"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [
+        "trolley.rail.long-rail"
+      ],
+      "instancing": null,
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "measured",
+        "sources": [
+          {
+            "drawing": "J526A0100",
+            "pdfPage": 44,
+            "note": "J526A0104 trolley rail: items 2 and 3: A75 long rails on the boom and girder outside the hinge joint"
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          -60.200001,
+          52.334999,
+          -3.25
+        ],
+        "max": [
+          74.599998,
+          52.419998,
+          -3.05
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "trolley.rail.short-rail.left",
+      "kind": "position",
+      "label": "Short trolley rails - left (Gate House)",
+      "parentKey": "container.trolley-runway",
+      "classification": {
+        "main": "02",
+        "sub": "021"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [
+        "trolley.rail.short-rail.left"
+      ],
+      "instancing": null,
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "measured",
+        "sources": [
+          {
+            "drawing": "J526A0100",
+            "pdfPage": 44,
+            "note": "J526A0104 trolley rail: item 1 J526A010401: 1500 mm short rails either side of the hinge joint; 6 mm nominal gap"
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          -1.5,
+          52.334999,
+          -3.25
+        ],
+        "max": [
+          1.5,
+          52.419998,
+          -3.05
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "trolley.rail.long-rail.right",
+      "kind": "position",
+      "label": "Long trolley rails - right (SAGT)",
+      "parentKey": "container.trolley-runway",
+      "classification": {
+        "main": "02",
+        "sub": "021"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [
+        "trolley.rail.long-rail.right"
+      ],
+      "instancing": null,
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "measured",
+        "sources": [
+          {
+            "drawing": "J526A0100",
+            "pdfPage": 44,
+            "note": "J526A0104 trolley rail: items 2 and 3: A75 long rails on the boom and girder outside the hinge joint"
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          -60.200001,
+          52.334999,
+          3.05
+        ],
+        "max": [
+          74.599998,
+          52.419998,
+          3.25
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "trolley.rail.short-rail.right",
+      "kind": "position",
+      "label": "Short trolley rails - right (SAGT)",
+      "parentKey": "container.trolley-runway",
+      "classification": {
+        "main": "02",
+        "sub": "021"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [
+        "trolley.rail.short-rail.right"
+      ],
+      "instancing": null,
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "measured",
+        "sources": [
+          {
+            "drawing": "J526A0100",
+            "pdfPage": 44,
+            "note": "J526A0104 trolley rail: item 1 J526A010401: 1500 mm short rails either side of the hinge joint; 6 mm nominal gap"
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          -1.5,
+          52.334999,
+          3.05
+        ],
+        "max": [
+          1.5,
+          52.419998,
+          3.25
         ]
       },
       "cameraHint": null
@@ -6027,9 +6222,229 @@
       "cameraHint": null
     },
     {
+      "key": "hoist.loadcell.1",
+      "kind": "position",
+      "label": "Boom-tip load cell 1",
+      "parentKey": "container.boom",
+      "classification": {
+        "main": "01",
+        "sub": "013"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "hoist.loadcells.instanced",
+        "index": 0
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "approximate-location",
+        "sources": [
+          {
+            "drawing": "ZPMC mechanical manual chapter 1",
+            "pdfPage": 7,
+            "note": "Section 1.3.1.1 and Figures 1-4 and 1-5: four load cells at the main hoist rope terminations beneath the boom-tip sheave blocks."
+          },
+          {
+            "drawing": "J526A2000",
+            "pdfPage": 1,
+            "note": "Detail I and View A locate the termination brackets; sensor body dimensions and field numbering are not shown."
+          }
+        ]
+      },
+      "qualifier": "Manual-backed location; cell envelope and numbering approximate",
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          74.049997,
+          52.721999,
+          -2.808
+        ],
+        "max": [
+          74.489997,
+          52.837999,
+          -2.692
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "hoist.loadcell.2",
+      "kind": "position",
+      "label": "Boom-tip load cell 2",
+      "parentKey": "container.boom",
+      "classification": {
+        "main": "01",
+        "sub": "013"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "hoist.loadcells.instanced",
+        "index": 1
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "approximate-location",
+        "sources": [
+          {
+            "drawing": "ZPMC mechanical manual chapter 1",
+            "pdfPage": 7,
+            "note": "Section 1.3.1.1 and Figures 1-4 and 1-5: four load cells at the main hoist rope terminations beneath the boom-tip sheave blocks."
+          },
+          {
+            "drawing": "J526A2000",
+            "pdfPage": 1,
+            "note": "Detail I and View A locate the termination brackets; sensor body dimensions and field numbering are not shown."
+          }
+        ]
+      },
+      "qualifier": "Manual-backed location; cell envelope and numbering approximate",
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          74.049997,
+          52.721999,
+          -2.508
+        ],
+        "max": [
+          74.489997,
+          52.837999,
+          -2.392
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "hoist.loadcell.3",
+      "kind": "position",
+      "label": "Boom-tip load cell 3",
+      "parentKey": "container.boom",
+      "classification": {
+        "main": "01",
+        "sub": "013"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "hoist.loadcells.instanced",
+        "index": 2
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "approximate-location",
+        "sources": [
+          {
+            "drawing": "ZPMC mechanical manual chapter 1",
+            "pdfPage": 7,
+            "note": "Section 1.3.1.1 and Figures 1-4 and 1-5: four load cells at the main hoist rope terminations beneath the boom-tip sheave blocks."
+          },
+          {
+            "drawing": "J526A2000",
+            "pdfPage": 1,
+            "note": "Detail I and View A locate the termination brackets; sensor body dimensions and field numbering are not shown."
+          }
+        ]
+      },
+      "qualifier": "Manual-backed location; cell envelope and numbering approximate",
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          74.049997,
+          52.721999,
+          2.392
+        ],
+        "max": [
+          74.489997,
+          52.837999,
+          2.508
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "hoist.loadcell.4",
+      "kind": "position",
+      "label": "Boom-tip load cell 4",
+      "parentKey": "container.boom",
+      "classification": {
+        "main": "01",
+        "sub": "013"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "hoist.loadcells.instanced",
+        "index": 3
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "approximate-location",
+        "sources": [
+          {
+            "drawing": "ZPMC mechanical manual chapter 1",
+            "pdfPage": 7,
+            "note": "Section 1.3.1.1 and Figures 1-4 and 1-5: four load cells at the main hoist rope terminations beneath the boom-tip sheave blocks."
+          },
+          {
+            "drawing": "J526A2000",
+            "pdfPage": 1,
+            "note": "Detail I and View A locate the termination brackets; sensor body dimensions and field numbering are not shown."
+          }
+        ]
+      },
+      "qualifier": "Manual-backed location; cell envelope and numbering approximate",
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          74.049997,
+          52.721999,
+          2.692
+        ],
+        "max": [
+          74.489997,
+          52.837999,
+          2.808
+        ]
+      },
+      "cameraHint": null
+    },
+    {
       "key": "hoist.loadcell.main",
       "kind": "hotspot",
-      "label": "Load cell system (in-line load cells in the horizontal main hoist rope at the boom tip end; point and hardware not fixed on the sheets)",
+      "label": "Boom-tip load cell system (four rope-end terminations)",
       "parentKey": "container.boom",
       "classification": {
         "main": "01",
@@ -6053,22 +6468,22 @@
         "kind": "approximate-location",
         "sources": [
           {
-            "drawing": "J526A2000",
-            "pdfPage": 1,
-            "note": "Detail I: main hoist rope ends at the boom tip; the load-cell point is not shown. Placement from the user answer to U-23 (\"load cell is connected in boom tip horizontal cable\") and the user reference image of the place (U1 round 7, U1-C27: the boom tip end); points on the tip cross-over estimated"
+            "drawing": "ZPMC mechanical manual chapter 1",
+            "pdfPage": 7,
+            "note": "Section 1.3.1.1 and Figures 1-4 and 1-5: four load cells at the main hoist rope terminations beneath the boom-tip sheave blocks."
           },
           {
-            "drawing": "J526A0300",
+            "drawing": "J526A2000",
             "pdfPage": 1,
-            "note": "load-cell position not shown on the reviewed sheets"
+            "note": "Detail I and View A locate the termination brackets; sensor body dimensions and field numbering are not shown."
           }
         ]
       },
       "qualifier": "Location approximate / simplified representation",
       "hotspot": {
         "point": [
-          75.60000000000001,
-          52.9,
+          74.27000000000001,
+          52.779999999999994,
           0
         ],
         "radius": 0.45,
@@ -6076,14 +6491,14 @@
       },
       "bounds": {
         "min": [
-          74.888565,
-          52.636993,
-          -2.4
+          73.779999,
+          52.599998,
+          -2.760177
         ],
         "max": [
-          75.720001,
-          53.259998,
-          2.4
+          74.275536,
+          52.791729,
+          2.760177
         ]
       },
       "cameraHint": null
@@ -6292,7 +6707,7 @@
       "bounds": {
         "min": [
           68.955002,
-          45.950001,
+          46.119999,
           2.4
         ],
         "max": [
@@ -6342,13 +6757,217 @@
       "bounds": {
         "min": [
           68.955002,
-          45.950001,
+          46.119999,
           -2.8
         ],
         "max": [
           71.044998,
           47.169998,
           -2.4
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "headblock.twistlocks",
+      "kind": "position",
+      "label": "Headblock twist lock 1 (landside, Gate House)",
+      "parentKey": "container.headblock-spreader",
+      "classification": {
+        "main": "06",
+        "sub": "062"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "headblock.twistlocks.instanced",
+        "index": 0
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "drawing-derived",
+        "sources": [
+          {
+            "drawing": "J526A1200",
+            "pdfPage": 1,
+            "note": "Item 11 twistlocks below the sheave boxes; 950 x 5200 centres. Corner order follows the QC headblock numbering; the drawing does not label lock numbers."
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          69.375002,
+          45.949999,
+          -2.75
+        ],
+        "max": [
+          69.675002,
+          46.319999,
+          -2.45
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "headblock.twistlocks.2",
+      "kind": "position",
+      "label": "Headblock twist lock 2 (seaside, Gate House)",
+      "parentKey": "container.headblock-spreader",
+      "classification": {
+        "main": "06",
+        "sub": "062"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "headblock.twistlocks.instanced",
+        "index": 1
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "drawing-derived",
+        "sources": [
+          {
+            "drawing": "J526A1200",
+            "pdfPage": 1,
+            "note": "Item 11 twistlocks below the sheave boxes; 950 x 5200 centres. Corner order follows the QC headblock numbering; the drawing does not label lock numbers."
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          70.324998,
+          45.949999,
+          -2.75
+        ],
+        "max": [
+          70.624998,
+          46.319999,
+          -2.45
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "headblock.twistlocks.3",
+      "kind": "position",
+      "label": "Headblock twist lock 3 (seaside, SAGT)",
+      "parentKey": "container.headblock-spreader",
+      "classification": {
+        "main": "06",
+        "sub": "062"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "headblock.twistlocks.instanced",
+        "index": 2
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "drawing-derived",
+        "sources": [
+          {
+            "drawing": "J526A1200",
+            "pdfPage": 1,
+            "note": "Item 11 twistlocks below the sheave boxes; 950 x 5200 centres. Corner order follows the QC headblock numbering; the drawing does not label lock numbers."
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          70.324998,
+          45.949999,
+          2.45
+        ],
+        "max": [
+          70.624998,
+          46.319999,
+          2.75
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "headblock.twistlocks.4",
+      "kind": "position",
+      "label": "Headblock twist lock 4 (landside, SAGT)",
+      "parentKey": "container.headblock-spreader",
+      "classification": {
+        "main": "06",
+        "sub": "062"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "headblock.twistlocks.instanced",
+        "index": 3
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "drawing-derived",
+        "sources": [
+          {
+            "drawing": "J526A1200",
+            "pdfPage": 1,
+            "note": "Item 11 twistlocks below the sheave boxes; 950 x 5200 centres. Corner order follows the QC headblock numbering; the drawing does not label lock numbers."
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          69.375002,
+          45.949999,
+          2.45
+        ],
+        "max": [
+          69.675002,
+          46.319999,
+          2.75
         ]
       },
       "cameraHint": null
@@ -6758,7 +7377,7 @@
           -3.049087
         ],
         "max": [
-          75.643303,
+          75.643082,
           53.63649,
           3.049087
         ]
@@ -10997,6 +11616,798 @@
       "cameraHint": null
     },
     {
+      "key": "trolley.catenary-front.wheel.1",
+      "kind": "position",
+      "label": "Front Catenary Wheel 1 (land side, gate house end)",
+      "parentKey": "container.trolley-runway",
+      "classification": {
+        "main": "02",
+        "sub": "021"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "trolley.catenary-wheels.instanced",
+        "index": 0
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "drawing-derived",
+        "sources": [
+          {
+            "drawing": "QC component workbook, QC01 row 58",
+            "pdfPage": null,
+            "note": "location back gate house end"
+          },
+          {
+            "drawing": "J526A2200",
+            "pdfPage": 1,
+            "note": "front (seaside) catenary trolley (J526A2204 / J526A2205)"
+          },
+          {
+            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
+            "pdfPage": null,
+            "note": "gate house end = -Z"
+          },
+          {
+            "drawing": "J526A220500",
+            "pdfPage": 1,
+            "note": "U1-C83: owns one of the four drawn wheels (dia 320, 1050 pitch) on the trolley rail; no duplicate proxy. Numbering from the user's Catenery tab."
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          73.217431,
+          52.420002,
+          -3.3
+        ],
+        "max": [
+          73.532569,
+          52.740002,
+          -3
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "trolley.catenary-front.wheel.2",
+      "kind": "position",
+      "label": "Front Catenary Wheel 2 (sea side, gate house end)",
+      "parentKey": "container.trolley-runway",
+      "classification": {
+        "main": "02",
+        "sub": "021"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "trolley.catenary-wheels.instanced",
+        "index": 1
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "drawing-derived",
+        "sources": [
+          {
+            "drawing": "QC component workbook, QC01 row 59",
+            "pdfPage": null,
+            "note": "location Front gate house end"
+          },
+          {
+            "drawing": "J526A2200",
+            "pdfPage": 1,
+            "note": "front (seaside) catenary trolley (J526A2204 / J526A2205)"
+          },
+          {
+            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
+            "pdfPage": null,
+            "note": "gate house end = -Z"
+          },
+          {
+            "drawing": "J526A220500",
+            "pdfPage": 1,
+            "note": "U1-C83: owns one of the four drawn wheels (dia 320, 1050 pitch) on the trolley rail; no duplicate proxy. Numbering from the user's Catenery tab."
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          74.267434,
+          52.420002,
+          -3.3
+        ],
+        "max": [
+          74.582572,
+          52.740002,
+          -3
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "trolley.catenary-front.wheel.3",
+      "kind": "position",
+      "label": "Front Catenary Wheel 3 (sea side, SAGT end)",
+      "parentKey": "container.trolley-runway",
+      "classification": {
+        "main": "02",
+        "sub": "021"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "trolley.catenary-wheels.instanced",
+        "index": 2
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "drawing-derived",
+        "sources": [
+          {
+            "drawing": "QC component workbook, QC01 row 60",
+            "pdfPage": null,
+            "note": "location Front SAGT end"
+          },
+          {
+            "drawing": "J526A2200",
+            "pdfPage": 1,
+            "note": "front (seaside) catenary trolley (J526A2204 / J526A2205)"
+          },
+          {
+            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
+            "pdfPage": null,
+            "note": "gate house end = -Z"
+          },
+          {
+            "drawing": "J526A220500",
+            "pdfPage": 1,
+            "note": "U1-C83: owns one of the four drawn wheels (dia 320, 1050 pitch) on the trolley rail; no duplicate proxy. Numbering from the user's Catenery tab."
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          74.267434,
+          52.420002,
+          3
+        ],
+        "max": [
+          74.582572,
+          52.740002,
+          3.3
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "trolley.catenary-front.wheel.4",
+      "kind": "position",
+      "label": "Front Catenary Wheel 4 (land side, SAGT end)",
+      "parentKey": "container.trolley-runway",
+      "classification": {
+        "main": "02",
+        "sub": "021"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "trolley.catenary-wheels.instanced",
+        "index": 3
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "drawing-derived",
+        "sources": [
+          {
+            "drawing": "QC component workbook, QC01 row 61",
+            "pdfPage": null,
+            "note": "location Back SAGT end"
+          },
+          {
+            "drawing": "J526A2200",
+            "pdfPage": 1,
+            "note": "front (seaside) catenary trolley (J526A2204 / J526A2205)"
+          },
+          {
+            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
+            "pdfPage": null,
+            "note": "gate house end = -Z"
+          },
+          {
+            "drawing": "J526A220500",
+            "pdfPage": 1,
+            "note": "U1-C83: owns one of the four drawn wheels (dia 320, 1050 pitch) on the trolley rail; no duplicate proxy. Numbering from the user's Catenery tab."
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          73.217431,
+          52.420002,
+          3
+        ],
+        "max": [
+          73.532569,
+          52.740002,
+          3.3
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.1",
+      "kind": "position",
+      "label": "Rear Catenary Wheel 1 (land side, gate house end)",
+      "parentKey": "container.trolley-runway",
+      "classification": {
+        "main": "02",
+        "sub": "021"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "trolley.catenary-wheels.instanced",
+        "index": 4
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "drawing-derived",
+        "sources": [
+          {
+            "drawing": "QC component workbook, QC01 row 66",
+            "pdfPage": null,
+            "note": "location back gate house end"
+          },
+          {
+            "drawing": "J526A2200",
+            "pdfPage": 1,
+            "note": "rear (landside) catenary trolley (J526A2204 / J526A2205)"
+          },
+          {
+            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
+            "pdfPage": null,
+            "note": "gate house end = -Z"
+          },
+          {
+            "drawing": "J526A220400",
+            "pdfPage": 1,
+            "note": "U1-C83: owns one of the four drawn wheels (dia 320, 1050 pitch) on the trolley rail; no duplicate proxy. Numbering from the user's Catenery tab."
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          0.617431,
+          52.420002,
+          -3.3
+        ],
+        "max": [
+          0.932569,
+          52.740002,
+          -3
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.2",
+      "kind": "position",
+      "label": "Rear Catenary Wheel 2 (sea side, gate house end)",
+      "parentKey": "container.trolley-runway",
+      "classification": {
+        "main": "02",
+        "sub": "021"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "trolley.catenary-wheels.instanced",
+        "index": 5
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "drawing-derived",
+        "sources": [
+          {
+            "drawing": "QC component workbook, QC01 row 67",
+            "pdfPage": null,
+            "note": "location Front gate house end"
+          },
+          {
+            "drawing": "J526A2200",
+            "pdfPage": 1,
+            "note": "rear (landside) catenary trolley (J526A2204 / J526A2205)"
+          },
+          {
+            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
+            "pdfPage": null,
+            "note": "gate house end = -Z"
+          },
+          {
+            "drawing": "J526A220400",
+            "pdfPage": 1,
+            "note": "U1-C83: owns one of the four drawn wheels (dia 320, 1050 pitch) on the trolley rail; no duplicate proxy. Numbering from the user's Catenery tab."
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          1.667431,
+          52.420002,
+          -3.3
+        ],
+        "max": [
+          1.982569,
+          52.740002,
+          -3
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.3",
+      "kind": "position",
+      "label": "Rear Catenary Wheel 3 (sea side, SAGT end)",
+      "parentKey": "container.trolley-runway",
+      "classification": {
+        "main": "02",
+        "sub": "021"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "trolley.catenary-wheels.instanced",
+        "index": 6
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "drawing-derived",
+        "sources": [
+          {
+            "drawing": "QC component workbook, QC01 row 68",
+            "pdfPage": null,
+            "note": "location Front SAGT end"
+          },
+          {
+            "drawing": "J526A2200",
+            "pdfPage": 1,
+            "note": "rear (landside) catenary trolley (J526A2204 / J526A2205)"
+          },
+          {
+            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
+            "pdfPage": null,
+            "note": "gate house end = -Z"
+          },
+          {
+            "drawing": "J526A220400",
+            "pdfPage": 1,
+            "note": "U1-C83: owns one of the four drawn wheels (dia 320, 1050 pitch) on the trolley rail; no duplicate proxy. Numbering from the user's Catenery tab."
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          1.667431,
+          52.420002,
+          3
+        ],
+        "max": [
+          1.982569,
+          52.740002,
+          3.3
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.4",
+      "kind": "position",
+      "label": "Rear Catenary Wheel 4 (land side, SAGT end)",
+      "parentKey": "container.trolley-runway",
+      "classification": {
+        "main": "02",
+        "sub": "021"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "trolley.catenary-wheels.instanced",
+        "index": 7
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "drawing-derived",
+        "sources": [
+          {
+            "drawing": "QC component workbook, QC01 row 69",
+            "pdfPage": null,
+            "note": "location Back SAGT end"
+          },
+          {
+            "drawing": "J526A2200",
+            "pdfPage": 1,
+            "note": "rear (landside) catenary trolley (J526A2204 / J526A2205)"
+          },
+          {
+            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
+            "pdfPage": null,
+            "note": "gate house end = -Z"
+          },
+          {
+            "drawing": "J526A220400",
+            "pdfPage": 1,
+            "note": "U1-C83: owns one of the four drawn wheels (dia 320, 1050 pitch) on the trolley rail; no duplicate proxy. Numbering from the user's Catenery tab."
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          0.617431,
+          52.420002,
+          3
+        ],
+        "max": [
+          0.932569,
+          52.740002,
+          3.3
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "reeving.catenary-sheave.5",
+      "kind": "position",
+      "label": "Front Catenary Sheave 1 (gate house side)",
+      "parentKey": "container.trolley-runway",
+      "classification": {
+        "main": "02",
+        "sub": "021"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "reeving.catenary-trolley-sheaves.instanced",
+        "index": 0
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "drawing-derived",
+        "sources": [
+          {
+            "drawing": "QC component workbook, QC01 row 54",
+            "pdfPage": null,
+            "note": "location Front Cat. LHS"
+          },
+          {
+            "drawing": "J526A2200",
+            "pdfPage": 1,
+            "note": "catenary trolley reeving: tail, boom tip and catenary trolley sheaves"
+          },
+          {
+            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
+            "pdfPage": null,
+            "note": "Front catenary = seaside, Back = landside"
+          },
+          {
+            "drawing": "J526A220500",
+            "pdfPage": 1,
+            "note": "U1-C83: owns one of the two drawn catenary rope sheaves (dia 516) on the 1500 rope lane; no duplicate proxy. Numbering from the user's Catenery tab."
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          73.642002,
+          52.720001,
+          -1.564
+        ],
+        "max": [
+          74.158002,
+          53.236001,
+          -1.436
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "reeving.catenary-sheave.6",
+      "kind": "position",
+      "label": "Front Catenary Sheave 2 (SAGT side)",
+      "parentKey": "container.trolley-runway",
+      "classification": {
+        "main": "02",
+        "sub": "021"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "reeving.catenary-trolley-sheaves.instanced",
+        "index": 1
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "drawing-derived",
+        "sources": [
+          {
+            "drawing": "QC component workbook, QC01 row 55",
+            "pdfPage": null,
+            "note": "location Front Cat. RHS"
+          },
+          {
+            "drawing": "J526A2200",
+            "pdfPage": 1,
+            "note": "catenary trolley reeving: tail, boom tip and catenary trolley sheaves"
+          },
+          {
+            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
+            "pdfPage": null,
+            "note": "Front catenary = seaside, Back = landside"
+          },
+          {
+            "drawing": "J526A220500",
+            "pdfPage": 1,
+            "note": "U1-C83: owns one of the two drawn catenary rope sheaves (dia 516) on the 1500 rope lane; no duplicate proxy. Numbering from the user's Catenery tab."
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          73.642002,
+          52.720001,
+          1.436
+        ],
+        "max": [
+          74.158002,
+          53.236001,
+          1.564
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "reeving.catenary-sheave.7",
+      "kind": "position",
+      "label": "Rear Catenary Sheave 1 (gate house side)",
+      "parentKey": "container.trolley-runway",
+      "classification": {
+        "main": "02",
+        "sub": "021"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "reeving.catenary-trolley-sheaves.instanced",
+        "index": 2
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "drawing-derived",
+        "sources": [
+          {
+            "drawing": "QC component workbook, QC01 row 56",
+            "pdfPage": null,
+            "note": "location Back Cat. LHS"
+          },
+          {
+            "drawing": "J526A2200",
+            "pdfPage": 1,
+            "note": "catenary trolley reeving: tail, boom tip and catenary trolley sheaves"
+          },
+          {
+            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
+            "pdfPage": null,
+            "note": "Front catenary = seaside, Back = landside"
+          },
+          {
+            "drawing": "J526A220400",
+            "pdfPage": 1,
+            "note": "U1-C83: owns one of the two drawn catenary rope sheaves (dia 516) on the 1500 rope lane; no duplicate proxy. Numbering from the user's Catenery tab."
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          1.042,
+          52.720001,
+          -1.564
+        ],
+        "max": [
+          1.558,
+          53.236001,
+          -1.436
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "reeving.catenary-sheave.8",
+      "kind": "position",
+      "label": "Rear Catenary Sheave 2 (SAGT side)",
+      "parentKey": "container.trolley-runway",
+      "classification": {
+        "main": "02",
+        "sub": "021"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [],
+      "instancing": {
+        "gltfNodeName": "reeving.catenary-trolley-sheaves.instanced",
+        "index": 3
+      },
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "overall",
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "drawing-derived",
+        "sources": [
+          {
+            "drawing": "QC component workbook, QC01 row 57",
+            "pdfPage": null,
+            "note": "location Back Cat. RHS"
+          },
+          {
+            "drawing": "J526A2200",
+            "pdfPage": 1,
+            "note": "catenary trolley reeving: tail, boom tip and catenary trolley sheaves"
+          },
+          {
+            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
+            "pdfPage": null,
+            "note": "Front catenary = seaside, Back = landside"
+          },
+          {
+            "drawing": "J526A220400",
+            "pdfPage": 1,
+            "note": "U1-C83: owns one of the two drawn catenary rope sheaves (dia 516) on the 1500 rope lane; no duplicate proxy. Numbering from the user's Catenery tab."
+          }
+        ]
+      },
+      "qualifier": null,
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          1.042,
+          52.720001,
+          1.436
+        ],
+        "max": [
+          1.558,
+          53.236001,
+          1.564
+        ]
+      },
+      "cameraHint": null
+    },
+    {
       "key": "gantry.buffers.1",
       "kind": "position",
       "label": "Gantry buffer - WS-A",
@@ -12342,6 +13753,104 @@
       "cameraHint": null
     },
     {
+      "key": "reeving.tls-cylinder.snag-manifold",
+      "kind": "position",
+      "label": "Snag protection manifolds",
+      "parentKey": "container.back-reach",
+      "classification": {
+        "main": "11",
+        "sub": "111"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [
+        "reeving.tls-cylinder.snag-manifold"
+      ],
+      "instancing": null,
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "approximate-location",
+        "sources": [
+          {
+            "drawing": "ZPMC hydraulic manual chapter 5",
+            "pdfPage": 26,
+            "note": "Figure 5-41 and text locate both manifolds on top of the snag cylinders; their individual dimensions and offsets are not specified."
+          }
+        ]
+      },
+      "qualifier": "Location approximate / simplified representation",
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          -60.55505,
+          54.01231,
+          -2.8725
+        ],
+        "max": [
+          -60.355049,
+          54.187309,
+          2.8725
+        ]
+      },
+      "cameraHint": null
+    },
+    {
+      "key": "reeving.tls-cylinder.check-valve-manifold",
+      "kind": "position",
+      "label": "Check valve manifolds",
+      "parentKey": "container.back-reach",
+      "classification": {
+        "main": "11",
+        "sub": "111"
+      },
+      "classificationNote": null,
+      "gltfNodeNames": [
+        "reeving.tls-cylinder.check-valve-manifold"
+      ],
+      "instancing": null,
+      "pickable": true,
+      "pickPriority": 50,
+      "modes": [
+        "technical"
+      ],
+      "enclosure": false,
+      "positionKind": "serialized",
+      "uom": "ea",
+      "category": "component",
+      "provenance": {
+        "kind": "approximate-location",
+        "sources": [
+          {
+            "drawing": "ZPMC hydraulic manual chapter 5",
+            "pdfPage": 26,
+            "note": "Figure 5-41 and text locate both manifolds on top of the snag cylinders; their individual dimensions and offsets are not specified."
+          }
+        ]
+      },
+      "qualifier": "Location approximate / simplified representation",
+      "hotspot": null,
+      "bounds": {
+        "min": [
+          -58.825829,
+          54.245453,
+          -2.8425
+        ],
+        "max": [
+          -58.65583,
+          54.400452,
+          2.8425
+        ]
+      },
+      "cameraHint": null
+    },
+    {
       "key": "reeving.tls-pump.motor",
       "kind": "position",
       "label": "TLS Hydraulic Pump Motor",
@@ -13144,7 +14653,7 @@
     {
       "key": "reeving.catenary-sheave.1",
       "kind": "position",
-      "label": "Catenary Sheave 01 (back reach LHS)",
+      "label": "Back Reach Catenary Sheave 1 (gate house side)",
       "parentKey": "container.back-reach",
       "classification": {
         "main": "02",
@@ -13182,6 +14691,11 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "Front catenary = seaside, Back = landside"
+          },
+          {
+            "drawing": "QC component list 20 Nov 2026",
+            "pdfPage": 1,
+            "note": "U1-C83: named as the Catenery tab numbering (1 = gate house side)."
           }
         ]
       },
@@ -13204,7 +14718,7 @@
     {
       "key": "reeving.catenary-sheave.2",
       "kind": "position",
-      "label": "Catenary Sheave 02 (back reach RHS)",
+      "label": "Back Reach Catenary Sheave 2 (SAGT side)",
       "parentKey": "container.back-reach",
       "classification": {
         "main": "02",
@@ -13242,6 +14756,11 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "Front catenary = seaside, Back = landside"
+          },
+          {
+            "drawing": "QC component list 20 Nov 2026",
+            "pdfPage": 1,
+            "note": "U1-C83: named as the Catenery tab numbering (1 = gate house side)."
           }
         ]
       },
@@ -14111,7 +15630,7 @@
           {
             "drawing": "J526A2100",
             "pdfPage": 1,
-            "note": "U1-C72: U1-C80: seated on its tension cylinder (it rested on a trolley sheave proxy that moved to the trolley); location approximate."
+            "note": "U1-C80: seated on its tension cylinder (it rested on a trolley sheave proxy that moved to the trolley); location approximate."
           }
         ]
       },
@@ -14166,7 +15685,7 @@
           {
             "drawing": "J526A2100",
             "pdfPage": 1,
-            "note": "U1-C72: U1-C80: seated on its tension cylinder (it rested on a trolley sheave proxy that moved to the trolley); location approximate."
+            "note": "U1-C80: seated on its tension cylinder (it rested on a trolley sheave proxy that moved to the trolley); location approximate."
           }
         ]
       },
@@ -16457,61 +17976,6 @@
       "cameraHint": null
     },
     {
-      "key": "headblock.twistlocks",
-      "kind": "position",
-      "label": "Head Block Twist Lock (T/L 01-04; marker at T/L 01)",
-      "parentKey": "container.headblock-spreader",
-      "classification": {
-        "main": "06",
-        "sub": "062"
-      },
-      "classificationNote": "One Excel row covers the four headblock twist locks; the marker is at T/L 01 (gate house side, landside housing)",
-      "gltfNodeNames": [],
-      "instancing": {
-        "gltfNodeName": "reference.headblock-spreader.instanced",
-        "index": 0
-      },
-      "pickable": true,
-      "pickPriority": 50,
-      "modes": [
-        "technical"
-      ],
-      "enclosure": false,
-      "positionKind": "serialized",
-      "uom": "ea",
-      "category": "component",
-      "provenance": {
-        "kind": "approximate-location",
-        "sources": [
-          {
-            "drawing": "QC component workbook, QC01 row 49",
-            "pdfPage": null,
-            "note": "one workbook row for 4 twist locks"
-          },
-          {
-            "drawing": "J526A1200",
-            "pdfPage": 1,
-            "note": "twistlock housings under the sheave boxes"
-          }
-        ]
-      },
-      "qualifier": "Location approximate / simplified representation",
-      "hotspot": null,
-      "bounds": {
-        "min": [
-          69.115803,
-          45.750002,
-          -2.69
-        ],
-        "max": [
-          69.295803,
-          46.050002,
-          -2.51
-        ]
-      },
-      "cameraHint": null
-    },
-    {
       "key": "headblock.connecting-pins.1",
       "kind": "position",
       "label": "Connecting pin and proximity switch, headblock - gate house side",
@@ -16524,7 +17988,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.headblock-spreader.instanced",
-        "index": 1
+        "index": 0
       },
       "pickable": true,
       "pickPriority": 50,
@@ -16574,7 +18038,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.headblock-spreader.instanced",
-        "index": 2
+        "index": 1
       },
       "pickable": true,
       "pickPriority": 50,
@@ -19121,7 +20585,7 @@
           {
             "drawing": "QC component list 20 Nov 2026",
             "pdfPage": 1,
-            "note": "U1-C72: U1-C81: on the trolley corner at the trolley-rope lane (user location tab: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT); exact sheave seat and envelope approximate."
+            "note": "U1-C81: on the trolley corner at the trolley-rope lane (user location tab: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT); exact sheave seat and envelope approximate."
           }
         ]
       },
@@ -19186,7 +20650,7 @@
           {
             "drawing": "QC component list 20 Nov 2026",
             "pdfPage": 1,
-            "note": "U1-C72: U1-C81: on the trolley corner at the trolley-rope lane (user location tab: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT); exact sheave seat and envelope approximate."
+            "note": "U1-C81: on the trolley corner at the trolley-rope lane (user location tab: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT); exact sheave seat and envelope approximate."
           }
         ]
       },
@@ -19251,7 +20715,7 @@
           {
             "drawing": "QC component list 20 Nov 2026",
             "pdfPage": 1,
-            "note": "U1-C72: U1-C81: on the trolley corner at the trolley-rope lane (user location tab: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT); exact sheave seat and envelope approximate."
+            "note": "U1-C81: on the trolley corner at the trolley-rope lane (user location tab: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT); exact sheave seat and envelope approximate."
           }
         ]
       },
@@ -19316,7 +20780,7 @@
           {
             "drawing": "QC component list 20 Nov 2026",
             "pdfPage": 1,
-            "note": "U1-C72: U1-C81: on the trolley corner at the trolley-rope lane (user location tab: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT); exact sheave seat and envelope approximate."
+            "note": "U1-C81: on the trolley corner at the trolley-rope lane (user location tab: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT); exact sheave seat and envelope approximate."
           }
         ]
       },
@@ -20404,7 +21868,7 @@
     {
       "key": "reeving.catenary-sheave.3",
       "kind": "position",
-      "label": "Catenary Sheave 03 (Boom end LHS)",
+      "label": "Boom End Catenary Sheave 1 (gate house side)",
       "parentKey": "container.trolley-runway",
       "classification": {
         "main": "02",
@@ -20442,6 +21906,11 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "Front catenary = seaside, Back = landside"
+          },
+          {
+            "drawing": "QC component list 20 Nov 2026",
+            "pdfPage": 1,
+            "note": "U1-C83: named as the Catenery tab numbering (1 = gate house side)."
           }
         ]
       },
@@ -20464,7 +21933,7 @@
     {
       "key": "reeving.catenary-sheave.4",
       "kind": "position",
-      "label": "Catenary Sheave 04 (Boom end RHS)",
+      "label": "Boom End Catenary Sheave 2 (SAGT side)",
       "parentKey": "container.trolley-runway",
       "classification": {
         "main": "02",
@@ -20502,6 +21971,11 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "Front catenary = seaside, Back = landside"
+          },
+          {
+            "drawing": "QC component list 20 Nov 2026",
+            "pdfPage": 1,
+            "note": "U1-C83: named as the Catenery tab numbering (1 = gate house side)."
           }
         ]
       },
@@ -20522,9 +21996,9 @@
       "cameraHint": null
     },
     {
-      "key": "reeving.catenary-sheave.5",
+      "key": "trolley.catenary-front.bearing.1",
       "kind": "position",
-      "label": "Catenary Sheave 05 (Front Cat. LHS)",
+      "label": "Front Catenary Wheel Bearing 1 (land side, gate house end)",
       "parentKey": "container.trolley-runway",
       "classification": {
         "main": "02",
@@ -20535,486 +22009,6 @@
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
         "index": 2
-      },
-      "pickable": true,
-      "pickPriority": 50,
-      "modes": [
-        "technical"
-      ],
-      "enclosure": false,
-      "positionKind": "serialized",
-      "uom": "ea",
-      "category": "component",
-      "provenance": {
-        "kind": "approximate-location",
-        "sources": [
-          {
-            "drawing": "QC component workbook, QC01 row 54",
-            "pdfPage": null,
-            "note": "location Front Cat. LHS"
-          },
-          {
-            "drawing": "J526A2200",
-            "pdfPage": 1,
-            "note": "catenary trolley reeving: tail, boom tip and catenary trolley sheaves"
-          },
-          {
-            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
-            "pdfPage": null,
-            "note": "Front catenary = seaside, Back = landside"
-          }
-        ]
-      },
-      "qualifier": "Location approximate / simplified representation",
-      "hotspot": null,
-      "bounds": {
-        "min": [
-          73.650002,
-          53.088505,
-          -1.550004
-        ],
-        "max": [
-          74.150002,
-          53.588497,
-          -1.449996
-        ]
-      },
-      "cameraHint": null
-    },
-    {
-      "key": "reeving.catenary-sheave.6",
-      "kind": "position",
-      "label": "Catenary Sheave 06 (Front Cat. RHS)",
-      "parentKey": "container.trolley-runway",
-      "classification": {
-        "main": "02",
-        "sub": "021"
-      },
-      "classificationNote": null,
-      "gltfNodeNames": [],
-      "instancing": {
-        "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 3
-      },
-      "pickable": true,
-      "pickPriority": 50,
-      "modes": [
-        "technical"
-      ],
-      "enclosure": false,
-      "positionKind": "serialized",
-      "uom": "ea",
-      "category": "component",
-      "provenance": {
-        "kind": "approximate-location",
-        "sources": [
-          {
-            "drawing": "QC component workbook, QC01 row 55",
-            "pdfPage": null,
-            "note": "location Front Cat. RHS"
-          },
-          {
-            "drawing": "J526A2200",
-            "pdfPage": 1,
-            "note": "catenary trolley reeving: tail, boom tip and catenary trolley sheaves"
-          },
-          {
-            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
-            "pdfPage": null,
-            "note": "Front catenary = seaside, Back = landside"
-          }
-        ]
-      },
-      "qualifier": "Location approximate / simplified representation",
-      "hotspot": null,
-      "bounds": {
-        "min": [
-          73.650002,
-          53.088505,
-          1.449996
-        ],
-        "max": [
-          74.150002,
-          53.588497,
-          1.550004
-        ]
-      },
-      "cameraHint": null
-    },
-    {
-      "key": "reeving.catenary-sheave.7",
-      "kind": "position",
-      "label": "Catenary Sheave 07 (Back Cat. LHS)",
-      "parentKey": "container.trolley-runway",
-      "classification": {
-        "main": "02",
-        "sub": "021"
-      },
-      "classificationNote": null,
-      "gltfNodeNames": [],
-      "instancing": {
-        "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 4
-      },
-      "pickable": true,
-      "pickPriority": 50,
-      "modes": [
-        "technical"
-      ],
-      "enclosure": false,
-      "positionKind": "serialized",
-      "uom": "ea",
-      "category": "component",
-      "provenance": {
-        "kind": "approximate-location",
-        "sources": [
-          {
-            "drawing": "QC component workbook, QC01 row 56",
-            "pdfPage": null,
-            "note": "location Back Cat. LHS"
-          },
-          {
-            "drawing": "J526A2200",
-            "pdfPage": 1,
-            "note": "catenary trolley reeving: tail, boom tip and catenary trolley sheaves"
-          },
-          {
-            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
-            "pdfPage": null,
-            "note": "Front catenary = seaside, Back = landside"
-          }
-        ]
-      },
-      "qualifier": "Location approximate / simplified representation",
-      "hotspot": null,
-      "bounds": {
-        "min": [
-          1.05,
-          53.088505,
-          -1.550004
-        ],
-        "max": [
-          1.55,
-          53.588497,
-          -1.449996
-        ]
-      },
-      "cameraHint": null
-    },
-    {
-      "key": "reeving.catenary-sheave.8",
-      "kind": "position",
-      "label": "Catenary Sheave 08 (Back Cat. RHS)",
-      "parentKey": "container.trolley-runway",
-      "classification": {
-        "main": "02",
-        "sub": "021"
-      },
-      "classificationNote": null,
-      "gltfNodeNames": [],
-      "instancing": {
-        "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 5
-      },
-      "pickable": true,
-      "pickPriority": 50,
-      "modes": [
-        "technical"
-      ],
-      "enclosure": false,
-      "positionKind": "serialized",
-      "uom": "ea",
-      "category": "component",
-      "provenance": {
-        "kind": "approximate-location",
-        "sources": [
-          {
-            "drawing": "QC component workbook, QC01 row 57",
-            "pdfPage": null,
-            "note": "location Back Cat. RHS"
-          },
-          {
-            "drawing": "J526A2200",
-            "pdfPage": 1,
-            "note": "catenary trolley reeving: tail, boom tip and catenary trolley sheaves"
-          },
-          {
-            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
-            "pdfPage": null,
-            "note": "Front catenary = seaside, Back = landside"
-          }
-        ]
-      },
-      "qualifier": "Location approximate / simplified representation",
-      "hotspot": null,
-      "bounds": {
-        "min": [
-          1.05,
-          53.088505,
-          1.449996
-        ],
-        "max": [
-          1.55,
-          53.588497,
-          1.550004
-        ]
-      },
-      "cameraHint": null
-    },
-    {
-      "key": "trolley.catenary-front.wheel.1",
-      "kind": "position",
-      "label": "Front Catenary Wheel 1 (back gate house end)",
-      "parentKey": "container.trolley-runway",
-      "classification": {
-        "main": "02",
-        "sub": "021"
-      },
-      "classificationNote": null,
-      "gltfNodeNames": [],
-      "instancing": {
-        "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 6
-      },
-      "pickable": true,
-      "pickPriority": 50,
-      "modes": [
-        "technical"
-      ],
-      "enclosure": false,
-      "positionKind": "serialized",
-      "uom": "ea",
-      "category": "component",
-      "provenance": {
-        "kind": "approximate-location",
-        "sources": [
-          {
-            "drawing": "QC component workbook, QC01 row 58",
-            "pdfPage": null,
-            "note": "location back gate house end"
-          },
-          {
-            "drawing": "J526A2200",
-            "pdfPage": 1,
-            "note": "front (seaside) catenary trolley (J526A2204 / J526A2205)"
-          },
-          {
-            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
-            "pdfPage": null,
-            "note": "gate house end = -Z"
-          }
-        ]
-      },
-      "qualifier": "Location approximate / simplified representation",
-      "hotspot": null,
-      "bounds": {
-        "min": [
-          73.095003,
-          52.430004,
-          -3.240002
-        ],
-        "max": [
-          73.395003,
-          52.73,
-          -3.159998
-        ]
-      },
-      "cameraHint": null
-    },
-    {
-      "key": "trolley.catenary-front.wheel.2",
-      "kind": "position",
-      "label": "Front Catenary Wheel 2 (Front gate house end)",
-      "parentKey": "container.trolley-runway",
-      "classification": {
-        "main": "02",
-        "sub": "021"
-      },
-      "classificationNote": null,
-      "gltfNodeNames": [],
-      "instancing": {
-        "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 7
-      },
-      "pickable": true,
-      "pickPriority": 50,
-      "modes": [
-        "technical"
-      ],
-      "enclosure": false,
-      "positionKind": "serialized",
-      "uom": "ea",
-      "category": "component",
-      "provenance": {
-        "kind": "approximate-location",
-        "sources": [
-          {
-            "drawing": "QC component workbook, QC01 row 59",
-            "pdfPage": null,
-            "note": "location Front gate house end"
-          },
-          {
-            "drawing": "J526A2200",
-            "pdfPage": 1,
-            "note": "front (seaside) catenary trolley (J526A2204 / J526A2205)"
-          },
-          {
-            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
-            "pdfPage": null,
-            "note": "gate house end = -Z"
-          }
-        ]
-      },
-      "qualifier": "Location approximate / simplified representation",
-      "hotspot": null,
-      "bounds": {
-        "min": [
-          74.405,
-          52.430004,
-          -3.240002
-        ],
-        "max": [
-          74.705,
-          52.73,
-          -3.159998
-        ]
-      },
-      "cameraHint": null
-    },
-    {
-      "key": "trolley.catenary-front.wheel.3",
-      "kind": "position",
-      "label": "Front Catenary Wheel 3 (Front SAGT end)",
-      "parentKey": "container.trolley-runway",
-      "classification": {
-        "main": "02",
-        "sub": "021"
-      },
-      "classificationNote": null,
-      "gltfNodeNames": [],
-      "instancing": {
-        "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 8
-      },
-      "pickable": true,
-      "pickPriority": 50,
-      "modes": [
-        "technical"
-      ],
-      "enclosure": false,
-      "positionKind": "serialized",
-      "uom": "ea",
-      "category": "component",
-      "provenance": {
-        "kind": "approximate-location",
-        "sources": [
-          {
-            "drawing": "QC component workbook, QC01 row 60",
-            "pdfPage": null,
-            "note": "location Front SAGT end"
-          },
-          {
-            "drawing": "J526A2200",
-            "pdfPage": 1,
-            "note": "front (seaside) catenary trolley (J526A2204 / J526A2205)"
-          },
-          {
-            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
-            "pdfPage": null,
-            "note": "gate house end = -Z"
-          }
-        ]
-      },
-      "qualifier": "Location approximate / simplified representation",
-      "hotspot": null,
-      "bounds": {
-        "min": [
-          74.405,
-          52.430004,
-          3.159998
-        ],
-        "max": [
-          74.705,
-          52.73,
-          3.240002
-        ]
-      },
-      "cameraHint": null
-    },
-    {
-      "key": "trolley.catenary-front.wheel.4",
-      "kind": "position",
-      "label": "Front Catenary Wheel 4 (Back SAGT end)",
-      "parentKey": "container.trolley-runway",
-      "classification": {
-        "main": "02",
-        "sub": "021"
-      },
-      "classificationNote": null,
-      "gltfNodeNames": [],
-      "instancing": {
-        "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 9
-      },
-      "pickable": true,
-      "pickPriority": 50,
-      "modes": [
-        "technical"
-      ],
-      "enclosure": false,
-      "positionKind": "serialized",
-      "uom": "ea",
-      "category": "component",
-      "provenance": {
-        "kind": "approximate-location",
-        "sources": [
-          {
-            "drawing": "QC component workbook, QC01 row 61",
-            "pdfPage": null,
-            "note": "location Back SAGT end"
-          },
-          {
-            "drawing": "J526A2200",
-            "pdfPage": 1,
-            "note": "front (seaside) catenary trolley (J526A2204 / J526A2205)"
-          },
-          {
-            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
-            "pdfPage": null,
-            "note": "gate house end = -Z"
-          }
-        ]
-      },
-      "qualifier": "Location approximate / simplified representation",
-      "hotspot": null,
-      "bounds": {
-        "min": [
-          73.095003,
-          52.430004,
-          3.159998
-        ],
-        "max": [
-          73.395003,
-          52.73,
-          3.240002
-        ]
-      },
-      "cameraHint": null
-    },
-    {
-      "key": "trolley.catenary-front.bearing.1",
-      "kind": "position",
-      "label": "Front Catenary Wheel Bearing 1 (back gate house end)",
-      "parentKey": "container.trolley-runway",
-      "classification": {
-        "main": "02",
-        "sub": "021"
-      },
-      "classificationNote": null,
-      "gltfNodeNames": [],
-      "instancing": {
-        "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 10
       },
       "pickable": true,
       "pickPriority": 50,
@@ -21042,6 +22036,11 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
+          },
+          {
+            "drawing": "J526A220500",
+            "pdfPage": 1,
+            "note": "U1-C83: on the outboard axle end of its wheel (Catenery tab numbering); bearing envelope approximate."
           }
         ]
       },
@@ -21049,14 +22048,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          73.155003,
+          73.285,
           52.490003,
-          -3.355001
+          -3.305001
         ],
         "max": [
-          73.335003,
+          73.465,
           52.670001,
-          -3.284999
+          -3.234999
         ]
       },
       "cameraHint": null
@@ -21064,7 +22063,7 @@
     {
       "key": "trolley.catenary-front.bearing.2",
       "kind": "position",
-      "label": "Front Catenary Wheel Bearing 2 (Front gate house end)",
+      "label": "Front Catenary Wheel Bearing 2 (sea side, gate house end)",
       "parentKey": "container.trolley-runway",
       "classification": {
         "main": "02",
@@ -21074,7 +22073,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 11
+        "index": 3
       },
       "pickable": true,
       "pickPriority": 50,
@@ -21102,6 +22101,11 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
+          },
+          {
+            "drawing": "J526A220500",
+            "pdfPage": 1,
+            "note": "U1-C83: on the outboard axle end of its wheel (Catenery tab numbering); bearing envelope approximate."
           }
         ]
       },
@@ -21109,14 +22113,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          74.465,
+          74.335003,
           52.490003,
-          -3.355001
+          -3.305001
         ],
         "max": [
-          74.645,
+          74.515003,
           52.670001,
-          -3.284999
+          -3.234999
         ]
       },
       "cameraHint": null
@@ -21124,7 +22128,7 @@
     {
       "key": "trolley.catenary-front.bearing.3",
       "kind": "position",
-      "label": "Front Catenary Wheel Bearing 3 (Front SAGT end)",
+      "label": "Front Catenary Wheel Bearing 3 (sea side, SAGT end)",
       "parentKey": "container.trolley-runway",
       "classification": {
         "main": "02",
@@ -21134,7 +22138,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 12
+        "index": 4
       },
       "pickable": true,
       "pickPriority": 50,
@@ -21162,6 +22166,11 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
+          },
+          {
+            "drawing": "J526A220500",
+            "pdfPage": 1,
+            "note": "U1-C83: on the outboard axle end of its wheel (Catenery tab numbering); bearing envelope approximate."
           }
         ]
       },
@@ -21169,14 +22178,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          74.465,
+          74.335003,
           52.490003,
-          3.284999
+          3.234999
         ],
         "max": [
-          74.645,
+          74.515003,
           52.670001,
-          3.355001
+          3.305001
         ]
       },
       "cameraHint": null
@@ -21184,7 +22193,7 @@
     {
       "key": "trolley.catenary-front.bearing.4",
       "kind": "position",
-      "label": "Front Catenary Wheel Bearing 4 (Back SAGT end)",
+      "label": "Front Catenary Wheel Bearing 4 (land side, SAGT end)",
       "parentKey": "container.trolley-runway",
       "classification": {
         "main": "02",
@@ -21194,7 +22203,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 13
+        "index": 5
       },
       "pickable": true,
       "pickPriority": 50,
@@ -21222,6 +22231,11 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
+          },
+          {
+            "drawing": "J526A220500",
+            "pdfPage": 1,
+            "note": "U1-C83: on the outboard axle end of its wheel (Catenery tab numbering); bearing envelope approximate."
           }
         ]
       },
@@ -21229,254 +22243,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          73.155003,
+          73.285,
           52.490003,
-          3.284999
+          3.234999
         ],
         "max": [
-          73.335003,
+          73.465,
           52.670001,
-          3.355001
-        ]
-      },
-      "cameraHint": null
-    },
-    {
-      "key": "trolley.catenary-rear.wheel.1",
-      "kind": "position",
-      "label": "Rear Catenary Wheel 1 (back gate house end)",
-      "parentKey": "container.trolley-runway",
-      "classification": {
-        "main": "02",
-        "sub": "021"
-      },
-      "classificationNote": null,
-      "gltfNodeNames": [],
-      "instancing": {
-        "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 14
-      },
-      "pickable": true,
-      "pickPriority": 50,
-      "modes": [
-        "technical"
-      ],
-      "enclosure": false,
-      "positionKind": "serialized",
-      "uom": "ea",
-      "category": "component",
-      "provenance": {
-        "kind": "approximate-location",
-        "sources": [
-          {
-            "drawing": "QC component workbook, QC01 row 66",
-            "pdfPage": null,
-            "note": "location back gate house end"
-          },
-          {
-            "drawing": "J526A2200",
-            "pdfPage": 1,
-            "note": "rear (landside) catenary trolley (J526A2204 / J526A2205)"
-          },
-          {
-            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
-            "pdfPage": null,
-            "note": "gate house end = -Z"
-          }
-        ]
-      },
-      "qualifier": "Location approximate / simplified representation",
-      "hotspot": null,
-      "bounds": {
-        "min": [
-          0.495,
-          52.430004,
-          -3.240002
-        ],
-        "max": [
-          0.795,
-          52.73,
-          -3.159998
-        ]
-      },
-      "cameraHint": null
-    },
-    {
-      "key": "trolley.catenary-rear.wheel.2",
-      "kind": "position",
-      "label": "Rear Catenary Wheel 2 (Front gate house end)",
-      "parentKey": "container.trolley-runway",
-      "classification": {
-        "main": "02",
-        "sub": "021"
-      },
-      "classificationNote": null,
-      "gltfNodeNames": [],
-      "instancing": {
-        "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 15
-      },
-      "pickable": true,
-      "pickPriority": 50,
-      "modes": [
-        "technical"
-      ],
-      "enclosure": false,
-      "positionKind": "serialized",
-      "uom": "ea",
-      "category": "component",
-      "provenance": {
-        "kind": "approximate-location",
-        "sources": [
-          {
-            "drawing": "QC component workbook, QC01 row 67",
-            "pdfPage": null,
-            "note": "location Front gate house end"
-          },
-          {
-            "drawing": "J526A2200",
-            "pdfPage": 1,
-            "note": "rear (landside) catenary trolley (J526A2204 / J526A2205)"
-          },
-          {
-            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
-            "pdfPage": null,
-            "note": "gate house end = -Z"
-          }
-        ]
-      },
-      "qualifier": "Location approximate / simplified representation",
-      "hotspot": null,
-      "bounds": {
-        "min": [
-          1.805,
-          52.430004,
-          -3.240002
-        ],
-        "max": [
-          2.105,
-          52.73,
-          -3.159998
-        ]
-      },
-      "cameraHint": null
-    },
-    {
-      "key": "trolley.catenary-rear.wheel.3",
-      "kind": "position",
-      "label": "Rear Catenary Wheel 3 (Front SAGT end)",
-      "parentKey": "container.trolley-runway",
-      "classification": {
-        "main": "02",
-        "sub": "021"
-      },
-      "classificationNote": null,
-      "gltfNodeNames": [],
-      "instancing": {
-        "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 16
-      },
-      "pickable": true,
-      "pickPriority": 50,
-      "modes": [
-        "technical"
-      ],
-      "enclosure": false,
-      "positionKind": "serialized",
-      "uom": "ea",
-      "category": "component",
-      "provenance": {
-        "kind": "approximate-location",
-        "sources": [
-          {
-            "drawing": "QC component workbook, QC01 row 68",
-            "pdfPage": null,
-            "note": "location Front SAGT end"
-          },
-          {
-            "drawing": "J526A2200",
-            "pdfPage": 1,
-            "note": "rear (landside) catenary trolley (J526A2204 / J526A2205)"
-          },
-          {
-            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
-            "pdfPage": null,
-            "note": "gate house end = -Z"
-          }
-        ]
-      },
-      "qualifier": "Location approximate / simplified representation",
-      "hotspot": null,
-      "bounds": {
-        "min": [
-          1.805,
-          52.430004,
-          3.159998
-        ],
-        "max": [
-          2.105,
-          52.73,
-          3.240002
-        ]
-      },
-      "cameraHint": null
-    },
-    {
-      "key": "trolley.catenary-rear.wheel.4",
-      "kind": "position",
-      "label": "Rear Catenary Wheel 4 (Back SAGT end)",
-      "parentKey": "container.trolley-runway",
-      "classification": {
-        "main": "02",
-        "sub": "021"
-      },
-      "classificationNote": null,
-      "gltfNodeNames": [],
-      "instancing": {
-        "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 17
-      },
-      "pickable": true,
-      "pickPriority": 50,
-      "modes": [
-        "technical"
-      ],
-      "enclosure": false,
-      "positionKind": "serialized",
-      "uom": "ea",
-      "category": "component",
-      "provenance": {
-        "kind": "approximate-location",
-        "sources": [
-          {
-            "drawing": "QC component workbook, QC01 row 69",
-            "pdfPage": null,
-            "note": "location Back SAGT end"
-          },
-          {
-            "drawing": "J526A2200",
-            "pdfPage": 1,
-            "note": "rear (landside) catenary trolley (J526A2204 / J526A2205)"
-          },
-          {
-            "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
-            "pdfPage": null,
-            "note": "gate house end = -Z"
-          }
-        ]
-      },
-      "qualifier": "Location approximate / simplified representation",
-      "hotspot": null,
-      "bounds": {
-        "min": [
-          0.495,
-          52.430004,
-          3.159998
-        ],
-        "max": [
-          0.795,
-          52.73,
-          3.240002
+          3.305001
         ]
       },
       "cameraHint": null
@@ -21484,7 +22258,7 @@
     {
       "key": "trolley.catenary-rear.bearing.1",
       "kind": "position",
-      "label": "Rear Catenary Wheel Bearing 1 (back gate house end)",
+      "label": "Rear Catenary Wheel Bearing 1 (land side, gate house end)",
       "parentKey": "container.trolley-runway",
       "classification": {
         "main": "02",
@@ -21494,7 +22268,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 18
+        "index": 6
       },
       "pickable": true,
       "pickPriority": 50,
@@ -21522,6 +22296,11 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
+          },
+          {
+            "drawing": "J526A220400",
+            "pdfPage": 1,
+            "note": "U1-C83: on the outboard axle end of its wheel (Catenery tab numbering); bearing envelope approximate."
           }
         ]
       },
@@ -21529,14 +22308,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          0.555,
+          0.685,
           52.490003,
-          -3.355001
+          -3.305001
         ],
         "max": [
-          0.735,
+          0.865,
           52.670001,
-          -3.284999
+          -3.234999
         ]
       },
       "cameraHint": null
@@ -21544,7 +22323,7 @@
     {
       "key": "trolley.catenary-rear.bearing.2",
       "kind": "position",
-      "label": "Rear Catenary Wheel Bearing 2 (Front gate house end)",
+      "label": "Rear Catenary Wheel Bearing 2 (sea side, gate house end)",
       "parentKey": "container.trolley-runway",
       "classification": {
         "main": "02",
@@ -21554,7 +22333,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 19
+        "index": 7
       },
       "pickable": true,
       "pickPriority": 50,
@@ -21582,6 +22361,11 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
+          },
+          {
+            "drawing": "J526A220400",
+            "pdfPage": 1,
+            "note": "U1-C83: on the outboard axle end of its wheel (Catenery tab numbering); bearing envelope approximate."
           }
         ]
       },
@@ -21589,14 +22373,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          1.865,
+          1.735,
           52.490003,
-          -3.355001
+          -3.305001
         ],
         "max": [
-          2.045,
+          1.915,
           52.670001,
-          -3.284999
+          -3.234999
         ]
       },
       "cameraHint": null
@@ -21604,7 +22388,7 @@
     {
       "key": "trolley.catenary-rear.bearing.3",
       "kind": "position",
-      "label": "Rear Catenary Wheel Bearing 3 (Front SAGT end)",
+      "label": "Rear Catenary Wheel Bearing 3 (sea side, SAGT end)",
       "parentKey": "container.trolley-runway",
       "classification": {
         "main": "02",
@@ -21614,7 +22398,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 20
+        "index": 8
       },
       "pickable": true,
       "pickPriority": 50,
@@ -21642,6 +22426,11 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
+          },
+          {
+            "drawing": "J526A220400",
+            "pdfPage": 1,
+            "note": "U1-C83: on the outboard axle end of its wheel (Catenery tab numbering); bearing envelope approximate."
           }
         ]
       },
@@ -21649,14 +22438,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          1.865,
+          1.735,
           52.490003,
-          3.284999
+          3.234999
         ],
         "max": [
-          2.045,
+          1.915,
           52.670001,
-          3.355001
+          3.305001
         ]
       },
       "cameraHint": null
@@ -21664,7 +22453,7 @@
     {
       "key": "trolley.catenary-rear.bearing.4",
       "kind": "position",
-      "label": "Rear Catenary Wheel Bearing 4 (Back SAGT end)",
+      "label": "Rear Catenary Wheel Bearing 4 (land side, SAGT end)",
       "parentKey": "container.trolley-runway",
       "classification": {
         "main": "02",
@@ -21674,7 +22463,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 21
+        "index": 9
       },
       "pickable": true,
       "pickPriority": 50,
@@ -21702,61 +22491,11 @@
             "drawing": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
             "pdfPage": null,
             "note": "gate house end = -Z"
-          }
-        ]
-      },
-      "qualifier": "Location approximate / simplified representation",
-      "hotspot": null,
-      "bounds": {
-        "min": [
-          0.555,
-          52.490003,
-          3.284999
-        ],
-        "max": [
-          0.735,
-          52.670001,
-          3.355001
-        ]
-      },
-      "cameraHint": null
-    },
-    {
-      "key": "trolley.rail.long-rail",
-      "kind": "position",
-      "label": "Long Rail (boom side of the hinge joint, marker on the left rail; interpretation to confirm)",
-      "parentKey": "container.trolley-runway",
-      "classification": {
-        "main": "02",
-        "sub": "021"
-      },
-      "classificationNote": "Location to confirm with the user (D-220 open point)",
-      "gltfNodeNames": [],
-      "instancing": {
-        "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 22
-      },
-      "pickable": true,
-      "pickPriority": 50,
-      "modes": [
-        "technical"
-      ],
-      "enclosure": false,
-      "positionKind": "serialized",
-      "uom": "ea",
-      "category": "component",
-      "provenance": {
-        "kind": "approximate-location",
-        "sources": [
-          {
-            "drawing": "QC component workbook, QC01 row 98",
-            "pdfPage": null,
-            "note": null
           },
           {
-            "drawing": "J526A0104",
-            "pdfPage": null,
-            "note": "trolley rail joint at the boom hinge; long rail piece not identified on the sheets"
+            "drawing": "J526A220400",
+            "pdfPage": 1,
+            "note": "U1-C83: on the outboard axle end of its wheel (Catenery tab numbering); bearing envelope approximate."
           }
         ]
       },
@@ -21764,14 +22503,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          0.05,
-          52.319999,
-          -3.245
+          0.685,
+          52.490003,
+          3.234999
         ],
         "max": [
-          1.45,
-          52.419999,
-          -3.155
+          0.865,
+          52.670001,
+          3.305001
         ]
       },
       "cameraHint": null
@@ -21789,7 +22528,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 23
+        "index": 10
       },
       "pickable": true,
       "pickPriority": 50,
@@ -21844,7 +22583,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 24
+        "index": 11
       },
       "pickable": true,
       "pickPriority": 50,
@@ -21899,7 +22638,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 25
+        "index": 12
       },
       "pickable": true,
       "pickPriority": 50,
@@ -21954,7 +22693,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 26
+        "index": 13
       },
       "pickable": true,
       "pickPriority": 50,
@@ -22009,7 +22748,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 27
+        "index": 14
       },
       "pickable": true,
       "pickPriority": 50,
@@ -22069,7 +22808,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 28
+        "index": 15
       },
       "pickable": true,
       "pickPriority": 50,
@@ -22129,7 +22868,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 29
+        "index": 16
       },
       "pickable": true,
       "pickPriority": 50,
@@ -22189,7 +22928,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 30
+        "index": 17
       },
       "pickable": true,
       "pickPriority": 50,
@@ -22249,7 +22988,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 31
+        "index": 18
       },
       "pickable": true,
       "pickPriority": 50,
@@ -22309,7 +23048,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 32
+        "index": 19
       },
       "pickable": true,
       "pickPriority": 50,
@@ -22369,7 +23108,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 33
+        "index": 20
       },
       "pickable": true,
       "pickPriority": 50,
@@ -22429,7 +23168,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 34
+        "index": 21
       },
       "pickable": true,
       "pickPriority": 50,
@@ -22489,7 +23228,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 35
+        "index": 22
       },
       "pickable": true,
       "pickPriority": 50,
@@ -22549,7 +23288,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 36
+        "index": 23
       },
       "pickable": true,
       "pickPriority": 50,
@@ -22609,7 +23348,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 37
+        "index": 24
       },
       "pickable": true,
       "pickPriority": 50,
@@ -22669,7 +23408,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 38
+        "index": 25
       },
       "pickable": true,
       "pickPriority": 50,
@@ -22729,7 +23468,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 39
+        "index": 26
       },
       "pickable": true,
       "pickPriority": 50,
@@ -22789,7 +23528,7 @@
       "gltfNodeNames": [],
       "instancing": {
         "gltfNodeName": "reference.trolley-runway.instanced",
-        "index": 40
+        "index": 27
       },
       "pickable": true,
       "pickPriority": 50,
@@ -22838,6 +23577,24 @@
     }
   ],
   "instanceMaps": [
+    {
+      "gltfNodeName": "hoist.loadcells.instanced",
+      "instanceKeys": [
+        "hoist.loadcell.1",
+        "hoist.loadcell.2",
+        "hoist.loadcell.3",
+        "hoist.loadcell.4"
+      ]
+    },
+    {
+      "gltfNodeName": "headblock.twistlocks.instanced",
+      "instanceKeys": [
+        "headblock.twistlocks",
+        "headblock.twistlocks.2",
+        "headblock.twistlocks.3",
+        "headblock.twistlocks.4"
+      ]
+    },
     {
       "gltfNodeName": "gantry.wheels.instanced",
       "instanceKeys": [
@@ -22916,6 +23673,28 @@
         "headblock.hoist-sheave.2",
         "headblock.hoist-sheave.3",
         "headblock.hoist-sheave.4"
+      ]
+    },
+    {
+      "gltfNodeName": "trolley.catenary-wheels.instanced",
+      "instanceKeys": [
+        "trolley.catenary-front.wheel.1",
+        "trolley.catenary-front.wheel.2",
+        "trolley.catenary-front.wheel.3",
+        "trolley.catenary-front.wheel.4",
+        "trolley.catenary-rear.wheel.1",
+        "trolley.catenary-rear.wheel.2",
+        "trolley.catenary-rear.wheel.3",
+        "trolley.catenary-rear.wheel.4"
+      ]
+    },
+    {
+      "gltfNodeName": "reeving.catenary-trolley-sheaves.instanced",
+      "instanceKeys": [
+        "reeving.catenary-sheave.5",
+        "reeving.catenary-sheave.6",
+        "reeving.catenary-sheave.7",
+        "reeving.catenary-sheave.8"
       ]
     },
     {
@@ -23073,7 +23852,6 @@
     {
       "gltfNodeName": "reference.headblock-spreader.instanced",
       "instanceKeys": [
-        "headblock.twistlocks",
         "headblock.connecting-pins.1",
         "headblock.connecting-pins.2"
       ]
@@ -23168,27 +23946,14 @@
       "instanceKeys": [
         "reeving.catenary-sheave.3",
         "reeving.catenary-sheave.4",
-        "reeving.catenary-sheave.5",
-        "reeving.catenary-sheave.6",
-        "reeving.catenary-sheave.7",
-        "reeving.catenary-sheave.8",
-        "trolley.catenary-front.wheel.1",
-        "trolley.catenary-front.wheel.2",
-        "trolley.catenary-front.wheel.3",
-        "trolley.catenary-front.wheel.4",
         "trolley.catenary-front.bearing.1",
         "trolley.catenary-front.bearing.2",
         "trolley.catenary-front.bearing.3",
         "trolley.catenary-front.bearing.4",
-        "trolley.catenary-rear.wheel.1",
-        "trolley.catenary-rear.wheel.2",
-        "trolley.catenary-rear.wheel.3",
-        "trolley.catenary-rear.wheel.4",
         "trolley.catenary-rear.bearing.1",
         "trolley.catenary-rear.bearing.2",
         "trolley.catenary-rear.bearing.3",
         "trolley.catenary-rear.bearing.4",
-        "trolley.rail.long-rail",
         "trolley.rail.rest-plate.left",
         "trolley.rail.base-plate.left",
         "trolley.rail.rest-plate.right",

@@ -1,0 +1,12 @@
+{
+  "summary": {
+    "model": "artifacts/models/cict-j526a-sts-scene/1",
+    "revision": 19,
+    "eps": 0.03,
+    "pieces": 4163,
+    "triangleBoxes": 1571764,
+    "islands": 0,
+    "islandKeys": 0
+  },
+  "islands": []
+}

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { QcViewer, webglAvailable } from '../qc/js/viewer.mjs';
 const EQ = window.EQ, h = EQ.h;
 const BASE = 'models/cict-j526a-sts-scene/1/';
+const modelPartKey = key => EQ.qcTree?.modelPartKey(key) || key;
 let manifest, loading, failure, session = null;
 const eligible = eq => ['eq-qc-demo-01', 'eq-qc-demo-02'].includes(eq.id) && EQ.verified(eq);
 const descendants = (n, key) => {
@@ -21,7 +22,7 @@ function prepare(eq) {
     return;
   }
   // Append only absent exact keys. Preserve old fixture IDs even where a placeholder key has no model node.
-  const existing = new Set(EQ.positionsOf(eq.id).map(p => p.key));
+  const existing = new Set(EQ.positionsOf(eq.id).flatMap(p => [p.key, modelPartKey(p.key)]));
   for (const n of manifest.nodes.filter(n => n.kind === 'position')) {
     if (existing.has(n.key)) continue;
     const sub = eq.subs.find(s => s.code === n.classification.sub);
@@ -34,7 +35,9 @@ function prepare(eq) {
   // Old model-page links use semantic keys, never another equipment's position ID.
   const q = EQ.route.query;
   if (q.pkey) {
-    const p = EQ.positionsOf(eq.id).find(p => p.key === q.pkey.replaceAll('_', '.'));
+    const key = q.pkey.replaceAll('_', '.');
+    const positions = EQ.positionsOf(eq.id);
+    const p = positions.find(p => p.key === key) || positions.find(p => modelPartKey(p.key) === key);
     if (p) { q.part = p.id; q.sub = p.subId; q.main = p.mainId; }
     else q.part = 'unmapped-legacy-part';
     delete q.pkey;
@@ -51,7 +54,7 @@ function pick(s, key) {
   if (n?.kind === 'container') {
     EQ.eqv.select(eq, {}, { container: key.slice('container.'.length), area: key.slice('container.'.length), mode: 'technical' }); return;
   }
-  const p = EQ.positionsOf(eq.id).find(p => p.key === key && p.state === 'active');
+  const p = EQ.positionsOf(eq.id).find(p => modelPartKey(p.key) === key && p.state === 'active');
   if (p) { EQ.eqv.select(eq, { part: p.id }); return; }
   if (n?.kind === 'hotspot') {
     const sub = eq.subs.find(x => x.code === n.classification.sub);
@@ -64,10 +67,10 @@ function pick(s, key) {
 function workbookCandidates(s, nodes, work) {
   const { eq, sel, q } = s, T = EQ.qcTree, m = T.model(eq);
   const byKey = new Map(nodes.map(n => [n.key, n])), xl = EQ.eqUI.excelOnly;
-  const keep = p => byKey.has(p.key) && (!xl || T.isExcel(p));
+  const keep = p => byKey.has(modelPartKey(p.key)) && (!xl || T.isExcel(p));
   const shown = ps => [...new Set(ps.filter(p => !xl || T.isExcel(p)).map(p => T.nodeKey(p.key)).filter(k => byKey.has(k)))];
   const part = EQ.pos(sel.part);
-  const partLabel = (p, selected) => { const n = byKey.get(p.key); return { id: n.key, text: T.shortName(p), keys: [n.key], next: { key: n.key }, tier: 3, allowHidden: true, priority: selected ? 100 : 50, selected,
+  const partLabel = (p, selected) => { const n = byKey.get(modelPartKey(p.key)); return { id: n.key, text: T.shortName(p), keys: [n.key], next: { key: n.key }, tier: 3, allowHidden: true, priority: selected ? 100 : 50, selected,
     work: EQ.eqUI.showWork ? work.get(n.key) || 0 : 0, badge: n.kind === 'hotspot' || n.provenance.kind === 'approximate-location' ? 'Approx.' : null }; };
   const groupLabel = (id, text, ps, tier, selected) => ({ id, text, keys: shown(ps), next: { grp: id }, tier, allowHidden: true, priority: selected ? 100 : 50, selected,
     work: EQ.eqUI.showWork ? EQ.openCount(eq.id, { level: 'group', id }) : 0 });
@@ -75,10 +78,10 @@ function workbookCandidates(s, nodes, work) {
   if (subOf) {
     const sg = m.groups.flatMap(g => g.subs).find(x => x.id === subOf);
     // larger units first (landmarks); small sub-components get the remaining label room (placement keeps this order)
-    const vol = p => { const b = byKey.get(p.key).bounds; return [0, 1, 2].reduce((a, i) => a * Math.max(0.05, b.max[i] - b.min[i]), 1); };
+    const vol = p => { const b = byKey.get(modelPartKey(p.key)).bounds; return [0, 1, 2].reduce((a, i) => a * Math.max(0.05, b.max[i] - b.min[i]), 1); };
     const ls = (sg ? sg.positions : []).filter(keep).sort((a, b) => vol(b) - vol(a)).map(p => partLabel(p, p.id === part?.id));
     // U1-C80: a selected list row without its own model part is labelled at its unit
-    if (part && !byKey.has(part.key) && byKey.has(T.nodeKey(part.key)))
+    if (part && !byKey.has(modelPartKey(part.key)) && byKey.has(T.nodeKey(part.key)))
       ls.unshift({ id: 'at:' + part.key, text: T.shortName(part), keys: [T.nodeKey(part.key)], next: { key: T.nodeKey(part.key) }, tier: 3, allowHidden: true, priority: 100, selected: true, work: 0, badge: 'At unit' });
     if (ls.length) return ls;
   }
@@ -105,7 +108,7 @@ function candidates(s, nodes, work) {
     work: EQ.eqUI.showWork ? next.sub ? EQ.openCount(eq.id, { level: 'sub', id: next.sub }) : next.main ? EQ.openCount(eq.id, { level: 'main', id: next.main }) : ns.reduce((sum, n) => sum + (work.get(n.key) || 0), 0) : 0 });
   if (q.container || sub) {
     const ns = nodes.filter(n => q.container ? descendants(n, 'container.' + q.container) : n.classification.sub === sub.code);
-    if (ns.length) return ns.map(n => ({ ...label(n.key, n.label, [n], { key: n.key }, 3, n.key === part?.key),
+    if (ns.length) return ns.map(n => ({ ...label(n.key, n.label, [n], { key: n.key }, 3, n.key === modelPartKey(part?.key)),
       badge: n.kind === 'hotspot' || n.provenance.kind === 'approximate-location' ? 'Approx.' : null }));
   }
   if (main) {
@@ -151,7 +154,7 @@ function update(s) {
   if (v.isolate !== iso) v.setIsolate(iso);
   v.objByKey.get('gantry.quay.reference').visible = false;
   const ps = EQ.positionsOf(eq.id).filter(p => p.state === 'active');
-  const byKey = new Map(ps.map(p => [p.key, p]));
+  const byKey = new Map(ps.flatMap(p => [[p.key, p], [modelPartKey(p.key), p]]));
   const nodes = manifest.nodes.filter(n => (n.kind === 'position' && byKey.has(n.key)) ||
     (n.kind === 'hotspot' && eq.subs.some(x => x.code === n.classification.sub)));
   const main = eq.mains.find(m => m.id === sel.main), sub = eq.subs.find(x => x.id === sel.sub), part = EQ.pos(sel.part);
@@ -172,12 +175,12 @@ function update(s) {
     else if (!iso) v.resetView();
   }
   if ((sel.part || sel.sub || sel.main || sel.grp || container) && !v.boundsOf(container ? [container] : keys)) {
-    const node = part && manifest.nodes.find(n => n.key === part.key);
+    const node = part && manifest.nodes.find(n => n.key === nk(part.key));
     message(s, node?.modes.length === 0 ? node.qualifier || 'This part is not fitted in the displayed arrangement. Its records remain available.'
       : 'This selection has no visible representation in this mode. Its records remain available; use Technical mode or the tree.');
   }
   const work = new Map();
-  ps.forEach(p => { const count = EQ.openCount(eq.id, { level: 'part', id: p.id }); if (count) work.set(p.key, count); });
+  ps.forEach(p => { const count = EQ.openCount(eq.id, { level: 'part', id: p.id }); if (count) work.set(modelPartKey(p.key), count); });
   v.setWorkMarkers(EQ.eqUI.showWork ? work : new Map());
   v.setLabels(true); v.setLabelCandidates(labelCandidates(s, iso ? nodes.filter(n => descendants(n, iso)) : nodes, work));
 }
@@ -194,7 +197,7 @@ function render(eq, sel, q, mode) {
   const nav = extra => EQ.nav('/eq/equipment/' + eq.id, { ...EQ.route.query, ...extra });
   const btn = (key, text, action, pressed, label) => h('button', { type: 'button', 'data-fk': key, 'aria-label': label, title: label,
     'aria-pressed': pressed == null ? null : String(pressed), onClick: action }, text);
-  const box = h('section', { class: 'panel unified-qc', 'aria-label': 'Crane viewer' },
+  const box = h('section', { class: 'panel unified-qc' + (EQ.eqUI.viewerFull ? ' is-full' : ''), 'aria-label': 'Crane viewer' },
     h('div', { class: 'vp-bar' },
       h('div', { class: 'seg', role: 'group', 'aria-label': 'Display mode' },
         btn('mode-overall', 'Overall', () => nav({ mode: 'overall', iso: '', area: '', container: '' }), mode === 'overall'),
@@ -214,7 +217,9 @@ function render(eq, sel, q, mode) {
         btn('fit', 'Fit', () => { if (s.ready) { const v = s.viewer; if (!v.selected.size && !v.selContainer) v.resetView(); else v.fitKeys(v.selContainer ? [v.selContainer] : [...v.selected]); } }, null, 'Fit selection'),
         btn('zoom-out', '−', () => zoom(s, 0.8), null, 'Zoom out'),
         btn('zoom-in', '+', () => zoom(s, 1.25), null, 'Zoom in'),
-        btn('reset', 'Reset', () => { s.signature = null; EQ.fullReset(eq, q); }, null, 'Reset view'))),
+        btn('reset', 'Reset', () => { s.signature = null; EQ.fullReset(eq, q); }, null, 'Reset view'),
+        btn('fullscreen', EQ.eqUI.viewerFull ? 'Exit full screen' : 'Full screen', () => setFull(!EQ.eqUI.viewerFull), EQ.eqUI.viewerFull,
+          EQ.eqUI.viewerFull ? 'Return the 3D model to the normal view (Esc)' : 'Show the 3D model in full screen'))),
     h('div', { class: 'vp-bottom' },
       h('details', { class: 'vp-legend' }, h('summary', null, 'Legend and model information'),
         h('p', { class: 'panel-pad small' }, 'Red: crane paint, independent of status. Blue: selected part. Purple number: open work. Approx.: representative part or approximate location. Overall shows key assemblies; choose Technical or a mechanism to see more labels. Drawing-derived model (draft revision ' + manifest.revision + ') with synthetic equipment bindings. Yard/rail level: 0 m; sea level: -5 m (user-specified display context).' )),
@@ -243,7 +248,7 @@ async function start(s) {
       },
       onContextLost: () => { if (session === s) { s.ready = false; retry(s, 'Graphics context lost. Records remain available.'); } },
     });
-    await s.viewer.load(BASE + 'scene.glb', manifest, { signal: s.abort.signal });
+    await s.viewer.load(BASE + 'scene.glb?v=' + manifest.asset.sha256, manifest, { signal: s.abort.signal });
     if (session !== s) { s.viewer.dispose(); return; }
     s.viewer.setCraneNumber?.((String(s.eq.code || '').match(/(\d{1,2})$/) || [])[1]?.padStart(2, '0') || ''); // U1-C76: portal marking shows the selected crane's number
     addContext(s); s.ready = true; update(s);
@@ -293,6 +298,23 @@ function retry(s, text) {
   message(s, text);
   s.notice.appendChild(h('button', { type: 'button', onClick: () => { dispose(); EQ.rerender(); } }, 'Retry viewer'));
 }
+// Full-screen 3D model: the viewer panel fills the window (CSS) and the browser goes full screen where allowed.
+// The state survives re-renders (selection, labels, mode); Esc, the button or leaving the page restores the normal view.
+function setFull(on, quiet) {
+  if (!!EQ.eqUI.viewerFull === on) return;
+  EQ.eqUI.viewerFull = on;
+  try {
+    if (on) document.documentElement.requestFullscreen?.().catch(() => {});
+    else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch (e) { /* the browser full-screen part is optional */ }
+  document.body.classList.toggle('qc-full', on);
+  if (!quiet) EQ.rerender();
+  if (!on) requestAnimationFrame(() => document.querySelector('.unified-qc [data-fk="fullscreen"]')?.focus());
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && EQ.eqUI?.viewerFull) setFull(false); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && EQ.eqUI?.viewerFull && !document.querySelector('dialog[open]')) setFull(false);
+});
 function zoom(s, scale) {
   if (!s.ready) return;
   const v = s.viewer; v.cancelTransition();
@@ -308,8 +330,11 @@ EQ.qc = { prepare, render,
     return ps.some(p => descendants(manifest.nodes.find(n => n.key === nk(p.key)), 'container.' + area)) ? area : '';
   },
   containerName(key) { return manifest?.nodes.find(n => n.key === 'container.' + key)?.label; },
-  containerPositions(eq, key) { return manifest && EQ.positionsOf(eq.id).filter(p => p.state === 'active' && descendants(manifest.nodes.find(n => n.key === p.key), 'container.' + key)); },
-  afterRender() { if (session && !session.host.isConnected) dispose(); },
+  containerPositions(eq, key) { return manifest && EQ.positionsOf(eq.id).filter(p => p.state === 'active' && descendants(manifest.nodes.find(n => n.key === modelPartKey(p.key)), 'container.' + key)); },
+  afterRender() {
+    if (session && !session.host.isConnected) dispose();
+    if (EQ.eqUI?.viewerFull && !document.querySelector('.unified-qc.is-full')) setFull(false, true); // left the model page
+  },
   // Local prototype test access; no data or identity is kept by the viewer core.
   get session() { return session; }, get manifest() { return manifest; } };
 EQ.rerender();

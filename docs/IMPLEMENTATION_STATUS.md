@@ -1,5 +1,11 @@
 # Implementation status
 
+**20 November 2026 U1-C85 / D-235.** Model revision 20 seats four boom-tip main-hoist load cells at their rope terminations beneath the sheave blocks. Left/right long and short rails, all four headblock twist locks and both TLS manifold sets are selectable under their original workbook rows. Model validation 26/26, bindings 11/11, browser 10/10 and floating-part check zero islands. Evidence [QC placement corrections](evidence/U1/qc-placement-c85/REPORT.md). U1 remains unapproved.
+
+**20 November 2026 U1-C83 / D-233:** catenary trolley wheels, bearings and rope sheaves are the keyed parts at the drawn positions (J526A2204/2205), numbered from the user's Catenery tab; model revision 19, 43 records changed, no key added or removed, floating 0. Evidence `docs/evidence/U1/catenary-c83/`. U1 remains NOT APPROVED.
+
+**20 November 2026 U1-C84 / D-234:** 3D model Full screen / Exit full screen button (Esc also exits); Mechanisms tree no longer jumps to the top when a lower row is selected (scroll key collision with the side panel). Checks C84 5/5. Evidence `docs/evidence/U1/fullscreen-c84/`. U1 remains NOT APPROVED.
+
 **20 November 2026 U1-C82 / D-232:** headblock sheaves 02 / 04 swapped on the user's instruction (now 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT, like the trolley); model revision 18. Checks: C80 9/9, model 26/26, floating 0, bindings 11/11, unified viewer 11/11. Evidence `docs/evidence/U1/qc-list-c82/REPORT.md`. U1 remains NOT APPROVED.
 
 **20 November 2026 U1-C81 / D-231:** model revision 17 follows the user's adjusted location-tab numbering: trolley wheels / bearings, trolley sheaves, hoist sheave pairs and catenary wheels 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT; hoist sheave (i) on the gate house side of its pair; headblock unchanged. Corrected copy and app tree rebuilt. Checks: C80 9/9 (L5 updated), model 26/26, floating 0, bindings 11/11, unified viewer 11/11, C66 14/14, C69 17/17, C68 13/13, C63 browser 68/68. Evidence `docs/evidence/U1/qc-list-c81/REPORT.md`. Prototype only; U1 remains NOT APPROVED.

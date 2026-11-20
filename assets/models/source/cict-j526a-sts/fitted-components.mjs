@@ -3,7 +3,7 @@
 export function fitComponents({ S, kit, THREE, P, components, context: C }) {
   const { cyl, sheave, box, tube } = kit;
   const byKey = new Map(components.map(c => [c.key, c])), special = new Set(), edits = new Map();
-  const source = (drawing, note) => ({ drawing, pdfPage: 1, note: 'U1-C72: ' + note });
+  const source = (drawing, note) => ({ drawing, pdfPage: 1, note: (/^U1-C\d+/.test(note) ? '' : 'U1-C72: ') + note }); // U1-C83: later notes carry their own change id
   const tr = p => new THREE.Matrix4().makeTranslation(...p);
   const metadata = (key, drawing, note, prov = 'approximate-location') => {
     const c = byKey.get(key); if (!c) throw Error('Missing component ' + key);
@@ -34,6 +34,33 @@ export function fitComponents({ S, kit, THREE, P, components, context: C }) {
   }));
   instances('headblock.hoist-sheaves.instanced', 'container.headblock-spreader', headblock,
     g => g.add('steel', ...sheave([0, 0, 0], 'z', P('headblockSheaveDia'), .1, 28)));
+
+  // U1-C83 (user's Catenery tab, 20 Nov 2026; top = gate house end, left = land side): each catenary trolley has Wheel 1 land GH,
+  // 2 sea GH, 3 sea SAGT, 4 land SAGT and Sheave 1 (gate house side), Sheave 2 (SAGT side). The keyed wheels and sheaves now own the
+  // wheels and rope sheaves of the drawn catenary trolleys (J526A220400 / 220500: wheel J526A220401 dia 320 at 1050 pitch on the
+  // 6300 gauge rails; sheave J526A220403 dia 516 on the 1500 catenary rope lanes); they were technical-mode proxies beside them.
+  // Wheel bearings sit on the outboard axle end of their wheel. Names follow the tab; keys are unchanged.
+  const CAT_CORNER = [['land side, gate house end', -1, -1], ['sea side, gate house end', 1, -1], ['sea side, SAGT end', 1, 1], ['land side, SAGT end', -1, 1]];
+  const rCW = P('catenaryWheelDia') / 2, pwC = P('catenaryWheelPitch') / 2, ZCAT = P('catenaryRopeLaneZ');
+  const yCSC = C.RT + 0.3 + P('catenarySheaveDia') / 2; // catenary trolley sheave centre, as build.mjs
+  const catWheels = [], catSheaves = [], catBearings = []; // bearings are moved once move() is defined below
+  for (const [side, Side, xc, firstSheave] of [['front', 'Front', P('catenaryWatersideX'), 5], ['rear', 'Rear', P('catenaryLandsideX'), 7]]) {
+    const dwg = side === 'front' ? 'J526A220500' : 'J526A220400';
+    CAT_CORNER.forEach(([where, dx, dz], i) => {
+      const n = i + 1, x = xc + dx * pwC, z = dz * C.ZG;
+      catWheels.push({ ...metadata(`trolley.catenary-${side}.wheel.${n}`, dwg, 'U1-C83: owns one of the four drawn wheels (dia 320, 1050 pitch) on the trolley rail; no duplicate proxy. Numbering from the user\'s Catenery tab.', 'drawing-derived'),
+        label: `${Side} Catenary Wheel ${n} (${where})`, matrix: tr([x, C.RT + rCW, z]) });
+      catBearings.push([`trolley.catenary-${side}.bearing.${n}`, [x, C.RT + rCW, dz * (C.ZG + 0.12)], dwg, 'U1-C83: on the outboard axle end of its wheel (Catenery tab numbering); bearing envelope approximate.',
+        { label: `${Side} Catenary Wheel Bearing ${n} (${where})` }]);
+    });
+    [['gate house side', -1], ['SAGT side', 1]].forEach(([where, dz], i) => catSheaves.push({
+      ...metadata(`reeving.catenary-sheave.${firstSheave + i}`, dwg, 'U1-C83: owns one of the two drawn catenary rope sheaves (dia 516) on the 1500 rope lane; no duplicate proxy. Numbering from the user\'s Catenery tab.', 'drawing-derived'),
+      label: `${Side} Catenary Sheave ${i + 1} (${where})`, matrix: tr([xc, yCSC, dz * ZCAT]) }));
+  }
+  instances('trolley.catenary-wheels.instanced', 'container.trolley-runway', catWheels,
+    g => g.add('steel', cyl([0, 0, 0], 'z', rCW, .09, 18), cyl([0, 0, 0], 'z', .05, .3, 8)));
+  instances('reeving.catenary-trolley-sheaves.instanced', 'container.trolley-runway', catSheaves,
+    g => g.add('steel', ...sheave([0, 0, 0], 'z', P('catenarySheaveDia'), .08, 20)));
   const buffers = C.corners.map((c, i) => ({
     ...metadata('gantry.buffers.' + (i + 1), 'J526A0600', 'Buffer replaces the old bogie buffer solid; centre 1310 above rail, mounted to the outer equalizer. Envelope simplified.', 'drawing-derived'),
     matrix: tr([c.X0, 1.31, c.Zc + c.s * 5.275])
@@ -56,6 +83,10 @@ export function fitComponents({ S, kit, THREE, P, components, context: C }) {
   S.position(key, { ...metadata(key, 'Cavotec SC-121216-ME2a', 'Wound cable and descending run share the existing reel datum; the floating duplicate disc is removed.'), modes: ['overall', 'technical'] },
     g => g.add('rope', cyl([xR, yR, 0], 'z', .62, .04, 24), tube([xR - .62, yR, 0], [C.XT, C.yHB0 + 1.05, 0], .035, 8)));
   const move = (key, c, drawing, note, extra = {}) => edits.set(key, { ...metadata(key, drawing, note), ...extra, shape: { ...byKey.get(key).shape, c, ...extra.shape } });
+  catBearings.forEach(a => move(...a));
+  // U1-C83: the other catenary sheaves take the same naming (1 = gate house side, LHS in the list; 2 = SAGT side, RHS); keys and places unchanged.
+  for (const [n, name] of [[1, 'Back Reach Catenary Sheave 1 (gate house side)'], [2, 'Back Reach Catenary Sheave 2 (SAGT side)'], [3, 'Boom End Catenary Sheave 1 (gate house side)'], [4, 'Boom End Catenary Sheave 2 (SAGT side)']])
+    edits.set('reeving.catenary-sheave.' + n, { ...metadata('reeving.catenary-sheave.' + n, 'QC component list 20 Nov 2026', 'U1-C83: named as the Catenery tab numbering (1 = gate house side).'), label: name });
   move('trolley.spreader-cable-reel.main-reducer-bearing', [xR, yR, -.58], 'J526A0200', 'Bearing on the reel drive, using its centre datum; detailed bearing envelope approximate.');
   move('trolley.spreader-cable-reel.pre-reducer-bearing', [xR, yR, -.86], 'J526A0200', 'Bearing on the reel drive, using its centre datum; detailed bearing envelope approximate.');
   move('trolley.spreader-cable-reel.bollard-damper', [xR - .57, yR - .72, 0], 'J526A0200', 'Damper on the descending cable below the reel; location/envelope approximate.');

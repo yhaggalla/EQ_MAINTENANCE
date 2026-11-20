@@ -146,7 +146,9 @@ window.EQ = window.EQ || {};
       const inMain = ae && (mainEl.contains(ae) || controlsEl.contains(ae) || navEl.contains(ae) || bannerEl.contains(ae) || switchEl.contains(ae));
       const fk = inMain && ae.dataset ? ae.dataset.fk : null;
       const selStart = ae && 'selectionStart' in ae ? ae.selectionStart : null, selEnd = ae && 'selectionEnd' in ae ? ae.selectionEnd : null;
-      const scroll = {}; document.querySelectorAll('.tree-panel,.side-panel,.pc').forEach((n) => { scroll[n.className.split(' ')[0]] = n.scrollTop; });
+      // U1-C84: key each scrolling panel by its own class (tree and side panel both start with 'panel', which made the tree jump to the top)
+      const panelKey = (n) => ['tree-panel', 'side-panel', 'pc'].find((c) => n.classList.contains(c));
+      const scroll = {}; document.querySelectorAll('.tree-panel,.side-panel,.pc').forEach((n) => { scroll[panelKey(n)] = n.scrollTop; });
       const wy = window.scrollY;
       const firstRender = lastPath === null;
       const pathChanged = lastPath !== r.path.split('/').slice(0, 4).join('/');
@@ -183,7 +185,7 @@ window.EQ = window.EQ || {};
       const tabPath = tabKey(r.path);
       if (tabPath && !L.noAccess && EQ.access.has(EQ.access.featureForRoute(tabPath) || '')) { EQ.access.writeLast(tabPath); EQ.access.writeLastSection(tabPath); }
       if (pathChanged) { lastPath = r.path.split('/').slice(0, 4).join('/'); window.scrollTo(0, 0); liveEl.textContent = 'Page: ' + title; if (!fk && !firstRender) mainEl.focus({ preventScroll: true }); }
-      else { window.scrollTo(0, wy); document.querySelectorAll('.tree-panel,.side-panel,.pc').forEach((n) => { const v = scroll[n.className.split(' ')[0]]; if (v) n.scrollTop = v; }); }
+      else { window.scrollTo(0, wy); document.querySelectorAll('.tree-panel,.side-panel,.pc').forEach((n) => { const v = scroll[panelKey(n)]; if (v) n.scrollTop = v; }); }
       if (fk) {
         const el = document.querySelector('[data-fk="' + fk + '"]');
         if (el && el !== document.activeElement) { el.focus({ preventScroll: true }); if (selStart != null && el.setSelectionRange && el.type !== 'checkbox' && el.type !== 'date' && el.type !== 'search') { try { el.setSelectionRange(selStart, selEnd); } catch (e) { /* ignore */ } } else if (selStart != null && el.type === 'search') { try { el.setSelectionRange(selStart, selEnd); } catch (e) { /* ignore */ } } }

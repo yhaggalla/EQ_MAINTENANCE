@@ -114,12 +114,10 @@ window.EQ = window.EQ || {};
       { key: 'hoist.drive.motor.b', label: 'Hoist motor B', tech: true, anchor: [15.4, 53.6], build: () => [rect(14.6, 51.6, 53.6, 1.6, 'sc-tech')] },
       { key: 'trolley.wheel.position.a', label: 'Trolley wheel A (landside)', tech: true, anchor: [91.4, 52.3], build: () => [circ(91.63, 51.315, 0.315, 'sc-tech sc-fine'), circ(91.63, 51.315, 0.07, 'sc-grey')] },
       { key: 'trolley.wheel.position.b', label: 'Trolley wheel B (waterside)', tech: true, anchor: [96.3, 52.3], build: () => [circ(96.07, 51.315, 0.315, 'sc-tech sc-fine'), circ(96.07, 51.315, 0.07, 'sc-grey')] },
-      // U1 round 7 (U1-C27, user reference image of the place: the boom tip end; with the U-23 answer "load cell is connected in boom
-      // tip horizontal cable"): the in-line load cell (tension link with clevis ends) sits where the horizontal main hoist rope line drawn
-      // above (93.1, 51.88) -> (123.0, 52.2) reaches the boom tip end (boom end x = 124): the rope ends in the cell, whose outboard clevis
-      // ties into the rope cross-over at the tip (seen end-on); junction box and signal cable to the boom. Exact point not fixed by the
-      // reviewed drawings: approximate. Replaces the round 6 position about 2.6 m inboard (and the round-2 anchor load pins).
-      { key: 'hoist.loadcell.main', label: 'Load cell (in the horizontal hoist rope at the boom tip end, approx.)', tech: true, hotspot: true, anchor: [123.4, 52.95], build: () => [rect(123.0, 52.13, 52.27, 0.12, 'sc-grey'), rect(123.12, 52.06, 52.34, 0.52, 'sc-tech'), rect(123.64, 52.13, 52.27, 0.12, 'sc-grey'), circ(123.83, 52.2, 0.07, 'sc-grey'), rect(123.22, 52.45, 52.75, 0.32, 'sc-cab-panel'), line(123.38, 52.34, 123.38, 52.45, 'sc-rope sc-rope-fine'), line(123.22, 52.6, 122.9, 51.0, 'sc-rope sc-rope-fine')] },
+      // Side elevation: the paired rope terminations overlap in projection. Show the lower load-cell station.
+      { key: 'hoist.loadcell.main', label: 'Boom-tip load cells at the rope terminations', tech: true, hotspot: true, anchor: [122.45, 51.97], build: () => [
+        circ(123.0, 52.2, 0.19, 'sc-grey'), pline([[123.0, 52.2], [123.0, 51.97], [122.72, 51.97]], 'sc-rope sc-rope-fine'),
+        rect(122.2, 51.90, 52.04, 0.52, 'sc-tech'), rect(122.02, 51.62, 52.01, 0.18, 'sc-grey')] },
       { key: 'auxiliary.lighting.boom', label: 'Boom and girder floodlights', anchor: [56, 47.4], build: () => FLOOD_X.flatMap((x) => flood(x)) },
       { key: 'electrical.plc.main', label: 'PLC cabinet (approx.)', tech: true, hotspot: true, anchor: [17.3, 57.9], build: () => cabinet(16.6, 56.2, 18.1, 57.8) },
       { key: 'electrical.control-power.main', label: 'Control power cabinet (approx.)', tech: true, hotspot: true, anchor: [17.3, 55.9], build: () => cabinet(16.6, 54.2, 18.1, 55.8) },

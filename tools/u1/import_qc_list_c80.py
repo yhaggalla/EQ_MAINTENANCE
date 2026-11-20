@@ -49,6 +49,8 @@ for r in range(5, ws.max_row + 1):
                  'yellow': bool(f.fill_type and f.fgColor.rgb == 'FFFFFF00'), 'tag': ws.cell(r, 20).value})
 assert len(rows) == 400, len(rows)
 BY_ORIG = {x['orig']: x for x in rows}
+# The C83 corrected copy has complete corner suffixes. Older corrected copies retain their prior location text.
+has_catenary_locations = all(re.search(r'\([^)]*\)$', BY_ORIG[r]['name']) for r in range(360, 384))
 
 def slug(s):
     return re.sub(r'-+', '-', re.sub(r'[^a-z0-9]+', '-', s.lower().replace('&', 'and'))).strip('-')
@@ -179,6 +181,17 @@ def anchor_for(x):
     assert a and a in NODES, (x['orig'], x['major'], x['sub'], a)
     return a
 
+# The new meshes represent the original workbook positions. Keep their existing row keys and history.
+MODEL_PARTS = {
+    68: 'trolley.rail.long-rail.right',
+    70: 'trolley.rail.short-rail.left', 71: 'trolley.rail.short-rail.right',
+    99: 'headblock.twistlocks.2', 100: 'headblock.twistlocks.3', 101: 'headblock.twistlocks.4',
+    328: 'reeving.tls-cylinder.snag-manifold', 329: 'reeving.tls-cylinder.check-valve-manifold',
+    **{341 + i: 'hoist.loadcell.%d' % i for i in range(1, 5)},
+}
+assert all(NODES[key]['kind'] == 'position' for key in MODEL_PARTS.values())
+assert len(MODEL_PARTS) == len(set(MODEL_PARTS.values()))
+
 for k in MAP.values(): assert k in NODES or k in OLD, k
 assert len(set(MAP.values())) == len(MAP), 'a part is mapped twice'
 
@@ -212,6 +225,22 @@ for x in rows:
               'code': (OLD[a]['code'] if a in OLD and OLD[a].get('code') else an['classification']['sub']), 'binding': 'list', 'anchorKey': a,
               'note': 'List item without its own model part; the 3D view shows its unit.', 'positionKind': 'serialized', 'uom': 'ea', 'category': 'component',
               'source': src_list(x) + '; shown at ' + a}
+    location_suffix = re.search(r'\(([^)]*)\)$', x['name']) if has_catenary_locations and 360 <= x['orig'] <= 383 else None
+    if location_suffix:  # U1-C83: catenary sheaves / wheels / bearings: location from the Catenery tab (the name's parenthesis)
+        unit = {360: 'back reach', 362: 'boom end', 364: 'front catenary trolley', 366: 'rear catenary trolley'}.get(x['orig'] - x['orig'] % 2) if x['orig'] < 368 else \
+            ('front catenary trolley' if x['orig'] < 376 else 'rear catenary trolley')
+        it['location'] = unit + ', ' + location_suffix.group(1)
+    model_part = MODEL_PARTS.get(x['orig'])
+    if model_part:
+        n = NODES[model_part]
+        sources = '; '.join(f"{ref['drawing']} p{ref['pdfPage']}" for ref in n['provenance']['sources'])
+        it.update(modelPartKey=model_part, anchorKey=None, location=n['label'],
+                  note=n['qualifier'], source=src_list(x) + '; ' + sources)
+    elif x['orig'] in (67, 98):
+        n = NODES[it['key']]
+        ref = n['provenance']['sources'][0]
+        it.update(location=n['label'], note=ref['note'],
+                  source=src_list(x) + f"; {ref['drawing']} p{ref['pdfPage']}")
     assert key not in seen, key
     seen.add(key)
     items.append(it)
@@ -295,7 +324,7 @@ by_key = {}
 sp = c70['systemPlacement']
 for n in manifest['nodes']:
     k = n['key']
-    if n['kind'] != 'position' or k in listed or k in OLD: continue
+    if n['kind'] != 'position' or k in listed or k in OLD or k in MODEL_PARTS.values(): continue
     old_sid = sp['byKey'].get(k) or sp['byCode'].get(n['classification'].get('sub')) or 'sys-171'
     by_key[k] = place(k, old_sid)
 by_code = {c: place('', s) if not OLD_SUB[s]['groupId'].startswith('sys-') else place('', s) for c, s in sp['byCode'].items()}
@@ -309,8 +338,8 @@ groups.sort(key=lambda g: g['order'])
 subgroups.sort(key=lambda s: ([g['id'] for g in groups].index(s['groupId']), not s['excel']))
 
 counts = {'listRows': len(rows), 'listItems': sum(1 for i in items if i['excel']), 'major': sum(1 for i in items if i.get('major')),
-          'oilChange': sum(1 for i in items if i.get('tag') == 'Oil change'), 'listOnExistingParts': sum(1 for i in items if i['excel'] and i['binding'] != 'list'),
-          'listWithoutOwnModelPart': sum(1 for i in items if i['binding'] == 'list'), 'notInList': sum(1 for i in items if not i['excel']),
+          'oilChange': sum(1 for i in items if i.get('tag') == 'Oil change'), 'listOnExistingParts': sum(1 for i in items if i['excel'] and (i['binding'] != 'list' or i.get('modelPartKey'))),
+          'listWithoutOwnModelPart': sum(1 for i in items if i['binding'] == 'list' and not i.get('modelPartKey')), 'notInList': sum(1 for i in items if not i['excel']),
           'systemNodesPlaced': len(by_key), 'mechanisms': len(mechs), 'groups': len(groups), 'subgroups': len(subgroups)}
 assert counts['listItems'] == 400 and counts['major'] == 118 and counts['oilChange'] == 11, counts
 doc = {'schemaVersion': 2, 'change': 'U1-C80', 'decision': 'D-230', 'generatedBy': 'tools/u1/import_qc_list_c80.py',
@@ -318,7 +347,7 @@ doc = {'schemaVersion': 2, 'change': 'U1-C80', 'decision': 'D-230', 'generatedBy
        'source': {'file': LIST.relative_to(ROOT).as_posix(), 'sha256': hashlib.sha256(LIST.read_bytes()).hexdigest(),
                   'userFile': 'documents/QC Major Components Update 20_11_2026.xlsx', 'sheet': 'QC', 'rows': len(rows),
                   'basis': 'assets/reference/qc-component-hierarchy-c70.json', 'modelManifest': MANIFEST.relative_to(ROOT).as_posix()},
-       'orientation': {**c70['orientation'], 'numbering': 'No. 1 / 01 at the gate house end (-Z); trolley wheels, bearings, trolley sheaves, hoist sheave pairs, headblock sheaves and catenary wheels 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT; hoist sheave (i) on the gate house side of its pair'},
+       'orientation': {**c70['orientation'], 'numbering': 'No. 1 / 01 at the gate house end (-Z); trolley wheels, bearings, trolley sheaves, hoist sheave pairs, headblock sheaves and catenary wheels 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT; hoist sheave (i) on the gate house side of its pair; catenary sheave 1 on the gate house side, 2 on the SAGT side of each catenary trolley, the back reach and the boom end'},
        'mechanisms': mechs, 'groups': groups, 'subgroups': subgroups, 'items': items,
        'systemPlacement': {'byCode': by_code, 'byKey': by_key}, 'counts': counts}
 OUT_JSON.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')

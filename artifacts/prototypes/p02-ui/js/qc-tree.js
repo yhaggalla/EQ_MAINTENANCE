@@ -23,7 +23,9 @@ window.EQ = window.EQ || {};
   T.isExcel = (p) => !!(p && T.item(p.key)?.excel);
   T.isMajor = (p) => !!(p && T.item(p.key)?.major);
   /** Model node that shows a part: its own key, or the unit it is shown at (list rows without their own model part). */
-  T.nodeKey = (key) => T.item(key)?.anchorKey || key;
+  // A physical mesh can be added later while the workbook position retains its own record key.
+  T.modelPartKey = (key) => T.item(key)?.modelPartKey || key;
+  T.nodeKey = (key) => T.item(key)?.anchorKey || T.modelPartKey(key);
   /** The hierarchy applies to the QC model family it was made for, once mechanism instances exist. */
   T.applies = (eq) => !!(eq && idx() && eq.typeCode === H().appliesTo.equipmentType && eq.modelCode === H().appliesTo.modelCode && eq.mains.length);
   /** Position name for a part key (list name; generic names carry their assembly), else the given name. */

@@ -1,0 +1,137 @@
+{
+  "revision": 20,
+  "sha256": "42c80699978385c65613530b47c66e60cf32883fdc8f388469534ffa6c76c6cc",
+  "preservedSceneKeys": 411,
+  "preservedCatalogueItemKeys": 466,
+  "addedSceneKeys": [
+    "headblock.twistlocks.2",
+    "headblock.twistlocks.3",
+    "headblock.twistlocks.4",
+    "hoist.loadcell.1",
+    "hoist.loadcell.2",
+    "hoist.loadcell.3",
+    "hoist.loadcell.4",
+    "reeving.tls-cylinder.check-valve-manifold",
+    "reeving.tls-cylinder.snag-manifold",
+    "trolley.rail.long-rail.right",
+    "trolley.rail.short-rail.left",
+    "trolley.rail.short-rail.right"
+  ],
+  "changedBounds": [
+    "reeving.sheave.boom-tip",
+    "trolley.rail.hinge-joint",
+    "hoist.loadcell.main",
+    "headblock.sheave-box.a",
+    "headblock.sheave-box.b",
+    "hoist.rope.set.main",
+    "headblock.twistlocks",
+    "trolley.rail.long-rail"
+  ],
+  "changedSourceRows": [
+    67,
+    68,
+    69,
+    70,
+    71,
+    97,
+    98,
+    99,
+    100,
+    101,
+    328,
+    329,
+    342,
+    343,
+    344,
+    345
+  ],
+  "selectionTargets": {
+    "67": "trolley.rail.long-rail",
+    "68": "trolley.rail.long-rail.right",
+    "70": "trolley.rail.short-rail.left",
+    "71": "trolley.rail.short-rail.right",
+    "98": "headblock.twistlocks",
+    "99": "headblock.twistlocks.2",
+    "100": "headblock.twistlocks.3",
+    "101": "headblock.twistlocks.4",
+    "328": "reeving.tls-cylinder.snag-manifold",
+    "329": "reeving.tls-cylinder.check-valve-manifold",
+    "342": "hoist.loadcell.1",
+    "343": "hoist.loadcell.2",
+    "344": "hoist.loadcell.3",
+    "345": "hoist.loadcell.4"
+  },
+  "meshCentresMetres": {
+    "67": [
+      7.199998,
+      52.377499,
+      -3.15
+    ],
+    "68": [
+      7.199998,
+      52.377499,
+      3.15
+    ],
+    "70": [
+      0.0,
+      52.377499,
+      -3.15
+    ],
+    "71": [
+      0.0,
+      52.377499,
+      3.15
+    ],
+    "98": [
+      69.525002,
+      46.134999,
+      -2.6
+    ],
+    "99": [
+      70.474998,
+      46.134999,
+      -2.6
+    ],
+    "100": [
+      70.474998,
+      46.134999,
+      2.6
+    ],
+    "101": [
+      69.525002,
+      46.134999,
+      2.6
+    ],
+    "328": [
+      -60.45505,
+      54.099809,
+      0.0
+    ],
+    "329": [
+      -58.74083,
+      54.322952,
+      0.0
+    ],
+    "342": [
+      74.269997,
+      52.779999,
+      -2.75
+    ],
+    "343": [
+      74.269997,
+      52.779999,
+      -2.45
+    ],
+    "344": [
+      74.269997,
+      52.779999,
+      2.45
+    ],
+    "345": [
+      74.269997,
+      52.779999,
+      2.75
+    ]
+  },
+  "bothWorkbookHashesUnchanged": true
+}

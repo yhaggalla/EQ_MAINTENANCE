@@ -69,18 +69,25 @@ try {
 
   await step('L5 Numbering of the location tabs: No. 1 at the gate house end (-Z); round the trolley 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT (U1-C81)', async () => {
     const r = await ev(`(()=>{const it=(n,sub)=>EQ.qcHierarchy.items.find(i=>i.excel&&i.name.trim()===n&&(!sub||i.path[2]===sub));
-      const C=(n,sub)=>{const b=EQ.qc.manifest.nodes.find(x=>x.key===it(n,sub).key).bounds;return [(b.min[0]+b.max[0])/2,(b.min[2]+b.max[2])/2]};
-      const xc=((b)=>(b.min[0]+b.max[0])/2)(EQ.qc.manifest.nodes.find(n=>n.key==='trolley.frame').bounds);const q=(p)=>(p[0]<xc?'L':'S')+(p[1]<0?'G':'A');
-      const four=(f)=>[1,2,3,4].map(f).join(',');const o=C('Front catenary wheel 01');return {
+      const point=key=>{const b=EQ.qc.manifest.nodes.find(x=>x.key===key).bounds;return [(b.min[0]+b.max[0])/2,(b.min[2]+b.max[2])/2]};
+      const C=(n,sub)=>point(it(n,sub).key);
+      const row=r=>point(EQ.qcHierarchy.items.find(i=>i.origRow===r).key);
+      const xc=point('trolley.frame')[0];const q=(p)=>(p[0]<xc?'L':'S')+(p[1]<0?'G':'A');
+      const four=(f)=>[1,2,3,4].map(f).join(',');
+      // C83 added corner suffixes. The original row numbers identify the same parts in both workbook formats.
+      const o=row(368);return {
+      cat:[368,376].every(w0=>[0,1,2,3].every(i=>{const w=row(w0+i),b=row(w0+i+4);return Math.abs(w[0]-b[0])<0.01&&Math.sign(w[1])===Math.sign(b[1])})),
+      sheaves:[360,362,364,366].every(r=>row(r)[1]<0&&row(r+1)[1]>0),
       wheel:four(n=>q(C('Trolley wheel 0'+n))),bearing:four(n=>q(C('Trolley Wheel Bearing 0'+n))),sheave:four(n=>q(C('Trolley sheave '+n))),
       hb:four(n=>q(C('Sheave 0'+n,'Headblock'))),hs:four(n=>q(C('Hoist sheave 0'+n+'(i)'))),hs2:four(n=>q(C('Hoist sheave 0'+n+'(ii)'))),
       hsOrder:[1,2,3,4].every(n=>C('Hoist sheave 0'+n+'(i)')[1]<C('Hoist sheave 0'+n+'(ii)')[1]),
-      front:four(n=>{const p=C('Front catenary wheel 0'+n);return (p[0]<=o[0]+0.01?'L':'S')+(p[1]<0?'G':'A')}),
+      front:four(n=>{const p=row(367+n);return (p[0]<=o[0]+0.01?'L':'S')+(p[1]<0?'G':'A')}),
       brake1:C('Wheel Brake No 01','Wheel brake')[1]<0, br:[1,2,3,4].map(n=>C('Back-reach sheave 0'+n)[1])}})()`);
     // U1-C81: the user's adjusted tabs run round the trolley (1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT); hoist sheave pairs follow the
     // same corners with (i) on the gate house side of its pair
     assert(r.wheel === 'LG,SG,SA,LA' && r.bearing === r.wheel && r.sheave === r.wheel && r.front === r.wheel, JSON.stringify(r));
     assert(r.hs === r.wheel && r.hs2 === r.wheel && r.hsOrder, JSON.stringify(r));
+    assert(r.cat && r.sheaves, 'catenary bearings on their wheels, sheave 1 gate house side (U1-C83) ' + JSON.stringify(r));
     assert(r.hb === r.wheel && r.brake1 && r.br.every((z, i, a) => !i || z > a[i - 1]), JSON.stringify(r));
   });
 
@@ -101,6 +108,41 @@ try {
     await ev(`document.querySelector('[data-fk="tab-technical"]')?.click()`); await b.wait(500);
     const t = await ev(`document.querySelector('#tabpanel').textContent`);
     assert(/Gearbox/.test(t) && /List row \d+/.test(t) && /Oil change/.test(t) && /Major/.test(t) && /011/.test(t), t.slice(0, 300));
+  });
+
+  await step('L10 Revised placement: original workbook rows select the actual rail, twist lock, manifold or load cell', async () => {
+    await open('/eq/equipment/' + Q1 + '?mode=technical'); await ready();
+    const targets = [
+      [67, 'trolley.rail.long-rail'], [68, 'trolley.rail.long-rail.right'],
+      [70, 'trolley.rail.short-rail.left'], [71, 'trolley.rail.short-rail.right'],
+      [98, 'headblock.twistlocks'], [99, 'headblock.twistlocks.2'], [100, 'headblock.twistlocks.3'], [101, 'headblock.twistlocks.4'],
+      [328, 'reeving.tls-cylinder.snag-manifold'], [329, 'reeving.tls-cylinder.check-valve-manifold'],
+      ...[1,2,3,4].map(i => [341+i, 'hoist.loadcell.'+i])
+    ];
+    const shots = new Map([[68,'05-right-long-rail'],[101,'06-headblock-lock-4'],[328,'07-tls-snag-manifolds'],[344,'08-boom-tip-load-cell-3']]);
+    for (const [row, key] of targets) {
+      const selection = async (fromMesh) => ev(`(async()=> {
+        const eq=EQ.eq('${Q1}'), item=EQ.qcHierarchy.items.find(i=>i.origRow===${row});
+        const positions=EQ.positionsOf(eq.id), part=positions.find(p=>p.key===item.key);
+        const viewer=EQ.qc.session.viewer;
+        if (${fromMesh}) viewer.opts.onPick({key:${JSON.stringify(key)}});
+        else EQ.eqv.select(eq,{part:part.id});
+        for (let attempt=0; attempt<60; attempt++) {
+          if (EQ.route.query.part===part.id && viewer.selected.has(${JSON.stringify(key)})) break;
+          await new Promise(resolve=>setTimeout(resolve,30));
+        }
+        return {selected:[...viewer.selected], part:EQ.route.query.part===part.id,
+          duplication:keyOwnedByOther(), visible:!!viewer.boundsOf([${JSON.stringify(key)}])};
+        function keyOwnedByOther(){ return positions.some(p=>p.key===${JSON.stringify(key)} && p.id!==part.id); }
+      })()`);
+      const forward = await selection(false);
+      assert(forward.part && forward.visible && !forward.duplication && forward.selected.join() === key, 'row ' + row + ' ' + JSON.stringify(forward));
+      if (shots.has(row)) { await b.wait(550); await shot(shots.get(row)); }
+      // Clear selection before invoking the same callback as a scene pick.
+      await ev(`EQ.eqv.select(EQ.eq('${Q1}'), {})`);
+      const reverse = await selection(true);
+      assert(reverse.part && reverse.selected.join() === key, 'pick ' + key + ' ' + JSON.stringify(reverse));
+    }
   });
 
   await step('L8 Phone: tree fits, no horizontal scroll', async () => {
