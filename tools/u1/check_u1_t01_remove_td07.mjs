@@ -77,18 +77,18 @@ const REGISTER = {
   'e3f8445': { ids: ['U1-C63'], record: 'D-211 and the 2026-10-28 confirmation/repair entries; evidence asset-management-c63' },
   '9038b68': { ids: ['U1-C64'], record: 'D-212; evidence fleet-isolated-c64 (commit message is generic; content is the C64 pulse)' },
   '83548c5': { ids: ['U1-T01 wrapper (launcher card order)'], record: 'temporary wrapper only', temporary: true },
-  '9e455f4': { ids: [], record: 'UNREGISTERED: commit "Show spare-part overdue count on EQ fleet cards" (28 Oct); no U1-C ID or DECISIONS entry', unregistered: true },
-  '7fdf70d': { ids: [], record: 'UNREGISTERED: commit "Add fleet spare-parts overdue KPI and rename RTG group" (28 Oct); fifth Fleet KPI conflicts with the documented four-KPI rule; no U1-C ID or DECISIONS entry', unregistered: true },
-  '4218b3d': { ids: [], record: 'UNREGISTERED: commit "Remove Completed KPI card from FAC dashboard" (28 Oct); no U1-C ID or DECISIONS entry', unregistered: true },
+  '9e455f4': { ids: ['U1-C86'], record: 'D-237 (registered 21 Nov on the user answer Accept all four)' },
+  '7fdf70d': { ids: ['U1-C87'], record: 'D-238 (fifth Fleet KPI; supersedes the four-KPI rule; registered 21 Nov)' },
+  '4218b3d': { ids: ['U1-C88'], record: 'D-239 (registered 21 Nov)' },
   '0c47727': { ids: ['U1-C65', 'U1-C66', 'U1-C67'], record: 'D-213..D-216; evidence qc-technical-c65, label-modes-c66, rope-paths-c66, access-c67' },
   'b328635': { ids: ['U1-C68'], record: 'D-217 (added in this commit); evidence parameter-model-c68 (commit message "5112026")' },
   '1e449f2': { ids: ['U1-C69'], record: 'D-218; evidence spare-history-c69' },
   '5b891c1': { ids: ['U1-C69'], record: 'D-219; evidence spare-history-c69' },
   '8c792d1': { ids: ['U1-C70'], record: 'D-220; evidence qc-workbook-c70' },
-  'cb0fc59': { ids: [], record: 'UNREGISTERED: commit "Simplify QC equipment view and spare part history" (11 Nov; QC 3D only, Mechanisms collapsed, Excel tick default, Specs/History cards); documented in p02-ui README and tools/p02b/REGRESSION_README only, no U1-C ID or DECISIONS entry', unregistered: true },
+  'cb0fc59': { ids: ['U1-C89'], record: 'D-240 (registered 21 Nov)' },
   '7608d7a': { ids: ['U1-C71', 'U1-C72', 'U1-C73', 'U1-C74', 'U1-C75'], record: 'D-221..D-225 (added in this commit, message "claude edits"); evidence backreach-c71, floating-parts-c72, busbar-c73, cabin-c74, cabin-c75' },
   '18573dc': { ids: ['U1-C76', 'U1-C77'], record: 'D-226, D-227; evidence qc-reference-review' },
-  'c459c63': { ids: ['U1-C78', 'U1-C79'], record: 'C79: D-229, UX_SPEC 16.1. C78: commit message and tools/p02b/check_u1_c78.mjs only; DECISIONS has no C78 / D-228 entry (record gap)', recordGap: 'U1-C78' },
+  'c459c63': { ids: ['U1-C78', 'U1-C79'], record: 'D-228 (C78, recorded 21 Nov), D-229 (C79), UX_SPEC 16.1' },
   '65a7e09': { ids: ['U1-C80'], record: 'D-230; evidence qc-list-c80' },
   '211712b': { ids: ['U1-C81'], record: 'D-231; evidence qc-list-c81' },
   '16cd8d2': { ids: ['U1-C82'], record: 'D-232; evidence qc-list-c82' },
@@ -110,7 +110,7 @@ const unknownAll = [...new Set(files.flatMap((f) => f.unknownCommits))];
 check('TD07-13', 'every commit behind a remaining runtime difference is in the reconciliation register', unknownAll.length === 0, { unknownAll });
 check('TD07-14', 'no remaining runtime difference is owned only by the temporary wrapper', files.every((f) => !f.onlyTemporary), files.filter((f) => f.onlyTemporary).map((f) => f.path));
 const unreg = files.filter((f) => f.unregisteredCommits.length);
-check('TD07-15', 'every remaining runtime difference traces to a recorded accepted U1-C change (D-206..D-235)', unreg.length === 0, unreg.map((f) => ({ path: f.path, commits: f.unregisteredCommits })));
+check('TD07-15', 'every remaining runtime difference traces to a recorded accepted U1-C change (D-206..D-240)', unreg.length === 0, unreg.map((f) => ({ path: f.path, commits: f.unregisteredCommits })));
 const noIds = files.filter((f) => f.changeIds.length === 0);
 check('TD07-16', 'every remaining runtime difference carries at least one U1-C change ID', noIds.length === 0, noIds.map((f) => f.path));
 

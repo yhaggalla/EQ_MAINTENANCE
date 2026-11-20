@@ -1090,7 +1090,7 @@ Exactly Spare parts condition (first and default, U1-C69 / D-218), Projects/Spec
 
 ### 18.3 Fleet additions (S02, S03)
 
-Four KPIs: active count, Ready percentage, Ready count, Long term isolated EQ count (= isolated). Use the same active type/search-scoped population for numerator, denominator and QC/RTG/ES summaries; retired records excluded even if separately displayed. Ready + Isolated = active; empty denominator -> null percentage, rendered as a dash. Existing status selection filters detail cards/rows without shrinking that KPI base. Retain relevant work summaries/Show rules and last app refresh/manual-record update timestamps. Remove CMMS counts/freshness/source modes, Maintenance/Unreported cards and all card blinking.
+Four KPIs: active count, Ready percentage, Ready count, Long term isolated EQ count (= isolated). U1-C87 / D-238 adds a fifth, Spare parts overdue: count of spare-part positions past predicted replacement on active equipment in the same scoped population (per-type breakdown), using the spare-part prediction rule (s16). Use the same active type/search-scoped population for numerator, denominator and QC/RTG/ES summaries; retired records excluded even if separately displayed. Ready + Isolated = active; empty denominator -> null percentage, rendered as a dash. Existing status selection filters detail cards/rows without shrinking that KPI base. Retain relevant work summaries/Show rules and last app refresh/manual-record update timestamps. Remove CMMS counts/freshness/source modes, Maintenance/Unreported cards and all card blinking.
 
 ### 18.4 FAC Dashboard summary (S27)
 

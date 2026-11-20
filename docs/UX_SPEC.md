@@ -510,3 +510,7 @@ The selected part's label in Flat and 3D is a filled chip in the selection colou
 ## 60 U1-C66 follow-up: label modes and Technical on part selection (29 October 2026)
 
 Below the viewer, a Labels group offers Key parts, Selection and Selected only (the pressed one is the current mode). Key parts is the default and returns with Reset, whole equipment and area isolation; selecting a mechanism switches to Selection; selecting a part switches to Selected only and, from Overall, to Technical so the part is always visible and fitted. The user may change the mode at any time; it persists across Flat / 3D.
+
+## 61 U1-C86..C89: changes registered at TD07 (21 November 2026)
+
+Registered from the cleaned tree; see D-237..D-240. **EQ Fleet:** active cards show a red "Overdue n" spare-part tag (C86); the KPI row has five cards, the four of section 53 plus **Spare parts overdue** with its QC/RTG/ES breakdown, which filters to equipment with overdue parts (C87; supersedes "four cards" in section 53 and the revision-7 summary); RTG group heading "Rubber-tyred gantry cranes (RTG)". **FAC Dashboard:** no Completed KPI card (C88). **QC equipment page:** opens in 3D only, saved Flat links open 3D with their equipment and selection (supersedes the Flat default of sections 27-28 for QC); Mechanisms panel collapsed by default behind a toggle; Excel items only checked by default; Spare part status cards show Specs (original parts) or History (replaced parts) (C89).

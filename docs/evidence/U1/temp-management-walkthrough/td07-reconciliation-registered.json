@@ -1,0 +1,1277 @@
+{
+  "phase": "U1-T01 REMOVE",
+  "case": "TD07",
+  "dateUtc": "2026-11-20T19:08:03.716Z",
+  "method": "Static git/file comparison (node tools/u1/check_u1_t01_remove_td07.mjs)",
+  "initialBaseline": "8303f8b8a55f41983bdcc77363ddbf13d2892383",
+  "head": "010b47a676fd36d55db653dd621e7d8d401d61e7",
+  "cleanedTree": "working tree on top of 010b47a676fd36d55db653dd621e7d8d401d61e7",
+  "worktreeStatus": "M docs/DATA_CONTRACT.md\n M docs/DECISIONS.md\n M docs/MANAGEMENT_FEEDBACK.md\n M docs/UX_SPEC.md\n M tools/u1/check_u1_t01_remove_td07.mjs",
+  "results": [
+    {
+      "id": "TD07-01",
+      "name": "every manifest-listed wrapper addition is absent from disk",
+      "pass": true,
+      "detail": [
+        "artifacts/prototypes/p02-ui/temp-management/index.html",
+        "artifacts/prototypes/p02-ui/temp-management/walkthrough.js",
+        "artifacts/prototypes/p02-ui/temp-management/portal-source.css",
+        "artifacts/prototypes/p02-ui/temp-management/walkthrough.css",
+        "artifacts/prototypes/p02-ui/temp-management/assets/cict-logo.png",
+        "artifacts/prototypes/p02-ui/temp-management/assets/cict-umms-background.jpg"
+      ]
+    },
+    {
+      "id": "TD07-02",
+      "name": "temp-management directory is absent",
+      "pass": true
+    },
+    {
+      "id": "TD07-03",
+      "name": "temporary BUILD helper tool is removed",
+      "pass": true,
+      "detail": [
+        "tools/u1/check_temp_management.mjs"
+      ]
+    },
+    {
+      "id": "TD07-04",
+      "name": "serve.mjs equals the initial baseline (both temporary hunks undone)",
+      "pass": true,
+      "detail": {
+        "gitBlob": "03f2ba90886cf3f4954fc3371ae5a007539cd35c",
+        "sha256": "9d4faf21a964e29f3c232ce44bfca42b959b5943bd4deceee2e398ca6ac496d1",
+        "baselineGitBlob": "03f2ba90886cf3f4954fc3371ae5a007539cd35c",
+        "baselineSha256": "9d4faf21a964e29f3c232ce44bfca42b959b5943bd4deceee2e398ca6ac496d1"
+      }
+    },
+    {
+      "id": "TD07-05",
+      "name": "serve.mjs maps / to /index.html and has no JPEG MIME added for the wrapper",
+      "pass": true
+    },
+    {
+      "id": "TD07-06",
+      "name": "no wrapper-owned file/asset copy remains under the runtime roots (pre-existing shared app assets that the wrapper had copied are retained unchanged)",
+      "pass": true,
+      "detail": {
+        "scannedFiles": 59,
+        "retainedSharedAssets": [
+          {
+            "file": "artifacts/prototypes/p02-ui/img/cict-logo.png",
+            "sameBytesAs": "artifacts/prototypes/p02-ui/temp-management/assets/cict-logo.png",
+            "inInitialBaseline": true,
+            "baselineBlobUnchanged": true
+          }
+        ],
+        "copies": []
+      }
+    },
+    {
+      "id": "TD07-07",
+      "name": "no temporary route, import, hook, control or flag token in runtime code or launch/server/workflow paths",
+      "pass": true,
+      "detail": {
+        "scannedFiles": 53,
+        "tokens": [
+          "temp-management",
+          "walkthrough.js",
+          "walkthrough.css",
+          "portal-source",
+          "cict-umms-background",
+          "U1-T01",
+          "data-enter-eq",
+          "data-placeholder",
+          "login-submit",
+          "app-tile",
+          "tile-grid",
+          "placeholder-status",
+          "'.jpg': 'image/jpeg'"
+        ],
+        "hits": []
+      }
+    },
+    {
+      "id": "TD07-08",
+      "name": "start-demo helper no longer describes a Portal login/launcher step",
+      "pass": true
+    },
+    {
+      "id": "TD07-09",
+      "name": "Pages packaging no longer reproduces the Portal entry (site root = app index.html)",
+      "pass": true
+    },
+    {
+      "id": "TD07-10",
+      "name": ".claude/launch.json p02-ui entry identical to the initial baseline (no launch hook)",
+      "pass": true,
+      "detail": {
+        "current": "{\"name\":\"p02-ui\",\"runtimeExecutable\":\"node\",\"runtimeArgs\":[\"artifacts/prototypes/p02-ui/serve.mjs\",\"5312\"],\"port\":5312,\"url\":\"http://127.0.0.1:5312\"}"
+      }
+    },
+    {
+      "id": "TD07-11",
+      "name": "storage-key accessors added since the baseline belong only to accepted app changes (C63 manual-status store; C79 jobs-default wrapper of the existing last-route keys)",
+      "pass": true,
+      "detail": {
+        "baseline": [
+          "access.js: EQ.access.lastKey(",
+          "access.js: k",
+          "app.js: EQ.access.lastKey("
+        ],
+        "current": [
+          "access.js: EQ.access.lastKey(",
+          "access.js: k",
+          "app.js: EQ.access.lastKey(",
+          "manual-status.js: KEY"
+        ],
+        "added": [
+          "manual-status.js: KEY"
+        ]
+      }
+    },
+    {
+      "id": "TD07-12",
+      "name": "BUILD manifest declared no storage keys, cookies or bypass flags; none were introduced by wrapper files (all deleted)",
+      "pass": true
+    },
+    {
+      "id": "TD07-13",
+      "name": "every commit behind a remaining runtime difference is in the reconciliation register",
+      "pass": true,
+      "detail": {
+        "unknownAll": []
+      }
+    },
+    {
+      "id": "TD07-14",
+      "name": "no remaining runtime difference is owned only by the temporary wrapper",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "TD07-15",
+      "name": "every remaining runtime difference traces to a recorded accepted U1-C change (D-206..D-240)",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "TD07-16",
+      "name": "every remaining runtime difference carries at least one U1-C change ID",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "TD07-17",
+      "name": "accepted-change markers survive in their (mixed) files",
+      "pass": true,
+      "detail": [
+        {
+          "id": "U1-C60 rename then U1-C63 CMMS removal",
+          "file": "artifacts/prototypes/p02-ui/index.html",
+          "marker": "no js/zmms.js or js/cmms.js file or script tag",
+          "present": true
+        },
+        {
+          "id": "U1-C59",
+          "file": "artifacts/prototypes/p02-ui/js/views-fleet.js",
+          "marker": "k-types",
+          "present": true
+        },
+        {
+          "id": "U1-C61",
+          "file": "artifacts/prototypes/p02-ui/js/fixtures.js",
+          "marker": "QC01",
+          "present": true
+        },
+        {
+          "id": "U1-C63",
+          "file": "artifacts/prototypes/p02-ui/js/manual-status.js",
+          "marker": "cict.eq.asset-management.manual-status.v1",
+          "present": true
+        },
+        {
+          "id": "U1-C63",
+          "file": "artifacts/prototypes/p02-ui/index.html",
+          "marker": "EQ &amp; FAC Asset Management",
+          "present": true
+        },
+        {
+          "id": "U1-C64",
+          "file": "artifacts/prototypes/p02-ui/css/eq-fleet.css",
+          "marker": "fleet-isolated-pulse",
+          "present": true
+        },
+        {
+          "id": "U1-C69",
+          "file": "artifacts/prototypes/p02-ui/js/panel-tabs.js",
+          "marker": "History",
+          "present": true
+        },
+        {
+          "id": "U1-C70/C80",
+          "file": "artifacts/prototypes/p02-ui/js/qc-tree.js",
+          "marker": "nodeKey",
+          "present": true
+        },
+        {
+          "id": "U1-C79",
+          "file": "artifacts/prototypes/p02-ui/css/jobs.css",
+          "marker": "eqjobs-page",
+          "present": true
+        },
+        {
+          "id": "U1-C80..C83",
+          "file": "artifacts/prototypes/p02-ui/js/qc-hierarchy.js",
+          "marker": "modelManifest",
+          "present": true
+        },
+        {
+          "id": "U1-C84",
+          "file": "artifacts/prototypes/p02-ui/css/qc-viewer.css",
+          "marker": "body.qc-full",
+          "present": true
+        }
+      ]
+    },
+    {
+      "id": "TD07-18",
+      "name": "served QC model is the C85 revision 20 (not rolled back)",
+      "pass": true,
+      "detail": {
+        "revision": 20,
+        "revisionNote": "U1-C85 (2026-11-20): four main hoist load cells at their boom-tip rope terminations beneath the sheave blocks (ZPMC manual Figure 1-4); the last local rope segments terminate at the cells. Selectable left/right long and short rails, four headblock twist locks, and both manifold types on top of each TLS cylinder. Previous: U1-C83 (2026-11-20): catenary sheave and wheel naming from the user's Catenery tab. On each catenary trolley the four wheels (1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT) and the two catenary rope sheaves (Sheave 1 gate house side, Sheave 2 SAGT side; list keys reeving.catenary-sheave.5-8) are now keyed parts that own the drawn wheels and sheaves (they were technical-mode proxies beside the drawn ones); wheel bearings sit on their wheel's outboard axle end; back-reach and boom-end catenary sheaves named 1 gate house side / 2 SAGT side. No key added, removed or renamed. Previous: U1-C82 (2026-11-20): headblock sheaves 02 and 04 swapped on the user's instruction, so the headblock follows the trolley corner order: 01 land GH, 02 sea GH, 03 sea SAGT, 04 land SAGT. Positions unchanged; no key added, removed or renamed. Previous: U1-C81 (2026-11-20): the user adjusted the numbering on the location tabs. Trolley wheel bearings, trolley sheaves 1-4 and catenary wheels / bearings now run round the trolley: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT (the bearings and catenary parts return to their C70 positions; trolley sheaves move between the trolley corners). Trolley main hoist sheaves from the labelled screenshot: one pair per corner, 01 land GH, 02 sea GH, 03 sea SAGT, 04 land SAGT, (i) the gate-house-side sheave of the pair, (ii) the SAGT-side one; the eight sheave positions are unchanged. Headblock sheaves unchanged. No key added, removed or renamed. Previous: U1-C80 (2026-11-20): QC component list of 20 Nov 2026 and its location tabs. Trolley main hoist sheaves 01/04 at the gate house end and 02/03 at the SAGT end ((i) landside, (ii) seaside shaft); headblock sheaves 01 land GH, 02 land SAGT, 03 sea SAGT, 04 sea GH; trolley sheaves 1-4 moved from the girder tail / boom tip onto the trolley corners at the trolley-rope lanes; trolley wheel bearings and catenary wheels / bearings renumbered to the trolley pattern (1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT) by moving the C70 shapes. No key added, removed or renamed. Previous: U1-C77 (2026-11-12): follow-up to the reference review. Boom latch (stowage device) rebuilt from J526A62: two hook levers 5750 apart, hooks 2700 from the A-frame centre and 850 above a latch platform between the A-frame legs (new key boom.latch.frame; platform elevation about 62.2 m scaled from J526A00, the apex placement is withdrawn). Machinery house seaside wall at -31865 from the printed 1200 and the 1330 beam width (D10); house contents moved with it. Portal upper beams 1330 wide, landside beam zone 3350 (J526A010100). ZPMC plate decal from the user-supplied artwork (documents/zpmc flag.jpg, cleaned and enlarged) replaces the plain panel. Prior: U1-C76 (2026-11-12): reference review against the as-built drawings and photos (docs/evidence/U1/qc-reference-review/REPORT.md). Machinery house centred from J526A3000 (walls -9.2 .. +9.0; main hoist on the crane centreline; house and contents moved toward -Z); roof pitch from sections A-A / B-B; cabin home position from the printed 7250 parked-trolley dimension (J526A00); gantry cable reel dia 5600 in the 1225 plane (J526A4000); A-frame stair flights run along the rails beside leg A; walkway steps over the portal upper beams; haunched portal and sill corners; white portal markings (generated lettering, plain panel for the ZPMC plate) as a decal, with the crane number on a separate decal that the viewer fills for the selected crane; parts that touched nothing attached or seated (floating-part sweep). All existing keys retained. Draw-call budget 350 by the user. Prior: U1-C75: cabin entrance mirrored to elevator (-Z) side, distinct boarding gate and fixed third-landing home access added. Exact home station/route offsets provisional. Prior: U1-C74 (2026-11-09): busbar and cabin connection moved to opposite (+Z) girder as requested; cabin rebuilt from J526A3100 with raked glazing, rising floor window, rear cabinets, suspended chair, twin joysticks, panels and attached instruments. All existing keys retained. Prior: U1-C73 (2026-11-09): user-confirmed busbar beneath the boom, with the power/communication slipring connection carried by the cabin. Removes the generic fixed-girder festoon loops; preserves the existing 023 identity. Dimensions and mounting details remain estimated. Previous: U1-C72 (2026-11-06): floating-part repair; single physical trolley/headblock sheaves and gantry buffers, reel-datum accessories, mounted trip wires and sensors; optional attachments retained as records but absent from displayed arrangement. C71 TLS geometry preserved. Previous: U1-C71 (2026-11-05): back-reach TLS rebuilt from J526A1000 normal-operation pose. Four cylinders and sheaves in transverse pairs; stable component keys retained; rope edits confined to the tail. Mounting datum and fabrication profiles remain estimated. Previous: U1-C70 (2026-11-05): 222 parts from the QC component workbook (QC01-QC14 list) and the ZPMC manual list (QC ALL Components) that the drawing-based model did not draw, placed from the workbook locations (LHS = gate house end = -Z, front catenary = seaside), the drawings and the manual, as simple located shapes in one instanced carrier per area (Technical mode, approximate location; D-220). Previous: U1-C65 (2026-10-29): trolley rails (A75, rubber pads, clips, hinge-joint short rails, end stops; J526A0104) and the catenary trolley system (landside and seaside catenary trolleys, boom-tip catenary sheaves, girder-tail catenary rope tensioners, catenary ropes; J526A2200 set) added in container.trolley-runway; rope re-reeving device added in the machinery house (J526A1500); anti-snag tail sheave (J526A1000), trolley rope tension-device sheave (J526A2103) and spreader cable reel (Cavotec SC-121216-ME2a) diameters corrected to measured values. Previous: U1 round 7 (2026-10-23): 013 load cells moved from the in-line position about 2.6 m inboard to the boom tip end, in-line on the horizontal cross-over of the main hoist ropes at the very end of the boom (user reference image, U1-C27; closes U-36; points estimated). Previous: U1 round 6 (2026-10-23): 013 load cell moved from the boom-tip rope-end anchor pins to in-line load cells in the horizontal main hoist ropes at the boom tip (user answer to U-23, U1-C25; point estimated); the J526A2000 Detail I rope-end anchors stay in reeving.sheave.boom-tip. Previous: U1 round 3 (2026-10-22): trolley rebuilt from J526A0200 / J526A2100 (4 wheels instead of 8, four sheave shafts with two sheaves each, open frame and centre body, trolley-rope equalizer sheaves, spreader cable reel, main hoist and trolley rope paths on the trolley); headblock re-read from J526A1200 and spreader remodelled (STS45 drawing still not supplied; ISO 1161 corner positions, DT1500F cradle spacing). Previous: U1 round 2 (2026-10-22): load cells at the trolley sheave shafts, girder-tail platforms and stairs, apex platform and boom-hoist sheave arrangement, floodlight fittings on the boom and girder, elevator position/car/landings and every location marker drawn as a simplified part (J526A0200, J526A2300, J526A5000, J526A5100). Previous: U1 repair (2026-10-21): back-reach area, CICT logo, stair tower orientation, cab remodel, reeving paths and machinery-house layout re-checked against J526A00, J526A1000, J526A3000, J526A3100, J526A5000, J526A7100. Draft v1 revised in place: no equipment binding is active."
+      }
+    }
+  ],
+  "passed": 18,
+  "total": 18,
+  "register": {
+    "4092076": {
+      "ids": [
+        "U1-C59"
+      ],
+      "record": "D-209; evidence fleet-equipment-icons-c59"
+    },
+    "f7493e3": {
+      "ids": [
+        "U1-T01 BUILD (temporary)"
+      ],
+      "record": "D-205; BASELINE.json",
+      "temporary": true
+    },
+    "89a08b6": {
+      "ids": [
+        "U1-C60",
+        "U1-C61"
+      ],
+      "record": "D-206, D-207; evidence cmms-name-c60, equipment-codes-c61; HANDOVER C59 checkpoint names C60/C61 before 8682da0"
+    },
+    "3aa11f3": {
+      "ids": [
+        "U1-C59"
+      ],
+      "record": "D-208; evidence fleet-summary-c59"
+    },
+    "e62ce78": {
+      "ids": [
+        "U1-C62"
+      ],
+      "record": "D-210; evidence compact-demo-banner-c62"
+    },
+    "e3f8445": {
+      "ids": [
+        "U1-C63"
+      ],
+      "record": "D-211 and the 2026-10-28 confirmation/repair entries; evidence asset-management-c63"
+    },
+    "9038b68": {
+      "ids": [
+        "U1-C64"
+      ],
+      "record": "D-212; evidence fleet-isolated-c64 (commit message is generic; content is the C64 pulse)"
+    },
+    "83548c5": {
+      "ids": [
+        "U1-T01 wrapper (launcher card order)"
+      ],
+      "record": "temporary wrapper only",
+      "temporary": true
+    },
+    "9e455f4": {
+      "ids": [
+        "U1-C86"
+      ],
+      "record": "D-237 (registered 21 Nov on the user answer Accept all four)"
+    },
+    "7fdf70d": {
+      "ids": [
+        "U1-C87"
+      ],
+      "record": "D-238 (fifth Fleet KPI; supersedes the four-KPI rule; registered 21 Nov)"
+    },
+    "4218b3d": {
+      "ids": [
+        "U1-C88"
+      ],
+      "record": "D-239 (registered 21 Nov)"
+    },
+    "0c47727": {
+      "ids": [
+        "U1-C65",
+        "U1-C66",
+        "U1-C67"
+      ],
+      "record": "D-213..D-216; evidence qc-technical-c65, label-modes-c66, rope-paths-c66, access-c67"
+    },
+    "b328635": {
+      "ids": [
+        "U1-C68"
+      ],
+      "record": "D-217 (added in this commit); evidence parameter-model-c68 (commit message \"5112026\")"
+    },
+    "1e449f2": {
+      "ids": [
+        "U1-C69"
+      ],
+      "record": "D-218; evidence spare-history-c69"
+    },
+    "5b891c1": {
+      "ids": [
+        "U1-C69"
+      ],
+      "record": "D-219; evidence spare-history-c69"
+    },
+    "8c792d1": {
+      "ids": [
+        "U1-C70"
+      ],
+      "record": "D-220; evidence qc-workbook-c70"
+    },
+    "cb0fc59": {
+      "ids": [
+        "U1-C89"
+      ],
+      "record": "D-240 (registered 21 Nov)"
+    },
+    "7608d7a": {
+      "ids": [
+        "U1-C71",
+        "U1-C72",
+        "U1-C73",
+        "U1-C74",
+        "U1-C75"
+      ],
+      "record": "D-221..D-225 (added in this commit, message \"claude edits\"); evidence backreach-c71, floating-parts-c72, busbar-c73, cabin-c74, cabin-c75"
+    },
+    "18573dc": {
+      "ids": [
+        "U1-C76",
+        "U1-C77"
+      ],
+      "record": "D-226, D-227; evidence qc-reference-review"
+    },
+    "c459c63": {
+      "ids": [
+        "U1-C78",
+        "U1-C79"
+      ],
+      "record": "D-228 (C78, recorded 21 Nov), D-229 (C79), UX_SPEC 16.1"
+    },
+    "65a7e09": {
+      "ids": [
+        "U1-C80"
+      ],
+      "record": "D-230; evidence qc-list-c80"
+    },
+    "211712b": {
+      "ids": [
+        "U1-C81"
+      ],
+      "record": "D-231; evidence qc-list-c81"
+    },
+    "16cd8d2": {
+      "ids": [
+        "U1-C82"
+      ],
+      "record": "D-232; evidence qc-list-c82"
+    },
+    "e2b07f0": {
+      "ids": [
+        "U1-C83",
+        "U1-C84",
+        "U1-C85"
+      ],
+      "record": "D-233..D-235; evidence catenary-c83, fullscreen-c84, qc-placement-c85"
+    }
+  },
+  "runtimeDifferences": [
+    {
+      "status": "M",
+      "path": "artifacts/models/cict-j526a-sts-scene/1/checksums.json",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "e2b07f0",
+        "16cd8d2",
+        "211712b",
+        "65a7e09",
+        "18573dc",
+        "7608d7a",
+        "8c792d1",
+        "0c47727"
+      ],
+      "changeIds": [
+        "U1-C83",
+        "U1-C84",
+        "U1-C85",
+        "U1-C82",
+        "U1-C81",
+        "U1-C80",
+        "U1-C76",
+        "U1-C77",
+        "U1-C71",
+        "U1-C72",
+        "U1-C73",
+        "U1-C74",
+        "U1-C75",
+        "U1-C70",
+        "U1-C65",
+        "U1-C66",
+        "U1-C67"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/models/cict-j526a-sts-scene/1/landmarks.json",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "18573dc",
+        "7608d7a",
+        "8c792d1"
+      ],
+      "changeIds": [
+        "U1-C76",
+        "U1-C77",
+        "U1-C71",
+        "U1-C72",
+        "U1-C73",
+        "U1-C74",
+        "U1-C75",
+        "U1-C70"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/models/cict-j526a-sts-scene/1/manifest.json",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "e2b07f0",
+        "16cd8d2",
+        "211712b",
+        "65a7e09",
+        "18573dc",
+        "7608d7a",
+        "8c792d1",
+        "0c47727"
+      ],
+      "changeIds": [
+        "U1-C83",
+        "U1-C84",
+        "U1-C85",
+        "U1-C82",
+        "U1-C81",
+        "U1-C80",
+        "U1-C76",
+        "U1-C77",
+        "U1-C71",
+        "U1-C72",
+        "U1-C73",
+        "U1-C74",
+        "U1-C75",
+        "U1-C70",
+        "U1-C65",
+        "U1-C66",
+        "U1-C67"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/models/cict-j526a-sts-scene/1/scene.glb",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "e2b07f0",
+        "16cd8d2",
+        "211712b",
+        "65a7e09",
+        "18573dc",
+        "7608d7a",
+        "8c792d1",
+        "0c47727"
+      ],
+      "changeIds": [
+        "U1-C83",
+        "U1-C84",
+        "U1-C85",
+        "U1-C82",
+        "U1-C81",
+        "U1-C80",
+        "U1-C76",
+        "U1-C77",
+        "U1-C71",
+        "U1-C72",
+        "U1-C73",
+        "U1-C74",
+        "U1-C75",
+        "U1-C70",
+        "U1-C65",
+        "U1-C66",
+        "U1-C67"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/css/app.css",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "e3f8445"
+      ],
+      "changeIds": [
+        "U1-C63"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/css/eq-fleet.css",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "7fdf70d",
+        "9e455f4",
+        "9038b68",
+        "e3f8445",
+        "4092076",
+        "3aa11f3",
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C87",
+        "U1-C86",
+        "U1-C64",
+        "U1-C63",
+        "U1-C59",
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/css/equipment-dashboard.css",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "65a7e09",
+        "c459c63",
+        "18573dc",
+        "cb0fc59",
+        "8c792d1",
+        "5b891c1",
+        "1e449f2",
+        "0c47727"
+      ],
+      "changeIds": [
+        "U1-C80",
+        "U1-C78",
+        "U1-C79",
+        "U1-C76",
+        "U1-C77",
+        "U1-C89",
+        "U1-C70",
+        "U1-C69",
+        "U1-C65",
+        "U1-C66",
+        "U1-C67"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/css/fac-dashboard.css",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "4218b3d"
+      ],
+      "changeIds": [
+        "U1-C88"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/css/jobs.css",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "c459c63"
+      ],
+      "changeIds": [
+        "U1-C78",
+        "U1-C79"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/css/qc-viewer.css",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "e2b07f0"
+      ],
+      "changeIds": [
+        "U1-C83",
+        "U1-C84",
+        "U1-C85"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/css/v2.css",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "e3f8445",
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C63",
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/index.html",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "e2b07f0",
+        "16cd8d2",
+        "211712b",
+        "65a7e09",
+        "c459c63",
+        "8c792d1",
+        "5b891c1",
+        "1e449f2",
+        "b328635",
+        "0c47727",
+        "e3f8445",
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C83",
+        "U1-C84",
+        "U1-C85",
+        "U1-C82",
+        "U1-C81",
+        "U1-C80",
+        "U1-C78",
+        "U1-C79",
+        "U1-C70",
+        "U1-C69",
+        "U1-C68",
+        "U1-C65",
+        "U1-C66",
+        "U1-C67",
+        "U1-C63",
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/access.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "1e449f2"
+      ],
+      "changeIds": [
+        "U1-C69"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/app.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "e2b07f0",
+        "c459c63",
+        "cb0fc59",
+        "1e449f2",
+        "e3f8445",
+        "e62ce78",
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C83",
+        "U1-C84",
+        "U1-C85",
+        "U1-C78",
+        "U1-C79",
+        "U1-C89",
+        "U1-C69",
+        "U1-C63",
+        "U1-C62",
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/dialogs.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "b328635",
+        "e3f8445",
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C68",
+        "U1-C63",
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/fixtures.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "18573dc",
+        "8c792d1",
+        "e3f8445",
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C76",
+        "U1-C77",
+        "U1-C70",
+        "U1-C63",
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "A",
+      "path": "artifacts/prototypes/p02-ui/js/manual-status.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "e3f8445"
+      ],
+      "changeIds": [
+        "U1-C63"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/panel-tabs.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "c459c63",
+        "18573dc",
+        "cb0fc59",
+        "8c792d1",
+        "5b891c1",
+        "1e449f2",
+        "e3f8445",
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C78",
+        "U1-C79",
+        "U1-C76",
+        "U1-C77",
+        "U1-C89",
+        "U1-C70",
+        "U1-C69",
+        "U1-C63",
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/params.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "b328635"
+      ],
+      "changeIds": [
+        "U1-C68"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/preview.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "e2b07f0"
+      ],
+      "changeIds": [
+        "U1-C83",
+        "U1-C84",
+        "U1-C85"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "A",
+      "path": "artifacts/prototypes/p02-ui/js/qc-hierarchy.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "e2b07f0",
+        "16cd8d2",
+        "211712b",
+        "65a7e09",
+        "8c792d1"
+      ],
+      "changeIds": [
+        "U1-C83",
+        "U1-C84",
+        "U1-C85",
+        "U1-C82",
+        "U1-C81",
+        "U1-C80",
+        "U1-C70"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "A",
+      "path": "artifacts/prototypes/p02-ui/js/qc-tree.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "e2b07f0",
+        "65a7e09",
+        "8c792d1"
+      ],
+      "changeIds": [
+        "U1-C83",
+        "U1-C84",
+        "U1-C85",
+        "U1-C80",
+        "U1-C70"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/qc-viewer.mjs",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "e2b07f0",
+        "65a7e09",
+        "18573dc",
+        "7608d7a",
+        "cb0fc59",
+        "8c792d1",
+        "0c47727"
+      ],
+      "changeIds": [
+        "U1-C83",
+        "U1-C84",
+        "U1-C85",
+        "U1-C80",
+        "U1-C76",
+        "U1-C77",
+        "U1-C71",
+        "U1-C72",
+        "U1-C73",
+        "U1-C74",
+        "U1-C75",
+        "U1-C89",
+        "U1-C70",
+        "U1-C65",
+        "U1-C66",
+        "U1-C67"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/spares.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "18573dc",
+        "8c792d1",
+        "1e449f2",
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C76",
+        "U1-C77",
+        "U1-C70",
+        "U1-C69",
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/store.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "8c792d1",
+        "b328635",
+        "e3f8445",
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C70",
+        "U1-C68",
+        "U1-C63",
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/util.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "c459c63",
+        "18573dc",
+        "e3f8445"
+      ],
+      "changeIds": [
+        "U1-C78",
+        "U1-C79",
+        "U1-C76",
+        "U1-C77",
+        "U1-C63"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/views-admin.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "b328635",
+        "e3f8445",
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C68",
+        "U1-C63",
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/views-admin2.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "e3f8445",
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C63",
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/views-eqjobs.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "c459c63",
+        "5b891c1",
+        "1e449f2",
+        "e3f8445",
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C78",
+        "U1-C79",
+        "U1-C69",
+        "U1-C63",
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/views-equipment.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "65a7e09",
+        "c459c63",
+        "18573dc",
+        "cb0fc59",
+        "8c792d1",
+        "5b891c1",
+        "1e449f2",
+        "b328635",
+        "0c47727",
+        "e3f8445",
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C80",
+        "U1-C78",
+        "U1-C79",
+        "U1-C76",
+        "U1-C77",
+        "U1-C89",
+        "U1-C70",
+        "U1-C69",
+        "U1-C68",
+        "U1-C65",
+        "U1-C66",
+        "U1-C67",
+        "U1-C63",
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/views-fac.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "4218b3d",
+        "e3f8445"
+      ],
+      "changeIds": [
+        "U1-C88",
+        "U1-C63"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/views-fleet.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "7fdf70d",
+        "9e455f4",
+        "9038b68",
+        "e3f8445",
+        "4092076",
+        "3aa11f3",
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C87",
+        "U1-C86",
+        "U1-C64",
+        "U1-C63",
+        "U1-C59",
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p02-ui/js/views-jobs.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "c459c63"
+      ],
+      "changeIds": [
+        "U1-C78",
+        "U1-C79"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "D",
+      "path": "artifacts/prototypes/p02-ui/js/zmms.js",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p03-qc-model/index.html",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "e3f8445"
+      ],
+      "changeIds": [
+        "U1-C63"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p03-qc-model/js/app.mjs",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "c459c63",
+        "e3f8445",
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C78",
+        "U1-C79",
+        "U1-C63",
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p03-qc-model/js/data.mjs",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p03-qc-model/js/viewer.mjs",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "18573dc",
+        "7608d7a",
+        "0c47727"
+      ],
+      "changeIds": [
+        "U1-C76",
+        "U1-C77",
+        "U1-C71",
+        "U1-C72",
+        "U1-C73",
+        "U1-C74",
+        "U1-C75",
+        "U1-C65",
+        "U1-C66",
+        "U1-C67"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    },
+    {
+      "status": "M",
+      "path": "artifacts/prototypes/p03-qc-model/serve.mjs",
+      "worktree": "clean vs HEAD",
+      "commits": [
+        "89a08b6"
+      ],
+      "changeIds": [
+        "U1-C60",
+        "U1-C61"
+      ],
+      "unregisteredCommits": [],
+      "unknownCommits": [],
+      "onlyTemporary": false
+    }
+  ]
+}
