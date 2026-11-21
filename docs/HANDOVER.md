@@ -1,5 +1,15 @@
 # Handover
 
+## R03 repeat review - 21 November 2026
+
+Separate Codex CLI review (`gpt-6.2-astra`, xhigh, read-only) returned **NEEDS FIXES** for EQ `ac874e7` and Portal `b96e9a8`. The reviewer corroborated local builds and read the saved HTTP 67/67 and browser 23/23 results. The findings apply to the reviewed commits. See the [full report](evidence/R03/review-20261121-223734.md) and [exact prompt](runs/R03-repeat-20261121-223734.md).
+
+- **Blocking F1 / AUTH07.** G1 lacks deployed DLL versions and standard sign-in evidence for Identity/Portal, UMMS, PayPrep and Safety. Safety Release still needs the approved ImageSharp license configuration. Keep `eq-maintenance` disabled in shared environments. [G1 checklist](evidence/Repair-R03/portal/G1-checklist.md)
+- **High / AUTH05.** The Portal launcher can report a successful sign-out when session revocation is unconfirmed. The repair for the EQ sign-out path has separate passing browser evidence.
+- **Low.** F4 still accepts matching duplicate role entries. F7 accepts unexpected successful HTTP statuses for access-state responses.
+
+P06 remains blocked pending an R03 PASS. The follow-up repair needs its own verification against its completed candidate.
+
 ## Repair-R03 - 21 November 2026
 
 **F1 consumer follow-up, 21 November 2026.** Three Codex subagents handled the local consumer changes authorized by the user. UMMS and PayPrep Release builds passed against Portal `b96e9a8`. Safety's 0.3.0 package, pin and scripts were updated in its working tree. Its isolated Debug build and 45 focused tests passed. The Safety Release build is blocked by the pre-existing ImageSharp 3.2.0 license requirement. The [G1 checklist](evidence/Repair-R03/portal/G1-checklist.md) records the local DLL checksums and the remaining deployment evidence. Live consumer versions are unverified. G1 remains open and `eq-maintenance` stays disabled in shared environments.
