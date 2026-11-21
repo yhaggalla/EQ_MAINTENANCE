@@ -163,7 +163,7 @@ Do not claim a test was run if it was only specified. Report the actual failure/
 - Replacement completion is atomic and retry-safe; corrections preserve prior values and subsequent installation events.
 - Use actual CICT appearance and drawing proportions. Total lift height 63 m is not overall crane height. Keep source conflicts/approximate internals qualified.
 - Management is read-only in the API. Enforce writer/Admin permissions and the Access matrix on every relevant endpoint, export and file link, not just tabs. The matrix never widens a Portal role ceiling.
-- Exactly Ready for OPS and Isolated are explicitly initialized and manually updated. Status persists until another authorized manual action; no automatic source, expiry, job-driven change or card blinking. Preserve legacy history without offering legacy current values.
+- Exactly Ready for OPS and Isolated are explicitly initialized and manually updated. Status persists until another authorized manual action; no automatic source, expiry or job-driven change; no card blinking except the restrained Isolated-card pulse (U1-C64 / D-212). Preserve legacy history without offering legacy current values.
 - The crane view shows current state, not work history; scoped history lives in the EQ Jobs tab under the same identity and de-duplication rules.
 - FAC progress never exceeds the job quantity; corrections keep prior values; next due derives from recorded completion dates, not from typed sheet values.
 - All drawing, model and work-evidence access must obey the app's authentication/authorization boundary.

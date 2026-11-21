@@ -9,6 +9,7 @@ Revision 8 registers accepted U1 refinements already in the U1 prototype (U1-C64
 - Edits were prepared on copies outside `documents/` (project deny rule) and installed unchanged by the user. Every text replacement asserted a single exact match.
 - The Word copy was edited with python-docx and exported to PDF through a hidden Word instance: 18 pages (17 before; the added text moves content). Pages 1, 4, 5, 7, 8 and 10, which hold the changes, were inspected: no clipping, overlap, lost bold text or table damage. QA intermediates remain in ignored tmp/rev8/.
 - 97 active acceptance cases unchanged in number; AM03, AM08, AM09, AM10 and FDB01 amended. Stable IDs S01-S29, phase IDs and the 27 model profiles unchanged.
+- Follow-up the same day: the Master control data invariant on manual status also admits the Isolated-card pulse.
 - Prompt extraction (26 build/review/helper prompts) is run after installation with `tools/extract-phase.ps1` and recorded in docs/evidence/U1/sow-rev8/.
 
 ## Automated document checks
