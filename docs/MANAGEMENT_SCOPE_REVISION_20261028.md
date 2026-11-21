@@ -1,6 +1,6 @@
 # Management scope revision before U1 approval
 
-28 October 2026 | U1-C63 | SOW V2 revision 7 | Prompt pack 2.3
+28 October 2026 | U1-C63 | SOW V2 revision 7 | Prompt pack 2.3 (revision-8 note, 21 November 2026, below)
 
 The user requests the eight changes below to EQ & FAC Asset Management. This revision updates documentation only. Implementation requires the user's later confirmation of this revision. U1 remains IN PROGRESS / CHANGES REQUESTED / NOT COMPLETE / NOT APPROVED. P04/P05 have not started. Historical review PASS results apply to their recorded snapshots and do not validate this revised scope.
 
@@ -38,6 +38,10 @@ This later user instruction authorizes targeted edits to SOW V2 and documents/pr
 SOW V2 revision 7, prompt pack 2.3 and current contract notices supersede conflicting CMMS/three-status/blinking/four-crane-tab requirements, including prior B-10/B-18/B-19 and the affected P01B/P02B/U1 refinements. The original CMMS integration scope is withdrawn, not waiting for credentials. S20/S21 and P07B remain stable traceability IDs, repurposed to removal verification and persistent manual status. The eight ZM01-ZM08 cases are retired; AM01-AM11 replace them. The acceptance checklist has 97 active permanent cases; temporary TD01-TD08 remain separate.
 
 Next: the user reviews this documentation and confirms implementation. Only then run the affected U1 prototype repair, verify all changed EQ flows, permissions, retained FAC behavior and Flat/3D parity, and obtain a fresh independent review before resubmitting U1. Remove the temporary login/launcher layer and verify the cleaned app (TD07-TD08) before any explicit U1 approval. Implementation confirmation, review PASS and U1 approval are separate decisions. Do not start P04 or later phases from this revision.
+
+## Revision 8 note (21 November 2026, prompt pack 2.4)
+
+The user confirmed and the U1 prototype implements the eight changes above. SOW V2 revision 8 then records accepted U1 refinements that amend this record: Fleet shows five KPI cards, the four of request 8 plus **Spare parts overdue** (U1-C87 / D-238), and active cards carry an Overdue n spare-part tag (U1-C86 / D-237); the no-card-blinking rule admits the restrained Isolated-card background pulse (U1-C64 / D-212); the QC equipment page is interactive 3D only, so "Flat and 3D" and "Flat/3D parity" above read as the QC 3D view (U1-C89 / D-240); the FAC Dashboard has no Completed KPI card (U1-C88 / D-239). The matrix above is kept as recorded for U1-C63.
 
 ## Attachment references
 

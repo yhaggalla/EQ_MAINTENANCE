@@ -9,14 +9,14 @@ Removed: both `serve.mjs` hunks (reverse of `patches/serve.mjs.patch`; file byte
 Checks actually run: TD07 16/18 (removal proven; reconciliation fails on 4 unregistered runtime commits `9e455f4`, `7fdf70d`, `4218b3d`, `cb0fc59` and the missing C78 decision record). TD08 direct entry 23/23 in a fresh headless Chrome profile on 127.0.0.1:5341. Affected checks 377/378 across 16 runners (c63 browser 68/68, c63 tabs 20/20, c64 63/63, r02b round2 10/10, c50 49/49 + 23/23, c51 browser 20/20, c57 34/34, c35 11/11, c66 14/14, c68 13/13, c69 17/17, c78 10/10, c80 10/10, c84 5/5, unified viewer 10/11); `check_u1_c63_model`/`check_u1_c51` harnesses crash at `views-jobs.js:86` (pre-existing since C79). Local synthetic browser evidence only; no target environment, deployment or production acceptance.
 
 Open issues needing the user's decision before U1 approval:
-1. Resolved 21 Nov: the four unregistered runtime changes were accepted by the user (U1-C86..C89 / D-237..D-240) and the U1-C78 record gap closed (D-228); TD07 rerun 18/18 (`td07-reconciliation-registered.json`; the 16/18 run is kept). Protected SOW V2 / prompt-pack text still says four Fleet KPIs and Flat/3D for QC and needs a revision on the user's instruction.
+1. Resolved 21 Nov: the four unregistered runtime changes were accepted by the user (U1-C86..C89 / D-237..D-240) and the U1-C78 record gap closed (D-228); TD07 rerun 18/18 (`td07-reconciliation-registered.json`; the 16/18 run is kept). SOW V2 revision 8 / prompt pack 2.4 (D-242, 21 Nov) now carry these changes plus the U1-C64 Isolated pulse.
 2. (merged into 1)
 3. Resolved 21 Nov (D-241): the 12 U1-C85 parts are in QC01's tree through their workbook rows (`list.*` keys with `modelPartKey`); `check_unified_viewer` step 01 now accepts that mapping, as the viewer does, and 11/11 pass (`docs/evidence/U1/qc-placement-c85/unified-viewer/`). No app change.
 4. Pre-existing VM harness crash of `check_u1_c63_model.mjs`/`check_u1_c51.mjs` (since C79).
 
 Operational note: the demo server on 127.0.0.1:5312 (PID 8400, not started by this run, left running) still holds the old root mapping in memory, so `/` returns 404 there until it is restarted; `/index.html` works.
 
-Git: `main`, cleaned app committed as `4ae5e85` (tree `1b3406293370`) on top of `e2b07f0`; not pushed. Portal clean at `47f7bd9`. **U1 remains IN PROGRESS / NOT APPROVED; P04/P05 Not started.** Next: independent review of this removal (repeat of the affected U1 check), the user's decisions on items 1-3, then explicit user U1 approval against the cleaned tree plus accepted refinements. Do not start P04.
+Git: `main`, cleaned app committed as `4ae5e85` (tree `1b3406293370`) on top of `e2b07f0`; not pushed. Portal clean at `47f7bd9`. **U1 remains IN PROGRESS / NOT APPROVED; P04/P05 Not started.** Next: fresh independent review of the cleaned app against SOW V2 revision 8 / pack 2.4 (items 1 and 3 resolved), then explicit user U1 approval against the cleaned tree plus accepted refinements. Do not start P04.
 
 ## QC numbering — 20 November 2026 (U1-C81 / D-231)
 

@@ -1,8 +1,10 @@
 # CICT EQ & FAC Asset Management Scope of Work V2
 
-Version 2.0 revision 7 | 28 October 2026 | Management scope revision before U1 approval
+Version 2.0 revision 8 | 21 November 2026 | Accepted U1 refinements registered before U1 approval
 
-This revision records the user's eight management changes and authorizes documentation updates only. Implementation waits for the user's confirmation of this revision. U1 is IN PROGRESS / CHANGES REQUESTED / NOT COMPLETE / NOT APPROVED; P04/P05 remain Not started. SOW V2 revision 4 was confirmed on 22 October; revision 7 supersedes the CMMS integration, automatic-status, three-status and affected presentation rules of revisions 1-6. Documentation completion is not implementation completion or U1 approval.
+Revision 7 recorded the user's eight management changes (U1-C63); the user then confirmed their implementation, which is complete in the U1 prototype. U1 is IN PROGRESS / NOT COMPLETE / NOT APPROVED; P04/P05 remain Not started. SOW V2 revision 4 was confirmed on 22 October; revision 7 supersedes the CMMS integration, automatic-status, three-status and affected presentation rules of revisions 1-6. Documentation completion is not implementation completion or U1 approval.
+
+Revision 8 (21 November 2026) records five U1 refinements the user accepted after revision 7: the Isolated Fleet card pulse (U1-C64 / D-212), the Fleet card overdue spare-part tag (U1-C86 / D-237), the fifth Fleet KPI Spare parts overdue (U1-C87 / D-238), no Completed card on the FAC Dashboard (U1-C88 / D-239) and the QC equipment page in interactive 3D only (U1-C89 / D-240). It supersedes the conflicting four-KPI, no-card-motion, FAC Completed-card and Flat/3D rules of revision 7 and changes nothing else (sections 4.1, 4.7, 4A, 5.5 and 9.7).
 
 Display name: **EQ & FAC Asset Management**. Technical identifiers, /eq-maintenance routes and role codes remain unchanged. Equipment codes remain **QC01-QC14**, **RTG01-RTG46**, **ES01-ES07**; stable identities/history and synthetic-data boundaries are retained. The eight-point change matrix and implementation gate are in `docs/MANAGEMENT_SCOPE_REVISION_20261028.md` (U1-C63).
 
@@ -49,7 +51,7 @@ The detailed build/removal instructions and temporary checks TD01-TD08 are in `d
 ### Management feedback during the walkthrough
 
 - Record each EQ/FAC request with an ID, affected screen/workflow, the requested outcome and acceptance criteria in `docs/MANAGEMENT_FEEDBACK.md`. You decide whether to accept it for U1, defer it to a later phase, or reject it. Management feedback does not itself approve U1.
-- Implement accepted prototype changes through the existing U1 refinement/Repair process. Update the SOW, prompt pack and affected UX/data/API records when the requirement changes; check the affected EQ/FAC flows and Flat/3D parity as relevant, then demonstrate the result again. Keep accepted refinements after temporary-wrapper cleanup. Production functionality still follows its gated build/review phases; a larger scope addition must be recorded and accepted before implementation.
+- Implement accepted prototype changes through the existing U1 refinement/Repair process. Update the SOW, prompt pack and affected UX/data/API records when the requirement changes; check the affected EQ/FAC flows and QC 3D behavior as relevant, then demonstrate the result again. Keep accepted refinements after temporary-wrapper cleanup. Production functionality still follows its gated build/review phases; a larger scope addition must be recorded and accepted before implementation.
 - Record login-screen, Portal layout/cards, account, role and authentication feedback separately for actual Portal integration in P05 and the relevant review/later phases. Do not implement that feedback in this temporary wrapper. A functional/safety defect that prevents the already-specified demo path may be corrected without expanding its scope.
 
 ## 3 Roles and permissions
@@ -95,14 +97,15 @@ Rules:
 
 ## 4 EQ section
 
-The equipment register, Flat/QC 3D viewer, mechanism hierarchy, technical documents, accepted Projects/Special work and spare-part identity/history remain. Revision 7 changes the following workflows across Fleet, equipment views, Jobs, Admin, filters, exports and future working-app contracts.
+The equipment register, QC 3D viewer, mechanism hierarchy, technical documents, accepted Projects/Special work and spare-part identity/history remain. Revisions 7 and 8 change the following workflows across Fleet, equipment views, Jobs, Admin, filters, exports and future working-app contracts.
 
 ### 4.1 Crane view current state only
 
 - Remove Maintenance, its search and the daily-maintenance/status content marked in image 1. No daily CMMS jobs, sync messages, automatic-source labels or card blinking remain.
-- Tabs, in order: **Spare part status** (first and default), **Projects/Special**, **Technical**. Select Spare part status on fresh equipment entry and as the default after equipment/selection changes; a removed saved tab cannot reopen Maintenance. Keep Flat/3D parity, relevant scoped searches and accessible controls.
-- Spare part status shows the selected current part condition, Original/Replaced, brand, recorded replacement date, predicted replacement and permitted Add/Update actions. Projects/Special shows current eligible work with accepted Show/progress behavior; Technical shows verified specifications/references.
+- Tabs, in order: **Spare part status** (first and default), **Projects/Special**, **Technical**. Select Spare part status on fresh equipment entry and as the default after equipment/selection changes; a removed saved tab cannot reopen Maintenance. Keep relevant scoped searches and accessible controls.
+- Spare part status shows the selected current part condition, Original/Replaced, brand, recorded replacement date, predicted replacement and permitted Add/Update actions; each card offers **Specs** for an original part or **History** for a replaced part, and the floating card shows the current specifications and, where applicable, the physical replacement changes (full register revisions stay in Jobs). Projects/Special shows current eligible work with accepted Show/progress behavior; Technical shows verified specifications/references.
 - Keep the compact equipment header with one current manual operational status and recorded duration. Full part/work/status history remains in Jobs; Open in Jobs retains the equipment and selected scope.
+- Revision 8 (U1-C89): the QC equipment page opens directly in interactive 3D. There is no Flat view; a saved Flat link opens 3D with its equipment and selection. The Mechanisms panel starts collapsed behind a Mechanisms toggle. Where the component workbook applies, **Excel items only** is checked by default and can be unchecked. Without WebGL or a verified model the page shows a notice and the tree and records stay usable; RTG and ES have no model in stage 1 and show the same tree and records.
 
 ### 4.2 EQ Jobs three parts
 
@@ -132,20 +135,26 @@ Admin selects major part positions and expected life. Retain the per-equipment O
 
 ### 4.7 Fleet dashboard
 
-Remove Maintenance and Unreported cards marked in image 2. Reflow **Active equipment | Ready for OPS percentage | Ready for OPS count | Long term isolated EQ count** across the available width with a responsive phone/TV layout. Keep QC/RTG/ES summaries and useful equipment illustrations on count cards, status filtering, equipment type/search, Include retired and Cards/Table. Remove status-source All/Auto/Manual, all CMMS messages/counts and card blinking controls.
+Remove Maintenance and Unreported cards marked in image 2. Show five KPI cards, **Active equipment | Ready for OPS percentage | Ready for OPS count | Long term isolated EQ count | Spare parts overdue**, across the available width with a responsive phone/TV layout (the fifth card is revision 8, U1-C87). Keep QC/RTG/ES summaries and useful equipment illustrations on count cards, status filtering, equipment type/search, Include retired and Cards/Table. The RTG group heading reads "Rubber-tyred gantry cranes (RTG)". Remove status-source All/Auto/Manual, all CMMS messages/counts and card blinking controls.
 
-All four cards use the same active type/search-scoped population. Ready + Isolated = active count; Ready percentage = Ready / active * 100, with a dash for zero active equipment. Retired rows do not enter active KPIs. Last app refresh/manual-record update information remains useful and is distinct from removed sync freshness. Keep FAC moving/TV/reduced-motion behavior.
+All five cards use the same active type/search-scoped population. Ready + Isolated = active count; Ready percentage = Ready / active * 100, with a dash for zero active equipment. Retired rows do not enter active KPIs. Last app refresh/manual-record update information remains useful and is distinct from removed sync freshness. Keep FAC moving/TV/reduced-motion behavior.
+
+Spare parts overdue counts spare parts past their predicted replacement (the 4.6 rule) on active equipment, with the QC/RTG/ES breakdown; selecting it shows only equipment with overdue parts. Each active equipment card shows a red **Overdue n** tag when n of its spare parts are overdue, with the count in the card's accessible label (U1-C86). The date flags still never change operational status.
+
+Active Isolated equipment cards have a restrained whole-card background pulse with a 2.5-second cycle and no thick left border; Ready for OPS and retired cards stay static. The pulse stops under reduced motion, motion=off and Pause (U1-C64 / D-212). No other equipment or status card blinks.
 
 ## 4A Changes to earlier rules
 
-| Earlier rule | Revision 7 |
+| Earlier rule | Current rule (revision 7; revision 8 where marked) |
 | --- | --- |
 | CMMS daily jobs and automatic status with current-day override | Removed; operational status persists after an explicit manual change |
 | Ready for OPS, Breakdown, Maintenance and neutral Unreported | Exactly Ready for OPS and Isolated; former Breakdown category is Long term isolated EQ |
 | Maintenance crane tab and four panel tabs | Three tabs: Spare part status first/default, Projects/Special, Technical |
 | EQ Jobs Daily work | Removed; retained manual Projects/Special, EQ status and Spare parts condition |
-| Six Fleet KPIs and blinking | Four rearranged KPIs; no equipment/status-card blinking |
+| Six Fleet KPIs and blinking | Revision 8: five KPIs, the four rearranged revision-7 KPIs plus Spare parts overdue; no card blinking except the restrained Isolated-card pulse (U1-C64) |
 | FAC cycles, repair/replacement identity, technical records | Retained under existing permissions and history rules |
+| QC equipment page Flat default with a Flat/3D switch (U1-C33/C34) | Revision 8: interactive 3D only; saved Flat links open 3D with their equipment and selection |
+| FAC Dashboard Completed-this-cycle KPI | Revision 8: removed; completion stays visible in the lanes, rings and Completion trend |
 
 ## 5 FAC section
 
@@ -213,7 +222,7 @@ Purpose: a manager in front of the screen sees, without clicking, what work is m
 
 ```
 +--------------------------------------------------------------------------------------+
-| 111 jobs | 68 completed | 14 in progress | 9 OVERDUE | 12 due in 7 d | on time 87 %   |
+| 111 jobs | 14 in progress | 3 on hold | 9 OVERDUE | 12 due in 7 d | on time 87 %      |
 +---------------------------+----------------------------+-----------------------------+
 | ELECTRICAL         (78 %) | MECHANICAL          (64 %) | CIVIL                (52 %) |
 |  ^ slowly moving list ^   |  ^ slowly moving list ^    |  ^ slowly moving list ^     |
@@ -230,7 +239,7 @@ Purpose: a manager in front of the screen sees, without clicking, what work is m
 +------------------------------------------+-------------------------------------------+
 ```
 
-1. **KPI strip**: total active jobs, completed this cycle, in progress, overdue, due in 7 days, on-time completion % (last 30 days). Clicking a KPI filters the board.
+1. **KPI strip**: total active jobs, in progress, on hold, overdue, due in 7 days, on-time completion % (last 30 days) and today's daily checks. There is no Completed card (revision 8, U1-C88); completion stays visible in the lanes, rings and Completion trend. Clicking a status KPI filters the board.
 2. **Three discipline lanes** (Electrical, Mechanical, Civil), each a slowly and continuously scrolling list like an airport departures board. Order: Overdue, On hold, In progress, Due soon, Pending, then jobs completed in the last 7 days. Each row: inspection/service icon, job name, frequency, progress bar with quantity and %, due countdown ("Due in 5 d" / "Overdue 12 d"), PIC, in-house/outsource, job picture thumbnail. Status uses colour plus icon plus text. A ring in each lane header shows the lane's completion %.
 3. **Live ticker**: the latest progress updates run across the screen (time, who, job, +quantity, completed). A new update slides in and is highlighted briefly.
 4. **Latest proof**: a rotating carousel of the newest completion photos with job name, date and who.
@@ -272,21 +281,21 @@ Purpose: a manager in front of the screen sees, without clicking, what work is m
 ## 7 Not in V2
 
 - FAC: email/SMS/WhatsApp reminders (possible later), automatic running-hour readings, contractor management, costs and budgets, spare parts and stock, detailed per-item inspection checklists, maps/GIS, links from FAC jobs to EQ equipment, offline mode.
-- EQ: all CMMS integration and daily maintenance work; automatic operational status and card blinking; running-hour/sensor/AI predictions; stock and purchasing. Other V1 exclusions remain.
+- EQ: all CMMS integration and daily maintenance work; automatic operational status and card blinking (other than the Isolated-card pulse in 4.7); running-hour/sensor/AI predictions; stock and purchasing. Other V1 exclusions remain.
 
 ## 8 Effect on the implementation plan
 
-Prompt pack 2.3 reflects revision 7 now; implementation requires a later user confirmation. Keep existing phase IDs, profiles and historical reviews, while replacing the withdrawn CMMS phase's purpose.
+Prompt pack 2.4 reflects revision 8. Revision 7 implementation was confirmed and is complete in the U1 prototype. Keep existing phase IDs, profiles and historical reviews, while replacing the withdrawn CMMS phase's purpose.
 
 | Area | Required change after confirmation |
 | --- | --- |
-| U1 repair | Apply all eight requested changes to the prototype; manually review legacy status values; verify EQ/FAC and Flat/3D regressions; obtain fresh independent review |
+| U1 repair | Apply all eight requested changes to the prototype; manually review legacy status values; verify EQ/FAC and QC 3D regressions; obtain fresh independent review |
 | Contracts and S20/S21 | S20 becomes CMMS/daily-work removal verification; S21 becomes persistent manual two-status workflow. Existing unrelated contracts remain |
 | P05/P06 | Updated display name; stable technical identities, role ceilings and Access matrix; no CMMS Admin/configuration |
 | P07 | Manual Projects/Special jobs, two manual statuses, spare-part register and retained audit/history |
 | P07B | CMMS removal and manual-status regression verification, with no external access or credential dependency |
 | P08/P08B | Retained scoped history/evidence and FAC jobs/cycles/photos; no imported daily EQ jobs |
-| P09/P10 | Four Fleet cards, no blinking/source controls, three crane tabs with Spare part status first/default |
+| P09/P10 | Five Fleet cards (revision 8), no source controls or card blinking other than the Isolated-card pulse, QC equipment page in 3D only, three crane tabs with Spare part status first/default |
 | Reviews/acceptance | ZM01-ZM08 retired; AM01-AM11 added; 97 active permanent cases and eight separate temporary cases |
 | U1/U2 | U1 remains unapproved. After confirmed repair/review and temporary-wrapper removal/TD07-TD08, the user must explicitly approve U1 before P04. U2 still follows P11 |
 
@@ -332,6 +341,10 @@ EQ/FAC feedback is handled as U1 change requests and retained when accepted. Log
 ### 9.6 Management revision 7 recorded 28 October 2026
 
 The eight requests in `docs/MANAGEMENT_SCOPE_REVISION_20261028.md` govern current scope. Q9-Q12 and the login-reading authority in historical section 9.3 are withdrawn for this project; they authorize no future CMMS contact. Q13/Q14, FAC rules, stable equipment naming and accepted unrelated U1 refinements remain. This instruction authorizes SOW/prompt-pack/supporting documentation updates only; wait for the user's implementation confirmation. U1 remains NOT APPROVED.
+
+### 9.7 U1 refinements accepted 21 November 2026 (revision 8)
+
+On 21 November 2026 you accepted the four prototype changes found at the TD07 reconciliation (U1-C86..C89 / D-237..D-240) and asked for this SOW and the prompt pack to be aligned with them. The Isolated-card pulse you requested on 28 October (U1-C64 / D-212) is recorded here as well. Revision 8 changes requirement text only; the U1 prototype already implements it. Manual status rules, FAC rules and all other revision-7 decisions are unchanged. U1 remains NOT APPROVED.
 
 ## Appendix A - supplied FAC list (`documents/Facility- Dashboard.xlsx`)
 

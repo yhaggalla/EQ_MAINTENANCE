@@ -4,6 +4,8 @@
 
 # Implementation status
 
+**21 November 2026 SOW V2 revision 8 / pack 2.4 / D-242:** protected SOW V2 and prompt pack updated on the user's instruction for U1-C64 and U1-C86..C89 (five Fleet KPIs, Isolated pulse, no FAC Completed card, QC 3D only). 26/26 prompts extract; manifest and copies verified. Documentation only. **U1 remains NOT APPROVED; P04/P05 Not started.** Next: fresh independent review of the cleaned app, then the user's explicit U1 approval.
+
 **21 November 2026 U1-T01 REMOVE / D-236:** temporary login/launcher removed (serve.mjs back to `8303f8b` bytes, `temp-management/` and its helper tool deleted, Pages workflow and start-demo wording cleaned). TD07 16/18: removal proven; reconciliation open on four unregistered runtime commits (`9e455f4`, `7fdf70d` fifth Fleet KPI vs the four-KPI rule, `4218b3d`, `cb0fc59`) and the missing C78 decision. TD08 direct entry 23/23; affected checks 377/378 (unified viewer step 01: 12 C85 positions missing from the QC01 tree, pre-existing). Cleaned tree: working tree on top of `e2b07f0`. Evidence `docs/evidence/U1/temp-management-walkthrough/REMOVAL_REPORT.md`. U1 remains NOT APPROVED; P04 gated.
 
 **20 November 2026 U1-C85 / D-235.** Model revision 20 seats four boom-tip main-hoist load cells at their rope terminations beneath the sheave blocks. Left/right long and short rails, all four headblock twist locks and both TLS manifold sets are selectable under their original workbook rows. Model validation 26/26, bindings 11/11, browser 10/10 and floating-part check zero islands. Evidence [QC placement corrections](evidence/U1/qc-placement-c85/REPORT.md). U1 remains unapproved.

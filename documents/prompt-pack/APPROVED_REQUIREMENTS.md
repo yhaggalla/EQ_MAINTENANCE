@@ -1,8 +1,8 @@
 # CICT EQ & FAC Asset Management approved requirements
 
-**Current scope:** SOW V2 revision 7 and U1-C63 supersede every conflicting earlier CMMS, three-status, Unreported, blinking and crane Maintenance-tab rule. This file specifies the proposed implementation; it does not authorize it before the user confirms. U1 remains NOT APPROVED.
+**Current scope:** SOW V2 revision 8 (U1-C63 with the accepted refinements U1-C64 and U1-C86..C89) supersedes every conflicting earlier CMMS, three-status, Unreported, blinking, four-KPI, Flat/3D and crane Maintenance-tab rule. The user confirmed implementation of revision 7; the U1 prototype implements revision 8. U1 remains NOT APPROVED.
 
-Version 2.3 | 28 October 2026 | SOW V2 revision 7 | Documentation only; implementation awaiting user confirmation; U1 NOT APPROVED
+Version 2.4 | 21 November 2026 | SOW V2 revision 8 | Accepted U1 refinements registered; U1 NOT APPROVED
 
 ## 1 Purpose and authority
 
@@ -11,7 +11,7 @@ Build a separate Engineering Portal application, displayed as **EQ & FAC Asset M
 - **EQ**: management sees fleet readiness; the EQ Team records special (major) repair and replacement work against equipment and its components, corrects the operational status and keeps the condition of major spare parts. CMMS/daily maintenance integration is removed; exactly Ready for OPS and Isolated are manually maintained and persist until another authorized manual change. A selectable QC model connects the visual equipment to the same records used in the mechanism tree.
 - **FAC**: facility maintenance (electrical, mechanical and civil inspections and services across the terminal). The FAC Team updates progress on a master job list; management follows it on a constantly moving dashboard.
 
-This contract combines the supplied SOW (V1), SOW V2 revision 7 (management changes documented; implementation awaits confirmation), the user's mechanism table, the facility job list, the engineering references, and the user's answers. It is not a request to reproduce every fabrication parameter or operate physical equipment.
+This contract combines the supplied SOW (V1), SOW V2 revision 8 (revision-7 management changes confirmed and implemented, plus accepted U1 refinements), the user's mechanism table, the facility job list, the engineering references, and the user's answers. It is not a request to reproduce every fabrication parameter or operate physical equipment.
 
 Authority order: later explicit user instructions; the confirmed decisions below; SOW V2 (`documents/SOW_V2.docx`, same text in `documents/SOW_V2.md`) over SOW V1 where they differ; supplied mechanism source and facility job list; drawing observations; documented technical defaults in this pack. Where the SOW's broad all-equipment illustration differs from the confirmed staging, the confirmed staging wins. Never reinterpret legacy notes in the Portal repository as current deployment evidence.
 
@@ -45,7 +45,7 @@ SOW V2 decisions, confirmed on 22 October 2026 (SOW V2 section 9). Where they di
 | FAC daily checks | One-tap "Done today" / "Done this week" for daily and weekly jobs |
 | Management | Read-only in both sections; tab visibility adjustable in Admin |
 | EQ Jobs tab | Projects/Special jobs, EQ status, Spare parts condition; no Daily work. Crane tabs: Spare part status first/default, Projects/Special, Technical; history stays in Jobs |
-| CMMS removal | No connector, external account, sync, mappings, daily EQ jobs, automatic status or equipment-card blinking remains; historical URLs stay unchanged |
+| CMMS removal | No connector, external account, sync, mappings, daily EQ jobs, automatic status or equipment-card blinking remains (the restrained Isolated-card pulse of U1-C64 is the only card motion); historical URLs stay unchanged |
 | Manual EQ status | Exactly Ready for OPS and Isolated; explicit initial/user changes, actor/time/reason/history, no expiry or automatic update |
 | Spare parts | Admin selects which part positions are major spare parts; next predicted replacement = replaced date + expected life in months; Original parts count from the equipment commissioning date |
 
@@ -60,12 +60,12 @@ The user's 24 October 2026 request adds SOW V2 revision 6 section 2A only: Porta
 | ID | Required result |
 | --- | --- |
 | S01 | Configurable QC/RTG/ES equipment register, model families and active/retired state |
-| S02 | Fleet overview with type/search filters, current manual status, recorded duration and four KPIs: Active equipment, Ready for OPS percentage, Ready for OPS count, Long term isolated EQ count; no sync/source controls or blinking |
+| S02 | Fleet overview with type/search filters, current manual status, recorded duration and five KPIs: Active equipment, Ready for OPS percentage, Ready for OPS count, Long term isolated EQ count, Spare parts overdue (selecting it shows equipment with overdue parts; active cards show an Overdue n tag); no sync/source controls; no card blinking except the restrained Isolated-card pulse (U1-C64) |
 | S03 | Exactly two operational statuses: Ready for OPS and Isolated; all initial/subsequent selections manual and persistent; no Maintenance or Unreported current state; Long term isolated EQ names the Isolated category |
 | S04 | Authenticated, selectable QC overview model with named major assemblies, orbit/pan/zoom and reset/fit controls |
 | S05 | Equipment -> main mechanism -> submechanism -> main part navigation, with the same selection accessible through a tree |
 | S06 | Overall and Technical modes; Technical mode reveals useful simplified internals and verified specifications |
-| S07 | Crane current-state tabs: Spare part status first/default, Projects/Special, Technical; remove Maintenance/daily-job panel; Flat/3D parity and scoped Open in Jobs; no work history in crane view |
+| S07 | Crane current-state tabs: Spare part status first/default, Projects/Special, Technical; remove Maintenance/daily-job panel; QC page in interactive 3D only (saved Flat links open 3D), Spare part status cards with Specs/History, and scoped Open in Jobs; no work history in crane view |
 | S08 | EQ Jobs: Projects/Special jobs, EQ status and Spare parts condition with scoped history; remove Daily work/daily imported jobs and their filters, badges, links and export |
 | S09 | Admin/EQ Team create/progress/complete permitted Projects/Special repair/replacement work, explicitly update either operational status and maintain spare-part condition; no job event changes equipment status |
 | S10 | Admin manages equipment, applicability, mechanisms, parts, model bindings and specifications, and makes audited corrections |
@@ -85,7 +85,7 @@ The user's 24 October 2026 request adds SOW V2 revision 6 section 2A only: Porta
 | S24 | FAC frequencies and cycles: Admin-maintained frequency list, next due from completion for recurring jobs, due-soon/overdue flags, one-time and continuous kinds, Done today/this week |
 | S25 | FAC progress: Pending/In progress/Completed/On hold, quantity-based progress updates with note/photos, same-day undo, Admin correction with reason |
 | S26 | FAC pictures: optional job picture and optional completion pictures (up to 5 per update), camera capture on phones, protected storage |
-| S27 | FAC Dashboard for management: KPI strip, three discipline lanes as continuously moving lists, live updates ticker, latest-proof photo carousel, 8-week due load, TV mode, reduced-motion fallback, 60-second refresh |
+| S27 | FAC Dashboard for management: KPI strip without a Completed card, three discipline lanes as continuously moving lists, live updates ticker, latest-proof photo carousel, 8-week due load, TV mode, reduced-motion fallback, 60-second refresh |
 | S28 | FAC Jobs tab for the FAC Team: My work, status board/list with filters, one-tap actions, job detail with timeline and previous cycles, one-time jobs, phone-first update form |
 | S29 | Excel export of filtered EQ and FAC lists for roles allowed to export |
 
@@ -93,7 +93,7 @@ RTG and ES detail pages still provide specifications, the applicable mechanism t
 
 Stage 1 excludes live PLC/SCADA/IoT feeds, remote equipment control, structural stress calculations, load/safety certification, predictive maintenance beyond the simple expected-life date of S22, Maximo/EAM work-order references or synchronisation, bulk import of historical work records, procurement/stock control, full preventive-maintenance scheduling for EQ, costs/budgets, public user registration, and full RTG/ES 3D authoring. These are not implied by a graphical maintenance dashboard.
 
-SOW V2 revision 7 excludes all CMMS/daily EQ integration, automatic status, card blinking, running-hour/sensor/AI predictions, stock/purchasing, FAC notifications/budgets/GIS/offline and EQ links.
+SOW V2 revisions 7-8 exclude all CMMS/daily EQ integration, automatic status, card blinking other than the Isolated-card pulse, running-hour/sensor/AI predictions, stock/purchasing, FAC notifications/budgets/GIS/offline and EQ links.
 
 ## 3 Classification and installed positions
 
@@ -216,8 +216,8 @@ The FAC section is specified in SOW V2 section 5, which is part of this contract
 ## 7 Screens and interaction
 
 0. Top bar: section switch (EQ | FAC), the tabs of the current section, Admin for Admin; only permitted sections/tabs are shown; the switch is hidden when only one section is permitted. Landing: last used section/tab; first visit EQ Fleet for EQ Team, Management and Admin, FAC Dashboard for FAC Team.
-1. Fleet: four reconciled Active/Ready percentage/Ready count/Long term isolated EQ KPIs, type/search/status filters, static status cards, recorded duration and last app refresh. No CMMS/source controls/blinking/Maintenance/Unreported cards.
-2. Equipment: retained Flat/QC 3D/tree/header; three tabs Spare part status first/default, Projects/Special, Technical; scoped current data/actions/search/Open in Jobs. No Maintenance/daily-job panel.
+1. Fleet: five reconciled Active/Ready percentage/Ready count/Long term isolated EQ/Spare parts overdue KPIs, type/search/status/overdue filters, status cards with an Overdue n spare-part tag (static except the restrained Isolated pulse, U1-C64), recorded duration and last app refresh. No CMMS/source controls/Maintenance/Unreported cards.
+2. Equipment: QC in interactive 3D only (saved Flat links open 3D), Mechanisms tree collapsed by default with Excel items only checked, retained header; three tabs Spare part status first/default, Projects/Special, Technical; scoped current data/actions/search/Open in Jobs. No Maintenance/daily-job panel.
 3. EQ Jobs: Projects/Special, EQ status, Spare parts condition. Retain accepted work/progress/history/cancellation/part predictions. Two manual statuses with authorized reason/actor/time/history. No Daily work/sync/automatic/source filter/imported export.
 4. FAC Dashboard and FAC Jobs: section 6A.
 5. Admin: retained equipment/models/applicability/mechanisms/positions, explicit initial manual status, part designation/life/specifications/bindings, FAC settings/import/corrections and Access. No CMMS configuration/account dependency.

@@ -1,5 +1,11 @@
 # Prompt pack changelog
 
+## Version 2.4 21 November 2026
+
+Documentation-only SOW V2 revision 8 on the user's instruction ("Yes, update them", 21 November 2026). It registers the accepted U1 refinements already in the U1 prototype: U1-C64 / D-212 restrained Isolated-card background pulse (the only card motion); U1-C86 / D-237 Fleet card Overdue n spare-part tag; U1-C87 / D-238 fifth Fleet KPI Spare parts overdue and the RTG heading "Rubber-tyred gantry cranes (RTG)"; U1-C88 / D-239 no FAC Dashboard Completed KPI card; U1-C89 / D-240 QC equipment page in interactive 3D only (saved Flat links open 3D), Mechanisms panel collapsed by default, Excel items only checked by default, Specs/History on Spare part status cards.
+
+Updated: SOW V2 Markdown/Word (header, 4, 4.1, 4.7, 4A, 5.5, 7, 8, new 9.7), README, APPROVED_REQUIREMENTS (scope notice, S02, S07, S27, sections 1, 2 and 7), ACCEPTANCE_CHECKLIST (AM03, AM08, AM09, AM10, FDB01; still 97 active cases), Bootstrap, Master control and the P01B, P02B, R02B, P09 and P12 blocks, a revision-8 note in MANAGEMENT_SCOPE_REVISION_20261028.md (matrix kept as recorded) and QC_3D_MODELLING_BRIEF. The revision-7 implementation gate now records the user's 28 October confirmation. Phase IDs, the 27 model profiles, S01-S29 and reference data are unchanged. U1 remains NOT APPROVED; no phase advanced.
+
 ## Version 2.3 28 October 2026
 
 Documentation-only U1-C63, SOW V2 revision 7: EQ & FAC Asset Management; remove CMMS/daily EQ work/sync/source/automatic/card blinking; exactly persistent manual Ready for OPS/Isolated and Long term isolated EQ category; Spare part status first/default among three crane tabs; three EQ Jobs tabs without Daily work; four rearranged Fleet KPIs. Retain FAC cycles/motion/TV, manual EQ work/spares/history, IDs/routes/permissions.

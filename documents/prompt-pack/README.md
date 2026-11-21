@@ -1,16 +1,16 @@
 # CICT EQ & FAC Asset Management prompt pack
 
-Version 2.3 | 28 October 2026 | SOW V2 revision 7 | U1-C63
+Version 2.4 | 21 November 2026 | SOW V2 revision 8 | U1-C63 with U1-C64 and U1-C86..C89
 
-Management's eight changes are documented only. Implementation requires the user's later confirmation. U1 remains IN PROGRESS / CHANGES REQUESTED / NOT COMPLETE / NOT APPROVED; P04/P05 Not started. Existing review PASS results apply to earlier snapshots.
+Management's eight changes (U1-C63) were confirmed and are implemented in the U1 prototype; revision 8 records the accepted refinements U1-C64 and U1-C86..C89. U1 remains IN PROGRESS / NOT COMPLETE / NOT APPROVED; P04/P05 Not started. Existing review PASS results apply to earlier snapshots.
 
 ## Current scope
 
 - Display EQ & FAC Asset Management; retain eq-maintenance technical paths/roles and stable equipment/part/work/history identities.
-- Remove all CMMS/daily EQ maintenance integration, sync messages/settings/controls, automatic status and equipment-card blinking. No phase contacts CMMS or needs its account.
+- Remove all CMMS/daily EQ maintenance integration, sync messages/settings/controls, automatic status and equipment-card blinking; the only card motion is the restrained Isolated-card pulse (U1-C64). No phase contacts CMMS or needs its account.
 - Exactly Ready for OPS and Isolated, initialized explicitly and manually updated with persistent audit/history. Long term isolated EQ replaces Breakdown category; no timer threshold, Maintenance or Unreported current status.
-- Crane tabs: Spare part status first/default, Projects/Special, Technical. EQ Jobs: Projects/Special, EQ status, Spare parts condition; no Daily work.
-- Four Fleet KPIs: Active equipment, Ready for OPS percentage, Ready for OPS count, Long term isolated EQ count; rearrange responsively with retained type summaries/filters.
+- QC equipment page in interactive 3D only (no Flat view; saved Flat links open 3D); Mechanisms panel collapsed by default; Excel items only checked by default. Crane tabs: Spare part status first/default, Projects/Special, Technical; Spare part status cards offer Specs/History. EQ Jobs: Projects/Special, EQ status, Spare parts condition; no Daily work.
+- Five Fleet KPIs: Active equipment, Ready for OPS percentage, Ready for OPS count, Long term isolated EQ count, Spare parts overdue (selecting it shows equipment with overdue parts); active cards show an Overdue n tag; rearrange responsively with retained type summaries/filters. The FAC Dashboard has no Completed KPI card.
 - Retain EQ/FAC roles/Access, manual EQ work/progress/replacements/spares/technical/history, FAC inspection/service cycles/progress/photos/moving dashboard/reduced motion/TV, QC-first staging and synthetic-data boundaries.
 
 Complete change matrix and confirmation/initialization/legacy-history rules: [management scope revision](MANAGEMENT_SCOPE_REVISION_20261028.md).

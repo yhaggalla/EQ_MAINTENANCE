@@ -170,7 +170,7 @@ Order of middleware and endpoint groups in `Cict.EqMaintenance.Api`:
 | Route | View | Feature (DATA s14.4) |
 | --- | --- | --- |
 | `/eq-maintenance/` | Landing: last used permitted tab (browser storage) or the role default; No-access page when nothing is permitted (D-90) | `EqSession` |
-| `/eq-maintenance/eq/fleet?type=&status=&lifecycle=` | EQ Fleet (S02/S03): four KPIs and persistent manual two-status cards | `eq.fleet.view` |
+| `/eq-maintenance/eq/fleet?type=&status=&lifecycle=` | EQ Fleet (S02/S03): five KPIs (revision 8 adds Spare parts overdue) and persistent manual two-status cards | `eq.fleet.view` |
 | `/eq-maintenance/eq/equipment/{equipmentId}?main=&sub=&part=&container=&mode=overall|technical&panel=spareParts|special|technical` | Equipment detail (crane view): tree, viewer or fallback, right panel with three current-state tabs with Spare part status first/default (S04-S07, S14; D-122) | `eq.fleet.view` |
 | `/eq-maintenance/eq/jobs/special?status=&equipment=&type=&kind=&main=&dateField=&from=&to=&includeCancelled=&scope=&target=` | EQ Jobs, Special/Projects tab (manual special jobs; scoped history when `equipment`+`scope`+`target`) (S08/S09; U1-C20) | `eq.jobs.view` |
 | `/eq-maintenance/eq/jobs/special/{jobId}` | Special job record, completion (with the pre-filled condition form), evidence (S09/S13/S22) | `eq.jobs.view` |
@@ -382,7 +382,7 @@ Components: **Api** (host endpoints/security), **App** (Application services), *
 | ID | Owning components (contract section) | Build phases | Acceptance cases |
 | --- | --- | --- | --- |
 | S01 | Dom/Inf equipment types, equipment models, equipment, lifecycle (DATA s3.2-s3.3); Cli reference import; Web admin register; App admin services | P06, P09 | ADM01, ADM04, SRC04, SRC06, VIS07 |
-| S02 | App fleet query (API s4.2) with revision-7 four KPIs and manual statuses (DATA s18.3); Web fleet view with polling/stale state; static thumbnails | P02, P02B, P09 | OPS01, OPS02, VIS10, JOB13 |
+| S02 | App fleet query (API s4.2) with the revision-8 five KPIs (four revision-7 KPIs plus Spare parts overdue) and manual statuses (DATA s18.3); Web fleet view with polling/stale state; static thumbnails | P02, P02B, P09 | OPS01, OPS02, VIS10, JOB13 |
 | S03 | Dom operational status rules (DATA s3.7, s4.2) with source/mode; App status commands (API s4.3); Web badges/legend with Auto/Manual | P07, P07B, P09 | JOB02, JOB13, OPS01, ZM05, ZM06 |
 | S04 | Gen QC model; Viewer; Api protected model assets (API s4.11); Web fallback | P03, P10 | VIS01, VIS02, VIS04, VIS05, VIS06, VIS08, VIS09, VIS10, OPS03 |
 | S05 | Dom catalogue/instances/positions (DATA s3.1, s3.4); App hierarchy query (API s4.4); Web tree; Viewer selection | P06, P10 | SRC01, SRC02, SRC03, ADM02, ADM03, VIS03, VIS05 |

@@ -1,8 +1,8 @@
 # Stage 1 acceptance checklist
 
-Current scope: revision 7 / pack 2.3 / U1-C63. 97 active permanent cases are specified, NOT RUN against the working app. Implementation awaits confirmation; U1 NOT APPROVED. Prior prototype evidence does not pass new cases.
+Current scope: revision 8 / pack 2.4 / U1-C63 with U1-C64 and U1-C86..C89. 97 active permanent cases are specified, NOT RUN against the working app. Revision 8 amends AM03, AM08-AM10 and FDB01 without changing the count; U1 NOT APPROVED. Prior prototype evidence does not pass new cases.
 
-Version 2.3 | 28 October 2026 | 97 active permanent cases; eight temporary walkthrough cases separate
+Version 2.4 | 21 November 2026 | 97 active permanent cases; eight temporary walkthrough cases separate
 
 These are checks for the future implementation, not results from this prompt-pack authoring task. **Every implementation case starts as NOT RUN.** Do not mark a case passed from a design document, a fixture-only screenshot or a supplied test prompt.
 
@@ -121,7 +121,7 @@ See `TEMP_MANAGEMENT_WALKTHROUGH.md` for TD01-TD08. TD01-TD06 passed against the
 | ACC04 | S19/S23 | Grant FAC Team "manage master job list": a FAC Team user can add/edit recurring jobs. Revoke it: the same requests fail on the server. |
 | ACC05 | S19 | A user whose tabs are all switched off sees the No access page, not an error or an empty shell. |
 
-## Asset management revision 7
+## Asset management revisions 7-8
 
 ZM01-ZM08 are RETIRED, excluded from active totals; CMMS import/automatic requirements are withdrawn. Historical evidence is retained. AM01-AM11 replace them: 97 active permanent cases (94 - 8 + 11). All new cases NOT RUN; eight temporary TD cases stay separate.
 
@@ -129,14 +129,14 @@ ZM01-ZM08 are RETIRED, excluded from active totals; CMMS import/automatic requir
 | --- | --- | --- |
 | AM01 | S18 | Verify EQ & FAC Asset Management across app/title/launcher; technical routes/roles, IDs and equipment codes remain stable. |
 | AM02 | S20 | Inspect host registration/config/dependencies/APIs/routes/Admin and network across EQ/FAC. No CMMS connector/account/scheduler/mappings/sync controls/health/messages/external request remains. Historical URLs/evidence stay intact. |
-| AM03 | S02/S20 | No equipment/status-card blink/timer/pause-blinking control in normal/TV/reduced-motion views. FAC moving lists/pause/refresh/reduced motion remain functional. |
+| AM03 | S02/S20 | No equipment/status-card blinking, blink timer or pause-blinking control in normal/TV/reduced-motion views, except the restrained Isolated-card background pulse (U1-C64: active Isolated cards only, 2.5 s cycle, no thick left border, stopped by reduced motion/motion=off/Pause; Ready for OPS and retired cards static). FAC moving lists/pause/refresh/reduced motion remain functional. |
 | AM04 | S02/S03/S21 | Current Breakdown categories/filters/exports become Long term isolated EQ, meaning manual Isolated. Only Ready for OPS/Isolated selectable; no threshold/Maintenance/Unreported. Preserve truthful labelled legacy history. |
 | AM05 | S03/S09/S13/S21 | Create/activate with explicit status; reject omitted/invalid/legacy values atomically. Authorized changes record actor/time/reason/duration/history; Isolated reason required. Management/FAC Team denied. Existing old/blank prototype statuses require manual review. |
 | AM06 | S03/S13/S21 | Both statuses persist across refresh/reload/restart/midnight/former sync times/job complete/cancel/reopen/FAC and part due events. No expiry/automatic mode/Back to automatic. Verify concurrent/retried commands and equipment independence. |
 | AM07 | S08/S20 | Jobs has Projects/Special, EQ status, Spare parts condition only; no Daily work/imported rows/badges/filter/export or obsolete Admin routes. Old links resolve safely to permitted retained views; retained EQ/FAC history/actions work. |
-| AM08 | S07/S22 | Flat/3D tabs: Spare part status first/default, Projects/Special, Technical. Fresh/equipment/selection/saved removed-tab states never reopen Maintenance; keyboard, scoped search/Add/Update/Open in Jobs remain usable. |
-| AM09 | S07/S12/S22 | Compare all three Flat/3D payloads/content for equipment/main/sub/part/empty selections. Preserve accepted eligible work/current part/technical content, hidden-history allowlists and scoped Jobs links. No removed daily maintenance leaks. |
-| AM10 | S02/S03 | Exactly four Fleet KPIs: Active, Ready percentage, Ready count, Long term isolated EQ count. Same documented type/search-scoped active population, correct type summaries; Ready + Isolated = active; empty ratio is dash; retired excluded. No Maintenance/Unreported cards/source selector. |
+| AM08 | S07/S22 | The QC equipment page opens in interactive 3D only; saved Flat links open 3D with their equipment and selection; the Mechanisms panel starts collapsed; Excel items only is checked by default where the workbook applies. Tabs: Spare part status first/default, Projects/Special, Technical. Fresh/equipment/selection/saved removed-tab states never reopen Maintenance; keyboard, scoped search/Add/Update/Open in Jobs remain usable; Spare part status cards offer Specs (original) or History (replaced). |
+| AM09 | S07/S12/S22 | Check all three tab payloads/content in the QC 3D view and the RTG/ES no-model view for equipment/main/sub/part/empty selections. Preserve accepted eligible work/current part/technical content, hidden-history allowlists and scoped Jobs links. No removed daily maintenance leaks. |
+| AM10 | S02/S03 | Exactly five Fleet KPIs: Active, Ready percentage, Ready count, Long term isolated EQ count, Spare parts overdue (U1-C87: overdue parts on active equipment with the QC/RTG/ES breakdown; selecting it shows only equipment with overdue parts; active cards show a matching Overdue n tag, U1-C86). Same documented type/search-scoped active population, correct type summaries; Ready + Isolated = active; empty ratio is dash; retired excluded. No Maintenance/Unreported cards/source selector. |
 | AM11 | S02/S16/S27 | Review Fleet rearrangement at 1920x1080/1366x768/tablet/phone/TV: no removed-card gaps/clipping/overflow; keep equipment icons, filters, Cards/Table, accessibility and permissions. Retained FAC motion/TV works. |
 
 ## Spare-part condition (V2)
@@ -169,7 +169,7 @@ ZM01-ZM08 are RETIRED, excluded from active totals; CMMS import/automatic requir
 
 | ID | Requirement | Action and expected result |
 | --- | --- | --- |
-| FDB01 | S27 | KPIs reconcile with the FAC Jobs list for the same filters; clicking a KPI applies its filter. |
+| FDB01 | S27 | KPIs reconcile with the FAC Jobs list for the same filters; clicking a status KPI applies its filter; there is no Completed KPI card (U1-C88). |
 | FDB02 | S27 | Each lane lists Overdue, On hold, In progress, Due soon, Pending, then jobs completed in the last 7 days, scrolling continuously and looping; a status change glows briefly and moves the job. |
 | FDB03 | S16/S27 | Hover, keyboard focus and Pause stop the motion; with reduced motion requested the lists flip pages every 8 seconds; moving content has a static accessible alternative and no focus trap. |
 | FDB04 | S27 | A 60-second refresh updates rows without resetting the scroll position or jumping the layout; a failed refresh keeps the last data with a warning and "Updated hh:mm". |

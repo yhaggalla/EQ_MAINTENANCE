@@ -1,8 +1,8 @@
 {
-  "packVersion": "2.3",
-  "preparedOn": "2026-10-28",
+  "packVersion": "2.4",
+  "preparedOn": "2026-11-21",
   "timezone": "Asia/Colombo",
-  "purpose": "Documentation-only management revision U1-C63; implementation awaiting confirmation; U1 NOT APPROVED",
+  "purpose": "Documentation-only SOW V2 revision 8: accepted U1 refinements U1-C64 and U1-C86..C89 registered; U1 NOT APPROVED",
   "buildPrompts": [
     "P00",
     "P01",
@@ -37,28 +37,28 @@
   "files": [
     {
       "file": "ACCEPTANCE_CHECKLIST.md",
-      "bytes": 28206,
-      "sha256": "e3b1d28316193b38f057612d0b3861d48fde937b9c627b7bf37b5a9d0ac72137"
+      "bytes": 29067,
+      "sha256": "e5360f33dd0a30e5733f4741ffed6df9ccd222105526a6ba7c5ee7c9cca64a3b"
     },
     {
       "file": "APPROVED_REQUIREMENTS.md",
-      "bytes": 36006,
-      "sha256": "182f5ed6f593c3a867cd4c31f14fd6125af0946a0e4313dfe00acdba45b7b0a7"
+      "bytes": 36650,
+      "sha256": "18145b712203c091b79ed9c639d43a08ab50f989668381ce15c30fd431a0c50d"
     },
     {
       "file": "CHANGELOG.md",
-      "bytes": 7117,
-      "sha256": "b38b896df3f3f10380d9d9fbf4b0d7a7f0f399bbd7912fe8d61c69469970a261"
+      "bytes": 8448,
+      "sha256": "4918b8d49a6cd75865d71fc82d0eb1481a498b41d065feb60f39440ef6015a03"
     },
     {
       "file": "EQ_MAINTENANCE_IMPLEMENTATION_PROMPT_PACK.md",
-      "bytes": 80346,
-      "sha256": "858fd81d1516aa471d7d4c5d65cfc2c75934473d659edf724e387e3d135c0c6c"
+      "bytes": 80955,
+      "sha256": "48775ae8260d49eca64a2ac9b942bff1cc76e300049d39de220d059a00ef6076"
     },
     {
       "file": "MANAGEMENT_SCOPE_REVISION_20261028.md",
-      "bytes": 7568,
-      "sha256": "0d0f05ef3af9026e156244709468eebdc2dd3e4f3c64e36e953fb97b7c854136"
+      "bytes": 8332,
+      "sha256": "7b6ce2945b42051b048375d4c3b2459a1657cabfac9d85174371d5e46f560e2c"
     },
     {
       "file": "MODEL_AND_EFFORT_GUIDE.md",
@@ -67,18 +67,18 @@
     },
     {
       "file": "PACK_VALIDATION.md",
-      "bytes": 5356,
-      "sha256": "090e77dcd42196c045421a7161a0b494fc9aacdb05e3eaa37f6ae221d1a6e34f"
+      "bytes": 8594,
+      "sha256": "875debc165d5f8e71b95ed3a36b619eb322b2a656029b94a22a7c0be1653f5d6"
     },
     {
       "file": "QC_3D_MODELLING_BRIEF.md",
-      "bytes": 15093,
-      "sha256": "21de7f246ef8bb0fe603f7266d1e48d972454ec462279ca14d0107bdf8d1baaf"
+      "bytes": 15162,
+      "sha256": "b632daa56f160efa4d49bbb673f9768c77ce562cee03f3df105f8e4668215792"
     },
     {
       "file": "README.md",
-      "bytes": 3278,
-      "sha256": "f9f208a6bd2df3f00f3a83bf5261aaeed1d60d3dfc78bfc80a4025e8b47bc7ef"
+      "bytes": 3769,
+      "sha256": "3bec168fc1769505eeb33a5de91ac69199f5acbe6d049b497d57a7eb10057657"
     },
     {
       "file": "reference/drawing-register.json",
@@ -131,11 +131,11 @@
     },
     {
       "projectRelativePath": "documents/SOW_V2.docx",
-      "sha256": "36a2f81553e201f706e9b608c82f1aef75c16141a7fe52beb40cd1f9630fc7be"
+      "sha256": "473f44dc9400649c00af1db32b7e76bb9229f462134368e2647520aca3932e5c"
     },
     {
       "projectRelativePath": "documents/SOW_V2.md",
-      "sha256": "dd02aa5a08eff8c828b440c2351c33298d430106f154f6fff0ad99626271b70b"
+      "sha256": "5293615cf869772d8adee4c52b321aa846aa0f3badae55af64d1b7508b6c5962"
     },
     {
       "projectRelativePath": "documents/Facility- Dashboard.xlsx",
@@ -148,7 +148,7 @@
     "specification": "TEMP_MANAGEMENT_WALKTHROUGH.md",
     "requirementCount": 6,
     "temporaryAcceptanceCases": 8,
-    "status": "BUILD historically complete; TD01-TD06 passed; REMOVE/TD07-TD08 pending; new display implementation awaiting confirmation",
+    "status": "BUILD historically complete; TD01-TD06 passed; REMOVE complete (4ae5e85, tree 1b3406293370); TD07 18/18 after registration, TD08 23/23",
     "removalRequiredBefore": "U1 approval",
     "initialBaselineCommit": "8303f8b8a55f41983bdcc77363ddbf13d2892383",
     "retainsAcceptedEqFacRefinements": true,
@@ -180,25 +180,39 @@
     "AM11"
   ],
   "scopeRevision": {
-    "sowRevision": 7,
+    "sowRevision": 8,
     "changeId": "U1-C63",
     "specification": "MANAGEMENT_SCOPE_REVISION_20261028.md",
-    "implementation": "AWAITING USER CONFIRMATION",
+    "implementation": "Revision 7 confirmed 28 October 2026 and implemented in the U1 prototype; revision 8 registers accepted refinements already implemented",
     "u1": "NOT APPROVED",
-    "p07b": "CMMS removal and persistent manual status verification"
+    "p07b": "CMMS removal and persistent manual status verification",
+    "refinements": [
+      "U1-C64",
+      "U1-C86",
+      "U1-C87",
+      "U1-C88",
+      "U1-C89"
+    ],
+    "decisions": [
+      "D-212",
+      "D-237",
+      "D-238",
+      "D-239",
+      "D-240"
+    ]
   },
   "currentScopeSources": [
     {
       "projectRelativePath": "docs/SOW_V2.md",
-      "sha256": "dd02aa5a08eff8c828b440c2351c33298d430106f154f6fff0ad99626271b70b"
+      "sha256": "5293615cf869772d8adee4c52b321aa846aa0f3badae55af64d1b7508b6c5962"
     },
     {
       "projectRelativePath": "docs/SOW_V2.docx",
-      "sha256": "36a2f81553e201f706e9b608c82f1aef75c16141a7fe52beb40cd1f9630fc7be"
+      "sha256": "473f44dc9400649c00af1db32b7e76bb9229f462134368e2647520aca3932e5c"
     },
     {
       "projectRelativePath": "docs/MANAGEMENT_SCOPE_REVISION_20261028.md",
-      "sha256": "0d0f05ef3af9026e156244709468eebdc2dd3e4f3c64e36e953fb97b7c854136"
+      "sha256": "7b6ce2945b42051b048375d4c3b2459a1657cabfac9d85174371d5e46f560e2c"
     }
   ]
 }

@@ -1,8 +1,8 @@
 # CICT EQ & FAC Asset Management implementation prompt pack
 
-Version 2.3 | 28 October 2026 | SOW V2 revision 7 | Documentation only; implementation awaiting confirmation; U1 NOT APPROVED
+Version 2.4 | 21 November 2026 | SOW V2 revision 8 | Revision-7 implementation confirmed; accepted U1 refinements registered; U1 NOT APPROVED
 
-Build EQ & FAC Asset Management with EQ/FAC sections. EQ retains manual Projects/Special work, two persistent manual statuses, spare parts/history/technical records and QC Flat/3D. Remove CMMS, routine EQ daily work and equipment-card blinking. Retain FAC inspection/service cycles and moving dashboard. Technical identifiers remain eq-maintenance.
+Build EQ & FAC Asset Management with EQ/FAC sections. EQ retains manual Projects/Special work, two persistent manual statuses, spare parts/history/technical records and the QC 3D view. Remove CMMS, routine EQ daily work and equipment-card blinking (the Isolated-card pulse of U1-C64 is the only card motion). Retain FAC inspection/service cycles and moving dashboard. Technical identifiers remain eq-maintenance.
 
 This is an implementation instruction pack, not an implemented app. Use the supplied drawings to create the QC geometry and use the supplied coded mechanism hierarchy to classify records.
 
@@ -113,14 +113,14 @@ F:\CODEX\EQ_MAINTENANCE\documents\prompt-pack\EQ_MAINTENANCE_IMPLEMENTATION_PROM
 
 Use these authorities:
 - Original SOW (V1): F:\CODEX\EQ_MAINTENANCE\documents\SOW.docx
-- SOW V2 revision 7 (section 2A temporary walkthrough; management revision U1-C63; implementation confirmation pending; wins over V1 where they differ): F:\CODEX\EQ_MAINTENANCE\documents\SOW_V2.docx (same text: SOW_V2.md)
+- SOW V2 revision 8 (section 2A temporary walkthrough; management revision U1-C63, confirmed and implemented; accepted refinements U1-C64 and U1-C86..C89; wins over V1 where they differ): F:\CODEX\EQ_MAINTENANCE\documents\SOW_V2.docx (same text: SOW_V2.md)
 - Facility job list: F:\CODEX\EQ_MAINTENANCE\documents\Facility- Dashboard.xlsx, normalised in documents\prompt-pack\reference\fac-job-list.json
 - Engineering references: F:\CODEX\EQ_MAINTENANCE\As-bulit drawing
 - Approved taxonomy and original pasted list: documents\prompt-pack\reference
 - Appearance photos: documents\images.jpg and documents\images2.jpg
 - Existing Portal integration source: F:\CODEX\CICT-ENG_MAIN_PAGE
 
-Apply retained QC-first staging, mechanism/equipment identities, Portal roles/Access, manual work/history, FAC cycles and spare parts. Revision 7 withdraws CMMS/daily EQ maintenance and automatic status. Exactly Ready for OPS and Isolated are manual and persistent; Long term isolated EQ is the Isolated category. Crane tabs: Spare part status first/default, Projects/Special, Technical. Jobs has no Daily work. Fleet has four rearranged KPIs and no card blinking. Read docs/MANAGEMENT_SCOPE_REVISION_20261028.md. Documentation alone authorizes no implementation or U1 approval.
+Apply retained QC-first staging, mechanism/equipment identities, Portal roles/Access, manual work/history, FAC cycles and spare parts. Revision 7 withdraws CMMS/daily EQ maintenance and automatic status. Exactly Ready for OPS and Isolated are manual and persistent; Long term isolated EQ is the Isolated category. Crane tabs: Spare part status first/default, Projects/Special, Technical. Jobs has no Daily work. Fleet has five KPIs (the four rearranged revision-7 KPIs plus Spare parts overdue) and no card blinking except the restrained Isolated-card pulse. The QC equipment page is interactive 3D only. The FAC Dashboard has no Completed KPI card. Read docs/MANAGEMENT_SCOPE_REVISION_20261028.md. Documentation alone authorizes no U1 approval.
 
 Apply the Master control below to every build/review prompt. Execute only the phase supplied with this Bootstrap. Make reasonable routine technical choices and document them. Ask only for genuinely missing business information that cannot be resolved from the sources, while continuing independent authorized work. Do not invent exact geometry, fleet facts, current condition or deployment success.
 ```
@@ -129,7 +129,7 @@ Apply the Master control below to every build/review prompt. Execute only the ph
 
 ### Scope and workspace rules
 
-- U1-C63 is documentation only. Do not execute builds, repairs, migrations or phases until the user confirms implementation of SOW V2 revision 7. That confirmation is separate from U1 approval; P04 requires explicit U1 approval after confirmed repair, fresh independent review and TD07-TD08 cleanup. Read docs/MANAGEMENT_SCOPE_REVISION_20261028.md first. Later user instructions govern this gate.
+- The user confirmed implementation of SOW V2 revision 7 (U1-C63) on 28 October 2026; revision 8 (pack 2.4) records accepted U1 refinements already in the prototype. That confirmation is separate from U1 approval; P04 requires explicit U1 approval after confirmed repair, fresh independent review and TD07-TD08 cleanup. Read docs/MANAGEMENT_SCOPE_REVISION_20261028.md first. Later user instructions govern this gate.
 
 - Complete the selected phase with reviewable deliverables. Preserve unrelated work and original drawings/SOW. Do not implement deferred RTG/ES 3D, live telemetry or CMMS integration or routine EQ daily maintenance.
 - P00-P04 inspect the Portal read-only. P05 is the explicitly identified local Portal integration phase; use narrowly scoped changes in the Portal repository and this app. Other existing app repositories remain read-only unless a later user instruction authorizes a necessary compatibility fix there.
@@ -326,11 +326,11 @@ Codex: gpt-6-astra; reasoning effort high.
 Claude Code: claude-opus-5-5; effort high; adaptive thinking.
 These recommendations do not switch the actual runtime model or effort.
 
-Execute P01B under Bootstrap/Master control only when authorized. Read SOW V2 revision 7, requirements 2.3, docs/MANAGEMENT_SCOPE_REVISION_20261028.md, current contracts and FAC source reference. Preserve unrelated reviewed identity/access/work/replacement/FAC rules.
+Execute P01B under Bootstrap/Master control only when authorized. Read SOW V2 revision 8, requirements 2.4, docs/MANAGEMENT_SCOPE_REVISION_20261028.md, current contracts and FAC source reference. Preserve unrelated reviewed identity/access/work/replacement/FAC rules.
 
 Reconcile architecture/data/API/UX/Portal contracts for EQ & FAC Asset Management with stable eq-maintenance routes/roles and Access matrix. Exactly Ready for OPS and Isolated are explicitly initialized and manually changed with actor/time/reason/history/concurrency and no expiry. Long term isolated EQ names the Isolated category without a time threshold. Existing blank/old status values need explicit review; preserve history and never infer initial Ready.
 
-Remove CMMS entities/endpoints/configuration/schedules as active requirements, daily EQ work, automatic sources/overrides and card blinking. Specify non-destructive legacy-record retention without live changes. No external access or account discovery. Keep four reconciled Fleet KPIs; three crane tabs Spare part status first/default, Projects/Special, Technical; EQ Jobs Projects/Special, EQ status, Spare parts condition; permitted current-state payloads and scoped Jobs history. Preserve FAC cycles/motion/TV/photos/due rules independently of EQ status.
+Remove CMMS entities/endpoints/configuration/schedules as active requirements, daily EQ work, automatic sources/overrides and card blinking. Specify non-destructive legacy-record retention without live changes. No external access or account discovery. Keep five reconciled Fleet KPIs (revision 8); three crane tabs Spare part status first/default, Projects/Special, Technical; EQ Jobs Projects/Special, EQ status, Spare parts condition; permitted current-state payloads and scoped Jobs history. Preserve FAC cycles/motion/TV/photos/due rules independently of EQ status.
 
 Update docs/ARCHITECTURE.md, DATA_CONTRACT.md, API_CONTRACT.md, PORTAL_INTEGRATION_PLAN.md, UX_SPEC.md and requirement-to-acceptance map; report changed sections in docs/evidence/P01B. Contracts only, no app/Portal implementation. Stop at the next gate.
 ```
@@ -345,11 +345,11 @@ These recommendations do not switch the actual runtime model or effort.
 
 Execute P02B under Bootstrap/Master control only after implementation confirmation. The current open U1 changes use affected-prototype Repair, without falsely rerunning completed phases. Read the eight-request scope matrix, revision 7/current contracts and accepted unrelated U1 refinements. Synthetic in-memory data only.
 
-Implement every U1-C63 outcome: updated display name; complete CMMS/daily-work/sync/source/automatic/card-blinking removal; exactly two persistent manual statuses and Long term isolated EQ category; Spare part status first/default among three Flat/3D crane tabs; no Daily work in Jobs; authorized manual EQ status/history; four rearranged Fleet KPIs from one active filtered population and a safe empty denominator. Explicitly review legacy blank/old values without automatic conversion or erased history.
+Implement every U1-C63 outcome: updated display name; complete CMMS/daily-work/sync/source/automatic/card-blinking removal; exactly two persistent manual statuses and Long term isolated EQ category; Spare part status first/default among three crane tabs on the 3D-only QC page; no Daily work in Jobs; authorized manual EQ status/history; five Fleet KPIs (revision 8) from one active filtered population and a safe empty denominator. Explicitly review legacy blank/old values without automatic conversion or erased history.
 
-Retain Access/roles, shared Project/special work/progress, replacement/part identity/history, predictions, technical records and QC geometry/selection/Flat default. Retain all FAC master/import/cycles/progress/hold/photos, moving lanes, ticker, proof/chart, pause/reduced motion, TV/phone behavior. Remove CMMS Admin routes/settings.
+Retain Access/roles, shared Project/special work/progress, replacement/part identity/history, predictions, technical records and QC geometry/selection with the 3D-only QC page (revision 8 supersedes the Flat default). Retain all FAC master/import/cycles/progress/hold/photos, moving lanes, ticker, proof/chart, pause/reduced motion, TV/phone behavior. Remove CMMS Admin routes/settings.
 
-Verify AM01-AM11, affected EQ permissions/work/scoped payload/history and FAC regressions at desktop/phone/TV with Flat/3D parity. Record prototype evidence separately from permanent acceptance. Update UX/handover; obtain fresh independent review before resubmitting U1. Do not approve U1 or start P04. TD07-TD08 wrapper removal remains required before U1 approval.
+Verify AM01-AM11, affected EQ permissions/work/scoped payload/history and FAC regressions at desktop/phone/TV with QC 3D behavior. Record prototype evidence separately from permanent acceptance. Update UX/handover; obtain fresh independent review before resubmitting U1. Do not approve U1 or start P04. TD07-TD08 wrapper removal remains required before U1 approval.
 ```
 
 ## R02B V2 contracts and prototype review
@@ -360,9 +360,9 @@ Codex: gpt-6-astra; reasoning effort high.
 Claude Code: claude-opus-5-5; effort high; adaptive thinking.
 These recommendations do not switch the actual runtime model or effort.
 
-Execute R02B as a fresh independent read-only review after confirmed U1-C63 repair. Read SOW V2 revision 7, requirements 2.3, docs/MANAGEMENT_SCOPE_REVISION_20261028.md and actual evidence. Older PASS reports do not validate this revision.
+Execute R02B as a fresh independent read-only review after confirmed U1-C63 repair. Read SOW V2 revision 8, requirements 2.4, docs/MANAGEMENT_SCOPE_REVISION_20261028.md and actual evidence. Older PASS reports do not validate this revision.
 
-Inspect all eight outcomes/AM01-AM11 in the runnable prototype: absent CMMS/daily-work/blinking; persistent explicit Ready for OPS/Isolated with history/legacy review; Long term isolated EQ; three Flat/3D tabs with Spare part status first/default; retained Jobs work/status/spares; four reconciled responsive Fleet cards; updated display and stable technical identities. Verify zero external requests/account dependencies/automatic mutations and removed routes/settings.
+Inspect all eight outcomes/AM01-AM11 in the runnable prototype: absent CMMS/daily-work/blinking; persistent explicit Ready for OPS/Isolated with history/legacy review; Long term isolated EQ; three tabs with Spare part status first/default on the 3D-only QC page; retained Jobs work/status/spares; five reconciled responsive Fleet KPI cards; updated display and stable technical identities. Verify zero external requests/account dependencies/automatic mutations and removed routes/settings.
 
 Check role ceilings and hidden-route/API/export/file denials, payload allowlists, shared work identity, replacement/condition atomicity and source qualifications. Verify FAC cycles/progress/photos/motion/reduced motion/TV and scoped calculations. Report PASS/NEEDS FIXES with actual evidence, no edits. Repair/repeat on failure. PASS permits U1 resubmission, not approval or P04; TD07-TD08 cleanup must precede explicit U1 approval.
 ```
@@ -565,7 +565,7 @@ These recommendations do not switch the actual runtime model or effort.
 
 Execute P09 under the Bootstrap and Master control. Replace prototype fixtures with real application data for the fleet dashboard, the equipment detail pages and the FAC Dashboard.
 
-Implement the FAC Dashboard from the P01B read model and the reviewed P02B design (SOW V2 5.5): KPI strip with filter clicks, three discipline lanes as continuously moving lists in the required order, live ticker, latest-proof carousel with protected thumbnails, 8-week due load, TV mode, Pause, reduced-motion page flip, filters in the URL, phone layout, a static accessible alternative, 60-second refresh with revalidation and visible stale state. Data refreshes must not reset the scroll position or jump the layout. Show four Fleet KPIs and static manual Ready for OPS/Isolated cards with recorded duration; remove all CMMS/source/daily-work/blinking UI. Apply section switch, landing and Access to every page. Use the three crane tabs with Spare part status first/default.
+Implement the FAC Dashboard from the P01B read model and the reviewed P02B design (SOW V2 5.5): KPI strip with filter clicks and no Completed card, three discipline lanes as continuously moving lists in the required order, live ticker, latest-proof carousel with protected thumbnails, 8-week due load, TV mode, Pause, reduced-motion page flip, filters in the URL, phone layout, a static accessible alternative, 60-second refresh with revalidation and visible stale state. Data refreshes must not reset the scroll position or jump the layout. Show five Fleet KPIs (Spare parts overdue filters to equipment with overdue parts) and manual Ready for OPS/Isolated cards with recorded duration and an Overdue n spare-part tag; only active Isolated cards pulse (U1-C64); remove all CMMS/source/daily-work/blinking UI. Apply section switch, landing and Access to every page. Use the three crane tabs with Spare part status first/default.
 
 Implement QC/RTG/ES groups, equipment search, operational-status filter, active/retired handling, compact card/row display, status labels/icons/legend, time in current status, counts and last-update/freshness. Calculate each equipment once; open jobs and multiple replacement lines must not multiply fleet totals. Exclude retired equipment by default while allowing history lookup.
 
@@ -671,9 +671,9 @@ Document the proposed /eq-maintenance IIS application, dedicated pool, selected 
 
 Prepare the coordinated Portal/shared-auth rollout manifest from P05, including consumer versions required before the new shared audience/roles are issued. Specify explicit registry/provisioning activation steps and rollback order. Keep existing app routes, app pools, configuration and data outside this EQ package.
 
-Create deployment/rollback/Admin/EQ/FAC/Management guides and an exact release manifest. Cover updated display, two manual statuses/initialization/history, four Fleet KPIs, three crane tabs, retained work/spares/Access/FAC cycles/photos/moving/TV and wrapper exclusion. No CMMS setup/account/sync/daily EQ work.
+Create deployment/rollback/Admin/EQ/FAC/Management guides and an exact release manifest. Cover updated display, two manual statuses/initialization/history, five Fleet KPIs, QC 3D-only equipment page, three crane tabs, retained work/spares/Access/FAC cycles/photos/moving/TV and wrapper exclusion. No CMMS setup/account/sync/daily EQ work.
 
-Prepare target acceptance for Portal launch/four roles/Access, manual initialization/status/history, four Fleet KPIs, absent CMMS/daily-work/blinking/traffic, FAC TV, Flat/3D/scoped Jobs history, protected files/restart/deep links and neighboring-app sign-in after a later authorized release. HTTP health alone is insufficient.
+Prepare target acceptance for Portal launch/four roles/Access, manual initialization/status/history, five Fleet KPIs, absent CMMS/daily-work/blinking (except the Isolated pulse)/traffic, FAC TV, QC 3D/scoped Jobs history, protected files/restart/deep links and neighboring-app sign-in after a later authorized release. HTTP health alone is insufficient.
 
 Finish with artifact paths, what was actually validated locally, unmet deployment prerequisites and R05-ready evidence. Do not mark stage 1 deployed.
 ```
