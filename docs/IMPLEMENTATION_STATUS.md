@@ -4,6 +4,8 @@
 
 # Implementation status
 
+**2026-11-21 P04 COMPLETE (builder checks only; no independent review yet).** Runnable foundation: ASP.NET Core 10 / EF Core 10 host with /eq-maintenance path base, SPA deep-link fallback, fail-closed auth placeholder, feature policies for the four roles and the Access matrix, subject-bound user projection and migration, disposable-DB guard and AdminCli, protected storage abstraction, safe config validation; React 19 / TS / Vite shell with EQ | FAC section tabs and pinned three/R3F/drei. Checks: dotnet build PASS, dotnet test 200/200, web typecheck/lint PASS, vitest 25/25, host build + bundle guard PASS, `tools/validate.ps1` PASS. Not reached: authenticated browser verification (P05), target environment, production. Evidence `docs/evidence/P04/`; local use `docs/LOCAL_DEVELOPMENT.md`. Next: **P05** (Portal sign-in and provisioning).
+
 **2026-11-21 U1 APPROVED by user (D-245)** at HEAD `ceed487`. Independent R02B PASS covers runtime `4ae5e85`; `ceed487` (U1-C90 label, spare-line path, EQ Jobs Technical data) has builder checks only. Next phase: **P04** (eq-build-sonnet-medium), blocked until the .NET 10 SDK is installed (only 8.0.428 present).
 
 **21 November 2026 — EQ Jobs Technical data:** Admin and EQ Team can record specification values in EQ Jobs with a reason. Model scope, source observations, value history and Admin source conflict decisions are retained. Focused browser checks PASS. Evidence: `docs/evidence/U1/jobs-technical/REPORT.md`. **U1 remains NOT APPROVED.**

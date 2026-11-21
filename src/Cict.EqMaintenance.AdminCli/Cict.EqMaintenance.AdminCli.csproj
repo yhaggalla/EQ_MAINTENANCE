@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Cict.EqMaintenance.AdminCli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Cict.EqMaintenance.Infrastructure\Cict.EqMaintenance.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

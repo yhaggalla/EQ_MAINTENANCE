@@ -1,0 +1,17 @@
+<Project>
+  <!-- Central package versions. EF Core / ASP.NET Core test packages pinned to 10.0.14 (published 25 Oct 2026,
+       older than the 14-day rule of D-13; 10.0.15 of 10 Nov 2026 is newer than 14 days on 21 Nov 2026). -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <EfVersion>10.0.14</EfVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="$(EfVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="$(EfVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="$(EfVersion)" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(EfVersion)" />
+    <!-- Transitive of Microsoft.Data.SqlClient resolves to 9.0.11 (NU1902/NU1903 advisories); pinned upward directly. -->
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="$(EfVersion)" />
+    <PackageVersion Include="xunit.v3" Version="4.0.2" />
+  </ItemGroup>
+</Project>

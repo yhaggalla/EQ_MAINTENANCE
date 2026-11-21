@@ -1,5 +1,21 @@
 # Handover
 
+## P04 application foundation - 21 November 2026
+
+**Runtime record:** client Claude Code subagent eq-build-sonnet-medium, model claude-sonnet-5-5, effort medium (per agent definition). Recommended profile for P04: Claude Code claude-sonnet-5-5 medium (matches). No fallback or escalation.
+
+**Requirement IDs:** S11 (policies), S15 foundation (subject-bound projection), S18/S19 (sections, Access matrix ceilings), AUTH02/AUTH03 server side (proven with test authentication only), FILE01/FILE03 foundation (storage keys), ACC05 (No access session). **Verification level:** source review + automated tests + local browser check of the shell under the subpath. Not authenticated browser, not target environment, not production.
+
+**Files (new):** `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `dotnet-tools.json`, `Cict.EqMaintenance.sln`, `src/Cict.EqMaintenance.{Domain,Application,Infrastructure,Api,AdminCli}`, `src/eq-web` (with `package-lock.json`), `tests/*` (Domain, Application, Architecture, Api.IntegrationTests), `tools/eq-local.ps1`, `tools/validate.ps1`, `docs/LOCAL_DEVELOPMENT.md`, `docs/evidence/P04/*`; `.gitignore` extended (built wwwroot, dist-prototype). Migration `InitialUserProjection` is source only.
+
+**Checks:** dotnet build PASS; dotnet test 200/200 (incl. disposable LocalDB tests); web typecheck, lint PASS; vitest 25/25; host build + bundle guard PASS (guard fails on the prototype build, as intended); `tools/validate.ps1` PASS; real-host curl matrix and browser deep-link reload recorded in `docs/evidence/P04/`.
+
+**Open issues:** (1) No sign-in until P05; API answers 401. (2) CSRF/Origin check and provisioning endpoint arrive in P05 (credential validation exists, route not mapped). (3) Access-matrix persistence arrives in P06 (`IAccessOverrideProvider` is empty). (4) Shared LocalDB instance, see D-249; left Running. (5) No independent review yet. (6) CLAUDE.md still says next phase P04 (orchestrator-owned).
+
+**P05 prerequisites:** `CictEng.Auth` 0.3.0 with EQ audience `urn:cict-eng:eq-maintenance` produced and proven under ASP.NET Core 10 (D-03); register it as the authentication scheme replacing `EqSharedAuthNotConfigured` (claims `sub`, `cict:binding:eq-maintenance:local_user_id`, `role`); map `PUT /eq-maintenance/internal/provisioning/users/{subjectId}` using `eq.UserProfile`/`UserProfileRole` with SERIALIZABLE convergence; add CSRF digest + canonical origin check for unsafe methods; Portal proxy routes 5174 -> 5310/5311 and isolated Identity DB with synthetic users; return-URL character rule (D-20) checked against the real validator.
+
+**Next prompt:** P05.
+
 ## EQ Jobs Technical data — 21 November 2026
 
 The new `/eq/jobs/technical` view shares the specification register with Admin. The simulated write rule `EQ.api.updateTechnicalValue` requires EQ Jobs and EQ work access. Admin retains source conflict and definition actions. Values apply to the CICT-J526A-STS family and follow the prototype's in-memory storage. Browser evidence: `docs/evidence/U1/jobs-technical/REPORT.md`. U1 remains NOT APPROVED.

@@ -1,0 +1,45 @@
+{
+  "name": "eq-web",
+  "private": true,
+  "version": "0.1.0",
+  "description": "EQ & FAC Asset Management SPA (technical code eq-maintenance), served by the ASP.NET Core host under /eq-maintenance.",
+  "type": "module",
+  "engines": { "node": ">=22.12", "npm": ">=10" },
+  "scripts": {
+    "dev": "vite",
+    "dev:prototype": "vite --mode prototype",
+    "build": "tsc --noEmit && vite build",
+    "build:host": "tsc --noEmit && vite build --outDir ../Cict.EqMaintenance.Api/wwwroot --emptyOutDir",
+    "build:prototype": "tsc --noEmit && vite build --mode prototype --outDir dist-prototype --emptyOutDir",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check:bundle": "node scripts/check-bundle.mjs"
+  },
+  "dependencies": {
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.1",
+    "@tanstack/react-query": "5.104.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-router": "7.18.4",
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.186.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "eslint": "10.12.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "jsdom": "31.0.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.71.1",
+    "vite": "8.3.3",
+    "vitest": "5.0.3"
+  }
+}

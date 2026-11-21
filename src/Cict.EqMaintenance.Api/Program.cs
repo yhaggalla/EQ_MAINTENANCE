@@ -1,0 +1,94 @@
+using Cict.EqMaintenance.Api.Endpoints;
+using Cict.EqMaintenance.Api.Http;
+using Cict.EqMaintenance.Api.Options;
+using Cict.EqMaintenance.Api.Security;
+using Cict.EqMaintenance.Application.Abstractions;
+using Cict.EqMaintenance.Application.Access;
+using Cict.EqMaintenance.Infrastructure.Persistence;
+using Cict.EqMaintenance.Infrastructure.Storage;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ---- Options: bound from external configuration, validated at host start. No value is ever printed. ----
+static void AddValidated<T, TValidator>(IServiceCollection s, Action<OptionsBuilder<T>> bind)
+    where T : class where TValidator : class, IValidateOptions<T>
+{
+    s.AddSingleton<IValidateOptions<T>, TValidator>();
+    bind(s.AddOptions<T>().ValidateOnStart());
+}
+
+AddValidated<EqHostOptions, EqHostOptionsValidator>(builder.Services, o => o.BindConfiguration(EqHostOptions.Section));
+AddValidated<EqStorageOptions, EqStorageOptionsValidator>(builder.Services, o => o.BindConfiguration(EqStorageOptions.Section));
+AddValidated<EqProvisioningOptions, EqProvisioningOptionsValidator>(builder.Services, o => o.BindConfiguration(EqProvisioningOptions.Section));
+AddValidated<EqUiOptions, EqUiOptionsValidator>(builder.Services, o => o.BindConfiguration(EqUiOptions.Section));
+AddValidated<EqDatabaseOptions, EqDatabaseOptionsValidator>(builder.Services,
+    o => o.Configure<IConfiguration>((opt, cfg) => opt.ConnectionString = cfg.GetConnectionString(EqDatabaseOptions.ConnectionName) ?? ""));
+
+// ---- Persistence and storage. No migration and no seeding at startup (D-08). ----
+builder.Services.AddDbContext<EqDbContext>((sp, o) =>
+    o.UseSqlServer(sp.GetRequiredService<IOptions<EqDatabaseOptions>>().Value.ConnectionString,
+        sql => sql.MigrationsHistoryTable(EqDbContext.MigrationsHistoryTable, EqDbContext.Schema).EnableRetryOnFailure()));
+builder.Services.AddScoped<IUserProfileReader, UserProfileStore>();
+builder.Services.AddSingleton<IFileStore>(sp => new FileSystemFileStore(sp.GetRequiredService<IOptions<EqStorageOptions>>().Value.RootPath!));
+builder.Services.AddSingleton<IClock, SystemClock>();
+builder.Services.AddSingleton<ISpaFiles, WebRootSpaFiles>();
+builder.Services.AddSingleton<IAccessOverrideProvider, NoAccessOverrides>();
+
+// ---- Authentication (fail closed until P05) and feature-policy authorization ----
+builder.Services.AddAuthentication(EqAuthentication.UnconfiguredScheme)
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, UnconfiguredAuthenticationHandler>(EqAuthentication.UnconfiguredScheme, _ => { });
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ProfileAuthorizer>();
+builder.Services.AddScoped<EqRequestContext>();
+builder.Services.AddScoped<IAuthorizationHandler, EqSessionHandler>();
+builder.Services.AddScoped<IAuthorizationHandler, FeatureHandler>();
+builder.Services.AddSingleton<IAuthorizationPolicyProvider, EqPolicyProvider>();
+builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, EqAuthorizationResultHandler>();
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(EqPolicyProvider.DenyPolicy())
+    .AddPolicy(EqPolicies.Session, p => p.RequireAuthenticatedUser().AddRequirements(new EqSessionRequirement()));
+
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase);
+
+var app = builder.Build();
+
+// ---- Pipeline (ARCHITECTURE s5) ----
+app.UsePathBase(EqPaths.PathBase);
+app.UsePathBaseGuard();
+app.UseProblemExceptionHandler();
+app.UseSecurityHeaders();
+app.UseProblemStatusPages();
+
+var contentTypes = new FileExtensionContentTypeProvider();
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = app.Services.GetRequiredService<ISpaFiles>().Provider,
+    ContentTypeProvider = contentTypes,
+    ServeUnknownFileTypes = false,
+    OnPrepareResponse = ctx =>
+    {
+        var h = ctx.Context.Response.Headers;
+        h.CacheControl = ctx.File.Name.Equals("index.html", StringComparison.OrdinalIgnoreCase)
+            ? "no-cache"
+            : ctx.Context.Request.Path.StartsWithSegments("/assets") ? "public, max-age=31536000, immutable" : "public, max-age=3600";
+    },
+});
+
+app.UseRouting();
+// Static files above only see requests that matched no endpoint; a file-like path that is not a built asset ends here as a JSON 404
+// (never index.html, and never the authorization fallback's 401).
+app.Use((ctx, next) => ctx.GetEndpoint() is null
+    ? ProblemWriter.WriteAsync(ctx, StatusCodes.Status404NotFound, "not_found", "The requested resource was not found.")
+    : next(ctx));
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapEq();
+
+app.Run();
+
+/// <summary>Entry point type for WebApplicationFactory in the integration test project.</summary>
+public partial class Program;

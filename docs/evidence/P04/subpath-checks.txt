@@ -1,0 +1,24 @@
+# Real host (fail-closed, no auth scheme), built SPA in wwwroot, disposable DB EqMaintenanceDisposable_Local, 21 Nov 2026
+# status | content-type | cache-control | path (Accept: text/html unless noted)
+200 | text/html; charset=utf-8 | Cache-Control: no-cache | /eq-maintenance
+200 | text/html; charset=utf-8 | Cache-Control: no-cache | /eq-maintenance/
+200 | text/html; charset=utf-8 | Cache-Control: no-cache | /eq-maintenance/eq/fleet
+200 | text/html; charset=utf-8 | Cache-Control: no-cache | /eq-maintenance/eq/equipment/0b8f6a52-1f0c-4a2e-9a63-0d4b9c9d2f10?main=01&sub=011
+200 | text/html; charset=utf-8 | Cache-Control: no-cache | /eq-maintenance/fac/dashboard?tv=1
+200 | text/html; charset=utf-8 | Cache-Control: no-cache | /eq-maintenance/admin/eq/equipment
+200 | image/svg+xml | Cache-Control: public, max-age=3600 | /eq-maintenance/favicon.svg
+200 | text/javascript | Cache-Control: public, max-age=31536000, immutable | /eq-maintenance/assets/index-D0o-Om7N.js
+200 | text/css | Cache-Control: public, max-age=31536000, immutable | /eq-maintenance/assets/index-CgdcxeOf.css
+404 | application/problem+json | Cache-Control: no-store | /eq-maintenance/assets/missing.js
+401 | application/problem+json | Cache-Control: no-store | /eq-maintenance/api/v1/session
+404 | application/problem+json | Cache-Control: no-store | /eq-maintenance/api/v1/not-a-route
+200 | application/json; charset=utf-8 | Cache-Control: no-store | /eq-maintenance/health/live
+200 | application/json; charset=utf-8 | Cache-Control: no-store | /eq-maintenance/health/ready
+404 | application/problem+json | Cache-Control: no-store | /eq-maintenance/internal/provisioning/users/4b1d3f10-5c33-4d6a-9d1c-0a2f6f3e9a11
+404 | application/problem+json | Cache-Control: no-store | /health/live
+404 | application/problem+json | Cache-Control: no-store | /
+404 | application/problem+json | Cache-Control: no-store | /other
+# Problem body sample (401 session):
+{"type":"https://internal.cict/errors/unauthenticated","title":"Sign in through the CICT Engineering Portal to use this application.","status":401,"code":"unauthenticated","correlationId":"00-91c96f6f7db70c8bbee3e880167c3237-4525e11eea81bdcd-00"}
+# Ready body (database + storage healthy):
+{"status":"Healthy","database":"Healthy","storage":"Healthy"}

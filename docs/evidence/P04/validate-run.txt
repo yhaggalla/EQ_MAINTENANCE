@@ -1,0 +1,57 @@
+== dotnet build (warnings as errors, NuGet audit)
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Time Elapsed 00:00:02.92
+== dotnet test (domain, application, architecture, API integration + disposable LocalDB)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Application.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Domain.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Architecture.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Domain.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64) passed (2s 017ms)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Application.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64) passed (2s 218ms)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Architecture.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64) passed (2s 619ms)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) passed (7s 114ms)
+Test run summary: Passed!
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Architecture.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64) passed (2s 619ms)
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) passed (7s 114ms)
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Domain.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64) passed (2s 017ms)
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Application.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64) passed (2s 218ms)
+  total: 200
+  failed: 0
+  succeeded: 200
+  skipped: 0
+  duration: 7s 810ms
+== web typecheck
+== web lint
+== web unit tests
+ RUN  v5.0.3 F:/CODEX/EQ_MAINTENANCE/src/eq-web
+(node:7132) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ Test Files  3 passed (3)
+      Tests  25 passed (25)
+   Start at  16:48:25
+   Duration  3.89s (environment 51%, tests 36%, import 7%, transform 6%)
+== web build into the host wwwroot
+vite v8.3.3 building client environment for production...
+transforming...
+✓ 77 modules transformed.
+rendering chunks...
+computing gzip size...
+../Cict.EqMaintenance.Api/wwwroot/index.html                   0.57 kB │ gzip:   0.33 kB
+../Cict.EqMaintenance.Api/wwwroot/assets/index-CgdcxeOf.css    4.03 kB │ gzip:   1.45 kB
+../Cict.EqMaintenance.Api/wwwroot/assets/index-D0o-Om7N.js   357.30 kB │ gzip: 111.93 kB
+✓ built in 365ms
+== web bundle guard (no prototype, no external references)
+check-bundle: 4 files scanned in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\wwwroot, 0 failure(s)
+Step                                                                                  Result Seconds
+----                                                                                  ------ -------
+dotnet build (warnings as errors, NuGet audit)                                        PASS       3.4
+dotnet test (domain, application, architecture, API integration + disposable LocalDB) PASS       8.8
+web typecheck                                                                         PASS       3.6
+web lint                                                                              PASS         3
+web unit tests                                                                        PASS       5.2
+web build into the host wwwroot                                                       PASS       5.4
+web bundle guard (no prototype, no external references)                               PASS         1
+VALIDATION PASSED

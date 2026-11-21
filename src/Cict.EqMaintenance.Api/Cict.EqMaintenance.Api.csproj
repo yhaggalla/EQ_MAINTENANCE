@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>Cict.EqMaintenance.Api</RootNamespace>
+    <!-- Built SPA is copied into wwwroot by tools/validate.ps1 / npm run build:host; it is never committed. -->
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Cict.EqMaintenance.Application\Cict.EqMaintenance.Application.csproj" />
+    <ProjectReference Include="..\Cict.EqMaintenance.Infrastructure\Cict.EqMaintenance.Infrastructure.csproj" />
+    <ProjectReference Include="..\Cict.EqMaintenance.Domain\Cict.EqMaintenance.Domain.csproj" />
+  </ItemGroup>
+</Project>

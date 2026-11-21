@@ -26,3 +26,8 @@ __pycache__/
 appsettings.*.local.json
 secrets.json
 .claude/settings.local.json
+
+# EQ host: built SPA is generated into wwwroot (tools/validate.ps1); only the placeholder is tracked
+src/Cict.EqMaintenance.Api/wwwroot/*
+!src/Cict.EqMaintenance.Api/wwwroot/.gitkeep
+src/eq-web/dist-prototype/
