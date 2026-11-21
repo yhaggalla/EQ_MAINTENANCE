@@ -186,6 +186,8 @@ Safety patch proposal (P05 prepares, does not apply): in `F:\CODEX\RECTIFICATION
 
 AUTH07 is satisfied only when RC-1 to RC-8 and RC-18 pass and the deployed-version matrix for the intended rollout is recorded; P05 can complete the local part, the deployed part stays an explicit unmet exit until checked.
 
+**D-269, 22 November 2026.** R03 assesses the local identity and compatibility evidence. The deployed portion of AUTH07 / F1 is tracked in P12 and reviewed at R05. Missing deployed evidence does not block a local R03 PASS. AUTH07 production acceptance and shared EQ enablement still require G1 evidence.
+
 ## 6 Rollout sequence (P12 prepares; execution needs later explicit authorization)
 
 ```mermaid
@@ -224,7 +226,7 @@ The central mechanism supports app-scoped delegation (`DelegatedAdministratorRol
 
 | ID | Risk / item | Handling |
 | --- | --- | --- |
-| U-13 | Deployed `CictEng.Auth` version per consumer unknown | Gate G1 evidence before step 5 |
+| U-13 | Deployed `CictEng.Auth` version per consumer unknown | P12 collects G1 evidence for R05 review before shared EQ enablement (D-269) |
 | PI-1 | Seeder overwrites `IsEnabled` on every run (local/test only) | Local scripts enable EQ explicitly after seeding; production uses the I-5 migration and the audited admin toggle |
 | PI-2 | Portal root deploy or live-deploy scripts could delete the EQ folder | R-1, R-2, R-6 and the R-3 inventory before EQ's first deployment |
 | PI-3 | `CictEng.Auth` (net8.0) inside a net10.0 host | E-1 tests; fallback is a multi-targeted 0.3.x package (Portal change, still within P05) |

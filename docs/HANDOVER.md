@@ -1,5 +1,9 @@
 # Handover
 
+## G1 deferred to P12 - 22 November 2026
+
+The user moved deployed G1 verification to P12 because production access is unavailable (D-269). The next R03 repeat evaluates the completed local repairs and local compatibility, including Portal launcher sign-out, F4 and F7. A local R03 PASS remains required before P06. The existing NEEDS FIXES verdict stays on record for its reviewed commits. P12 tracks Safety Release readiness, deployed DLL versions and standard sign-in for all four consumers. R05 reviews the rollout evidence. Keep `eq-maintenance` disabled in shared environments until G1 passes. [G1 checklist](evidence/Repair-R03/portal/G1-checklist.md)
+
 ## R03 low findings and G1 check - 22 November 2026
 
 - **F4.** Portal `997954b` rejects role-list duplicates during parsing even when both lists contain the same duplicate. Valid order-only differences still match. The focused ordinal comparison suite passed 21/21.

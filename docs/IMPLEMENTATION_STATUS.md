@@ -4,6 +4,8 @@
 
 # Implementation status
 
+**2026-11-22 D-269 moves deployed G1 verification to P12.** R03 reviews the local repair candidate and local compatibility evidence. P06 still requires an independent R03 PASS. Production G1 and Safety Release remain pending and block shared EQ enablement. R05 will review the rollout evidence. [Decision](DECISIONS.md#g1-production-verification-timing---22-november-2026) · [G1 checklist](evidence/Repair-R03/portal/G1-checklist.md).
+
 **2026-11-22 R03 low findings fixed locally.** Portal F4 rejects duplicate projection roles (`997954b`, focused tests 21/21). EQ F7 enforces the access-status HTTP contract (session and shell tests 65/65). G1 remains open after the production VM SSH and Portal health requests timed out. ImageSharp license configuration deferred by the user. **P06 remains blocked.** [G1 checklist](evidence/Repair-R03/portal/G1-checklist.md).
 
 **2026-11-21 R03 repeat verdict: NEEDS FIXES.** Separate read-only Codex CLI review (`gpt-6.2-astra`, xhigh) of EQ `ac874e7` and Portal `b96e9a8`. Confirmed the original local repairs and the consumer build evidence. Blocking F1/G1 remains open for deployed versions and sign-in evidence. The Portal launcher can report sign-out before revocation is confirmed (high, AUTH05). Low findings remain for duplicate role entries (F4) and access-status HTTP response handling (F7). **P06 remains blocked.** [Review report](evidence/R03/review-20261121-223734.md) · [Exact prompt](runs/R03-repeat-20261121-223734.md).
@@ -141,7 +143,7 @@ U1-T01 **REMOVED**, 21 November 2026 (D-236): TD07 removal proven, reconciliatio
 | 10 | U1 User checkpoint | **CHANGES REQUESTED - IN PROGRESS; NOT COMPLETE / NOT APPROVED** (U1-T01 removed 2026-11-21, D-236; TD07 reconciliation open) | 2026-10-24 | `docs/DECISIONS.md` s4; `docs/evidence/U1/`; `docs/evidence/U1/document-review-20261024.md` | U1-C01 through C77 remain under this checkpoint. See the current summary above for revision 15 (C76 reference review and floating-part sweep; C77 boom latch, house wall, ZPMC plate and check repairs). Historical C54: 14 QC / 46 RTG / 7 ES (67 total), evidence `docs/evidence/U1/fleet-size-c54/REPORT.md`; fleet counts and all selectors share the same register. Earlier repairs: EQ Fleet round 8 `86018c9`, slower blink `32081d0`, shared viewer C32 `4a8b270`, Flat/default framing/context/area isolation C33 `7d773fa`. C34 fixes area tabs and filtering, compacts controls, improves sea context and restores the supplied 3D home view. Evidence: `docs/evidence/U1/viewer-refinements-c34/REPORT.md`. C35 fixes Add versus Update condition for selected spare parts; evidence: `docs/evidence/U1/spare-panel-c35/REPORT.md`. C36 compacts only the equipment name/summary card; evidence: `docs/evidence/U1/compact-header-c36/REPORT.md`. C37 removes repeated explanatory paragraphs from crane panels while retaining records, status/source/freshness and meaningful warnings; evidence: `docs/evidence/U1/panel-cleanup-c37/REPORT.md`. C38 restyles FAC Dashboard after the user's EQ review, retaining TV and motion; evidence: `docs/evidence/U1/fac-dashboard-c38/REPORT.md`. Earlier request and repair history is retained below. Next: temporary management presentation per U1-T01, temporary-layer removal preserving accepted EQ/FAC refinements (TD07-TD08), then explicit U1 review/approval; no phase advancement. |
 | 11 | P04 App foundation | **Complete** (builder checks) | 2026-11-21 | `docs/evidence/P04/` | Commit `8ef05af`; no independent review yet |
 | 12 | P05 Portal integration | **Complete locally** (builder checks; cross-app exit open) | 2026-11-21 | `docs/evidence/P05/`, `docs/HANDOVER.md` P05 entry | Portal branch `feature/eq-maintenance-p05`; deployed-consumer gate G1 unmet (U-13); deploy-script exclusions deferred to P12 (D-258) |
-| 13 | R03 Identity and compatibility review | **NEEDS FIXES** after independent repeat | 2026-11-21 | `docs/evidence/R03/review-20261121-223734.md` | G1 and Portal launcher sign-out remain open on the reviewed commits |
+| 13 | R03 Identity and compatibility review | **NEEDS FIXES** after independent repeat | 2026-11-21 | `docs/evidence/R03/review-20261121-223734.md` | Repeat against the completed local repair, including launcher sign-out. Deployed G1 verification deferred to P12 (D-269). |
 | 14 | P06 Database, catalogue, Admin | Not started | | | |
 | 15 | P07 Jobs, status, replacements | Not started | | | |
 | 16 | P07B CMMS removal and persistent manual status verification | Not started | | | Repurposed in pack 2.3; no external account |
@@ -152,8 +154,8 @@ U1-T01 **REMOVED**, 21 November 2026 (D-236): TD07 removal proven, reconciliatio
 | 21 | R04 Workflow/data/access review | Not started | | | |
 | 22 | P11 Acceptance and performance | Not started | | | |
 | 23 | U2 User checkpoint | Not reached | | | |
-| 24 | P12 Release preparation | Not started | | | |
-| 25 | R05 Release-readiness review | Not started | | | |
+| 24 | P12 Release preparation | Not started | | `docs/evidence/Repair-R03/portal/G1-checklist.md` | Collect deployed G1 evidence in the authorized rollout, including Safety Release readiness (D-269). |
+| 25 | R05 Release-readiness review | Not started | | | Review G1 and rollout readiness (D-269). |
 | 26 | P13 Final handover | Not started | | | |
 
 ## Requirement status

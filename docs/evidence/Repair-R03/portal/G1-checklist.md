@@ -4,6 +4,8 @@ This checklist was refreshed by Repair-R03 on 21 November 2026 and replaces the 
 
 **Status: G1 is not met. Keep `eq-maintenance` disabled in every shared environment.**
 
+**Phase owner.** D-269 moves deployed verification to P12 release preparation and authorized rollout. R05 reviews the evidence. R03 can issue a local verdict from local compatibility and repair evidence while the deployed table below is pending.
+
 The [21 November independent R03 repeat](../../R03/review-20261121-223734.md) corroborated the local DLL versions and checksums. F1 remains blocking until deployment evidence is recorded for each consumer. Safety Release still requires the approved ImageSharp license configuration.
 
 **22 November deployed evidence check.** The user authorized checking and completing G1 and deferred the ImageSharp license configuration. The deployed IIS folder is absent on the workstation. A read-only SSH request through the configured `vm-b` alias timed out before it could read any DLL metadata. The documented Portal health endpoint also timed out. The deployed version and sign-in fields below remain unknown for all four consumers. Safety's Release build remains open until the license configuration is available.
