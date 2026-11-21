@@ -1,5 +1,6 @@
 using Cict.EqMaintenance.Application.Abstractions;
 using Cict.EqMaintenance.Domain.Access;
+using Cict.EqMaintenance.Domain.Audit;
 using Cict.EqMaintenance.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
@@ -13,6 +14,8 @@ public sealed class EqDbContext(DbContextOptions<EqDbContext> options) : DbConte
 
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
     public DbSet<UserProfileRole> UserProfileRoles => Set<UserProfileRole>();
+    public DbSet<ProvisioningEvent> ProvisioningEvents => Set<ProvisioningEvent>();
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -45,6 +48,43 @@ public sealed class EqDbContext(DbContextOptions<EqDbContext> options) : DbConte
             e.ToTable("UserProfileRole", t => t.HasCheckConstraint("CK_UserProfileRole_Code", $"[RoleCode] IN ({allowed})"));
             e.HasKey(x => new { x.ProfileId, x.RoleCode });
             e.Property(x => x.RoleCode).HasMaxLength(64).IsUnicode(false).IsRequired();
+            e.Property(x => x.GrantedUtc).HasColumnType("datetime2(3)");
+        });
+
+        modelBuilder.Entity<ProvisioningEvent>(e =>
+        {
+            e.ToTable("ProvisioningEvent", t =>
+            {
+                t.HasCheckConstraint("CK_ProvisioningEvent_Outcome", "[Outcome] IN ('created', 'updated', 'unchanged', 'rejected')");
+                t.HasCheckConstraint("CK_ProvisioningEvent_Failure", "([Outcome] = 'rejected' AND [FailureCode] IS NOT NULL) OR ([Outcome] <> 'rejected' AND [FailureCode] IS NULL)");
+            });
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).UseIdentityColumn();
+            e.Property(x => x.Outcome).HasMaxLength(16).IsUnicode(false).IsRequired();
+            e.Property(x => x.StateHash).HasMaxLength(64).IsUnicode(false).IsRequired();
+            e.Property(x => x.RolesJson).HasMaxLength(400).IsUnicode(false).IsRequired();
+            e.Property(x => x.CorrelationId).HasMaxLength(128).IsUnicode(false).IsRequired();
+            e.Property(x => x.FailureCode).HasMaxLength(64).IsUnicode(false);
+            e.Property(x => x.OccurredUtc).HasColumnType("datetime2(3)");
+            e.HasIndex(x => new { x.SubjectId, x.Id });
+        });
+
+        modelBuilder.Entity<AuditEntry>(e =>
+        {
+            e.ToTable("AuditEntry");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).UseIdentityColumn();
+            e.Property(x => x.OccurredUtc).HasColumnType("datetime2(3)");
+            e.Property(x => x.Action).HasMaxLength(64).IsUnicode(false).IsRequired();
+            e.Property(x => x.EntityType).HasMaxLength(64).IsUnicode(false).IsRequired();
+            e.Property(x => x.EntityId).HasMaxLength(64).IsUnicode(false).IsRequired();
+            e.Property(x => x.CorrelationId).HasMaxLength(128).IsUnicode(false).IsRequired();
+            e.Property(x => x.IdempotencyKey).HasMaxLength(64).IsUnicode(false);
+            e.Property(x => x.Reason).HasMaxLength(1000);
+            e.Property(x => x.BeforeJson).HasMaxLength(AuditEntry.MaxJsonLength);
+            e.Property(x => x.AfterJson).HasMaxLength(AuditEntry.MaxJsonLength);
+            e.HasIndex(x => new { x.EntityType, x.EntityId, x.Id });
+            e.HasIndex(x => x.OccurredUtc);
         });
     }
 }

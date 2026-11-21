@@ -1,10 +1,12 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 
 import type { EqDataSource } from '../api/dataSource';
 import { ApiError } from '../api/errors';
+import type { AccessStatus } from '../api/portalSession';
+import { portalNavigation } from './portalNav';
 import type { RoleCode, Session } from '../api/types';
 import { createEqQueryClient } from './App';
 import { DataSourceContext } from './DataSourceContext';
@@ -35,8 +37,8 @@ function session(roles: RoleCode[], features: string[], extra: Partial<Session['
   };
 }
 
-function mount(path: string, source: () => Promise<Session>) {
-  const ds: EqDataSource = { getSession: source };
+function mount(path: string, source: () => Promise<Session>, portal?: EqDataSource['portal']) {
+  const ds: EqDataSource = { getSession: source, ...(portal ? { portal } : {}) };
   const router = createMemoryRouter(buildRoutes(), { initialEntries: [path] });
   render(
     <DataSourceContext.Provider value={ds}>
@@ -53,7 +55,15 @@ const MGMT = session(['eq-maintenance:management'], ['eq.fleet.view', 'eq.jobs.v
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
+  window.sessionStorage.clear();
+  vi.restoreAllMocks();
 });
+
+function portalStub(status: AccessStatus['status'], correlationId: string | null = 'corr-p05', errorCode: string | null = null) {
+  return { accessStatus: vi.fn(async () => ({ status, correlationId, errorCode })), logout: vi.fn(async () => undefined) };
+}
+
+const unauthenticated = async (): Promise<Session> => { throw new ApiError(401, 'unauthenticated', 'x'); };
 
 describe('shell', () => {
   it('shows the display name, the EQ and FAC switch, tabs and the read-only indicator for Management', async () => {
@@ -91,14 +101,52 @@ describe('shell', () => {
   });
 
   it('shows the sign-in state with a Portal link on 401', async () => {
-    mount('/eq/equipment/abc?main=01', async () => { throw new ApiError(401, 'unauthenticated', 'x'); });
+    mount('/eq/equipment/abc?main=01', unauthenticated);
     const link = await screen.findByRole('link', { name: 'Sign in through the Portal' });
-    expect(link.getAttribute('href')).toBe('/login?returnUrl=/eq-maintenance/eq/equipment/abc?main=01');
+    expect(link.getAttribute('href')).toBe('/login?returnUrl=%2Feq-maintenance%2Feq%2Fequipment%2Fabc%3Fmain%3D01');
   });
 
-  it('shows the access-not-ready state on 403 access_not_ready', async () => {
-    mount('/eq/fleet', async () => { throw new ApiError(403, 'access_not_ready', 'x'); });
+  it('sends a signed-out user to the Portal sign-in once with the deep link as the return, then explains instead of looping', async () => {
+    const assign = vi.spyOn(portalNavigation, 'assign').mockImplementation(() => undefined);
+    mount('/eq/equipment/abc?main=01&mode=technical', unauthenticated, portalStub('signed-out'));
+    await waitFor(() => expect(assign).toHaveBeenCalledTimes(1));
+    expect(assign).toHaveBeenCalledWith('/login?returnUrl=%2Feq-maintenance%2Feq%2Fequipment%2Fabc%3Fmain%3D01%26mode%3Dtechnical');
+    cleanup();
+    mount('/eq/equipment/abc?main=01&mode=technical', unauthenticated, portalStub('signed-out'));
+    expect(await screen.findByRole('link', { name: 'Sign in through the Portal' })).toBeTruthy();
+    expect(assign).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['denied', 'No EQ & FAC Asset Management access'],
+    ['password-change-required', 'Password change required'],
+    ['pending', 'Access is being prepared'],
+    ['failed', 'Access could not be prepared'],
+    ['conflict', 'Access could not be prepared'],
+  ] as const)('explains the Portal access status %s', async (status, heading) => {
+    const assign = vi.spyOn(portalNavigation, 'assign').mockImplementation(() => undefined);
+    mount('/eq/fleet', unauthenticated, portalStub(status, 'corr-p05', status === 'failed' ? 'ApplicationUnavailable' : null));
+    expect(await screen.findByRole('heading', { name: heading })).toBeTruthy();
+    if (status !== 'password-change-required') expect(screen.getByRole('link', { name: 'Return to the Portal' }).getAttribute('href')).toBe('/');
+    if (status === 'failed' || status === 'denied') expect(screen.getByText('corr-p05')).toBeTruthy();
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('offers return navigation and Portal sign-out without touching web storage for credentials', async () => {
+    const assign = vi.spyOn(portalNavigation, 'assign').mockImplementation(() => undefined);
+    const portal = portalStub('ready');
+    mount('/eq/fleet', async () => MGMT, portal);
+    expect((await screen.findByRole('link', { name: 'Portal' })).getAttribute('href')).toBe('/');
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/login'));
+    expect(portal.logout).toHaveBeenCalledTimes(1);
+    expect(window.sessionStorage.length).toBe(0);
+  });
+
+  it('shows the access-not-ready state on 403 access_not_ready with its reference', async () => {
+    mount('/eq/fleet', async () => { throw new ApiError(403, 'access_not_ready', 'x', 'corr-anr'); });
     expect(await screen.findByText('Your access is not ready')).toBeTruthy();
+    expect(screen.getByText('corr-anr')).toBeTruthy();
   });
 
   it('shows a retryable error with the correlation reference, without server internals', async () => {
@@ -130,5 +178,6 @@ describe('3D dependency set', () => {
     expect(three.REVISION).toBe('186');
     expect(typeof fiber.Canvas).toBe('function');
     expect(typeof drei.CameraControls).toBe('object');
-  });
+    // A cold transform of drei takes longer than vitest's 5 s default on this machine (P05 validate run); not a functional limit.
+  }, 30_000);
 });

@@ -34,6 +34,8 @@ public sealed class TestHeaderAuthHandler(IOptionsMonitor<AuthenticationSchemeOp
         if (!Request.Headers.TryGetValue("X-Test-Sub", out var sub)) return Task.FromResult(AuthenticateResult.NoResult());
         var claims = new List<Claim> { new("sub", sub.ToString()) };
         if (Request.Headers.TryGetValue("X-Test-Binding", out var binding)) claims.Add(new Claim(EqAuthentication.BindingClaim, binding.ToString()));
+        // The browser CSRF digest the Portal token carries, so policy tests exercise unsafe methods through the real middleware.
+        if (Request.Headers.TryGetValue("X-Test-Csrf-Digest", out var digest)) claims.Add(new Claim(CictEng.Auth.SharedAuthContract.CsrfDigestClaim, digest.ToString()));
         if (Request.Headers.TryGetValue("X-Test-Roles", out var roles))
             claims.AddRange(roles.ToString().Split(',', StringSplitOptions.RemoveEmptyEntries).Select(r => new Claim("role", r)));
         var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, SchemeName));
@@ -45,11 +47,16 @@ public sealed record TestUser(Guid Subject, Guid Binding, string[] Roles)
 {
     public static TestUser New(params string[] roles) => new(Guid.NewGuid(), Guid.NewGuid(), roles);
 
+    public CictEng.Auth.BrowserCsrfToken Csrf { get; } = CictEng.Auth.SharedBrowserRequestSecurity.CreateToken();
+
     public void Apply(HttpRequestMessage request)
     {
         request.Headers.Add("X-Test-Sub", Subject.ToString());
         request.Headers.Add("X-Test-Binding", Binding.ToString());
         request.Headers.Add("X-Test-Roles", string.Join(',', Roles));
+        request.Headers.Add("X-Test-Csrf-Digest", CictEng.Auth.SharedBrowserRequestSecurity.EncodeDigest(Csrf.Digest));
+        request.Headers.Add(CictEng.Auth.SharedAuthContract.CsrfHeaderName, Csrf.Token);
+        request.Headers.Add("Origin", EqFactory.PortalOrigin);
     }
 }
 
@@ -94,6 +101,9 @@ public sealed class ProbeModule : IEndpointModule
         g.MapGet("/fleet", () => "ok").RequireFeature(EqFeatures.EqFleetView);
         g.MapGet("/jobs", () => "ok").RequireFeature(EqFeatures.EqJobsView);
         g.MapPost("/work", () => "ok").RequireFeature(EqFeatures.EqWork);
+        g.MapPut("/work", () => "ok").RequireFeature(EqFeatures.EqWork);
+        g.MapDelete("/work", () => "ok").RequireFeature(EqFeatures.EqWork);
+        g.MapPatch("/work", () => "ok").RequireFeature(EqFeatures.EqWork);
         g.MapPost("/fac-work", () => "ok").RequireFeature(EqFeatures.FacWork);
         g.MapGet("/admin", () => "ok").RequireFeature(EqFeatures.AdminAccess);
         g.MapGet("/export", () => "ok").RequireFeature(EqFeatures.ExportExcel, EqFeatures.EqFleetView);
@@ -105,7 +115,14 @@ public sealed class ProbeModule : IEndpointModule
 
 public sealed class EqFactory : WebApplicationFactory<Program>
 {
+    public const string PortalOrigin = "https://portal.test";
+    public const string Issuer = PortalOrigin + "/auth";
+
     public bool UseTestAuth { get; init; }
+    /// <summary>Registers the probe endpoints without test authentication (for the real shared-cookie tests).</summary>
+    public bool UseProbes { get; init; }
+    /// <summary>When set, the real CictEng.Auth scheme trusts this key through the library's own JWKS manager (no network).</summary>
+    public SharedAuthTokens? Tokens { get; init; }
     public bool UseRealProfiles { get; init; }
     public string? ConnectionString { get; init; } = "Server=(localdb)\\MSSQLLocalDB;Database=EqMaintenanceDisposable_Unused;Integrated Security=true;TrustServerCertificate=true";
     public string? StorageRoot { get; init; }
@@ -127,6 +144,12 @@ public sealed class EqFactory : WebApplicationFactory<Program>
         builder.UseEnvironment(Environment);
         builder.UseSetting("ConnectionStrings:EqMaintenance", ConnectionString ?? "");
         builder.UseSetting("EqStorage:RootPath", StorageRoot ?? OwnedStorageRoot);
+        builder.UseSetting("EqHost:CanonicalOrigin", PortalOrigin);
+        builder.UseSetting("SharedAuth:Issuer", Issuer);
+        builder.UseSetting("SharedAuth:Audience", "urn:cict-eng:eq-maintenance");
+        builder.UseSetting("SharedAuth:JwksAddress", Issuer + "/.well-known/jwks.json");
+        builder.UseSetting("SharedAuth:AccessCookieName", "__Host-CictEng.Access");
+        builder.UseSetting("SharedAuth:AllowInsecureHttpForDevelopment", "false");
         foreach (var (k, v) in ExtraSettings) builder.UseSetting(k, v);
 
         builder.ConfigureTestServices(services =>
@@ -138,6 +161,13 @@ public sealed class EqFactory : WebApplicationFactory<Program>
             }
             services.AddSingleton<IAccessOverrideProvider>(Overrides);
             services.AddSingleton<ISpaFiles>(new TestSpaFiles(WebRoot));
+            if (Tokens is not null)
+            {
+                var tokens = Tokens;
+                services.PostConfigure<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions>(EqAuthentication.Scheme, o =>
+                    o.ConfigurationManager = new CictEng.Auth.DirectJwksConfigurationManager(Issuer + "/.well-known/jwks.json", tokens.Jwks));
+            }
+            if (UseProbes && !UseTestAuth) services.AddSingleton<IEndpointModule, ProbeModule>();
             if (UseTestAuth)
             {
                 services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, TestHeaderAuthHandler>(TestHeaderAuthHandler.SchemeName, _ => { });

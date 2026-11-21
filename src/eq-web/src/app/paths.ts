@@ -27,11 +27,21 @@ export function stripBase(pathname: string): string {
 }
 
 /**
- * Portal sign-in URL with a return path. The Portal's return-URL validator rejects %, #, backslash and //, so the return path
- * is dropped to the application root when it would need encoding (D-20). The final contract is verified in P05.
+ * The return path the Portal will accept after sign-in. Identity's IdentityReturnUrlValidator rejects %, #, backslash, // and
+ * control characters in the decoded value, so a path that would need percent-encoding falls back to the application root (D-20).
+ */
+export function portalReturnPath(returnPath: string): string {
+  const safe = /^\/[A-Za-z0-9_\-/.]*(\?[A-Za-z0-9_\-=&.]*)?$/.test(returnPath) && !returnPath.includes('//') && !returnPath.includes('..');
+  return safe ? `${BASE_PATH}${returnPath === '/' ? '' : returnPath}` : BASE_PATH;
+}
+
+/**
+ * Portal sign-in URL with a return path. The whole return path is one encoded query value (so its own ? and & survive the
+ * Portal's URLSearchParams); the decoded value contains only D-20 characters and passes the Portal validator (verified in P05).
  */
 export function loginUrl(returnPath: string): string {
-  const safe = /^\/[A-Za-z0-9_\-/.]*(\?[A-Za-z0-9_\-=&.]*)?$/.test(returnPath) && !returnPath.includes('//') && !returnPath.includes('..');
-  const target = safe ? `${BASE_PATH}${returnPath === '/' ? '' : returnPath}` : BASE_PATH;
-  return `/login?returnUrl=${target}`;
+  return `/login?returnUrl=${encodeURIComponent(portalReturnPath(returnPath))}`;
 }
+
+/** The Portal launcher (return navigation). */
+export const PORTAL_HOME = '/';

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ApiError } from '../api/errors';
-import { loginUrl } from './paths';
+import type { AccessStatus } from '../api/portalSession';
+import { loginUrl, PORTAL_HOME } from './paths';
 
 /** Shared loading, error and empty forms. Every state is text-first and keyboard reachable; none shows server internals. */
 export function LoadingState({ label = 'Loading' }: { label?: string }) {
@@ -48,16 +49,66 @@ export function SignedOutState({ returnPath }: { returnPath: string }) {
   );
 }
 
-export function AccessNotReadyState({ onRetry }: { onRetry?: () => void }) {
+function Reference({ id }: { id: string | null | undefined }) {
+  return id ? <p className="muted">Reference: <code>{id}</code></p> : null;
+}
+
+const portalLink = <a className="btn" href={PORTAL_HOME}>Return to the Portal</a>;
+
+/** 403 access_not_ready from EQ: signed in, but the bound local profile is not ready yet (same handling as Portal "pending"). */
+export function AccessNotReadyState({ onRetry, correlationId }: { onRetry?: () => void; correlationId?: string | null }) {
   return (
     <StateCard
       title="Your access is not ready"
       tone="warn"
-      actions={onRetry ? <button type="button" className="btn" onClick={onRetry}>Check again</button> : null}
+      actions={<>{onRetry ? <button type="button" className="btn" onClick={onRetry}>Check again</button> : null}{portalLink}</>}
     >
-      <p>You are signed in, but your account has not been set up for this application yet. Contact the EQ &amp; FAC Asset Management Admin.</p>
+      <p>You are signed in, but your EQ &amp; FAC Asset Management account is still being prepared. Try again shortly; if this persists, contact the Portal administrator.</p>
+      <Reference id={correlationId} />
     </StateCard>
   );
+}
+
+/**
+ * The state the Portal reports for this application after EQ answered 401 and one Portal refresh did not help
+ * (API_CONTRACT s1.2, PORTAL_INTEGRATION_PLAN s4). Signed-out users are offered the Portal sign-in with this page as the return.
+ */
+export function PortalAccessState({ access, returnPath, onRetry }: { access: AccessStatus; returnPath: string; onRetry?: () => void }) {
+  const retry = onRetry ? <button type="button" className="btn" onClick={onRetry}>Check again</button> : null;
+  switch (access.status) {
+    case 'password-change-required':
+      return (
+        <StateCard title="Password change required" tone="warn" actions={<a className="btn btn-primary" href={loginUrl(returnPath)}>Change password in the Portal</a>}>
+          <p>Complete your temporary password change in the CICT Engineering Portal before opening EQ &amp; FAC Asset Management.</p>
+        </StateCard>
+      );
+    case 'denied':
+      return (
+        <StateCard title="No EQ & FAC Asset Management access" tone="warn" actions={portalLink}>
+          <p>You do not have EQ &amp; FAC Asset Management access. Contact the Portal administrator if you need it.</p>
+          <Reference id={access.correlationId} />
+        </StateCard>
+      );
+    case 'pending':
+    case 'ready':
+      return (
+        <StateCard title="Access is being prepared" tone="warn" actions={<>{retry}{portalLink}</>}>
+          <p>Your EQ &amp; FAC Asset Management account is being prepared. This page can be refreshed shortly.</p>
+          <Reference id={access.correlationId} />
+        </StateCard>
+      );
+    case 'failed':
+    case 'conflict':
+      return (
+        <StateCard title="Access could not be prepared" tone="error" actions={<>{retry}{portalLink}</>}>
+          <p>Access could not be prepared; contact the Portal administrator and quote the reference below.</p>
+          {access.errorCode ? <p className="muted">Error code: <code>{access.errorCode}</code></p> : null}
+          <Reference id={access.correlationId} />
+        </StateCard>
+      );
+    default:
+      return <SignedOutState returnPath={returnPath} />;
+  }
 }
 
 export function NoAccessState() {

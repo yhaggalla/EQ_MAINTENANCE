@@ -28,6 +28,19 @@ public static class EqEndpoints
 
         foreach (var module in app.ServiceProvider.GetServices<IEndpointModule>()) module.Map(app);
 
+        // Server-to-server convergence from the Portal (API_CONTRACT s5). Mapped only when enabled with a runtime credential;
+        // otherwise Identity's connector receives the JSON 404 below and classifies EQ as NotSupported. No browser session is
+        // accepted here (anonymous to the cookie scheme, guarded by the credential filter, exempt from browser CSRF).
+        if (app.ServiceProvider.GetRequiredService<IOptions<EqProvisioningOptions>>().Value.Enabled)
+        {
+            app.MapGroup("/internal/provisioning")
+                .AllowAnonymous()
+                .AddEndpointFilter<ProvisioningCredentialFilter>()
+                .MapPut("/users/{subjectId}", ProvisioningEndpoint.ConvergeAsync);
+        }
+        app.MapFallback("/internal/{**path}", (HttpContext ctx) =>
+            ProblemWriter.WriteAsync(ctx, StatusCodes.Status404NotFound, "not_found", "The requested resource was not found.")).AllowAnonymous();
+
         var health = app.MapGroup("/health").AllowAnonymous();
         health.MapGet("/live", () => Results.Json(new { status = "Healthy" }));
         health.MapGet("/ready", ReadyAsync);

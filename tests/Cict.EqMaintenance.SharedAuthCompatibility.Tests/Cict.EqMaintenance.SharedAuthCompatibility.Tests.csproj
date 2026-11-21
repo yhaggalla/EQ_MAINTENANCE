@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    P05 shared-token compatibility harness (AUTH07, RC-1 to RC-3 and RC-13). It deliberately runs the OLD contract,
+    CictEng.Auth 0.2.1 (the exact package Safety consumes; UMMS and PayPrep compile the same source at Portal 47f7bd9), on
+    net8.0 with its own JwtBearer 8.0.15, exactly as the deployed consumers do. It references nothing from the EQ host.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="CictEng.Auth" VersionOverride="0.2.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+</Project>

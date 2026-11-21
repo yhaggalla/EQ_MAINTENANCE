@@ -1,0 +1,747 @@
+{
+  "generatedUtc": "2026-11-21T14:25:10.569Z",
+  "base": "http://127.0.0.1:5174",
+  "subjects": [
+    "eq-admin-demo",
+    "eq-team-demo",
+    "eq-mgmt-demo",
+    "fac-team-demo",
+    "eq-fac-team-demo",
+    "no-eq-demo"
+  ],
+  "results": [
+    {
+      "id": "W01",
+      "title": "Synthetic PortalAdmin signs in through the Portal origin",
+      "result": "PASS",
+      "status": 200
+    },
+    {
+      "id": "W02",
+      "title": "Registry lists eq-maintenance DISABLED with display name \"EQ & FAC Asset Management\", path /eq-maintenance, icon maintenance, order 50",
+      "result": "PASS",
+      "row": {
+        "code": "eq-maintenance",
+        "displayName": "EQ & FAC Asset Management",
+        "pathBase": "/eq-maintenance",
+        "audience": "urn:cict-eng:eq-maintenance",
+        "iconKey": "maintenance",
+        "sortOrder": 50,
+        "isEnabled": false
+      }
+    },
+    {
+      "id": "W03",
+      "title": "While disabled, no EQ role can be granted (registry gate)",
+      "result": "PASS",
+      "status": 400
+    },
+    {
+      "id": "W04",
+      "title": "PortalAdmin enables eq-maintenance through the audited registry endpoint (rollout step 5, local only)",
+      "result": "PASS",
+      "status": 200
+    },
+    {
+      "id": "W05-eq-admin-demo",
+      "title": "PortalAdmin creates eq-admin-demo (eq-maintenance:admin); EQ projection Ready via the real EQ provisioning endpoint",
+      "result": "PASS",
+      "status": 201,
+      "projection": {
+        "status": "Ready",
+        "desiredRevision": 1,
+        "appliedRoles": [
+          "eq-maintenance:admin"
+        ]
+      }
+    },
+    {
+      "id": "W05-eq-team-demo",
+      "title": "PortalAdmin creates eq-team-demo (eq-maintenance:eq-team); EQ projection Ready via the real EQ provisioning endpoint",
+      "result": "PASS",
+      "status": 201,
+      "projection": {
+        "status": "Ready",
+        "desiredRevision": 1,
+        "appliedRoles": [
+          "eq-maintenance:eq-team"
+        ]
+      }
+    },
+    {
+      "id": "W05-eq-mgmt-demo",
+      "title": "PortalAdmin creates eq-mgmt-demo (eq-maintenance:management); EQ projection Ready via the real EQ provisioning endpoint",
+      "result": "PASS",
+      "status": 201,
+      "projection": {
+        "status": "Ready",
+        "desiredRevision": 1,
+        "appliedRoles": [
+          "eq-maintenance:management"
+        ]
+      }
+    },
+    {
+      "id": "W05-fac-team-demo",
+      "title": "PortalAdmin creates fac-team-demo (eq-maintenance:fac-team); EQ projection Ready via the real EQ provisioning endpoint",
+      "result": "PASS",
+      "status": 201,
+      "projection": {
+        "status": "Ready",
+        "desiredRevision": 1,
+        "appliedRoles": [
+          "eq-maintenance:fac-team"
+        ]
+      }
+    },
+    {
+      "id": "W05-eq-fac-team-demo",
+      "title": "PortalAdmin creates eq-fac-team-demo (eq-maintenance:eq-team + eq-maintenance:fac-team); EQ projection Ready via the real EQ provisioning endpoint",
+      "result": "PASS",
+      "status": 201,
+      "projection": {
+        "status": "Ready",
+        "desiredRevision": 1,
+        "appliedRoles": [
+          "eq-maintenance:eq-team",
+          "eq-maintenance:fac-team"
+        ]
+      }
+    },
+    {
+      "id": "W05-no-eq-demo",
+      "title": "PortalAdmin creates no-eq-demo (no EQ role); EQ projection absent",
+      "result": "PASS",
+      "status": 201,
+      "projection": null
+    },
+    {
+      "id": "W06-eq-admin-demo",
+      "title": "eq-admin-demo: temporary-password session carries only the Portal audience; EQ answers 401; access-status password-change-required",
+      "result": "PASS",
+      "login": 200,
+      "aud": [
+        "urn:cict-eng:portal"
+      ],
+      "eq": 401,
+      "access": "password-change-required"
+    },
+    {
+      "id": "W07-eq-admin-demo",
+      "title": "eq-admin-demo: completes the temporary password and signs in again (deep-link returnUrl accepted)",
+      "result": "PASS",
+      "complete": 204,
+      "login": 200,
+      "returnUrl": "/eq-maintenance/eq/equipment/0b6e3c1e-6a43-4f0e-9d1c-2c9f6fd0a111?mode=technical&panel=spareParts"
+    },
+    {
+      "id": "W06-eq-team-demo",
+      "title": "eq-team-demo: temporary-password session carries only the Portal audience; EQ answers 401; access-status password-change-required",
+      "result": "PASS",
+      "login": 200,
+      "aud": [
+        "urn:cict-eng:portal"
+      ],
+      "eq": 401,
+      "access": "password-change-required"
+    },
+    {
+      "id": "W07-eq-team-demo",
+      "title": "eq-team-demo: completes the temporary password and signs in again (deep-link returnUrl accepted)",
+      "result": "PASS",
+      "complete": 204,
+      "login": 200,
+      "returnUrl": "/eq-maintenance/eq/equipment/0b6e3c1e-6a43-4f0e-9d1c-2c9f6fd0a111?mode=technical&panel=spareParts"
+    },
+    {
+      "id": "W06-eq-mgmt-demo",
+      "title": "eq-mgmt-demo: temporary-password session carries only the Portal audience; EQ answers 401; access-status password-change-required",
+      "result": "PASS",
+      "login": 200,
+      "aud": [
+        "urn:cict-eng:portal"
+      ],
+      "eq": 401,
+      "access": "password-change-required"
+    },
+    {
+      "id": "W07-eq-mgmt-demo",
+      "title": "eq-mgmt-demo: completes the temporary password and signs in again (deep-link returnUrl accepted)",
+      "result": "PASS",
+      "complete": 204,
+      "login": 200,
+      "returnUrl": "/eq-maintenance/eq/equipment/0b6e3c1e-6a43-4f0e-9d1c-2c9f6fd0a111?mode=technical&panel=spareParts"
+    },
+    {
+      "id": "W06-fac-team-demo",
+      "title": "fac-team-demo: temporary-password session carries only the Portal audience; EQ answers 401; access-status password-change-required",
+      "result": "PASS",
+      "login": 200,
+      "aud": [
+        "urn:cict-eng:portal"
+      ],
+      "eq": 401,
+      "access": "password-change-required"
+    },
+    {
+      "id": "W07-fac-team-demo",
+      "title": "fac-team-demo: completes the temporary password and signs in again (deep-link returnUrl accepted)",
+      "result": "PASS",
+      "complete": 204,
+      "login": 200,
+      "returnUrl": "/eq-maintenance/eq/equipment/0b6e3c1e-6a43-4f0e-9d1c-2c9f6fd0a111?mode=technical&panel=spareParts"
+    },
+    {
+      "id": "W06-eq-fac-team-demo",
+      "title": "eq-fac-team-demo: temporary-password session carries only the Portal audience; EQ answers 401; access-status password-change-required",
+      "result": "PASS",
+      "login": 200,
+      "aud": [
+        "urn:cict-eng:portal"
+      ],
+      "eq": 401,
+      "access": "password-change-required"
+    },
+    {
+      "id": "W07-eq-fac-team-demo",
+      "title": "eq-fac-team-demo: completes the temporary password and signs in again (deep-link returnUrl accepted)",
+      "result": "PASS",
+      "complete": 204,
+      "login": 200,
+      "returnUrl": "/eq-maintenance/eq/equipment/0b6e3c1e-6a43-4f0e-9d1c-2c9f6fd0a111?mode=technical&panel=spareParts"
+    },
+    {
+      "id": "W06-no-eq-demo",
+      "title": "no-eq-demo: temporary-password session carries only the Portal audience; EQ answers 401; access-status password-change-required",
+      "result": "PASS",
+      "login": 200,
+      "aud": [
+        "urn:cict-eng:portal"
+      ],
+      "eq": 401,
+      "access": "password-change-required"
+    },
+    {
+      "id": "W07-no-eq-demo",
+      "title": "no-eq-demo: completes the temporary password and signs in again (deep-link returnUrl accepted)",
+      "result": "PASS",
+      "complete": 204,
+      "login": 200,
+      "returnUrl": "/eq-maintenance/eq/equipment/0b6e3c1e-6a43-4f0e-9d1c-2c9f6fd0a111?mode=technical&panel=spareParts"
+    },
+    {
+      "id": "W08-eq-admin-demo",
+      "title": "eq-admin-demo: token carries the EQ audience, exactly the EQ roles and the binding claim from the ledger",
+      "result": "PASS",
+      "aud": [
+        "urn:cict-eng:eq-maintenance",
+        "urn:cict-eng:portal"
+      ],
+      "roles": [
+        "eq-maintenance:admin"
+      ],
+      "bindingPresent": true
+    },
+    {
+      "id": "W09-eq-admin-demo",
+      "title": "eq-admin-demo: launcher tile \"EQ & FAC Asset Management\" (/eq-maintenance, maintenance) and access-status ready",
+      "result": "PASS",
+      "tile": {
+        "code": "eq-maintenance",
+        "displayName": "EQ & FAC Asset Management",
+        "pathBase": "/eq-maintenance",
+        "iconKey": "maintenance",
+        "sortOrder": 50
+      },
+      "access": "ready"
+    },
+    {
+      "id": "W10-eq-admin-demo",
+      "title": "eq-admin-demo: EQ GET /session 200 with the same roles and profileId equal to the binding claim; landing /eq/fleet",
+      "result": "PASS",
+      "status": 200,
+      "roles": [
+        "eq-maintenance:admin"
+      ],
+      "sections": [
+        {
+          "code": "eq",
+          "tabs": [
+            "fleet",
+            "jobs"
+          ]
+        },
+        {
+          "code": "fac",
+          "tabs": [
+            "dashboard",
+            "jobs"
+          ]
+        }
+      ],
+      "admin": true,
+      "landing": "/eq/fleet",
+      "capabilities": [
+        "read",
+        "jobWrite",
+        "jobComplete",
+        "statusSet",
+        "jobCancelOwn",
+        "jobCancelAny",
+        "jobCorrect",
+        "configManage",
+        "evidenceAttach",
+        "auditRead",
+        "sparePartUpdate",
+        "facWork",
+        "facOneTimeAdd",
+        "facMasterList",
+        "facCorrect",
+        "export"
+      ]
+    },
+    {
+      "id": "W08-eq-team-demo",
+      "title": "eq-team-demo: token carries the EQ audience, exactly the EQ roles and the binding claim from the ledger",
+      "result": "PASS",
+      "aud": [
+        "urn:cict-eng:eq-maintenance",
+        "urn:cict-eng:portal"
+      ],
+      "roles": [
+        "eq-maintenance:eq-team"
+      ],
+      "bindingPresent": true
+    },
+    {
+      "id": "W09-eq-team-demo",
+      "title": "eq-team-demo: launcher tile \"EQ & FAC Asset Management\" (/eq-maintenance, maintenance) and access-status ready",
+      "result": "PASS",
+      "tile": {
+        "code": "eq-maintenance",
+        "displayName": "EQ & FAC Asset Management",
+        "pathBase": "/eq-maintenance",
+        "iconKey": "maintenance",
+        "sortOrder": 50
+      },
+      "access": "ready"
+    },
+    {
+      "id": "W10-eq-team-demo",
+      "title": "eq-team-demo: EQ GET /session 200 with the same roles and profileId equal to the binding claim; landing /eq/fleet",
+      "result": "PASS",
+      "status": 200,
+      "roles": [
+        "eq-maintenance:eq-team"
+      ],
+      "sections": [
+        {
+          "code": "eq",
+          "tabs": [
+            "fleet",
+            "jobs"
+          ]
+        },
+        {
+          "code": "fac",
+          "tabs": [
+            "dashboard",
+            "jobs"
+          ]
+        }
+      ],
+      "admin": false,
+      "landing": "/eq/fleet",
+      "capabilities": [
+        "read",
+        "jobWrite",
+        "jobComplete",
+        "statusSet",
+        "jobCancelOwn",
+        "evidenceAttach",
+        "sparePartUpdate",
+        "export"
+      ]
+    },
+    {
+      "id": "W08-eq-mgmt-demo",
+      "title": "eq-mgmt-demo: token carries the EQ audience, exactly the EQ roles and the binding claim from the ledger",
+      "result": "PASS",
+      "aud": [
+        "urn:cict-eng:eq-maintenance",
+        "urn:cict-eng:portal"
+      ],
+      "roles": [
+        "eq-maintenance:management"
+      ],
+      "bindingPresent": true
+    },
+    {
+      "id": "W09-eq-mgmt-demo",
+      "title": "eq-mgmt-demo: launcher tile \"EQ & FAC Asset Management\" (/eq-maintenance, maintenance) and access-status ready",
+      "result": "PASS",
+      "tile": {
+        "code": "eq-maintenance",
+        "displayName": "EQ & FAC Asset Management",
+        "pathBase": "/eq-maintenance",
+        "iconKey": "maintenance",
+        "sortOrder": 50
+      },
+      "access": "ready"
+    },
+    {
+      "id": "W10-eq-mgmt-demo",
+      "title": "eq-mgmt-demo: EQ GET /session 200 with the same roles and profileId equal to the binding claim; landing /eq/fleet",
+      "result": "PASS",
+      "status": 200,
+      "roles": [
+        "eq-maintenance:management"
+      ],
+      "sections": [
+        {
+          "code": "eq",
+          "tabs": [
+            "fleet",
+            "jobs"
+          ]
+        },
+        {
+          "code": "fac",
+          "tabs": [
+            "dashboard",
+            "jobs"
+          ]
+        }
+      ],
+      "admin": false,
+      "landing": "/eq/fleet",
+      "capabilities": [
+        "read",
+        "export"
+      ]
+    },
+    {
+      "id": "W08-fac-team-demo",
+      "title": "fac-team-demo: token carries the EQ audience, exactly the EQ roles and the binding claim from the ledger",
+      "result": "PASS",
+      "aud": [
+        "urn:cict-eng:eq-maintenance",
+        "urn:cict-eng:portal"
+      ],
+      "roles": [
+        "eq-maintenance:fac-team"
+      ],
+      "bindingPresent": true
+    },
+    {
+      "id": "W09-fac-team-demo",
+      "title": "fac-team-demo: launcher tile \"EQ & FAC Asset Management\" (/eq-maintenance, maintenance) and access-status ready",
+      "result": "PASS",
+      "tile": {
+        "code": "eq-maintenance",
+        "displayName": "EQ & FAC Asset Management",
+        "pathBase": "/eq-maintenance",
+        "iconKey": "maintenance",
+        "sortOrder": 50
+      },
+      "access": "ready"
+    },
+    {
+      "id": "W10-fac-team-demo",
+      "title": "fac-team-demo: EQ GET /session 200 with the same roles and profileId equal to the binding claim; landing /fac/dashboard",
+      "result": "PASS",
+      "status": 200,
+      "roles": [
+        "eq-maintenance:fac-team"
+      ],
+      "sections": [
+        {
+          "code": "eq",
+          "tabs": [
+            "fleet",
+            "jobs"
+          ]
+        },
+        {
+          "code": "fac",
+          "tabs": [
+            "dashboard",
+            "jobs"
+          ]
+        }
+      ],
+      "admin": false,
+      "landing": "/fac/dashboard",
+      "capabilities": [
+        "read",
+        "facWork",
+        "facOneTimeAdd",
+        "export"
+      ]
+    },
+    {
+      "id": "W08-eq-fac-team-demo",
+      "title": "eq-fac-team-demo: token carries the EQ audience, exactly the EQ roles and the binding claim from the ledger",
+      "result": "PASS",
+      "aud": [
+        "urn:cict-eng:eq-maintenance",
+        "urn:cict-eng:portal"
+      ],
+      "roles": [
+        "eq-maintenance:eq-team",
+        "eq-maintenance:fac-team"
+      ],
+      "bindingPresent": true
+    },
+    {
+      "id": "W09-eq-fac-team-demo",
+      "title": "eq-fac-team-demo: launcher tile \"EQ & FAC Asset Management\" (/eq-maintenance, maintenance) and access-status ready",
+      "result": "PASS",
+      "tile": {
+        "code": "eq-maintenance",
+        "displayName": "EQ & FAC Asset Management",
+        "pathBase": "/eq-maintenance",
+        "iconKey": "maintenance",
+        "sortOrder": 50
+      },
+      "access": "ready"
+    },
+    {
+      "id": "W10-eq-fac-team-demo",
+      "title": "eq-fac-team-demo: EQ GET /session 200 with the same roles and profileId equal to the binding claim; landing /eq/fleet",
+      "result": "PASS",
+      "status": 200,
+      "roles": [
+        "eq-maintenance:eq-team",
+        "eq-maintenance:fac-team"
+      ],
+      "sections": [
+        {
+          "code": "eq",
+          "tabs": [
+            "fleet",
+            "jobs"
+          ]
+        },
+        {
+          "code": "fac",
+          "tabs": [
+            "dashboard",
+            "jobs"
+          ]
+        }
+      ],
+      "admin": false,
+      "landing": "/eq/fleet",
+      "capabilities": [
+        "read",
+        "jobWrite",
+        "jobComplete",
+        "statusSet",
+        "jobCancelOwn",
+        "evidenceAttach",
+        "sparePartUpdate",
+        "facWork",
+        "facOneTimeAdd",
+        "export"
+      ]
+    },
+    {
+      "id": "W08-no-eq-demo",
+      "title": "no-eq-demo: no EQ audience, role or binding; no EQ tile; access-status denied; EQ answers 401",
+      "result": "PASS",
+      "aud": [
+        "urn:cict-eng:portal"
+      ],
+      "tile": false,
+      "access": "denied",
+      "eq": 401
+    },
+    {
+      "id": "W11",
+      "title": "Direct EQ deep link through the Portal origin returns the EQ shell (reload-safe)",
+      "result": "PASS",
+      "status": 200
+    },
+    {
+      "id": "W12",
+      "title": "Launcher health probe /eq-maintenance/health/live reaches the EQ host",
+      "result": "PASS",
+      "status": 200
+    },
+    {
+      "id": "W13",
+      "title": "Unsafe EQ request without X-CICT-CSRF: 403 csrf_invalid with X-CICT-CSRF-Invalid",
+      "result": "PASS",
+      "status": 403,
+      "code": "csrf_invalid"
+    },
+    {
+      "id": "W14",
+      "title": "Unsafe EQ request with the right CSRF value but a foreign Origin: 403 csrf_invalid",
+      "result": "PASS",
+      "status": 403,
+      "code": "csrf_invalid"
+    },
+    {
+      "id": "W15",
+      "title": "Unsafe EQ request with a forged CSRF value: 403 csrf_invalid",
+      "result": "PASS",
+      "status": 403
+    },
+    {
+      "id": "W16",
+      "title": "Unsafe EQ request with the Portal CSRF value (memory) and canonical Origin passes the browser check (route then 404)",
+      "result": "PASS",
+      "status": 404,
+      "code": "not_found"
+    },
+    {
+      "id": "W17",
+      "title": "Tampered token (role elevated, original signature) is 401",
+      "result": "PASS",
+      "status": 401
+    },
+    {
+      "id": "W18",
+      "title": "Cookie plus Authorization header (two credentials) is 401",
+      "result": "PASS",
+      "status": 401
+    },
+    {
+      "id": "W19",
+      "title": "Bearer header without the cookie is not a scheme (401)",
+      "result": "PASS",
+      "status": 401
+    },
+    {
+      "id": "W20 /eq-maintenance/eq/fleet?view=a&b=c",
+      "title": "Identity return-URL validation of /eq-maintenance/eq/fleet?view=a&b=c",
+      "result": "PASS",
+      "returned": "/eq-maintenance/eq/fleet?view=a&b=c",
+      "expected": "/eq-maintenance/eq/fleet?view=a&b=c"
+    },
+    {
+      "id": "W20 /eq-maintenance/fac/jobs?view=mywork&discipline=civil",
+      "title": "Identity return-URL validation of /eq-maintenance/fac/jobs?view=mywork&discipline=civil",
+      "result": "PASS",
+      "returned": "/eq-maintenance/fac/jobs?view=mywork&discipline=civil",
+      "expected": "/eq-maintenance/fac/jobs?view=mywork&discipline=civil"
+    },
+    {
+      "id": "W20 /eq-maintenance/eq/fleet?q=a%2Fb",
+      "title": "Identity return-URL validation of /eq-maintenance/eq/fleet?q=a%2Fb",
+      "result": "PASS",
+      "returned": "/",
+      "expected": "/"
+    },
+    {
+      "id": "W20 //evil.example/eq-maintenance",
+      "title": "Identity return-URL validation of //evil.example/eq-maintenance",
+      "result": "PASS",
+      "returned": "/",
+      "expected": "/"
+    },
+    {
+      "id": "W20 https://evil.example/eq-maintenance",
+      "title": "Identity return-URL validation of https://evil.example/eq-maintenance",
+      "result": "PASS",
+      "returned": "/",
+      "expected": "/"
+    },
+    {
+      "id": "W21",
+      "title": "PortalAdmin adds FAC Team to eq-team-demo; convergence Ready (desired revision increases)",
+      "result": "PASS",
+      "status": 200,
+      "revision": 2
+    },
+    {
+      "id": "W22",
+      "title": "The still-valid old token (EQ Team only) is refused as stale: 403 access_not_ready",
+      "result": "PASS",
+      "status": 403,
+      "code": "access_not_ready"
+    },
+    {
+      "id": "W23a",
+      "title": "The role replacement ended the Portal session (existing Portal behaviour): refresh refused",
+      "result": "PASS",
+      "refresh": 401
+    },
+    {
+      "id": "W23b",
+      "title": "After signing in again the new token carries EQ Team + FAC Team and EQ answers 200 with both roles",
+      "result": "PASS",
+      "login": 200,
+      "eq": 200,
+      "roles": [
+        "eq-maintenance:eq-team",
+        "eq-maintenance:fac-team"
+      ]
+    },
+    {
+      "id": "W24",
+      "title": "PortalAdmin revokes the only EQ role of fac-team-demo (projection converges inactive)",
+      "result": "PASS",
+      "status": 200,
+      "projection": {
+        "status": "Ready",
+        "desiredActive": false
+      }
+    },
+    {
+      "id": "W25",
+      "title": "Old token after revocation: 403 access_not_ready (inactive local profile)",
+      "result": "PASS",
+      "status": 403,
+      "code": "access_not_ready"
+    },
+    {
+      "id": "W26",
+      "title": "Revocation ended the session; after signing in again the token has no EQ audience: EQ 401, access-status denied, no tile",
+      "result": "PASS",
+      "refresh": 401,
+      "eq": 401,
+      "access": "denied"
+    },
+    {
+      "id": "W27",
+      "title": "PortalAdmin deactivates eq-mgmt-demo",
+      "result": "PASS",
+      "status": 204
+    },
+    {
+      "id": "W28",
+      "title": "Deactivated identity: the outstanding token is refused by EQ (inactive profile or no session)",
+      "result": "PASS",
+      "status": 403,
+      "code": "access_not_ready"
+    },
+    {
+      "id": "W29",
+      "title": "Deactivated identity cannot refresh the Portal session",
+      "result": "PASS",
+      "status": 401
+    },
+    {
+      "id": "W30",
+      "title": "Portal logout clears the session: EQ 401 and refresh refused",
+      "result": "PASS",
+      "logout": 204,
+      "eq": 401,
+      "refresh": 403
+    },
+    {
+      "id": "W31",
+      "title": "A signed-in browser cannot call the provisioning route (401 without the service credential)",
+      "result": "PASS",
+      "status": 401
+    },
+    {
+      "id": "W32",
+      "title": "Real issuer tokens (EQ-bearing and without EQ) handed to the old-consumer harness via the ignored runtime folder",
+      "result": "PASS"
+    }
+  ]
+}

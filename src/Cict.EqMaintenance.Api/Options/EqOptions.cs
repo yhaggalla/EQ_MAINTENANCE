@@ -23,9 +23,16 @@ public sealed class EqStorageOptions
     public string? RootPath { get; set; }
 }
 
+/// <summary>
+/// Server-to-server convergence from the Portal (API_CONTRACT s5). Disabled by default; when enabled the route
+/// <c>PUT /eq-maintenance/internal/provisioning/users/{subjectId}</c> is mapped and accepts only the runtime credential in
+/// <see cref="CredentialHeader"/> (the same header Identity's connector sends). The credential never comes from source.
+/// </summary>
 public sealed class EqProvisioningOptions
 {
     public const string Section = "EqProvisioning";
+    public const string CredentialHeader = "X-CICT-Provisioning-Credential";
+    public const int MinimumCredentialLength = 32;
     public bool Enabled { get; set; }
     public string? Credential { get; set; }
 }
@@ -76,8 +83,8 @@ public sealed class EqProvisioningOptionsValidator : IValidateOptions<EqProvisio
     public ValidateOptionsResult Validate(string? name, EqProvisioningOptions o)
     {
         var problems = new List<string>();
-        if (o.Enabled && (o.Credential is null || o.Credential.Length < 32))
-            problems.Add("EqProvisioning:Credential must be at least 32 characters when provisioning is enabled.");
+        if (o.Enabled && (o.Credential is null || o.Credential.Trim().Length < EqProvisioningOptions.MinimumCredentialLength || o.Credential != o.Credential.Trim()))
+            problems.Add("EqProvisioning:Credential must be at least 32 characters without surrounding spaces when provisioning is enabled.");
         return Validation.Result(problems);
     }
 }

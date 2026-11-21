@@ -42,11 +42,13 @@ public class ArchitectureTests
         Assert.DoesNotContain("Cict.EqMaintenance.AdminCli", Refs(Api));
 
     [Fact]
-    public void The_runtime_host_registers_no_authentication_handler_except_the_fail_closed_placeholder()
+    public void The_runtime_host_defines_no_authentication_handler_of_its_own()
     {
-        // Test authentication handlers live only in test projects (Master control, P04).
+        // P05: the only scheme is the shared CictEng.Auth cookie scheme from the contract package. Test authentication handlers
+        // live only in test projects (Master control, AUTH06).
         var handlers = Api.GetTypes().Where(t => !t.IsAbstract && typeof(IAuthenticationHandler).IsAssignableFrom(t)).Select(t => t.Name).ToList();
-        Assert.Equal(["UnconfiguredAuthenticationHandler"], handlers);
+        Assert.Empty(handlers);
+        Assert.Contains(Api.GetReferencedAssemblies(), r => r.Name == "CictEng.Auth");
         Assert.DoesNotContain(Api.GetTypes(), t => t.Name.Contains("TestAuth", StringComparison.OrdinalIgnoreCase) || t.Name.Contains("Bypass", StringComparison.OrdinalIgnoreCase));
     }
 
@@ -81,7 +83,7 @@ public class ArchitectureTests
     {
         var all = SourceFiles(".cs").ToList();
         var handlerFiles = all.Where(f => Regex.IsMatch(File.ReadAllText(f), @":\s*AuthenticationHandler<")).Select(Path.GetFileName).ToList();
-        Assert.Equal(["Authentication.cs"], handlerFiles);
+        Assert.Empty(handlerFiles);
         var anon = all.Where(f => File.ReadAllText(f).Contains("AllowAnonymous", StringComparison.Ordinal)).Select(Path.GetFileName).Order().ToList();
         Assert.Equal(["Endpoints.cs"], anon);
     }

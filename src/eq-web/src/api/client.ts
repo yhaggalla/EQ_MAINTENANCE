@@ -1,10 +1,14 @@
 import { apiUrl } from '../app/paths';
 import { ApiError, networkError, readProblem } from './errors';
+import type { PortalSession } from './portalSession';
 
 export interface ApiClientOptions {
   fetchImpl?: typeof fetch;
-  /** Returns the in-memory CSRF token for unsafe methods (wired in P05; never stored in web storage). */
-  getCsrfToken?: () => string | null;
+  /**
+   * Portal session recovery (P05). Supplies the in-memory CSRF value for unsafe methods, one shared refresh after a 401 and a
+   * fresh CSRF value after 403 csrf_invalid. Absent in the prototype build.
+   */
+  portal?: Pick<PortalSession, 'getCsrf' | 'forgetCsrf' | 'refresh'>;
   /** Called for every ApiError, for example to re-read the session after 403 feature_disabled. */
   onError?: (error: ApiError) => void;
 }
@@ -16,18 +20,28 @@ export interface ApiClient {
 
 /**
  * The only place that performs HTTP to the EQ API. Same-origin cookies, AbortSignal on every request, problem-details mapping.
- * It never sends credentials in a URL or header of its own: authentication is the HttpOnly Portal cookie.
+ * It never sends credentials in a URL or header of its own: authentication is the HttpOnly Portal cookie, and the CSRF value
+ * lives in memory only. A request is retried at most once: after one shared Portal refresh (401), or with a fresh CSRF value
+ * (403 with X-CICT-CSRF-Invalid). Both rejections happen before any endpoint runs, so a retry cannot duplicate a write.
  */
 export function createApiClient(options: ApiClientOptions = {}): ApiClient {
   const doFetch = options.fetchImpl ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
+  const portal = options.portal;
 
-  async function request<T>(method: string, path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  async function request<T>(method: string, path: string, body: unknown, signal: AbortSignal | undefined, allowRecovery: boolean): Promise<T> {
     const headers: Record<string, string> = { Accept: 'application/json' };
     const unsafe = method !== 'GET';
+    let csrf: string | null = null;
     if (unsafe) {
       headers['Content-Type'] = 'application/json';
-      const csrf = options.getCsrfToken?.();
-      if (csrf) headers['X-CICT-CSRF'] = csrf;
+      if (portal) {
+        try {
+          csrf = await portal.getCsrf();
+        } catch {
+          csrf = null; // no Portal session: the server answers 401 and the shell shows the sign-in state
+        }
+        if (csrf) headers['X-CICT-CSRF'] = csrf;
+      }
     }
     let response: Response;
     try {
@@ -35,6 +49,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
         method,
         headers,
         credentials: 'same-origin',
+        cache: 'no-store',
         signal: signal ?? null,
         body: unsafe && body !== undefined ? JSON.stringify(body) : null,
       });
@@ -44,6 +59,21 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       options.onError?.(err);
       throw err;
     }
+
+    if (allowRecovery && portal && response.status === 401) {
+      let recovered = true;
+      try {
+        await portal.refresh();
+      } catch {
+        recovered = false; // the refresh session has ended too: keep the EQ 401
+      }
+      if (recovered) return request<T>(method, path, body, signal, false);
+    }
+    if (allowRecovery && portal && response.status === 403 && response.headers.get('X-CICT-CSRF-Invalid') === 'true') {
+      portal.forgetCsrf(csrf);
+      return request<T>(method, path, body, signal, false);
+    }
+
     if (!response.ok) {
       const err = await readProblem(response);
       options.onError?.(err);
@@ -59,7 +89,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
   }
 
   return {
-    get: (path, signal) => request('GET', path, undefined, signal),
-    send: (method, path, body, signal) => request(method, path, body, signal),
+    get: (path, signal) => request('GET', path, undefined, signal, true),
+    send: (method, path, body, signal) => request(method, path, body, signal, true),
   };
 }

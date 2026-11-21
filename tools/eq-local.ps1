@@ -101,11 +101,18 @@ switch ($Action) {
             $env:ASPNETCORE_URLS = "http://127.0.0.1:$HostPort"
             $env:ConnectionStrings__EqMaintenance = Get-Connection
             $env:EqStorage__RootPath = $StorageRoot
+            # P05: the host's only scheme is the shared Portal cookie. Standalone it trusts the local same-origin Portal
+            # (tools\p05\eq-portal-local.ps1); without a Portal session every API call stays 401 (fail closed).
+            $env:EqHost__CanonicalOrigin = 'http://127.0.0.1:5174'
+            $env:SharedAuth__Issuer = 'http://127.0.0.1:5174/auth'
+            $env:SharedAuth__JwksAddress = 'http://127.0.0.1:5174/auth/.well-known/jwks.json'
+            $env:SharedAuth__AccessCookieName = 'CictEng.Access.Dev'
+            $env:SharedAuth__AllowInsecureHttpForDevelopment = 'true'
             try {
                 $dll = Join-Path $apiProject 'bin\Debug\net10.0\Cict.EqMaintenance.Api.dll'
                 $new += Start-Tracked 'host' 'dotnet' @($dll) $apiProject $HostPort
             } finally {
-                Remove-Item Env:\ConnectionStrings__EqMaintenance, Env:\EqStorage__RootPath, Env:\ASPNETCORE_URLS, Env:\ASPNETCORE_ENVIRONMENT -ErrorAction SilentlyContinue
+                Remove-Item Env:\ConnectionStrings__EqMaintenance, Env:\EqStorage__RootPath, Env:\ASPNETCORE_URLS, Env:\ASPNETCORE_ENVIRONMENT, Env:\EqHost__CanonicalOrigin, Env:\SharedAuth__Issuer, Env:\SharedAuth__JwksAddress, Env:\SharedAuth__AccessCookieName, Env:\SharedAuth__AllowInsecureHttpForDevelopment -ErrorAction SilentlyContinue
             }
         }
         if ($Web -or $Prototype) {
@@ -116,7 +123,7 @@ switch ($Action) {
         Save-State $new
         Write-Host 'Started:'
         $new | ForEach-Object { Write-Host ("  {0} pid {1} port {2}" -f $_.name, $_.pid, $_.port) }
-        if (-not $Prototype) { Write-Host "Host: http://127.0.0.1:$HostPort/eq-maintenance (fail closed: API answers 401 until P05 sign-in exists)" }
+        if (-not $Prototype) { Write-Host "Host: http://127.0.0.1:$HostPort/eq-maintenance (API answers 401 without a Portal session; use tools\p05\eq-portal-local.ps1 for sign-in)" }
         if ($Web -or $Prototype) { Write-Host "Web : http://127.0.0.1:$WebPort/eq-maintenance/" }
     }
 

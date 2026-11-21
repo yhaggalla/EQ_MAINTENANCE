@@ -28,4 +28,5 @@ public sealed class UserProfileRole
 {
     public Guid ProfileId { get; set; }
     public string RoleCode { get; set; } = "";
+    public DateTime GrantedUtc { get; set; }
 }

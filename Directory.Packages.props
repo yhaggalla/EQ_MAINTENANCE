@@ -12,6 +12,10 @@
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(EfVersion)" />
     <!-- Transitive of Microsoft.Data.SqlClient resolves to 9.0.11 (NU1902/NU1903 advisories); pinned upward directly. -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="$(EfVersion)" />
+    <!-- P05: shared Portal token contract (local package, see NuGet.config) and the ASP.NET Core 10 JwtBearer that replaces the
+         library's 8.0.15 dependency inside the net10.0 host (D-03 / PI-3, proven by the integration tests). -->
+    <PackageVersion Include="CictEng.Auth" Version="0.3.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="$(EfVersion)" />
     <PackageVersion Include="xunit.v3" Version="4.0.2" />
   </ItemGroup>
 </Project>

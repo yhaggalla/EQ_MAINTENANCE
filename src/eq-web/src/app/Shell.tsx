@@ -1,10 +1,14 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
 import { ApiError } from '../api/errors';
 import type { Session } from '../api/types';
+import { useDataSource } from './DataSourceContext';
 import { APP_NAME, EQ_JOBS_PARTS, Feature, hasFeature, permittedTabs, resolveLanding, tabRootForPath, writeLastRoute } from './features';
+import { PORTAL_HOME } from './paths';
+import { clearPortalRedirectGuard, portalNavigation, redirectToPortalSignIn } from './portalNav';
 import { useSession } from './session';
-import { AccessNotReadyState, ErrorState, LoadingState, NoAccessState, NotAvailableState, SignedOutState } from './states';
+import { AccessNotReadyState, ErrorState, LoadingState, NoAccessState, NotAvailableState, PortalAccessState, SignedOutState } from './states';
 
 const ROLE_LABEL: Record<string, string> = {
   'eq-maintenance:admin': 'Admin',
@@ -54,6 +58,7 @@ function TopBar({ session }: { session: Session }) {
           {readOnly ? <span className="chip chip-readonly">Read-only access</span> : null}
           <span className="user-name">{session.profile.displayName}</span>
           <span className="user-roles">{session.roles.map((r) => ROLE_LABEL[r] ?? r).join(', ')}</span>
+          <PortalControls />
         </div>
       </div>
       {section === 'eq' && pathname.startsWith('/eq/jobs') && hasFeature(session, Feature.EqJobsView) ? (
@@ -67,10 +72,63 @@ function TopBar({ session }: { session: Session }) {
   );
 }
 
+/** Return navigation to the Portal launcher and Portal sign-out (cookies are cleared by Identity, the CSRF value is forgotten). */
+function PortalControls() {
+  const ds = useDataSource();
+  const [busy, setBusy] = useState(false);
+  if (!ds.portal) return null;
+  const portal = ds.portal;
+  const signOut = async () => {
+    setBusy(true);
+    try {
+      await portal.logout();
+    } catch {
+      // Already signed out or the Portal is unreachable: the sign-in page shows the real state.
+    }
+    portalNavigation.assign('/login');
+  };
+  return (
+    <span className="portal-controls">
+      <a className="portal-link" href={PORTAL_HOME}>Portal</a>
+      <button type="button" className="btn btn-small" onClick={() => void signOut()} disabled={busy}>Sign out</button>
+    </span>
+  );
+}
+
+/**
+ * After EQ answered 401 (and the API client's one shared Portal refresh did not help), ask the Portal which state applies:
+ * signed-out goes to the Portal sign-in once, everything else is explained on the page.
+ */
+function UnauthenticatedState({ returnPath }: { returnPath: string }) {
+  const ds = useDataSource();
+  const portal = ds.portal;
+  const status = useQuery({
+    queryKey: ['portal-access-status', returnPath],
+    queryFn: async ({ signal }) => {
+      const access = await portal!.accessStatus(signal);
+      // Signed out: go to the Portal sign-in once (loop-guarded); the page explains if the guard stops it.
+      const redirected = access.status === 'signed-out' && redirectToPortalSignIn(returnPath);
+      return { access, redirected };
+    },
+    enabled: !!portal,
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  if (!portal || status.isError) return <SignedOutState returnPath={returnPath} />;
+  if (status.isPending || status.data.redirected) return <LoadingState label="Opening the Portal sign-in" />;
+  return <PortalAccessState access={status.data.access} returnPath={returnPath} onRetry={() => void status.refetch()} />;
+}
+
 /** Root layout: session bootstrap, sign-in / not-ready / error states, top bar and the routed content. */
 export function ShellLayout({ banner }: { banner?: ReactNode }) {
   const { data: session, error, isPending, refetch } = useSession();
   const location = useLocation();
+
+  useEffect(() => {
+    if (session) clearPortalRedirectGuard();
+  }, [session]);
 
   const profileId = session?.profile.profileId;
   useEffect(() => {
@@ -84,8 +142,8 @@ export function ShellLayout({ banner }: { banner?: ReactNode }) {
   if (isPending) body = <LoadingState label="Loading your access" />;
   else if (error) {
     const api = error instanceof ApiError ? error : null;
-    if (api?.isUnauthenticated) body = <SignedOutState returnPath={location.pathname + location.search} />;
-    else if (api?.code === 'access_not_ready') body = <AccessNotReadyState onRetry={() => void refetch()} />;
+    if (api?.isUnauthenticated) body = <UnauthenticatedState returnPath={location.pathname + location.search} />;
+    else if (api?.code === 'access_not_ready') body = <AccessNotReadyState onRetry={() => void refetch()} correlationId={api.correlationId} />;
     else body = <ErrorState error={error} onRetry={() => void refetch()} />;
   } else if (session.access.noAccess) body = <NoAccessState />;
   else body = <Outlet context={session} />;

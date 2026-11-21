@@ -54,6 +54,9 @@ code { font-family: var(--mono); font-size: 0.9em; }
 .user-roles { color: #dcecf5; }
 .chip { border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.75rem; font-weight: 700; }
 .chip-readonly { background: #dcecf5; color: var(--navy-950); }
+.portal-controls { display: inline-flex; align-items: center; gap: 0.5rem; }
+.portal-link { color: #fff; font-weight: 600; }
+.btn-small { padding: 0.2rem 0.6rem; font-size: 0.8rem; }
 
 .subtabs { display: flex; flex-wrap: wrap; gap: 0.25rem; background: var(--navy-800); padding: 0.3rem 1rem; }
 .subtab { color: #dcecf5; text-decoration: none; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.85rem; }

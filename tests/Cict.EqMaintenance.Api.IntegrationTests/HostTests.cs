@@ -150,7 +150,7 @@ public class SubpathHostTests : IClassFixture<EqFactory>
     }
 
     [Fact]
-    public async Task Provisioning_route_is_not_mapped_in_the_foundation_phase()
+    public async Task Provisioning_route_is_not_mapped_while_provisioning_is_disabled()
     {
         var r = await _client.SendAsync(Req(HttpMethod.Put, "/eq-maintenance/internal/provisioning/users/4b1d3f10-5c33-4d6a-9d1c-0a2f6f3e9a11"));
         Assert.Equal(HttpStatusCode.NotFound, r.StatusCode);

@@ -1,32 +1,47 @@
-using System.Text.Encodings.Web;
-using Cict.EqMaintenance.Api.Http;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.Extensions.Options;
+using CictEng.Auth;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace Cict.EqMaintenance.Api.Security;
 
+/// <summary>
+/// Shared Portal authentication (P05). The only scheme in the runtime host is the CictEng.Auth cookie scheme for audience
+/// <c>urn:cict-eng:eq-maintenance</c>: RS256 over the Portal's direct JWKS, one HttpOnly cookie (an Authorization header next to
+/// it is rejected), strict claim profile, unknown audiences and roles rejected. There is no development bypass, header or query
+/// override; automated tests register their own scheme in the test project only.
+/// </summary>
 public static class EqAuthentication
 {
-    /// <summary>
-    /// Placeholder scheme until P05 registers the shared Portal JWT validation (cookie-only, audience urn:cict-eng:eq-maintenance).
-    /// It never produces an identity, so every protected endpoint fails closed with 401. There is deliberately no developer
-    /// bypass, header or query override in the runtime host; automated tests register their own scheme in the test project only.
-    /// </summary>
-    public const string UnconfiguredScheme = "EqSharedAuthNotConfigured";
-
+    public const string Audience = "urn:cict-eng:eq-maintenance";
+    public const string Scheme = SharedAuthContract.AuthenticationScheme;
     public const string SubjectClaim = "sub";
-    public const string BindingClaim = "cict:binding:eq-maintenance:local_user_id";
-}
+    public const string BindingClaim = SharedAuthContract.EqMaintenanceLocalUserIdClaim;
 
-public sealed class UnconfiguredAuthenticationHandler(
-    IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)
-    : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
-{
-    protected override Task<AuthenticateResult> HandleAuthenticateAsync() => Task.FromResult(AuthenticateResult.NoResult());
+    /// <summary>
+    /// Registers CictEng.Auth validation from the <c>SharedAuth</c> configuration section. Startup fails when the section is
+    /// missing or incoherent, when it names any audience other than EQ's, or when the referenced contract version does not
+    /// know the EQ audience (RC-13: an older CictEng.Auth refuses the audience, so the host fails closed).
+    /// </summary>
+    public static IServiceCollection AddEqSharedAuthentication(this IServiceCollection services, IConfiguration configuration)
+    {
+        var audience = configuration[$"{SharedAuthOptions.SectionName}:Audience"];
+        if (!string.Equals(audience, Audience, StringComparison.Ordinal))
+            throw new InvalidOperationException($"{SharedAuthOptions.SectionName}:Audience must be {Audience}.");
 
-    protected override Task HandleChallengeAsync(AuthenticationProperties properties) =>
-        ProblemWriter.WriteAsync(Context, StatusCodes.Status401Unauthorized, "unauthenticated", "Sign in through the CICT Engineering Portal to use this application.");
-
-    protected override Task HandleForbiddenAsync(AuthenticationProperties properties) =>
-        ProblemWriter.WriteAsync(Context, StatusCodes.Status403Forbidden, "forbidden_role", "You do not have access to this resource.");
+        services.AddCictEngSharedJwtValidation(configuration);
+        services.PostConfigure<JwtBearerOptions>(Scheme, options =>
+        {
+            var validated = options.Events.OnTokenValidated;
+            options.Events.OnTokenValidated = async context =>
+            {
+                await validated(context);
+                if (context.Result is not null) return; // the shared profile validator already failed the token
+                // Defence in depth: Identity issues no application audience while a password change is pending, so an
+                // EQ-audience token that still carries the flag is treated as no session.
+                var pending = context.Principal?.FindFirst(SharedAuthContract.PasswordChangeRequiredClaim)?.Value;
+                if (!string.Equals(pending, "false", StringComparison.OrdinalIgnoreCase))
+                    context.Fail("A password change is pending or the flag is malformed.");
+            };
+        });
+        return services;
+    }
 }

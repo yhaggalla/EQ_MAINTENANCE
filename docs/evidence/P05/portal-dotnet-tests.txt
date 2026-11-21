@@ -1,0 +1,15 @@
+== tests/CictEng.Auth.Tests
+Passed!  - Failed:     0, Passed:    31, Skipped:     0, Total:    31, Duration: 6 s - CictEng.Auth.Tests.dll (net8.0)
+== tests/Portal.Host.Tests
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 40 ms - Portal.Host.Tests.dll (net8.0)
+== tests/CictEng.Architecture.Tests
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 106 ms - CictEng.Architecture.Tests.dll (net8.0)
+== tests/CictEng.Identity.Tests
+Passed!  - Failed:     0, Passed:    39, Skipped:     0, Total:    39, Duration: 16 s - CictEng.Identity.Tests.dll (net8.0)
+== tests/CictEng.Identity.IntegrationTests
+Passed!  - Failed:     0, Passed:    49, Skipped:     0, Total:    49, Duration: 58 s - CictEng.Identity.IntegrationTests.dll (net8.0)
+== tests/CictEng.Phase1.IntegrationTests
+== tests/CictEng.Phase1.IntegrationTests (not in CictEng.Portal.sln; references UMMS and PayPrep source)
+NOT RUN: compile error CS7036 in Phase1IntegratedSsoTests.cs line 271 (UMMS UserSessionSnapshot now requires AccountAuthority) - pre-existing drift, unrelated to P05. Built with --artifacts-path outside the consumer repos; 0 consumer files touched.
+
+All runs: SDK 8.0.428 (the Portal's toolchain) via a transient global.json in the Portal root, removed afterwards. portal-web: vitest 11/11, eslint PASS, tsc -b PASS (re-run after the isSafePortalReturn fix).

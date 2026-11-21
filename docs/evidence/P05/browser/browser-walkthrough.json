@@ -1,0 +1,109 @@
+{
+  "generatedUtc": "2026-11-21T14:29:32.576Z",
+  "results": [
+    {
+      "id": "B1.1",
+      "title": "An unauthenticated EQ deep link goes to the Portal sign-in once, carrying the deep link as returnUrl",
+      "result": "PASS",
+      "location": "/login?returnUrl=%2Feq-maintenance%2Feq%2Fequipment%2F0b6e3c1e-6a43-4f0e-9d1c-2c9f6fd0a111%3Fmode%3Dtechnical%26panel%3DspareParts"
+    },
+    {
+      "id": "B1.2",
+      "title": "Signing in returns to the same EQ deep link (query kept) without a second password; EQ shell shows the Equipment page",
+      "result": "PASS",
+      "location": "/eq-maintenance/eq/equipment/0b6e3c1e-6a43-4f0e-9d1c-2c9f6fd0a111?mode=technical&panel=spareParts",
+      "heading": "Equipment"
+    },
+    {
+      "id": "B1.3",
+      "title": "EQ top bar shows the synthetic profile, both roles and the EQ/FAC section switch",
+      "result": "PASS",
+      "chip": "Synthetic eq-fac-team-demoEQ Team, FAC TeamPortalSign out"
+    },
+    {
+      "id": "B1.4",
+      "title": "No token or CSRF value in localStorage/sessionStorage and the session cookies are HttpOnly (not visible to script)",
+      "result": "PASS"
+    },
+    {
+      "id": "B1.5",
+      "title": "Reloading the deep link keeps the route (session restored from the HttpOnly cookie)",
+      "result": "PASS",
+      "location": "/eq-maintenance/eq/equipment/0b6e3c1e-6a43-4f0e-9d1c-2c9f6fd0a111?mode=technical&panel=spareParts"
+    },
+    {
+      "id": "B1.6",
+      "title": "Return navigation: the Portal launcher shows the registry tile \"EQ & FAC Asset Management\" (ampersand rendered as text)",
+      "result": "PASS",
+      "tiles": [
+        {
+          "href": "/eq-maintenance",
+          "text": "eq-maintenanceEQ & FAC Asset ManagementOpen your authorized workspace"
+        }
+      ]
+    },
+    {
+      "id": "B1.7",
+      "title": "The tile opens EQ at the role default landing (EQ Fleet for EQ Team + FAC Team)",
+      "result": "PASS",
+      "location": "/eq-maintenance/eq/fleet"
+    },
+    {
+      "id": "B1.8",
+      "title": "Sign out from EQ ends the Portal session and shows the Portal sign-in",
+      "result": "PASS",
+      "location": "/login"
+    },
+    {
+      "id": "B1.9",
+      "title": "After sign-out an EQ page sends the user to the Portal sign-in again",
+      "result": "PASS",
+      "location": "/login?returnUrl=%2Feq-maintenance%2Feq%2Ffleet"
+    },
+    {
+      "id": "B1-console",
+      "title": "B1: no unexpected browser console errors",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "id": "B2.1",
+      "title": "A Portal user without an EQ role is stopped by the Portal launch check (\"Application not available\")",
+      "result": "PASS",
+      "location": "/login?returnUrl=%2Feq-maintenance%2Feq%2Ffleet"
+    },
+    {
+      "id": "B2.2",
+      "title": "Typing the EQ URL directly: EQ answers 401 and shows the Portal access status \"denied\" (no data, link back to the Portal)",
+      "result": "PASS",
+      "location": "/eq-maintenance/eq/fleet"
+    },
+    {
+      "id": "B2-console",
+      "title": "B2: no unexpected browser console errors",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "id": "B3.1",
+      "title": "EQ Admin returns to an Admin deep link and sees the Admin tab (EQ authority only)",
+      "result": "PASS",
+      "location": "/eq-maintenance/admin/access",
+      "tabs": [
+        "Admin"
+      ]
+    },
+    {
+      "id": "B3.2",
+      "title": "The EQ Admin is not a PortalAdmin: the Portal administration page is denied",
+      "result": "PASS",
+      "location": "/admin"
+    },
+    {
+      "id": "B3-console",
+      "title": "B3: no unexpected browser console errors",
+      "result": "PASS",
+      "errors": []
+    }
+  ]
+}

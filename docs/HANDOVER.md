@@ -1,5 +1,81 @@
 # Handover
 
+## P05 Portal sign-in and provisioning - 21 November 2026
+
+**Runtime record:** client Claude Code subagent eq-build-opus-high, model claude-opus-5-5, effort high (per agent definition). Recommended profile Claude Code claude-opus-5-5 high (matches). One interruption by an API usage limit; resumed by the orchestrator, no decision taken in between. No fallback or escalation. Exact prompt: `docs/runs/P05-20261121-1857.md`.
+
+**Outcome:** complete locally; builder checks only (no independent review). **Cross-app compatibility exit OPEN** (deployed consumer versions unknown, Safety bump is a proposal). Verification reached: source review, automated tests, local same-origin HTTP and headless-browser walkthroughs with synthetic users on disposable databases. Not reached: target environment, deployed consumers, production sign-in acceptance. Nothing committed, pushed, published or deployed.
+
+**Requirement IDs:** S11, S13, S15, S17; AUTH01-AUTH07 (AUTH07 local part only); ACC05; PORTAL_INTEGRATION_PLAN A-1..A-5, I-1..I-10, W-1..W-4, E-1..E-7, RC-1..RC-19 (RC-17 deferred with the scripts), PI-3, PI-6. Decisions D-251..D-261.
+
+### Changed files - Portal `F:\CODEX\CICT-ENG_MAIN_PAGE`, branch `feature/eq-maintenance-p05` from `47f7bd9` (uncommitted)
+
+Modified: `src/CictEng.Auth/CictEng.Auth.csproj` (0.3.0), `src/CictEng.Auth/PACKAGE_README.md`, `src/CictEng.Auth/SharedAuthContract.cs`, `src/CictEng.Identity/Authentication/IdentityRuntimeExtensions.cs`, `src/CictEng.Identity/Endpoints/IdentityAdministrationEndpoints.cs` (access-status denied when disabled), `src/CictEng.Identity/Persistence/AuditEventWriter.cs`, `src/CictEng.Identity/Persistence/IdentityCatalogSeeder.cs`, `src/CictEng.Identity/Provisioning/ApplicationProjectionService.cs` (role ordering fix), `src/CictEng.Identity/Security/IdentityReturnUrlValidator.cs`, `src/CictEng.Identity/appsettings.json` (EqMaintenanceProvisioning disabled, no values), `src/portal-web/src/App.tsx`, `src/portal-web/src/App.test.tsx`, `src/portal-web/src/portalApi.ts`, `src/portal-web/vite.config.ts`, `tests/CictEng.Auth.Tests/SharedAuthContractTests.cs`, `tests/CictEng.Identity.IntegrationTests/IdentityWebApplicationFactory.cs`, `tests/CictEng.Identity.Tests/IdentityDatabaseTests.cs`.
+New: `src/CictEng.Identity/Persistence/Migrations/20261121190000_AddEqMaintenanceApplicationRegistry.cs` (+ `.Designer.cs`), `src/CictEng.Identity/Provisioning/EqMaintenanceProvisioningConnector.cs`, `src/CictEng.Identity/Provisioning/EqMaintenanceProvisioningOptions.cs`, `tests/CictEng.Identity.IntegrationTests/EqMaintenancePortalOnboardingTests.cs`.
+Deployment scripts `scripts/build-production-packages.ps1`, `scripts/deploy-production-release.ps1`, `scripts/final-identity-live-deploy.ps1`: edited during the run to add `eq-maintenance` to their root-exclusion lists (plan R-1/R-2/R-6, so a Portal root deploy, backup restore or live-deploy clear cannot delete a future `C:\inetpub\CictEngPortal\eq-maintenance` folder), only parse-checked, **never executed**, then **reverted** on the orchestrator's instruction because local integration does not need them (D-258). They are unchanged against `47f7bd9`. The transient `global.json` (SDK 8.0.428) used for Portal builds was removed.
+
+### Changed files - EQ `F:\CODEX\EQ_MAINTENANCE`, `main` at `8ef05af` (uncommitted)
+
+Modified: `Cict.EqMaintenance.sln`, `Directory.Packages.props`, `src/Cict.EqMaintenance.Api/{Cict.EqMaintenance.Api.csproj, Program.cs, appsettings.json, appsettings.Example.json, Endpoints/Endpoints.cs, Http/ProblemWriter.cs, Options/EqOptions.cs, Security/Authentication.cs}`, `src/Cict.EqMaintenance.Domain/Users/UserProfile.cs`, `src/Cict.EqMaintenance.Infrastructure/Persistence/{EqDbContext.cs, Migrations/EqDbContextModelSnapshot.cs}`, `src/eq-web/vite.config.ts`, `src/eq-web/src/{main.tsx, api/client.ts, api/client.test.ts, api/dataSource.ts, app/Shell.tsx, app/paths.ts, app/paths.test.ts, app/shell.test.tsx, app/states.tsx, styles/app.css}`, `tests/Cict.EqMaintenance.Api.IntegrationTests/{HostTests.cs, TestInfrastructure.cs}`, `tests/Cict.EqMaintenance.Architecture.Tests/ArchitectureTests.cs`, `tools/eq-local.ps1`.
+New: `NuGet.config`, `packages/CictEng.Auth.0.3.0.nupkg` (re-packed by the orchestrator from the clean Portal commit `2c333cd` on branch `feature/eq-maintenance-p05`, sha256 c78ae6a9a70a30d92ade23be1e514f5afc93ba4418f9a9a66bc3e5ebbe13cf68, manifest `docs/evidence/P05/cicteng-auth-0.3.0-release-manifest.json`; the earlier diagnostic build was 393753e7...), `packages/CictEng.Auth.0.2.1.nupkg` (from the Safety repo, de4a5a8df654a71ed6e94df462d490bfc380a76f20940a37c22e3ca71abf42b3), `src/Cict.EqMaintenance.Api/Endpoints/ProvisioningEndpoint.cs`, `src/Cict.EqMaintenance.Api/Security/BrowserRequestSecurity.cs`, `src/Cict.EqMaintenance.Application/Provisioning/ProvisioningContracts.cs`, `src/Cict.EqMaintenance.Domain/Audit/AuditEntry.cs`, `src/Cict.EqMaintenance.Domain/Users/ProvisioningEvent.cs`, `src/Cict.EqMaintenance.Infrastructure/Provisioning/UserProfileProvisioner.cs`, `src/Cict.EqMaintenance.Infrastructure/Persistence/Migrations/20261121135012_ProvisioningLedgerAndAudit.cs` (+ `.Designer.cs`), `src/eq-web/src/api/portalSession.ts`, `src/eq-web/src/api/portalSession.test.ts`, `src/eq-web/src/app/portalNav.ts`, `tests/Cict.EqMaintenance.Api.IntegrationTests/{SharedAuthTests.cs, SharedAuthTokens.cs, ProvisioningTests.cs}`, `tests/Cict.EqMaintenance.SharedAuthCompatibility.Tests/` (csproj, `OldConsumerCompatibilityTests.cs`, `LiveIssuerTokenTests.cs`), `tools/p05/` (`eq-portal-local.ps1`, `PortalLocalBootstrap/`, `walkthrough.mjs`, `browser-walkthrough.mjs`), `docs/evidence/P05/` (below). Docs: this entry, `docs/IMPLEMENTATION_STATUS.md`, `docs/DECISIONS.md` (D-251..D-261). The existing `src/eq-web/src/app/shell.test.tsx` 3D-dependency test got a 30 s timeout (cold drei import exceeded 5 s once in validate; not functional).
+
+### What it does
+
+- **Shared contract 0.3.0:** EQ audience, `eq-maintenance:admin|management|eq-team|fac-team`, binding claim; 5 audiences / 23 roles; unknown audiences and roles still reject the whole token; consumers keep only their own roles.
+- **Identity:** registry row disabled (display name "EQ & FAC Asset Management", `/eq-maintenance`, icon `maintenance`, order 50) plus four non-delegable roles in the seeder and in an idempotent migration for existing databases; EQ connector (`EqMaintenanceProvisioning`, default off); access-status `denied` while the application is disabled; multi-role projections now count as ready (D-257).
+- **portal-web:** EQ proxy routes and health probe, crane icon, D-20 deep-link queries kept through sign-in.
+- **EQ host:** only the CictEng.Auth cookie scheme; CSRF/Origin on all authenticated unsafe requests except provisioning; provisioning convergence with ledger and audit; JSON 404 for `/internal/*` when disabled.
+- **EQ SPA:** memory-only CSRF, one shared refresh, CSRF retry, Portal access states, one-time sign-in redirect with loop guard, Portal link and Sign out.
+- **Local run:** `.\tools\p05\eq-portal-local.ps1 Start|Status|Stop`, then `node tools/p05/walkthrough.mjs <out.json>` and `node tools/p05/browser-walkthrough.mjs <dir>` (wait 60 s between them for the Identity sign-in rate limit). Secrets stay in ignored `tmp/p05-runtime` and are never printed; Stop drops both databases and deletes the secrets.
+
+### Checks run and results
+
+| Check | Result |
+| --- | --- |
+| EQ `tools/validate.ps1` (build with warnings as errors + NuGet audit, all .NET tests incl. disposable LocalDB, web typecheck, lint, tests, host build, bundle guard) | **PASS**; .NET 246 total, 245 passed, 1 skipped (live-token test needs a running Portal); web 43/43 |
+| EQ old-consumer harness with real issuer tokens during the local run | 15/15 (live test ran) |
+| Portal `CictEng.Auth.Tests` / `CictEng.Identity.Tests` / `CictEng.Identity.IntegrationTests` / `Portal.Host.Tests` / `CictEng.Architecture.Tests` (SDK 8.0.428) | 31/31, 39/39, 49/49 (21 new EQ onboarding tests), 2/2, 2/2 |
+| Portal `CictEng.Phase1.IntegrationTests` (outside the solution) | NOT RUN: pre-existing compile error against current UMMS source (built with `--artifacts-path` outside the consumer repos; 0 consumer files touched) |
+| portal-web vitest / eslint / `tsc -b` | 11/11, PASS, PASS |
+| Local same-origin HTTP walkthrough | 65/65 (`docs/evidence/P05/walkthrough-http.json`) |
+| Local headless-Chrome walkthrough | 16/16, 8 screenshots (`docs/evidence/P05/browser/`) |
+| EQ projection state at the end of the run | 5 profiles / 5 subjects; 5 created + 3 updated events; 8 `provisioning.converge` audit rows (`docs/evidence/P05/eq-db-state.txt`) |
+| Secrets scan of run logs and evidence (JWT and generated-password patterns) | 0 hits |
+
+Defects found by running and fixed: RC-19 failed until the Identity role-ordering fix; browser B1.2 failed until the portal-web query fix. Two earlier walkthrough runs failed on script assumptions (sign-in rate limit; role replacement ends sessions by design) and were rerun on fresh databases.
+
+### Shared-token consumer matrix (AUTH07)
+
+| Consumer | How it gets CictEng.Auth | Latest local release bundle (Portal `artifacts/`) | Old validator + EQ-bearing token | Action |
+| --- | --- | --- | --- | --- |
+| Identity/Portal | project reference | 0.2.1+caf7afd (`all-apps-production-20261005-145350`) | rejected (RC-1, synthetic and real issuer token) | release 0.3.0 with the registry migration, application disabled |
+| UMMS | source ProjectReference to the Portal tree | 0.2.1+be0e8ed (`umms-payprep-safety-production-20261014-100215`) | rejected | owner rebuilds from committed 0.3.0 source and redeploys |
+| PayPrep (+ 4 snapshot folders) | source ProjectReference | 0.2.1+be0e8ed | rejected | same; snapshots must not be released from a pre-0.3.0 checkout |
+| Safety | `PackageReference 0.2.1` | 0.2.1+d00038f | rejected | `docs/evidence/P05/safety-cicteng-auth-0.3.0.patch` (proposal, not applied) |
+| EQ | `PackageReference 0.3.0` | n/a | host refuses to start on 0.2.1 (RC-13) | proven on ASP.NET Core 10 |
+
+Tokens without EQ claims are accepted by 0.2.1 exactly as today (RC-2/RC-3, also with a real issuer token), so steps 1-2 of the rollout are safe while `eq-maintenance` stays disabled. **Gate G1 (deployed `CictEng.Auth.dll` >= 0.3.0 in every validating consumer) is unmet**; bundles are not proof of deployment (U-13).
+
+### Open issues and impact
+
+1. **Cross-app exit open:** deployed versions unknown (U-13); Safety bump and UMMS/PayPrep rebuilds need their owners. Do not enable `eq-maintenance` in any shared environment before G1 is evidenced.
+2. **Deployment scripts (R-1/R-2/R-6, RC-17):** reverted per instruction; must add `eq-maintenance` to the root exclusions before EQ's first deployment (P12), otherwise a Portal root deploy or the final-identity live deploy deletes the EQ folder.
+3. **Release package:** `packages/CictEng.Auth.0.3.0.nupkg` is a diagnostic build from an uncommitted tree; after the Portal commit, re-pack clean, replace the file, clear the `cicteng.auth/0.3.0` NuGet cache entry and update the checksum.
+4. **Pre-existing Portal toolchain issue:** `tests/CictEng.Identity.Tests/LegacyMigrationToolTests.cs` does not compile with the .NET 10 SDK (C# 14 span `Reverse()`); the Portal has no SDK pin. Owner decision (pin SDK 8 or adjust the test); P05 used a transient pin and removed it.
+5. `CictEng.Phase1.IntegrationTests` no longer compiles against current UMMS source (pre-existing; not in the solution).
+6. Existing multi-role projections written before D-257(b) keep an unsorted `DesiredRolesJson` until their next change; any affected PayPrep/Safety user stays without that app's claims until then (Portal owner to decide on a one-off re-queue).
+7. EQ has no business write endpoint before P06: Management/FAC/EQ write denials are proven with probe endpoints in automated tests only; the live CSRF check used an unknown API route.
+8. The static Portal login-page application list (`LOGIN_APPLICATIONS`) is unchanged by plan; update it in the release that enables EQ.
+9. No independent review yet (R03).
+
+### Git
+
+EQ `main` at `8ef05af` plus the uncommitted changes above; Portal `feature/eq-maintenance-p05` at `47f7bd9` plus uncommitted changes (user branch `feature/option-b-provisioning-and-login-redesign` untouched). Not pushed. The orchestrator commits.
+
+### Next prompt
+
+**R03** Identity and compatibility review (read-only, both repositories).
+
 ## P04 application foundation - 21 November 2026
 
 **Runtime record:** client Claude Code subagent eq-build-sonnet-medium, model claude-sonnet-5-5, effort medium (per agent definition). Recommended profile for P04: Claude Code claude-sonnet-5-5 medium (matches). No fallback or escalation.

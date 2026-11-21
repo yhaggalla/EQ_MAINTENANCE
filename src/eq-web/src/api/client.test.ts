@@ -44,14 +44,65 @@ describe('api client', () => {
     expect(error.message).not.toContain('10.0.0.1');
   });
 
-  it('sends the CSRF header on unsafe methods only when a token is supplied', async () => {
+  it('sends the in-memory CSRF value on unsafe methods only', async () => {
     const fetchImpl = vi.fn(async () => new Response(null, { status: 204 }));
-    const client = createApiClient({ fetchImpl: fetchImpl as unknown as typeof fetch, getCsrfToken: () => 'tok' });
+    const portal = { getCsrf: vi.fn(async () => 'tok'), forgetCsrf: vi.fn(), refresh: vi.fn(async () => undefined) };
+    const client = createApiClient({ fetchImpl: fetchImpl as unknown as typeof fetch, portal });
     await client.send('POST', '/x', { a: 1 });
     const headers = (fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].headers as Record<string, string>;
     expect(headers['X-CICT-CSRF']).toBe('tok');
     await client.get('/session').catch(() => undefined);
     const getHeaders = (fetchImpl.mock.calls[1] as unknown as [string, RequestInit])[1].headers as Record<string, string>;
     expect(getHeaders['X-CICT-CSRF']).toBeUndefined();
+    expect(portal.getCsrf).toHaveBeenCalledTimes(1);
+  });
+
+  it('refreshes the Portal session once after a 401 and retries the request once', async () => {
+    const responses = [json(401, { code: 'unauthenticated' }), json(200, { ok: 1 }, 'application/json')];
+    const fetchImpl = vi.fn(async () => responses.shift()!);
+    const portal = { getCsrf: vi.fn(async () => 'tok'), forgetCsrf: vi.fn(), refresh: vi.fn(async () => undefined) };
+    const client = createApiClient({ fetchImpl: fetchImpl as unknown as typeof fetch, portal });
+    await expect(client.get('/session')).resolves.toEqual({ ok: 1 });
+    expect(portal.refresh).toHaveBeenCalledTimes(1);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the EQ 401 when the Portal refresh session has ended, and never loops', async () => {
+    const fetchImpl = vi.fn(async () => json(401, { code: 'unauthenticated', correlationId: 'c-401' }));
+    const portal = { getCsrf: vi.fn(async () => 'tok'), forgetCsrf: vi.fn(), refresh: vi.fn(async () => { throw new Error('refresh refused'); }) };
+    const client = createApiClient({ fetchImpl: fetchImpl as unknown as typeof fetch, portal });
+    const error = (await client.get('/session').catch((e: unknown) => e)) as ApiError;
+    expect([error.status, error.code, error.correlationId]).toEqual([401, 'unauthenticated', 'c-401']);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(portal.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('a second 401 after a successful refresh is final (one retry only)', async () => {
+    const fetchImpl = vi.fn(async () => json(401, { code: 'unauthenticated' }));
+    const portal = { getCsrf: vi.fn(async () => 'tok'), forgetCsrf: vi.fn(), refresh: vi.fn(async () => undefined) };
+    const client = createApiClient({ fetchImpl: fetchImpl as unknown as typeof fetch, portal });
+    const error = (await client.get('/session').catch((e: unknown) => e)) as ApiError;
+    expect(error.status).toBe(401);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(portal.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('fetches a fresh CSRF value after 403 csrf_invalid and retries once, but not after other 403 answers', async () => {
+    const csrfInvalid = () => new Response(JSON.stringify({ code: 'csrf_invalid' }), { status: 403, headers: { 'content-type': 'application/problem+json', 'X-CICT-CSRF-Invalid': 'true' } });
+    const responses = [csrfInvalid(), new Response(null, { status: 204 })];
+    const fetchImpl = vi.fn(async () => responses.shift()!);
+    let value = 'old';
+    const portal = { getCsrf: vi.fn(async () => value), forgetCsrf: vi.fn(() => { value = 'new'; }), refresh: vi.fn(async () => undefined) };
+    const client = createApiClient({ fetchImpl: fetchImpl as unknown as typeof fetch, portal });
+    await client.send('POST', '/x', {});
+    expect(portal.forgetCsrf).toHaveBeenCalledWith('old');
+    const second = (fetchImpl.mock.calls[1] as unknown as [string, RequestInit])[1].headers as Record<string, string>;
+    expect(second['X-CICT-CSRF']).toBe('new');
+
+    const forbidden = vi.fn(async () => json(403, { code: 'forbidden_role' }));
+    const strict = createApiClient({ fetchImpl: forbidden as unknown as typeof fetch, portal });
+    const error = (await strict.send('POST', '/x', {}).catch((e: unknown) => e)) as ApiError;
+    expect(error.code).toBe('forbidden_role');
+    expect(forbidden).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    P05 local-only tool: creates, bootstraps and drops an ISOLATED disposable Identity database for the same-origin Portal -> EQ
+    walkthrough (EqMaintenanceDisposable_Identity_* on LocalDB only). It uses the Portal's own migrations, catalog seeder and
+    password service from the Portal working tree, writes one synthetic PortalAdmin, and never touches any other database.
+    Not part of the EQ solution or any deployment. Run it with the Portal's SDK 8 (see tools/p05/eq-portal-local.ps1).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\CICT-ENG_MAIN_PAGE\src\CictEng.Identity\CictEng.Identity.csproj" />
+  </ItemGroup>
+</Project>

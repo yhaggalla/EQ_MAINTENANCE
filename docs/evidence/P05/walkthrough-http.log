@@ -1,0 +1,67 @@
+PASS W01 Synthetic PortalAdmin signs in through the Portal origin
+PASS W02 Registry lists eq-maintenance DISABLED with display name "EQ & FAC Asset Management", path /eq-maintenance, icon maintenance, order 50
+PASS W03 While disabled, no EQ role can be granted (registry gate)
+PASS W04 PortalAdmin enables eq-maintenance through the audited registry endpoint (rollout step 5, local only)
+PASS W05-eq-admin-demo PortalAdmin creates eq-admin-demo (eq-maintenance:admin); EQ projection Ready via the real EQ provisioning endpoint
+PASS W05-eq-team-demo PortalAdmin creates eq-team-demo (eq-maintenance:eq-team); EQ projection Ready via the real EQ provisioning endpoint
+PASS W05-eq-mgmt-demo PortalAdmin creates eq-mgmt-demo (eq-maintenance:management); EQ projection Ready via the real EQ provisioning endpoint
+PASS W05-fac-team-demo PortalAdmin creates fac-team-demo (eq-maintenance:fac-team); EQ projection Ready via the real EQ provisioning endpoint
+PASS W05-eq-fac-team-demo PortalAdmin creates eq-fac-team-demo (eq-maintenance:eq-team + eq-maintenance:fac-team); EQ projection Ready via the real EQ provisioning endpoint
+PASS W05-no-eq-demo PortalAdmin creates no-eq-demo (no EQ role); EQ projection absent
+PASS W06-eq-admin-demo eq-admin-demo: temporary-password session carries only the Portal audience; EQ answers 401; access-status password-change-required
+PASS W07-eq-admin-demo eq-admin-demo: completes the temporary password and signs in again (deep-link returnUrl accepted)
+PASS W06-eq-team-demo eq-team-demo: temporary-password session carries only the Portal audience; EQ answers 401; access-status password-change-required
+PASS W07-eq-team-demo eq-team-demo: completes the temporary password and signs in again (deep-link returnUrl accepted)
+PASS W06-eq-mgmt-demo eq-mgmt-demo: temporary-password session carries only the Portal audience; EQ answers 401; access-status password-change-required
+PASS W07-eq-mgmt-demo eq-mgmt-demo: completes the temporary password and signs in again (deep-link returnUrl accepted)
+PASS W06-fac-team-demo fac-team-demo: temporary-password session carries only the Portal audience; EQ answers 401; access-status password-change-required
+PASS W07-fac-team-demo fac-team-demo: completes the temporary password and signs in again (deep-link returnUrl accepted)
+PASS W06-eq-fac-team-demo eq-fac-team-demo: temporary-password session carries only the Portal audience; EQ answers 401; access-status password-change-required
+  (rate limited; waiting 62 s)
+PASS W07-eq-fac-team-demo eq-fac-team-demo: completes the temporary password and signs in again (deep-link returnUrl accepted)
+PASS W06-no-eq-demo no-eq-demo: temporary-password session carries only the Portal audience; EQ answers 401; access-status password-change-required
+PASS W07-no-eq-demo no-eq-demo: completes the temporary password and signs in again (deep-link returnUrl accepted)
+PASS W08-eq-admin-demo eq-admin-demo: token carries the EQ audience, exactly the EQ roles and the binding claim from the ledger
+PASS W09-eq-admin-demo eq-admin-demo: launcher tile "EQ & FAC Asset Management" (/eq-maintenance, maintenance) and access-status ready
+PASS W10-eq-admin-demo eq-admin-demo: EQ GET /session 200 with the same roles and profileId equal to the binding claim; landing /eq/fleet
+PASS W08-eq-team-demo eq-team-demo: token carries the EQ audience, exactly the EQ roles and the binding claim from the ledger
+PASS W09-eq-team-demo eq-team-demo: launcher tile "EQ & FAC Asset Management" (/eq-maintenance, maintenance) and access-status ready
+PASS W10-eq-team-demo eq-team-demo: EQ GET /session 200 with the same roles and profileId equal to the binding claim; landing /eq/fleet
+PASS W08-eq-mgmt-demo eq-mgmt-demo: token carries the EQ audience, exactly the EQ roles and the binding claim from the ledger
+PASS W09-eq-mgmt-demo eq-mgmt-demo: launcher tile "EQ & FAC Asset Management" (/eq-maintenance, maintenance) and access-status ready
+PASS W10-eq-mgmt-demo eq-mgmt-demo: EQ GET /session 200 with the same roles and profileId equal to the binding claim; landing /eq/fleet
+PASS W08-fac-team-demo fac-team-demo: token carries the EQ audience, exactly the EQ roles and the binding claim from the ledger
+PASS W09-fac-team-demo fac-team-demo: launcher tile "EQ & FAC Asset Management" (/eq-maintenance, maintenance) and access-status ready
+PASS W10-fac-team-demo fac-team-demo: EQ GET /session 200 with the same roles and profileId equal to the binding claim; landing /fac/dashboard
+PASS W08-eq-fac-team-demo eq-fac-team-demo: token carries the EQ audience, exactly the EQ roles and the binding claim from the ledger
+PASS W09-eq-fac-team-demo eq-fac-team-demo: launcher tile "EQ & FAC Asset Management" (/eq-maintenance, maintenance) and access-status ready
+PASS W10-eq-fac-team-demo eq-fac-team-demo: EQ GET /session 200 with the same roles and profileId equal to the binding claim; landing /eq/fleet
+PASS W08-no-eq-demo no-eq-demo: no EQ audience, role or binding; no EQ tile; access-status denied; EQ answers 401
+PASS W11 Direct EQ deep link through the Portal origin returns the EQ shell (reload-safe)
+PASS W12 Launcher health probe /eq-maintenance/health/live reaches the EQ host
+PASS W13 Unsafe EQ request without X-CICT-CSRF: 403 csrf_invalid with X-CICT-CSRF-Invalid
+PASS W14 Unsafe EQ request with the right CSRF value but a foreign Origin: 403 csrf_invalid
+PASS W15 Unsafe EQ request with a forged CSRF value: 403 csrf_invalid
+PASS W16 Unsafe EQ request with the Portal CSRF value (memory) and canonical Origin passes the browser check (route then 404)
+PASS W17 Tampered token (role elevated, original signature) is 401
+PASS W18 Cookie plus Authorization header (two credentials) is 401
+PASS W19 Bearer header without the cookie is not a scheme (401)
+PASS W20 /eq-maintenance/eq/fleet?view=a&b=c Identity return-URL validation of /eq-maintenance/eq/fleet?view=a&b=c
+PASS W20 /eq-maintenance/fac/jobs?view=mywork&discipline=civil Identity return-URL validation of /eq-maintenance/fac/jobs?view=mywork&discipline=civil
+PASS W20 /eq-maintenance/eq/fleet?q=a%2Fb Identity return-URL validation of /eq-maintenance/eq/fleet?q=a%2Fb
+PASS W20 //evil.example/eq-maintenance Identity return-URL validation of //evil.example/eq-maintenance
+PASS W20 https://evil.example/eq-maintenance Identity return-URL validation of https://evil.example/eq-maintenance
+PASS W21 PortalAdmin adds FAC Team to eq-team-demo; convergence Ready (desired revision increases)
+PASS W22 The still-valid old token (EQ Team only) is refused as stale: 403 access_not_ready
+PASS W23a The role replacement ended the Portal session (existing Portal behaviour): refresh refused
+PASS W23b After signing in again the new token carries EQ Team + FAC Team and EQ answers 200 with both roles
+PASS W24 PortalAdmin revokes the only EQ role of fac-team-demo (projection converges inactive)
+PASS W25 Old token after revocation: 403 access_not_ready (inactive local profile)
+PASS W26 Revocation ended the session; after signing in again the token has no EQ audience: EQ 401, access-status denied, no tile
+PASS W27 PortalAdmin deactivates eq-mgmt-demo
+PASS W28 Deactivated identity: the outstanding token is refused by EQ (inactive profile or no session)
+PASS W29 Deactivated identity cannot refresh the Portal session
+PASS W30 Portal logout clears the session: EQ 401 and refresh refused
+PASS W31 A signed-in browser cannot call the provisioning route (401 without the service credential)
+PASS W32 Real issuer tokens (EQ-bearing and without EQ) handed to the old-consumer harness via the ignored runtime folder
+65/65 PASS

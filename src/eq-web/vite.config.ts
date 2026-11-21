@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 // The SPA lives under /eq-maintenance (fixed technical path base). In development the EQ host listens on 5310 and this
-// dev server on 5311; only /eq-maintenance/api is proxied. Nothing else is proxied and nothing is exposed beyond loopback.
+// dev server on 5311; only /eq-maintenance/api and /eq-maintenance/health are proxied to the host (never /internal). Nothing is exposed beyond loopback.
 export default defineConfig(({ mode }) => ({
   base: '/eq-maintenance/',
   plugins: [
@@ -30,6 +30,8 @@ export default defineConfig(({ mode }) => ({
     strictPort: true,
     proxy: {
       '/eq-maintenance/api': { target: 'http://127.0.0.1:5310', changeOrigin: false },
+      // P05: the Portal launcher probes /eq-maintenance/health/live before opening EQ; it must reach the host, not the SPA.
+      '/eq-maintenance/health': { target: 'http://127.0.0.1:5310', changeOrigin: false },
     },
   },
   build: {

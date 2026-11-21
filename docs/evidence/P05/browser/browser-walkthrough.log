@@ -1,0 +1,17 @@
+PASS B1.1 An unauthenticated EQ deep link goes to the Portal sign-in once, carrying the deep link as returnUrl
+PASS B1.2 Signing in returns to the same EQ deep link (query kept) without a second password; EQ shell shows the Equipment page
+PASS B1.3 EQ top bar shows the synthetic profile, both roles and the EQ/FAC section switch
+PASS B1.4 No token or CSRF value in localStorage/sessionStorage and the session cookies are HttpOnly (not visible to script)
+PASS B1.5 Reloading the deep link keeps the route (session restored from the HttpOnly cookie)
+PASS B1.6 Return navigation: the Portal launcher shows the registry tile "EQ & FAC Asset Management" (ampersand rendered as text)
+PASS B1.7 The tile opens EQ at the role default landing (EQ Fleet for EQ Team + FAC Team)
+PASS B1.8 Sign out from EQ ends the Portal session and shows the Portal sign-in
+PASS B1.9 After sign-out an EQ page sends the user to the Portal sign-in again
+PASS B1-console B1: no unexpected browser console errors
+PASS B2.1 A Portal user without an EQ role is stopped by the Portal launch check ("Application not available")
+PASS B2.2 Typing the EQ URL directly: EQ answers 401 and shows the Portal access status "denied" (no data, link back to the Portal)
+PASS B2-console B2: no unexpected browser console errors
+PASS B3.1 EQ Admin returns to an Admin deep link and sees the Admin tab (EQ authority only)
+PASS B3.2 The EQ Admin is not a PortalAdmin: the Portal administration page is denied
+PASS B3-console B3: no unexpected browser console errors
+16/16 PASS

@@ -4,7 +4,9 @@ using Cict.EqMaintenance.Api.Options;
 using Cict.EqMaintenance.Api.Security;
 using Cict.EqMaintenance.Application.Abstractions;
 using Cict.EqMaintenance.Application.Access;
+using Cict.EqMaintenance.Application.Provisioning;
 using Cict.EqMaintenance.Infrastructure.Persistence;
+using Cict.EqMaintenance.Infrastructure.Provisioning;
 using Cict.EqMaintenance.Infrastructure.Storage;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.StaticFiles;
@@ -33,14 +35,15 @@ builder.Services.AddDbContext<EqDbContext>((sp, o) =>
     o.UseSqlServer(sp.GetRequiredService<IOptions<EqDatabaseOptions>>().Value.ConnectionString,
         sql => sql.MigrationsHistoryTable(EqDbContext.MigrationsHistoryTable, EqDbContext.Schema).EnableRetryOnFailure()));
 builder.Services.AddScoped<IUserProfileReader, UserProfileStore>();
+builder.Services.AddScoped<IUserProvisioner, UserProfileProvisioner>();
 builder.Services.AddSingleton<IFileStore>(sp => new FileSystemFileStore(sp.GetRequiredService<IOptions<EqStorageOptions>>().Value.RootPath!));
 builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddSingleton<ISpaFiles, WebRootSpaFiles>();
 builder.Services.AddSingleton<IAccessOverrideProvider, NoAccessOverrides>();
 
-// ---- Authentication (fail closed until P05) and feature-policy authorization ----
-builder.Services.AddAuthentication(EqAuthentication.UnconfiguredScheme)
-    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, UnconfiguredAuthenticationHandler>(EqAuthentication.UnconfiguredScheme, _ => { });
+// ---- Authentication: the shared Portal cookie (CictEng.Auth, audience urn:cict-eng:eq-maintenance) is the only scheme ----
+builder.Services.AddEqSharedAuthentication(builder.Configuration);
+builder.Services.AddScoped<ProvisioningCredentialFilter>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ProfileAuthorizer>();
 builder.Services.AddScoped<EqRequestContext>();
@@ -85,6 +88,7 @@ app.Use((ctx, next) => ctx.GetEndpoint() is null
     ? ProblemWriter.WriteAsync(ctx, StatusCodes.Status404NotFound, "not_found", "The requested resource was not found.")
     : next(ctx));
 app.UseAuthentication();
+app.UseMiddleware<BrowserRequestSecurityMiddleware>();
 app.UseAuthorization();
 app.MapEq();
 
