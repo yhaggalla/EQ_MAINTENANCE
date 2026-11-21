@@ -70,10 +70,32 @@ export function AccessNotReadyState({ onRetry, correlationId }: { onRetry?: () =
 }
 
 /**
+ * The Portal access check itself failed (network failure, 5xx, malformed or unknown answer). The access state is unknown and
+ * usually temporary, so it is never shown as "No access" (R03 F7).
+ */
+export function PortalUnavailableState({ onRetry }: { onRetry?: () => void }) {
+  return (
+    <StateCard
+      title="Your access could not be checked"
+      tone="error"
+      actions={<>{onRetry ? <button type="button" className="btn" onClick={onRetry}>Check again</button> : null}{portalLink}</>}
+    >
+      <p role="alert">The CICT Engineering Portal did not answer the access check. This is usually temporary and does not mean your access was removed. Check again in a moment.</p>
+    </StateCard>
+  );
+}
+
+/**
  * The state the Portal reports for this application after EQ answered 401 and one Portal refresh did not help
  * (API_CONTRACT s1.2, PORTAL_INTEGRATION_PLAN s4). Signed-out users are offered the Portal sign-in with this page as the return.
+ * `ready` is shown only when EQ still refused the session after the automatic reopen; `onOpenSession` retries the EQ session.
  */
-export function PortalAccessState({ access, returnPath, onRetry }: { access: AccessStatus; returnPath: string; onRetry?: () => void }) {
+export function PortalAccessState({ access, returnPath, onRetry, onOpenSession }: {
+  access: AccessStatus;
+  returnPath: string;
+  onRetry?: () => void;
+  onOpenSession?: () => void;
+}) {
   const retry = onRetry ? <button type="button" className="btn" onClick={onRetry}>Check again</button> : null;
   switch (access.status) {
     case 'password-change-required':
@@ -90,10 +112,20 @@ export function PortalAccessState({ access, returnPath, onRetry }: { access: Acc
         </StateCard>
       );
     case 'pending':
-    case 'ready':
       return (
         <StateCard title="Access is being prepared" tone="warn" actions={<>{retry}{portalLink}</>}>
-          <p>Your EQ &amp; FAC Asset Management account is being prepared. This page can be refreshed shortly.</p>
+          <p>Your EQ &amp; FAC Asset Management account is being prepared. Check again shortly.</p>
+          <Reference id={access.correlationId} />
+        </StateCard>
+      );
+    case 'ready':
+      return (
+        <StateCard
+          title="Your access is ready"
+          tone="warn"
+          actions={<>{onOpenSession ? <button type="button" className="btn btn-primary" onClick={onOpenSession}>Open EQ &amp; FAC Asset Management</button> : null}{portalLink}</>}
+        >
+          <p>The Portal reports that your EQ &amp; FAC Asset Management access is ready, but this session could not be opened yet. Try again; if this continues, return to the Portal and open the application from there.</p>
           <Reference id={access.correlationId} />
         </StateCard>
       );

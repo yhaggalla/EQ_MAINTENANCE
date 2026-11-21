@@ -99,7 +99,9 @@ switch ($Action) {
             adminPassword = New-Password
             users = [ordered]@{}
         }
-        foreach ($u in 'eq-admin-demo', 'eq-team-demo', 'eq-mgmt-demo', 'fac-team-demo', 'eq-fac-team-demo', 'no-eq-demo') {
+        # eq-first-login-demo keeps its temporary password after walkthrough.mjs: browser-walkthrough.mjs B0 changes it through
+        # the real Portal pages (first-login journey with an EQ deep link, R03 F6).
+        foreach ($u in 'eq-admin-demo', 'eq-team-demo', 'eq-mgmt-demo', 'fac-team-demo', 'eq-fac-team-demo', 'no-eq-demo', 'eq-first-login-demo') {
             $secrets.users[$u] = [ordered]@{ temporary = New-Password; final = New-Password }
         }
         $secrets | ConvertTo-Json -Depth 5 | Set-Content -Path $secretsFile -Encoding UTF8

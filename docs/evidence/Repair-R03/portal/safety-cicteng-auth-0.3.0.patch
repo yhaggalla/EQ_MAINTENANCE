@@ -1,0 +1,38 @@
+PROPOSAL ONLY - not applied. Target repository: F:\CODEX\RECTIFICATION_PROGRESS_TRACKER (Safety), owner's release process.
+Prepared by P05 (21 November 2026); refreshed by Repair-R03 on 21 November 2026 against Safety HEAD 4384439.
+Supersedes docs/evidence/P05/safety-cicteng-auth-0.3.0.patch, whose 3-line trailing context named
+SixLabors.ImageSharp 3.2.0. That value exists only in the Safety owner's uncommitted working tree; HEAD has 3.1.12.
+The zero-context hunk below changes only the CictEng.Auth line, so it applies to both. This was checked with
+`git apply --unidiff-zero --check` against scratch copies of the HEAD file and of the current working-tree file.
+The Safety repository itself was not modified.
+
+Safety uses only existing contract members: AuthenticationScheme, CsrfHeaderName, CsrfInvalidResponseHeaderName and
+SafetyLocalUserIdClaim. No source change is expected. Repair-R03 did not change src/CictEng.Auth, so the 0.3.0
+release package below is still the right artifact.
+
+Steps for the Safety owner:
+ 1. Copy CictEng.Auth.0.3.0.nupkg into packages/. Use the release build from the committed Portal source:
+    F:\CODEX\EQ_MAINTENANCE\packages\CictEng.Auth.0.3.0.nupkg, packed from clean Portal commit 2c333cd,
+    sha256 c78ae6a9a70a30d92ade23be1e514f5afc93ba4418f9a9a66bc3e5ebbe13cf68 (re-verified 21 November 2026).
+ 2. From the Safety repository root, apply the hunk below:
+    git apply --unidiff-zero -p1 safety-cicteng-auth-0.3.0.patch
+    You can also change line 9 by hand.
+ 3. If an older diagnostic 0.3.0 copy was restored, clear the cicteng.auth/0.3.0 entry from the local NuGet cache.
+ 4. Rebuild and run the Safety test suite.
+ 5. Redeploy through the Safety release process.
+ 6. Record the deployed CictEng.Auth.dll file version and a sign-in check (gate G1; see G1-checklist.md in this folder).
+
+--- a/src/Cict.Safety.Api/Cict.Safety.Api.csproj
++++ b/src/Cict.Safety.Api/Cict.Safety.Api.csproj
+@@ -9 +9 @@
+-    <PackageReference Include="CictEng.Auth" Version="0.2.1" />
++    <PackageReference Include="CictEng.Auth" Version="0.3.0" />
+
+UMMS (F:\CODEX\EAM_emmergancy_mat_tracker_WEBAPP, src/backend/UrgentMaterials.Api) and PayPrep
+(F:\CODEX\PAYMENT_AUTOMATION_V2\PayPrep_Assistant, src/backend/PayPrep.Api) need no file change. They compile
+..\CICT-ENG_MAIN_PAGE\src\CictEng.Auth from source, so their owners rebuild from the committed Portal 0.3.0 source and
+redeploy. Repair-R03 compiled both from their current working trees against Portal 0.3.0 source and ran the integrated
+Portal/UMMS/PayPrep regression: 2/2 passed, including an EQ-bearing token that each app accepted with only its own role.
+This is local source evidence, not deployment evidence. The four PayPrep snapshot folders (_builder-actions-20261006,
+_release-builder-*-20261006, _release-preview-20261006) reference the same source. Once eq-maintenance is enabled, they
+must not be released from a pre-0.3.0 Portal checkout.

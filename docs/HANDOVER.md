@@ -1,5 +1,19 @@
 # Handover
 
+## Repair-R03 - 21 November 2026
+
+**Runtime record:** two parallel subagents, Claude Code eq-build-opus-xhigh (claude-opus-5-5, effort xhigh, per agent definition): Portal half and EQ half; orchestrator Claude Code (Opus 5.5) ran the integrated walkthrough and recorded. Recommended profile: Repair after R03 = opus xhigh (matches). Exact prompt: `docs/runs/Repair-R03-20261121-2127.md`. Findings: `docs/evidence/R03/review-20261121-2117.md` (F1-F7).
+
+**Fixed:** F2, F3, F4, F5, F6 (both sides), F7, and the Portal part of F1 (Phase1 integrated regression compiles and passes 2/2). **Open:** F1/G1 (Safety patch, UMMS/PayPrep rebuilds, deployed CictEng.Auth versions) needs the app owners and the user; `eq-maintenance` stays disabled. Decisions D-262..D-268.
+
+**Checks:** EQ half `tools/validate.ps1` PASS (.NET 245 passed / 1 skipped live-token, web 74/74); Portal half (SDK 8.0.428) Auth 31/31, Identity 39/39, Identity integration 97/97, Host 2/2, Architecture 2/2, Phase1 integrated 2/2, portal-web 15/15 + lint + tsc. Integrated local walkthrough (orchestrator, fresh runner, synthetic users, disposable DBs dropped afterwards): HTTP 67/67, headless browser 23/23 including first login B0.1-B0.5 and unconfirmed sign-out B1.8a. The first integrated attempt failed 50/67 because the unpinned Portal built with SDK 10 (D-268); the Portal `global.json` fixed it. Evidence: `docs/evidence/Repair-R03/{portal,eq,integrated}/`.
+
+**Changed files:** Portal (branch `feature/eq-maintenance-p05`): see `docs/evidence/Repair-R03/portal/repair-portal-report.md` plus new `global.json`; EQ: see `docs/evidence/Repair-R03/eq/repair-eq.md`. `src/CictEng.Auth` unchanged, so package 0.3.0 (sha256 c78ae6a9...) stays valid.
+
+**New open items:** P12 needs an HTTPS EQ provisioning address (D-262); UMMS/PayPrep/Safety are unpinned and would hit the D-268 compiler issue if built here with SDK 10; carried over: deployment-script root exclusions (D-258), `LOGIN_APPLICATIONS`, `LegacyMigrationToolTests` under SDK 10 (now moot locally with the pin).
+
+**Next prompt:** repeat R03 independently. Do not start P06.
+
 ## P05 Portal sign-in and provisioning - 21 November 2026
 
 **Runtime record:** client Claude Code subagent eq-build-opus-high, model claude-opus-5-5, effort high (per agent definition). Recommended profile Claude Code claude-opus-5-5 high (matches). One interruption by an API usage limit; resumed by the orchestrator, no decision taken in between. No fallback or escalation. Exact prompt: `docs/runs/P05-20261121-1857.md`.

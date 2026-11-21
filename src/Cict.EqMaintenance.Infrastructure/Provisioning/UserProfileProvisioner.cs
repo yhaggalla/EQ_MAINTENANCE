@@ -160,10 +160,15 @@ public sealed class UserProfileProvisioner(EqDbContext db, IClock clock) : IUser
             OccurredUtc = now,
         });
         if (!audit) return;
+        // The caller is the Portal service, authenticated by the provisioning credential; the request names only the target
+        // subject and carries no trusted initiator. The audit row therefore has no human actor (DATA_CONTRACT s3.12: actor null
+        // for provisioning): the target stays in EntityId (the profile) and in the ledger row above (SubjectId), never in
+        // ActorSubjectId, so a PortalAdmin's grant or deactivation is not attributed to the affected user (R03 F5).
         db.AuditEntries.Add(new AuditEntry
         {
             OccurredUtc = now,
-            ActorSubjectId = desired.SubjectId,
+            ActorProfileId = null,
+            ActorSubjectId = null,
             Action = "provisioning.converge",
             EntityType = "UserProfile",
             EntityId = profile.ProfileId.ToString("D"),

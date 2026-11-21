@@ -1,0 +1,20 @@
+# Repair-R03 (EQ) F5: the strengthened provisioning audit test run against the OLD assignment
+# (UserProfileProvisioner.Append temporarily set back to `ActorSubjectId = desired.SubjectId`, then restored).
+# Commands (21 Nov 2026):
+#   dotnet build tests/Cict.EqMaintenance.Api.IntegrationTests --nologo -v q
+#   dotnet test --project tests/Cict.EqMaintenance.Api.IntegrationTests --no-build -- --filter-method "*Create_retry_update_and_deactivate*"
+# Disposable LocalDB database EqMaintenanceDisposable_P04Test_* created and dropped by the fixture.
+
+failed Cict.EqMaintenance.Api.IntegrationTests.ProvisioningTests.Create_retry_update_and_deactivate_converge_exactly_one_profile_with_ledger_and_audit (1s 660ms)
+  Assert.All() Failure: 3 out of 3 items in the collection did not pass.
+       Error: Assert.Null() Failure: Value of type 'Nullable<Guid>' has a value
+       Error: Assert.Null() Failure: Value of type 'Nullable<Guid>' has a value
+       Error: Assert.Null() Failure: Value of type 'Nullable<Guid>' has a value
+  total: 1
+  failed: 1
+  succeeded: 0
+
+# With the fix restored (`ActorSubjectId = null`):
+#   dotnet test --project tests/Cict.EqMaintenance.Api.IntegrationTests --no-build -- --filter-class "Cict.EqMaintenance.Api.IntegrationTests.ProvisioningTests"
+#   Test run summary: Passed!  total: 17  failed: 0  succeeded: 17  skipped: 0
+# Full tools/validate.ps1 afterwards: see validate.txt (246 total, 245 passed, 1 skipped live-token test, 0 failed).

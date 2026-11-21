@@ -57,6 +57,7 @@ code { font-family: var(--mono); font-size: 0.9em; }
 .portal-controls { display: inline-flex; align-items: center; gap: 0.5rem; }
 .portal-link { color: #fff; font-weight: 600; }
 .btn-small { padding: 0.2rem 0.6rem; font-size: 0.8rem; }
+.signout-alert { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1rem; padding: 0.45rem 1rem; background: var(--danger-bg); color: var(--danger); border-top: 2px solid #e08a93; font-size: 0.9rem; font-weight: 600; }
 
 .subtabs { display: flex; flex-wrap: wrap; gap: 0.25rem; background: var(--navy-800); padding: 0.3rem 1rem; }
 .subtab { color: #dcecf5; text-decoration: none; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.85rem; }

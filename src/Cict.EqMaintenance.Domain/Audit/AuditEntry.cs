@@ -10,6 +10,10 @@ public sealed class AuditEntry
     public DateTime OccurredUtc { get; set; }
     /// <summary>Null for provisioning and import.</summary>
     public Guid? ActorProfileId { get; set; }
+    /// <summary>
+    /// The acting person's Portal subject. Null for provisioning and import: a server-to-server convergence names only its
+    /// target (kept in <see cref="EntityId"/> and the provisioning ledger), never the person who initiated it.
+    /// </summary>
     public Guid? ActorSubjectId { get; set; }
     /// <summary>Dotted action code, for example <c>provisioning.converge</c>.</summary>
     public string Action { get; set; } = "";

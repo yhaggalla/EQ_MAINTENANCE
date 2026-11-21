@@ -1,5 +1,6 @@
 // P05 browser walkthrough (headless Chrome over CDP, no dependencies) on the local same-origin Portal at 5174.
-// Run after tools/p05/walkthrough.mjs (which completes the synthetic users' temporary passwords). Passwords are read from
+// Run after tools/p05/walkthrough.mjs, which completes the synthetic users' temporary passwords except eq-first-login-demo's:
+// B0 performs that user's whole first sign-in through the real Portal pages (R03 F6). Passwords are read from
 // tmp/p05-runtime/secrets.json and typed through CDP only; they are never printed. Screenshots and a JSON result go to <outDir>.
 //   node tools/p05/browser-walkthrough.mjs <outDir>
 import fs from 'node:fs';
@@ -13,6 +14,8 @@ const outDir = process.argv[2] ?? path.join(root, 'docs', 'evidence', 'P05', 'br
 fs.mkdirSync(outDir, { recursive: true });
 const results = [];
 const DEEP = '/eq-maintenance/eq/equipment/0b6e3c1e-6a43-4f0e-9d1c-2c9f6fd0a111?mode=technical&panel=spareParts';
+const DEEP_PATH = DEEP.split('?')[0];
+const FIRST_LOGIN = 'eq-first-login-demo';
 
 function check(id, title, ok, detail = {}) {
   results.push({ id, title, result: ok ? 'PASS' : 'FAIL', ...detail });
@@ -30,19 +33,32 @@ async function waitFor(b, expr, ms = 15000) {
 
 const loc = (b) => b.eval('location.pathname + location.search');
 
-async function signIn(b, userName) {
-  const password = secrets.users[userName].final;
+async function signIn(b, userName, which = 'final') {
+  const password = secrets.users[userName][which];
   await waitFor(b, `!!document.querySelector('#userName')`);
   // Uncontrolled inputs read through FormData by the Portal login form.
   await b.eval(`(() => { document.querySelector('#userName').value = ${JSON.stringify(userName)}; document.querySelector('input[name=password]').value = ${JSON.stringify(password)}; return true; })()`);
   await b.eval(`(() => { document.querySelector('form').requestSubmit(); return true; })()`);
 }
 
-async function storageHasNoSecrets(b) {
-  return b.eval(`(() => {
-    const dump = JSON.stringify({ l: { ...localStorage }, s: { ...sessionStorage } });
-    return !/eyJ[A-Za-z0-9_-]{10,}/.test(dump) && !/csrf/i.test(dump) && !document.cookie.includes('CictEng.Access') && !document.cookie.includes('CictEng.Refresh');
+/** The Portal's own temporary-password page (uncontrolled inputs read through FormData). */
+async function changeTemporaryPassword(b, userName) {
+  const { temporary, final } = secrets.users[userName];
+  await b.eval(`(() => {
+    document.querySelector('#currentPassword').value = ${JSON.stringify(temporary)};
+    document.querySelector('#newPassword').value = ${JSON.stringify(final)};
+    document.querySelector('#confirmPassword').value = ${JSON.stringify(final)};
+    document.querySelector('form').requestSubmit();
+    return true;
   })()`);
+}
+
+/** Checked in this process so no password is sent to the page again; nothing from storage is recorded. */
+async function storageHasNoSecrets(b, passwords = []) {
+  const dump = await b.eval('JSON.stringify({ l: { ...localStorage }, s: { ...sessionStorage } })');
+  const cookies = await b.eval('document.cookie');
+  return !/eyJ[A-Za-z0-9_-]{10,}/.test(dump) && !/csrf/i.test(dump) && !passwords.some((p) => p && dump.includes(p))
+    && !cookies.includes('CictEng.Access') && !cookies.includes('CictEng.Refresh');
 }
 
 const run = async (name, fn) => {
@@ -56,6 +72,35 @@ const run = async (name, fn) => {
     await b.close();
   }
 };
+
+// R03 F6: the complete first-login journey through the real Portal pages. The EQ deep link is the only address this script
+// opens; the Portal must carry it through the temporary-password sign-in, /change-password and the second sign-in.
+await run('B0', async (b) => {
+  await b.goto(BASE + DEEP);
+  const onLogin = await waitFor(b, `location.pathname === '/login'`);
+  check('B0.1', 'First login: an unauthenticated EQ deep link goes to the Portal sign-in carrying the deep link as returnUrl',
+    onLogin && new URLSearchParams(await b.eval('location.search')).get('returnUrl') === DEEP, { location: await loc(b) });
+
+  await signIn(b, FIRST_LOGIN, 'temporary');
+  const onChange = await waitFor(b, `location.pathname === '/change-password' && !!document.querySelector('#newPassword')`, 20000);
+  const changeLocation = await loc(b);
+  check('B0.2', 'Signing in with the temporary password opens the Portal password change before any application', onChange, { location: changeLocation });
+  await b.screenshot(path.join(outDir, '09-first-login-change-password.png'));
+
+  await changeTemporaryPassword(b, FIRST_LOGIN);
+  const onSecondLogin = await waitFor(b, `location.pathname === '/login' && !!document.querySelector('#userName')`, 20000);
+  const secondLoginLocation = await loc(b);
+  check('B0.3', 'After the password change the Portal asks for a sign-in with the new password', onSecondLogin, { location: secondLoginLocation });
+
+  await signIn(b, FIRST_LOGIN, 'final');
+  const back = await waitFor(b, `location.pathname === ${JSON.stringify(DEEP_PATH)} && document.querySelector('h1')?.textContent === 'Equipment'`, 25000);
+  check('B0.4', 'Signing in with the new password returns to the original EQ deep link with its query (return target kept through /change-password and /login)',
+    back && (await loc(b)) === DEEP, { location: await loc(b), changePasswordLocation: changeLocation, secondLoginLocation });
+  await b.screenshot(path.join(outDir, '10-first-login-eq-deep-link.png'));
+  const { temporary, final } = secrets.users[FIRST_LOGIN];
+  check('B0.5', 'No password, token or CSRF value in web storage after the first-login journey, and the session cookies are HttpOnly',
+    await storageHasNoSecrets(b, [temporary, final]));
+});
 
 await run('B1', async (b) => {
   await b.goto(BASE + DEEP);
@@ -93,9 +138,27 @@ await run('B1', async (b) => {
   check('B1.7', 'The tile opens EQ at the role default landing (EQ Fleet for EQ Team + FAC Team)', landed && (await loc(b)).startsWith('/eq-maintenance/eq/fleet'), { location: await loc(b) });
   await b.screenshot(path.join(outDir, '04-eq-landing-from-tile.png'));
 
+  // R03 F3: a sign-out the Portal never confirmed keeps the user in EQ with a retryable warning. The logout POST is made to fail
+  // inside the page (simulated network failure); the refresh-CSRF request before it still reaches the real Portal.
+  await b.eval(`(() => {
+    const real = window.fetch;
+    window.__eqP05RealFetch = real;
+    window.fetch = (input, init) => String(input instanceof Request ? input.url : input).includes('/auth/session/logout')
+      ? Promise.reject(new TypeError('Failed to fetch (walkthrough-simulated)')) : real(input, init);
+    return true;
+  })()`);
   await b.clickText('button', 'Sign out');
+  const warned = await waitFor(b, `(document.querySelector('.signout-alert[role=alert]')?.textContent ?? '').includes('may still be active')`, 10000);
+  const stayed = (await loc(b)).startsWith('/eq-maintenance/eq/fleet');
+  const sessionStillOpen = await b.eval(`fetch('/eq-maintenance/api/v1/session', { credentials: 'same-origin' }).then((r) => r.status)`);
+  check('B1.8a', 'A sign-out the Portal did not confirm (logout request failed) keeps the user in EQ with a retryable warning; the session is indeed still open',
+    warned && stayed && sessionStillOpen === 200, { location: await loc(b), eqSession: sessionStillOpen });
+  await b.screenshot(path.join(outDir, '11-eq-sign-out-not-confirmed.png'));
+  await b.eval(`(() => { window.fetch = window.__eqP05RealFetch; delete window.__eqP05RealFetch; return true; })()`);
+
+  await b.clickText('button', 'Try sign-out again');
   const out = await waitFor(b, `location.pathname === '/login'`, 15000);
-  check('B1.8', 'Sign out from EQ ends the Portal session and shows the Portal sign-in', out, { location: await loc(b) });
+  check('B1.8', 'Retrying the sign-out from EQ ends the Portal session (confirmed 204) and shows the Portal sign-in', out, { location: await loc(b) });
   await b.goto(BASE + '/eq-maintenance/eq/fleet');
   const again = await waitFor(b, `location.pathname === '/login'`);
   check('B1.9', 'After sign-out an EQ page sends the user to the Portal sign-in again', again, { location: await loc(b) });

@@ -5,7 +5,7 @@ import { RouterProvider, createMemoryRouter } from 'react-router';
 
 import type { EqDataSource } from '../api/dataSource';
 import { ApiError } from '../api/errors';
-import type { AccessStatus } from '../api/portalSession';
+import { createPortalSession, PORTAL, PortalRequestError, type AccessStatus } from '../api/portalSession';
 import { portalNavigation } from './portalNav';
 import type { RoleCode, Session } from '../api/types';
 import { createEqQueryClient } from './App';
@@ -60,7 +60,7 @@ afterEach(() => {
 });
 
 function portalStub(status: AccessStatus['status'], correlationId: string | null = 'corr-p05', errorCode: string | null = null) {
-  return { accessStatus: vi.fn(async () => ({ status, correlationId, errorCode })), logout: vi.fn(async () => undefined) };
+  return { accessStatus: vi.fn(async () => ({ status, correlationId, errorCode })), logout: vi.fn(async () => 'signed-out' as const) };
 }
 
 const unauthenticated = async (): Promise<Session> => { throw new ApiError(401, 'unauthenticated', 'x'); };
@@ -167,6 +167,133 @@ describe('shell', () => {
     await screen.findByRole('heading', { name: 'EQ Fleet' });
     expect(router.state.location.pathname).toBe('/eq/fleet');
     expect(window.localStorage.getItem('eq-maintenance:last-route:11111111-1111-4111-8111-111111111111')).toBe('/eq/fleet');
+  });
+});
+
+// R03 F3: the top-bar Sign out runs the real Portal session client over a scripted Portal; it navigates only after a confirmed
+// revocation and otherwise stays with a retryable warning.
+describe('Portal sign-out from EQ', () => {
+  type Failure = 'none' | '4xx' | '5xx' | 'csrf' | 'network';
+  function scriptedPortal(initial: Failure) {
+    const script = { failure: initial };
+    const fetchImpl = vi.fn(async (url: string) => {
+      if (url === PORTAL.refreshCsrf) {
+        if (script.failure === 'csrf') return new Response(null, { status: 503 });
+        return new Response(JSON.stringify({ csrfToken: 'c'.repeat(43) }), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      if (url === PORTAL.logout) {
+        if (script.failure === '4xx') return new Response(null, { status: 403 });
+        if (script.failure === '5xx') return new Response(null, { status: 500 });
+        if (script.failure === 'network') throw new TypeError('Failed to fetch');
+        return new Response(null, { status: 204 });
+      }
+      throw new Error('unexpected ' + url);
+    });
+    return { script, fetchImpl, portal: createPortalSession(fetchImpl as unknown as typeof fetch) };
+  }
+
+  it('goes to the Portal sign-in after the Portal confirmed the revocation (204)', async () => {
+    const assign = vi.spyOn(portalNavigation, 'assign').mockImplementation(() => undefined);
+    const { portal, fetchImpl } = scriptedPortal('none');
+    mount('/eq/fleet', async () => MGMT, portal);
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/login'));
+    expect(fetchImpl.mock.calls.filter(([url]) => url === PORTAL.logout)).toHaveLength(1);
+    expect(screen.queryByText(/Sign-out could not be confirmed/)).toBeNull();
+  });
+
+  it.each([
+    ['4xx (CSRF or Origin refused, retried once)', '4xx'],
+    ['5xx', '5xx'],
+    ['CSRF-fetch failure', 'csrf'],
+    ['network failure', 'network'],
+  ] as const)('stays on the page with a retryable warning after %s, then signs out on retry', async (_name, failure) => {
+    const assign = vi.spyOn(portalNavigation, 'assign').mockImplementation(() => undefined);
+    const { portal, script } = scriptedPortal(failure);
+    mount('/eq/fleet', async () => MGMT, portal);
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    const warning = await screen.findByText(/Sign-out could not be confirmed, so your Portal session may still be active/);
+    expect(warning.closest('[role="alert"]')).toBeTruthy();
+    expect(assign).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { name: 'EQ Fleet' })).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Sign out' }) as HTMLButtonElement).disabled).toBe(false);
+
+    script.failure = 'none';
+    fireEvent.click(screen.getByRole('button', { name: 'Try sign-out again' }));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/login'));
+    expect(assign).toHaveBeenCalledTimes(1);
+  });
+});
+
+// R03 F7: the access-recovery page distinguishes a failed Portal check from "No access" and reopens the EQ session as soon as
+// the Portal reports the account ready.
+describe('Portal access recovery', () => {
+  it.each([
+    ['a 5xx answer', new PortalRequestError(503, 'x')],
+    ['a malformed answer', new PortalRequestError(502, 'x')],
+    ['a network failure', new PortalRequestError(0, 'x')],
+  ])('shows a failed Portal check (%s) as transient, never as No access, and recovers on Check again', async (_name, failure) => {
+    const assign = vi.spyOn(portalNavigation, 'assign').mockImplementation(() => undefined);
+    const accessStatus = vi.fn<() => Promise<AccessStatus>>()
+      .mockRejectedValueOnce(failure)
+      .mockResolvedValue({ status: 'denied', correlationId: 'corr-d', errorCode: null });
+    mount('/eq/fleet', unauthenticated, { accessStatus, logout: vi.fn(async () => 'signed-out' as const) });
+    expect(await screen.findByRole('heading', { name: 'Your access could not be checked' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'No EQ & FAC Asset Management access' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Sign in required' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Return to the Portal' }).getAttribute('href')).toBe('/');
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    expect(await screen.findByRole('heading', { name: 'No EQ & FAC Asset Management access' })).toBeTruthy();
+    expect(accessStatus).toHaveBeenCalledTimes(2);
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('retries the EQ session immediately when Check again finds the pending account ready', async () => {
+    let ready = false;
+    const getSession = vi.fn(async (): Promise<Session> => {
+      if (!ready) throw new ApiError(401, 'unauthenticated', 'x');
+      return MGMT;
+    });
+    const accessStatus = vi.fn(async (): Promise<AccessStatus> => ({ status: ready ? 'ready' : 'pending', correlationId: 'corr-p', errorCode: null }));
+    mount('/eq/fleet', getSession, { accessStatus, logout: vi.fn(async () => 'signed-out' as const) });
+    expect(await screen.findByRole('heading', { name: 'Access is being prepared' })).toBeTruthy();
+    expect(getSession).toHaveBeenCalledTimes(1);
+
+    ready = true; // Identity finished the projection; the next Portal refresh issues a token with the EQ claims.
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    expect(await screen.findByRole('heading', { name: 'EQ Fleet' })).toBeTruthy();
+    expect(getSession).toHaveBeenCalledTimes(2);
+    expect(accessStatus).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('heading', { name: 'Access is being prepared' })).toBeNull();
+  });
+
+  it('reopens the EQ session without a click when the first Portal answer is already ready', async () => {
+    const getSession = vi.fn<() => Promise<Session>>()
+      .mockRejectedValueOnce(new ApiError(401, 'unauthenticated', 'x'))
+      .mockResolvedValue(MGMT);
+    const accessStatus = vi.fn(async (): Promise<AccessStatus> => ({ status: 'ready', correlationId: 'corr-r', errorCode: null }));
+    mount('/eq/fleet', getSession, { accessStatus, logout: vi.fn(async () => 'signed-out' as const) });
+    expect(await screen.findByRole('heading', { name: 'EQ Fleet' })).toBeTruthy();
+    expect(getSession).toHaveBeenCalledTimes(2);
+    expect(accessStatus).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries automatically only once when EQ keeps refusing a ready account, then offers a manual retry', async () => {
+    const getSession = vi.fn(unauthenticated);
+    const accessStatus = vi.fn(async (): Promise<AccessStatus> => ({ status: 'ready', correlationId: 'corr-r', errorCode: null }));
+    mount('/eq/fleet', getSession, { accessStatus, logout: vi.fn(async () => 'signed-out' as const) });
+    const open = await screen.findByRole('button', { name: 'Open EQ & FAC Asset Management' });
+    expect(screen.getByRole('heading', { name: 'Your access is ready' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Access is being prepared' })).toBeNull();
+    expect(getSession).toHaveBeenCalledTimes(2);
+    await new Promise((r) => setTimeout(r, 300));
+    expect(getSession).toHaveBeenCalledTimes(2);
+
+    fireEvent.click(open);
+    await waitFor(() => expect(getSession).toHaveBeenCalledTimes(3));
+    expect(await screen.findByRole('heading', { name: 'Your access is ready' })).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 300));
+    expect(getSession).toHaveBeenCalledTimes(3);
   });
 });
 

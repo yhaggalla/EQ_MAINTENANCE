@@ -139,7 +139,7 @@ sequenceDiagram
 
 V2: the provisioning body's `appRoleCodes` may hold any subset of the four codes; EQ rejects any other code (400 `invalid_provisioning_request`, DATA_CONTRACT s7). After sign-in the EQ app evaluates its own Access matrix (DATA_CONTRACT s14) on every request; the Portal is not involved and no matrix value travels in the token.
 
-Failure states shown by the SPA (via `access-status` values or EQ 403 codes): `signed-out` -> Portal login with return URL; `password-change-required` -> Portal; `denied` -> "You do not have EQ & FAC Asset Management access"; `pending` -> "Access is being prepared"; `failed`/`conflict` -> "Access could not be prepared; contact the Portal administrator" with the correlation ID; `access_not_ready` from EQ -> same as `pending` with a correlation ID.
+Failure states shown by the SPA (via `access-status` values or EQ 403 codes): `signed-out` -> Portal login with return URL; `password-change-required` -> Portal; `denied` -> "You do not have EQ & FAC Asset Management access"; `pending` -> "Access is being prepared"; `failed`/`conflict` -> "Access could not be prepared; contact the Portal administrator" with the correlation ID; `access_not_ready` from EQ -> same as `pending` with a correlation ID. R03 F7: `ready` -> the EQ session is reopened immediately (one automatic retry; if EQ still refuses, "Your access is ready" with a manual retry); a failed access check (network, 5xx, malformed or unknown answer) -> "Your access could not be checked" with Check again, never "denied".
 
 ## 5 Token compatibility analysis and regression cases
 

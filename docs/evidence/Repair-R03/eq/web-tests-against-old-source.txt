@@ -1,0 +1,64 @@
+# Repair-R03 (EQ): new and changed web tests run against the OLD source (HEAD 4d878b4 versions of
+# src/eq-web/src/api/portalSession.ts, src/app/Shell.tsx, src/app/states.tsx), then the fixed files were restored.
+# Command: npx vitest run src/api/portalSession.test.ts src/app/shell.test.tsx --reporter=verbose (21 Nov 2026).
+# Expected: every F3/F7 test fails on the old source; the unchanged tests pass.
+
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > fetches the CSRF value once and keeps it in memory, never in web storage
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > refreshes through the refresh CSRF value when the access session expired, then uses that value
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > shares one refresh between concurrent callers and rejects when the refresh session ended
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > forgets only the value that failed
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > rejects a short or missing CSRF response
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reads the access status, including denied for an application the Portal does not know (404)
+ × src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a 5xx answer from the access-status check as a PortalRequestError, not as denied
+ × src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a 5xx answer that still carries a status from the access-status check as a PortalRequestError, not as denied
+ × src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a malformed body from the access-status check as a PortalRequestError, not as denied
+ × src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports an unknown status value from the access-status check as a PortalRequestError, not as denied
+ × src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a missing status from the access-status check as a PortalRequestError, not as denied
+ × src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports another 4xx from the access-status check as a PortalRequestError, not as denied
+ × src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a network failure from the access-status check as a PortalRequestError, not as denied
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > passes an aborted access-status request through as an abort
+ × src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > resolves signed-out after 204, sends the refresh CSRF value and forgets the in-memory value
+ × src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > retries once with a fresh CSRF value after 403 and succeeds on 204
+ × src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after 403 twice (CSRF or Origin refused before anything is cleared) and forgets the in-memory value
+ × src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after a 4xx other than 403 and forgets the in-memory value
+ × src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after a 5xx from logout and forgets the in-memory value
+ × src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after an unexpected 200 instead of 204 and forgets the in-memory value
+ × src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after a network failure on logout and forgets the in-memory value
+ × src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after a 5xx from the CSRF fetch and forgets the in-memory value
+ × src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after a malformed CSRF answer and forgets the in-memory value
+ × src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after a network failure on the CSRF fetch and forgets the in-memory value
+ × src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after no refresh session while the access session is still accepted and forgets the in-memory value
+ × src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after no refresh session and a failed access check and forgets the in-memory value
+ × src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > resolves no-session only when the Portal has no session and the access status confirms signed-out, without posting logout
+ ✓ src/app/shell.test.tsx > shell > shows the display name, the EQ and FAC switch, tabs and the read-only indicator for Management
+ ✓ src/app/shell.test.tsx > shell > opens EQ Jobs on Spare parts condition first, then Projects / Special, then EQ status
+ ✓ src/app/shell.test.tsx > shell > hides the section switch when only one section is permitted
+ ✓ src/app/shell.test.tsx > shell > shows the tab-not-available state for a route outside the effective features
+ ✓ src/app/shell.test.tsx > shell > shows No access when nothing is permitted
+ ✓ src/app/shell.test.tsx > shell > shows the sign-in state with a Portal link on 401
+ ✓ src/app/shell.test.tsx > shell > sends a signed-out user to the Portal sign-in once with the deep link as the return, then explains instead of looping
+ ✓ src/app/shell.test.tsx > shell > explains the Portal access status denied
+ ✓ src/app/shell.test.tsx > shell > explains the Portal access status password-change-required
+ ✓ src/app/shell.test.tsx > shell > explains the Portal access status pending
+ ✓ src/app/shell.test.tsx > shell > explains the Portal access status failed
+ ✓ src/app/shell.test.tsx > shell > explains the Portal access status conflict
+ ✓ src/app/shell.test.tsx > shell > offers return navigation and Portal sign-out without touching web storage for credentials
+ ✓ src/app/shell.test.tsx > shell > shows the access-not-ready state on 403 access_not_ready with its reference
+ ✓ src/app/shell.test.tsx > shell > shows a retryable error with the correlation reference, without server internals
+ ✓ src/app/shell.test.tsx > shell > redirects legacy prototype paths and keeps their query
+ ✓ src/app/shell.test.tsx > shell > lands the role default and remembers only the tab path
+ ✓ src/app/shell.test.tsx > Portal sign-out from EQ > goes to the Portal sign-in after the Portal confirmed the revocation (204)
+ × src/app/shell.test.tsx > Portal sign-out from EQ > stays on the page with a retryable warning after 4xx (CSRF or Origin refused, retried once), then signs out on retry
+ × src/app/shell.test.tsx > Portal sign-out from EQ > stays on the page with a retryable warning after 5xx, then signs out on retry
+ × src/app/shell.test.tsx > Portal sign-out from EQ > stays on the page with a retryable warning after CSRF-fetch failure, then signs out on retry
+ × src/app/shell.test.tsx > Portal sign-out from EQ > stays on the page with a retryable warning after network failure, then signs out on retry
+ × src/app/shell.test.tsx > Portal access recovery > shows a failed Portal check (a 5xx answer) as transient, never as No access, and recovers on Check again
+ × src/app/shell.test.tsx > Portal access recovery > shows a failed Portal check (a malformed answer) as transient, never as No access, and recovers on Check again
+ × src/app/shell.test.tsx > Portal access recovery > shows a failed Portal check (a network failure) as transient, never as No access, and recovers on Check again
+ × src/app/shell.test.tsx > Portal access recovery > retries the EQ session immediately when Check again finds the pending account ready
+ × src/app/shell.test.tsx > Portal access recovery > reopens the EQ session without a click when the first Portal answer is already ready
+ × src/app/shell.test.tsx > Portal access recovery > retries automatically only once when EQ keeps refusing a ready account, then offers a manual retry
+ ✓ src/app/shell.test.tsx > 3D dependency set > resolves three, @react-three/fiber and @react-three/drei at the pinned compatible versions
+⎯⎯⎯⎯⎯⎯ Failed Tests 30 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed (2)
+      Tests  30 failed | 26 passed (56)

@@ -97,7 +97,11 @@ const users = {
   'no-eq-demo': [],
 };
 const subjects = {};
-for (const [name, roles] of Object.entries(users)) {
+// R03 F6: FIRST_LOGIN is created like the others but keeps its temporary password here; browser-walkthrough.mjs B0 performs its
+// whole first sign-in through the real Portal pages (EQ deep link -> /change-password -> /login -> the same deep link).
+const FIRST_LOGIN = 'eq-first-login-demo';
+if (!secrets.users[FIRST_LOGIN]) throw new Error(`tmp/p05-runtime/secrets.json has no ${FIRST_LOGIN}; restart the run with tools/p05/eq-portal-local.ps1 (Stop, then Start).`);
+for (const [name, roles] of [...Object.entries(users), [FIRST_LOGIN, [EQ_ROLES.eq]]]) {
   r = await admin.req('POST', '/auth/admin/users', { csrf: adminCsrf, json: { userName: name, displayName: `Synthetic ${name}`, email: `${name}@example.test`, temporaryPassword: secrets.users[name].temporary, roleCodes: roles } });
   subjects[name] = r.body?.subjectId;
   const projection = (r.body?.applications ?? []).find((a) => a.applicationCode === 'eq-maintenance');
@@ -107,24 +111,44 @@ for (const [name, roles] of Object.entries(users)) {
     { status: r.status, projection: projection ? { status: projection.status, desiredRevision: projection.desiredRevision, appliedRoles: projection.appliedRoles } : null });
 }
 
-// Temporary password: no application audience, EQ refuses, Portal reports password-change-required.
+// Temporary password: no application audience, EQ refuses, Portal reports password-change-required. The first sign-in starts
+// from the EQ deep link (as a user following a link would); the second sign-in uses the return target Identity validated and
+// returned at the first one, never a value resupplied by this script (R03 F6). portal-web must carry that same value across
+// /change-password and /login; browser-walkthrough.mjs B0 proves those pages end to end.
 const sessions = {};
 for (const name of Object.keys(users)) {
   const b = new Browser(name);
-  r = await b.login(name, secrets.users[name].temporary, '/eq-maintenance/eq/fleet');
+  const first = await b.login(name, secrets.users[name].temporary, DEEP);
   const c = b.claims();
   const eq = await b.eqSession();
   const st = await b.accessStatus();
-  check(`W06-${name}`, `${name}: temporary-password session carries only the Portal audience; EQ answers 401; access-status password-change-required`,
-    r.status === 200 && c?.pwdChange === true && JSON.stringify(c.aud) === JSON.stringify(['urn:cict-eng:portal']) && eq.status === 401 && st.body?.status === 'password-change-required',
-    { login: r.status, aud: c?.aud, eq: eq.status, access: st.body?.status });
+  check(`W06-${name}`, `${name}: temporary-password sign-in from the EQ deep link keeps the validated returnUrl and requires the password change; only the Portal audience; EQ answers 401; access-status password-change-required`,
+    first.status === 200 && first.body?.mustChangePassword === true && first.body?.returnUrl === DEEP
+      && c?.pwdChange === true && JSON.stringify(c.aud) === JSON.stringify(['urn:cict-eng:portal']) && eq.status === 401 && st.body?.status === 'password-change-required',
+    { login: first.status, mustChangePassword: first.body?.mustChangePassword ?? null, returnUrl: first.body?.returnUrl ?? null, aud: c?.aud, eq: eq.status, access: st.body?.status });
   const t = await b.csrf();
   r = await b.req('POST', '/auth/password/complete-temporary', { csrf: t, json: { currentPassword: secrets.users[name].temporary, newPassword: secrets.users[name].final } });
+  const afterChange = await b.eqSession();
   const nb = new Browser(name);
-  const relog = await nb.login(name, secrets.users[name].final, DEEP);
-  check(`W07-${name}`, `${name}: completes the temporary password and signs in again (deep-link returnUrl accepted)`, (r.status === 204 || r.status === 200) && relog.status === 200,
-    { complete: r.status, login: relog.status, returnUrl: relog.body?.returnUrl ?? null });
+  const carried = first.body?.returnUrl ?? '/';
+  const relog = await nb.login(name, secrets.users[name].final, carried);
+  check(`W07-${name}`, `${name}: completes the temporary password, then signs in again with the return target carried from the first sign-in; Identity returns the same EQ deep link with its query`,
+    (r.status === 204 || r.status === 200) && afterChange.status === 401 && relog.status === 200 && relog.body?.mustChangePassword === false && relog.body?.returnUrl === DEEP,
+    { complete: r.status, eqAfterChange: afterChange.status, login: relog.status, mustChangePassword: relog.body?.mustChangePassword ?? null, returnUrl: relog.body?.returnUrl ?? null });
   sessions[name] = nb;
+}
+
+// FIRST_LOGIN: the first sign-in from the deep link only; its password change and second sign-in happen in the browser (B0).
+{
+  const b = new Browser(FIRST_LOGIN);
+  const first = await b.login(FIRST_LOGIN, secrets.users[FIRST_LOGIN].temporary, DEEP);
+  const c = b.claims();
+  const eq = await b.eqSession();
+  const st = await b.accessStatus();
+  check(`W06-${FIRST_LOGIN}`, `${FIRST_LOGIN}: temporary-password sign-in from the EQ deep link keeps the validated returnUrl and requires the password change (password left temporary for browser B0)`,
+    first.status === 200 && first.body?.mustChangePassword === true && first.body?.returnUrl === DEEP
+      && c?.pwdChange === true && JSON.stringify(c.aud) === JSON.stringify(['urn:cict-eng:portal']) && eq.status === 401 && st.body?.status === 'password-change-required',
+    { login: first.status, mustChangePassword: first.body?.mustChangePassword ?? null, returnUrl: first.body?.returnUrl ?? null, aud: c?.aud, eq: eq.status, access: st.body?.status });
 }
 
 for (const [name, roles] of Object.entries(users)) {

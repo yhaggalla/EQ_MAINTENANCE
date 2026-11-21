@@ -1,0 +1,18 @@
+Repair-R03 Portal checks, 2026-11-21T16:28Z, Portal branch feature/eq-maintenance-p05 at 2c333cd plus uncommitted repair changes
+SDK: 8.0.428 (transient global.json pin, removed afterwards)
+== tests/CictEng.Auth.Tests
+Passed!  - Failed:     0, Passed:    31, Skipped:     0, Total:    31, Duration: 6 s - CictEng.Auth.Tests.dll (net8.0)
+== tests/CictEng.Identity.Tests
+Passed!  - Failed:     0, Passed:    39, Skipped:     0, Total:    39, Duration: 15 s - CictEng.Identity.Tests.dll (net8.0)
+== tests/CictEng.Identity.IntegrationTests
+Passed!  - Failed:     0, Passed:    97, Skipped:     0, Total:    97, Duration: 1 m 7 s - CictEng.Identity.IntegrationTests.dll (net8.0)
+== tests/Portal.Host.Tests
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 34 ms - Portal.Host.Tests.dll (net8.0)
+== tests/CictEng.Architecture.Tests
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 3 ms - CictEng.Architecture.Tests.dll (net8.0)
+== tests/CictEng.Phase1.IntegrationTests (outside CictEng.Portal.sln; compiles UMMS and PayPrep from their current working trees; built with --artifacts-path in a task-owned scratch folder outside every repository)
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 3 s - CictEng.Phase1.IntegrationTests.dll (net8.0)
+Files newer than the pre-build marker in EAM_emmergancy_mat_tracker_WEBAPP (excluding .git and node_modules): 0
+Files newer than the pre-build marker in PayPrep_Assistant (excluding .git and node_modules): 0
+UMMS git status identical to the pre-run snapshot (owner's 5 uncommitted entries untouched)
+PayPrep git status identical to the pre-run snapshot

@@ -144,10 +144,21 @@ public sealed class ProvisioningTests : IClassFixture<DisposableDbFixture>, IDis
         Assert.All(audit, a =>
         {
             Assert.Equal("provisioning.converge", a.Action);
+            // R03 F5: a server-to-server convergence has no human actor; the target is never recorded as the actor.
             Assert.Null(a.ActorProfileId);
+            Assert.Null(a.ActorSubjectId);
             Assert.DoesNotContain("Synthetic", a.AfterJson ?? "", StringComparison.Ordinal);
             Assert.DoesNotContain("example.test", (a.AfterJson ?? "") + (a.BeforeJson ?? ""), StringComparison.Ordinal);
         });
+        Assert.False(await ctx.AuditEntries.AnyAsync(a => a.ActorSubjectId == subject));
+        // The deactivation (last row) is still traceable to its target through the profile and the ledger.
+        var deactivation = audit[^1];
+        Assert.Contains("\"active\":false", deactivation.AfterJson ?? "", StringComparison.Ordinal);
+        Assert.Equal(localId.ToString("D"), deactivation.EntityId);
+        var ledger = await ctx.ProvisioningEvents.Where(e => e.SubjectId == subject && e.CorrelationId == deactivation.CorrelationId).ToListAsync();
+        var ledgerRow = Assert.Single(ledger);
+        Assert.Equal(localId, ledgerRow.ProfileId);
+        Assert.False(ledgerRow.Active);
     }
 
     [Fact]
