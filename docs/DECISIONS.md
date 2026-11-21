@@ -979,3 +979,9 @@ U1-C90 / D-244: the user requested that the Overall-view machine-house label mov
 ### 2026-11-21 Technical data in EQ Jobs
 
 The user asked for Admin and EQ Team to adjust Technical data in Jobs. EQ Jobs adds Technical data as its fourth tab. Both roles can record a value in the existing CICT-J526A-STS specification register, with a reason and optional source. Original observations, earlier values and the actor are retained. Formal source conflict decisions (D-217) and specification definitions (D-152) stay with Admin. This extends value entry beyond the Admin-only path in D-152. The prototype keeps the changes in memory and shows them in the crane Technical panel and Admin register. Evidence: `docs/evidence/U1/jobs-technical/REPORT.md`. U1 remains NOT APPROVED.
+
+### 2026-11-21 U1 checkpoint
+
+2026-11-21 U1 APPROVED by user: "U1 APPROVED".
+
+D-245: recorded at HEAD `ceed487`. Basis: R02B full review of the cleaned app (`docs/evidence/R02B/review-20261121-U1-cleaned.md`, NEEDS FIXES on F1 only), the user's D-243 requirement change, and the focused R02B repeat (`docs/evidence/R02B/review-20261121-U1-repeat.md`, PASS) on runtime `4ae5e85` (tree `1b3406293370`, wrapper removed, TD07 18/18, TD08 23/23). Commit `ceed487` (11:39, after the repeat) adds U1-C90 / D-244 (machinery-house label on its enclosure), a spare-line path split in the crane view and the EQ Jobs Technical data tab (Admin and EQ Team record specification values with a reason); it has builder checks only (C66 14/14, jobs-technical checks) and no independent review. The user was told before approving that a C90 change was pending outside the reviewed candidate. Open LOW items: R02B F2-F4 (test-harness defect, superseded C70 runner, two timing-sensitive runners). P04 may start; it still needs the .NET 10 SDK (only 8.0.428 is installed).

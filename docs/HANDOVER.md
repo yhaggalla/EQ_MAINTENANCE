@@ -25,7 +25,7 @@ Open issues needing the user's decision before U1 approval:
 
 Operational note: the demo server on 127.0.0.1:5312 (PID 8400, not started by this run, left running) still holds the old root mapping in memory, so `/` returns 404 there until it is restarted; `/index.html` works.
 
-Git: `main`, cleaned app committed as `4ae5e85` (tree `1b3406293370`) on top of `e2b07f0`; not pushed. Portal clean at `47f7bd9`. **U1 remains IN PROGRESS / NOT APPROVED; P04/P05 Not started.** Next: explicit user U1 approval against the cleaned app (R02B full review `review-20261121-U1-cleaned.md` plus focused repeat `review-20261121-U1-repeat.md`: PASS) against the cleaned tree plus accepted refinements. Do not start P04.
+Git: `main`, cleaned app committed as `4ae5e85` (tree `1b3406293370`) on top of `e2b07f0`; not pushed. Portal clean at `47f7bd9`. **U1 remains IN PROGRESS / NOT APPROVED; P04/P05 Not started.** **U1 APPROVED by user on 21 November 2026 (D-245)** at HEAD `ceed487`; independent review covers runtime `4ae5e85`, while `ceed487` (C90, spare-line path, EQ Jobs Technical data) has builder checks only. Next: P04, which needs the .NET 10 SDK (only 8.0.428 installed) against the cleaned tree plus accepted refinements. Do not start P04.
 
 ## QC numbering — 20 November 2026 (U1-C81 / D-231)
 
