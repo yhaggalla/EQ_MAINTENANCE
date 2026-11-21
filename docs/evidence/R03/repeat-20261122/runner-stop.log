@@ -1,0 +1,6 @@
+Stopped identity (pid 10076)
+Stopped eq-host (pid 16584)
+Stopped portal-web (pid 15716)
+Dropped EqMaintenanceDisposable_Identity_202611212116.
+Dropped disposable database.
+Stopped; disposable databases dropped (see warnings above if any) and runtime secrets deleted.

@@ -1,5 +1,9 @@
 # Handover
 
+## R03 repeat PASS - 22 November 2026
+
+Independent reviewer Claude Code subagent eq-review-opus-xhigh (claude-opus-5-5, xhigh), read-only, prompt `docs/runs/R03-repeat-20261122-0233.md`, report `docs/evidence/R03/review-20261122-repeat-PASS.md`. Candidate EQ `8c01097`, Portal `feature/eq-maintenance-p05` `3ee9701`. VERDICT: PASS for the local candidate; deployed G1 deferred under D-269. Low items moved to P12 prerequisites (D-271): HTTPS Portal origin for the EQ host, seeder resets `IsEnabled`, capture TRX for an intermittent Identity integration failure. Next prompt: **P06**.
+
 ## Repair-R03-AUTH05 - 22 November 2026
 
 **Outcome:** repair complete locally. Builder checks only. **R03 must be repeated independently. P06 is not started.** Nothing was committed, pushed, published or deployed. The code changes are left in both working trees for the orchestrator. Exact prompt: [run file](runs/Repair-R03-AUTH05-20261122-010044.md). Failed review: [R03 local repeat](evidence/R03/review-20261122-005148.md). Decision: D-270. Evidence: `docs/evidence/Repair-R03-AUTH05/`.

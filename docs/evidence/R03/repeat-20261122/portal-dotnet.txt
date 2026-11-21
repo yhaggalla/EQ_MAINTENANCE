@@ -1,0 +1,17 @@
+== build
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:26.22
+== CictEng.Auth.Tests
+Passed!  - Failed:     0, Passed:    31, Skipped:     0, Total:    31, Duration: 7 s - CictEng.Auth.Tests.dll (net8.0)
+== CictEng.Identity.Tests
+Passed!  - Failed:     0, Passed:    39, Skipped:     0, Total:    39, Duration: 18 s - CictEng.Identity.Tests.dll (net8.0)
+== CictEng.Identity.IntegrationTests
+Failed!  - Failed:     1, Passed:   114, Skipped:     0, Total:   115, Duration: 1 m 34 s - CictEng.Identity.IntegrationTests.dll (net8.0)
+== Portal.Host.Tests
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 35 ms - Portal.Host.Tests.dll (net8.0)
+== CictEng.Architecture.Tests
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 3 ms - CictEng.Architecture.Tests.dll (net8.0)
+done

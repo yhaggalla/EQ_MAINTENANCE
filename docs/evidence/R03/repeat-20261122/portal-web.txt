@@ -1,0 +1,18 @@
+== vitest
+
+ RUN  v4.1.10 F:/CODEX/CICT-ENG_MAIN_PAGE/src/portal-web
+
+
+ Test Files  3 passed (3)
+      Tests  50 passed (50)
+   Start at  02:42:11
+   Duration  874ms (transform 487ms, setup 0ms, import 664ms, tests 126ms, environment 0ms)
+
+== lint
+
+> cict-eng-portal-web@0.1.0 lint
+> eslint . --max-warnings=0
+
+lint exit=0
+== tsc -b
+tsc exit=0
