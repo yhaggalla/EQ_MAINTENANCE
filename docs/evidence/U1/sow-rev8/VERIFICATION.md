@@ -9,3 +9,5 @@
 - Word copy exported to PDF with a hidden Word instance: 18 pages (17 before). Pages 1, 4, 5, 7, 8 and 10 inspected; no clipping, overlap, lost bold text or table damage.
 - Document checks: 32/32 PASS (listed in `documents/prompt-pack/PACK_VALIDATION.md`).
 - No runtime, tool, model or reference-data change. U1 remains NOT APPROVED.
+
+D-243 amendment (21 November 2026, commit 1253e45): SOW 4.1/9.7, README, S07, AM08, changelog, validation, manifest and 2.4 ZIP amended. Word copy re-exported through Word before commit: 18 pages; the changed page 4 inspected, no layout damage. Copies identical, manifest hashes match. Focused R02B repeat PASS.

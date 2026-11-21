@@ -1,0 +1,25 @@
+{
+  "pp-q01-016": {
+    "line": "Trolley wheel position BNot recorded",
+    "detail": "Trolley wheel · 02 / 021\n\nNo prediction (condition not recorded)\n\nUpdate condition",
+    "row": "{\"posId\":\"pp-q01-016\",\"pos\":{\"id\":\"pp-q01-016\",\"equipmentId\":\"eq-qc-demo-01\",\"mainId\":\"mi-q01-02\",\"subId\":\"si-q01-021\",\"key\":\"trolley.wheel.position.b\",\"name\":\"Trolley wheel position B\",\"kind\":\"serialized\",\"uom\":\"ea\",\"nominal\":1,\"category\":\"component\",\"state\":\"active\",\"prov\":\"estimated\",\"src\":\"J526A0200; ZT2-015022 wheel\"},\"eq\":{\"id\":\"eq-qc-demo-01\",\"key\":\"q01\",\"code\":\"QC01\",\"typeCode\":\"QC\",\"name\":\"Synthetic quay crane 1\",\"modelCode\":\"CICT-J526A-STS\",\"assoc\":\"verified\",\"lifecycle\":\"active\",\"status\":\"isolated\",\"statusSince\":\"2026-10-28T05:24:09.000Z\",\"statusReason\":\"Synthetic manual isolation f"
+  },
+  "pp-q01-022": {
+    "line": "Spreader frameNot recorded",
+    "detail": "Spreader · 06 / 061\n\nNo prediction (condition not recorded)\n\nUpdate condition",
+    "row": "{\"posId\":\"pp-q01-022\",\"pos\":{\"id\":\"pp-q01-022\",\"equipmentId\":\"eq-qc-demo-01\",\"mainId\":\"mi-q01-06\",\"subId\":\"si-q01-061\",\"key\":\"spreader.frame\",\"name\":\"Spreader frame\",\"kind\":\"serialized\",\"uom\":\"ea\",\"nominal\":1,\"category\":\"component\",\"state\":\"active\",\"prov\":\"estimated\",\"src\":\"J526A00 p2 item 35\"},\"eq\":{\"id\":\"eq-qc-demo-01\",\"key\":\"q01\",\"code\":\"QC01\",\"typeCode\":\"QC\",\"name\":\"Synthetic quay crane 1\",\"modelCode\":\"CICT-J526A-STS\",\"assoc\":\"verified\",\"lifecycle\":\"active\",\"status\":\"isolated\",\"statusSince\":\"2026-10-28T05:24:09.000Z\",\"statusReason\":\"Synthetic manual isolation for planned component work\",\"l"
+  },
+  "original": {
+    "pos": "pp-q01-009",
+    "detail": "Hoist gearbox · 01 / 011\n\nCondition\nOriginal\nBrand\nSynthetic Gears\nModel / part no.\nSYN-GB-12\nSerial\nSYN-G-0007\nReplaced\nNot replaced (Original)\nExpected life\n180 months (part type default)\nNext predicted replacement\n15 Mar 2033 (in 2306 d)\nUpdate condition"
+  },
+  "replaced": {
+    "pos": "pp-q01-007",
+    "detail": "Hoist motor · 01 / 011\n\nCondition\nReplaced\nBrand\nSynthetic Motors Ltd\nModel / part no.\nSYN-HM-450\nSerial\nSYN-0001\nReplaced\n12 Aug 2026\nExpected life\n120 months (part type default)\nNext predicted replacement\n12 Aug 2036 (in 3552 d)\nUpdate condition\nHistory"
+  },
+  "history": "Motor 2 (Hoist Drive > Motor)\n\nQC01 · Hoist motor · 01/011 · Replaced\nOK\n\nPrevious spares\nRemoved 12 Aug 2026\n\nOriginal main hoist motor (demo)\n\nBrand\nDemo Motors\nModel / part no.\nDEMO-HM-A\nSerial no.\nDEMO-QC01-M01\n\nJob EQJ-2026-000101",
+  "qc03": {
+    "eq": "{\"id\":\"eq-qc-demo-03\",\"key\":\"q03\",\"code\":\"QC03\",\"typeCode\":\"QC\",\"name\":\"Synthetic quay crane 3 (new, template not yet confirmed)\",\"modelCode\":\"CICT-J526A-STS\",\"assoc\":\"verified\",\"lifecycle\":\"active\",\"status\":\"readyForOps\",\"statusSince\":\"2026-10-28T05:24:09.000Z\",\"statusReason\":\"Synthetic manual regi",
+    "body": "QC03\nQuay crane\nReady for OPS\nReason: Synthetic manual registration choice\nFleet\nUpdate status\nAdd special job\n\nThe positions of QC03 are drafts derived from its model template. No work can target them until an Admin reviews and confirms them. Review positions\n\nNo reviewed model binding is available for this equipment. Use the mechanism tree and records.\n\nEQUIPMENT\n\nQC03 (whole equipment)\nSpare part status\nProjects/Special\nTechnical\nNo major spare parts in this selection\nOpen in Jobs\nAdd spare part"
+  }
+}

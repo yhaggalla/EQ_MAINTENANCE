@@ -1,0 +1,922 @@
+{
+  "base": "http://127.0.0.1:5391/index.html",
+  "at": "2026-11-21T05:45:01.870Z",
+  "equipment": {
+    "eqTeam:eq-qc-demo-01": {
+      "ready": true,
+      "head": {
+        "hash": "#/eq/equipment/eq-qc-demo-01",
+        "canvas": true,
+        "flat": false,
+        "tabs": [
+          [
+            "Spare part status",
+            "true"
+          ],
+          [
+            "Projects/Special",
+            "false"
+          ],
+          [
+            "Technical",
+            "false"
+          ]
+        ],
+        "specsAny": [
+          "<button type=\"button\" role=\"tab\" id=\"tab-special\" aria-controls=\"tabpanel\" aria-selected=\"false\" tabindex=\"-1\" data-fk=\""
+        ],
+        "liCount": 10,
+        "registered": 10
+      },
+      "summary": {
+        "rows": 10,
+        "oneLineEach": true,
+        "closedAtStart": true,
+        "allOpenToFullRecord": false,
+        "replaced": 2,
+        "replacedWithHistory": 2,
+        "originalWithHistory": 0,
+        "historyItems": 2,
+        "historyItemsAllFields": true,
+        "historyItemsWithoutJob": [],
+        "historyOverModel": true,
+        "specsAnywhere": 1
+      },
+      "rows": [
+        {
+          "pos": "pp-q01-011",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "original",
+          "btns": [
+            "Update condition"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q01-015",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "original",
+          "btns": [
+            "Update condition"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q01-006",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "original",
+          "btns": [
+            "Update condition"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q01-009",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "original",
+          "btns": [
+            "Update condition"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q01-008",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "original",
+          "btns": [
+            "Update condition"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q01-007",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "replaced",
+          "btns": [
+            "Update condition",
+            "History"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": {
+            "open": true,
+            "overModel": true,
+            "heading": "Previous spares",
+            "items": [
+              {
+                "removed": true,
+                "brand": true,
+                "model": true,
+                "serial": true,
+                "job": true,
+                "text": "Removed 12 Aug 2026Original main hoist motor (demo)BrandDemo MotorsModel / part no.DEMO-HM-ASerial no.DEMO-QC01-M01Job EQJ-2026-000101"
+              }
+            ],
+            "specsWord": false
+          }
+        },
+        {
+          "pos": "pp-q01-013",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "replaced",
+          "btns": [
+            "Update condition",
+            "History"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": {
+            "open": true,
+            "overModel": true,
+            "heading": "Previous spares",
+            "items": [
+              {
+                "removed": true,
+                "brand": true,
+                "model": true,
+                "serial": true,
+                "job": true,
+                "text": "Removed 03 May 2026Original hoist wire rope set (demo)BrandDemo Wire RopesModel / part no.DEMO-WR-ASerial no.DEMO-QC01-R01Job EQJ-2026-000102"
+              }
+            ],
+            "specsWord": false
+          }
+        },
+        {
+          "pos": "pp-q01-016",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": null,
+          "btns": [
+            "Update condition"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [
+              "Condition",
+              "Brand",
+              "Model / part no.",
+              "Serial",
+              "Replaced",
+              "Expected life",
+              "Next predicted replacement"
+            ],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q01-017",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": null,
+          "btns": [
+            "Update condition"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [
+              "Condition",
+              "Brand",
+              "Model / part no.",
+              "Serial",
+              "Replaced",
+              "Expected life",
+              "Next predicted replacement"
+            ],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q01-022",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": null,
+          "btns": [
+            "Update condition"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [
+              "Condition",
+              "Brand",
+              "Model / part no.",
+              "Serial",
+              "Replaced",
+              "Expected life",
+              "Next predicted replacement"
+            ],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        }
+      ]
+    },
+    "eqTeam:eq-qc-demo-02": {
+      "ready": true,
+      "head": {
+        "hash": "#/eq/equipment/eq-qc-demo-02",
+        "canvas": true,
+        "flat": false,
+        "tabs": [
+          [
+            "Spare part status",
+            "true"
+          ],
+          [
+            "Projects/Special",
+            "false"
+          ],
+          [
+            "Technical",
+            "false"
+          ]
+        ],
+        "specsAny": [
+          "<button type=\"button\" role=\"tab\" id=\"tab-special\" aria-controls=\"tabpanel\" aria-selected=\"false\" tabindex=\"-1\" data-fk=\""
+        ],
+        "liCount": 10,
+        "registered": 10
+      },
+      "summary": {
+        "rows": 10,
+        "oneLineEach": true,
+        "closedAtStart": true,
+        "allOpenToFullRecord": false,
+        "replaced": 2,
+        "replacedWithHistory": 2,
+        "originalWithHistory": 0,
+        "historyItems": 3,
+        "historyItemsAllFields": true,
+        "historyItemsWithoutJob": [],
+        "historyOverModel": true,
+        "specsAnywhere": 1
+      },
+      "rows": [
+        {
+          "pos": "pp-q02-009",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "original",
+          "btns": [
+            "Update condition"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q02-008",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": null,
+          "btns": [
+            "Update condition"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [
+              "Condition",
+              "Brand",
+              "Model / part no.",
+              "Serial",
+              "Replaced",
+              "Expected life",
+              "Next predicted replacement"
+            ],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q02-007",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "replaced",
+          "btns": [
+            "Update condition",
+            "History"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": {
+            "open": true,
+            "overModel": true,
+            "heading": "Previous spares",
+            "items": [
+              {
+                "removed": true,
+                "brand": true,
+                "model": true,
+                "serial": true,
+                "job": true,
+                "text": "Removed 30 Sept 2026Main hoist motor, 450 kW class (synthetic item)BrandSynthetic Motors LtdModel / part no.SYN-HM-450Serial no.SYN-0009Job EQJ-2026-000202"
+              },
+              {
+                "removed": true,
+                "brand": true,
+                "model": true,
+                "serial": true,
+                "job": true,
+                "text": "Removed 04 Feb 2026Original main hoist motor (demo)BrandDemo MotorsModel / part no.DEMO-HM-ASerial no.DEMO-QC02-M01Job EQJ-2026-000201"
+              }
+            ],
+            "specsWord": false
+          }
+        },
+        {
+          "pos": "pp-q02-011",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "original",
+          "btns": [
+            "Update condition"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q02-013",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": null,
+          "btns": [
+            "Update condition"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [
+              "Condition",
+              "Brand",
+              "Model / part no.",
+              "Serial",
+              "Replaced",
+              "Expected life",
+              "Next predicted replacement"
+            ],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q02-015",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "replaced",
+          "btns": [
+            "Update condition",
+            "History"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": {
+            "open": true,
+            "overModel": true,
+            "heading": "Previous spares",
+            "items": [
+              {
+                "removed": true,
+                "brand": true,
+                "model": true,
+                "serial": true,
+                "job": true,
+                "text": "Removed 22 Jul 2026Original trolley wheel (demo)BrandDemo WheelsModel / part no.DEMO-TW-ASerial no.DEMO-QC02-W01Job EQJ-2026-000203"
+              }
+            ],
+            "specsWord": false
+          }
+        },
+        {
+          "pos": "pp-q02-016",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": null,
+          "btns": [
+            "Update condition"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [
+              "Condition",
+              "Brand",
+              "Model / part no.",
+              "Serial",
+              "Replaced",
+              "Expected life",
+              "Next predicted replacement"
+            ],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q02-017",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": null,
+          "btns": [
+            "Update condition"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [
+              "Condition",
+              "Brand",
+              "Model / part no.",
+              "Serial",
+              "Replaced",
+              "Expected life",
+              "Next predicted replacement"
+            ],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q02-006",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": null,
+          "btns": [
+            "Update condition"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [
+              "Condition",
+              "Brand",
+              "Model / part no.",
+              "Serial",
+              "Replaced",
+              "Expected life",
+              "Next predicted replacement"
+            ],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q02-022",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "original",
+          "btns": [
+            "Update condition"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        }
+      ]
+    },
+    "management:eq-qc-demo-01": {
+      "ready": true,
+      "head": {
+        "hash": "#/eq/equipment/eq-qc-demo-01",
+        "canvas": true,
+        "flat": false,
+        "tabs": [
+          [
+            "Spare part status",
+            "true"
+          ],
+          [
+            "Projects/Special",
+            "false"
+          ],
+          [
+            "Technical",
+            "false"
+          ]
+        ],
+        "specsAny": [
+          "<button type=\"button\" role=\"tab\" id=\"tab-special\" aria-controls=\"tabpanel\" aria-selected=\"false\" tabindex=\"-1\" data-fk=\""
+        ],
+        "liCount": 10,
+        "registered": 10
+      },
+      "summary": {
+        "rows": 10,
+        "oneLineEach": true,
+        "closedAtStart": true,
+        "allOpenToFullRecord": false,
+        "replaced": 2,
+        "replacedWithHistory": 2,
+        "originalWithHistory": 0,
+        "historyItems": 2,
+        "historyItemsAllFields": true,
+        "historyItemsWithoutJob": [],
+        "historyOverModel": true,
+        "specsAnywhere": 1
+      },
+      "rows": [
+        {
+          "pos": "pp-q01-011",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "original",
+          "btns": [],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q01-015",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "original",
+          "btns": [],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q01-006",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "original",
+          "btns": [],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q01-009",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "original",
+          "btns": [],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q01-008",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "original",
+          "btns": [],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q01-007",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "replaced",
+          "btns": [
+            "History"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": {
+            "open": true,
+            "overModel": true,
+            "heading": "Previous spares",
+            "items": [
+              {
+                "removed": true,
+                "brand": true,
+                "model": true,
+                "serial": true,
+                "job": true,
+                "text": "Removed 12 Aug 2026Original main hoist motor (demo)BrandDemo MotorsModel / part no.DEMO-HM-ASerial no.DEMO-QC01-M01Job EQJ-2026-000101"
+              }
+            ],
+            "specsWord": false
+          }
+        },
+        {
+          "pos": "pp-q01-013",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": "replaced",
+          "btns": [
+            "History"
+          ],
+          "detail": {
+            "open": true,
+            "missing": [],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": {
+            "open": true,
+            "overModel": true,
+            "heading": "Previous spares",
+            "items": [
+              {
+                "removed": true,
+                "brand": true,
+                "model": true,
+                "serial": true,
+                "job": true,
+                "text": "Removed 03 May 2026Original hoist wire rope set (demo)BrandDemo Wire RopesModel / part no.DEMO-WR-ASerial no.DEMO-QC01-R01Job EQJ-2026-000102"
+              }
+            ],
+            "specsWord": false
+          }
+        },
+        {
+          "pos": "pp-q01-016",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": null,
+          "btns": [],
+          "detail": {
+            "open": true,
+            "missing": [
+              "Condition",
+              "Brand",
+              "Model / part no.",
+              "Serial",
+              "Replaced",
+              "Expected life",
+              "Next predicted replacement"
+            ],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q01-017",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": null,
+          "btns": [],
+          "detail": {
+            "open": true,
+            "missing": [
+              "Condition",
+              "Brand",
+              "Model / part no.",
+              "Serial",
+              "Replaced",
+              "Expected life",
+              "Next predicted replacement"
+            ],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        },
+        {
+          "pos": "pp-q01-022",
+          "lines": 1,
+          "exp": "false",
+          "hidden": true,
+          "cond": null,
+          "btns": [],
+          "detail": {
+            "open": true,
+            "missing": [
+              "Condition",
+              "Brand",
+              "Model / part no.",
+              "Serial",
+              "Replaced",
+              "Expected life",
+              "Next predicted replacement"
+            ],
+            "brandOk": true,
+            "modelOk": true,
+            "serialOk": true,
+            "openCount": 1
+          },
+          "history": null
+        }
+      ]
+    },
+    "admin:eq-qc-demo-03": {
+      "ready": false,
+      "head": {
+        "hash": "#/eq/equipment/eq-qc-demo-03",
+        "canvas": false,
+        "flat": false,
+        "tabs": [
+          [
+            "Spare part status",
+            "true"
+          ],
+          [
+            "Projects/Special",
+            "false"
+          ],
+          [
+            "Technical",
+            "false"
+          ]
+        ],
+        "specsAny": [
+          "<button type=\"button\" role=\"tab\" id=\"tab-special\" aria-controls=\"tabpanel\" aria-selected=\"false\" tabindex=\"-1\" data-fk=\""
+        ],
+        "liCount": 0,
+        "registered": 0
+      },
+      "summary": {
+        "rows": 0,
+        "oneLineEach": true,
+        "closedAtStart": true,
+        "allOpenToFullRecord": true,
+        "replaced": 0,
+        "replacedWithHistory": 0,
+        "originalWithHistory": 0,
+        "historyItems": 0,
+        "historyItemsAllFields": true,
+        "historyItemsWithoutJob": [],
+        "historyOverModel": true,
+        "specsAnywhere": 1
+      },
+      "rows": []
+    }
+  },
+  "errors": []
+}
