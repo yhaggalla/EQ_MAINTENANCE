@@ -286,10 +286,10 @@ window.EQ = window.EQ || {};
       h('span', null, resolved ? fmt(resolved.value) : 'Not set'),
       resolved && resolved.source ? h('span', { class: 'small muted' }, 'Source: ' + resolved.source) : null);
     return h('div', { class: 'stack', style: 'gap:.2rem;padding:.4rem 0;border-bottom:1px solid var(--border)', 'data-panel-search-item': '' },
-      h('div', { class: 'row between' }, h('strong', null, p.label + (p.motorCount ? ' (x' + p.motorCount + ')' : '')), conflict && !resolved ? h('span', { class: 'tag red' }, 'Unresolved source conflict') : h('span', { class: 'tag' }, resolved ? (resolved.basis === 'adminEntered' && !conflict ? 'Admin value' : 'Resolved by Admin') : 'Read from drawing')),
+      h('div', { class: 'row between' }, h('strong', null, p.label + (p.motorCount ? ' (x' + p.motorCount + ')' : '')), conflict && !resolved ? h('span', { class: 'tag red' }, 'Unresolved source conflict') : h('span', { class: 'tag' }, resolved ? EQ.paramValueLabel(resolved) : 'Read from drawing')),
       p.condition ? h('span', { class: 'small muted' }, 'Condition: ' + p.condition) : null,
       conflict ? h('ul', { class: 'lines', style: 'margin:0' }, p.observations.map((o) => h('li', null, fmt(o.value) + ' — ' + o.drawing + ' p' + o.page + (o.supplementary ? ' (supplementary observation)' : '')))) : h('span', null, fmt(p.observations[0].value)),
-      resolved ? h('span', { class: 'small' }, (resolved.basis === 'adminEntered' && !conflict ? 'Admin value: ' : 'Chosen: ') + resolved.value + ' ' + p.unit + ' (' + resolved.reason + (resolved.source ? '; source ' + resolved.source : '') + ').') : null,
+      resolved ? h('span', { class: 'small' }, EQ.paramValueLabel(resolved) + ': ' + fmt(resolved.value) + ' (' + resolved.reason + (resolved.source ? '; source ' + resolved.source : '') + ').') : null,
       !conflict ? h('span', { class: 'tag', title: 'Visually read from the drawing; not independently verified.' }, p.observations[0].drawing + ' p' + p.observations[0].page) : null,
       p.code === 'total-lift-height' ? h('span', { class: 'small' }, 'Total lift height, not overall crane height.') : null,
       conflict && !resolved && EQ.perm.admin() ? h('div', null, h('button', { type: 'button', class: 'btn-sm', onClick: () => EQ.dlg.resolveParam(p) }, 'Resolve with a reason')) : null);
@@ -306,7 +306,7 @@ window.EQ = window.EQ || {};
         h('ul', { class: 'lines', style: 'margin:.2rem 0 0' }, p.observations.map((o) => h('li', null, fmt(o.value), h('span', { class: 'spec-src' }, EQ.refText(o))))),
         EQ.perm.admin() ? h('button', { type: 'button', class: 'btn-sm', 'data-fk': 'resolve-' + p.code, onClick: () => EQ.dlg.resolveParam(p) }, 'Resolve with a reason') : null)
       : e.state === 'decided'
-        ? h('dd', { 'data-param': p.code }, fmt(e.value), ' ', h('span', { class: 'tag' }, e.conflict ? 'Resolved by Admin' : 'Admin value'),
+        ? h('dd', { 'data-param': p.code }, fmt(e.value), ' ', h('span', { class: 'tag' }, EQ.paramValueLabel(e.decision)),
           h('span', { class: 'spec-src' }, e.decision.reason + (e.decision.source ? '; source ' + e.decision.source : '') + ' | observed: ' + p.observations.map((o) => fmt(o.value) + ' (' + EQ.refText(o) + ')').join('; ')))
         : h('dd', { 'data-param': p.code }, e.state === 'observed' ? fmt(e.value) : 'Not set', refs ? h('span', { class: 'spec-src' }, refs) : null);
     return [h('dt', null, p.label, p.condition ? h('span', { class: 'spec-src' }, p.condition) : null), dd];
@@ -382,7 +382,7 @@ window.EQ = window.EQ || {};
     const loaded = ensureHistory(key, label);
     const box = h('div', { class: 'stack', 'aria-live': 'polite', 'aria-busy': loaded ? 'false' : 'true', 'data-echo': key });
     if (!loaded) { box.appendChild(h('div', { class: 'stack' }, h('p', { class: 'muted small', style: 'margin:0' }, 'Loading ' + (EQ.panelTabs.TABS.find((t) => t[0] === tab)[1]) + ' for ' + scopeLabel(eq, sel) + '...'), h('div', { class: 'skeleton', style: 'height:4rem' }), h('div', { class: 'skeleton', style: 'height:4rem' }))); return box; }
-    box.appendChild(tab === 'special' ? EQ.panelTabs.special(eq, sel, scope) : tab === 'spareParts' ? EQ.panelTabs.spare(eq, sel, scope) : technicalTab(eq, sel, q));
+    box.appendChild(tab === 'special' ? EQ.panelTabs.special(eq, sel, scope) : tab === 'spareParts' ? EQ.panelTabs.spare(eq, sel, scope, { card: true }) : technicalTab(eq, sel, q));
     return box;
   }
 
@@ -461,12 +461,15 @@ window.EQ = window.EQ || {};
       clearSearch.hidden = !searchInput.value;
       searchStatus.textContent = searching && !result.loading ? result.shown + ' of ' + result.total + ' items shown in ' + tabName : '';
     };
+    const searchLabel = 'Search ' + (panelTab === 'spareParts' ? 'spare parts' : panelTab === 'technical' ? 'technical data' : tabName.toLowerCase());
     const searchInput = h('input', { type: 'search', id: 'panel-search', 'data-fk': 'panel-search',
-      'aria-label': 'Search ' + tabName, placeholder: 'Search ' + (panelTab === 'technical' ? 'technical data' : tabName.toLowerCase()) + '…',
+      'aria-label': panelTab === 'spareParts' ? searchLabel : 'Search ' + tabName, placeholder: searchLabel + '…',
       autocomplete: 'off', value: ui.panelSearch.get(searchKey) || '', onInput: updateSearch,
       onKeydown: (e) => { if (e.key === 'Escape' && searchInput.value) { e.preventDefault(); e.stopPropagation(); searchInput.value = ''; updateSearch(); } } });
     const clearSearch = h('button', { type: 'button', class: 'panel-search-clear', hidden: true, 'aria-label': 'Clear ' + tabName + ' search',
       onClick: () => { searchInput.value = ''; updateSearch(); searchInput.focus(); } }, icon('x'));
+    const spareFlags = sideBody.querySelector('.spare-flags');
+    if (spareFlags) sideHead.appendChild(spareFlags);
     sideHead.appendChild(h('div', { class: 'panel-search' }, h('div', { class: 'panel-search-field' }, icon('search'), searchInput), searchCount, clearSearch, searchStatus));
     sideBody.addEventListener('panel-filter-change', updateSearch);
     const statusFilters = sideBody.querySelector('.special-filters');

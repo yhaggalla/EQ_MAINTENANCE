@@ -72,7 +72,8 @@ function workbookCandidates(s, nodes, work) {
   const part = EQ.pos(sel.part);
   const partLabel = (p, selected) => { const n = byKey.get(modelPartKey(p.key)); return { id: n.key, text: T.shortName(p), keys: [n.key], next: { key: n.key }, tier: 3, allowHidden: true, priority: selected ? 100 : 50, selected,
     work: EQ.eqUI.showWork ? work.get(n.key) || 0 : 0, badge: n.kind === 'hotspot' || n.provenance.kind === 'approximate-location' ? 'Approx.' : null }; };
-  const groupLabel = (id, text, ps, tier, selected) => ({ id, text, keys: shown(ps), next: { grp: id }, tier, allowHidden: true, priority: selected ? 100 : 50, selected,
+  // The house mechanism includes ropes spanning the crane; anchor its label on the enclosure rather than a representative rope.
+  const groupLabel = (id, text, ps, tier, selected) => ({ id, text, keys: id === 'm-mhouse' ? ['container.machinery-house'] : shown(ps), next: { grp: id }, tier, allowHidden: true, priority: selected ? 100 : 50, selected,
     work: EQ.eqUI.showWork ? EQ.openCount(eq.id, { level: 'group', id }) : 0 });
   const subOf = part ? T.pathOf(eq, part.id)[2] : T.kindOf(sel.grp) === 'subgroup' ? sel.grp : null;
   if (subOf) {

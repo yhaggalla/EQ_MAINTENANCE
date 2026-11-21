@@ -236,62 +236,75 @@ window.EQ = window.EQ || {};
 
   // U1-C68: 240+ parameters after the component reference import; the table is filtered (reference / a component group /
   // Admin-entered / unresolved conflicts / all). The filter is a view preference only.
-  let paramFilter = 'reference';
-  function parametersSection() {
+  const paramView = { admin: { filter: 'reference' }, jobs: { filter: 'all', search: '' } };
+  function parametersSection({ jobs = false } = {}) {
     const S = EQ.state;
+    const view = jobs ? paramView.jobs : paramView.admin;
+    const paramFilter = view.filter;
+    const write = !jobs || EQ.perm.write();
+    const resolve = !jobs || EQ.access.has('admin.access');
     const ph = S.D.paramHistory || {};
-    const inGroup = new Set((EQ.paramGroups || []).flatMap((g) => g.parameterCodes));
     const isConflict = (p) => new Set(p.observations.map((o) => String(o.value))).size > 1;
     const grp = (EQ.paramGroups || []).find((g) => 'group:' + g.code === paramFilter);
     const shown = EQ.allParams().filter((p) => paramFilter === 'all' ? true : paramFilter === 'reference' ? p.origin !== 'componentReference' && p.origin !== 'admin'
       : paramFilter === 'admin' ? p.origin === 'admin' : paramFilter === 'conflicts' ? isConflict(p) && !(S.D.resolved && S.D.resolved[p.code]) : grp ? grp.parameterCodes.includes(p.code) : true);
-    const filterBar = h('label', { class: 'row', style: 'gap:.5rem;align-items:center' }, h('span', { class: 'small' }, 'Show'),
-      h('select', { 'data-fk': 'param-filter', 'aria-label': 'Parameters to show', onChange: (e) => { paramFilter = e.target.value; EQ.rerender(); } },
+    const terms = (view.search || '').toLowerCase().trim().split(/\s+/);
+    const matches = shown.filter((p) => {
+      const text = [p.label, p.code, p.condition, p.unit, EQ.paramEffective(p).value].join(' ').toLowerCase();
+      return terms.every((term) => text.includes(term));
+    });
+    const filterBar = h('div', { class: 'row' }, h('label', { class: 'row' }, h('span', { class: 'small' }, 'Show'),
+      h('select', { 'data-fk': 'param-filter', 'aria-label': 'Parameters to show', onChange: (e) => { view.filter = e.target.value; EQ.rerender(); } },
         [['reference', 'Major and family parameters (J526A00)'], ['conflicts', 'Unresolved source conflicts'], ['admin', 'Admin-entered specifications'], ['all', 'All parameters (' + EQ.allParams().length + ')']]
           .map(([v, t]) => h('option', { value: v, selected: paramFilter === v ? true : null }, t)),
-        h('optgroup', { label: 'Component groups' }, (EQ.paramGroups || []).map((g) => h('option', { value: 'group:' + g.code, selected: paramFilter === 'group:' + g.code ? true : null }, g.title)))),
-      h('span', { class: 'small muted', role: 'status' }, EQ.plural(shown.length, 'parameter') + (inGroup.size ? '' : '')));
-    const rows = shown.flatMap((p) => {
-      const conflict = new Set(p.observations.map((o) => o.value)).size > 1; const res = S.D.resolved && S.D.resolved[p.code];
+        h('optgroup', { label: 'Component groups' }, (EQ.paramGroups || []).map((g) => h('option', { value: 'group:' + g.code, selected: paramFilter === 'group:' + g.code ? true : null }, g.title))))),
+      jobs ? h('label', { class: 'row' }, h('span', { class: 'small' }, 'Search'), h('input', { type: 'search', 'data-fk': 'tech-search', value: view.search,
+        onInput: (e) => { view.search = e.target.value; EQ.rerender(); } })) : null,
+      h('span', { class: 'small muted', role: 'status' }, EQ.plural(matches.length, 'parameter')));
+    const rows = matches.flatMap((p) => {
+      const conflict = isConflict(p); const res = S.D.resolved?.[p.code];
       const admin = p.origin === 'admin'; const earlier = ph[p.code] || [];
       const unit = p.unit ? ' ' + p.unit : '';
       const out = [h('tr', { 'data-param': p.code },
         h('th', { scope: 'row' }, p.label + (p.motorCount ? ' (x' + p.motorCount + ')' : ''), admin ? h('div', null, h('span', { class: 'tag gold' }, 'Admin-entered')) : null),
         h('td', null, admin ? h('span', { class: 'small muted' }, 'No drawing observation') : p.observations.map((o) => h('div', null, (p.operator ? p.operator + ' ' : '') + o.value + unit + ' ', h('span', { class: 'small muted' }, EQ.refText(o) + (o.supplementary ? ' (suppl.)' : ''))))),
         h('td', { class: 'small' }, p.condition || ''), h('td', null, p.use + (p.mainCode ? ' · main ' + p.mainCode : '')),
-        h('td', null, conflict && !res ? h('span', { class: 'tag red' }, 'Unresolved conflict') : res ? h('span', { class: 'tag green' }, (res.basis === 'adminEntered' ? 'Admin value: ' : 'Resolved: ') + res.value + unit) : h('span', { class: 'tag' }, 'Read from drawing'),
-          res && res.source ? h('div', { class: 'small muted' }, 'Source: ' + res.source) : null),
-        h('td', null, h('div', { class: 'row' },
-          conflict ? h('button', { type: 'button', class: 'btn-sm', onClick: () => EQ.dlg.resolveParam(p) }, res ? 'Revise decision' : 'Resolve...')
-            : h('button', { type: 'button', class: 'btn-sm', 'data-fk': 'spec-val-' + p.code, onClick: () => valueDialog(p) }, admin ? 'New value...' : res ? 'Change value...' : 'Set value...'),
-          admin ? h('button', { type: 'button', class: 'btn-sm', 'data-fk': 'spec-edit-' + p.code, onClick: () => specDialog(p) }, icon('edit'), 'Edit') : null)))];
-      if (earlier.length) out.push(h('tr', { class: 'hist-row', 'data-param-hist': p.code }, h('td', { colspan: 6 }, h('details', null, h('summary', null, 'Earlier values and edits (' + earlier.length + ')'),
+        h('td', null, conflict && !res ? h('span', { class: 'tag red' }, 'Unresolved conflict') : res ? h('span', { class: 'tag green' }, EQ.paramValueLabel(res) + ': ' + res.value + unit) : h('span', { class: 'tag' }, 'Source value'),
+          res && res.source ? h('div', { class: 'small muted' }, 'Source: ' + res.source) : null,
+          jobs && res ? h('div', { class: 'small muted' }, EQ.userName(res.by) + ' · ' + EQ.fmtInstantShort(res.at), res.reason ? h('div', null, res.reason) : null) : null),
+        write ? h('td', null, h('div', { class: 'row' },
+          conflict ? (resolve ? h('button', { type: 'button', class: 'btn-sm', onClick: () => EQ.dlg.resolveParam(p) }, res ? 'Revise decision' : 'Resolve...') : h('span', { class: 'small muted' }, 'Admin decision'))
+            : h('button', { type: 'button', class: 'btn-sm', 'data-fk': 'spec-val-' + p.code, onClick: () => valueDialog(p, jobs) }, jobs ? 'Adjust value' : admin ? 'New value...' : res ? 'Change value...' : 'Set value...'),
+          admin && !jobs ? h('button', { type: 'button', class: 'btn-sm', 'data-fk': 'spec-edit-' + p.code, onClick: () => specDialog(p) }, icon('edit'), 'Edit') : null)) : null)];
+      if (earlier.length) out.push(h('tr', { class: 'hist-row', 'data-param-hist': p.code }, h('td', { colspan: write ? 6 : 5 }, h('details', null, h('summary', null, 'Earlier values and edits (' + earlier.length + ')'),
         h('ul', { class: 'tl' }, earlier.map((x) => h('li', { class: 'status' }, x.kind === 'value'
           ? h('span', { class: 'small' }, h('s', null, x.value + unit), ' recorded ' + EQ.fmtInstantShort(x.at) + ' by ' + EQ.userName(x.by) + (x.reason ? ' (' + x.reason + ')' : '') + (x.source ? ', source ' + x.source : '') + '; superseded ' + EQ.fmtInstantShort(x.supersededAt))
           : h('span', { class: 'small' }, 'Definition edited ' + EQ.fmtInstantShort(x.at) + ' by ' + EQ.userName(x.by) + ': ', h('s', null, fmtLogVal(x.before)), ' -> ', fmtLogVal(x.after)))))))));
       return out;
     });
     return h('div', { class: 'stack' },
-      h('div', { class: 'row between' }, h('h2', null, 'Source specifications'), h('button', { type: 'button', class: 'primary', 'data-fk': 'spec-add', onClick: () => specDialog(null) }, icon('plus'), 'Add specification')),
-      h('div', { class: 'notice info' }, icon('info'), h('div', { class: 'stack', style: 'gap:.3rem' }, h('p', null, h('strong', null, "Drawing values: "), "Original observations are preserved. A decision applies to this model only and needs a reason."), h('p', null, h('strong', null, "Admin values: "), "Added separately and labelled Admin-entered. Earlier values remain in history."), h('p', null, h('strong', null, "Model: "), "CICT-J526A-STS reference values do not verify an association with a real crane."))),
+      h('div', { class: 'row between' }, h('h2', null, jobs ? 'Technical data' : 'Source specifications'), !jobs ? h('button', { type: 'button', class: 'primary', 'data-fk': 'spec-add', onClick: () => specDialog(null) }, icon('plus'), 'Add specification') : null),
+      h('div', { class: 'notice info' }, icon('info'), h('p', null, 'These specifications apply to the CICT-J526A-STS model family. Recorded values appear alongside the source observations and earlier values stay in history.')),
       filterBar,
-      h('div', { class: 'panel table-wrap' }, h('table', null, h('caption', { class: 'sr-only' }, 'Source parameters'),
-        h('thead', null, h('tr', null, ['Parameter', 'Observations', 'Condition', 'Use', 'State', 'Action'].map((c) => h('th', { scope: 'col' }, c)))),
-        h('tbody', null, rows))));
+      rows.length ? h('div', { class: 'panel table-wrap' }, h('table', null, h('caption', { class: 'sr-only' }, 'Source parameters'),
+        h('thead', null, h('tr', null, ['Parameter', 'Observations', 'Condition', 'Use', 'State', ...(write ? ['Action'] : [])].map((c) => h('th', { scope: 'col' }, c)))),
+        h('tbody', null, rows))) : h('div', { class: 'panel empty' }, h('p', null, 'No technical data matches.')));
   }
+  EQ.views.jobsTechnical = () => parametersSection({ jobs: true });
   /** Record a new value for one parameter (model scope); the prior value is kept (API s4.13 POST /admin/parameters/values). */
-  function valueDialog(p) {
-    const res = EQ.state.D.resolved && EQ.state.D.resolved[p.code];
+  function valueDialog(p, jobs) {
+    const res = EQ.state.D.resolved?.[p.code] ?? null;
     return adminForm({
       title: (p.origin === 'admin' ? 'New value - ' : res ? 'Change value - ' : 'Set value - ') + p.label,
       intro: (p.observations.length ? 'Drawing observation: ' + p.observations.map((o) => o.value + (p.unit ? ' ' + p.unit : '') + ' (' + EQ.refText(o) + ')').join('; ') + '. It stays visible beside the chosen value. ' : '') + (res ? 'Current value ' + res.value + (p.unit ? ' ' + p.unit : '') + ' is kept as an earlier value. ' : '') + 'The value applies to the CICT-J526A-STS model scope.',
-      init: { value: '', source: '', reason: '' },
+      init: { value: jobs ? String(EQ.paramEffective(p).value ?? '') : '', source: '', reason: '' },
       fields: (st, errors) => [
         K().field('pv-value', 'Value' + (p.unit ? ' (' + p.unit + ')' : ''), K().input(st, 'value', { maxlength: 100 }), { required: true, error: errors.value }),
         K().field('pv-source', 'Source', K().input(st, 'source', { maxlength: 300 }), { error: errors.source, hint: 'Document and page, nameplate or decision reference.' }),
         K().field('pv-reason', 'Reason', K().area(st, 'reason', { rows: 2 }), { required: true, error: errors.reason })],
       submit: 'Record value',
-      onSubmit: (st) => EQ.api.resolveParameter(p.code, st.value, st.reason, { source: st.source, basis: 'adminEntered' }),
+      onSubmit: (st) => jobs ? EQ.api.updateTechnicalValue(p.code, { ...st, previous: res })
+        : EQ.api.resolveParameter(p.code, st.value, st.reason, { source: st.source, basis: 'adminEntered' }),
       done: (st) => p.label + ' set to ' + st.value.trim() + (p.unit ? ' ' + p.unit : ''),
     });
   }

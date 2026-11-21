@@ -170,6 +170,33 @@ window.EQ = window.EQ || {};
   const fail = (status, code, message, fields) => ({ ok: false, status, code, message, fields: fields || {} });
   const audit = (action, entity, reason, changes) => { S.D.audit.unshift({ at: new Date().toISOString(), by: EQ.user().id, action, entity, reason: reason || null, ...changes }); EQ.log('audit: ' + action + ' ' + entity); };
   const forbid = () => fail(403, 'forbidden', 'The server refuses this request for your role (' + (EQ.PERSONAS[S.role] ? EQ.PERSONAS[S.role].label : S.role) + '). Hidden buttons are not authorization.');
+  const hasParamConflict = (def) => new Set(def.observations.map((o) => String(o.value))).size > 1;
+  function saveParameterValue(def, value, reason, { source, basis } = {}) {
+    const recorded = String(value ?? '').trim();
+    const reference = String(source ?? '').trim();
+    const why = String(reason ?? '').trim();
+    const fields = {};
+    if (!recorded) fields.value = 'Enter the value.';
+    else if (recorded.length > 100) fields.value = 'At most 100 characters.';
+    else if (basis === 'recordedValue' && (def.dataType === 'number' || typeof def.observations[0]?.value === 'number') &&
+      (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(recorded) || !Number.isFinite(Number(recorded)))) fields.value = 'Enter a number in the stated unit.';
+    if (!why) fields.reason = 'Enter the reason / technical decision reference.';
+    else if (why.length > 2000) fields.reason = 'At most 2000 characters.';
+    if (reference.length > 300) fields.source = 'At most 300 characters.';
+    if (Object.keys(fields).length) return fail(422, 'validation_failed', 'Nothing was saved.', fields);
+
+    S.D.resolved ||= {};
+    S.D.paramHistory ||= {};
+    const prev = S.D.resolved[def.code];
+    const at = new Date().toISOString(), by = EQ.user().id;
+    if (prev) (S.D.paramHistory[def.code] ||= []).unshift({ kind: 'value', ...prev, supersededAt: at, supersededBy: by });
+    const current = { value: recorded, reason: why, source: reference || null,
+      basis: basis || (hasParamConflict(def) ? 'resolvedConflict' : 'adminEntered'), by, at };
+    S.D.resolved[def.code] = current;
+    audit('parameter.value', def.code, why, { before: prev || null, after: current });
+    EQ.notify();
+    return { ok: true };
+  }
   const validDate = (v, { allowFuture } = {}) => {
     if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || v < '2000-01-01' || (!allowFuture && v > EQ.todayColombo())) return false;
     const date = new Date(v + 'T00:00:00Z');
@@ -460,20 +487,18 @@ window.EQ = window.EQ || {};
      *  (superseded, never overwritten) and the drawing observations stay visible. basis: resolvedConflict | adminEntered. */
     resolveParameter(code, value, reason, opts) {
       if (!isCfgAdmin()) return forbid();
-      opts = opts || {};
       const def = EQ.paramDef(code); if (!def) return fail(404, 'not_found', 'Unknown parameter.');
-      if (!(reason || '').trim()) return fail(422, 'validation_failed', 'A reason is required.', { reason: 'Enter the reason / technical decision reference.' });
-      const f = {};
-      if (value == null || !String(value).trim()) f.value = 'Enter the value.'; else if (String(value).length > 100) f.value = 'At most 100 characters.';
-      if (opts.source != null && String(opts.source).length > 300) f.source = 'At most 300 characters.';
-      if (Object.keys(f).length) return fail(422, 'validation_failed', 'Nothing was saved.', f);
-      S.D.resolved = S.D.resolved || {}; S.D.paramHistory = S.D.paramHistory || {};
-      const prev = S.D.resolved[code];
-      if (prev) (S.D.paramHistory[code] = S.D.paramHistory[code] || []).unshift({ kind: 'value', ...prev, supersededAt: new Date().toISOString(), supersededBy: EQ.user().id });
-      const conflict = new Set((def.observations || []).map((o) => o.value)).size > 1;
-      S.D.resolved[code] = { value: String(value).trim(), reason: reason.trim(), source: String(opts.source || '').trim() || null, basis: opts.basis || (conflict ? 'resolvedConflict' : 'adminEntered'), by: EQ.user().id, at: new Date().toISOString() };
-      audit('parameter.value', code + ' = ' + String(value).trim() + (prev ? ' (was ' + prev.value + ')' : ''), reason); EQ.notify();
-      return { ok: true };
+      return saveParameterValue(def, value, reason, opts || {});
+    },
+    /** EQ Jobs adjusts recorded technical values. Formal source-conflict decisions stay with Admin. */
+    updateTechnicalValue(code, { value, source, reason, previous } = {}) {
+      const denied = EQ.access.srv('eq.jobs.view') || EQ.access.srv('eq.work');
+      if (denied) return denied;
+      const def = EQ.paramDef(code);
+      if (!def) return fail(404, 'not_found', 'Unknown parameter.');
+      if (hasParamConflict(def)) return fail(409, 'source_conflict', 'Use the Admin source conflict decision to adjust this parameter.');
+      if ((S.D.resolved?.[code] ?? null) !== previous) return fail(409, 'version_conflict', 'The value changed. Close this form and reopen it to see the latest value.');
+      return saveParameterValue(def, value, reason, { source, basis: 'recordedValue' });
     },
 
     // ---------------- U1-C22: Admin add/adjust in EQ settings (F:admin.access; every change audited, prior values kept) ----------------
@@ -661,6 +686,8 @@ window.EQ = window.EQ || {};
   /** Drawing-derived parameters plus the Admin-entered specification rows (U1-C22). */
   EQ.allParams = () => EQ.sourceParams.concat((S.D && S.D.specAdded) || []);
   EQ.paramDef = (code) => EQ.allParams().find((x) => x.code === code);
+  EQ.paramValueLabel = (decision) => decision.basis === 'recordedValue' ? 'Recorded value'
+    : decision.basis === 'resolvedConflict' ? 'Resolved by Admin' : 'Admin value';
   /** U1-C68: source references of one observation (document, PDF page, locator), as text. */
   EQ.refText = (o) => (o.refs || [{ document: o.drawing, page: o.page, locator: o.locator }])
     .map((s) => s.document + (s.page ? ' p' + s.page : '') + (s.locator ? ' (' + s.locator + ')' : '')).join('; ');

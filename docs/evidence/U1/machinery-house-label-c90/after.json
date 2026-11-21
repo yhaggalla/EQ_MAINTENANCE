@@ -1,0 +1,56 @@
+{
+  "keys": [
+    "container.machinery-house"
+  ],
+  "anchor": [
+    -37.21500015258789,
+    59.224998474121094,
+    -0.5999999046325684
+  ],
+  "houseBounds": {
+    "min": [
+      -43.59000015258789,
+      52.29999923706055,
+      -10.524999618530273
+    ],
+    "max": [
+      -30.84000015258789,
+      59.224998474121094,
+      9.324999809265137
+    ]
+  },
+  "houseRoofCenter": [
+    -37.21500015258789,
+    59.224998474121094,
+    -0.5999999046325684
+  ],
+  "labels": [
+    {
+      "id": "m-trolley",
+      "text": "Trolley"
+    },
+    {
+      "id": "m-mhouse",
+      "text": "M House (Machinery House)2"
+    },
+    {
+      "id": "m-gantry",
+      "text": "Gantry"
+    },
+    {
+      "id": "m-boom-apex",
+      "text": "Boom & Apex"
+    }
+  ],
+  "viewport": {
+    "x": 69,
+    "y": 235.171875,
+    "width": 1098,
+    "height": 620,
+    "top": 235.171875,
+    "right": 1167,
+    "bottom": 855.171875,
+    "left": 69
+  },
+  "errors": []
+}

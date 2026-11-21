@@ -1,4 +1,4 @@
-/* U1-C63 EQ Jobs: Spare parts condition (first/default, U1-C69) | Special/Projects | EQ status. No daily external work or automatic status.
+/* EQ Jobs: Spare parts condition (first/default, U1-C69) | Special/Projects | EQ status | Technical data.
    Shared filters (equipment, type, date range, search) are kept in the URL across
    the tabs. Work history lives here, not in the crane view: the scoped history (DATA s9) opens with equipment + scope + target ("Open in
    Jobs"). EQ Team and Admin add special jobs and spare parts here (U1-C21). Synthetic data only. */
@@ -8,7 +8,7 @@ window.EQ = window.EQ || {};
   EQ.views = EQ.views || {};
   const kit = () => EQ._dlg;
 
-  const PARTS = [['spare-parts', 'Spare parts condition'], ['special', 'Special/Projects'], ['status', 'EQ status']]; // U1-C69: Spare parts condition first and default
+  const PARTS = [['spare-parts', 'Spare parts condition'], ['special', 'Special/Projects'], ['status', 'EQ status'], ['technical', 'Technical data']];
   const SHARED = ['equipment', 'type', 'from', 'to'];
   const fmtD = (iso) => EQ.fmtDate(iso);
 
@@ -50,6 +50,7 @@ window.EQ = window.EQ || {};
     'spare-parts': 'Major spare parts per equipment: condition, fitted date and the predicted replacement date.',
     special: 'Projects and special work entered manually for equipment, a mechanism or a part.',
     status: 'Manual Ready for OPS / Isolated status of every active equipment, with its history.',
+    technical: 'Model and component specifications, source observations and recorded values.',
   };
 
   /** Fleet-style KPI tiles. defs: [{ k, n, text, icon, title, pressed, onClick, fk }] - a tile with onClick is a filter button. */
@@ -105,6 +106,7 @@ window.EQ = window.EQ || {};
 
     if (part === 'special') special(page, q, setQ);
     else if (part === 'status') statusPart(page, q, setQ);
+    else if (part === 'technical') page.appendChild(EQ.views.jobsTechnical());
     else sparePart(page, q, setQ);
     return page;
   };

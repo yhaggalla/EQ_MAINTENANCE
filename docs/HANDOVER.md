@@ -1,5 +1,13 @@
 # Handover
 
+## EQ Jobs Technical data — 21 November 2026
+
+The new `/eq/jobs/technical` view shares the specification register with Admin. The simulated write rule `EQ.api.updateTechnicalValue` requires EQ Jobs and EQ work access. Admin retains source conflict and definition actions. Values apply to the CICT-J526A-STS family and follow the prototype's in-memory storage. Browser evidence: `docs/evidence/U1/jobs-technical/REPORT.md`. U1 remains NOT APPROVED.
+
+## Machinery-house label — 21 November 2026 (U1-C90 / D-244)
+
+The Overall-view M House label now anchors to `container.machinery-house`, rather than the mechanism's dispersed parts/ropes (`workbookCandidates()` in `js/qc-viewer.mjs`). Visually checked; C66 label regression 14/14 PASS and module syntax PASS. Evidence: `docs/evidence/U1/machinery-house-label-c90/REPORT.md`. U1 remains NOT APPROVED; no phase advancement.
+
 ## U1-T01 REMOVE - 21 November 2026 (TD07/TD08)
 
 Runtime record: recommended P02/P02B Repair profile Codex gpt-6.1-sol/high or Claude Code claude-opus-5-5/high; client **Claude Code subagent eq-build-opus-high**; model **claude-opus-5-5**; effort **high (per agent definition)**; no fallback/escalation. IDs: TEMP06, TD07, TD08, D-203/D-204/D-205, D-236. Exact prompt: `docs/runs/U1-T01-REMOVE-20261121.md`. User instruction: "Yes, start removal" (not U1 approval).

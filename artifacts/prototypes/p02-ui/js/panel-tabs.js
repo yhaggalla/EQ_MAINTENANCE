@@ -13,7 +13,7 @@ window.EQ = window.EQ || {};
   P.filterPanel = function filterPanel(body, query, tab) {
     const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     const matches = (text) => words.every((word) => text.toLocaleLowerCase().includes(word));
-    const items = [...body.querySelectorAll('[data-panel-search-item]')].map((el) => ({ nodes: [el], text: el.textContent + ' ' + (el.dataset.jobNumber || '') }));
+    const items = [...body.querySelectorAll('[data-panel-search-item]')].map((el) => ({ nodes: [el], text: [el.textContent, el.dataset.jobNumber, el.dataset.panelSearchName].join(' ') }));
     // Technical key/value fields filter as pairs; spare-part fields stay with their parent card.
     body.querySelectorAll('dl.kv').forEach((dl) => {
       if (dl.closest('[data-panel-search-item]')) return;
@@ -139,9 +139,13 @@ window.EQ = window.EQ || {};
     const id = 'spd-' + r.posId;
     const cond = r.condition === 'original' ? 'Original' : r.condition === 'replaced' ? 'Replaced' : 'Not recorded';
     const kv = (k, v, title) => [h('dt', title ? { title } : null, k), h('dd', null, v)];
-    return h('li', { class: 'sp-row' + (o.open ? ' is-open' : ''), 'data-pos': r.posId, 'data-flag': r.flag || 'none', 'data-panel-search-item': '' },
+    const pathParts = o.splitPath && /^(.+) \(([^()]+ > [^()]+)\)$/.exec(r.pos.name);
+    const name = h('strong', { class: 'sp-line-name' }, pathParts ? pathParts[1] : r.pos.name);
+    const path = pathParts ? pathParts[2].replaceAll(' > ', ' / ') : '';
+    return h('li', { class: 'sp-row' + (RANK[r.flag] != null ? ' sp-attention' : '') + (o.open ? ' is-open' : ''),
+      'data-pos': r.posId, 'data-flag': r.flag || 'none', 'data-panel-search-item': '', 'data-panel-search-name': path ? r.pos.name : null },
       h('button', { type: 'button', class: 'sp-line', 'data-fk': 'spare-line-' + r.posId, 'aria-expanded': String(!!o.open), 'aria-controls': id, onClick: o.onToggle },
-        h('strong', { class: 'sp-line-name' }, r.pos.name),
+        path ? h('span', { class: 'sp-line-label' }, name, h('span', { class: 'sp-line-path' }, ' ' + path)) : name,
         h('span', { class: 'sp-state ' + cls }, h('span', { class: 'sp-dot', 'aria-hidden': 'true' }), word),
         icon('chevron-r', 'sp-chev')),
       h('div', { class: 'sp-detail', id, hidden: o.open ? null : true },
@@ -156,7 +160,7 @@ window.EQ = window.EQ || {};
         r.remarks ? h('p', { class: 'sp-remarks' }, 'Remarks: ' + r.remarks) : null,
         o.actions && o.actions.length ? h('div', { class: 'row spare-actions' }, o.actions) : null));
   };
-  P.spare = function spare(eq, sel, scope) {
+  P.spare = function spare(eq, sel, scope, { card = false } = {}) {
     const box = h('div', { class: 'stack' });
     // U1-C78: Overdue first, then Due soon, then the register order.
     const rows = EQ.spares.rows(eq.id, scope.level === 'equipment' ? null : scope)
@@ -210,16 +214,16 @@ window.EQ = window.EQ || {};
           showHistory ? h('button', { type: 'button', class: 'btn-sm', 'data-fk': 'spare-history-' + r.posId, 'aria-label': 'Replacement history of ' + r.pos.name,
             'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? 'sp-history' : null,
             onClick: () => P.onSpareHistory(eq, r.posId) }, icon('history'), 'History') : null].filter(Boolean);
-        const row = P.sparePartRow(r, { open: r.posId === openPos, onToggle: () => toggle(r.posId), actions });
+        const row = P.sparePartRow(r, { open: r.posId === openPos, onToggle: () => toggle(r.posId), actions, splitPath: card });
         row.dataset.statusMatch = String(match(row.dataset.flag, flag)); row.hidden = !match(row.dataset.flag, flag);
         return row;
       }));
     }
     // U1-C21: EQ Team and Admin add a spare part, pre-filled with the equipment and the selection (a part is pre-selected when it can be added)
     const selectedRegistered = scope.level === 'part' && rows.some((r) => r.posId === sel.part);
-    const addSpare = !selectedRegistered && EQ.perm.write() && eq.lifecycle === 'active' && EQ.dlg && EQ.dlg.addSpare ? h('button', { type: 'button', class: 'btn-sm', 'data-fk': 'add-spare', onClick: () => EQ.dlg.addSpare({ equipmentId: eq.id, main: sel.main || '', sub: sel.sub || '', part: sel.part || '' }) }, icon('plus'), 'Add spare part') : null;
+    const addSpare = !selectedRegistered && EQ.perm.write() && eq.lifecycle === 'active' && EQ.dlg && EQ.dlg.addSpare ? h('button', { type: 'button', class: card ? 'btn-sm primary' : 'btn-sm', 'data-fk': 'add-spare', onClick: () => EQ.dlg.addSpare({ equipmentId: eq.id, main: sel.main || '', sub: sel.sub || '', part: sel.part || '' }) }, icon('plus'), 'Add spare part') : null;
     const jobsBtn = openInJobs(eq, scope, 'spareParts');
-    if (jobsBtn || addSpare) box.appendChild(h('div', { class: 'row' }, jobsBtn, addSpare));
+    if (jobsBtn || addSpare) box.appendChild(h('div', { class: 'row spare-footer' }, jobsBtn, addSpare));
     return box;
   };
 

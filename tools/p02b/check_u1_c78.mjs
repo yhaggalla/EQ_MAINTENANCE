@@ -77,6 +77,12 @@ try {
     await ev(`(()=>{const i=document.querySelector('[data-fk="panel-search"]');i.value=${JSON.stringify(name)};i.dispatchEvent(new Event('input',{bubbles:true}))})()`); await b.wait(150);
     vis = await ev(`[...document.querySelectorAll('#tabpanel li.sp-row')].filter(li=>!li.hidden).map(li=>li.querySelector('.sp-line-name').textContent)`);
     assert(vis.includes(name) && vis.length < (await ev(`document.querySelectorAll('#tabpanel li.sp-row').length`)), 'search ' + vis);
+    const withPath = await ev(`(()=>{const row=document.querySelector('[data-panel-search-name]');return {pos:row.dataset.pos,original:row.dataset.panelSearchName,path:row.querySelector('.sp-line-path').textContent.trim()}})()`);
+    assert(withPath.path === 'Hoist Drive / E-brake', 'displayed path ' + JSON.stringify(withPath));
+    for (const query of [withPath.original, withPath.path]) {
+      await b.setValue('[data-fk="panel-search"]', query);
+      assert(await ev(`!document.querySelector('.sp-row[data-pos="${withPath.pos}"]').hidden`), 'path search ' + query);
+    }
     await ev(`(()=>{const i=document.querySelector('[data-fk="panel-search"]');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))})()`); await b.wait(150);
     const rep = await ev(`EQ.spares.rows('${Q1}',null).find(r=>r.condition==='replaced').posId`);
     await b.click(`[data-fk="spare-line-${rep}"]`);
@@ -91,9 +97,16 @@ try {
     assert(await ev(`document.querySelector('[data-fk="spare-line-${rep}"]').getAttribute('aria-expanded')==='true'&&document.activeElement?.dataset.fk==='spare-history-${rep}'`), 'line closed or focus lost after closing history');
   });
 
-  await step('06 Flat look: no shadows or side strips on lines and job rows', async () => {
-    const s = await ev(`(()=>{const li=document.querySelector('#tabpanel li.sp-row');const cs=getComputedStyle(li);return {shadow:cs.boxShadow,left:cs.borderLeftWidth,radius:cs.borderRadius}})()`);
-    assert(s.shadow === 'none' && s.left === '0px' && s.radius === '0px', 'spare ' + JSON.stringify(s));
+  await step('06 Summary is above search and urgent rows share a quiet background', async () => {
+    const s = await ev(`(()=>{const panel=document.querySelector('.side-panel');const flags=panel.querySelector('.spare-flags');const search=panel.querySelector('.panel-search');
+      const rows=[...panel.querySelectorAll('.sp-row')];const urgent=rows.filter(li=>li.dataset.flag==='overdue'||li.dataset.flag==='dueSoon');const regular=rows.filter(li=>!urgent.includes(li));
+      const style=li=>getComputedStyle(li);return {order:flags.nextElementSibling===search,shaded:urgent.every(li=>style(li).backgroundColor===style(urgent[0]).backgroundColor),
+        plain:regular.every(li=>style(li).backgroundColor==='rgba(0, 0, 0, 0)'),first:style(urgent[0]).borderTopLeftRadius,last:style(urgent.at(-1)).borderBottomLeftRadius,
+        flat:rows.every(li=>style(li).boxShadow==='none'&&style(li).borderLeftWidth==='0px')};})()`);
+    assert(s.order && s.shaded && s.plain && s.flat && s.first === '7px' && s.last === '7px', 'spare ' + JSON.stringify(s));
+    await b.click('[data-fk="spare-flag-overdue"]');
+    assert(await ev(`(()=>{const last=[...document.querySelectorAll('.sp-attention:not([hidden])')].at(-1);return getComputedStyle(last).borderBottomLeftRadius==='7px'})()`), 'filtered highlight lower corner');
+    await b.click('[data-fk="spare-flag-overdue"]');
     await b.click('[data-fk="tab-special"]'); await b.wait(400); await waitPanel();
     const j = await ev(`(()=>{const li=document.querySelector('#tabpanel .eq-current-card');const cs=getComputedStyle(li);return {shadow:cs.boxShadow,left:cs.borderLeftWidth,radius:cs.borderRadius,badge:document.querySelectorAll('.side-panel [role="tab"] .tab-n').length}})()`);
     assert(j.shadow === 'none' && j.left === '0px' && j.radius === '0px' && j.badge === 0, 'special ' + JSON.stringify(j));
@@ -122,6 +135,17 @@ try {
     await open('management', '/eq/equipment/' + Q1 + '?panel=spareParts'); await waitViewer(); await waitPanel();
     assert(await ev(`!document.querySelector('#tabpanel .stack > .row:empty')`), 'empty footer row left for Management');
     await shot('08-management-no-jobs-button');
+  });
+
+  await step('07c Footer actions open the equipment-scoped form and Jobs register', async () => {
+    await open('eqTeam', '/eq/equipment/' + Q1 + '?panel=spareParts'); await waitViewer(); await waitPanel();
+    const add = '.spare-footer [data-fk="add-spare"]';
+    assert(await ev(`document.querySelector('${add}').classList.contains('primary')`), 'Add spare part is not the primary action');
+    await b.click(add);
+    assert(await ev(`document.querySelector('dialog[open] #dlg-title')?.textContent==='Add spare part - QC01'`), 'Add spare part did not open for QC01');
+    await b.key('Escape');
+    await b.click('.spare-footer [data-fk="open-in-jobs-spareParts"]');
+    assert(await ev(`location.hash.includes('/eq/jobs/spare-parts?equipment=${Q1}')`), 'Jobs register did not open for QC01');
   });
 
   await step('08 Phone width: lines fit, tap target at least 44 px', async () => {

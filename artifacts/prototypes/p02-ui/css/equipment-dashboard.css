@@ -255,7 +255,7 @@ button.tag.spare-flag:disabled { cursor: default; opacity: .7; }
 .equipment-page .side-panel .special-filters :is(button,a,span) { font-size: 12px; font-weight: 500; }
 .equipment-page .side-panel .special-filters > :last-child { margin-left: auto; }
 .equipment-page .side-panel .special-filters [aria-pressed="true"] { background: var(--sp-press); font-weight: 600; }
-.equipment-page .side-panel .spare-flags { gap: 2px; padding-top: 8px; }
+.equipment-page .side-panel .spare-flags { gap: 2px; padding: 8px 10px 0; }
 .equipment-page .side-panel button.tag.spare-flag { --chip-bg: transparent; --chip-fg: var(--sp-muted); min-height: 28px; padding: 3px 8px; border: 0; border-radius: 4px; box-shadow: none; font-size: 12px; font-weight: 500; letter-spacing: 0; }
 .equipment-page .side-panel button.tag.spare-flag.red { --chip-fg: var(--sp-bad); }
 .equipment-page .side-panel button.tag.spare-flag.gold { --chip-fg: var(--sp-warn); }
@@ -309,10 +309,36 @@ button.tag.spare-flag:disabled { cursor: default; opacity: .7; }
 .equipment-page .side-panel .sp-body .tag { align-self: flex-start; width: auto; padding: 0; border: 0; border-radius: 0; background: none; color: var(--sp-muted); font-size: 11.5px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 .equipment-page .side-panel .sp-body .tag.red { color: var(--sp-bad); font-weight: 600; }
 .equipment-page .side-panel .sp-body .tag.gold { color: var(--sp-warn); }
-.equipment-page .side-panel .sp-body button.tag.spare-flag { padding: 3px 8px; border-radius: 4px; }
 .equipment-page .side-panel[data-tab="technical"] .sp-body { font-size: 13px; }
 .equipment-page .side-panel[data-tab="technical"] .sp-body strong { font-size: 13px; font-weight: 600; }
 .equipment-page .side-panel[data-tab="technical"] .sp-body h3 { font-size: 13px; font-weight: 600; color: var(--pa-ink); }
+
+/* Spare part status: a quiet summary and one shaded group for parts needing attention. */
+.equipment-page .side-panel[data-tab="spareParts"] { --sp-warn: #805000; }
+.equipment-page .side-panel .sp-head [data-flag="all"].spare-flag { margin-inline-end: auto; }
+.equipment-page .side-panel .sp-head [data-flag="all"].spare-flag[aria-pressed="true"]:not(:hover) { --chip-bg: transparent; --chip-fg: var(--pa-ink); }
+.equipment-page .side-panel[data-tab="spareParts"] .sp-head { border-bottom: 0; padding-bottom: 0; }
+.equipment-page .side-panel[data-tab="spareParts"] .panel-search { padding: 7px 14px 9px; }
+.equipment-page .side-panel[data-tab="spareParts"] .panel-search input { height: 38px; font-size: 13px; }
+.equipment-page .side-panel .sp-lines .sp-line { min-height: 44px; padding-inline: 10px; }
+.equipment-page .side-panel .sp-lines .sp-detail { padding-inline: 10px; }
+.equipment-page .side-panel .sp-line-label { min-width: 0; display: grid; gap: 2px; }
+.equipment-page .side-panel .sp-line-path { color: var(--sp-muted); font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
+.equipment-page .side-panel .sp-lines .sp-line-name { font-weight: 500; }
+.equipment-page .side-panel .sp-lines .sp-attention { --sp-line: #e9e0d6; --sp-hover: #f3ece3; background: #faf7f3; }
+.equipment-page .side-panel .sp-attention .sp-line-name { font-weight: 650; }
+.equipment-page .side-panel .sp-attention > .sp-line { border-radius: inherit; }
+.equipment-page .side-panel .sp-lines > :nth-child(1 of .sp-attention:not([hidden])) { border-radius: 7px 7px 0 0; }
+.equipment-page .side-panel .sp-lines > :nth-last-child(1 of .sp-attention:not([hidden])) { border-bottom: 0; border-end-start-radius: 7px; border-end-end-radius: 7px; margin-bottom: 4px; }
+.equipment-page .side-panel .sp-lines .sp-line:hover:not(:disabled) { background: var(--sp-hover); }
+.equipment-page .side-panel .sp-state.ok { color: #276345; }
+.equipment-page .side-panel .spare-footer { justify-content: space-between; margin-inline: -14px; padding: 10px 14px 0; border-top: 1px solid var(--sp-line); }
+.equipment-page .side-panel .spare-footer :is(.btn, button) { min-height: 36px; }
+.equipment-page .side-panel .spare-footer .primary { margin-inline-start: auto; background: var(--sp-navy); border-color: var(--sp-navy); }
+.equipment-page .side-panel .spare-footer .primary:hover { background: var(--navy-800); border-color: var(--navy-800); }
+@media (max-width: 700px) {
+  .equipment-page .side-panel .sp-head button.spare-flag, .equipment-page .side-panel .spare-footer :is(.btn, button) { min-height: 44px; }
+}
 
 /* U1-C78: replacement history over the model uses the same type scale and flat style as the panel lines.
    A light shadow stays only to lift it off the 3D view. */

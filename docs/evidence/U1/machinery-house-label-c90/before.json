@@ -1,0 +1,110 @@
+{
+  "keys": [
+    "hoist.drive.reducer-bearing",
+    "hoist.drive.reducer.main",
+    "hoist.oil-point.reducer",
+    "hoist.drive.motor-coupling.1",
+    "hoist.drive.motor-coupling.2",
+    "hoist.drive.motor.b",
+    "hoist.drive.motor.a",
+    "hoist.drive.motor-bearing.1",
+    "hoist.drive.motor-bearing.2",
+    "hoist.drive.motor-absolute-encoder",
+    "hoist.drive.motor-incremental-encoder",
+    "hoist.drive.motor-thermal-switches.1",
+    "hoist.emergency.brake.b",
+    "hoist.emergency.brake.a",
+    "hoist.limit.drum-brake-switches.1",
+    "machinery-house.disc-brake-hpu",
+    "machinery-house.oil-point.disc-brake-hpu",
+    "hoist.drive.brake.hs.b",
+    "hoist.drive.brake.hs.a",
+    "hoist.limit.motor-brake-switches.1",
+    "hoist.drive.drum.b",
+    "hoist.drive.drum.a",
+    "hoist.drive.drum-bearing-seat.1",
+    "hoist.drive.drum-coupling.1",
+    "hoist.limit.cam-switch",
+    "hoist.limit.drum-encoder",
+    "hoist.limit.over-speed-switch",
+    "hoist.rope.set.main",
+    "trolley-drive.motor.bearing",
+    "trolley-drive.limit.incremental-encoder",
+    "trolley-drive.motor.main",
+    "trolley-drive.motor-coupling",
+    "trolley-drive.reducer.main",
+    "trolley-drive.oil-point.reducer",
+    "trolley-drive.brake.main",
+    "trolley-drive.drum.main",
+    "trolley-drive.drum-coupling",
+    "trolley-drive.limit.absolute-encoder",
+    "trolley.rope.set.main",
+    "boom-hoist.motor.bearing",
+    "boom-hoist.motor.coupling",
+    "boom-hoist.motor.main",
+    "boom-hoist.emergency-drive",
+    "boom-hoist.reducer.bearing",
+    "boom-hoist.reducer.main",
+    "boom-hoist.oil-point.reducer",
+    "boom-hoist.drum.main",
+    "boom-hoist.drum-bearing-seat",
+    "boom-hoist.drum-coupling",
+    "boom-hoist.limit.cam-switch",
+    "boom-hoist.emergency.brake.main",
+    "boom.rope.set.main",
+    "electrical.hv.main-transformer",
+    "electrical.hv.aux-transformer",
+    "machinery-house.oil-point.service-crane"
+  ],
+  "anchor": [
+    7.44599723815918,
+    53.59080505371094,
+    0
+  ],
+  "houseBounds": {
+    "min": [
+      -43.59000015258789,
+      52.29999923706055,
+      -10.524999618530273
+    ],
+    "max": [
+      -30.84000015258789,
+      59.224998474121094,
+      9.324999809265137
+    ]
+  },
+  "houseRoofCenter": [
+    -37.21500015258789,
+    59.224998474121094,
+    -0.5999999046325684
+  ],
+  "labels": [
+    {
+      "id": "m-trolley",
+      "text": "Trolley"
+    },
+    {
+      "id": "m-mhouse",
+      "text": "M House (Machinery House)2"
+    },
+    {
+      "id": "m-gantry",
+      "text": "Gantry"
+    },
+    {
+      "id": "m-boom-apex",
+      "text": "Boom & Apex"
+    }
+  ],
+  "viewport": {
+    "x": 69,
+    "y": 235.171875,
+    "width": 1098,
+    "height": 620,
+    "top": 235.171875,
+    "right": 1167,
+    "bottom": 855.171875,
+    "left": 69
+  },
+  "errors": []
+}

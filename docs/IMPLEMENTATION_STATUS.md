@@ -4,6 +4,10 @@
 
 # Implementation status
 
+**21 November 2026 — EQ Jobs Technical data:** Admin and EQ Team can record specification values in EQ Jobs with a reason. Model scope, source observations, value history and Admin source conflict decisions are retained. Focused browser checks PASS. Evidence: `docs/evidence/U1/jobs-technical/REPORT.md`. **U1 remains NOT APPROVED.**
+
+**21 November 2026 U1-C90 / D-244:** corrected the Overall-view machinery-house label to anchor on the actual enclosure, preserving mechanism navigation and work count. Visual check and C66 label regression **14/14 PASS**; syntax PASS. Evidence: `docs/evidence/U1/machinery-house-label-c90/REPORT.md`. **U1 remains NOT APPROVED; no phase advancement.**
+
 2026-11-21 R02B VERDICT: PASS (eq-review-opus-high; focused repeat after D-243, HEAD 1253e45, runtime = 4ae5e85). F1 closed; F2-F4 LOW, non-blocking. Report `docs/evidence/R02B/review-20261121-U1-repeat.md`. PASS permits U1 resubmission only. **U1 NOT APPROVED; P04/P05 Not started.** Next: the user's explicit U1 approval (recorded as `U1 APPROVED` in DECISIONS.md). An untracked `docs/evidence/U1/machinery-house-label-c90/` appeared during the review; any C90 runtime change would fall outside this PASS.
 
 **21 November 2026 D-243:** user chose "Change requirement" for R02B F1; the expandable spare-part line replaces the Specs action (SOW V2 rev 8 4.1, S07, AM08 amended; no runtime change). Next: focused repeat of R02B. **U1 NOT APPROVED.**

@@ -38,7 +38,7 @@ try {
   check('AM07 retained Fleet Table has no source/daily-work columns',await ev(`document.querySelector('table')&&!/CMMS|Source|Daily work/.test(document.querySelector('table').textContent)`));
   await shot('fleet-table');
   await go('/eq/jobs/daily?equipment=eq-qc-demo-01');
-  check('AM07 obsolete Daily work link resolves safely',await ev(`location.hash.includes('/eq/jobs/special')&&!document.querySelector('[data-fk=jp-daily]')&&document.querySelectorAll('.eqjobs-page .subtabs a').length===3&&document.querySelector('[role=status]')?.textContent.includes('removed')`));
+  check('AM07 obsolete Daily work link resolves safely',await ev(`location.hash.includes('/eq/jobs/special')&&!document.querySelector('[data-fk=jp-daily]')&&document.querySelector('[role=status]')?.textContent.includes('removed')`));
   await go('/admin/eq/cmms','admin');
   check('AM02 obsolete Admin link has no retained integration handler',await ev(`location.hash.includes('/admin/eq/equipment')&&!document.querySelector('[data-fk=an-eq-cmms]')&&!EQ.cmms`));
   await go('/eq/equipment/eq-qc-demo-01?panel=maintenance');await b.wait(700);

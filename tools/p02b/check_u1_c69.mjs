@@ -28,7 +28,7 @@ try {
     await open('eqTeam', '/eq/jobs'); await b.wait(500);
     const r = await ev(`({hash:location.hash,tabs:[...document.querySelectorAll('.eqjobs-page .subtabs a')].map(a=>[a.textContent,a.getAttribute('aria-current')]),table:!!document.querySelector('.spare-table'),nav:document.querySelector('[data-fk="nav-eq-jobs"]')?.getAttribute('href')})`);
     assert(r.hash.startsWith('#/eq/jobs/spare-parts'), 'hash ' + r.hash);
-    assert(JSON.stringify(r.tabs.map((t) => t[0])) === JSON.stringify(['Spare parts condition', 'Special/Projects', 'EQ status']), 'order ' + JSON.stringify(r.tabs));
+    assert(JSON.stringify(r.tabs.map((t) => t[0])) === JSON.stringify(['Spare parts condition', 'Special/Projects', 'EQ status', 'Technical data']), 'order ' + JSON.stringify(r.tabs));
     assert(r.tabs[0][1] === 'page' && r.table, 'Spare parts condition not the loaded tab');
     assert(r.nav === '#/eq/jobs/spare-parts', 'top Jobs link ' + r.nav);
     await shot('01-jobs-default-spare-parts');
@@ -49,7 +49,7 @@ try {
     const r = await ev(`({landing:EQ.access.landing(),sec:EQ.access.readLastSection('eq')})`);
     assert(r.landing === '/eq/jobs/spare-parts' && r.sec === '/eq/jobs/spare-parts', JSON.stringify(r));
     await ev(`EQ.nav('/eq/jobs/daily',{})`); await b.wait(400);
-    assert(await ev(`location.hash.includes('/eq/jobs/special')&&document.querySelector('[role=status]')?.textContent.includes('removed')&&document.querySelectorAll('.eqjobs-page .subtabs a').length===3`), 'AM07 daily redirect changed');
+    assert(await ev(`location.hash.includes('/eq/jobs/special')&&document.querySelector('[role=status]')?.textContent.includes('removed')&&!document.querySelector('[data-fk=jp-daily]')`), 'AM07 daily redirect changed');
     await ev(`EQ.access.clearLast()`);
   });
   await step('J4 Jobs register History expansion still lists revisions', async () => {
