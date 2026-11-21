@@ -1,0 +1,5 @@
+Portal web suite: 43/43 passed (npm test).
+Portal web lint passed (npm run lint).
+Portal TypeScript check passed (tsc --build --noEmit).
+EQ browser walkthrough script syntax check passed (node --check).
+The orchestrator ran these checks on the local candidate. The browser walkthrough itself was not run in this review.

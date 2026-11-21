@@ -1,5 +1,11 @@
 # Handover
 
+## R03 local repeat - 22 November 2026
+
+Separate read-only Codex CLI review (`gpt-6.2-astra`, xhigh) returned **NEEDS FIXES** for EQ `bdcf675` and Portal `997954b` with the working-tree changes identified in the [candidate manifest](evidence/R03/local-repeat-20261122-005148/candidate.json). The reviewer closed F4 and F7 locally and confirmed local F1 compatibility. The Portal web suite passed 43/43, with lint and TypeScript checks passing. The new launcher B4 browser case has no run result for this candidate.
+
+**High / AUTH05.** Both logout clients still accept Identity session absence as sign-out confirmation. The shared access cookie can remain usable in relying apps. The follow-up repair must tie the success message to a confirmed shared logout outcome and retain a retryable warning when the outcome is indeterminate. The local finding blocks P06 pending the next independent R03 PASS. D-269 keeps production G1 in P12/R05. [Full review](evidence/R03/review-20261122-005148.md)
+
 ## G1 deferred to P12 - 22 November 2026
 
 The user moved deployed G1 verification to P12 because production access is unavailable (D-269). The next R03 repeat evaluates the completed local repairs and local compatibility, including Portal launcher sign-out, F4 and F7. A local R03 PASS remains required before P06. The existing NEEDS FIXES verdict stays on record for its reviewed commits. P12 tracks Safety Release readiness, deployed DLL versions and standard sign-in for all four consumers. R05 reviews the rollout evidence. Keep `eq-maintenance` disabled in shared environments until G1 passes. [G1 checklist](evidence/Repair-R03/portal/G1-checklist.md)

@@ -1,0 +1,46 @@
+[
+  {
+    "repo": "F:/CODEX/EQ_MAINTENANCE",
+    "head": "bdcf6753b3ef7b1d73d3d07a8a82b2843cca5b53",
+    "dirty": [
+      {
+        "file": "docs/evidence/Repair-R03b/eq/web-tests-against-old-source.txt",
+        "sha256": "FD771299A5167A76BED217CE66EAFC68D567566E4D835ED99D352B84733D7556"
+      },
+      {
+        "file": "docs/evidence/Repair-R03b/eq/web-tests-with-fix.txt",
+        "sha256": "5EAB2996A89BA67FDB7C82A9005A40F8312E58CA581784A5EA0C135DD16ABEED"
+      },
+      {
+        "file": "docs/runs/Repair-R03b-20261121-2300.md",
+        "sha256": "3153AB659BFB7A0D191BEDC7940F11A143EE2199C5A377B6118448810BA409FF"
+      },
+      {
+        "file": "tools/p05/browser-walkthrough.mjs",
+        "sha256": "C8807CE27E923B7F63D1EEE32B6B4B986B5A51C479C9DBEFDDF39F361BC1658A"
+      }
+    ]
+  },
+  {
+    "repo": "F:/CODEX/CICT-ENG_MAIN_PAGE",
+    "head": "997954baff4b18e4c2f6669b6b26eb89f0ae31ff",
+    "dirty": [
+      {
+        "file": "src/portal-web/src/App.tsx",
+        "sha256": "51B3A413142044E0013FBB6235AB04253ED8523C36E5A875A96C8CD2BB2FFA94"
+      },
+      {
+        "file": "src/portal-web/src/portalApi.ts",
+        "sha256": "59D15DA2B036840E60CC1CF5B1392E71268045A3D5CC2007A27753D70A876AAF"
+      },
+      {
+        "file": "src/portal-web/src/portalSignOut.test.ts",
+        "sha256": "D00E837A8855A39A152B588AC994457F301462F596B2A9F91A7F6625537AE1DE"
+      },
+      {
+        "file": "src/portal-web/src/styles.css",
+        "sha256": "0191A6DABCD3EAB36EDAA7F4FDC1DE83736F6C3AC5A2AEDCA2A1ABD9B3256B77"
+      }
+    ]
+  }
+]
