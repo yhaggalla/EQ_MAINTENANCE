@@ -1,0 +1,86 @@
+
+ RUN  v5.0.3 F:/CODEX/EQ_MAINTENANCE/src/eq-web
+
+ ✓ src/api/portalSession.auth05.test.ts > AUTH05 cookie absence evidence > does not infer cookie absence from Identity signed-out at absolute session expiry 6ms
+ ✓ src/api/portalSession.auth05.test.ts > AUTH05 cookie absence evidence > stays unconfirmed while the access cookie outlives the absolute deadline, then confirms once Identity observes no cookies 4ms
+ ✓ src/api/portalSession.auth05.test.ts > AUTH05 cookie absence evidence > accepts explicit server evidence that both browser cookies are absent 1ms
+ ✓ src/api/portalSession.auth05.test.ts > AUTH05 cookie absence evidence > rejects non-true cookie absence evidence (false) 1ms
+ ✓ src/api/portalSession.auth05.test.ts > AUTH05 cookie absence evidence > rejects non-true cookie absence evidence (true) 1ms
+ ✓ src/api/portalSession.auth05.test.ts > AUTH05 cookie absence evidence > rejects non-true cookie absence evidence (null) 1ms
+ ✓ src/api/portalSession.auth05.test.ts > AUTH05 cookie absence evidence > rejects non-true cookie absence evidence (1) 1ms
+ ✓ src/api/portalSession.auth05.test.ts > AUTH05 cookie absence evidence > rejects redirect cookie absence evidence 1ms
+ ✓ src/api/portalSession.auth05.test.ts > AUTH05 cookie absence evidence > rejects malformed cookie absence evidence 1ms
+ ✓ src/api/portalSession.auth05.test.ts > AUTH05 cookie absence evidence > rejects wrong-status cookie absence evidence 1ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > fetches the CSRF value once and keeps it in memory, never in web storage 7ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > refreshes through the refresh CSRF value when the access session expired, then uses that value 2ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > shares one refresh between concurrent callers and rejects when the refresh session ended 1ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > forgets only the value that failed 1ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > rejects a short or missing CSRF response 2ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reads the access status, including denied for an application the Portal does not know (404) 1ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a 5xx answer from the access-status check as a PortalRequestError, not as denied 1ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a 5xx answer that still carries a status from the access-status check as a PortalRequestError, not as denied 1ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a malformed body from the access-status check as a PortalRequestError, not as denied 1ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports an unknown status value from the access-status check as a PortalRequestError, not as denied 0ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a missing status from the access-status check as a PortalRequestError, not as denied 0ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports another 4xx from the access-status check as a PortalRequestError, not as denied 0ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a network failure from the access-status check as a PortalRequestError, not as denied 0ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a 201 carrying denied from the access-status check as a PortalRequestError (502), not as a status 1ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a 202 carrying ready from the access-status check as a PortalRequestError (502), not as a status 1ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a 203 carrying signed-out from the access-status check as a PortalRequestError (502), not as a status 0ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a 204 carrying denied from the access-status check as a PortalRequestError (502), not as a status 0ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a 206 carrying pending from the access-status check as a PortalRequestError (502), not as a status 0ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a redirected 200 carrying ready from the access-status check as a PortalRequestError (502), not as a status 0ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a 404 carrying a status other than denied as a PortalRequestError (404) 0ms
+ ✓ src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > passes an aborted access-status request through as an abort 1ms
+ ✓ src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > resolves signed-out after 204, sends the refresh CSRF value and forgets the in-memory value 2ms
+ ✓ src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > retries once with a fresh CSRF value after 403 and succeeds on 204 1ms
+ ✓ src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after 403 twice (CSRF or Origin refused before anything is cleared) and forgets the in-memory value 1ms
+ ✓ src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after a 4xx other than 403 and forgets the in-memory value 1ms
+ ✓ src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after a 5xx from logout and forgets the in-memory value 1ms
+ ✓ src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after an unexpected 200 instead of 204 and forgets the in-memory value 1ms
+ ✓ src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after a network failure on logout and forgets the in-memory value 1ms
+ ✓ src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after a 5xx from the CSRF fetch and forgets the in-memory value 1ms
+ ✓ src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after a malformed CSRF answer and forgets the in-memory value 1ms
+ ✓ src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after a network failure on the CSRF fetch and forgets the in-memory value 0ms
+ ✓ src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after no refresh session while the access session is still accepted and forgets the in-memory value 1ms
+ ✓ src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after no refresh session and a failed access check and forgets the in-memory value 1ms
+ ✓ src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after no refresh session and a non-contract 2xx access answer (201 carrying signed-out) and forgets the in-memory value 0ms
+ ✓ src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > resolves no-session only on explicit absence of both cookies, without posting logout 0ms
+ ✓ src/app/shell.test.tsx > shell > shows the display name, the EQ and FAC switch, tabs and the read-only indicator for Management 134ms
+ ✓ src/app/shell.test.tsx > shell > opens EQ Jobs on Spare parts condition first, then Projects / Special, then EQ status 52ms
+ ✓ src/app/shell.test.tsx > shell > hides the section switch when only one section is permitted 28ms
+ ✓ src/app/shell.test.tsx > shell > shows the tab-not-available state for a route outside the effective features 21ms
+ ✓ src/app/shell.test.tsx > shell > shows No access when nothing is permitted 25ms
+ ✓ src/app/shell.test.tsx > shell > shows the sign-in state with a Portal link on 401 31ms
+ ✓ src/app/shell.test.tsx > shell > sends a signed-out user to the Portal sign-in once with the deep link as the return, then explains instead of looping 79ms
+ ✓ src/app/shell.test.tsx > shell > explains the Portal access status denied 49ms
+ ✓ src/app/shell.test.tsx > shell > explains the Portal access status password-change-required 30ms
+ ✓ src/app/shell.test.tsx > shell > explains the Portal access status pending 47ms
+ ✓ src/app/shell.test.tsx > shell > explains the Portal access status failed 48ms
+ ✓ src/app/shell.test.tsx > shell > explains the Portal access status conflict 20ms
+ ✓ src/app/shell.test.tsx > shell > offers return navigation and Portal sign-out without touching web storage for credentials 109ms
+ ✓ src/app/shell.test.tsx > shell > shows the access-not-ready state on 403 access_not_ready with its reference 32ms
+ ✓ src/app/shell.test.tsx > shell > shows a retryable error with the correlation reference, without server internals 1051ms
+ ✓ src/app/shell.test.tsx > shell > redirects legacy prototype paths and keeps their query 31ms
+ ✓ src/app/shell.test.tsx > shell > lands the role default and remembers only the tab path 32ms
+ ✓ src/app/shell.test.tsx > Portal sign-out from EQ > goes to the Portal sign-in after the Portal confirmed the revocation (204) 115ms
+ ✓ src/app/shell.test.tsx > Portal sign-out from EQ > stays on the page with a retryable warning after 4xx (CSRF or Origin refused, retried once), then signs out on retry 113ms
+ ✓ src/app/shell.test.tsx > Portal sign-out from EQ > stays on the page with a retryable warning after 5xx, then signs out on retry 127ms
+ ✓ src/app/shell.test.tsx > Portal sign-out from EQ > stays on the page with a retryable warning after CSRF-fetch failure, then signs out on retry 129ms
+ ✓ src/app/shell.test.tsx > Portal sign-out from EQ > stays on the page with a retryable warning after network failure, then signs out on retry 114ms
+ ✓ src/app/shell.test.tsx > Portal sign-out from EQ > stays on the page with a retryable warning after absolute session expiry with an outstanding access cookie, then signs out on retry 128ms
+ ✓ src/app/shell.test.tsx > Portal sign-out from EQ > leaves for sign-in after Identity explicitly observes both cookies absent 114ms
+ ✓ src/app/shell.test.tsx > Portal access recovery > shows a failed Portal check (a 5xx answer) as transient, never as No access, and recovers on Check again 64ms
+ ✓ src/app/shell.test.tsx > Portal access recovery > shows a failed Portal check (a malformed answer) as transient, never as No access, and recovers on Check again 81ms
+ ✓ src/app/shell.test.tsx > Portal access recovery > shows a failed Portal check (a network failure) as transient, never as No access, and recovers on Check again 65ms
+ ✓ src/app/shell.test.tsx > Portal access recovery > shows a non-contract success answer (201 carrying denied) as a failed check, not No access, and reads the real status on Check again 64ms
+ ✓ src/app/shell.test.tsx > Portal access recovery > retries the EQ session immediately when Check again finds the pending account ready 65ms
+ ✓ src/app/shell.test.tsx > Portal access recovery > reopens the EQ session without a click when the first Portal answer is already ready 33ms
+ ✓ src/app/shell.test.tsx > Portal access recovery > retries automatically only once when EQ keeps refusing a ready account, then offers a manual retry 648ms
+ ✓ src/app/shell.test.tsx > 3D dependency set > resolves three, @react-three/fiber and @react-three/drei at the pinned compatible versions 467ms
+
+ Test Files  3 passed (3)
+      Tests  77 passed (77)
+   Start at  02:21:15
+   Duration  6.02s (tests 52%, environment 39%, import 5%, transform 4%)
+

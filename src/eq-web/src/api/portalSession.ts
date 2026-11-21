@@ -7,7 +7,7 @@
  * - Access status (signed-out, password-change-required, denied, pending, failed, conflict, ready) comes from the Portal: only
  *   a 200, or a 404 carrying `denied`, is a status. A Portal failure (network, 5xx, another 2xx, malformed or unknown answer)
  *   is reported as a PortalRequestError, never as a status, so an outage is not shown as "No access" (R03 F7).
- * - Sign-out resolves only after the Portal confirmed the revocation (204) or confirmed that no session exists; any other
+ * - Sign-out resolves only after the Portal confirmed the revocation (204) or explicitly observed both shared cookies absent; any other
  *   answer rejects with a PortalSignOutError, because the session may still be active (R03 F3).
  */
 
@@ -30,7 +30,7 @@ export interface PortalSession {
   accessStatus(signal?: AbortSignal): Promise<AccessStatus>;
   /**
    * Portal logout (refresh CSRF + POST /auth/session/logout). Resolves `signed-out` after the Portal confirmed the revocation,
-   * or `no-session` when the Portal confirmed there is no session to end; otherwise rejects with a PortalSignOutError.
+   * or `no-session` when the Portal explicitly observed both shared cookies absent; otherwise rejects with a PortalSignOutError.
    * Always forgets the in-memory value.
    */
   logout(): Promise<SignOutOutcome>;
@@ -50,7 +50,7 @@ export class PortalRequestError extends Error {
 /**
  * Sign-out was not confirmed, so the Portal session may still be active. `rejected`: the Portal refused the request (for example
  * 403 for a stale CSRF value); `unavailable`: 5xx, a redirect or an unexpected answer; `network`: the Portal was not reached;
- * `unconfirmed`: no refresh session was found but the browser still holds an access session the Portal accepts.
+ * `unconfirmed`: Identity rejected the session without proving cookie absence.
  */
 export class PortalSignOutError extends Error {
   readonly reason: 'rejected' | 'unavailable' | 'network' | 'unconfirmed';
@@ -171,17 +171,28 @@ export function createPortalSession(fetchImpl: typeof fetch = (...a) => fetch(..
     };
   }
 
-  /** A fresh refresh-session CSRF value, or `no-session` when the Portal finds no session for the browser's cookies (401). */
+  /** A fresh refresh-session CSRF value, or no-session only on explicit server evidence of BOTH cookies absent. */
   async function freshRefreshCsrf(): Promise<string | 'no-session'> {
+    let response: Response;
     try {
-      return await readCsrf(PORTAL.refreshCsrf);
-    } catch (error) {
-      if (error instanceof PortalRequestError) {
-        if (error.status === 401) return 'no-session';
-        throw new PortalSignOutError(error.status >= 500 ? 'unavailable' : 'rejected', error.status);
-      }
+      response = await fetchImpl(PORTAL.refreshCsrf, {
+        credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' },
+      });
+    } catch {
       throw new PortalSignOutError('network', 0);
     }
+    const body = await response.json().catch(() => null) as { csrfToken?: unknown; cookiesAbsent?: unknown } | null;
+    if (response.status === 401 && !response.redirected) {
+      if (body?.cookiesAbsent === true) return 'no-session';
+      throw new PortalSignOutError('unconfirmed', 401);
+    }
+    if (response.status !== 200 || response.redirected) {
+      throw new PortalSignOutError(!response.redirected && response.status >= 400 && response.status < 500 ? 'rejected' : 'unavailable', response.status);
+    }
+    if (typeof body?.csrfToken !== 'string' || body.csrfToken.length < 32) {
+      throw new PortalSignOutError('unavailable', 500);
+    }
+    return body.csrfToken;
   }
 
   async function postLogout(token: string): Promise<Response> {
@@ -198,34 +209,19 @@ export function createPortalSession(fetchImpl: typeof fetch = (...a) => fetch(..
   }
 
   /**
-   * Identity's POST /auth/session/logout revokes the refresh session and deletes both cookies, answering 204; it answers 403
-   * before clearing anything when the Origin or the CSRF value is wrong. GET /auth/session/csrf answers 401 only when the
-   * Portal finds no session for the browser's cookies. That alone does not prove the browser is signed out (an access cookie
-   * of a session revoked elsewhere stays valid for its few remaining minutes), so it is confirmed by the access status, which
-   * reports `signed-out` only when the browser presents no valid access session.
+   * Only logout's 204 (revocation and cookie deletion) or explicit absence of BOTH cookies confirms sign-out.
+   * Identity access-status or /auth/me can reject an expired session while EQ still accepts its access cookie (AUTH05).
    */
   async function signOut(): Promise<SignOutOutcome> {
     for (let attempt = 0; ; attempt++) {
       const token = await freshRefreshCsrf();
-      if (token === 'no-session') return confirmNoSession();
+      if (token === 'no-session') return 'no-session';
       const response = await postLogout(token);
       if (response.status === 204 && !response.redirected) return 'signed-out';
       // One retry with a fresh value: another tab or request may have rotated the session's CSRF value in between.
-      if (response.status === 403 && attempt === 0) continue;
+      if (response.status === 403 && !response.redirected && attempt === 0) continue;
       throw new PortalSignOutError(response.status >= 400 && response.status < 500 ? 'rejected' : 'unavailable', response.status);
     }
-  }
-
-  async function confirmNoSession(): Promise<SignOutOutcome> {
-    let access: AccessStatus;
-    try {
-      access = await accessStatus();
-    } catch (error) {
-      const status = error instanceof PortalRequestError ? error.status : 0;
-      throw new PortalSignOutError(status === 0 ? 'network' : 'unavailable', status);
-    }
-    if (access.status === 'signed-out') return 'no-session';
-    throw new PortalSignOutError('unconfirmed', 401);
   }
 
   return {

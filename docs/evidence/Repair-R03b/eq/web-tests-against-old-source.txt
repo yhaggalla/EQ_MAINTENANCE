@@ -1,0 +1,217 @@
+
+ RUN  v5.0.3 F:/CODEX/EQ_MAINTENANCE/src/eq-web
+
+ ❯ src/api/portalSession.test.ts (35 tests | 6 failed) 105ms
+   ❯ Portal session (memory-only CSRF, one shared refresh) (21)
+     × reports a 201 carrying denied from the access-status check as a PortalRequestError (502), not as a status 25ms
+     × reports a 202 carrying ready from the access-status check as a PortalRequestError (502), not as a status 1ms
+     × reports a 203 carrying signed-out from the access-status check as a PortalRequestError (502), not as a status 0ms
+     × reports a 204 carrying denied from the access-status check as a PortalRequestError (502), not as a status 0ms
+     × reports a 206 carrying pending from the access-status check as a PortalRequestError (502), not as a status 0ms
+   ❯ Portal sign-out (confirmed revocation only) (14)
+     × rejects with PortalSignOutError after no refresh session and a non-contract 2xx access answer (201 carrying signed-out) and forgets the in-memory value 1ms
+(node:5260) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ src/app/shell.test.tsx (30 tests | 1 failed) 12645ms
+   ❯ Portal access recovery (7)
+     × shows a non-contract success answer (201 carrying denied) as a failed check, not No access, and reads the real status on Check again 1019ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a 201 carrying denied from the access-status check as a PortalRequestError (502), not as a status
+ FAIL  src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a 202 carrying ready from the access-status check as a PortalRequestError (502), not as a status
+ FAIL  src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a 203 carrying signed-out from the access-status check as a PortalRequestError (502), not as a status
+ FAIL  src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a 204 carrying denied from the access-status check as a PortalRequestError (502), not as a status
+ FAIL  src/api/portalSession.test.ts > Portal session (memory-only CSRF, one shared refresh) > reports a 206 carrying pending from the access-status check as a PortalRequestError (502), not as a status
+AssertionError: expected null to be an instance of PortalRequestError
+ ❯ src/api/portalSession.test.ts:111:19
+    109|     const portal = createPortalSession(vi.fn(respond) as unknown as ty…
+    110|     const error = await portal.accessStatus().then(() => null, (e: unk…
+    111|     expect(error).toBeInstanceOf(PortalRequestError);
+       |                   ^
+    112|     expect((error as PortalRequestError).status).toBe(502);
+    113|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/api/portalSession.test.ts > Portal sign-out (confirmed revocation only) > rejects with PortalSignOutError after no refresh session and a non-contract 2xx access answer (201 carrying signed-out) and forgets the in-memory value
+AssertionError: expected null to be an instance of PortalSignOutError
+ ❯ src/api/portalSession.test.ts:185:19
+    183|     expect(await portal.getCsrf()).toBe(TOKEN_A);
+    184|     const error = await portal.logout().then(() => null, (e: unknown) …
+    185|     expect(error).toBeInstanceOf(PortalSignOutError);
+       |                   ^
+    186|     expect((error as PortalSignOutError).reason).toBe(reason);
+    187|     expect((error as PortalSignOutError).status).toBe(code);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/app/shell.test.tsx > Portal access recovery > shows a non-contract success answer (201 carrying denied) as a failed check, not No access, and reads the real status on Check again
+TestingLibraryElementError: Unable to find role="heading" and name "Your access could not be checked"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <div
+          class="topbar-row"
+        >
+          <span
+            class="brand"
+          >
+            <span
+              aria-hidden="true"
+              class="brand-mark"
+            >
+              EQ
+            </span>
+            <span
+              class="brand-name"
+            >
+              EQ & FAC Asset Management
+            </span>
+          </span>
+        </div>
+      </header>
+      <main
+        class="content"
+        id="main"
+        tabindex="-1"
+      >
+        <section
+          aria-labelledby="state-title"
+          class="state state-card tone-warn"
+        >
+          <h1
+            id="state-title"
+          >
+            No EQ & FAC Asset Management access
+          </h1>
+          <div
+            class="state-body"
+          >
+            <p>
+              You do not have EQ & FAC Asset Management access. Contact the Portal administrator if you need it.
+            </p>
+            <p
+              class="muted"
+            >
+              Reference: 
+              <code>
+                corr-2xx
+              </code>
+            </p>
+          </div>
+          <div
+            class="state-actions"
+          >
+            <a
+              class="btn"
+              href="/"
+            >
+              Return to the Portal
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <div
+          class="topbar-row"
+        >
+          <span
+            class="brand"
+          >
+            <span
+              aria-hidden="true"
+              class="brand-mark"
+            >
+              EQ
+            </span>
+            <span
+              class="brand-name"
+            >
+              EQ & FAC Asset Management
+            </span>
+          </span>
+        </div>
+      </header>
+      <main
+        class="content"
+        id="main"
+        tabindex="-1"
+      >
+        <section
+          aria-labelledby="state-title"
+          class="state state-card tone-warn"
+        >
+          <h1
+            id="state-title"
+          >
+            No EQ & FAC Asset Management access
+          </h1>
+          <div
+            class="state-body"
+          >
+            <p>
+              You do not have EQ & FAC Asset Management access. Contact the Portal administrator if you need it.
+            </p>
+            <p
+              class="muted"
+            >
+              Reference: 
+              <code>
+                corr-2xx
+              </code>
+            </p>
+          </div>
+          <div
+            class="state-actions"
+          >
+            <a
+              class="btn"
+              href="/"
+            >
+              Return to the Portal
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/app/shell.test.tsx:260:25
+    258|     });
+    259|     mount('/eq/fleet', unauthenticated, createPortalSession(fetchImpl …
+    260|     expect(await screen.findByRole('heading', { name: 'Your access cou…
+       |                         ^
+    261|     expect(screen.queryByRole('heading', { name: 'No EQ & FAC Asset Ma…
+    262|     fireEvent.click(screen.getByRole('button', { name: 'Check again' }…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  7 failed | 58 passed (65)
+   Start at  23:07:03
+   Duration  37.58s (environment 59%, tests 24%, import 11%, transform 6%)
+

@@ -1,0 +1,15 @@
+
+> cict-eng-portal-web@0.1.0 build
+> tsc -b && vite build
+
+vite v8.1.5 building client environment for production...
+transforming...✓ 20 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                  1.01 kB │ gzip:  0.54 kB
+dist/assets/cict-logo-DFWYIk0Q.png              23.39 kB
+dist/assets/cict-umms-background-DMxP82Qo.jpg  299.45 kB
+dist/assets/index-C1iKsV2t.css                  35.89 kB │ gzip:  8.50 kB
+dist/assets/index-CUm8Mdm1.js                  214.44 kB │ gzip: 66.65 kB
+
+✓ built in 544ms

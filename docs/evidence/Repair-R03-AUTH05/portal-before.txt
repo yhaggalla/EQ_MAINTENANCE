@@ -1,0 +1,81 @@
+
+> cict-eng-portal-web@0.1.0 test
+> vitest run src/portalSignOut.auth05.test.ts
+
+
+ RUN  v4.1.10 F:/CODEX/CICT-ENG_MAIN_PAGE/src/portal-web
+
+ ❯ src/portalSignOut.auth05.test.ts (6 tests | 6 failed) 62ms
+     × does not infer cookie absence from two Identity 401s at absolute session expiry 49ms
+     × accepts explicit server evidence that both browser cookies are absent 3ms
+     × rejects non-true cookie absence evidence (false) 2ms
+     × rejects non-true cookie absence evidence (true) 1ms
+     × rejects non-true cookie absence evidence (null) 1ms
+     × rejects non-true cookie absence evidence (1) 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/portalSignOut.auth05.test.ts > AUTH05 cookie absence evidence > does not infer cookie absence from two Identity 401s at absolute session expiry
+AssertionError: expected { signedOut: true, …(2) } to match object { signedOut: false }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "signedOut": false,
++   "signedOut": true,
+  }
+
+ ❯ src/portalSignOut.auth05.test.ts:9:76
+      7|   it('does not infer cookie absence from two Identity 401s at absolute…
+      8|     const fetchImpl = vi.fn(async () => reply(401));
+      9|     await expect(runPortalSignOut(() => confirmedPortalSignOut(fetchIm…
+       |                                                                            ^
+     10|     expect(fetchImpl).toHaveBeenCalledTimes(1);
+     11|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/portalSignOut.auth05.test.ts > AUTH05 cookie absence evidence > accepts explicit server evidence that both browser cookies are absent
+AssertionError: expected "vi.fn()" to be called 1 times, but got 2 times
+ ❯ src/portalSignOut.auth05.test.ts:16:23
+     14|     const fetchImpl = vi.fn(async () => reply(401, { cookiesAbsent: tr…
+     15|     await expect(confirmedPortalSignOut(fetchImpl)).resolves.toBe('no-…
+     16|     expect(fetchImpl).toHaveBeenCalledTimes(1);
+       |                       ^
+     17|   });
+     18|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/portalSignOut.auth05.test.ts > AUTH05 cookie absence evidence > rejects non-true cookie absence evidence (false)
+ FAIL  src/portalSignOut.auth05.test.ts > AUTH05 cookie absence evidence > rejects non-true cookie absence evidence (true)
+ FAIL  src/portalSignOut.auth05.test.ts > AUTH05 cookie absence evidence > rejects non-true cookie absence evidence (null)
+ FAIL  src/portalSignOut.auth05.test.ts > AUTH05 cookie absence evidence > rejects non-true cookie absence evidence (1)
+AssertionError: promise resolved "'no-session'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"no-session"
+
+ ❯ src/portalSignOut.auth05.test.ts:21:52
+     19|   it.each([false, 'true', null, 1])('rejects non-true cookie absence e…
+     20|     const fetchImpl = vi.fn(async () => reply(401, { cookiesAbsent }));
+     21|     await expect(confirmedPortalSignOut(fetchImpl)).rejects.toMatchObj…
+       |                                                    ^
+     22|   });
+     23| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  01:03:44
+   Duration  515ms (transform 76ms, setup 0ms, import 102ms, tests 62ms, environment 0ms)
+

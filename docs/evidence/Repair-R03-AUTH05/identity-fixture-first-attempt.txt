@@ -1,0 +1,62 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  CictEng.Auth -> F:\CODEX\CICT-ENG_MAIN_PAGE\src\CictEng.Auth\bin\Debug\net8.0\CictEng.Auth.dll
+  CictEng.Identity -> F:\CODEX\CICT-ENG_MAIN_PAGE\src\CictEng.Identity\bin\Debug\net8.0\CictEng.Identity.dll
+  CictEng.Identity.IntegrationTests -> F:\CODEX\CICT-ENG_MAIN_PAGE\tests\CictEng.Identity.IntegrationTests\bin\Debug\net8.0\CictEng.Identity.IntegrationTests.dll
+Test run for F:\CODEX\CICT-ENG_MAIN_PAGE\tests\CictEng.Identity.IntegrationTests\bin\Debug\net8.0\CictEng.Identity.IntegrationTests.dll (.NETCoreApp,Version=v8.0)
+VSTest version 17.11.2 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:18.13]     CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.Absolute_session_expiry_can_reject_Identity_while_EQ_access_JWT_is_still_valid [FAIL]
+  Failed CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.Absolute_session_expiry_can_reject_Identity_while_EQ_access_JWT_is_still_valid [4 s]
+  Error Message:
+   Microsoft.EntityFrameworkCore.DbUpdateException : An error occurred while saving the entity changes. See the inner exception for details.
+---- Microsoft.Data.SqlClient.SqlException : The UPDATE statement conflicted with the CHECK constraint "CK_Sessions_Expiry". The conflict occurred in database "CictEngIdentityIntegrationTests_2fec944616a649a2add23ccd40af9cf9", table "identity.Sessions".
+  Stack Trace:
+     at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.SqlServer.Update.Internal.SqlServerModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.<>c__DisplayClass1_0.<<Absolute_session_expiry_can_reject_Identity_while_EQ_access_JWT_is_still_valid>b__1>d.MoveNext() in F:\CODEX\CICT-ENG_MAIN_PAGE\tests\CictEng.Identity.IntegrationTests\SignOutCookieEvidenceTests.cs:line 67
+--- End of stack trace from previous location ---
+   at CictEng.Identity.IntegrationTests.IdentityWebApplicationFactory.ExecuteDbAsync(Func`2 action) in F:\CODEX\CICT-ENG_MAIN_PAGE\tests\CictEng.Identity.IntegrationTests\IdentityWebApplicationFactory.cs:line 248
+   at CictEng.Identity.IntegrationTests.IdentityWebApplicationFactory.ExecuteDbAsync(Func`2 action) in F:\CODEX\CICT-ENG_MAIN_PAGE\tests\CictEng.Identity.IntegrationTests\IdentityWebApplicationFactory.cs:line 248
+   at CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.Absolute_session_expiry_can_reject_Identity_while_EQ_access_JWT_is_still_valid() in F:\CODEX\CICT-ENG_MAIN_PAGE\tests\CictEng.Identity.IntegrationTests\SignOutCookieEvidenceTests.cs:line 63
+   at CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.Absolute_session_expiry_can_reject_Identity_while_EQ_access_JWT_is_still_valid() in F:\CODEX\CICT-ENG_MAIN_PAGE\tests\CictEng.Identity.IntegrationTests\SignOutCookieEvidenceTests.cs:line 91
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+   at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+   at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)
+   at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)
+[xUnit.net 00:00:22.12]     CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.Failed_revocation_preserves_cookies_and_session_then_204_retry_deletes_and_revokes [FAIL]
+  Failed CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.Failed_revocation_preserves_cookies_and_session_then_204_retry_deletes_and_revokes [3 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: InternalServerError
+Actual:   NoContent
+  Stack Trace:
+     at CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.Failed_revocation_preserves_cookies_and_session_then_204_retry_deletes_and_revokes() in F:\CODEX\CICT-ENG_MAIN_PAGE\tests\CictEng.Identity.IntegrationTests\SignOutCookieEvidenceTests.cs:line 105
+   at CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.Failed_revocation_preserves_cookies_and_session_then_204_retry_deletes_and_revokes() in F:\CODEX\CICT-ENG_MAIN_PAGE\tests\CictEng.Identity.IntegrationTests\SignOutCookieEvidenceTests.cs:line 120
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     2, Passed:     6, Skipped:     0, Total:     8, Duration: 23 s - CictEng.Identity.IntegrationTests.dll (net8.0)

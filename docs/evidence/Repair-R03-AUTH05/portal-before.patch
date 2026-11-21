@@ -1,0 +1,310 @@
+diff --git a/src/portal-web/src/App.tsx b/src/portal-web/src/App.tsx
+index 35c1a34..195d0dd 100644
+--- a/src/portal-web/src/App.tsx
++++ b/src/portal-web/src/App.tsx
+@@ -35,6 +35,7 @@ import {
+   type ProvisionAttribute,
+   type RegisteredApplication,
+   portalApi,
++  runPortalSignOut,
+ } from './portalApi';
+ import cictLogo from './assets/cict-logo.png';
+ 
+@@ -64,8 +65,11 @@ type AuthContextValue = {
+   loading: boolean;
+   user: PortalUser | null;
+   notice: string | null;
++  // Set while a sign-out attempt was not confirmed: the session may still be active, so the user stays signed in here.
++  signOutWarning: string | null;
+   signIn: (userName: string, password: string, returnUrl: string) => Promise<PortalUser>;
+-  signOut: () => Promise<void>;
++  // Resolves true only when Identity confirmed the sign-out; the caller then leaves for the sign-in page.
++  signOut: () => Promise<boolean>;
+   completeTemporaryPassword: (currentPassword: string, newPassword: string) => Promise<void>;
+   markExpired: (error: unknown) => void;
+ };
+@@ -85,6 +89,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
+   const [loading, setLoading] = useState(true);
+   const [user, setUser] = useState<PortalUser | null>(null);
+   const [notice, setNotice] = useState<string | null>(null);
++  const [signOutWarning, setSignOutWarning] = useState<string | null>(null);
+ 
+   useEffect(() => {
+     let active = true;
+@@ -112,18 +117,24 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
+     const currentUser = await portalApi.me();
+     setUser(currentUser);
+     setNotice(null);
++    setSignOutWarning(null);
+     return currentUser;
+   }, []);
+ 
++  // R03 repeat: the local user is cleared and "You have signed out." shown only after Identity confirmed the sign-out
++  // (204, or a confirmed absence of any session). A refused, failed or unreached request keeps the user signed in on
++  // the Portal with a retryable warning, because the shared session may still be active.
+   const signOut = useCallback(async () => {
+-    try {
+-      await portalApi.logout();
+-    } catch {
+-      // Local session state is still cleared when the server session already expired.
+-    } finally {
+-      setUser(null);
+-      setNotice('You have signed out.');
++    const result = await runPortalSignOut(() => portalApi.logout());
++    if (!result.signedOut) {
++      setSignOutWarning(result.warning);
++      return false;
+     }
++
++    setSignOutWarning(null);
++    setUser(null);
++    setNotice(result.notice);
++    return true;
+   }, []);
+ 
+   const completeTemporaryPassword = useCallback(async (currentPassword: string, newPassword: string) => {
+@@ -143,11 +154,12 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
+     loading,
+     user,
+     notice,
++    signOutWarning,
+     signIn,
+     signOut,
+     completeTemporaryPassword,
+     markExpired,
+-  }), [loading, user, notice, signIn, signOut, completeTemporaryPassword, markExpired]);
++  }), [loading, user, notice, signOutWarning, signIn, signOut, completeTemporaryPassword, markExpired]);
+ 
+   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+ };
+@@ -532,16 +544,22 @@ const LoginPage = () => {
+   );
+ };
+ 
++// The only Portal sign-out control. It serves the launcher and every administration view (including its loading state);
++// the access-status screens and the temporary-password page have no sign-out control.
+ const PortalLayout = ({ children }: { children: ReactNode }) => {
+-  const { user, signOut } = useAuth();
++  const { user, signOut, signOutWarning } = useAuth();
+   const navigate = useNavigate();
+   const location = useLocation();
+   const [signingOut, setSigningOut] = useState(false);
+ 
+   const logout = async () => {
+     setSigningOut(true);
+-    await signOut();
+-    navigate('/login', { replace: true });
++    if (await signOut()) {
++      navigate('/login', { replace: true });
++      return;
++    }
++
++    setSigningOut(false);
+   };
+ 
+   return (
+@@ -565,11 +583,19 @@ const PortalLayout = ({ children }: { children: ReactNode }) => {
+             </summary>
+             <div className="user-menu-panel">
+               <div><strong>{user?.displayName}</strong><small>{user?.userName}</small></div>
+-              <button type="button" onClick={logout} disabled={signingOut}>{signingOut ? 'Signing outâ€¦' : 'Sign out'}</button>
++              <button type="button" onClick={logout} disabled={signingOut} aria-busy={signingOut}>{signingOut ? 'Signing outâ€¦' : 'Sign out'}</button>
+             </div>
+           </details>
+         </nav>
+       </header>
++      {signOutWarning && (
++        <div className="signout-alert" role="alert">
++          <span>{signOutWarning}</span>
++          <button type="button" className="signout-retry" onClick={logout} disabled={signingOut} aria-busy={signingOut}>
++            {signingOut ? 'Signing outâ€¦' : 'Try sign-out again'}
++          </button>
++        </div>
++      )}
+       {children}
+       <footer>
+         <span><span className="service-dot" aria-hidden="true" />Central access active</span>
+diff --git a/src/portal-web/src/portalApi.ts b/src/portal-web/src/portalApi.ts
+index 3a83a0b..11f5f04 100644
+--- a/src/portal-web/src/portalApi.ts
++++ b/src/portal-web/src/portalApi.ts
+@@ -306,6 +306,149 @@ export async function fetchAppAdmin(endpoint: string): Promise<AppAdminResult> {
+   }
+ }
+ 
++// ---------------------------------------------------------------------------------------------------------------------
++// Sign-out (R03 repeat, Portal launcher). The launcher may report "signed out" only when Identity confirmed it: a 204
++// from POST /auth/session/logout (the refresh session is revoked and both cookies are deleted), or a confirmed absence
++// of any session. Every other answer leaves the user signed in on the Portal with a retryable warning, because the
++// shared session may still be active. Same rule as the EQ client (D-266).
++// ---------------------------------------------------------------------------------------------------------------------
++
++/** `signed-out`: Identity revoked the session (204). `no-session`: Identity confirmed there was no session to end. */
++export type SignOutOutcome = 'signed-out' | 'no-session';
++
++/**
++ * Sign-out was not confirmed, so the Portal session may still be active. `rejected`: Identity refused the request
++ * (for example 403 for a stale CSRF value or a foreign Origin); `unavailable`: 5xx, a redirect or an unexpected answer;
++ * `network`: Identity was not reached; `unconfirmed`: no refresh session was found, but Identity still accepts the
++ * browser's access session.
++ */
++export class PortalSignOutError extends Error {
++  public constructor(
++    public readonly reason: 'rejected' | 'unavailable' | 'network' | 'unconfirmed',
++    public readonly status: number,
++  ) {
++    super('Sign-out could not be confirmed. The Portal session may still be active.');
++    this.name = 'PortalSignOutError';
++  }
++}
++
++export const portalSignOutPaths = {
++  refreshCsrf: '/auth/session/csrf',
++  logout: '/auth/session/logout',
++  me: '/auth/me',
++} as const;
++
++type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
++
++const signOutFailure = (response: Response): PortalSignOutError =>
++  new PortalSignOutError(
++    !response.redirected && response.status >= 400 && response.status < 500 ? 'rejected' : 'unavailable',
++    response.status,
++  );
++
++const fetchForSignOut = async (
++  fetchImpl: FetchLike,
++  path: string,
++  method: 'GET' | 'POST' = 'GET',
++  headers: Record<string, string> = {},
++): Promise<Response> => {
++  try {
++    return await fetchImpl(path, {
++      method,
++      cache: 'no-store',
++      credentials: 'same-origin',
++      headers: { Accept: 'application/json', ...headers },
++    });
++  } catch {
++    throw new PortalSignOutError('network', 0);
++  }
++};
++
++// A fresh refresh-session CSRF value, or null when Identity finds no session for the browser's cookies (401). The value
++// lives only in this call; it is never kept on the client or written to web storage.
++const freshRefreshCsrf = async (fetchImpl: FetchLike): Promise<string | null> => {
++  const response = await fetchForSignOut(fetchImpl, portalSignOutPaths.refreshCsrf);
++  if (response.status === 401 && !response.redirected) {
++    return null;
++  }
++
++  if (!response.ok || response.redirected) {
++    throw signOutFailure(response);
++  }
++
++  const body = await response.json().catch(() => null) as { csrfToken?: unknown } | null;
++  if (typeof body?.csrfToken !== 'string' || body.csrfToken.length < 32) {
++    throw new PortalSignOutError('unavailable', response.status);
++  }
++
++  return body.csrfToken;
++};
++
++// GET /auth/session/csrf answers 401 when Identity finds no refresh session, but an access cookie of a session revoked
++// elsewhere stays valid for its remaining minutes. /auth/me (no refresh attempt) answers 401 only when the browser
++// presents no access session Identity accepts, so both together confirm there is nothing left to sign out.
++const confirmNoSession = async (fetchImpl: FetchLike): Promise<SignOutOutcome> => {
++  const response = await fetchForSignOut(fetchImpl, portalSignOutPaths.me);
++  if (response.status === 401 && !response.redirected) {
++    return 'no-session';
++  }
++
++  if (response.ok && !response.redirected) {
++    throw new PortalSignOutError('unconfirmed', 401);
++  }
++
++  throw signOutFailure(response);
++};
++
++/**
++ * Identity's POST /auth/session/logout revokes the refresh session and deletes both cookies, answering 204. It answers
++ * 403 before changing anything when the Origin or the CSRF value is wrong, so a 403 is retried once with a fresh value
++ * (another tab may have rotated it in between). Resolves only on a confirmed outcome; otherwise rejects with a
++ * PortalSignOutError.
++ */
++export async function confirmedPortalSignOut(fetchImpl: FetchLike = (input, init) => fetch(input, init)): Promise<SignOutOutcome> {
++  for (let attempt = 0; ; attempt += 1) {
++    const csrfToken = await freshRefreshCsrf(fetchImpl);
++    if (csrfToken === null) {
++      return confirmNoSession(fetchImpl);
++    }
++
++    const response = await fetchForSignOut(fetchImpl, portalSignOutPaths.logout, 'POST', { 'X-CICT-CSRF': csrfToken });
++    if (response.status === 204 && !response.redirected) {
++      return 'signed-out';
++    }
++
++    if (response.status === 403 && !response.redirected && attempt === 0) {
++      continue;
++    }
++
++    throw signOutFailure(response);
++  }
++}
++
++export const portalSignedOutNotice = 'You have signed out.';
++export const portalSignOutWarning =
++  'Sign-out could not be confirmed, so your Portal session may still be active on this device. Try again before you leave it.';
++
++export type PortalSignOutResult =
++  | { signedOut: true; outcome: SignOutOutcome; notice: string }
++  | { signedOut: false; warning: string };
++
++// What the launcher does with a sign-out attempt: leave for the sign-in page only on a confirmed outcome; anything else
++// (including an unexpected value or error) keeps the user on the Portal with the retryable warning.
++export async function runPortalSignOut(logout: () => Promise<SignOutOutcome>): Promise<PortalSignOutResult> {
++  try {
++    const outcome = await logout();
++    if (outcome === 'signed-out' || outcome === 'no-session') {
++      return { signedOut: true, outcome, notice: portalSignedOutNotice };
++    }
++  } catch {
++    // Not confirmed: fall through to the warning.
++  }
++
++  return { signedOut: false, warning: portalSignOutWarning };
++}
++
+ class PortalApi {
+   private csrfToken: string | null = null;
+ 
+@@ -325,10 +468,11 @@ class PortalApi {
+     return this.send<RegisteredApplication[]>('/auth/applications');
+   }
+ 
+-  public async logout(): Promise<void> {
++  // Resolves only on a confirmed sign-out (see confirmedPortalSignOut). The in-memory CSRF value is always forgotten:
++  // the refresh CSRF read rotates the session's value, so the next unsafe request fetches a fresh one.
++  public async logout(): Promise<SignOutOutcome> {
+     try {
+-      await this.rotateRefreshCsrf();
+-      await this.send('/auth/session/logout', { method: 'POST' }, true, false);
++      return await confirmedPortalSignOut();
+     } finally {
+       this.csrfToken = null;
+     }
+diff --git a/src/portal-web/src/styles.css b/src/portal-web/src/styles.css
+index d555cc0..e6759f6 100644
+--- a/src/portal-web/src/styles.css
++++ b/src/portal-web/src/styles.css
+@@ -392,6 +392,10 @@ input[type="checkbox"] { width: 1.08rem; height: 1.08rem; min-height: auto; marg
+ .user-menu-panel { position: absolute; z-index: 30; right: 0; top: calc(100% + .55rem); width: 16rem; padding: 1rem; display: grid; gap: .85rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: #fff; color: var(--ink); box-shadow: var(--shadow-md); }
+ .user-menu-panel div { display: grid; gap: .18rem; }
+ .user-menu-panel small { color: var(--ink-muted); }
++/* Unconfirmed sign-out: the session may still be active, so the warning stays until a retry is confirmed. */
++.signout-alert { padding: .7rem clamp(1rem, 4vw, 3.5rem); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; border-bottom: 1px solid #f0bdc1; border-left: .3rem solid var(--danger); background: var(--danger-bg); color: #82202b; font-weight: 650; line-height: 1.5; }
++.signout-alert span { flex: 1 1 24rem; }
++.signout-alert .signout-retry { flex: 0 0 auto; }
+ .portal-shell footer { margin-top: auto; padding: 1.15rem clamp(1rem, 4vw, 3.5rem); display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--border); background: #e9eff3; color: #566c7c; font-size: .78rem; }
+ .portal-shell footer > span { display: inline-flex; align-items: center; gap: .5rem; }
+ .service-dot { width: .55rem; height: .55rem; display: inline-block; flex: 0 0 auto; border-radius: 50%; background: #249262; box-shadow: 0 0 0 3px rgb(36 146 98 / 12%); }

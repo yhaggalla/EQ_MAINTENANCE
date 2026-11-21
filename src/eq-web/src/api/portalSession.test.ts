@@ -126,7 +126,7 @@ describe('Portal session (memory-only CSRF, one shared refresh)', () => {
 });
 
 // R03 F3: sign-out may report success only after the Portal confirmed the revocation (204 from POST /auth/session/logout) or
-// confirmed that no session exists (401 from GET /auth/session/csrf and access-status signed-out). Everything else rejects.
+// explicitly observed both shared cookies absent (401 with cookiesAbsent: true). Everything else rejects.
 describe('Portal sign-out (confirmed revocation only)', () => {
   type Reply = Response | (() => Response) | Error;
   /** Scripted Portal: each URL answers its replies in order and then repeats the last one. */
@@ -175,9 +175,9 @@ describe('Portal sign-out (confirmed revocation only)', () => {
     ['a malformed CSRF answer', { [PORTAL.refreshCsrf]: [() => ok({ csrfToken: 'short' })] }, 'unavailable', 500],
     ['a network failure on the CSRF fetch', { [PORTAL.refreshCsrf]: [new TypeError('Failed to fetch')] }, 'network', 0],
     ['no refresh session while the access session is still accepted', { [PORTAL.refreshCsrf]: [status(401)], [PORTAL.accessStatus]: [() => ok({ status: 'ready' })] }, 'unconfirmed', 401],
-    ['no refresh session and a failed access check', { [PORTAL.refreshCsrf]: [status(401)], [PORTAL.accessStatus]: [status(502)] }, 'unavailable', 502],
+    ['no refresh session and a failed access check', { [PORTAL.refreshCsrf]: [status(401)], [PORTAL.accessStatus]: [status(502)] }, 'unconfirmed', 401],
     // R03 repeat, F7 residual: a non-contract 2xx naming signed-out does not confirm that no session exists.
-    ['no refresh session and a non-contract 2xx access answer (201 carrying signed-out)', { [PORTAL.refreshCsrf]: [status(401)], [PORTAL.accessStatus]: [() => new Response(JSON.stringify({ status: 'signed-out' }), { status: 201 })] }, 'unavailable', 502],
+    ['no refresh session and a non-contract 2xx access answer (201 carrying signed-out)', { [PORTAL.refreshCsrf]: [status(401)], [PORTAL.accessStatus]: [() => new Response(JSON.stringify({ status: 'signed-out' }), { status: 201 })] }, 'unconfirmed', 401],
   ] as const)('rejects with PortalSignOutError after %s and forgets the in-memory value', async (_name, replies, reason, code) => {
     const { portal, calls } = portalWith({ [PORTAL.csrf]: [csrf(TOKEN_A), csrf(TOKEN_B)], ...replies });
     expect(await portal.getCsrf()).toBe(TOKEN_A);
@@ -186,11 +186,13 @@ describe('Portal sign-out (confirmed revocation only)', () => {
     expect((error as PortalSignOutError).reason).toBe(reason);
     expect((error as PortalSignOutError).status).toBe(code);
     expect(calls.filter(([url]) => url === PORTAL.logout).length).toBeLessThanOrEqual(2);
+    // Access-status is deliberately not sign-out evidence, whatever it would answer (including F7's invalid response).
+    expect(calls.some(([url]) => url === PORTAL.accessStatus)).toBe(false);
     expect(await portal.getCsrf()).toBe(TOKEN_B);
   });
 
-  it('resolves no-session only when the Portal has no session and the access status confirms signed-out, without posting logout', async () => {
-    const { portal, calls } = portalWith({ [PORTAL.refreshCsrf]: [status(401)], [PORTAL.accessStatus]: [() => ok({ status: 'signed-out' })] });
+  it('resolves no-session only on explicit absence of both cookies, without posting logout', async () => {
+    const { portal, calls } = portalWith({ [PORTAL.refreshCsrf]: [() => new Response(JSON.stringify({ cookiesAbsent: true }), { status: 401 })] });
     await expect(portal.logout()).resolves.toBe('no-session');
     expect(calls.some(([url]) => url === PORTAL.logout)).toBe(false);
   });

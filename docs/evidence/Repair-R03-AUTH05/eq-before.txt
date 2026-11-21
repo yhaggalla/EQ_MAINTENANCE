@@ -1,0 +1,90 @@
+
+> eq-web@0.1.0 test
+> vitest run src/api/portalSession.auth05.test.ts
+
+
+ RUN  v5.0.3 F:/CODEX/EQ_MAINTENANCE/src/eq-web
+
+ ❯ src/api/portalSession.auth05.test.ts (6 tests | 6 failed) 26ms
+   ❯ AUTH05 cookie absence evidence (6)
+     × does not infer cookie absence from Identity signed-out at absolute session expiry 12ms
+     × accepts explicit server evidence that both browser cookies are absent 3ms
+     × rejects non-true cookie absence evidence (false) 5ms
+     × rejects non-true cookie absence evidence (true) 2ms
+     × rejects non-true cookie absence evidence (null) 2ms
+     × rejects non-true cookie absence evidence (1) 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/portalSession.auth05.test.ts > AUTH05 cookie absence evidence > does not infer cookie absence from Identity signed-out at absolute session expiry
+AssertionError: promise resolved "'no-session'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"no-session"
+
+ ❯ src/api/portalSession.auth05.test.ts:10:58
+      8|     const fetchImpl = vi.fn(async (url: RequestInfo | URL) => url === …
+      9|       ? reply(401) : reply(200, { status: 'signed-out' }));
+     10|     await expect(createPortalSession(fetchImpl).logout()).rejects.toMa…
+       |                                                          ^
+     11|     expect(fetchImpl).toHaveBeenCalledTimes(1);
+     12|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/api/portalSession.auth05.test.ts > AUTH05 cookie absence evidence > accepts explicit server evidence that both browser cookies are absent
+AssertionError: promise rejected "PortalSignOutError: Sign-out could not be… { …(2) }" instead of resolving
+ ❯ src/api/portalSession.auth05.test.ts:16:58
+     14|   it('accepts explicit server evidence that both browser cookies are a…
+     15|     const fetchImpl = vi.fn(async () => reply(401, { cookiesAbsent: tr…
+     16|     await expect(createPortalSession(fetchImpl).logout()).resolves.toB…
+       |                                                          ^
+     17|     expect(fetchImpl).toHaveBeenCalledTimes(1);
+     18|   });
+
+Caused by: PortalSignOutError: Sign-out could not be confirmed. The Portal session may still be active.
+ ❯ confirmNoSession src/api/portalSession.ts:225:13
+ ❯ Object.logout src/api/portalSession.ts:240:16
+ ❯ src/api/portalSession.auth05.test.ts:16:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { reason: 'unavailable', status: 401 }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/api/portalSession.auth05.test.ts > AUTH05 cookie absence evidence > rejects non-true cookie absence evidence (false)
+ FAIL  src/api/portalSession.auth05.test.ts > AUTH05 cookie absence evidence > rejects non-true cookie absence evidence (true)
+ FAIL  src/api/portalSession.auth05.test.ts > AUTH05 cookie absence evidence > rejects non-true cookie absence evidence (null)
+ FAIL  src/api/portalSession.auth05.test.ts > AUTH05 cookie absence evidence > rejects non-true cookie absence evidence (1)
+AssertionError: expected PortalSignOutError: Sign-out could not be… { …(2) } to match object { reason: 'unconfirmed' }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+- {
+-   "reason": "unconfirmed",
++ PortalSignOutError {
++   "reason": "unavailable",
+  }
+
+ ❯ src/api/portalSession.auth05.test.ts:22:58
+     20|   it.each([false, 'true', null, 1])('rejects non-true cookie absence e…
+     21|     const fetchImpl = vi.fn(async () => reply(401, { cookiesAbsent }));
+     22|     await expect(createPortalSession(fetchImpl).logout()).rejects.toMa…
+       |                                                          ^
+     23|   });
+     24| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  01:03:45
+   Duration  1.32s (environment 91%, transform 4%, tests 3%, import 2%, worker 1%)
+

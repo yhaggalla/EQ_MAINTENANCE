@@ -173,11 +173,13 @@ describe('shell', () => {
 // R03 F3: the top-bar Sign out runs the real Portal session client over a scripted Portal; it navigates only after a confirmed
 // revocation and otherwise stays with a retryable warning.
 describe('Portal sign-out from EQ', () => {
-  type Failure = 'none' | '4xx' | '5xx' | 'csrf' | 'network';
+  type Failure = 'none' | '4xx' | '5xx' | 'csrf' | 'network' | 'expired' | 'absent';
   function scriptedPortal(initial: Failure) {
     const script = { failure: initial };
     const fetchImpl = vi.fn(async (url: string) => {
       if (url === PORTAL.refreshCsrf) {
+        if (script.failure === 'expired' || script.failure === 'absent')
+          return new Response(JSON.stringify({ cookiesAbsent: script.failure === 'absent' }), { status: 401 });
         if (script.failure === 'csrf') return new Response(null, { status: 503 });
         return new Response(JSON.stringify({ csrfToken: 'c'.repeat(43) }), { status: 200, headers: { 'content-type': 'application/json' } });
       }
@@ -207,6 +209,7 @@ describe('Portal sign-out from EQ', () => {
     ['5xx', '5xx'],
     ['CSRF-fetch failure', 'csrf'],
     ['network failure', 'network'],
+    ['absolute session expiry with an outstanding access cookie', 'expired'],
   ] as const)('stays on the page with a retryable warning after %s, then signs out on retry', async (_name, failure) => {
     const assign = vi.spyOn(portalNavigation, 'assign').mockImplementation(() => undefined);
     const { portal, script } = scriptedPortal(failure);
@@ -222,6 +225,15 @@ describe('Portal sign-out from EQ', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try sign-out again' }));
     await waitFor(() => expect(assign).toHaveBeenCalledWith('/login'));
     expect(assign).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves for sign-in after Identity explicitly observes both cookies absent', async () => {
+    const assign = vi.spyOn(portalNavigation, 'assign').mockImplementation(() => undefined);
+    const { portal, fetchImpl } = scriptedPortal('absent');
+    mount('/eq/fleet', async () => MGMT, portal);
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/login'));
+    expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([PORTAL.refreshCsrf]);
   });
 });
 

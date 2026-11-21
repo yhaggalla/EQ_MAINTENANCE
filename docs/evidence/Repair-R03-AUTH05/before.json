@@ -1,0 +1,59 @@
+{
+  "capturedUtc": "2026-11-21T19:33:11.023407+00:00",
+  "repositories": [
+    {
+      "name": "eq",
+      "root": "F:\\CODEX\\EQ_MAINTENANCE",
+      "branch": "main",
+      "head": "80c5d025f51d3c84c935b7883bfddd6e2aeb3b23",
+      "status": "M tools/p05/browser-walkthrough.mjs\n?? docs/evidence/Repair-R03b/\n?? docs/runs/Repair-R03-AUTH05-20261122-010044.md\n?? docs/runs/Repair-R03b-20261121-2300.md",
+      "files": [
+        {
+          "path": "tools/p05/browser-walkthrough.mjs",
+          "sha256": "c8807ce27e923b7f63d1eee32b6b4b986b5a51c479c9dbefddf39f361bc1658a"
+        },
+        {
+          "path": "docs/evidence/Repair-R03b/eq/web-tests-against-old-source.txt",
+          "sha256": "fd771299a5167a76bed217ce66eafc68d567566e4d835ed99d352b84733d7556"
+        },
+        {
+          "path": "docs/evidence/Repair-R03b/eq/web-tests-with-fix.txt",
+          "sha256": "5eab2996a89ba67fdb7c82a9005a40f8312e58ca581784a5ea0c135dd16abeed"
+        },
+        {
+          "path": "docs/runs/Repair-R03-AUTH05-20261122-010044.md",
+          "sha256": "4ed9cdf5a145aab15da783624484c38421a35d8bd62077dbfab67aa9862124aa"
+        },
+        {
+          "path": "docs/runs/Repair-R03b-20261121-2300.md",
+          "sha256": "3153ab659bfb7a0d191bedc7940f11a143ee2199c5a377b6118448810ba409ff"
+        }
+      ]
+    },
+    {
+      "name": "portal",
+      "root": "F:\\CODEX\\CICT-ENG_MAIN_PAGE",
+      "branch": "feature/eq-maintenance-p05",
+      "head": "997954baff4b18e4c2f6669b6b26eb89f0ae31ff",
+      "status": "M src/portal-web/src/App.tsx\n M src/portal-web/src/portalApi.ts\n M src/portal-web/src/styles.css\n?? src/portal-web/src/portalSignOut.test.ts",
+      "files": [
+        {
+          "path": "src/portal-web/src/App.tsx",
+          "sha256": "51b3a413142044e0013fbb6235ab04253ed8523c36e5a875a96c8cd2bb2ffa94"
+        },
+        {
+          "path": "src/portal-web/src/portalApi.ts",
+          "sha256": "59d15da2b036840e60cc1cf5b1392e71268045a3d5cc2007a27753d70a876aaf"
+        },
+        {
+          "path": "src/portal-web/src/styles.css",
+          "sha256": "0191a6dabcd3eab36edaa7f4fdc1de83736f6c3ac5a2aedca2a1abd9b3256b77"
+        },
+        {
+          "path": "src/portal-web/src/portalSignOut.test.ts",
+          "sha256": "d00e837a8855a39a152b588ac994457f301462f596b2a9f91a7f6625537ae1de"
+        }
+      ]
+    }
+  ]
+}

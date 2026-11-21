@@ -1,0 +1,20 @@
+Repair-R03-AUTH05 Portal .NET checks, 2026-11-21T20:38Z, branch feature/eq-maintenance-p05 at 997954b plus working-tree changes; SDK 8.0.428 via the repository global.json
+== tests/CictEng.Auth.Tests
+exit 0
+Passed!  - Failed:     0, Passed:    31, Skipped:     0, Total:    31, Duration: 5 s - CictEng.Auth.Tests.dll (net8.0)
+== tests/CictEng.Identity.Tests
+exit 0
+Passed!  - Failed:     0, Passed:    39, Skipped:     0, Total:    39, Duration: 15 s - CictEng.Identity.Tests.dll (net8.0)
+== tests/CictEng.Identity.IntegrationTests
+exit 0
+Passed!  - Failed:     0, Passed:   115, Skipped:     0, Total:   115, Duration: 1 m 12 s - CictEng.Identity.IntegrationTests.dll (net8.0)
+== tests/Portal.Host.Tests
+exit 0
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 37 ms - Portal.Host.Tests.dll (net8.0)
+== tests/CictEng.Architecture.Tests
+exit 0
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 3 ms - CictEng.Architecture.Tests.dll (net8.0)
+== tests/CictEng.Phase1.IntegrationTests (outside CictEng.Portal.sln; compiles UMMS and PayPrep from their working trees; built with --artifacts-path in a task-owned scratch folder outside every repository)
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 3 s - CictEng.Phase1.IntegrationTests.dll (net8.0)
+UMMS git status identical before/after; files newer than the pre-build marker (excluding .git, node_modules): 0
+PayPrep git status identical before/after; files newer than the pre-build marker (excluding .git, node_modules): 0

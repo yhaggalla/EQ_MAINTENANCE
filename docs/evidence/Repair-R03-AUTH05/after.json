@@ -1,0 +1,83 @@
+{
+  "capturedUtc": "2026-11-21T21:00:33.955Z",
+  "note": "Code candidate checked by Repair-R03-AUTH05 (uncommitted working-tree changes on top of head). All checks and the integrated walkthrough ran against these bytes.",
+  "repositories": [
+    {
+      "name": "eq",
+      "root": "F:/CODEX/EQ_MAINTENANCE",
+      "branch": "main",
+      "head": "80c5d025f51d3c84c935b7883bfddd6e2aeb3b23",
+      "files": [
+        {
+          "path": "src/eq-web/src/api/portalSession.ts",
+          "sha256": "88d8558d0611d8699b8200f1375bac5235b2168ceaa0088cb2944ba44821cfff"
+        },
+        {
+          "path": "src/eq-web/src/api/portalSession.test.ts",
+          "sha256": "cf333842c83c3322c428aaee6009514d0b5fa1cfd1b761c4f01dcaeeaef66cc3"
+        },
+        {
+          "path": "src/eq-web/src/api/portalSession.auth05.test.ts",
+          "sha256": "fe16302bef9845058308401cc908dfb6d80bae42a9cb3bf7b7f95bbbfc0ef313"
+        },
+        {
+          "path": "src/eq-web/src/app/shell.test.tsx",
+          "sha256": "529f2a4bfa9a93230bafb6124bd4ee813637698c676dff41e4ca59700a8734be"
+        },
+        {
+          "path": "tools/p05/walkthrough.mjs",
+          "sha256": "29a6d2c85b240c33b1c285f3ecbced690b64dbd95a37f6f9eee7c7cf68acdd9e"
+        },
+        {
+          "path": "tools/p05/browser-walkthrough.mjs",
+          "sha256": "f19206dfc49a03d50157d426769502e544ae78a694270df9d78488c40fc3d67d"
+        },
+        {
+          "path": "docs/API_CONTRACT.md",
+          "sha256": "9b2d5bc5cac41a9397271575cde55d92f79f377b6322bcd3af070e6f869662ba"
+        }
+      ]
+    },
+    {
+      "name": "portal",
+      "root": "F:/CODEX/CICT-ENG_MAIN_PAGE",
+      "branch": "feature/eq-maintenance-p05",
+      "head": "997954baff4b18e4c2f6669b6b26eb89f0ae31ff",
+      "srcCictEngAuthChangedSince2c333cd": false,
+      "files": [
+        {
+          "path": "src/CictEng.Identity/Endpoints/IdentityEndpoints.cs",
+          "sha256": "438517de1ee09dc1af0e814126bacfe5a82c67673ea2b177b0942841b3da4e03"
+        },
+        {
+          "path": "src/portal-web/src/App.tsx",
+          "sha256": "bdeb2d235b46d91eb21b71999178c04540bbd7b23f8998536eb66424bab1c9ae"
+        },
+        {
+          "path": "src/portal-web/src/portalApi.ts",
+          "sha256": "b3da7b085bd00d4fee24b0df2bf15c07af49f348859bb8e4eab514b65865119d"
+        },
+        {
+          "path": "src/portal-web/src/styles.css",
+          "sha256": "0191a6dabcd3eab36edaa7f4fdc1de83736f6c3ac5a2aedca2a1abd9b3256b77"
+        },
+        {
+          "path": "src/portal-web/src/portalSignOut.test.ts",
+          "sha256": "a4542f15608a869cdd45df324cd1aa095744719e8ab2e1ab8908332f2e1d22a1"
+        },
+        {
+          "path": "src/portal-web/src/portalSignOut.auth05.test.ts",
+          "sha256": "2b79acfd41d9c7870787b948122cf21dbd7222457299e9e1fd4a9ac9ca30fd93"
+        },
+        {
+          "path": "tests/CictEng.Identity.IntegrationTests/SignOutCookieEvidenceTests.cs",
+          "sha256": "7f33cf8e6368bc2a84eaa685cf094659075a135c5e0077a6b758614709c501b4"
+        },
+        {
+          "path": "tests/CictEng.Identity.IntegrationTests/IdentityWebApplicationFactory.cs",
+          "sha256": "deebea3b37a74508983c2b816f649ccb0b3ced4c4c79d0be1d5632b76896c36e"
+        }
+      ]
+    }
+  ]
+}

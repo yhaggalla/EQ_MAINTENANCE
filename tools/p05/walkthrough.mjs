@@ -264,12 +264,28 @@ check('W29', 'Deactivated identity cannot refresh the Portal session', mgmtRefre
 
 // Logout.
 const eqAdmin = sessions['eq-admin-demo'];
+const retainedAccess = eqAdmin.jar.get('CictEng.Access.Dev');
 const logoutCsrf = await eqAdmin.csrf('/auth/session/csrf');
 r = await eqAdmin.req('POST', '/auth/session/logout', { csrf: logoutCsrf });
 const afterLogout = await eqAdmin.eqSession();
 const refreshAfterLogout = await eqAdmin.refresh();
-check('W30', 'Portal logout clears the session: EQ 401 and refresh refused', (r.status === 204 || r.status === 200) && afterLogout.status === 401 && refreshAfterLogout.status >= 400,
+check('W30', 'Portal logout clears the session: EQ 401 and refresh refused', r.status === 204 && afterLogout.status === 401 && refreshAfterLogout.status >= 400,
   { logout: r.status, eq: afterLogout.status, refresh: refreshAfterLogout.status });
+
+const absentCookies = await eqAdmin.req('GET', '/auth/session/csrf');
+check('W30a', 'Identity explicitly confirms both shared browser cookies are absent after logout',
+  eqAdmin.jar.size === 0 && absentCookies.status === 401 && absentCookies.body?.cookiesAbsent === true,
+  { status: absentCookies.status, cookiesAbsent: absentCookies.body?.cookiesAbsent });
+// A copy of the outstanding access cookie is still accepted by offline relying apps. Never print or persist it.
+const retained = new Browser('retained-access-only');
+retained.jar.set('CictEng.Access.Dev', retainedAccess);
+const retainedMe = await retained.req('GET', '/auth/me');
+const retainedCsrf = await retained.req('GET', '/auth/session/csrf');
+const retainedEq = await retained.eqSession();
+check('W30b', 'Identity 401 does not prove relying-app sign-out: outstanding access cookie reaches EQ, and absence evidence is false',
+  retainedMe.status === 401 && retainedCsrf.status === 401 && retainedCsrf.body?.cookiesAbsent === false && retainedEq.status === 200,
+  { portalMe: retainedMe.status, csrf: retainedCsrf.status, cookiesAbsent: retainedCsrf.body?.cookiesAbsent, eq: retainedEq.status });
+retained.jar.clear();
 
 // The provisioning route is server-to-server: a browser session through the Portal origin is not a credential.
 r = await sessions['eq-fac-team-demo'].req('PUT', `/eq-maintenance/internal/provisioning/users/${subjects['eq-fac-team-demo']}`, { json: { subjectId: subjects['eq-fac-team-demo'] }, csrf: await sessions['eq-fac-team-demo'].csrf() });

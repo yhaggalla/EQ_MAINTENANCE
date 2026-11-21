@@ -1,0 +1,13 @@
+
+> cict-eng-portal-web@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 F:/CODEX/CICT-ENG_MAIN_PAGE/src/portal-web
+
+
+ Test Files  3 passed (3)
+      Tests  50 passed (50)
+   Start at  02:24:34
+   Duration  489ms (transform 130ms, setup 0ms, import 223ms, tests 102ms, environment 0ms)
+

@@ -1,0 +1,12 @@
+Focused AUTH05 Identity integration tests (SignOutCookieEvidenceTests), 2026-11-22, SDK 8.0.428; disposable .\SQLEXPRESS databases created and dropped by the fixture
+  Passed CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.Csrf_401_attests_only_actual_cookie_absence(cookie: "CictEng.Refresh.Dev=unusable", absent: False) [4 s]
+  Passed CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.Csrf_401_attests_only_actual_cookie_absence(cookie: "CictEng.Access.Dev=unusable; CictEng.Refresh.Dev=u"···, absent: False) [2 s]
+  Passed CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.Csrf_401_attests_only_actual_cookie_absence(cookie: null, absent: True) [2 s]
+  Passed CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.Csrf_401_attests_only_actual_cookie_absence(cookie: "CictEng.Access.Dev=unusable", absent: False) [2 s]
+  Passed CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.Absolute_session_expiry_can_reject_Identity_while_EQ_access_JWT_is_still_valid [3 s]
+  Passed CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.Failed_revocation_preserves_cookies_and_session_then_204_retry_deletes_and_revokes [3 s]
+  Passed CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.Logout_still_requires_origin_and_csrf(origin: True, csrfHeader: False) [2 s]
+  Passed CictEng.Identity.IntegrationTests.SignOutCookieEvidenceTests.Logout_still_requires_origin_and_csrf(origin: False, csrfHeader: True) [2 s]
+Test Run Successful.
+Total tests: 8
+     Passed: 8

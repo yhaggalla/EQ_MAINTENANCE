@@ -1,0 +1,44 @@
+
+ RUN  v4.1.10 F:/CODEX/CICT-ENG_MAIN_PAGE/src/portal-web
+
+ ✓ src/portalSignOut.auth05.test.ts > AUTH05 cookie absence evidence > does not infer cookie absence from two Identity 401s at absolute session expiry 38ms
+ ✓ src/portalSignOut.auth05.test.ts > AUTH05 cookie absence evidence > keeps the warning while the access cookie outlives the absolute deadline, then signs out once Identity observes no cookies 4ms
+ ✓ src/portalSignOut.auth05.test.ts > AUTH05 cookie absence evidence > accepts explicit server evidence that both browser cookies are absent 1ms
+ ✓ src/portalSignOut.auth05.test.ts > AUTH05 cookie absence evidence > rejects non-true cookie absence evidence (false) 1ms
+ ✓ src/portalSignOut.auth05.test.ts > AUTH05 cookie absence evidence > rejects non-true cookie absence evidence (true) 1ms
+ ✓ src/portalSignOut.auth05.test.ts > AUTH05 cookie absence evidence > rejects non-true cookie absence evidence (null) 1ms
+ ✓ src/portalSignOut.auth05.test.ts > AUTH05 cookie absence evidence > rejects non-true cookie absence evidence (1) 1ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > is confirmed by a 204 from Identity after a fresh refresh-session CSRF value 36ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > retries a 403 once with a fresh CSRF value, then confirms the 204 2ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > does not report a repeated 403 as signed out and stops after one retry 2ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > does not report another 4xx (400) from the logout request as signed out 1ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > does not report another 4xx (401) from the logout request as signed out 1ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > does not report another 4xx (404) from the logout request as signed out 1ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > does not report another 4xx (409) from the logout request as signed out 1ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > does not report another 4xx (429) from the logout request as signed out 1ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > does not report a server failure (500) from the logout request as signed out 1ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > does not report a server failure (502) from the logout request as signed out 1ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > does not report a server failure (503) from the logout request as signed out 0ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > does not report a server failure (504) from the logout request as signed out 0ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > does not accept a success that is not the contract 204, or a redirected 204 1ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > does not report a network failure during the logout request as signed out 1ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > does not report a failed CSRF read as signed out and never posts the logout without a value 2ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > confirms actual cookie absence from the explicit server signal, without another auth-state probe 1ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > keeps a missing session indeterminate without cookie-absence evidence 1ms
+ ✓ src/portalSignOut.test.ts > Portal sign-out confirmation (R03 repeat, launcher) > rejects malformed or redirected cookie-absence responses 2ms
+ ✓ src/portalSignOut.test.ts > launcher sign-out decision (R03 repeat) > leaves for sign-in only on a confirmed outcome (signed-out) 1ms
+ ✓ src/portalSignOut.test.ts > launcher sign-out decision (R03 repeat) > leaves for sign-in only on a confirmed outcome (no-session) 0ms
+ ✓ src/portalSignOut.test.ts > launcher sign-out decision (R03 repeat) > keeps the user on the Portal with the retryable warning for any unconfirmed result 2ms
+ ✓ src/portalSignOut.test.ts > launcher sign-out decision (R03 repeat) > shows the warning after a failed attempt and signs out on the retry 1ms
+ ✓ src/portalSignOut.test.ts > launcher sign-out decision (R03 repeat) > shows the warning, then signs out on the retry, after a refused logout 2ms
+ ✓ src/portalSignOut.test.ts > launcher sign-out decision (R03 repeat) > shows the warning, then signs out on the retry, after a server failure 1ms
+ ✓ src/portalSignOut.test.ts > launcher sign-out decision (R03 repeat) > shows the warning, then signs out on the retry, after a CSRF read failure 1ms
+ ✓ src/portalSignOut.test.ts > launcher sign-out decision (R03 repeat) > shows the warning, then signs out on the retry, after a network failure 1ms
+ ✓ src/portalSignOut.test.ts > portalApi.logout (launcher client) > forgets the in-memory CSRF value even when sign-out fails, so the next unsafe request fetches a fresh one 2ms
+ ✓ src/portalSignOut.test.ts > portalApi.logout (launcher client) > resolves only with the confirmed outcome 1ms
+
+ Test Files  2 passed (2)
+      Tests  35 passed (35)
+   Start at  02:18:21
+   Duration  574ms (transform 244ms, setup 0ms, import 304ms, tests 112ms, environment 1ms)
+

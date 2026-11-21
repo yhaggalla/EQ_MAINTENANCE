@@ -1,5 +1,57 @@
 # Handover
 
+## Repair-R03-AUTH05 - 22 November 2026
+
+**Outcome:** repair complete locally. Builder checks only. **R03 must be repeated independently. P06 is not started.** Nothing was committed, pushed, published or deployed. The code changes are left in both working trees for the orchestrator. Exact prompt: [run file](runs/Repair-R03-AUTH05-20261122-010044.md). Failed review: [R03 local repeat](evidence/R03/review-20261122-005148.md). Decision: D-270. Evidence: `docs/evidence/Repair-R03-AUTH05/`.
+
+**Runtime record:** client Claude Code subagent eq-build-opus-xhigh, model claude-opus-5-5, effort xhigh (per agent definition). This run completed an interrupted Codex run (`gpt-6-astra`, xhigh), which started at 01:00 and stopped about 01:10 without reporting. Its Identity change, its client changes, its AUTH05 tests and walkthrough checks W30a and W30b were reviewed and kept. The B4 launcher case and the launcher repair left by earlier interrupted agents were kept as well. Recommended profile: Repair inherits R03, Codex `gpt-6-astra` xhigh. There was no further fallback or escalation. Requirement IDs: AUTH05, plus AUTH01-AUTH07 regression and the P05 walkthrough scope.
+
+**Finding AUTH05 (High).** Both logout clients treated a 401 from Identity as proof of sign-out. The Portal launcher used `GET /auth/session/csrf` plus `/auth/me`; EQ used the same CSRF read plus access-status `signed-out`. A refresh near the session's absolute deadline issues a five-minute access cookie that outlives the refresh cookie. Identity enforces the deadline, but EQ validates the access JWT offline and still accepts that cookie.
+
+**Correction:**
+- **Identity.** `GET /auth/session/csrf` now returns a 401 problem response that carries `cookiesAbsent`. The flag is true only when the request carried neither the access cookie nor the refresh cookie. The endpoint stays read-only and writes no Set-Cookie. Logout's Origin, CSRF and revocation checks are unchanged.
+- **Launcher and EQ.** Both resolve `no-session` only on `cookiesAbsent: true`, and `signed-out` only on logout 204. Every other answer keeps the user signed in, showing the retryable "session may still be active" warning. Access-status and `/auth/me` are no longer read during sign-out.
+- **Account menu.** After an unconfirmed attempt the launcher closes its account menu. Its panel had covered the **Try sign-out again** button, as seen in the first walkthrough screenshot.
+
+`docs/API_CONTRACT.md` s1.2 is updated to match.
+
+**Regression coverage, offline:**
+- **Absolute expiry with a still-valid access token:** covered in Identity `SignOutCookieEvidenceTests` and in both clients' AUTH05 tests, including a retry that succeeds once the cookie lapses.
+- **Actual cookie absence:** Identity, with no Set-Cookie on the GET, and both clients.
+- **Failed revocation:** an injected persistence failure gives 500 with no cookie deletion and the session still active.
+- **Successful 204 retry:** covered in Identity and both clients.
+- **Logout still requires Origin and CSRF.**
+
+| Check | Result |
+| --- | --- |
+| Portal `portal-web` test / lint / `tsc -b` + build | **50/50** / PASS / PASS (sign-out files 35/35) |
+| Portal .NET (SDK 8.0.428, repository `global.json`) | Auth 31/31, Identity 39/39, Identity integration **115/115** (AUTH05 focused 8/8), Host 2/2, Architecture 2/2, Phase1 integrated 2/2. Phase1 built in a scratch artifacts folder; UMMS and PayPrep untouched (no new files, unchanged git status). |
+| EQ `tools/validate.ps1` | **VALIDATION PASSED**: .NET 246, 245 passed, 1 skipped (live-token only); web **95/95**, typecheck, lint, host build and bundle guard all pass. Session and shell files 77/77. |
+| Integrated local walkthrough (fresh `eq-portal-local.ps1` run, disposable LocalDB databases, synthetic users) | HTTP **69/69**, headless browser **27/27**, including W30a/W30b and B4.1-B4.3 for the Portal launcher. W30b shows the premise live: after logout, a retained access cookie gets 401 from `/auth/me` and the CSRF read (`cookiesAbsent: false`) while EQ still answers 200. |
+
+A first integrated run before the account-menu fix also passed (69/69 and 27/27). Its screenshot showed the open menu covering the retry control, which led to the fix and to the stricter B4.1 assertion, then a fresh second run. Before the fix, the AUTH05 client cases failed 6/6 in each repository (`eq-before.txt`, `portal-before.txt`).
+
+**Cleanup:**
+- **Interrupted run.** It left three `CictEngIdentityIntegrationTests_*` databases on `.\SQLEXPRESS`, created at 01:10 today. They were dropped. Three older test databases from 14 August 2026 were left alone.
+- **Walkthrough runs.** Both runs were stopped through the runner, both disposable database pairs were dropped and `tmp/p05-runtime` was deleted. 0 `EqMaintenance%` databases remain on LocalDB. Port 5312 was not touched.
+- **Secret scan.** 34 evidence and log files were checked for JWTs, private keys and the generated passwords: 0 hits.
+
+**Changed files:**
+- **EQ:** `src/eq-web/src/api/portalSession.ts`, `portalSession.test.ts`, `portalSession.auth05.test.ts` (new), `src/eq-web/src/app/shell.test.tsx`, `tools/p05/walkthrough.mjs`, `tools/p05/browser-walkthrough.mjs`, `docs/API_CONTRACT.md` and the records.
+- **Portal** (`feature/eq-maintenance-p05` at `997954b`, uncommitted): `src/CictEng.Identity/Endpoints/IdentityEndpoints.cs`, `src/portal-web/src/{App.tsx, portalApi.ts, styles.css, portalSignOut.test.ts (new), portalSignOut.auth05.test.ts (new)}`, `tests/CictEng.Identity.IntegrationTests/{SignOutCookieEvidenceTests.cs (new), IdentityWebApplicationFactory.cs}`.
+- **Hashes:** in `docs/evidence/Repair-R03-AUTH05/after.json`.
+- **Package:** `src/CictEng.Auth` is unchanged since `2c333cd`, so package 0.3.0 needs no repack.
+
+**Limits and open items:**
+- After an absolute expiry the warning remains until the access cookie lapses, at most five minutes. This is accurate, because EQ accepts that cookie until then.
+- The strict both-cookies rule also keeps the warning when a refresh cookie cannot be resolved. Identity deletes no refresh records, so this is not expected in normal use.
+- The expiry case is proven offline, not in the browser.
+- Deployed G1 and Safety Release stay with P12/R05 (D-269). `eq-maintenance` stays disabled in shared environments.
+- Not reached: target environment and production.
+- `docs/evidence/Repair-R03b/` (untracked, cited by the R03 review for F7) is left for the orchestrator to commit.
+
+**Next prompt:** repeat R03 independently. Do not start P06.
+
 ## R03 local repeat - 22 November 2026
 
 Separate read-only Codex CLI review (`gpt-6.2-astra`, xhigh) returned **NEEDS FIXES** for EQ `bdcf675` and Portal `997954b` with the working-tree changes identified in the [candidate manifest](evidence/R03/local-repeat-20261122-005148/candidate.json). The reviewer closed F4 and F7 locally and confirmed local F1 compatibility. The Portal web suite passed 43/43, with lint and TypeScript checks passing. The new launcher B4 browser case has no run result for this candidate.
