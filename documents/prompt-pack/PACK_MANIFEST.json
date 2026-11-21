@@ -37,18 +37,18 @@
   "files": [
     {
       "file": "ACCEPTANCE_CHECKLIST.md",
-      "bytes": 29067,
-      "sha256": "e5360f33dd0a30e5733f4741ffed6df9ccd222105526a6ba7c5ee7c9cca64a3b"
+      "bytes": 29240,
+      "sha256": "82f1f00d5611cafe7c247a44b6f239e03d87bca53667f4e0aaa47ee8804c9a18"
     },
     {
       "file": "APPROVED_REQUIREMENTS.md",
-      "bytes": 36650,
-      "sha256": "18145b712203c091b79ed9c639d43a08ab50f989668381ce15c30fd431a0c50d"
+      "bytes": 36696,
+      "sha256": "9f2efa577b500ba32282540abffef85c3dbf9e54928ca9b43525e350a8f266c9"
     },
     {
       "file": "CHANGELOG.md",
-      "bytes": 8448,
-      "sha256": "4918b8d49a6cd75865d71fc82d0eb1481a498b41d065feb60f39440ef6015a03"
+      "bytes": 8678,
+      "sha256": "90ec940d98f279dc6a019d51f91cc008ea855e225c341ae485ff7630ce296c0a"
     },
     {
       "file": "EQ_MAINTENANCE_IMPLEMENTATION_PROMPT_PACK.md",
@@ -67,8 +67,8 @@
     },
     {
       "file": "PACK_VALIDATION.md",
-      "bytes": 8708,
-      "sha256": "3a0b356f02989de7c645a1ea2cb8d57b07e15d4176e0916f6f04c004d423200e"
+      "bytes": 8860,
+      "sha256": "19d3dbc4f84555ae3e565ed1152d1e39110478e62ae97084ac95388990d4bfc0"
     },
     {
       "file": "QC_3D_MODELLING_BRIEF.md",
@@ -77,8 +77,8 @@
     },
     {
       "file": "README.md",
-      "bytes": 3769,
-      "sha256": "3bec168fc1769505eeb33a5de91ac69199f5acbe6d049b497d57a7eb10057657"
+      "bytes": 3828,
+      "sha256": "9cf00a0213d138e137f68ee248e5c68f04639671ea5a95baf1e2f16e3d3977f0"
     },
     {
       "file": "reference/drawing-register.json",
@@ -131,11 +131,11 @@
     },
     {
       "projectRelativePath": "documents/SOW_V2.docx",
-      "sha256": "473f44dc9400649c00af1db32b7e76bb9229f462134368e2647520aca3932e5c"
+      "sha256": "4a43850ed2445ddeeec1a047c848d89f519fc65fad99bcca66186df88a7edbb8"
     },
     {
       "projectRelativePath": "documents/SOW_V2.md",
-      "sha256": "5293615cf869772d8adee4c52b321aa846aa0f3badae55af64d1b7508b6c5962"
+      "sha256": "73b1f2806a57d73f7826fd0d29ddbc83340f38b39a2176e5684a6a7971b9ccf3"
     },
     {
       "projectRelativePath": "documents/Facility- Dashboard.xlsx",
@@ -198,17 +198,18 @@
       "D-237",
       "D-238",
       "D-239",
-      "D-240"
+      "D-240",
+      "D-243"
     ]
   },
   "currentScopeSources": [
     {
       "projectRelativePath": "docs/SOW_V2.md",
-      "sha256": "5293615cf869772d8adee4c52b321aa846aa0f3badae55af64d1b7508b6c5962"
+      "sha256": "73b1f2806a57d73f7826fd0d29ddbc83340f38b39a2176e5684a6a7971b9ccf3"
     },
     {
       "projectRelativePath": "docs/SOW_V2.docx",
-      "sha256": "473f44dc9400649c00af1db32b7e76bb9229f462134368e2647520aca3932e5c"
+      "sha256": "4a43850ed2445ddeeec1a047c848d89f519fc65fad99bcca66186df88a7edbb8"
     },
     {
       "projectRelativePath": "docs/MANAGEMENT_SCOPE_REVISION_20261028.md",

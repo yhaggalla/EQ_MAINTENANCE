@@ -65,7 +65,7 @@ The user's 24 October 2026 request adds SOW V2 revision 6 section 2A only: Porta
 | S04 | Authenticated, selectable QC overview model with named major assemblies, orbit/pan/zoom and reset/fit controls |
 | S05 | Equipment -> main mechanism -> submechanism -> main part navigation, with the same selection accessible through a tree |
 | S06 | Overall and Technical modes; Technical mode reveals useful simplified internals and verified specifications |
-| S07 | Crane current-state tabs: Spare part status first/default, Projects/Special, Technical; remove Maintenance/daily-job panel; QC page in interactive 3D only (saved Flat links open 3D), Spare part status cards with Specs/History, and scoped Open in Jobs; no work history in crane view |
+| S07 | Crane current-state tabs: Spare part status first/default, Projects/Special, Technical; remove Maintenance/daily-job panel; QC page in interactive 3D only (saved Flat links open 3D), spare-part lines that open to the current record with History for replaced parts (D-243), and scoped Open in Jobs; no work history in crane view |
 | S08 | EQ Jobs: Projects/Special jobs, EQ status and Spare parts condition with scoped history; remove Daily work/daily imported jobs and their filters, badges, links and export |
 | S09 | Admin/EQ Team create/progress/complete permitted Projects/Special repair/replacement work, explicitly update either operational status and maintain spare-part condition; no job event changes equipment status |
 | S10 | Admin manages equipment, applicability, mechanisms, parts, model bindings and specifications, and makes audited corrections |

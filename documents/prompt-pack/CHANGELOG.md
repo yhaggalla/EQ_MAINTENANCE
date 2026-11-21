@@ -6,6 +6,8 @@ Documentation-only SOW V2 revision 8 on the user's instruction ("Yes, update the
 
 Updated: SOW V2 Markdown/Word (header, 4, 4.1, 4.7, 4A, 5.5, 7, 8, new 9.7), README, APPROVED_REQUIREMENTS (scope notice, S02, S07, S27, sections 1, 2 and 7), ACCEPTANCE_CHECKLIST (AM03, AM08, AM09, AM10, FDB01; still 97 active cases), Bootstrap, Master control and the P01B, P02B, R02B, P09 and P12 blocks, a revision-8 note in MANAGEMENT_SCOPE_REVISION_20261028.md (matrix kept as recorded) and QC_3D_MODELLING_BRIEF. The revision-7 implementation gate now records the user's 28 October confirmation. Phase IDs, the 27 model profiles, S01-S29 and reference data are unchanged. U1 remains NOT APPROVED; no phase advanced.
 
+Same-day amendment (D-243, user decision "Change requirement" after the R02B finding F1): the expandable spare-part line (U1-C78) replaces the Specs action; replaced parts keep History. SOW 4.1/9.7, README, S07 and AM08 updated.
+
 ## Version 2.3 28 October 2026
 
 Documentation-only U1-C63, SOW V2 revision 7: EQ & FAC Asset Management; remove CMMS/daily EQ work/sync/source/automatic/card blinking; exactly persistent manual Ready for OPS/Isolated and Long term isolated EQ category; Spare part status first/default among three crane tabs; three EQ Jobs tabs without Daily work; four rearranged Fleet KPIs. Retain FAC cycles/motion/TV, manual EQ work/spares/history, IDs/routes/permissions.

@@ -12,11 +12,12 @@ Open issues needing the user's decision before U1 approval:
 1. Resolved 21 Nov: the four unregistered runtime changes were accepted by the user (U1-C86..C89 / D-237..D-240) and the U1-C78 record gap closed (D-228); TD07 rerun 18/18 (`td07-reconciliation-registered.json`; the 16/18 run is kept). SOW V2 revision 8 / prompt pack 2.4 (D-242, 21 Nov) now carry these changes plus the U1-C64 Isolated pulse.
 2. (merged into 1)
 3. Resolved 21 Nov (D-241): the 12 U1-C85 parts are in QC01's tree through their workbook rows (`list.*` keys with `modelPartKey`); `check_unified_viewer` step 01 now accepts that mapping, as the viewer does, and 11/11 pass (`docs/evidence/U1/qc-placement-c85/unified-viewer/`). No app change.
-4. Pre-existing VM harness crash of `check_u1_c63_model.mjs`/`check_u1_c51.mjs` (since C79).
+4. Pre-existing VM harness crash of `check_u1_c63_model.mjs`/`check_u1_c51.mjs` (since C79); R02B F2 confirms it is a harness defect (55/55 and 41/41 with load-time stubs), not blocking. R02B F3/F4: C70 runner superseded by C80, two timing-sensitive runners.
+5. R02B (21 Nov) NEEDS FIXES on F1 only (no Specs action on spare cards); resolved by the user's D-243 requirement change. Focused R02B repeat pending.
 
 Operational note: the demo server on 127.0.0.1:5312 (PID 8400, not started by this run, left running) still holds the old root mapping in memory, so `/` returns 404 there until it is restarted; `/index.html` works.
 
-Git: `main`, cleaned app committed as `4ae5e85` (tree `1b3406293370`) on top of `e2b07f0`; not pushed. Portal clean at `47f7bd9`. **U1 remains IN PROGRESS / NOT APPROVED; P04/P05 Not started.** Next: fresh independent review of the cleaned app against SOW V2 revision 8 / pack 2.4 (items 1 and 3 resolved), then explicit user U1 approval against the cleaned tree plus accepted refinements. Do not start P04.
+Git: `main`, cleaned app committed as `4ae5e85` (tree `1b3406293370`) on top of `e2b07f0`; not pushed. Portal clean at `47f7bd9`. **U1 remains IN PROGRESS / NOT APPROVED; P04/P05 Not started.** Next: focused repeat of R02B after D-243 (full review `docs/evidence/R02B/review-20261121-U1-cleaned.md` passed everything except F1), then explicit user U1 approval against the cleaned tree plus accepted refinements. Do not start P04.
 
 ## QC numbering — 20 November 2026 (U1-C81 / D-231)
 
