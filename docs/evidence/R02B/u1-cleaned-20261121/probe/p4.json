@@ -1,0 +1,58 @@
+{
+  "rtg": {
+    "tabs": [
+      "Spare part status*",
+      "Projects/Special",
+      "Technical"
+    ],
+    "canvas": 0,
+    "viewport": "3D view not available in stage 1  RTG has no 3D model in stage 1. Use the mechanism tree and records for specifications, work, replacements and evidence. A QC m",
+    "panel": "Loading Spare part status for RTG01 (whole equipment)...",
+    "leak": false
+  },
+  "rtgPart": {
+    "tabs": [
+      "Spare part status",
+      "Projects/Special",
+      "Technical*"
+    ],
+    "canvas": 0,
+    "viewport": "3D view not available in stage 1  RTG has no 3D model in stage 1. Use the mechanism tree and records for specifications, work, replacements and evidence. A QC m",
+    "panel": "RTG01 Type RTG Model RTG-MODEL-DEMO (verified association) Serial number Unknown Commissioned 10 Jan 2016 (synthetic) Lifecycle active Record origin Synthetic development fixture Major parameters No family parameters No source parameters ex",
+    "leak": false
+  },
+  "es": {
+    "tabs": [
+      "Spare part status*",
+      "Projects/Special",
+      "Technical"
+    ],
+    "canvas": 0,
+    "viewport": "3D view not available in stage 1  ES has no 3D model in stage 1. Use the mechanism tree and records for specifications, work, replacements and evidence. A QC mo",
+    "panel": "No major spare parts in this selection Open in Jobs Add spare part",
+    "leak": false
+  },
+  "qcTech": {
+    "tabs": [
+      "Spare part status",
+      "Projects/Special",
+      "Technical*"
+    ],
+    "canvas": 1,
+    "viewport": "Overall Technical Area Whole crane Portal frame Fixed rear girder Back-reach area (girder tail) Boom and forestays Trolley rails and catenary trolleys A-frame (",
+    "panel": "QC01 Type QC Model CICT-J526A-STS (verified association) Serial number Unknown Commissioned 15 Mar 2018 (synthetic) Lifecycle active Record origin Synthetic development fixture Major parameters SWL under spreader Read from drawing 65 t J526",
+    "leak": false
+  },
+  "qcSpecial": {
+    "tabs": [
+      "Spare part status",
+      "Projects/Special*",
+      "Technical"
+    ],
+    "canvas": 1,
+    "viewport": "Overall Technical Area Whole crane Portal frame Fixed rear girder Back-reach area (girder tail) Boom and forestays Trolley rails and catenary trolleys A-frame (",
+    "panel": "Inspect trolley wheel wear Pending  Repair · Trolley (02) / trolley (021)  Planned 28 Oct 2026  Replace main hoist motor B Current  Replacement · Hoist (01) / Hoist (011) / Motor 1 (Hoist Drive > Motor)  Planned 20 Oct 2026  Annual rail ali",
+    "leak": false
+  },
+  "errors": []
+}

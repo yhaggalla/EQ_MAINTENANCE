@@ -1,0 +1,751 @@
+{
+  "fleet-1920": {
+    "kpiCount": 5,
+    "kpis": [
+      {
+        "id": "total",
+        "w": 321,
+        "h": 75,
+        "x": 112,
+        "y": 157,
+        "clip": false,
+        "text": "67 QC 14 RTG 46 ES 7 Active equipment"
+      },
+      {
+        "id": "share",
+        "w": 180,
+        "h": 75,
+        "x": 443,
+        "y": 157,
+        "clip": false,
+        "text": "91 % Ready for OPS"
+      },
+      {
+        "id": "readyForOps",
+        "w": 373,
+        "h": 75,
+        "x": 632,
+        "y": 157,
+        "clip": false,
+        "text": "61 QC 11 RTG 44 ES 6 Ready for OPS"
+      },
+      {
+        "id": "isolated",
+        "w": 411,
+        "h": 75,
+        "x": 1015,
+        "y": 157,
+        "clip": false,
+        "text": "6 QC 3 RTG 2 ES 1 Long term isolated EQ"
+      },
+      {
+        "id": "spareOverdue",
+        "w": 373,
+        "h": 75,
+        "x": 1435,
+        "y": 157,
+        "clip": false,
+        "text": "2 QC 2 RTG 0 ES 0 Spare parts overdue"
+      }
+    ],
+    "cards": 67,
+    "tagCards": 1,
+    "sumTags": 2,
+    "truthOverdue": 2,
+    "mismatch": [],
+    "overflowX": false,
+    "pulsed": [
+      "eq-es-demo-04",
+      "eq-qc-demo-01",
+      "eq-qc-demo-04",
+      "eq-qc-demo-06",
+      "eq-rtg-demo-03",
+      "eq-rtg-demo-06"
+    ],
+    "isolated": [
+      "eq-es-demo-04",
+      "eq-qc-demo-01",
+      "eq-qc-demo-04",
+      "eq-qc-demo-06",
+      "eq-rtg-demo-03",
+      "eq-rtg-demo-06"
+    ],
+    "otherAnims": [],
+    "removedWords": false,
+    "counts": {
+      "readyForOps": 61,
+      "isolated": 6,
+      "total": 67
+    }
+  },
+  "fleet-1366": {
+    "kpiCount": 5,
+    "kpis": [
+      {
+        "id": "total",
+        "w": 248,
+        "h": 75,
+        "x": 24,
+        "y": 149,
+        "clip": false,
+        "text": "67 QC 14 RTG 46 ES 7 Active equipment"
+      },
+      {
+        "id": "share",
+        "w": 139,
+        "h": 75,
+        "x": 282,
+        "y": 149,
+        "clip": false,
+        "text": "91 % Ready for OPS"
+      },
+      {
+        "id": "readyForOps",
+        "w": 288,
+        "h": 75,
+        "x": 430,
+        "y": 149,
+        "clip": false,
+        "text": "61 QC 11 RTG 44 ES 6 Ready for OPS"
+      },
+      {
+        "id": "isolated",
+        "w": 317,
+        "h": 75,
+        "x": 727,
+        "y": 149,
+        "clip": false,
+        "text": "6 QC 3 RTG 2 ES 1 Long term isolated EQ"
+      },
+      {
+        "id": "spareOverdue",
+        "w": 288,
+        "h": 75,
+        "x": 1054,
+        "y": 149,
+        "clip": false,
+        "text": "2 QC 2 RTG 0 ES 0 Spare parts overdue"
+      }
+    ],
+    "cards": 67,
+    "tagCards": 1,
+    "sumTags": 2,
+    "truthOverdue": 2,
+    "mismatch": [],
+    "overflowX": false,
+    "pulsed": [
+      "eq-es-demo-04",
+      "eq-qc-demo-01",
+      "eq-qc-demo-04",
+      "eq-qc-demo-06",
+      "eq-rtg-demo-03",
+      "eq-rtg-demo-06"
+    ],
+    "isolated": [
+      "eq-es-demo-04",
+      "eq-qc-demo-01",
+      "eq-qc-demo-04",
+      "eq-qc-demo-06",
+      "eq-rtg-demo-03",
+      "eq-rtg-demo-06"
+    ],
+    "otherAnims": [],
+    "removedWords": false,
+    "counts": {
+      "readyForOps": 61,
+      "isolated": 6,
+      "total": 67
+    }
+  },
+  "fleet-tablet": {
+    "kpiCount": 5,
+    "kpis": [
+      {
+        "id": "total",
+        "w": 364,
+        "h": 75,
+        "x": 15,
+        "y": 172,
+        "clip": false,
+        "text": "67 QC 14 RTG 46 ES 7 Active equipment"
+      },
+      {
+        "id": "share",
+        "w": 364,
+        "h": 75,
+        "x": 389,
+        "y": 172,
+        "clip": false,
+        "text": "91 % Ready for OPS"
+      },
+      {
+        "id": "readyForOps",
+        "w": 364,
+        "h": 75,
+        "x": 15,
+        "y": 256,
+        "clip": false,
+        "text": "61 QC 11 RTG 44 ES 6 Ready for OPS"
+      },
+      {
+        "id": "isolated",
+        "w": 364,
+        "h": 75,
+        "x": 389,
+        "y": 256,
+        "clip": false,
+        "text": "6 QC 3 RTG 2 ES 1 Long term isolated EQ"
+      },
+      {
+        "id": "spareOverdue",
+        "w": 737,
+        "h": 75,
+        "x": 15,
+        "y": 341,
+        "clip": false,
+        "text": "2 QC 2 RTG 0 ES 0 Spare parts overdue"
+      }
+    ],
+    "cards": 67,
+    "tagCards": 1,
+    "sumTags": 2,
+    "truthOverdue": 2,
+    "mismatch": [],
+    "overflowX": false,
+    "pulsed": [
+      "eq-es-demo-04",
+      "eq-qc-demo-01",
+      "eq-qc-demo-04",
+      "eq-qc-demo-06",
+      "eq-rtg-demo-03",
+      "eq-rtg-demo-06"
+    ],
+    "isolated": [
+      "eq-es-demo-04",
+      "eq-qc-demo-01",
+      "eq-qc-demo-04",
+      "eq-qc-demo-06",
+      "eq-rtg-demo-03",
+      "eq-rtg-demo-06"
+    ],
+    "otherAnims": [],
+    "removedWords": false,
+    "counts": {
+      "readyForOps": 61,
+      "isolated": 6,
+      "total": 67
+    }
+  },
+  "fleet-phone": {
+    "kpiCount": 5,
+    "kpis": [
+      {
+        "id": "total",
+        "w": 171,
+        "h": 84,
+        "x": 12,
+        "y": 337,
+        "clip": false,
+        "text": "67 QC 14 RTG 46 ES 7 Active equipment"
+      },
+      {
+        "id": "share",
+        "w": 171,
+        "h": 84,
+        "x": 192,
+        "y": 337,
+        "clip": false,
+        "text": "91 % Ready for OPS"
+      },
+      {
+        "id": "readyForOps",
+        "w": 171,
+        "h": 84,
+        "x": 12,
+        "y": 431,
+        "clip": false,
+        "text": "61 QC 11 RTG 44 ES 6 Ready for OPS"
+      },
+      {
+        "id": "isolated",
+        "w": 171,
+        "h": 84,
+        "x": 192,
+        "y": 431,
+        "clip": false,
+        "text": "6 QC 3 RTG 2 ES 1 Long term isolated EQ"
+      },
+      {
+        "id": "spareOverdue",
+        "w": 351,
+        "h": 84,
+        "x": 12,
+        "y": 525,
+        "clip": false,
+        "text": "2 QC 2 RTG 0 ES 0 Spare parts overdue"
+      }
+    ],
+    "cards": 67,
+    "tagCards": 1,
+    "sumTags": 2,
+    "truthOverdue": 2,
+    "mismatch": [],
+    "overflowX": false,
+    "pulsed": [
+      "eq-es-demo-04",
+      "eq-qc-demo-01",
+      "eq-qc-demo-04",
+      "eq-qc-demo-06",
+      "eq-rtg-demo-03",
+      "eq-rtg-demo-06"
+    ],
+    "isolated": [
+      "eq-es-demo-04",
+      "eq-qc-demo-01",
+      "eq-qc-demo-04",
+      "eq-qc-demo-06",
+      "eq-rtg-demo-03",
+      "eq-rtg-demo-06"
+    ],
+    "otherAnims": [],
+    "removedWords": false,
+    "counts": {
+      "readyForOps": 61,
+      "isolated": 6,
+      "total": 67
+    }
+  },
+  "spareFilter": {
+    "hash": "#/eq/fleet?type=all&spare=overdue",
+    "cards": 1,
+    "allOverdue": true,
+    "expected": 1,
+    "pressed": "true",
+    "clear": true,
+    "kpiN": "2"
+  },
+  "spareFilterQC": {
+    "cards": 1,
+    "codes": [
+      "eq-qc-demo-01"
+    ],
+    "kpiN": "2",
+    "truth": 2,
+    "activeN": "14"
+  },
+  "spareFilterRetired": 0,
+  "tv": {
+    "kpiCount": 5,
+    "kpis": [
+      {
+        "id": "total",
+        "w": 355,
+        "h": 99,
+        "x": 19,
+        "y": 90,
+        "clip": false,
+        "text": "67 QC 14 RTG 46 ES 7 Active equipment"
+      },
+      {
+        "id": "share",
+        "w": 199,
+        "h": 99,
+        "x": 387,
+        "y": 90,
+        "clip": false,
+        "text": "91 % Ready for OPS"
+      },
+      {
+        "id": "readyForOps",
+        "w": 412,
+        "h": 99,
+        "x": 598,
+        "y": 90,
+        "clip": false,
+        "text": "61 QC 11 RTG 44 ES 6 Ready for OPS"
+      },
+      {
+        "id": "isolated",
+        "w": 454,
+        "h": 99,
+        "x": 1022,
+        "y": 90,
+        "clip": false,
+        "text": "6 QC 3 RTG 2 ES 1 Long term isolated EQ"
+      },
+      {
+        "id": "spareOverdue",
+        "w": 412,
+        "h": 99,
+        "x": 1489,
+        "y": 90,
+        "clip": false,
+        "text": "2 QC 2 RTG 0 ES 0 Spare parts overdue"
+      }
+    ],
+    "cards": 67,
+    "tagCards": 1,
+    "sumTags": 2,
+    "truthOverdue": 2,
+    "mismatch": [],
+    "overflowX": false,
+    "pulsed": [
+      "eq-qc-demo-01",
+      "eq-qc-demo-04",
+      "eq-qc-demo-06",
+      "eq-rtg-demo-03",
+      "eq-rtg-demo-06"
+    ],
+    "isolated": [
+      "eq-es-demo-04",
+      "eq-qc-demo-01",
+      "eq-qc-demo-04",
+      "eq-qc-demo-06",
+      "eq-rtg-demo-03",
+      "eq-rtg-demo-06"
+    ],
+    "otherAnims": [],
+    "removedWords": false,
+    "counts": {
+      "readyForOps": 61,
+      "isolated": 6,
+      "total": 67
+    }
+  },
+  "tvKpiTags": [
+    "total:DIV",
+    "share:DIV",
+    "readyForOps:DIV",
+    "isolated:DIV",
+    "spareOverdue:DIV"
+  ],
+  "reduced": 0,
+  "motionOff": 0,
+  "normalPulse": 6,
+  "qcId": "eq-qc-demo-01",
+  "qc-1920": {
+    "hash": "#/eq/equipment/eq-qc-demo-01",
+    "tabs": [
+      "Spare part status*",
+      "Projects/Special",
+      "Technical"
+    ],
+    "treeHidden": true,
+    "toggleExpanded": "false",
+    "canvas": 1,
+    "viewBtns": [],
+    "overflowX": false,
+    "sideText": false,
+    "notice": ""
+  },
+  "qc-1366": {
+    "hash": "#/eq/equipment/eq-qc-demo-01",
+    "tabs": [
+      "Spare part status*",
+      "Projects/Special",
+      "Technical"
+    ],
+    "treeHidden": true,
+    "toggleExpanded": "false",
+    "canvas": 1,
+    "viewBtns": [],
+    "overflowX": false,
+    "sideText": false,
+    "notice": ""
+  },
+  "qc-phone": {
+    "hash": "#/eq/equipment/eq-qc-demo-01",
+    "tabs": [
+      "Spare part status*",
+      "Projects/Special",
+      "Technical"
+    ],
+    "treeHidden": true,
+    "toggleExpanded": "false",
+    "canvas": 1,
+    "viewBtns": [],
+    "overflowX": false,
+    "sideText": false,
+    "notice": ""
+  },
+  "tree": {
+    "hidden": false,
+    "excelOnly": true,
+    "count": "400 of 583",
+    "top": [
+      "1 QC01, whole equipment, 4 open jobs",
+      "2 Trolley",
+      "2 M House (Machinery House), 2 open jobs",
+      "2 Gantry",
+      "2 Boom & Apex"
+    ]
+  },
+  "flatLink": {
+    "hash": "#/eq/equipment/eq-qc-demo-01?view=flat&panel=spareParts",
+    "tabs": [
+      "Spare part status*",
+      "Projects/Special",
+      "Technical"
+    ],
+    "treeHidden": true,
+    "toggleExpanded": "false",
+    "canvas": 1,
+    "viewBtns": [],
+    "overflowX": false,
+    "sideText": false,
+    "notice": ""
+  },
+  "spareRows": {
+    "n": 10,
+    "orig": [
+      "Update condition"
+    ],
+    "repl": [
+      "Update condition|History"
+    ],
+    "none": [
+      "Update condition"
+    ],
+    "specsBtn": false
+  },
+  "origOpen": "E-brake 2 (Hoist Drive > E-brake) Overdue  Hoist brake · 01 / 012  Condition Original Brand Synthetic Brakes Model / part no. SYN-BR-3 Serial Unknown Replaced Not replaced (Original) Expected life 96 months (part type default) Next predicted replacement 15 Mar 2026 (251 d ago)  Remarks: Pads measured at 60 % (synthetic remark). Replacement not yet planned.  Update condition",
+  "histPos": "pp-q01-007",
+  "history": {
+    "text": "Motor 2 (Hoist Drive > Motor)  QC01 · Hoist motor · 01/011 · Replaced OK  Previous spares Removed 12 Aug 2026  Original main hoist motor (demo)  Brand Demo Motors Model / part no. DEMO-HM-A Serial no. DEMO-QC01-M01  Job EQJ-2026-000101"
+  },
+  "fac-1920": {
+    "kpis": [
+      "active: Active jobs 114 Master list",
+      "inProgress: In progress 7 Current cycle",
+      "onHold: On hold 2 Paused work",
+      "overdue: Overdue 11 Past due date",
+      "dueSoon: Due in 7 d 4 Excludes daily / weekly che",
+      "ontime: On time, 30 d 75 % 6 of 8 cycles",
+      "checks: Today's checks 4 of 14 Daily jobs comple"
+    ],
+    "completedCard": true,
+    "overflowX": false,
+    "tv": false
+  },
+  "fac-1366": {
+    "kpis": [
+      "active: Active jobs 114 Master list",
+      "inProgress: In progress 7 Current cycle",
+      "onHold: On hold 2 Paused work",
+      "overdue: Overdue 11 Past due date",
+      "dueSoon: Due in 7 d 4 Excludes daily / weekly che",
+      "ontime: On time, 30 d 75 % 6 of 8 cycles",
+      "checks: Today's checks 4 of 14 Daily jobs comple"
+    ],
+    "completedCard": true,
+    "overflowX": false,
+    "tv": false
+  },
+  "fac-phone": {
+    "kpis": [
+      "active: Active jobs 114 Master list",
+      "inProgress: In progress 7 Current cycle",
+      "onHold: On hold 2 Paused work",
+      "overdue: Overdue 11 Past due date",
+      "dueSoon: Due in 7 d 4 Excludes daily / weekly che",
+      "ontime: On time, 30 d 75 % 6 of 8 cycles",
+      "checks: Today's checks 4 of 14 Daily jobs comple"
+    ],
+    "completedCard": true,
+    "overflowX": false,
+    "tv": false
+  },
+  "fac-tv": {
+    "kpis": [
+      "active: Active jobs 114",
+      "inProgress: In progress 7",
+      "onHold: On hold 2",
+      "overdue: Overdue 11",
+      "dueSoon: Due in 7 d 4",
+      "ontime: On time, 30 d 75 %",
+      "checks: Today's checks 4 of 14"
+    ],
+    "completedCard": false,
+    "overflowX": false,
+    "tv": true
+  },
+  "route-jobsRoot": {
+    "hash": "#/eq/jobs/spare-parts",
+    "h1": "EQ Jobs",
+    "tabs": [],
+    "text": "EQ Jobs Spare parts condition Special/Projects EQ status 22 Registered 2 Overdue 1 Due soon 9 Not recorded Type All QC RTG ES Equipment All equipment QC01 QC02 ",
+    "writeBtns": [
+      "22Registered",
+      "Add spare part",
+      "Update condition",
+      "Update condition",
+      "Update condition",
+      "Update condition"
+    ],
+    "removed": false
+  },
+  "route-daily": {
+    "hash": "#/eq/jobs/special?removed=daily",
+    "h1": "EQ Jobs",
+    "tabs": [],
+    "text": "That view has been removed. Projects and special work remain available here.  EQ Jobs Spare parts condition Special/Projects EQ status 5 Pending 6 Current 8 Com",
+    "writeBtns": [
+      "8Completed",
+      "Add special job",
+      "Update progress",
+      "Edit details",
+      "Complete...",
+      "Update progress"
+    ],
+    "removed": false
+  },
+  "route-dailyJobs": {
+    "hash": "#/eq/jobs/daily-jobs",
+    "h1": "EQ Jobs",
+    "tabs": [],
+    "text": "EQ Jobs Spare parts condition Special/Projects EQ status 22 Registered 2 Overdue 1 Due soon 9 Not recorded Type All QC RTG ES Equipment All equipment QC01 QC02 ",
+    "writeBtns": [
+      "22Registered",
+      "Add spare part",
+      "Update condition",
+      "Update condition",
+      "Update condition",
+      "Update condition"
+    ],
+    "removed": false
+  },
+  "route-eqStatus": {
+    "hash": "#/eq/jobs/status",
+    "h1": "EQ Jobs",
+    "tabs": [],
+    "text": "EQ Jobs Spare parts condition Special/Projects EQ status 61 Ready for OPS 6 Long term isolated EQ Type All QC RTG ES Equipment All equipment QC01 QC02 QC03 QC04",
+    "writeBtns": [
+      "Update",
+      "Update",
+      "Update",
+      "Update",
+      "Update",
+      "Update"
+    ],
+    "removed": false
+  },
+  "route-cmmsAdmin": {
+    "hash": "#/admin/eq/equipment?removed=integration",
+    "h1": "Administration",
+    "tabs": [],
+    "text": "EQ & FAC ASSET MANAGEMENT ADMIN  Administration  Manage EQ, FAC and feature access here. User accounts and roles are managed in ENG Portal.  EQ SETTINGS Equipme",
+    "writeBtns": [
+      "Register equipment"
+    ],
+    "removed": false
+  },
+  "route-zmmsAdmin": {
+    "hash": "#/admin/eq/zmms",
+    "h1": "Administration",
+    "tabs": [],
+    "text": "EQ & FAC ASSET MANAGEMENT ADMIN  Administration  Manage EQ, FAC and feature access here. User accounts and roles are managed in ENG Portal.  EQ SETTINGS Equipme",
+    "writeBtns": [
+      "Register equipment"
+    ],
+    "removed": false
+  },
+  "route-syncAdmin": {
+    "hash": "#/admin/eq/sync",
+    "h1": "Administration",
+    "tabs": [],
+    "text": "EQ & FAC ASSET MANAGEMENT ADMIN  Administration  Manage EQ, FAC and feature access here. User accounts and roles are managed in ENG Portal.  EQ SETTINGS Equipme",
+    "writeBtns": [
+      "Register equipment"
+    ],
+    "removed": false
+  },
+  "route-mgmtAdmin": {
+    "hash": "#/admin/eq/equipment",
+    "h1": "403 - Asset Management Admin only",
+    "tabs": [],
+    "text": "403 - Asset Management Admin only  Only the app Admin can open these pages or change Admin settings (403 forbidden_role).  Go to your landing page",
+    "writeBtns": [],
+    "removed": false
+  },
+  "route-facAdminAsFac": {
+    "hash": "#/admin/fac/settings",
+    "h1": "403 - Asset Management Admin only",
+    "tabs": [],
+    "text": "403 - Asset Management Admin only  Only the app Admin can open these pages or change Admin settings (403 forbidden_role).  Go to your landing page",
+    "writeBtns": [],
+    "removed": false
+  },
+  "route-noAccessFleet": {
+    "hash": "#/eq/fleet",
+    "h1": "No access",
+    "tabs": [],
+    "text": "No access  Your Portal role is recognised, but no tab of EQ & FAC Asset Management is switched on for it.  No access - contact the EQ & FAC Asset Management Adm",
+    "writeBtns": [],
+    "removed": false
+  },
+  "route-mgmtJobs": {
+    "hash": "#/eq/jobs/spare-parts",
+    "h1": "EQ Jobs",
+    "tabs": [],
+    "text": "EQ Jobs Spare parts condition Special/Projects EQ status 22 Registered 2 Overdue 1 Due soon 9 Not recorded Type All QC RTG ES Equipment All equipment QC01 QC02 ",
+    "writeBtns": [
+      "22Registered"
+    ],
+    "removed": false
+  },
+  "api": {
+    "management": {
+      "status": "ok",
+      "history": "ok",
+      "readJobs": "ok",
+      "spareHist": "ok",
+      "exportSpecial": "ok",
+      "exportSpares": "ok",
+      "createEq": "ok",
+      "current": "ok"
+    },
+    "facTeam": {
+      "status": "ok",
+      "history": "ok",
+      "readJobs": "ok",
+      "spareHist": "ok",
+      "exportSpecial": "ok",
+      "exportSpares": "ok",
+      "createEq": "ok",
+      "current": "ok"
+    },
+    "noAccess": {
+      "status": "ok",
+      "history": 403,
+      "readJobs": 403,
+      "spareHist": 403,
+      "exportSpecial": 403,
+      "exportSpares": 403,
+      "createEq": "ok",
+      "current": 403
+    },
+    "eqTeam": {
+      "status": "ok",
+      "history": "ok",
+      "readJobs": "ok",
+      "spareHist": "ok",
+      "exportSpecial": "ok",
+      "exportSpares": "ok",
+      "createEq": "ok",
+      "current": "ok"
+    },
+    "admin": {
+      "status": "ok",
+      "history": "ok",
+      "readJobs": "ok",
+      "spareHist": "ok",
+      "exportSpecial": "ok",
+      "exportSpares": "ok",
+      "createEq": "ok",
+      "current": "ok"
+    }
+  },
+  "external": [],
+  "failures": [],
+  "consoleErrors": []
+}

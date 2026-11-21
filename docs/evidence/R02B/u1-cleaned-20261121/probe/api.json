@@ -1,0 +1,89 @@
+{
+  "api": {
+    "management": {
+      "setStatus": 403,
+      "createEq": 403,
+      "stateUnchanged": true,
+      "history": "OK",
+      "readJobs": "OK",
+      "spareHist": "OK",
+      "exportSpecial": "OK",
+      "exportSpare": "OK",
+      "current": "OK",
+      "jobProgress": 403
+    },
+    "facTeam": {
+      "setStatus": 403,
+      "createEq": 403,
+      "stateUnchanged": true,
+      "history": "OK",
+      "readJobs": "OK",
+      "spareHist": "OK",
+      "exportSpecial": "OK",
+      "exportSpare": "OK",
+      "current": "OK",
+      "jobProgress": 403
+    },
+    "noAccess": {
+      "setStatus": 403,
+      "createEq": 403,
+      "stateUnchanged": true,
+      "history": 403,
+      "readJobs": 403,
+      "spareHist": 403,
+      "exportSpecial": 403,
+      "exportSpare": 403,
+      "current": 403,
+      "jobProgress": 403
+    },
+    "eqfac": {
+      "setStatus": "OK",
+      "createEq": 403,
+      "stateUnchanged": false,
+      "history": "OK",
+      "readJobs": "OK",
+      "spareHist": "OK",
+      "exportSpecial": "OK",
+      "exportSpare": "OK",
+      "current": "OK",
+      "jobProgress": "OK"
+    },
+    "eqTeam": {
+      "setStatus": 422,
+      "createEq": 403,
+      "stateUnchanged": true,
+      "history": "OK",
+      "readJobs": "OK",
+      "spareHist": "OK",
+      "exportSpecial": "OK",
+      "exportSpare": "OK",
+      "current": "OK",
+      "jobProgress": "OK"
+    },
+    "mgmtExportOff": {
+      "save": "OK",
+      "special": 403,
+      "spare": 403
+    }
+  },
+  "mgmtUI": {
+    "buttons": [
+      "Spare part status",
+      "10 registered",
+      "History",
+      "History"
+    ],
+    "openInJobs": false,
+    "readOnly": true
+  },
+  "facUI": {
+    "buttons": [
+      "Spare part status",
+      "10 registered",
+      "History",
+      "History"
+    ],
+    "openInJobs": true
+  },
+  "errors": []
+}

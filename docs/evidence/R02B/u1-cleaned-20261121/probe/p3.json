@@ -1,0 +1,31 @@
+{
+  "status": "EQ Jobs Spare parts condition Special/Projects EQ status 61 Ready for OPS 6 Long term isolated EQ Type All QC RTG ES Equipment All equipment QC01 QC02 QC03 QC04 QC05 QC06 QC07 QC08 QC09 QC10 QC11 QC12 QC13 QC14 RTG01 RTG02 RTG03 RTG04 RTG05 RTG06 RTG07 RTG08 RTG09 RTG10 RTG11 RTG12 RTG13 RTG14 RTG15 RTG16 RTG17 RTG18 RTG19 RTG20 RTG21 RTG22 RTG23 RTG24 RTG25 RTG26 RTG27 RTG28 RTG29 RTG30 RTG31 RTG32 RTG33 RTG34 RTG35 RTG36 RTG37 RTG38 RTG39 RTG40 RTG41 RTG42 RTG43 RTG44 RTG45 RTG46 ES01 ES02 ES03 ES04 ES05 ES06 ES07 From To Search Quay cranes (QC) 14 11 3 Manual status of Quay cranes (QC), Isolated first EQUIPMENT\tSTATUS\tIN STATUS\tREASON\tUPDATED BY\t ACTIONS  QC01\t Isolated\t23 d 23 h\tSynthetic manual isolation for planned component work\tSynthetic Admin\t Update QC04\t Isolated\t23 d 23 h\tSynthetic manual isolation for technical investigation\tSynthetic Admin\t Update QC06\t Isolated\t23 d 23 h\tSynthetic manual isolation for project work\tSynthetic Admin\t Update QC02\t Ready for OPS\t23 d 23 h\tSynthetic manual registration choice\tSynthetic Admin\t Update QC03\t Ready for OPS\t23 d 23 h\tSynthetic manual registration choice\tSynthetic Admin\t Update QC05\t Ready for OPS\t23 d 23 h\tSynthetic manual registration choice\tSynthetic Admin\t Update QC07\t Ready for OPS\t23 d 23 h\tSynthetic manual registration choice\tSynthetic Admin\t Update QC08\t Ready for OPS\t23 d 23 h\tSynthetic manual registration choice\tSynthetic Admin\t Update QC09\t Ready for OPS\t23 d 23 h\tSynthetic manual registration choice\tSynthetic A",
+  "statusBtns": [
+    "correct-eq-qc-demo-01:Update",
+    "correct-eq-qc-demo-04:Update",
+    "correct-eq-qc-demo-06:Update"
+  ],
+  "dialog": {
+    "text": "Update operational status - QC01  Current:  Isolated since 28 Oct 2026 10:54  New status * Ready for OPS Isolated Reason Required for Isolated. The manual value stays until another authorized update. Related job (optional) None EQJ-2026-000104 Replace main hoist motor B EQJ-2026-000105 Inspect trolley wheel wear EQJ-2026-000106 Annual rail alignment survey EQJ-2026-000107 Boom rope set replacement (planned) Only open jobs of QC01 are offered.  Applies now; it cannot be backdated. Status duration uses recorded changes. Manual status is saved in this browser only; all records are synthetic.  Cancel Set status",
+    "options": [
+      "readyForOps|Ready for OPS",
+      "isolated|Isolated",
+      "|None",
+      "job-104|EQJ-2026-000104 Replace main hoist motor B",
+      "job-105|EQJ-2026-000105 Inspect trolley wheel wear",
+      "job-106|EQJ-2026-000106 Annual rail alignment survey",
+      "job-107|EQJ-2026-000107 Boom rope set replacement (planned)"
+    ],
+    "preselected": []
+  },
+  "jobsPhone": {
+    "overflowX": false
+  },
+  "staleGrp": {
+    "hash": "#/eq/equipment/eq-qc-demo-01?grp=g-main-hoist",
+    "notice": "The link selects a assembly that does not belong to QC01 (422 target_not_in_equipment). Showing the whole equipment instead.",
+    "eyebrow": "EQUIPMENT  QC01 (whole equipment)",
+    "rows": 10
+  },
+  "errors": []
+}
