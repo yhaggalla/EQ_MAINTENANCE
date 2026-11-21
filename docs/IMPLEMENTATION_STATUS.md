@@ -4,6 +4,8 @@
 
 # Implementation status
 
+**2026-11-22 R03 low findings fixed locally.** Portal F4 rejects duplicate projection roles (`997954b`, focused tests 21/21). EQ F7 enforces the access-status HTTP contract (session and shell tests 65/65). G1 remains open after the production VM SSH and Portal health requests timed out. ImageSharp license configuration deferred by the user. **P06 remains blocked.** [G1 checklist](evidence/Repair-R03/portal/G1-checklist.md).
+
 **2026-11-21 R03 repeat verdict: NEEDS FIXES.** Separate read-only Codex CLI review (`gpt-6.2-astra`, xhigh) of EQ `ac874e7` and Portal `b96e9a8`. Confirmed the original local repairs and the consumer build evidence. Blocking F1/G1 remains open for deployed versions and sign-in evidence. The Portal launcher can report sign-out before revocation is confirmed (high, AUTH05). Low findings remain for duplicate role entries (F4) and access-status HTTP response handling (F7). **P06 remains blocked.** [Review report](evidence/R03/review-20261121-223734.md) · [Exact prompt](runs/R03-repeat-20261121-223734.md).
 
 **2026-11-21 Repair-R03 F1 consumer follow-up.** UMMS and PayPrep Release builds verified `CictEng.Auth` 0.3.0. Safety patch applied locally, Debug build and 45 focused tests passed. Safety Release needs the approved ImageSharp license configuration. G1 still requires the deployed DLL versions and sign-in results. P06 remains gated on R03 PASS. [G1 evidence](evidence/Repair-R03/portal/G1-checklist.md).

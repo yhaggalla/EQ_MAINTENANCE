@@ -6,6 +6,8 @@ This checklist was refreshed by Repair-R03 on 21 November 2026 and replaces the 
 
 The [21 November independent R03 repeat](../../R03/review-20261121-223734.md) corroborated the local DLL versions and checksums. F1 remains blocking until deployment evidence is recorded for each consumer. Safety Release still requires the approved ImageSharp license configuration.
 
+**22 November deployed evidence check.** The user authorized checking and completing G1 and deferred the ImageSharp license configuration. The deployed IIS folder is absent on the workstation. A read-only SSH request through the configured `vm-b` alias timed out before it could read any DLL metadata. The documented Portal health endpoint also timed out. The deployed version and sign-in fields below remain unknown for all four consumers. Safety's Release build remains open until the license configuration is available.
+
 Before enabling EQ, record the file version of `CictEng.Auth.dll` in each deployed consumer's IIS folder and confirm that standard sign-in still works while EQ is disabled. Source builds, test runs and release bundles are local compatibility evidence. The pilot with EQ and consumer roles follows controlled enablement under [integration plan §6](../../../PORTAL_INTEGRATION_PLAN.md).
 
 | # | Consumer | How it gets the contract | Local evidence (Repair-R03) | Deployed evidence still required | Who acts |

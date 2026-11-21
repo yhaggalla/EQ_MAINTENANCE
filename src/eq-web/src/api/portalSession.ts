@@ -4,9 +4,9 @@
  * - The browser CSRF value is kept in memory only (never in web storage) and fetched from the Portal on demand.
  * - One shared refresh at a time (GET /auth/session/csrf, then POST /auth/session/refresh); after it the refresh CSRF value is
  *   the session's current CSRF value.
- * - Access status (signed-out, password-change-required, denied, pending, failed, conflict, ready) comes from the Portal. A
- *   Portal failure (network, 5xx, malformed or unknown answer) is reported as a PortalRequestError, never as a status, so an
- *   outage is not shown as "No access" (R03 F7).
+ * - Access status (signed-out, password-change-required, denied, pending, failed, conflict, ready) comes from the Portal: only
+ *   a 200, or a 404 carrying `denied`, is a status. A Portal failure (network, 5xx, another 2xx, malformed or unknown answer)
+ *   is reported as a PortalRequestError, never as a status, so an outage is not shown as "No access" (R03 F7).
  * - Sign-out resolves only after the Portal confirmed the revocation (204) or confirmed that no session exists; any other
  *   answer rejects with a PortalSignOutError, because the session may still be active (R03 F3).
  */
@@ -140,9 +140,10 @@ export function createPortalSession(fetchImpl: typeof fetch = (...a) => fetch(..
   }
 
   /**
-   * GET /auth/applications/eq-maintenance/access-status. The Portal answers 200 with a status, or 404 with `denied` for an
-   * application it does not know. Anything else (network failure, 5xx, another 4xx, a redirect, a body that is not the
-   * contract's JSON or an unknown status value) is a PortalRequestError: the access state is unknown, not "denied".
+   * GET /auth/applications/eq-maintenance/access-status. The Portal answers exactly 200 with a status, or 404 with `denied` for
+   * an application it does not know (API_CONTRACT s1.2). Anything else (network failure, another 2xx even with a known status,
+   * 5xx, another 4xx, a redirect, a body that is not the contract's JSON or an unknown status value) is a PortalRequestError:
+   * the access state is unknown, not "denied" (R03 F7 and its residual). A non-contract success answer is reported as 502.
    */
   async function accessStatus(signal?: AbortSignal): Promise<AccessStatus> {
     let response: Response;
@@ -159,7 +160,7 @@ export function createPortalSession(fetchImpl: typeof fetch = (...a) => fetch(..
     }
     const body = (await response.json().catch(() => null)) as { status?: unknown; correlationId?: unknown; errorCode?: unknown } | null;
     const status = STATUSES.find((s) => s === body?.status);
-    const answered = !response.redirected && (response.ok || (response.status === 404 && status === 'denied'));
+    const answered = !response.redirected && (response.status === 200 || (response.status === 404 && status === 'denied'));
     if (!answered || !status) {
       throw new PortalRequestError(response.ok || response.status === 0 ? 502 : response.status, 'The Portal did not return a usable access status.');
     }

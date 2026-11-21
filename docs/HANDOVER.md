@@ -1,5 +1,13 @@
 # Handover
 
+## R03 low findings and G1 check - 22 November 2026
+
+- **F4.** Portal `997954b` rejects role-list duplicates during parsing even when both lists contain the same duplicate. Valid order-only differences still match. The focused ordinal comparison suite passed 21/21.
+- **F7.** EQ access-status accepts HTTP 200 with a recognized state, or HTTP 404 with `denied`. Other successful HTTP statuses go through the retryable error path. The focused session and shell suites passed 65/65. The full web suite passed 83/83, along with typecheck and lint.
+- **G1.** The production VM SSH connection and the Portal health request timed out. Installed validator versions and sign-in evidence are still unavailable. ImageSharp license configuration is deferred at the user's request. Keep `eq-maintenance` disabled. [G1 checklist](evidence/Repair-R03/portal/G1-checklist.md)
+
+The Portal launcher sign-out repair is tracked separately. R03 still needs an independent PASS before P06.
+
 ## R03 repeat review - 21 November 2026
 
 Separate Codex CLI review (`gpt-6.2-astra`, xhigh, read-only) returned **NEEDS FIXES** for EQ `ac874e7` and Portal `b96e9a8`. The reviewer corroborated local builds and read the saved HTTP 67/67 and browser 23/23 results. The findings apply to the reviewed commits. See the [full report](evidence/R03/review-20261121-223734.md) and [exact prompt](runs/R03-repeat-20261121-223734.md).

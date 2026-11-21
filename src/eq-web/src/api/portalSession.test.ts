@@ -5,6 +5,11 @@ function ok(body: unknown): Response {
   return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
 }
 
+/** A Response-shaped answer the Fetch API cannot construct directly (a 204 with a body, or one reached through a redirect). */
+function answer(status: number, body: unknown, redirected = false): Response {
+  return { status, ok: status >= 200 && status < 300, redirected, json: async () => body } as unknown as Response;
+}
+
 const TOKEN_A = 'a'.repeat(43);
 const TOKEN_B = 'b'.repeat(43);
 
@@ -91,6 +96,29 @@ describe('Portal session (memory-only CSRF, one shared refresh)', () => {
     expect((error as PortalRequestError).status).toBe(status);
   });
 
+  // R03 repeat, F7 residual: the contract (API_CONTRACT s1.2) allows exactly 200, plus 404 for `denied`. Any other success-class
+  // answer is not the contract's, even when its body names a known status, so it must not select a definitive access state.
+  it.each([
+    ['a 201 carrying denied', async () => new Response(JSON.stringify({ status: 'denied' }), { status: 201, headers: { 'content-type': 'application/json' } })],
+    ['a 202 carrying ready', async () => new Response(JSON.stringify({ status: 'ready' }), { status: 202, headers: { 'content-type': 'application/json' } })],
+    ['a 203 carrying signed-out', async () => new Response(JSON.stringify({ status: 'signed-out' }), { status: 203, headers: { 'content-type': 'application/json' } })],
+    ['a 204 carrying denied', async () => answer(204, { status: 'denied' })],
+    ['a 206 carrying pending', async () => new Response(JSON.stringify({ status: 'pending' }), { status: 206, headers: { 'content-type': 'application/json' } })],
+    ['a redirected 200 carrying ready', async () => answer(200, { status: 'ready' }, true)],
+  ] as const)('reports %s from the access-status check as a PortalRequestError (502), not as a status', async (_name, respond) => {
+    const portal = createPortalSession(vi.fn(respond) as unknown as typeof fetch);
+    const error = await portal.accessStatus().then(() => null, (e: unknown) => e);
+    expect(error).toBeInstanceOf(PortalRequestError);
+    expect((error as PortalRequestError).status).toBe(502);
+  });
+
+  it('reports a 404 carrying a status other than denied as a PortalRequestError (404)', async () => {
+    const portal = createPortalSession((async () => new Response(JSON.stringify({ status: 'ready' }), { status: 404 })) as unknown as typeof fetch);
+    const error = await portal.accessStatus().then(() => null, (e: unknown) => e);
+    expect(error).toBeInstanceOf(PortalRequestError);
+    expect((error as PortalRequestError).status).toBe(404);
+  });
+
   it('passes an aborted access-status request through as an abort', async () => {
     const portal = createPortalSession((async () => { throw new DOMException('aborted', 'AbortError'); }) as unknown as typeof fetch);
     await expect(portal.accessStatus()).rejects.toMatchObject({ name: 'AbortError' });
@@ -148,6 +176,8 @@ describe('Portal sign-out (confirmed revocation only)', () => {
     ['a network failure on the CSRF fetch', { [PORTAL.refreshCsrf]: [new TypeError('Failed to fetch')] }, 'network', 0],
     ['no refresh session while the access session is still accepted', { [PORTAL.refreshCsrf]: [status(401)], [PORTAL.accessStatus]: [() => ok({ status: 'ready' })] }, 'unconfirmed', 401],
     ['no refresh session and a failed access check', { [PORTAL.refreshCsrf]: [status(401)], [PORTAL.accessStatus]: [status(502)] }, 'unavailable', 502],
+    // R03 repeat, F7 residual: a non-contract 2xx naming signed-out does not confirm that no session exists.
+    ['no refresh session and a non-contract 2xx access answer (201 carrying signed-out)', { [PORTAL.refreshCsrf]: [status(401)], [PORTAL.accessStatus]: [() => new Response(JSON.stringify({ status: 'signed-out' }), { status: 201 })] }, 'unavailable', 502],
   ] as const)('rejects with PortalSignOutError after %s and forgets the in-memory value', async (_name, replies, reason, code) => {
     const { portal, calls } = portalWith({ [PORTAL.csrf]: [csrf(TOKEN_A), csrf(TOKEN_B)], ...replies });
     expect(await portal.getCsrf()).toBe(TOKEN_A);

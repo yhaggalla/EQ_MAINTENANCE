@@ -248,6 +248,23 @@ describe('Portal access recovery', () => {
     expect(assign).not.toHaveBeenCalled();
   });
 
+  // R03 repeat, F7 residual: the real session client over a Portal that answers a non-contract 2xx carrying `denied`.
+  it('shows a non-contract success answer (201 carrying denied) as a failed check, not No access, and reads the real status on Check again', async () => {
+    const assign = vi.spyOn(portalNavigation, 'assign').mockImplementation(() => undefined);
+    const codes = [201, 200];
+    const fetchImpl = vi.fn(async (url: string) => {
+      if (url !== PORTAL.accessStatus) throw new Error('unexpected ' + url);
+      return new Response(JSON.stringify({ applicationCode: 'eq-maintenance', status: 'denied', correlationId: 'corr-2xx' }), { status: codes.shift() ?? 200, headers: { 'content-type': 'application/json' } });
+    });
+    mount('/eq/fleet', unauthenticated, createPortalSession(fetchImpl as unknown as typeof fetch));
+    expect(await screen.findByRole('heading', { name: 'Your access could not be checked' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'No EQ & FAC Asset Management access' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    expect(await screen.findByRole('heading', { name: 'No EQ & FAC Asset Management access' })).toBeTruthy();
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(assign).not.toHaveBeenCalled();
+  });
+
   it('retries the EQ session immediately when Check again finds the pending account ready', async () => {
     let ready = false;
     const getSession = vi.fn(async (): Promise<Session> => {
