@@ -1,0 +1,26 @@
+ M AGENTS.md
+ M CLAUDE.md
+ M docs/API_CONTRACT.md
+ M docs/ARCHITECTURE.md
+ M docs/DATA_CONTRACT.md
+ M docs/DECISIONS.md
+ M docs/HANDOVER.md
+ M docs/IMPLEMENTATION_STATUS.md
+ M docs/LOCAL_DEVELOPMENT.md
+ M src/Cict.EqMaintenance.AdminCli/Program.cs
+ M src/Cict.EqMaintenance.Api/Endpoints/DashboardEndpoints.cs
+ M src/Cict.EqMaintenance.Api/Http/Middleware.cs
+ M src/Cict.EqMaintenance.Api/Program.cs
+ M src/Cict.EqMaintenance.Infrastructure/ReadModels/FleetRead.cs
+ M src/eq-web/src/api/client.test.ts
+ M src/eq-web/src/api/client.ts
+ M src/eq-web/src/api/dataSource.ts
+ M src/eq-web/src/fleet/EquipmentPage.tsx
+ M src/eq-web/src/jobs/SpecialJobsPart.tsx
+ M src/eq-web/src/styles/app.css
+?? docs/evidence/P10/
+?? src/Cict.EqMaintenance.Infrastructure/Files/SceneAssets.cs
+?? src/eq-web/src/qc/
+?? tests/Cict.EqMaintenance.Api.IntegrationTests/P10/
+?? tools/p10/
+?? docs/runs/P10-20261122-2009.md  (exact prompt of this run; orchestrator-created)

@@ -30,7 +30,9 @@ export function SpecialJobsPart() {
     if (next.includeCancelled) p.set('cancelled', '1');
     setParams(p, { replace: true });
   };
-  const [adding, setAdding] = useState(false);
+  // P10: the crane view's Add special job opens this form with the selected target (main/sub stay groups; a part only when selected).
+  const [prefill] = useState(() => params.get('new') === '1' ? { level: (['equipment', 'main', 'sub', 'part'].includes(params.get('level') ?? '') ? params.get('level') : 'equipment') as TargetLevel, main: params.get('main') ?? '', sub: params.get('sub') ?? '', part: params.get('part') ?? '' } : null);
+  const [adding, setAdding] = useState(() => prefill !== null);
   const qs = query({ equipmentId: filter.equipmentId, type: filter.type, kind: filter.kind, q: filter.q, includeCancelled: filter.includeCancelled, limit: '200' });
   const countsQs = query({ equipmentId: filter.equipmentId, type: filter.type, kind: filter.kind, q: filter.q });
   const list = useQuery({ queryKey: [...WORK_KEY, 'jobs', qs], queryFn: ({ signal }) => work!.get<{ items: JobSummary[]; total: number }>(`/jobs${qs}`, signal), enabled: !!work });
@@ -58,7 +60,7 @@ export function SpecialJobsPart() {
             {rights.export ? <a className="btn" href={apiUrl(`/exports/eq-special-jobs.xlsx${query(filter)}`)} download>Export to Excel</a> : null}
             {rights.write ? <button type="button" className="btn btn-primary" onClick={() => setAdding(!adding)}>{adding ? 'Close' : 'Add special job'}</button> : <Pill tone="muted">Read-only</Pill>}
           </div>
-          {adding ? <CreateJob defaultEquipment={filter.equipmentId} onClose={() => setAdding(false)} /> : null}
+          {adding && rights.write ? <CreateJob defaultEquipment={filter.equipmentId} initialTarget={prefill} onClose={() => setAdding(false)} /> : null}
           {list.isPending ? <LoadingState label="Loading special jobs" /> : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : (
             <>
               <div className="work-board" data-testid="job-board">
@@ -124,12 +126,12 @@ export function targetBody(t: { level: TargetLevel; main: string; sub: string; p
   return { level: t.level, mainInstanceId: t.main || null, subInstanceId: t.sub || null, partPositionId: t.part || null };
 }
 
-function CreateJob({ defaultEquipment, onClose }: { defaultEquipment: string; onClose: () => void }) {
+function CreateJob({ defaultEquipment, initialTarget, onClose }: { defaultEquipment: string; initialTarget: { level: TargetLevel; main: string; sub: string; part: string } | null; onClose: () => void }) {
   const navigate = useNavigate();
   const equipment = useEquipmentList();
   const [scope, setScope] = useState<'equipment' | 'type'>('equipment');
   const [form, setForm] = useState({ equipmentId: defaultEquipment, typeCode: 'QC', kind: '' as '' | 'repair' | 'replacement' | 'project', title: '', description: '', priority: '', plannedOn: '', responsiblePerson: '', initialStatus: 'pending' });
-  const [target, setTarget] = useState<{ level: TargetLevel; main: string; sub: string; part: string }>({ level: 'equipment', main: '', sub: '', part: '' });
+  const [target, setTarget] = useState<{ level: TargetLevel; main: string; sub: string; part: string }>(initialTarget ?? { level: 'equipment', main: '', sub: '', part: '' });
   const create = useWorkCommand((w, body: object) => w.command<JobDetail>('POST', '/jobs', body), (job) => { onClose(); navigate(`/eq/jobs/special/${job.id}`); });
   const types = useMemo(() => [...new Set((equipment.data?.items ?? []).map((e) => e.type))], [equipment.data]);
   const submit = (e: FormEvent) => {

@@ -68,7 +68,7 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
         var m = e.EquipmentModelId is { } mid && e.ModelAssociationState == ModelAssociationStates.Verified ? await db.EquipmentModels.AsNoTracking().SingleAsync(m => m.Id == mid, ct) : null;
         return new { id, code = e.Code, name = e.Name, type = t.Code, lifecycle = e.Lifecycle, dataOrigin = e.DataOrigin, status = await status.SummaryAsync(e, ct), lastActivityUtc = e.LastActivityUtc,
             model = m is null ? null : new { id = m.Id, code = m.Code, name = m.Name },
-            scene = new { available = b is not null, bindingId = b?.Id, versionId = b?.SceneModelVersionId, reason = t.Code != "QC" ? "Stage 1: 3D is unavailable for this equipment type." : b is null ? "No verified model binding. Equipment records remain available." : "Verified binding ready. Interactive QC viewer is delivered in P10." } };
+            scene = new { available = b is not null, bindingId = b?.Id, versionId = b?.SceneModelVersionId, reason = t.Code != "QC" ? "Stage 1: 3D is unavailable for this equipment type." : b is null ? "No verified model binding. Equipment records remain available." : "Verified model binding active." } };
     }
 
     private async Task<(Equipment Equipment, List<PartPosition> Positions)> ScopeAsync(Guid id, string scope, Guid? target, CancellationToken ct)

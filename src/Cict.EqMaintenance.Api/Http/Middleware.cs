@@ -6,8 +6,10 @@ namespace Cict.EqMaintenance.Api.Http;
 
 public static class Middleware
 {
+    // P10 (D-336): connect-src allows blob: only so the model loader can decode the GLB's embedded decal images from page-created
+    // blob URLs; no other origin is added.
     private const string Csp =
-        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; " +
+        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; " +
         "worker-src 'self' blob:; object-src 'none'; frame-ancestors 'self'; base-uri 'self'";
 
     /// <summary>Requests outside /eq-maintenance return 404 (ARCHITECTURE s5 step 2). Works with UsePathBase and with IIS-set PathBase.</summary>

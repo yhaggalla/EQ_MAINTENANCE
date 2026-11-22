@@ -91,3 +91,18 @@ Use the same verified disposable database and protected storage as P08. Apply mi
 FAC Team uses **FAC > Jobs** for progress, day/week completion, hold/release, pictures and one-time jobs. Admin may enable `fac.masterList.manage` for FAC Team under Access; this enables master actions in FAC Jobs and never grants Admin pages/import/list settings. Management and EQ Team remain read-only in FAC. Admin corrections and due dates are in the job record. Photos require the Windows imaging stack (System.Drawing.Common); non-Windows upload returns 503. Staged files expire in 24 hours and purge on later photo uploads; business photo content/history is retained.
 
 Run `node tools/p08b/fac-walkthrough.mjs docs/evidence/P08B/browser` after a full build and web `build:host`. It creates a marked `EqMaintenanceDisposable_P08BWalk_*` database, an OS-temp protected store, four synthetic profiles via real provisioning and test-only issuer/proxy on 5396/5397; headless Chrome uses 9356. All credentials stay in memory. It drops its database, deletes its store and stops its own processes in finally. This is local authenticated integration proof with an issuer stand-in, separate from deployed G1 and production acceptance. Keep those ports free; do not run two walkthroughs concurrently.
+
+## QC viewer model assets and bindings (P10)
+
+The interactive QC view needs three explicit steps on a disposable database after `register-scene-version` and `seed-fixtures` (or real Admin registration):
+
+```powershell
+# 1. Copy the registered GLB + manifest into protected storage (checksums must equal the registration; repeat = no-op)
+dotnet run --project src/Cict.EqMaintenance.AdminCli -- promote-scene-assets --storage-root C:\EqStorage\dev   # [--dir artifacts/models/cict-j526a-sts-scene/1]
+```
+
+2. Start the host with the same `EqStorage__RootPath`.
+3. As Admin, bind each QC with a verified model association: Admin > Equipment > item > 3D model binding > Validate, then Activate (or `POST /admin/equipment/{id}/scene-binding/validate` and `/activate`). Fixtures are not bound automatically.
+
+Without these steps the equipment page shows the honest "3D unavailable" reason and every record remains usable. The walkthrough `node tools/p10/viewer-walkthrough.mjs docs/evidence/P10/browser` performs all steps on its own marked disposable database (ports 5416/5417, Chrome CDP 9376-9378) and drops it at the end.
+

@@ -1,0 +1,270 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { STATUS_LABEL } from '../admin/common';
+import { apiUrl } from '../app/paths';
+import type { AdminClient } from '../api/dataSource';
+import { ApiError, networkError, readProblem } from '../api/errors';
+import { WORK_KEY, useWork } from '../jobs/common';
+import type { TargetLevel } from '../jobs/types';
+import { TypeThumbnail, useReducedMotion } from '../fleet/common';
+import type { EquipmentData, Hierarchy, Selection } from '../fleet/types';
+import { QcViewer, sha256Hex, webglAvailable, type LabelCandidate } from './viewerCore';
+import {
+  SceneVersionMismatch, buildIndex, checkManifest, containerContents, keysForSelection, labelCandidates, representation, resolvePick, workMarkers,
+  type LabelMode, type Manifest, type SceneBinding, type SceneIndex, type SceneInfo,
+} from './sceneIndex';
+
+export interface QcViewProps {
+  equipment: EquipmentData;
+  hierarchy: Hierarchy | undefined;
+  selection: Selection;
+  mode: 'overall' | 'technical';
+  area: string | null;
+  container: string | null;
+  onSelect: (scope: TargetLevel, targetId: string | null, patch?: Record<string, string | null>) => void;
+  onView: (patch: Record<string, string | null>) => void;
+}
+
+/** Protected model file through the API client (Portal session recovery, ETag revalidation, D-39); raw fetch only without one. */
+async function fetchModelFile(client: AdminClient | null, path: string, signal: AbortSignal): Promise<ArrayBuffer> {
+  if (client?.getBytes) return client.getBytes(path, signal);
+  let r: Response;
+  try { r = await fetch(apiUrl(path), { credentials: 'same-origin', cache: 'no-cache', signal }); }
+  catch (e) { if (e instanceof DOMException && e.name === 'AbortError') throw e; throw networkError(); }
+  if (!r.ok) throw await readProblem(r);
+  return r.arrayBuffer();
+}
+
+function describe(error: unknown, what: string): string {
+  if (error instanceof SceneVersionMismatch) return `${error.message} The model is not shown; Admin must validate and activate a binding for the delivered version.`;
+  if (error instanceof ApiError) {
+    if (error.status === 401) return `Your session has ended, so the ${what} could not be loaded. Sign in again; records remain available.`;
+    if (error.status === 403) return `Your access does not include the ${what}. Records remain available.`;
+    if (error.code === 'file_unavailable') return error.message;
+    if (error.status === 0) return `The ${what} could not be reached. Check the connection and retry.`;
+    return `The ${what} could not be loaded (${error.code}).`;
+  }
+  return `The ${what} could not be loaded.`;
+}
+
+type Phase = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; message: string; retry: boolean };
+
+/**
+ * Interactive QC view (P10; S04-S07, VIS03-VIS10). One canvas per detail page. Selection lives in the URL and is shared with the
+ * mechanism tree: a pick or a label click calls the same onSelect as a tree button. The viewer is recreated for another equipment
+ * item (the component is keyed by equipment) and disposes every GPU resource and listener on unmount.
+ */
+export function QcView({ equipment, hierarchy, selection, mode, area, container, onSelect, onView }: QcViewProps) {
+  const work = useWork();
+  const reduced = useReducedMotion();
+  const scene = useQuery({ queryKey: [...WORK_KEY, 'scene', equipment.id], queryFn: ({ signal }) => work!.get<SceneInfo>(`/equipment/${equipment.id}/scene`, signal), enabled: !!work, retry: false, staleTime: 60_000 });
+  const binding = scene.data?.available ? scene.data : null;
+  // The manifest is immutable per registered version: cache it by version id and checksum.
+  const manifest = useQuery({
+    queryKey: ['qc-manifest', binding?.sceneModelVersionId, binding?.manifestSha256],
+    queryFn: async ({ signal }) => {
+      const buf = await fetchModelFile(work, `/scene-model-versions/${binding!.sceneModelVersionId}/manifest`, signal);
+      const m = JSON.parse(new TextDecoder().decode(buf)) as Manifest;
+      checkManifest(binding!, m, await sha256Hex(buf));
+      return m;
+    },
+    enabled: !!binding, retry: false, staleTime: Infinity, gcTime: 10 * 60_000,
+  });
+  const index = useMemo<SceneIndex | null>(() => (binding && manifest.data && hierarchy?.equipmentId === equipment.id ? buildIndex(binding, manifest.data, hierarchy) : null), [binding, manifest.data, hierarchy, equipment.id]);
+
+  const hostRef = useRef<HTMLDivElement>(null);
+  const workRef = useRef(work);
+  useLayoutEffect(() => { workRef.current = work; });
+  const viewerRef = useRef<QcViewer | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [notice, setNotice] = useState('');
+  const [labelMode, setLabelMode] = useState<LabelMode>('key');
+  const [showWork, setShowWork] = useState(false);
+  const [missingGeometry, setMissingGeometry] = useState<string[]>([]);
+  const signature = useRef<string | null>(null);
+  // Latest handlers for the long-lived viewer callbacks (never a stale selection or index).
+  const latest = useRef({ index, mode, onSelect, onView });
+  useLayoutEffect(() => { latest.current = { index, mode, onSelect, onView }; });
+
+  const versionId = binding?.sceneModelVersionId ?? null;
+  const assetSha = binding?.assetSha256 ?? null;
+  const manifestData = manifest.data ?? null;
+  const webgl = useMemo(() => webglAvailable(), []);
+  // Phase is keyed by the load it describes, so a new equipment/version/attempt starts as loading without a synchronous reset.
+  const loadKey = `${equipment.id}|${versionId}|${assetSha}|${attempt}`;
+  const [phaseState, setPhaseState] = useState<{ key: string; phase: Phase }>({ key: '', phase: { kind: 'loading' } });
+  const phase: Phase = !webgl ? { kind: 'error', message: 'WebGL is unavailable in this browser. Use the mechanism tree and the information tabs; every record and permitted action remains available.', retry: false }
+    : phaseState.key === loadKey ? phaseState.phase : { kind: 'loading' };
+
+  // ---- viewer lifecycle: one load per equipment/version/attempt; aborted and disposed on change (HIS05, VIS10)
+  useEffect(() => {
+    if (!versionId || !assetSha || !manifestData || !hostRef.current) return;
+    if (!webgl) return;
+    const abort = new AbortController();
+    const key = loadKey;
+    const settle = (p: Phase) => { if (!abort.signal.aborted) setPhaseState({ key, phase: p }); };
+    signature.current = null;
+    let viewer: QcViewer;
+    try {
+      viewer = new QcViewer(hostRef.current, {
+        reducedMotion: reduced,
+        homeDirection: [0.55, 0.22, 0.8], // U1-C34: waterside three-quarter reference, boom to the right
+        onPick: (hit) => {
+          const { index: ix, onSelect: select } = latest.current; const say = setNotice; if (!ix) return;
+          const r = resolvePick(ix, hit.key);
+          if (r.kind === 'select') { say(''); select(r.scope, r.targetId); }
+          else if (r.kind === 'container') { say(''); select('equipment', null, { container: r.key.slice('container.'.length) }); }
+          else say(r.message);
+        },
+        // Background clicks never clear the selection (s10.7 step 4).
+        onBackground: () => undefined,
+        onLabel: (c: LabelCandidate) => {
+          const { mode: m, onSelect: select, onView: view } = latest.current;
+          // A label of internals hidden in Overall reveals them in Technical mode.
+          const extra = m === 'overall' && viewerRef.current && !viewerRef.current.boundsOf(c.keys) ? { mode: 'technical' } : undefined;
+          if (c.next.part) select('part', c.next.part, extra); else if (c.next.sub) select('sub', c.next.sub, extra); else if (c.next.main) select('main', c.next.main, extra);
+          else if (extra) view(extra);
+        },
+        onContextLost: () => settle({ kind: 'error', message: 'The graphics context was lost. Records remain available; retry the viewer.', retry: true }),
+        onResize: () => { const v = viewerRef.current; if (v?.root) { const keys = v.selContainer ? [v.selContainer] : [...v.selected]; if (keys.length) v.fitKeys(keys); } },
+      });
+    } catch {
+      void Promise.resolve().then(() => settle({ kind: 'error', message: 'The 3D view could not start (WebGL). Use the mechanism tree and the information tabs.', retry: true }));
+      return () => abort.abort();
+    }
+    viewerRef.current = viewer;
+    const v = viewer;
+    (async () => {
+      try {
+        const buf = await fetchModelFile(workRef.current, `/scene-model-versions/${versionId}/asset`, abort.signal);
+        const sha = await sha256Hex(buf);
+        if (sha && sha !== assetSha) throw new SceneVersionMismatch('The model file checksum differs from the registered version.');
+        if (abort.signal.aborted) return;
+        await v.load(buf, manifestData);
+        if (abort.signal.aborted) return;
+        v.setCraneNumber((/(\d{1,2})$/.exec(equipment.code)?.[1] ?? '').padStart(2, '0').replace(/^00$/, ''));
+        setMissingGeometry(v.missing);
+        settle({ kind: 'ready' });
+      } catch (e) {
+        if (abort.signal.aborted || (e instanceof DOMException && e.name === 'AbortError')) return;
+        settle({ kind: 'error', message: `${equipment.code}: ${describe(e, 'model file')}`, retry: !(e instanceof SceneVersionMismatch) });
+      }
+    })();
+    return () => { abort.abort(); v.dispose(); if (viewerRef.current === v) viewerRef.current = null; };
+    // reduced motion is applied by its own effect; the viewer is not recreated for it
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadKey, manifestData, webgl]);
+
+  useEffect(() => { viewerRef.current?.setReducedMotion(reduced); }, [reduced]);
+
+  // ---- selection, mode, isolation, labels and overlays (same state for tree, pick and deep link)
+  const containers = useMemo(() => (manifestData?.nodes ?? []).filter((n) => n.kind === 'container'), [manifestData]);
+  const isoKey = area && containers.some((n) => n.key === 'container.' + area) ? 'container.' + area : null;
+  const containerKey = container && containers.some((n) => n.key === 'container.' + container) ? 'container.' + container : null;
+  const keys = useMemo(() => (index ? keysForSelection(index, selection) : []), [index, selection]);
+  useEffect(() => {
+    const v = viewerRef.current;
+    if (phase.kind !== 'ready' || !v?.root || !index) return;
+    if (v.mode !== mode) v.setMode(mode);
+    if (v.isolate !== isoKey) v.setIsolate(isoKey);
+    const quay = v.objByKey.get('gantry.quay.reference'); if (quay) quay.visible = false;
+    v.setSelection(keys, { container: containerKey, focus: false });
+    const sig = JSON.stringify([equipment.id, selection.scope, selection.targetId, containerKey, mode, isoKey, keys]);
+    let message = '';
+    if (sig !== signature.current) {
+      signature.current = sig;
+      // A newer selection cancels any running transition inside fitKeys/resetView.
+      if (containerKey || keys.length) { if (!v.fitKeys(containerKey ? [containerKey] : keys)) message = 'hidden'; }
+      else if (selection.targetId) message = 'unbound';
+      else if (!isoKey) v.resetView();
+    }
+    if (!message && (keys.length || containerKey) && !v.boundsOf(containerKey ? [containerKey] : keys)) message = 'hidden';
+    // The notice mirrors the imperative Three.js scene (an external system): set it after reading the viewer's bounds.
+    setNotice(message === 'hidden' ? (mode === 'overall' ? 'hidden-overall' : 'hidden') : message === 'unbound' ? 'unbound' : '');
+    const work = showWork ? workMarkers(index) : new Map<string, number>();
+    v.setLabelCandidates(labelCandidates(index, selection, { mode, labelMode, area: isoKey ? area : null, work, showWork }));
+  }, [phase.kind, index, keys, selection, containerKey, mode, isoKey, area, labelMode, showWork, equipment.id]);
+
+  if (!work) return null;
+  if (scene.isError) return <div className="equipment-record-view" role="status"><TypeThumbnail type={equipment.type} /><h2>3D unavailable</h2><p>{describe(scene.error, 'model binding')}</p><button className="btn" onClick={() => void scene.refetch()}>Retry</button></div>;
+  if (!scene.data) return <div className="equipment-record-view" role="status"><TypeThumbnail type={equipment.type} /><h2>Loading the QC view</h2><p className="small muted">The mechanism tree and records are available while the model loads.</p></div>;
+  if (!scene.data.available) return <div className="equipment-record-view" data-scene-reason={scene.data.reason}><TypeThumbnail type={equipment.type} /><h2>3D unavailable</h2><p>{scene.data.message}</p><p className="small muted">Select an equipment component from Mechanisms to view its current record.</p></div>;
+
+  const b: SceneBinding = scene.data;
+  const manifestError = manifest.isError ? `${equipment.code}: ${describe(manifest.error, 'model manifest')}` : null;
+  const shownPhase: Phase = manifestError ? { kind: 'error', message: manifestError, retry: !(manifest.error instanceof SceneVersionMismatch) } : phase;
+  const part = selection.scope === 'part' && selection.targetId ? index?.positions.get(selection.targetId) : undefined;
+  const partNode = part ? manifestData?.nodes.find((n) => n.key === index?.positionToNode.get(part.position.id)) : undefined;
+  const contents = containerKey && index ? containerContents(index, containerKey) : [];
+  const containerLabel = containers.find((n) => n.key === containerKey)?.label;
+  const issues = index?.issues;
+  const issueCount = (issues?.missingNodes.length ?? 0) + (issues?.foreignTargets.length ?? 0) + missingGeometry.length;
+
+  return (
+    <section className={`unified-qc${webgl ? '' : ' no-webgl'}`} aria-label={`QC interactive view for ${equipment.code}`} data-qc-phase={shownPhase.kind} data-scene-version={b.sceneModelVersionId} data-model-version={b.version}>
+      {webgl ? <div className="vp-bar">
+        <div className="seg" role="group" aria-label="Display mode">
+          <button type="button" aria-pressed={mode === 'overall'} onClick={() => onView({ mode: null, area: null, container: null })}>Overall</button>
+          <button type="button" aria-pressed={mode === 'technical'} onClick={() => onView({ mode: 'technical' })}>Technical</button>
+        </div>
+        <label className="qc-area"><span>Area</span>
+          <select aria-label="Isolate area" value={isoKey ? area ?? '' : ''} onChange={(e) => onSelect('equipment', null, { area: e.target.value || null, container: null, ...(e.target.value ? { mode: 'technical' } : {}) })}>
+            <option value="">Whole crane</option>
+            {containers.map((n) => <option key={n.key} value={n.key.slice('container.'.length)}>{n.label}</option>)}
+          </select>
+        </label>
+      </div> : null}
+      <div className="unified-qc-stage" ref={hostRef}>
+        <div className="qc-status-badge" aria-hidden="true"><span>{equipment.code}</span> <span className={`badge badge-${equipment.status.current}`}>{equipment.status.current === 'isolated' ? '⛔ ' : '✓ '}{STATUS_LABEL[equipment.status.current]}</span></div>
+        {shownPhase.kind === 'loading' ? <p className="qc-notice" role="status">Loading the crane model for {equipment.code}… The tree and records remain available.</p> : null}
+        {shownPhase.kind === 'error' ? <p className="qc-notice qc-error" role="alert">{shownPhase.message}{shownPhase.retry ? <button type="button" className="btn btn-small" onClick={() => { void manifest.refetch(); setAttempt((n) => n + 1); }}>Retry viewer</button> : null}</p> : null}
+        {shownPhase.kind === 'ready' && notice ? <p className="qc-notice" role="status">{notice === 'hidden-overall' ? <>This selection is inside the crane and not visible in Overall mode. Its records remain available. <button type="button" className="btn btn-small" onClick={() => onView({ mode: 'technical' })}>Show in Technical mode</button></> : notice === 'hidden' ? 'This selection has no visible representation in this view (hidden or outside the isolated area). Its records remain available; use the tree.' : notice === 'unbound' ? 'This selection has no visual binding in this model. Its records remain available through the tree and the panel.' : notice}</p> : null}
+      </div>
+      {webgl ? <div className="vp-tools">
+        <div className="vp-display-tools">
+          <label className="check"><input type="checkbox" checked={showWork} onChange={(e) => setShowWork(e.target.checked)} /> Open work</label>
+          <div className="seg label-seg" role="group" aria-label="Labels">
+            {([['key', 'Key parts'], ['selection', 'Selection'], ['selected', 'Selected only']] as const).map(([m, t]) => <button key={m} type="button" aria-pressed={labelMode === m} onClick={() => setLabelMode(m)}>{t}</button>)}
+          </div>
+        </div>
+        <div className="vp-camera-tools" role="group" aria-label="Camera controls">
+          <button type="button" title="Fit selection" onClick={() => { const v = viewerRef.current; if (!v?.root) return; const k = containerKey ? [containerKey] : keys; if (!k.length || !v.fitKeys(k)) v.resetView(); }}>Fit</button>
+          <button type="button" aria-label="Zoom out" onClick={() => viewerRef.current?.zoom(0.8)}>−</button>
+          <button type="button" aria-label="Zoom in" onClick={() => viewerRef.current?.zoom(1.25)}>+</button>
+          <button type="button" title="Reset view" onClick={() => { signature.current = null; viewerRef.current?.resetView(); }}>Reset</button>
+        </div>
+      </div> : null}
+      {containerKey ? (
+        <div className="qc-container-card" role="region" aria-label="Selected area">
+          <strong>Area: {containerLabel}</strong>
+          <p className="small">A spatial area, not a maintenance position: it has no record or history of its own. Choose a position inside it:</p>
+          {contents.length ? contents.map((g) => <details key={g.main.instanceId}><summary>{g.main.code} {g.main.name} ({g.positions.length})</summary><ul>{g.positions.map((p) => <li key={p.id}><button type="button" className="tree-choice" onClick={() => onSelect('part', p.id, { container: null })}>{p.displayName}</button></li>)}</ul></details>) : <p className="small muted">No bound positions inside this area.</p>}
+        </div>
+      ) : null}
+      {part ? <p className="qc-representation small" data-testid="qc-representation"><strong>{part.position.displayName}</strong> · {representation(partNode).text}</p> : null}
+      <div className="vp-bottom">
+        <details className="vp-legend"><summary>Legend and model information</summary>
+          <ul className="small qc-legend-list">
+            <li><span className="swatch swatch-paint" aria-hidden="true" /> Red: normal CICT crane paint. It is not a status; the status badge above the model shows Ready for OPS or Isolated.</li>
+            <li><span className="swatch swatch-sel" aria-hidden="true" /> Blue tint and outline: current selection. Purple outline: a selected area.</li>
+            <li><span className="swatch swatch-work" aria-hidden="true" /> Purple number (Open work): open special jobs recorded for that position or mechanism now. It is not a health score and not history.</li>
+            <li>Approx. / Est.: approximate location or estimated, simplified geometry. Technical: inside the crane, opens in Technical mode.</li>
+          </ul>
+          <p className="small">Model {b.modelCode} version {b.version}{b.revision ? ` (manifest revision ${b.revision})` : ''}: drawing-derived visual maintenance reference, not an engineering survey or live equipment state. Bound to {equipment.code}'s own positions ({b.entries.length} node bindings{b.noVisualPositionIds.length ? `, ${b.noVisualPositionIds.length} without visual` : ''}).</p>
+          {b.issues.newerVersion ? <p className="small" role="note">A newer model version ({b.issues.newerVersion.version}) is registered. This equipment keeps version {b.version} until Admin validates and activates a binding; history is never moved by mesh order or name.</p> : null}
+          {issues && (issueCount || issues.unbound.length) ? (
+            <div className="small" data-testid="binding-report"><strong>Binding report</strong>
+              <ul>
+                {issues.missingNodes.length ? <li>{issues.missingNodes.length} bound node(s) are missing from the model version: {issues.missingNodes.slice(0, 5).join(', ')}. Their positions stay reachable through the tree.</li> : null}
+                {issues.foreignTargets.length ? <li>{issues.foreignTargets.length} binding(s) name a record outside this equipment's active tree and are ignored.</li> : null}
+                {missingGeometry.length ? <li>{missingGeometry.length} manifest node(s) have no geometry in the file.</li> : null}
+                {issues.unbound.length ? <li>{issues.unbound.length} active position(s) were added after the binding was activated and have no visual yet (Admin can re-validate the binding).</li> : null}
+              </ul>
+            </div>
+          ) : null}
+        </details>
+        <span className="vp-camera-hint">Drag to rotate · right-drag to pan · scroll to zoom · the tree gives the same selection by keyboard</span>
+      </div>
+    </section>
+  );
+}

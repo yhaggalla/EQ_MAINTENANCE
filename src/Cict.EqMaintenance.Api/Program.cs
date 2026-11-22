@@ -61,6 +61,7 @@ builder.Services.AddScoped<StatusWork>();
 builder.Services.AddSingleton<Cict.EqMaintenance.Infrastructure.Files.ProtectedFiles>();
 builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.Files.EvidenceWork>();
 builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.Files.DocumentRead>();
+builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.Files.SceneRead>();
 builder.Services.AddScoped<HistoryQuery>();
 builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.ReadModels.FleetRead>();
 builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.ReadModels.FacDashboardRead>();

@@ -45,6 +45,8 @@ if (command is "help" or "-h" or "--help")
                                    [--resolve CODE=keep-admin|take-source ...] explicit decision for a reported conflict
           import-parameters        import the J526A drawing-family observations (major-parameters.json + assets/reference/*.json)
           register-scene-version   register a generated scene version [--dir artifacts/models/cict-j526a-sts-scene/1]
+          promote-scene-assets     copy a registered version's GLB + manifest into protected storage (checksums must match the
+                                   registration) [--dir artifacts/models/cict-j526a-sts-scene/1] --storage-root ABSOLUTE_PATH
           seed-fixtures            synthetic development fixture set (SYN-*), disposable databases only
           import-drawings          register the supplied drawings, rasters and manuals listed in assets/reference/document-import.json
                                    --source "Drawings and manuals" (read only) --storage-root ABSOLUTE_PATH (or EqStorage__RootPath);
@@ -125,6 +127,18 @@ try
             await using var db = NewContext();
             var relative = dir ?? "artifacts/models/cict-j526a-sts-scene/1";
             var report = await new SceneRegistrar(db, clock).RegisterAsync(Ref(relative), relative.Replace('\\', '/'), runBy, cts.Token);
+            Console.WriteLine(JsonSerializer.Serialize(report, json));
+            break;
+        }
+        case "promote-scene-assets":
+        {
+            await DisposableGuard.EnsureDisposableAsync(connection, cts.Token);
+            var relative = dir ?? "artifacts/models/cict-j526a-sts-scene/1";
+            var problems = Cict.EqMaintenance.Infrastructure.Storage.StoragePathValidator.Validate(storageRoot, Ref(relative), Ref("src/Cict.EqMaintenance.Api/wwwroot"), root);
+            if (problems.Count > 0) { foreach (var p in problems) Console.Error.WriteLine(p.Replace("application content root and web root", "model folder, repository and web root")); return 2; }
+            await using var db = NewContext();
+            var store = new Cict.EqMaintenance.Infrastructure.Storage.FileSystemFileStore(storageRoot!);
+            var report = await new Cict.EqMaintenance.Infrastructure.Files.SceneAssetPromoter(db, store, clock).PromoteAsync(Ref(relative), relative.Replace('\\', '/'), runBy, cts.Token);
             Console.WriteLine(JsonSerializer.Serialize(report, json));
             break;
         }

@@ -1,0 +1,167 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { RouterProvider, createMemoryRouter } from 'react-router';
+import type { AdminClient, EqDataSource } from '../api/dataSource';
+import type { Session } from '../api/types';
+import { createEqQueryClient } from '../app/App';
+import { DataSourceContext } from '../app/DataSourceContext';
+import { buildRoutes } from '../app/routes';
+import { addJobLink } from '../fleet/EquipmentPage';
+import type { Hierarchy, TreePosition } from '../fleet/types';
+import { SceneVersionMismatch, buildIndex, checkManifest, containerContents, keysForSelection, labelCandidates, representation, resolvePick, workMarkers, type Manifest, type ManifestNode, type SceneBinding } from './sceneIndex';
+
+// Two synthetic QCs share one model version (same node keys) but have their own position/sub IDs (HIS01, B8).
+const node = (key: string, kind: ManifestNode['kind'], extra: Partial<ManifestNode> = {}): ManifestNode => ({ key, kind, label: key, parentKey: null, classification: null, instancing: null, pickable: true, modes: ['overall', 'technical'], bounds: { min: [0, 0, 0], max: [1, 1, 1] }, ...extra });
+const manifest: Manifest = {
+  schemaVersion: 1, modelCode: 'cict-j526a-sts-scene', equipmentModelCode: 'CICT-J526A-STS', version: 1, revision: 20, units: 'm',
+  asset: { file: 'scene.glb', sha256: 'a'.repeat(64), bytes: 10 }, bounds: { min: [-66, -1, -45], max: [76, 84, 45] },
+  nodes: [
+    node('container.machinery-house', 'container', { enclosure: true }),
+    node('hoist.drive.motor.a', 'position', { parentKey: 'container.machinery-house', classification: { main: '01', sub: '011' }, modes: ['technical'], provenance: { kind: 'estimated', sources: [{ drawing: 'J526A0300', pdfPage: 1 }] } }),
+    node('hoist.drive.motor.b', 'position', { parentKey: 'container.machinery-house', classification: { main: '01', sub: '011' }, modes: ['technical'] }),
+    node('hoist.rope.main', 'position', { classification: { main: '01', sub: '015' }, bounds: { min: [0, 0, 0], max: [40, 0.03, 0.03] } }),
+    node('electrical.plc.hotspot', 'hotspot', { parentKey: 'container.machinery-house', classification: { main: '05', sub: '051' } }),
+    node('gantry.rail.waterside', 'decorative', { pickable: false }),
+  ],
+};
+function tree(prefix: string): Hierarchy {
+  const pos = (id: string, key: string, name: string, open = 0): TreePosition => ({ id: `${prefix}-${id}`, semanticKey: key, displayName: name, kind: 'serialized', state: 'active', visual: 'bound', nodeKey: key, openJobCount: open, current: { summary: '', unknown: true } });
+  return { equipmentId: prefix, mains: [
+    { instanceId: `${prefix}-m01`, code: '01', name: 'Hoist', openJobCount: 2, subs: [
+      { instanceId: `${prefix}-s011`, code: '011', name: 'Hoist drive', openJobCount: 2, positions: [pos('pa', 'hoist.drive.motor.a', 'Main hoist motor A', 2), pos('pb', 'hoist.drive.motor.b', 'Main hoist motor B')] },
+      { instanceId: `${prefix}-s015`, code: '015', name: 'Steel rope', openJobCount: 0, positions: [pos('rope', 'hoist.rope.main', 'Main hoist rope set')] },
+    ] },
+    { instanceId: `${prefix}-m05`, code: '05', name: 'Electrical', openJobCount: 0, subs: [{ instanceId: `${prefix}-s051`, code: '051', name: 'PLC', openJobCount: 0, positions: [] }] },
+  ] };
+}
+function binding(prefix: string, extra: Partial<SceneBinding> = {}): SceneBinding {
+  return {
+    equipmentId: prefix, available: true, bindingId: `${prefix}-b`, bindingActivatedUtc: null, sceneModelVersionId: 'v1', modelCode: 'cict-j526a-sts-scene', version: 1, revision: 20, versionStatus: 'validated',
+    assetUrl: '', manifestUrl: '', assetSha256: 'a'.repeat(64), assetBytes: 10, manifestSha256: 'b'.repeat(64),
+    entries: [
+      { nodeKey: 'hoist.drive.motor.a', partPositionId: `${prefix}-pa`, subInstanceId: null, source: 'exactKey' },
+      { nodeKey: 'hoist.drive.motor.b', partPositionId: `${prefix}-pb`, subInstanceId: null, source: 'exactKey' },
+      { nodeKey: 'hoist.rope.main', partPositionId: `${prefix}-rope`, subInstanceId: null, source: 'exactKey' },
+      { nodeKey: 'electrical.plc.hotspot', partPositionId: null, subInstanceId: `${prefix}-s051`, source: 'exactKey' },
+    ],
+    noVisualPositionIds: [], issues: { assetsPromoted: true, unboundActivePositionIds: [], inactiveBoundPositionIds: [], newerVersion: null }, ...extra,
+  };
+}
+
+describe('scene identity mapping', () => {
+  it('resolves the same node key to each equipment item\'s own position (shared geometry never shares history)', () => {
+    const a = buildIndex(binding('qc1'), manifest, tree('qc1')), b = buildIndex(binding('qc2'), manifest, tree('qc2'));
+    expect(resolvePick(a, 'hoist.drive.motor.a')).toEqual({ kind: 'select', scope: 'part', targetId: 'qc1-pa' });
+    expect(resolvePick(b, 'hoist.drive.motor.a')).toEqual({ kind: 'select', scope: 'part', targetId: 'qc2-pa' });
+  });
+  it('selects a sub instance from a bound hotspot, never a container or decorative identity', () => {
+    const ix = buildIndex(binding('qc1'), manifest, tree('qc1'));
+    expect(resolvePick(ix, 'electrical.plc.hotspot')).toEqual({ kind: 'select', scope: 'sub', targetId: 'qc1-s051' });
+    expect(resolvePick(ix, 'container.machinery-house')).toEqual({ kind: 'container', key: 'container.machinery-house' });
+    expect(resolvePick(ix, 'gantry.rail.waterside').kind).toBe('none');
+    expect(resolvePick(ix, 'not.in.manifest').kind).toBe('none');
+  });
+  it('focus keys: part = its node, sub = positions plus hotspots, main = union of its subs; equipment none', () => {
+    const ix = buildIndex(binding('qc1'), manifest, tree('qc1'));
+    expect(keysForSelection(ix, { scope: 'part', targetId: 'qc1-pa' })).toEqual(['hoist.drive.motor.a']);
+    expect(keysForSelection(ix, { scope: 'sub', targetId: 'qc1-s011' })).toEqual(['hoist.drive.motor.a', 'hoist.drive.motor.b']);
+    expect(keysForSelection(ix, { scope: 'sub', targetId: 'qc1-s051' })).toEqual(['electrical.plc.hotspot']);
+    expect(keysForSelection(ix, { scope: 'main', targetId: 'qc1-m01' })).toEqual(['hoist.drive.motor.a', 'hoist.drive.motor.b', 'hoist.rope.main']);
+    expect(keysForSelection(ix, { scope: 'part', targetId: 'qc2-pa' })).toEqual([]); // another equipment's ID is never focused
+    expect(keysForSelection(ix, { scope: 'equipment', targetId: null })).toEqual([]);
+  });
+  it('a container lists the positions it contains, grouped by their own mechanism, without owning them', () => {
+    const ix = buildIndex(binding('qc1'), manifest, tree('qc1'));
+    const groups = containerContents(ix, 'container.machinery-house');
+    expect(groups.map((g) => [g.main.code, g.positions.map((p) => p.id)])).toEqual([['01', ['qc1-pa', 'qc1-pb']]]);
+  });
+  it('reports binding entries whose node is missing or that name another equipment\'s record, instead of guessing', () => {
+    const b = binding('qc1', { entries: [...binding('qc1').entries, { nodeKey: 'renamed.node', partPositionId: 'qc1-pa', subInstanceId: null, source: 'exactKey' }, { nodeKey: 'hoist.drive.motor.b', partPositionId: 'qc2-pb', subInstanceId: null, source: 'adminMapping' }] });
+    const ix = buildIndex(b, manifest, tree('qc1'));
+    expect(ix.issues.missingNodes).toEqual(['renamed.node']);
+    expect(ix.issues.foreignTargets).toEqual(['hoist.drive.motor.b']);
+    expect(resolvePick(ix, 'hoist.drive.motor.a')).toEqual({ kind: 'select', scope: 'part', targetId: 'qc1-pa' });
+  });
+  it('refuses a manifest of another version or checksum (no silent reassignment by order or name)', () => {
+    expect(() => checkManifest(binding('qc1'), { ...manifest, version: 2 }, null)).toThrow(SceneVersionMismatch);
+    expect(() => checkManifest(binding('qc1'), manifest, 'c'.repeat(64))).toThrow(SceneVersionMismatch);
+    expect(() => checkManifest(binding('qc1'), { ...manifest, asset: { ...manifest.asset, sha256: 'd'.repeat(64) } }, null)).toThrow(SceneVersionMismatch);
+    expect(() => checkManifest(binding('qc1'), manifest, 'b'.repeat(64))).not.toThrow();
+  });
+  it('open-work markers come from current open-job counts only, and labels follow the three label modes', () => {
+    const ix = buildIndex(binding('qc1'), manifest, tree('qc1'));
+    const work = workMarkers(ix); expect([...work]).toEqual([['hoist.drive.motor.a', 2]]);
+    const sel = { scope: 'part' as const, targetId: 'qc1-pa' };
+    const opts = { mode: 'technical' as const, area: null, work, showWork: true };
+    expect(labelCandidates(ix, sel, { ...opts, labelMode: 'selected' }).map((c) => c.text)).toEqual(['Main hoist motor A']);
+    const related = labelCandidates(ix, sel, { ...opts, labelMode: 'selection' });
+    expect(related.map((c) => [c.text, c.selected, c.work])).toEqual([['Main hoist motor A', true, 2], ['Main hoist motor B', false, 0]]);
+    const key = labelCandidates(ix, { scope: 'equipment', targetId: null }, { ...opts, mode: 'overall', labelMode: 'key' });
+    expect(key.map((c) => c.text)).toEqual(['01 Hoist']); // Overall: key assemblies only; 05 is in Technical
+    expect(labelCandidates(ix, { scope: 'equipment', targetId: null }, { ...opts, labelMode: 'key' }).map((c) => c.text)).toEqual(['01 Hoist', '05 Electrical']);
+  });
+  it('qualifies estimated and approximate geometry honestly', () => {
+    expect(representation(manifest.nodes[1]).text).toMatch(/Estimated geometry.*J526A0300 p\.1/);
+    expect(representation(manifest.nodes[4]).badge).toBe('Approx.');
+    expect(representation(undefined).text).toMatch(/No visual representation/);
+  });
+  it('add-job navigation keeps a group selection a group target and names a part only when one is selected', () => {
+    const path = { m: { instanceId: 'm' }, s: { instanceId: 's' }, p: { id: 'p' } };
+    expect(addJobLink('e', 'main', { m: path.m })).toBe('/eq/jobs/special?equipment=e&new=1&level=main&main=m');
+    expect(addJobLink('e', 'sub', { m: path.m, s: path.s })).toBe('/eq/jobs/special?equipment=e&new=1&level=sub&main=m&sub=s');
+    expect(addJobLink('e', 'part', path)).toBe('/eq/jobs/special?equipment=e&new=1&level=part&main=m&sub=s&part=p');
+    expect(addJobLink('e', 'equipment', undefined)).toBe('/eq/jobs/special?equipment=e&new=1&level=equipment');
+  });
+});
+
+// ---- component fallbacks (jsdom has no WebGL: the record-first fallback must keep the tree and the panel usable, VIS08)
+const E = '11111111-1111-4111-8111-111111111111';
+function session(features: string[]): Session {
+  return { application: { code: 'eq-maintenance', pathBase: '/eq-maintenance', displayName: 'EQ & FAC Asset Management', apiVersion: 'v1' }, profile: { profileId: E, displayName: 'Test', userName: 'test', email: null }, roles: ['eq-maintenance:eq-team'], access: { policyVersion: 1, features, sections: [{ code: 'eq', tabs: ['fleet', 'jobs'] }], admin: false, noAccess: false, defaultLanding: '/eq/fleet' }, capabilities: {}, settings: { fleetRefreshSeconds: 60, sessionRefreshSeconds: 60, facDashboardRefreshSeconds: 60, businessTimeZone: 'Asia/Colombo' }, businessDate: '2026-11-22', serverTimeUtc: '2026-11-22T04:00:00Z' } as Session;
+}
+function mount(path: string, get: (path: string, signal?: AbortSignal) => Promise<unknown>, features = ['eq.fleet.view', 'eq.jobs.view', 'eq.work']) {
+  const s = session(features); const work = { get, command: vi.fn() } as unknown as AdminClient; const ds: EqDataSource = { getSession: async () => s, work };
+  const router = createMemoryRouter(buildRoutes(), { initialEntries: [path] });
+  render(<DataSourceContext.Provider value={ds}><QueryClientProvider client={createEqQueryClient()}><RouterProvider router={router} /></QueryClientProvider></DataSourceContext.Provider>);
+  return { router };
+}
+const detail = { id: E, code: 'SYN-QC01', name: null, type: 'QC', lifecycle: 'active', dataOrigin: 'developmentFixture', status: { current: 'readyForOps', sinceUtc: '2026-11-21T00:00:00Z', currentChangeId: E, reason: null, durationSeconds: 60 }, lastActivityUtc: '2026-11-22T00:00:00Z', model: { id: E, code: 'CICT-J526A-STS', name: 'J526A' }, scene: { available: true, bindingId: E, versionId: 'v1', reason: 'Verified model binding active.' } };
+function get(path: string): unknown {
+  if (path.endsWith('/scene')) return binding(E);
+  if (path.endsWith('/hierarchy')) return tree(E);
+  if (path.includes('/current-state/')) { const q = new URLSearchParams(path.split('?')[1] ?? ''); return { equipmentId: E, scope: q.get('scope') ?? 'equipment', targetId: q.get('targetId'), tab: path.split('/current-state/')[1]!.split('?')[0], rows: [], jobs: [], parameters: [], sourceReferences: { available: false, family: [], position: [] } }; }
+  return detail;
+}
+beforeEach(() => {
+  vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1)); vi.stubGlobal('cancelAnimationFrame', vi.fn());
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(manifest), { status: 200, headers: { 'content-type': 'application/json' } })));
+});
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+describe('QC view in the equipment page', () => {
+  it('without WebGL keeps the tree, breadcrumbs, panel and scoped Jobs/Add-job links usable', async () => {
+    const calls = vi.fn(async (p: string) => get(p)); const { router } = mount(`/eq/equipment/${E}?part=${E}-pa`, calls);
+    await screen.findByText(/WebGL is unavailable/);
+    expect(document.querySelectorAll('canvas').length).toBe(0);
+    expect(screen.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toContain(`target=${E}-pa`);
+    expect(screen.getByRole('link', { name: 'Add special job for this part' }).getAttribute('href')).toContain(`part=${E}-pa`);
+    // Breadcrumb main -> sub -> part; choosing the sub crumb narrows the URL selection to the group (no part kept).
+    fireEvent.click(screen.getByRole('button', { name: '011 Hoist drive' }));
+    await waitFor(() => expect(router.state.location.search).toContain(`sub=${E}-s011`));
+    expect(router.state.location.search).not.toContain('part=');
+    expect(screen.getByRole('link', { name: 'Add special job for this sub mechanism' }).getAttribute('href')).not.toContain('part=');
+    expect(calls.mock.calls.every(([p]) => !p.includes('/history'))).toBe(true);
+  });
+  it('shows an honest reason for an equipment item without an active binding and never loads a model', async () => {
+    const calls = vi.fn(async (p: string) => p.endsWith('/scene') ? { equipmentId: E, available: false, reason: 'noActiveBinding', message: 'No active model binding for this equipment. Equipment records remain available.' } : get(p));
+    mount(`/eq/equipment/${E}`, calls);
+    await screen.findByText(/No active model binding/);
+    expect(vi.mocked(fetch)).not.toHaveBeenCalled();
+  });
+  it('management sees no add-job action', async () => {
+    mount(`/eq/equipment/${E}?main=${E}-m01`, async (p: string) => get(p), ['eq.fleet.view', 'eq.jobs.view']);
+    await screen.findByRole('link', { name: 'Open in Jobs' });
+    expect(screen.queryByRole('link', { name: /Add special job/ })).toBeNull();
+  });
+});

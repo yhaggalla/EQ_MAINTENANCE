@@ -105,4 +105,19 @@ describe('api client', () => {
     expect(error.code).toBe('forbidden_role');
     expect(forbidden).toHaveBeenCalledTimes(1);
   });
+  it('P10: reads protected model bytes with HTTP-cache revalidation and one Portal refresh after 401', async () => {
+    const glb = new Uint8Array([0x67, 0x6c, 0x54, 0x46]);
+    const fetchImpl = vi.fn()
+      .mockResolvedValueOnce(json(401, { code: 'unauthenticated' }))
+      .mockResolvedValueOnce(new Response(glb, { status: 200, headers: { 'content-type': 'model/gltf-binary' } }));
+    const portal = { getCsrf: vi.fn(async () => 'csrf'), forgetCsrf: vi.fn(), refresh: vi.fn(async () => undefined) };
+    const client = createApiClient({ fetchImpl: fetchImpl as unknown as typeof fetch, portal });
+    const bytes = await client.getBytes('/scene-model-versions/v1/asset');
+    expect(new Uint8Array(bytes)).toEqual(glb);
+    expect(portal.refresh).toHaveBeenCalledOnce();
+    const init = fetchImpl.mock.calls[1]![1] as RequestInit;
+    expect(init.cache).toBe('no-cache');
+    expect(init.credentials).toBe('same-origin');
+    expect((init.headers as Record<string, string>).Accept).toBe('*/*');
+  });
 });

@@ -1,0 +1,15 @@
+== typecheck
+exit 0
+== lint
+exit 0
+== vitest
+ Test Files  11 passed (11)
+      Tests  149 passed (149)
+== build:host
+../Cict.EqMaintenance.Api/wwwroot/assets/index-BJg12c_c.css   29.05 kB │ gzip:   6.94 kB
+../Cict.EqMaintenance.Api/wwwroot/assets/index-aK8QnjDc.js   618.55 kB │ gzip: 169.51 kB
+../Cict.EqMaintenance.Api/wwwroot/assets/QcView-B39m0r4M.js  673.60 kB │ gzip: 171.64 kB
+[33m[plugin builtin:vite-reporter] 
+[32m✓ built in 382ms[39m
+== check:bundle
+check-bundle: 5 files scanned in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\wwwroot, 0 failure(s)

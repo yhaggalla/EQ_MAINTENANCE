@@ -20,6 +20,8 @@ export interface SendOptions {
 
 export interface ApiClient {
   get<T>(path: string, signal?: AbortSignal): Promise<T>;
+  /** P10: protected binary (model asset/manifest) with the same Portal recovery; revalidated through the HTTP cache by ETag (D-39). */
+  getBytes(path: string, signal?: AbortSignal): Promise<ArrayBuffer>;
   send<T>(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown, signal?: AbortSignal, options?: SendOptions): Promise<T>;
   /** P08: multipart POST (work evidence). The browser sets the boundary; CSRF, Idempotency-Key and recovery as for send. */
   upload<T>(path: string, form: FormData, signal?: AbortSignal, options?: SendOptions): Promise<T>;
@@ -37,8 +39,8 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
   // Bounded per-client cache for explicit conditional dashboard reads. Never bypasses server authorization.
   const conditional = new Map<string, { etag: string; value: unknown }>();
 
-  async function request<T>(method: string, path: string, body: unknown, signal: AbortSignal | undefined, allowRecovery: boolean, sendOptions?: SendOptions): Promise<T> {
-    const headers: Record<string, string> = { Accept: 'application/json' };
+  async function request<T>(method: string, path: string, body: unknown, signal: AbortSignal | undefined, allowRecovery: boolean, sendOptions?: SendOptions, bytes = false): Promise<T> {
+    const headers: Record<string, string> = { Accept: bytes ? '*/*' : 'application/json' };
     const cached = method === 'GET' && /^\/fac\/dashboard(?:\?|$)/.test(path) ? conditional.get(path) : undefined;
     if (cached) headers['If-None-Match'] = cached.etag;
     if (sendOptions?.idempotencyKey) headers['Idempotency-Key'] = sendOptions.idempotencyKey;
@@ -62,7 +64,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
         method,
         headers,
         credentials: 'same-origin',
-        cache: 'no-store',
+        cache: bytes ? 'no-cache' : 'no-store',
         signal: signal ?? null,
         body: unsafe && body !== undefined ? (multipart ? body : JSON.stringify(body)) : null,
       });
@@ -80,11 +82,11 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       } catch {
         recovered = false; // the refresh session has ended too: keep the EQ 401
       }
-      if (recovered) return request<T>(method, path, body, signal, false, sendOptions);
+      if (recovered) return request<T>(method, path, body, signal, false, sendOptions, bytes);
     }
     if (allowRecovery && portal && response.status === 403 && response.headers.get('X-CICT-CSRF-Invalid') === 'true') {
       portal.forgetCsrf(csrf);
-      return request<T>(method, path, body, signal, false, sendOptions);
+      return request<T>(method, path, body, signal, false, sendOptions, bytes);
     }
 
     if (response.status === 304 && cached) return cached.value as T;
@@ -94,6 +96,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       throw err;
     }
     if (response.status === 204) return undefined as T;
+    if (bytes) return (await response.arrayBuffer()) as T;
     if (!(response.headers.get('content-type') ?? '').includes('json')) {
       const err = new ApiError(response.status, 'unexpected_response', 'The server returned an unexpected response.');
       options.onError?.(err);
@@ -111,6 +114,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
 
   return {
     get: (path, signal) => request('GET', path, undefined, signal, true),
+    getBytes: (path, signal) => request<ArrayBuffer>('GET', path, undefined, signal, true, undefined, true),
     send: (method, path, body, signal, sendOpts) => request(method, path, body, signal, true, sendOpts),
     upload: (path, form, signal, sendOpts) => request('POST', path, form, signal, true, sendOpts),
   };

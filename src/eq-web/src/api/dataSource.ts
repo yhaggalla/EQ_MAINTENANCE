@@ -5,6 +5,8 @@ import type { PortalSession } from './portalSession';
 /** Admin configuration API (API_CONTRACT s4.12-s4.21). Every call is re-authorized by the server; hidden buttons are not authorization. */
 export interface AdminClient {
   get<T>(path: string, signal?: AbortSignal): Promise<T>;
+  /** P10: protected model files through the same client (Portal 401 recovery, ETag revalidation). */
+  getBytes?(path: string, signal?: AbortSignal): Promise<ArrayBuffer>;
   /**
    * POST commands carry an Idempotency-Key (fresh unless the caller passes the key of a dialog, so a resubmission replays the
    * stored response); PUT updates carry the record version in the body.
@@ -35,6 +37,7 @@ export function newIdempotencyKey(): string {
 export function createAdminClient(client: ApiClient): AdminClient {
   return {
     get: (path, signal) => client.get(path, signal),
+    getBytes: (path, signal) => client.getBytes(path, signal),
     command: (method, path, body, idempotencyKey) =>
       client.send(method, path, body, undefined, method === 'POST' || path === '/admin/access' ? { idempotencyKey: idempotencyKey ?? newIdempotencyKey() } : undefined),
     upload: (path, form, idempotencyKey) => client.upload(path, form, undefined, { idempotencyKey }),

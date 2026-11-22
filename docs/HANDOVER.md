@@ -1,5 +1,36 @@
 # Handover
 
+## P10 Production QC viewer and current-state drill-down - 22 November 2026
+
+**Outcome:** COMPLETE locally, builder verification only. No independent review (R04 pending), no target-environment or production acceptance, no engineering certification. All changes remain **uncommitted** on branch `main`, base `3551b3b` (the orchestrator commits). Next prompt: **R04** (Workflow, data and file-access review; read-only). Do not self-pass R04.
+
+**Runtime:** Claude Code CLI, model `claude-opus-5-5`, effort high, in a fresh session started by the orchestrator (exact prompt `docs/runs/P10-20261122-2009.md`). Pack recommendation for P10: Codex `gpt-6-astra` high / Claude Code `claude-opus-5-5` high (matches). No fallback or escalation.
+
+**Requirements:** S04-S07 (QC 3D part), S14 (protected model files), S16 (fallback), S17 (model asset/counters); VIS03-VIS08, VIS10, HIS01 (scene path), HIS05, HIS06, FILE01/FILE05 (model files) at builder level; AM08 partial; OPS03 inputs only. Decisions D-333..D-341. No schema change.
+
+**What was built:** AdminCli `promote-scene-assets` (registered GLB + manifest into protected storage only with the registration checksums; content-addressed; repeat no-op). API s4.11: `GET /equipment/{id}/scene` (binding entries node key -> this equipment's position/sub instance, VIS07 reasons, issues incl. newer version) and `GET /scene-model-versions/{id}/asset|manifest` (eq.fleet.view, sha256 ETag, private no-cache, 304, re-hash before serving, `file_unavailable`). Web: typed port of the reviewed P03 viewer (`src/eq-web/src/qc/viewerCore.ts`), pure identity mapping (`sceneIndex.ts`), lazy `QcView` in the equipment page: Overall/Technical, Area isolation, one URL selection for tree/pick/labels/breadcrumbs, union-bounds focus, label modes, Open work overlay, legend, container (area) card, qualified geometry line, Add special job with the selected target (group stays group), WebGL-unavailable/context-loss/asset-error fallbacks with Retry, reduced motion, abort on switch, full disposal. Model bytes through the API client (`getBytes`, Portal refresh). Walkthrough-found fixes: CSP `connect-src 'self' blob:` for the embedded decals (D-336); OrbitControls document listener leak per viewer (D-341).
+
+**Files:** `src/Cict.EqMaintenance.Infrastructure/Files/SceneAssets.cs` (new), `Infrastructure/ReadModels/FleetRead.cs` (reason text), `Api/Endpoints/DashboardEndpoints.cs`, `Api/Program.cs`, `Api/Http/Middleware.cs` (CSP), `AdminCli/Program.cs`; web `src/qc/` (new: `viewerCore.ts`, `sceneIndex.ts`, `QcView.tsx`, `qc.test.tsx`), `fleet/EquipmentPage.tsx`, `jobs/SpecialJobsPart.tsx`, `api/client.ts`, `api/client.test.ts`, `api/dataSource.ts`, `styles/app.css`; tests `tests/Cict.EqMaintenance.Api.IntegrationTests/P10/SceneViewerTests.cs` (new); tool `tools/p10/viewer-walkthrough.mjs` (new); docs `ARCHITECTURE.md` (CSP), `API_CONTRACT.md`, `DATA_CONTRACT.md`, `LOCAL_DEVELOPMENT.md` (P10 notes), `DECISIONS.md`, `IMPLEMENTATION_STATUS.md`, this file, `CLAUDE.md`, `AGENTS.md`. Full list: `docs/evidence/P10/changed-files.txt`.
+
+### Checks run and results
+
+| Check | Result |
+| --- | --- |
+| `dotnet build Cict.EqMaintenance.sln` (warnings as errors) | PASS, 0 warnings |
+| `dotnet test --solution Cict.EqMaintenance.sln --no-build` | 381 total, 380 passed, 1 skipped (existing live-issuer test without supplied tokens); P10 SQL 5/5 |
+| `dotnet ef migrations has-pending-model-changes` | No changes since the last migration |
+| Web typecheck / lint / vitest / build:host / check:bundle | PASS / PASS / 149 passed (13 new) / PASS (main 618.6 kB, viewer chunk 673.6 kB) / 0 failures |
+| Authenticated browser walkthrough (real host, disposable LocalDB, SwiftShader + WebGL-disabled + hardware GPU) | 51/51 PASS (`docs/evidence/P10/browser/result.json`, 19 screenshots, narrative in REPORT) |
+| `tools/validate.ps1` | not run as a script; each step run individually above |
+
+**Counters (development laptop, not the office PC):** usable model 1.46 s (SwiftShader) / 1.71 s (Intel UHD 630); Overall 180-181 draw calls / 80.7k triangles, Technical 245 / 96.3k; ten-second orbit 10 fps SwiftShader, 60 fps hardware; 60 in-app navigations: 1 live viewer and canvas each time, 61 created / 60 disposed, page listeners flat, heap released on leaving the route.
+
+**Records:** [REPORT](evidence/P10/REPORT.md), [acceptance matrix](evidence/P10/acceptance-matrix.md), `dotnet-build.log`, `dotnet-test.log`, `ef-pending.log`, `web-checks.log`, `walkthrough.log`, `browser/`.
+
+**Open issues (impact):** (1) the prototype's QC workbook grouping and "Excel items only" checkbox are not in the real tree; labels use the persisted main > sub > position tree (AM08 partial, needs a data decision); (2) full-screen viewer toggle not ported; (3) the read-only diagnostics probe ships in the bundle (D-340; strip decision for R04/P11); (4) heap rises 35-78 KB per navigation while staying on the equipment route, released on leaving (P11 heap-snapshot soak); (5) browser checksum check needs a secure context; the server re-hash always applies; (6) phone layout shows the 360 px viewer above the records (P11 decision); (7) no screen-reader or office-PC run; (8) fixtures are not bound automatically: run `promote-scene-assets` and the Admin binding locally (LOCAL_DEVELOPMENT). No deployment, package publishing, shared/production SQL, Portal or neighbouring-app change, CMMS contact or external request.
+
+**Cleanup:** no `EqMaintenanceDisposable_*` database remains; task ports 5416/5417/9376-9378 free; temporary stores removed; prototype server 5312 untouched.
+
 ## P09 Real-data Fleet, equipment detail and FAC Dashboard - 22 November 2026
 
 **Outcome:** COMPLETE locally, builder verification only. No independent review (R04 pending), no target-environment or production acceptance. All changes remain **uncommitted** on branch `main`, base `9038dbf`. Next prompt: **P10** (QC viewer and drill-down), after parent verification/commit. Do not self-pass R04.

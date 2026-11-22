@@ -341,3 +341,53 @@ button.work-tile { cursor: pointer; }
 .fac-correct { background: var(--page); padding: .4rem; border-radius: 6px; }
 @media (max-width: 900px) { .fac-board { grid-template-columns: 1fr; } .fac-detail-grid { grid-template-columns: 1fr; } .fac-list { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .fac-update-grid { grid-template-columns: 1fr; } .fac-actions .btn { flex: 1 1 auto; } }
+
+/* P10 QC interactive view (ported from the reviewed prototype viewer styles; selection blue and work purple never reuse the red paint). */
+.equipment-record-view.has-viewer { padding: 0; display: block; text-align: left; background: white; overflow: hidden; min-height: 0; }
+.breadcrumb { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; margin: 0 0 .4rem; }
+.breadcrumb .link-button { background: none; border: 0; padding: 0; font: inherit; color: var(--link, #0b5cad); text-decoration: underline; cursor: pointer; }
+.unified-qc { --sel: #1677ff; --work: #6941a5; display: flex; flex-direction: column; }
+.unified-qc .vp-bar { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; padding: .5rem .7rem; border-bottom: 1px solid var(--border); background: #f7f9fb; }
+.unified-qc .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 9px; padding: 3px; background: #eef2f5; }
+.unified-qc .seg button { min-height: 32px; padding: 4px 12px; font: inherit; font-size: .82rem; border: 0; border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; }
+.unified-qc .seg button[aria-pressed="true"] { background: white; box-shadow: 0 1px 3px rgb(27 39 51 / 12%); font-weight: 650; }
+.unified-qc .qc-area { display: flex; align-items: center; gap: .4rem; margin-left: auto; font-size: .82rem; font-weight: 600; }
+.unified-qc .qc-area select { min-height: 34px; max-width: 240px; font: inherit; }
+.unified-qc-stage { position: relative; height: clamp(360px, 62vh, 720px); overflow: hidden; background: #e9eef2; }
+.qc-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.qc-status-badge { position: absolute; z-index: 4; top: 8px; left: 8px; background: rgba(255,255,255,.94); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; font-size: .82rem; font-weight: 650; pointer-events: none; }
+.unified-qc .qc-notice { position: absolute; z-index: 4; bottom: 8px; left: 8px; right: 8px; margin: 0; padding: 8px 10px; border-radius: 6px; background: #fff; color: #173550; font-size: .85rem; box-shadow: 0 2px 8px rgb(7 30 48 / 15%); }
+.unified-qc .qc-notice.qc-error { border-left: 4px solid #8a5300; }
+.unified-qc .qc-notice .btn { margin-left: .5rem; }
+.qc-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.qc-label { position: absolute; left: 0; top: 0; background: rgba(255,255,255,.93); border: 1px solid #8b99a6; border-radius: 4px; padding: 2px 6px; font-size: 11.5px; white-space: nowrap; color: var(--ink); line-height: 1.35; }
+.qc-label.hover { border-color: var(--sel); background: #fff; }
+.qc-label.tier1 { font-weight: 600; border-color: #51657a; }
+.qc-label.tier2 { border-color: #51657a; background: rgba(247,250,252,.96); }
+.qc-label.hidden-in-mode { border-style: dashed; }
+.qc-label.edge { background: rgba(240,244,248,.95); border-style: dotted; }
+.qc-label .qc-arrow { display: inline-block; margin-right: 4px; color: #0b4fb8; font-weight: 700; }
+.qc-label.sel { z-index: 3; background: var(--sel); border-color: var(--sel); color: #fff; font-size: 13px; font-weight: 700; padding: 3px 9px; box-shadow: 0 0 0 2px #fff, 0 3px 10px rgba(0,0,0,.3); }
+.qc-label.sel .qc-badge { background: rgba(255,255,255,.22); color: #fff; }
+.qc-badge { margin-left: 4px; font-size: 10px; background: #e6f4f8; color: #0b4f63; border-radius: 2px; padding: 0 3px; }
+.qc-work { margin-left: 4px; font-size: 10px; background: var(--work); color: #fff; border-radius: 8px; padding: 0 5px; }
+.qc-leaders { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.qc-leaders line { stroke: #51657a; stroke-width: 1; } .qc-leaders circle { fill: #51657a; } .qc-leaders line.sel { stroke: var(--sel); stroke-width: 2.5; }
+.unified-qc .vp-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; border-top: 1px solid var(--border); padding: .4rem .7rem; }
+.unified-qc .vp-display-tools, .unified-qc .vp-camera-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.unified-qc .vp-camera-tools button { min-height: 32px; min-width: 36px; border: 1px solid var(--border); background: white; border-radius: 6px; font: inherit; font-size: .85rem; cursor: pointer; }
+.unified-qc .check { display: inline-flex; gap: .3rem; align-items: center; font-size: .85rem; }
+.qc-container-card { border-top: 1px solid var(--border); padding: .6rem .8rem; background: #f6f2fb; }
+.qc-container-card ul { list-style: none; margin: .2rem 0 .4rem; padding-left: .8rem; }
+.qc-representation { margin: 0; padding: .45rem .8rem; border-top: 1px solid var(--border); background: #f3f8ff; }
+.unified-qc .vp-bottom { border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: start; gap: .6rem; padding: .5rem .8rem; font-size: .8rem; color: var(--ink-muted); }
+.unified-qc .vp-legend { flex: 1; min-width: 0; }
+.unified-qc .vp-legend summary { cursor: pointer; font-weight: 600; min-height: 24px; }
+.qc-legend-list { padding-left: 1rem; margin: .4rem 0; }
+.swatch { display: inline-block; width: .9em; height: .9em; border-radius: 2px; vertical-align: -1px; margin-right: .3em; }
+.swatch-paint { background: #b8262b; } .swatch-sel { background: #1677ff; } .swatch-work { background: #6941a5; }
+.vp-camera-hint { text-align: right; max-width: 22rem; }
+@media (min-width: 1500px) { .equipment-layout:has(.mechanism-drawer[open]):has(.has-viewer) { grid-template-columns: 270px minmax(0, 1fr) 430px; } }
+@media (max-width: 680px) { .unified-qc-stage { height: 360px; } .unified-qc .qc-area { flex: 1 1 100%; margin: 0; } .unified-qc .qc-area select { width: 100%; max-width: none; min-height: 44px; } .unified-qc .seg button, .unified-qc .vp-camera-tools button { min-height: 44px; min-width: 44px; } .vp-camera-hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .qc-label { transition: none; } }
+.unified-qc.no-webgl .unified-qc-stage { height: 130px; }

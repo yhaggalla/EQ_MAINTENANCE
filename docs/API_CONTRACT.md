@@ -760,3 +760,10 @@ Implemented in `src/Cict.EqMaintenance.Api/Endpoints/FileEndpoints.cs` and the h
 - `GET /fleet` adds `lifecycle=active|retired|all` (default active) and `flag=overdue`; totals are the type/search-scoped active population and are not narrowed by `status`/`flag` (D-325). It returns no ETag in P09 (D-332).
 - Current-state responses echo `equipmentId`, `scope`, `targetId` and `tab`; `special` returns open jobs plus at most 50 completed summaries (`moreCompleted`) and `openInJobs` only with `eq.jobs.view`; spare rows are reduced to an allowlist without actors/revisions (D-326).
 - `GET /fac/dashboard` filters `discipline`, `type`, `mode` (`inHouse|outsource|none`), `pic`, `q` and `focus` (`overdue|dueSoon|inProgress|completed|onHold`, lanes only). ETag/304 per D-328.
+
+## P10 implementation notes (22 November 2026)
+
+Section 4.11 is implemented (D-333..D-341):
+- `GET /equipment/{equipmentId}/scene` (`F:eq.fleet.view`): unavailable shape `{ equipmentId, available: false, reason: 'notAvailableStage1' | 'noVerifiedModel' | 'noActiveBinding' | 'modelMismatch', message }`; available shape `{ equipmentId, available: true, bindingId, bindingActivatedUtc, sceneModelVersionId, modelCode, version, revision, versionStatus, assetUrl, manifestUrl, assetSha256, assetBytes, manifestSha256, entries: [{ nodeKey, partPositionId, subInstanceId, source }], noVisualPositionIds, issues: { assetsPromoted, unboundActivePositionIds, inactiveBoundPositionIds, newerVersion: { id, version } | null } }`. Unknown equipment 404.
+- `GET /scene-model-versions/{versionId}/asset` and `/manifest` (`F:eq.fleet.view`): bytes from protected storage only; `Cache-Control: private, no-cache`, strong ETag `"<sha256>"`, `Vary: Cookie`, 304 on `If-None-Match`, `Content-Disposition: inline`. Unknown or draft version 404 `not_found`; not promoted, missing or damaged stored file 404 `file_unavailable` (no path).
+- The SPA document CSP is `connect-src 'self' blob:` (D-336).
