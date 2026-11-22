@@ -1,0 +1,1468 @@
+{
+  "batchId": "01a200ee-8422-7706-a94a-40667627d65a",
+  "outcome": "applied",
+  "sourceSha256": "954f43c9ea6b461cf4c6f5d244ee250dc193c0453348b00551e386c139af9466",
+  "counts": {
+    "created": 243
+  },
+  "items": [
+    {
+      "code": "CICT-J526A-STS",
+      "level": "model",
+      "action": "created",
+      "detail": "draft, no equipment association"
+    },
+    {
+      "code": "swl-under-spreader",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "swl-under-cargo-beam",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "rail-gauge",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "outreach",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "backreach",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "lift-height-above-rail",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "total-lift-height",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "hoist-speed-65t",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "hoist-speed-50t",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "hoist-speed-empty",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-speed",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "main-hoist-motor-power",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-motor-power",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "gantry-motor-power",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "boom-hoist-motor-power",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "rail-type",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "supply-voltage",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "supply-frequency",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "gantry-speed",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "boom-hoisting-time",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "lift-height-below-rail",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "mh-service-crane-capacity",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-acceleration-time",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "machinery-house-size",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "machinery-house-structure-weight",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "machinery-house-main-transformer",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "machinery-house-auxiliary-transformer",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "machinery-house-hv-switchgear",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "machinery-house-outdoor-a-c-units",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "machinery-house-service-hatch",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "machinery-house-fittings",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "machinery-house-fire-extinguishers",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "machinery-house-main-drives-inside",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "main-hoist-motors",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "main-hoist-reducer",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "main-hoist-high-speed-brake",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "main-hoist-low-speed-brake",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "main-hoist-high-speed-coupling",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "main-hoist-drum-coupling",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "main-hoist-wire-rope",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "main-hoist-drum",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "main-hoist-dead-wraps",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "main-hoist-alignment",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "main-hoist-limit-devices",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "main-hoist-gear-oil",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "boom-hoist-motor",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "boom-hoist-reducer",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "boom-hoist-motor-coupling",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "boom-hoist-drum-coupling",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "boom-hoist-wire-rope",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "boom-hoist-motor-brake",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "boom-hoist-drum-brake",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "boom-hoist-drum",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "boom-hoist-assembly-weight",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "boom-hoist-boom-positions",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "boom-hoist-gear-oil",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-drive-motor",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-drive-gear-box",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-drive-high-speed-brake",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-drive-high-speed-coupling",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-drive-drum-coupling",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-drive-wire-rope",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-drive-drum",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-drive-dead-wraps",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-drive-assembly-weight",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-drive-gear-oil",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "emergency-drives-hoist-boom-emergency-motor",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "emergency-drives-hoist-boom-emergency-reducer",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "emergency-drives-main-hoist-emergency",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "emergency-drives-boom-hoist-emergency",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "emergency-drives-trolley-emergency-motor",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "emergency-drives-trolley-emergency-reducer",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "emergency-drives-use",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "emergency-drives-shore-power",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "emergency-drives-system-weight",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "emergency-drives-gear-oil",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "rope-re-reeving-driving-machines",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "rope-re-reeving-motor",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "rope-re-reeving-reducer",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "rope-re-reeving-drum-speed",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "rope-re-reeving-other-parts",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "rope-re-reeving-ropes-served",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "rope-re-reeving-system-weight",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "rope-re-reeving-lubrication",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "mh-service-crane-power-supply",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "mh-service-crane-hoisting",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "mh-service-crane-hoist-rope",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "mh-service-crane-traverse",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "mh-service-crane-long-travel",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "mh-service-crane-max-wheel-load",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "mh-service-crane-span-runway",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "mh-service-crane-weight",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "compressed-air-main-pipe",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "compressed-air-outlets",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "compressed-air-leak-test",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "compressed-air-hose",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "compressed-air-system-weight",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "compressed-air-compressor-model",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "disc-brake-hydraulics-systems",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "disc-brake-hydraulics-brake-principle",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "disc-brake-hydraulics-manual-release",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "disc-brake-hydraulics-pressure-control",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-type",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-rated-load",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-twin-20-gap",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-trim-list-skew",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-operating-modes",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-slack-rope-protection",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-spreader-cable",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-routine-checks",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-spreader-trailer",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-over-height-adapter",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "headblock-weight",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "headblock-main-dimensions",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "headblock-sheaves",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "headblock-sheave-bearings",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "headblock-twistlocks",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "headblock-electrical",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "headblock-sheave-guard",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "headblock-bolt-torques",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "headblock-rope-groove",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "headblock-connection",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "cargo-beam-dimensions",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "cargo-beam-hook",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "cargo-beam-weight",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-type",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-weight",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rail-gauge-wheel-base",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-wheels",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-main-hoist-sheaves",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rope-equalizer-sheaves",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-buffers",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rope-clamp-bolts",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-interlocks",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-hoist-over-travel",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-lubrication",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-wheel-size",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-wheel-hub",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-wheel-material",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-wheel-hardness",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-wheel-inspection",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-wheel-wear-limits",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-wheel-running",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-sheaves-main-hoist-sheave",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-sheaves-bearings",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-sheaves-seals",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-sheaves-groove-wear-limits",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-sheaves-drum-groove-limit",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-sheaves-rope-support-rollers",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-cable-reel-reel-type",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-cable-reel-drum",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-cable-reel-cable-duty",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-cable-reel-motors",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-cable-reel-torque-unit",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-cable-reel-pre-reducer",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-cable-reel-brake",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-cable-reel-encoder",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-cable-reel-drive",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-cable-reel-collector",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-cable-reel-limit-switch",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-cable-reel-damper",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-cable-reel-cable",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-cable-reel-interlock",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "spreader-cable-reel-arrangement-weight",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "operator-cab-size",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "operator-cab-windows",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "operator-cab-door",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "operator-cab-controls",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rails-rail",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rails-gauge",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rails-girder-rails",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rails-boom-rails",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rails-hinge-joint",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rails-rubber-pads",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rails-steel-pads",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rails-clips",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rails-fix-blocks",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rails-end-stops",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rails-assembly-weight",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rail-fixing-clip-tightening",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rail-fixing-clip-installation",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rail-fixing-re-tightening",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rail-fixing-rail-welds",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rail-fixing-joint-at-the-hinge",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rail-fixing-joint-gap",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rail-tolerances-centre-distance",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rail-tolerances-cross-level",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rail-tolerances-lateral-deviation",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rail-tolerances-slope",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rail-tolerances-boom-girder-rail",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rail-tolerances-levelness",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rail-tolerances-annual-inspection",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rail-tolerances-rail-damage-limit",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rail-tolerances-typical-failures",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "catenary-trolleys-purpose",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "catenary-trolleys-quantity",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "catenary-trolleys-wheels",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "catenary-trolleys-rope-supports",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "catenary-trolleys-slap-blocks",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "catenary-trolleys-gauge",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "catenary-trolleys-wheel-alignment",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "catenary-trolleys-roller-clearance",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "catenary-trolleys-travel",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "catenary-trolleys-system-weight",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "catenary-trolleys-lubrication",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "catenary-ropes-boom-tip-sheaves",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "catenary-ropes-tail-tensioners",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "catenary-ropes-tension-pressure",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "catenary-ropes-reeving",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "catenary-ropes-re-reeving",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "anti-snag-tls-cylinders",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "anti-snag-tls-snag-load",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "anti-snag-tls-cylinder-positions",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "anti-snag-tls-stroke-use",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "anti-snag-tls-angles",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "anti-snag-tls-tail-sheaves",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "anti-snag-tls-snag-response",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "anti-snag-tls-position-sensing",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "anti-snag-tls-bolt-torques",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "anti-snag-tls-installation",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rope-tension-quantity",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rope-tension-cylinder",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rope-tension-sheave",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rope-tension-limit-switches",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rope-tension-function",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "trolley-rope-tension-rope-adjustment",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "multi-function-hydraulics-location",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "multi-function-hydraulics-circuits",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "multi-function-hydraulics-rope-tension-valves",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "multi-function-hydraulics-t-l-s-valves",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "multi-function-hydraulics-snag-manifold",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "tail-service-crane-hoist",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "tail-service-crane-frame",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "tail-service-crane-use",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "wire-ropes-main-hoist",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "wire-ropes-trolley",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "wire-ropes-boom-hoist",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "wire-ropes-re-adjust",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "wire-ropes-rope-clips",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "wire-ropes-lay-length",
+      "level": "definition",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "observations",
+      "level": "observation",
+      "action": "created",
+      "detail": "253"
+    },
+    {
+      "code": "groups",
+      "level": "group",
+      "action": "created",
+      "detail": "27"
+    }
+  ]
+}

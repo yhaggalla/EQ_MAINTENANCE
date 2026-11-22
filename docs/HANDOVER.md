@@ -1,5 +1,59 @@
 # Handover
 
+## P06 persistent catalogue, equipment and Admin workflows - 22 November 2026
+
+**Runtime record:** client Claude Code subagent eq-build-opus-high, model claude-opus-5-5, effort high (per agent definition). Recommended profile for P06: Claude Code claude-opus-5-5 high (matches). One interruption by an API usage limit; resumed by the orchestrator with no decision taken in between. No fallback or escalation. Exact prompt: `docs/runs/P06-20261122-0255.md`.
+
+**Outcome:** complete locally; builder checks only (no independent review). Verification reached: source review, automated tests against disposable LocalDB databases, AdminCli runs on a disposable database, and a local headless-browser walkthrough of the Admin screens against the unchanged host and a real disposable SQL Server database. Not reached: target environment, production. Nothing committed, pushed, published or deployed.
+
+**Requirement IDs:** S01, S10, S14, S19; ADM01-ADM06, SRC01-SRC06, SP01 (designation), AM05 (explicit initialization), ACC02-ACC05 (server side), DATA s3.1-s3.4, s3.8, s3.10, s12, s13, s14, s16.1. Decisions D-272..D-284.
+
+### What was built
+
+- **Schema** (`src/Cict.EqMaintenance.Infrastructure/Persistence/EqDbContext.Domain.cs`, migration `20261121215719_CatalogueEquipmentAndAccess`): catalogue, types, models, applicability, position templates, equipment with manual status and status history, main/sub instances and positions with composite FKs (a sub instance or position of another equipment, or a sub under the wrong main definition, cannot be stored), jobs/lines/events/corrections/installations/idempotency/spare-part register for P07, parameters (definitions, observations with sources, values, groups), scene models/versions/nodes/bindings/entries, Access matrix tables (CHECK: only the 13 toggleable cells), import batches. No seed rows; the P05 user projection is unchanged.
+- **AdminCli** (`src/Cict.EqMaintenance.AdminCli/Program.cs`): `import-equipment-types`, `import-mechanisms [--resolve CODE=keep-admin|take-source]`, `import-parameters`, `register-scene-version`, `seed-fixtures`; every command proves the target disposable first; none runs at startup.
+- **Importers** (`src/Cict.EqMaintenance.Infrastructure/Imports/`): mechanism import verifies checksum and invariants (16 / 43 / 41 / 048 and 063 reserved / no 10 / 061 Spreader / 062 Headblock / string codes) before writing, with per-code conflict detection over Admin edits. Parameter import keeps conflicts unresolved (gantry speed 46 vs 45.5; trolley motor 275 vs 270 via the new `assets/reference/source-map-observations.json`), labels 63 m "Not overall crane height" and creates the J526A family as a draft model without associating equipment. Scene registration validates the P03 manifest against its GLB and the catalogue (388 positions, 19 hotspots, 12 containers, 4 decorative; validated). Fixture seed: SYN-QC01/02 (388 distinct positions each), SYN-QC03, SYN-RTG01, SYN-ES01.
+- **Admin API** (`src/Cict.EqMaintenance.Api/Endpoints/AdminEndpoints.cs`, services in `src/Cict.EqMaintenance.Infrastructure/Admin/`): see API_CONTRACT "P06 implementation notes". Every write needs `admin.access`; POSTs are idempotent; updates are version-checked; refusals are problem details with stable codes. The Access matrix is read from the database (`SqlAccessOverrideProvider`, 15-second recheck, immediate in the saving process).
+- **Admin UI** (`src/eq-web/src/admin/`): Equipment (register with an explicit status choice, details, lifecycle, model association, instantiation preview, positions tree with confirm/rename/deactivate/delete-draft/spare-part designation, scene binding), Types and models (types, models, template review list with drawing and manifest sources, applicability editor, source parameters with conflict resolution), Mechanism catalogue, Spare parts and settings, Access, Audit. The prototype build shows no Admin data.
+
+### Checks run and results
+
+| Check | Result |
+| --- | --- |
+| `dotnet build Cict.EqMaintenance.sln` (warnings as errors, audit) | PASS |
+| `dotnet test --solution Cict.EqMaintenance.sln --no-build` | 282 total, 281 passed, 1 skipped (live-token test; needs a Portal run). New: `P06/CatalogueImportTests` (import, retry, refusals), `P06/CatalogueImportConflictTests` (Admin edit conflict, keep-admin / take-source), `P06/AdminWorkflowTests` (Admin-only writes, reserved/unassigned codes, explicit status and duplicate codes without partial writes, idempotent replay, template review and two QCs with distinct positions preserved after template edits, forged cross-equipment IDs refused by API and database, deactivation without breaking history, applicability per model, source conflicts and resolution, spare-part designation, scene binding), `P06/AccessMatrixTests` (defaults, ceilings, CHECK, propagation, audit, version conflict, No access), `Domain.Tests/RulesTests` |
+| Web `typecheck` / `lint` / `npm test` / `build:host` / `check:bundle` | PASS / PASS / 98/98 (3 new Admin tests) / PASS / 0 failures |
+| `tools/validate.ps1` | not started by the builder (PowerShell invocation refused by the session permission classifier); all its steps were run individually as above. Run it once before review. |
+| AdminCli on fresh disposable DB `EqMaintenanceDisposable_P06Cli` | create/check/migrate OK; types, mechanisms, parameters, scene, fixtures `applied`; each repeated: `noChange` (`docs/evidence/P06/cli/`) |
+| DB state | 16/43/41, 048+063 reserved inactive, no 10, 061 Spreader, 062 Headblock; 5 fixtures each with one linked initialization event; 0 shared position IDs; 0 parameter values, jobs, installation events, Access rows (`cli/db-state.txt`) |
+| Migration rollback | `dotnet ef database update ProvisioningLedgerAndAudit` on the disposable DB leaves the 6 P04/P05 tables, then AdminCli `migrate` restores 44 tables (`migration/rollback-check.txt`); reviewed scripts `migration/P06-forward-idempotent.sql` (38 tables, only INSERT = migrations history) and `migration/P06-rollback.sql` |
+| Admin walkthrough `node tools/p06/admin-walkthrough.mjs docs/evidence/P06/browser` | 23/23 (D1, H1, H2, B1-B20; 15 screenshots, `result.json`, `run.log`). An earlier attempt stopped after B3 without further output; its database was dropped and the run repeated |
+| Cleanup | 0 `EqMaintenanceDisposable_%` databases on LocalDB; no listeners on 5386/5387/9346; 5312 untouched; secret patterns in text evidence: 0 |
+
+Acceptance coverage at builder level: S01 (register, models, active/retired), S10 (catalogue, applicability, templates, instances, positions, bindings, specifications), S14 (source-linked parameters, conflicts, 63 m label), S19 (Access matrix ceilings, audit, propagation). Not covered: manual status changes after creation (P07), work/history (P07/P08), FAC (P08B), deployed environments.
+
+### Changed files (EQ, uncommitted)
+
+Modified: `src/Cict.EqMaintenance.AdminCli/Program.cs`, `src/Cict.EqMaintenance.Api/{Program.cs, Endpoints/Endpoints.cs, Http/ProblemWriter.cs}`, `src/Cict.EqMaintenance.Infrastructure/Persistence/{EqDbContext.cs, Migrations/EqDbContextModelSnapshot.cs}`, `src/eq-web/src/{api/client.ts, api/dataSource.ts, app/routes.tsx, styles/app.css}`, `tests/Cict.EqMaintenance.Api.IntegrationTests/TestInfrastructure.cs`, `docs/{API_CONTRACT.md, DATA_CONTRACT.md, DECISIONS.md, HANDOVER.md, IMPLEMENTATION_STATUS.md, LOCAL_DEVELOPMENT.md}`.
+New: `assets/reference/source-map-observations.json`; `src/Cict.EqMaintenance.Domain/{Common/Rules.cs, Catalogue/Mechanisms.cs, Fleet/FleetEntities.cs, Work/WorkEntities.cs, Parameters/ParameterEntities.cs, Scene/SceneEntities.cs, Access/AccessPolicy.cs, Audit/ReferenceImportBatch.cs}`; `src/Cict.EqMaintenance.Application/Abstractions/Commands.cs`; `src/Cict.EqMaintenance.Infrastructure/{Persistence/EqDbContext.Domain.cs, Persistence/Migrations/20261121215719_CatalogueEquipmentAndAccess(.Designer).cs, Admin/{Support, Requests, CatalogueAdmin, FleetAdmin, FleetAdmin.Equipment, ParameterAdmin, SceneBindingAdmin, AccessMatrix}.cs, Imports/{MechanismImporter, ReferenceImporter, SceneRegistrar, FixtureSeeder}.cs}`; `src/Cict.EqMaintenance.Api/Endpoints/AdminEndpoints.cs`; `src/eq-web/src/admin/{types.ts, common.tsx, EquipmentPages.tsx, ModelPages.tsx, OtherPages.tsx, admin.test.tsx}`; `tests/Cict.EqMaintenance.Api.IntegrationTests/P06/{P06Infrastructure, CatalogueImportTests, AdminWorkflowTests, AccessMatrixTests}.cs`; `tests/Cict.EqMaintenance.Domain.Tests/RulesTests.cs`; `tools/p06/admin-walkthrough.mjs`; `docs/evidence/P06/{cli/*, migration/*, browser/*}`. The built SPA in `src/Cict.EqMaintenance.Api/wwwroot` is ignored by git.
+
+### Open issues and impact
+
+1. Not implemented in P06: Admin-entered parameter definitions and manual observations (U1-C22 routes), an equipment-level parameter override UI (the API accepts `scopeType: equipment`), baseline installation (P07 register work), `GET /equipment/{id}/parameters` and parameter-group reads (P09/P10). Low impact for P07.
+2. SOURCE_MAP s5.3 informational rows other than U-02, and the `motorCount` / `valueInterpretation` source metadata, are not imported (D-277); a reviewed source file is needed if they should appear.
+3. The P03 manifest declares itself a draft; it is registered as validated version 1 (revision 20) because all s10.4 checks pass. The GLB is not yet in protected storage (P10).
+4. `tools/validate.ps1` was not started as a script by the builder; its steps passed individually.
+5. EF Core uses OPENJSON for list parameters, so the target SQL Server needs compatibility level 130 or later (LocalDB 2016 used here). Record for P12.
+6. The Admin UI uses the app navy/gold styling and has not been compared screen by screen with the prototype Admin views. No independent review yet.
+
+### Git
+
+EQ `main` at `41c2a51` plus the uncommitted changes above. Portal untouched. Not pushed.
+
+### Next prompt
+
+**P07** Jobs, operational status and replacements.
+
 ## R03 repeat PASS - 22 November 2026
 
 Independent reviewer Claude Code subagent eq-review-opus-xhigh (claude-opus-5-5, xhigh), read-only, prompt `docs/runs/R03-repeat-20261122-0233.md`, report `docs/evidence/R03/review-20261122-repeat-PASS.md`. Candidate EQ `8c01097`, Portal `feature/eq-maintenance-p05` `3ee9701`. VERDICT: PASS for the local candidate; deployed G1 deferred under D-269. Low items moved to P12 prerequisites (D-271): HTTPS Portal origin for the EQ host, seeder resets `IsEnabled`, capture TRX for an intermittent Identity integration failure. Next prompt: **P06**.

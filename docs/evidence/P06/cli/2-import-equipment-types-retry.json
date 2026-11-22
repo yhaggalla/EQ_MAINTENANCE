@@ -1,0 +1,28 @@
+{
+  "batchId": "01a200ee-6501-7ebe-b39d-854ff135636a",
+  "outcome": "noChange",
+  "sourceSha256": "16801e1fcc1a90994585614dd135a32517e1b97c59ba95b141301aa3442323b9",
+  "counts": {
+    "unchanged": 3
+  },
+  "items": [
+    {
+      "code": "QC",
+      "level": "type",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "RTG",
+      "level": "type",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "ES",
+      "level": "type",
+      "action": "unchanged",
+      "detail": null
+    }
+  ]
+}

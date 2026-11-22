@@ -5,6 +5,7 @@ using Cict.EqMaintenance.Api.Security;
 using Cict.EqMaintenance.Application.Abstractions;
 using Cict.EqMaintenance.Application.Access;
 using Cict.EqMaintenance.Application.Provisioning;
+using Cict.EqMaintenance.Infrastructure.Admin;
 using Cict.EqMaintenance.Infrastructure.Persistence;
 using Cict.EqMaintenance.Infrastructure.Provisioning;
 using Cict.EqMaintenance.Infrastructure.Storage;
@@ -39,7 +40,15 @@ builder.Services.AddScoped<IUserProvisioner, UserProfileProvisioner>();
 builder.Services.AddSingleton<IFileStore>(sp => new FileSystemFileStore(sp.GetRequiredService<IOptions<EqStorageOptions>>().Value.RootPath!));
 builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddSingleton<ISpaFiles, WebRootSpaFiles>();
-builder.Services.AddSingleton<IAccessOverrideProvider, NoAccessOverrides>();
+// P06: the Access matrix is stored in the database and cached per process (DATA_CONTRACT s14.3: re-read within 15 seconds).
+builder.Services.AddSingleton<IAccessOverrideProvider, SqlAccessOverrideProvider>();
+builder.Services.AddScoped<CommandRunner>();
+builder.Services.AddScoped<CatalogueAdmin>();
+builder.Services.AddScoped<FleetAdmin>();
+builder.Services.AddScoped<ParameterAdmin>();
+builder.Services.AddScoped<SceneBindingAdmin>();
+builder.Services.AddScoped<AccessMatrixAdmin>();
+builder.Services.AddScoped<AuditRead>();
 
 // ---- Authentication: the shared Portal cookie (CictEng.Auth, audience urn:cict-eng:eq-maintenance) is the only scheme ----
 builder.Services.AddEqSharedAuthentication(builder.Configuration);

@@ -1,0 +1,18 @@
+{
+  "batchId": "01a200ee-9bc2-7ecd-befc-ee500670d3bc",
+  "versionId": "01a200ee-9b54-754b-83bf-1639cf6f0e50",
+  "outcome": "applied",
+  "status": "validated",
+  "nodes": 423,
+  "nodeKinds": {
+    "decorative": 4,
+    "container": 12,
+    "position": 388,
+    "hotspot": 19
+  },
+  "errors": [],
+  "warnings": [
+    "the manifest declares itself a draft (P03 prototype revised in the U1 repair)"
+  ],
+  "manifestSha256": "d6ffea7d2652a37a29c9b018f02dd8291f336fcba4bac5c1fab5855e1d7c37ad"
+}

@@ -1,0 +1,16 @@
+{
+  "batchId": "01a200ee-a6b6-7c8d-acc8-8357cc8487e8",
+  "versionId": "01a200ee-9b54-754b-83bf-1639cf6f0e50",
+  "outcome": "noChange",
+  "status": "validated",
+  "nodes": 423,
+  "nodeKinds": {
+    "decorative": 4,
+    "container": 12,
+    "position": 388,
+    "hotspot": 19
+  },
+  "errors": [],
+  "warnings": [],
+  "manifestSha256": "d6ffea7d2652a37a29c9b018f02dd8291f336fcba4bac5c1fab5855e1d7c37ad"
+}

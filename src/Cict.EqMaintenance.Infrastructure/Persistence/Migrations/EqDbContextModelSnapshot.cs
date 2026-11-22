@@ -23,6 +23,122 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence("JobNumber", "eq");
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Access.AccessPolicyChange", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("ActorProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FeatureKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<bool>("NewIsOn")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("OccurredUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<bool>("OldIsOn")
+                        .HasColumnType("bit");
+
+                    b.Property<long>("PolicyVersion")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("RoleCode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorProfileId");
+
+                    b.HasIndex("RoleCode", "FeatureKey", "Id");
+
+                    b.ToTable("AccessPolicyChange", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_AccessPolicyChange_Toggleable", "([RoleCode] = 'eq-maintenance:management' AND [FeatureKey] = 'eq.fleet.view') OR ([RoleCode] = 'eq-maintenance:fac-team' AND [FeatureKey] = 'eq.fleet.view') OR ([RoleCode] = 'eq-maintenance:management' AND [FeatureKey] = 'eq.jobs.view') OR ([RoleCode] = 'eq-maintenance:fac-team' AND [FeatureKey] = 'eq.jobs.view') OR ([RoleCode] = 'eq-maintenance:management' AND [FeatureKey] = 'fac.dashboard.view') OR ([RoleCode] = 'eq-maintenance:eq-team' AND [FeatureKey] = 'fac.dashboard.view') OR ([RoleCode] = 'eq-maintenance:management' AND [FeatureKey] = 'fac.jobs.view') OR ([RoleCode] = 'eq-maintenance:eq-team' AND [FeatureKey] = 'fac.jobs.view') OR ([RoleCode] = 'eq-maintenance:fac-team' AND [FeatureKey] = 'fac.oneTimeJobs.add') OR ([RoleCode] = 'eq-maintenance:fac-team' AND [FeatureKey] = 'fac.masterList.manage') OR ([RoleCode] = 'eq-maintenance:management' AND [FeatureKey] = 'export.excel') OR ([RoleCode] = 'eq-maintenance:eq-team' AND [FeatureKey] = 'export.excel') OR ([RoleCode] = 'eq-maintenance:fac-team' AND [FeatureKey] = 'export.excel')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Access.AccessPolicyEntry", b =>
+                {
+                    b.Property<string>("RoleCode")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("FeatureKey")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<bool>("IsOn")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("UpdatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.HasKey("RoleCode", "FeatureKey");
+
+                    b.HasIndex("UpdatedByProfileId");
+
+                    b.ToTable("AccessPolicyEntry", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_AccessPolicyEntry_Toggleable", "([RoleCode] = 'eq-maintenance:management' AND [FeatureKey] = 'eq.fleet.view') OR ([RoleCode] = 'eq-maintenance:fac-team' AND [FeatureKey] = 'eq.fleet.view') OR ([RoleCode] = 'eq-maintenance:management' AND [FeatureKey] = 'eq.jobs.view') OR ([RoleCode] = 'eq-maintenance:fac-team' AND [FeatureKey] = 'eq.jobs.view') OR ([RoleCode] = 'eq-maintenance:management' AND [FeatureKey] = 'fac.dashboard.view') OR ([RoleCode] = 'eq-maintenance:eq-team' AND [FeatureKey] = 'fac.dashboard.view') OR ([RoleCode] = 'eq-maintenance:management' AND [FeatureKey] = 'fac.jobs.view') OR ([RoleCode] = 'eq-maintenance:eq-team' AND [FeatureKey] = 'fac.jobs.view') OR ([RoleCode] = 'eq-maintenance:fac-team' AND [FeatureKey] = 'fac.oneTimeJobs.add') OR ([RoleCode] = 'eq-maintenance:fac-team' AND [FeatureKey] = 'fac.masterList.manage') OR ([RoleCode] = 'eq-maintenance:management' AND [FeatureKey] = 'export.excel') OR ([RoleCode] = 'eq-maintenance:eq-team' AND [FeatureKey] = 'export.excel') OR ([RoleCode] = 'eq-maintenance:fac-team' AND [FeatureKey] = 'export.excel')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Access.AccessPolicyVersion", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid?>("UpdatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UpdatedByProfileId");
+
+                    b.ToTable("AccessPolicyVersion", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_AccessPolicyVersion_Single", "[Id] = 1");
+
+                            t.HasCheckConstraint("CK_AccessPolicyVersion_Version", "[Version] >= 1");
+                        });
+                });
+
             modelBuilder.Entity("Cict.EqMaintenance.Domain.Audit.AuditEntry", b =>
                 {
                     b.Property<long>("Id")
@@ -88,9 +204,1619 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OccurredUtc");
 
+                    b.HasIndex("EquipmentId", "Id");
+
                     b.HasIndex("EntityType", "EntityId", "Id");
 
                     b.ToTable("AuditEntry", "eq");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Audit.ReferenceImportBatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CompletedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("ReportJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RunBy")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("SourceName")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<string>("SourceSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("StartedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Kind", "CompletedUtc");
+
+                    b.ToTable("ReferenceImportBatch", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_ImportBatch_Kind", "[Kind] IN ('mechanisms', 'equipmentTypes', 'parameters', 'sceneVersion', 'fixtures')");
+
+                            t.HasCheckConstraint("CK_ImportBatch_Outcome", "[Outcome] IN ('applied', 'conflicts', 'noChange', 'refused')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Catalogue.MainMechanismDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("ImportedValuesHash")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int?>("SourceLine")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SourceName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("MainMechanismDefinition", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_MainDef_Code", "LEN([Code]) = 2 AND [Code] NOT LIKE '%[^0-9]%' AND [Code] <> '10' AND [Code] <> '00'");
+
+                            t.HasCheckConstraint("CK_MainDef_Origin", "[Origin] IN ('referenceImport', 'admin')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Catalogue.SubMechanismDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("ImportedValuesHash")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsReserved")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("MainDefinitionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NameDecision")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SourceDescription")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int?>("SourceLine")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SourceName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "MainDefinitionId")
+                        .HasName("AK_SubDef_Id_Main");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("MainDefinitionId");
+
+                    b.ToTable("SubMechanismDefinition", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_SubDef_Code", "LEN([Code]) = 3 AND [Code] NOT LIKE '%[^0-9]%'");
+
+                            t.HasCheckConstraint("CK_SubDef_NameDecision", "[NameDecision] IN ('preserve_source', 'user_confirmed_2026-10-21', 'admin_defined', 'admin_renamed')");
+
+                            t.HasCheckConstraint("CK_SubDef_Named", "[IsReserved] = 1 OR [Name] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_SubDef_Origin", "[Origin] IN ('referenceImport', 'admin')");
+
+                            t.HasCheckConstraint("CK_SubDef_Reserved", "[IsReserved] = 0 OR ([IsActive] = 0 AND [Name] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.EqSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FleetRefreshSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SparePartDueSoonDays")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("UpdatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UpdatedByProfileId");
+
+                    b.ToTable("EqSettings", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_EqSettings_DueSoon", "[SparePartDueSoonDays] BETWEEN 1 AND 365");
+
+                            t.HasCheckConstraint("CK_EqSettings_Refresh", "[FleetRefreshSeconds] BETWEEN 15 AND 3600");
+
+                            t.HasCheckConstraint("CK_EqSettings_Single", "[Id] = 1");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.Equipment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateOnly?>("CommissionedOn")
+                        .HasColumnType("date");
+
+                    b.Property<Guid?>("CreatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("CurrentStatus")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid?>("CurrentStatusChangeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CurrentStatusSinceUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("DataOrigin")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<Guid?>("EquipmentModelId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EquipmentTypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("LastActivityUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("Lifecycle")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("Manufacturer")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid?>("ModelAssociatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ModelAssociatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("ModelAssociationNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ModelAssociationState")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NormalizedCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<Guid?>("RetiredByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RetiredReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("RetiredUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SerialNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByProfileId");
+
+                    b.HasIndex("EquipmentModelId");
+
+                    b.HasIndex("ModelAssociatedByProfileId");
+
+                    b.HasIndex("NormalizedCode")
+                        .IsUnique();
+
+                    b.HasIndex("RetiredByProfileId");
+
+                    b.HasIndex("CurrentStatusChangeId", "Id");
+
+                    b.HasIndex("EquipmentTypeId", "Lifecycle");
+
+                    b.ToTable("Equipment", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_Equipment_Lifecycle", "[Lifecycle] IN ('active', 'retired')");
+
+                            t.HasCheckConstraint("CK_Equipment_ModelAssociation", "([ModelAssociationState] = 'unassigned' AND [EquipmentModelId] IS NULL) OR ([ModelAssociationState] = 'verified' AND [EquipmentModelId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Equipment_NormalizedCode", "[NormalizedCode] = UPPER(LTRIM(RTRIM([Code])))");
+
+                            t.HasCheckConstraint("CK_Equipment_Origin", "[DataOrigin] IN ('admin', 'referenceImport', 'developmentFixture')");
+
+                            t.HasCheckConstraint("CK_Equipment_Retired", "[Lifecycle] = 'active' OR ([RetiredUtc] IS NOT NULL AND [RetiredReason] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Equipment_Status", "[CurrentStatus] IN ('readyForOps', 'isolated')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.EquipmentModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<Guid>("EquipmentTypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<int>("TemplateRevision")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("EquipmentTypeId");
+
+                    b.ToTable("EquipmentModel", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_EquipmentModel_Origin", "[Origin] IN ('referenceImport', 'admin')");
+
+                            t.HasCheckConstraint("CK_EquipmentModel_Revision", "[TemplateRevision] >= 0");
+
+                            t.HasCheckConstraint("CK_EquipmentModel_Status", "[Status] IN ('draft', 'active', 'retired')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.EquipmentType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Code")
+                        .HasName("AK_EquipmentType_Code");
+
+                    b.ToTable("EquipmentType", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_EquipmentType_Origin", "[Origin] IN ('referenceImport', 'admin')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.MainMechanismInstance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CreatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("EquipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("MainDefinitionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "EquipmentId")
+                        .HasName("AK_MainInstance_Id_Equipment");
+
+                    b.HasAlternateKey("Id", "EquipmentId", "MainDefinitionId")
+                        .HasName("AK_MainInstance_Id_Equipment_Def");
+
+                    b.HasIndex("CreatedByProfileId");
+
+                    b.HasIndex("MainDefinitionId");
+
+                    b.HasIndex("EquipmentId", "MainDefinitionId")
+                        .IsUnique();
+
+                    b.ToTable("MainMechanismInstance", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_MainInstance_State", "[State] IN ('active', 'deactivated')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.ModelApplicability", b =>
+                {
+                    b.Property<Guid>("EquipmentModelId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SubDefinitionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("SourceReference")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid?>("UpdatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.HasKey("EquipmentModelId", "SubDefinitionId");
+
+                    b.HasIndex("SubDefinitionId");
+
+                    b.HasIndex("UpdatedByProfileId");
+
+                    b.ToTable("ModelApplicability", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_ModelApplicability_State", "[State] IN ('applicable', 'notApplicable', 'unknown')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.OperationalStatusChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("EffectiveUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("EquipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid?>("PreviousChangeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PreviousStatus")
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid?>("RecordedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("RelatedJobId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "EquipmentId")
+                        .HasName("AK_StatusChange_Id_Equipment");
+
+                    b.HasIndex("RecordedByProfileId");
+
+                    b.HasIndex("RelatedJobId");
+
+                    b.HasIndex("EquipmentId", "Sequence")
+                        .IsUnique();
+
+                    b.ToTable("OperationalStatusChange", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_StatusChange_Init", "([Kind] = 'initialization' AND [PreviousStatus] IS NULL AND [PreviousChangeId] IS NULL) OR ([Kind] = 'change' AND [PreviousStatus] IS NOT NULL AND [PreviousChangeId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_StatusChange_IsolatedReason", "[Status] <> 'isolated' OR [Reason] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_StatusChange_Kind", "[Kind] IN ('initialization', 'change')");
+
+                            t.HasCheckConstraint("CK_StatusChange_Previous", "[PreviousStatus] IS NULL OR [PreviousStatus] IN ('readyForOps', 'isolated')");
+
+                            t.HasCheckConstraint("CK_StatusChange_Sequence", "[Sequence] >= 1");
+
+                            t.HasCheckConstraint("CK_StatusChange_Status", "[Status] IN ('readyForOps', 'isolated')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.PartPosition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<Guid?>("ConfirmedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ConfirmedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("CreatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("EquipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("ExpectedLifeMonthsOverride")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsMajorSparePart")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LastEventSequence")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("MainInstanceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("NominalQuantity")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("decimal(12,3)");
+
+                    b.Property<string>("PositionKind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid?>("PositionTemplateId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SemanticKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<string>("SourceReferencesJson")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<Guid?>("SparePartTypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid>("SubInstanceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Uom")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "EquipmentId")
+                        .HasName("AK_PartPosition_Id_Equipment");
+
+                    b.HasAlternateKey("Id", "EquipmentId", "SubInstanceId", "MainInstanceId")
+                        .HasName("AK_PartPosition_Chain");
+
+                    b.HasIndex("ConfirmedByProfileId");
+
+                    b.HasIndex("CreatedByProfileId");
+
+                    b.HasIndex("PositionTemplateId");
+
+                    b.HasIndex("SparePartTypeId");
+
+                    b.HasIndex("EquipmentId", "SemanticKey")
+                        .IsUnique();
+
+                    b.HasIndex("SubInstanceId", "EquipmentId", "MainInstanceId");
+
+                    b.ToTable("PartPosition", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_PartPosition_Confirmed", "[State] = 'draft' OR [ConfirmedUtc] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_PartPosition_Kind", "[PositionKind] IN ('serialized', 'quantityLot')");
+
+                            t.HasCheckConstraint("CK_PartPosition_Life", "[ExpectedLifeMonthsOverride] IS NULL OR [ExpectedLifeMonthsOverride] BETWEEN 1 AND 600");
+
+                            t.HasCheckConstraint("CK_PartPosition_NotContainer", "[SemanticKey] NOT LIKE 'container.%'");
+
+                            t.HasCheckConstraint("CK_PartPosition_Serialized", "[PositionKind] <> 'serialized' OR ([Uom] = 'ea' AND ([NominalQuantity] IS NULL OR [NominalQuantity] = 1))");
+
+                            t.HasCheckConstraint("CK_PartPosition_SparePart", "[IsMajorSparePart] = 0 OR [SparePartTypeId] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_PartPosition_State", "[State] IN ('draft', 'active', 'deactivated')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.PositionTemplate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("DefaultUom")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("EquipmentModelId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("NominalQuantity")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("decimal(12,3)");
+
+                    b.Property<string>("PositionKind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SemanticKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SourceReferencesJson")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<Guid?>("SparePartTypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid>("SubDefinitionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SparePartTypeId");
+
+                    b.HasIndex("SubDefinitionId");
+
+                    b.HasIndex("EquipmentModelId", "SemanticKey")
+                        .IsUnique();
+
+                    b.ToTable("PositionTemplate", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_PositionTemplate_Kind", "[PositionKind] IN ('serialized', 'quantityLot')");
+
+                            t.HasCheckConstraint("CK_PositionTemplate_NotContainer", "[SemanticKey] NOT LIKE 'container.%'");
+
+                            t.HasCheckConstraint("CK_PositionTemplate_Serialized", "[PositionKind] <> 'serialized' OR [DefaultUom] = 'ea'");
+
+                            t.HasCheckConstraint("CK_PositionTemplate_Status", "[Status] IN ('draft', 'confirmed', 'deactivated')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.SparePartType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<int?>("DefaultExpectedLifeMonths")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("SparePartType", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_SparePartType_Life", "[DefaultExpectedLifeMonths] IS NULL OR [DefaultExpectedLifeMonths] BETWEEN 1 AND 600");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.SubMechanismInstance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CreatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("EquipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("InstantiatedFromTemplateRevision")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("MainDefinitionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("MainInstanceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid>("SubDefinitionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "EquipmentId")
+                        .HasName("AK_SubInstance_Id_Equipment");
+
+                    b.HasAlternateKey("Id", "EquipmentId", "MainInstanceId")
+                        .HasName("AK_SubInstance_Id_Equipment_Main");
+
+                    b.HasIndex("CreatedByProfileId");
+
+                    b.HasIndex("EquipmentId", "SubDefinitionId")
+                        .IsUnique();
+
+                    b.HasIndex("SubDefinitionId", "MainDefinitionId");
+
+                    b.HasIndex("MainInstanceId", "EquipmentId", "MainDefinitionId");
+
+                    b.ToTable("SubMechanismInstance", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_SubInstance_State", "[State] IN ('active', 'deactivated')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Parameters.ParameterDefinition", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Condition")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("DataType")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(8)");
+
+                    b.Property<Guid?>("EquipmentModelId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("MechanismCode")
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Stage1Use")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("Code");
+
+                    b.HasIndex("EquipmentModelId");
+
+                    b.ToTable("ParameterDefinition", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_ParameterDefinition_AdminScope", "[Origin] <> 'admin' OR [EquipmentModelId] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_ParameterDefinition_DataType", "[DataType] IN ('number', 'text')");
+
+                            t.HasCheckConstraint("CK_ParameterDefinition_Origin", "[Origin] IN ('referenceImport', 'componentReference', 'admin')");
+
+                            t.HasCheckConstraint("CK_ParameterDefinition_Use", "[Stage1Use] IN ('major', 'technical')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Parameters.ParameterGroup", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<Guid>("EquipmentModelId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Code");
+
+                    b.HasIndex("EquipmentModelId");
+
+                    b.ToTable("ParameterGroup", "eq");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Parameters.ParameterGroupMember", b =>
+                {
+                    b.Property<string>("GroupCode")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("ParameterCode")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("GroupCode", "ParameterCode");
+
+                    b.HasIndex("ParameterCode");
+
+                    b.ToTable("ParameterGroupMember", "eq");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Parameters.ParameterGroupTarget", b =>
+                {
+                    b.Property<string>("GroupCode")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("TargetType")
+                        .HasMaxLength(8)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(8)");
+
+                    b.Property<string>("TargetKey")
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)");
+
+                    b.HasKey("GroupCode", "TargetType", "TargetKey");
+
+                    b.ToTable("ParameterGroupTarget", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_ParameterGroupTarget_Type", "[TargetType] IN ('area', 'node')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Parameters.ParameterObservation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Condition")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("DrawingNumber")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<Guid>("EquipmentModelId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ImportBatchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("NumericValue")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("ObservationKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("ObservedBy")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<Guid?>("ObservedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ParameterCode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<int?>("PdfPage")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RecordedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("TextValue")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Verification")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ImportBatchId");
+
+                    b.HasIndex("ObservationKey")
+                        .IsUnique();
+
+                    b.HasIndex("ObservedByProfileId");
+
+                    b.HasIndex("ParameterCode");
+
+                    b.HasIndex("EquipmentModelId", "ParameterCode");
+
+                    b.ToTable("ParameterObservation", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_ParameterObservation_By", "[ObservedBy] IN ('referenceImport', 'admin')");
+
+                            t.HasCheckConstraint("CK_ParameterObservation_Value", "([NumericValue] IS NULL AND [TextValue] IS NOT NULL) OR ([NumericValue] IS NOT NULL AND [TextValue] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Parameters.ParameterObservationSource", b =>
+                {
+                    b.Property<Guid>("ObservationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DocumentNumber")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Locator")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("PdfPage")
+                        .HasColumnType("int");
+
+                    b.HasKey("ObservationId", "Ordinal");
+
+                    b.ToTable("ParameterObservationSource", "eq");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Parameters.ParameterValue", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Basis")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<string>("Condition")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<Guid>("DecidedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("DecidedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<bool>("IsCurrent")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("NumericValue")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("ParameterCode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid>("ScopeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ScopeType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid?>("SelectedObservationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SourceNote")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<Guid?>("SupersededByValueId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TextValue")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DecidedByProfileId");
+
+                    b.HasIndex("SelectedObservationId");
+
+                    b.HasIndex("ParameterCode", "ScopeType", "ScopeId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ParameterValue_Current")
+                        .HasFilter("[IsCurrent] = 1");
+
+                    b.ToTable("ParameterValue", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_ParameterValue_Basis", "[Basis] IN ('resolvedConflict', 'adminEntered', 'equipmentOverride')");
+
+                            t.HasCheckConstraint("CK_ParameterValue_Scope", "[ScopeType] IN ('equipmentModel', 'equipment')");
+
+                            t.HasCheckConstraint("CK_ParameterValue_Value", "([NumericValue] IS NULL AND [TextValue] IS NOT NULL) OR ([NumericValue] IS NOT NULL AND [TextValue] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Scene.EquipmentSceneBinding", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ActivatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ActivatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("CreatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("EquipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid>("SceneModelVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("ValidationReportJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "EquipmentId")
+                        .HasName("AK_SceneBinding_Id_Equipment");
+
+                    b.HasIndex("ActivatedByProfileId");
+
+                    b.HasIndex("CreatedByProfileId");
+
+                    b.HasIndex("EquipmentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_SceneBinding_OneActive")
+                        .HasFilter("[Status] = 'active'");
+
+                    b.HasIndex("SceneModelVersionId");
+
+                    b.ToTable("EquipmentSceneBinding", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_SceneBinding_Status", "[Status] IN ('draft', 'active', 'superseded')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Scene.SceneBindingEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BindingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EquipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("NodeKey")
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid?>("PartPositionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid?>("SubInstanceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BindingId", "EquipmentId");
+
+                    b.HasIndex("BindingId", "NodeKey")
+                        .IsUnique()
+                        .HasFilter("[NodeKey] IS NOT NULL");
+
+                    b.HasIndex("BindingId", "PartPositionId")
+                        .IsUnique()
+                        .HasFilter("[PartPositionId] IS NOT NULL");
+
+                    b.HasIndex("PartPositionId", "EquipmentId");
+
+                    b.HasIndex("SubInstanceId", "EquipmentId");
+
+                    b.ToTable("SceneBindingEntry", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_SceneBindingEntry_NoVisual", "([Source] = 'noVisual' AND [NodeKey] IS NULL) OR ([Source] <> 'noVisual' AND [NodeKey] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_SceneBindingEntry_Source", "[Source] IN ('exactKey', 'adminMapping', 'noVisual')");
+
+                            t.HasCheckConstraint("CK_SceneBindingEntry_Target", "([PartPositionId] IS NOT NULL AND [SubInstanceId] IS NULL) OR ([PartPositionId] IS NULL AND [SubInstanceId] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Scene.SceneModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<Guid>("EquipmentModelId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("EquipmentModelId");
+
+                    b.ToTable("SceneModel", "eq");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Scene.SceneModelVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long?>("AssetBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("AssetSha256")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("BoundsJson")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<string>("GeneratorJson")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int?>("ManifestRevision")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ManifestSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("RegisteredUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("SceneModelId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SourcePath")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<int?>("TriangleCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Units")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(8)");
+
+                    b.Property<Guid?>("ValidatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ValidatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("ValidationReportJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ValidatedByProfileId");
+
+                    b.HasIndex("SceneModelId", "Version")
+                        .IsUnique();
+
+                    b.ToTable("SceneModelVersion", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_SceneModelVersion_Status", "[Status] IN ('draft', 'validated', 'active', 'retired')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Scene.SceneNode", b =>
+                {
+                    b.Property<Guid>("SceneModelVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("NodeKey")
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<string>("BoundsJson")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("MainCode")
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("ModesJson")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ParentNodeKey")
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<int?>("PickPriority")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Pickable")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PositionKind")
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("ProvenanceJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SubCode")
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("Uom")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.HasKey("SceneModelVersionId", "NodeKey");
+
+                    b.ToTable("SceneNode", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_SceneNode_Kind", "[Kind] IN ('position', 'hotspot', 'container', 'decorative')");
+                        });
                 });
 
             modelBuilder.Entity("Cict.EqMaintenance.Domain.Users.ProvisioningEvent", b =>
@@ -238,6 +1964,1176 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.IdempotencyRecord", b =>
+                {
+                    b.Property<Guid>("ActorProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("Key")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<DateTime>("ExpiresUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("ResponseBodyJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ResponseStatus")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TargetId")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("ActorProfileId", "Key");
+
+                    b.HasIndex("ExpiresUtc");
+
+                    b.ToTable("IdempotencyRecord", "eq");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.Installation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ClosedByEventId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("ClosedOn")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("EquipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("InstalledByEventId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("InstalledOn")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("InstalledQuantity")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("decimal(12,3)");
+
+                    b.Property<string>("ItemDescription")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Manufacturer")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ModelOrPartNumber")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("PartPositionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PositionKind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<decimal>("RemainingQuantity")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("decimal(12,3)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SerialNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("Uom")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClosedByEventId");
+
+                    b.HasIndex("InstalledByEventId");
+
+                    b.HasIndex("PartPositionId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Installation_OneOpenSerialized")
+                        .HasFilter("[State] = 'open' AND [PositionKind] = 'serialized'");
+
+                    b.HasIndex("PartPositionId", "EquipmentId");
+
+                    b.ToTable("Installation", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_Installation_Kind", "[PositionKind] IN ('serialized', 'quantityLot')");
+
+                            t.HasCheckConstraint("CK_Installation_Quantity", "[InstalledQuantity] > 0 AND [RemainingQuantity] >= 0 AND [RemainingQuantity] <= [InstalledQuantity]");
+
+                            t.HasCheckConstraint("CK_Installation_Serialized", "[PositionKind] <> 'serialized' OR ([InstalledQuantity] = 1 AND [Uom] = 'ea')");
+
+                            t.HasCheckConstraint("CK_Installation_State", "[State] IN ('open', 'closed', 'voided')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.InstallationEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("BusinessDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("EquipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("InstalledInstallationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<Guid>("PartPositionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("RecordedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("RecordedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("RemovedInstallationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RemovedItemDescription")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("RemovedItemKnown")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("RemovedItemSerial")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal?>("RemovedQuantity")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("decimal(12,3)");
+
+                    b.Property<Guid?>("ReplacementLineId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("SparePartEntryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("VoidedByCorrectionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("VoidedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstalledInstallationId");
+
+                    b.HasIndex("RecordedByProfileId");
+
+                    b.HasIndex("RemovedInstallationId");
+
+                    b.HasIndex("ReplacementLineId");
+
+                    b.HasIndex("SparePartEntryId");
+
+                    b.HasIndex("VoidedByCorrectionId");
+
+                    b.HasIndex("PartPositionId", "EquipmentId");
+
+                    b.HasIndex("PartPositionId", "Sequence")
+                        .IsUnique();
+
+                    b.ToTable("InstallationEvent", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_InstallationEvent_Kind", "[Kind] IN ('replacement', 'baselineRecorded', 'conditionReplacement')");
+
+                            t.HasCheckConstraint("CK_InstallationEvent_Line", "([Kind] = 'replacement' AND [ReplacementLineId] IS NOT NULL) OR ([Kind] <> 'replacement' AND [ReplacementLineId] IS NULL)");
+
+                            t.HasCheckConstraint("CK_InstallationEvent_Sequence", "[Sequence] >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.Job", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid?>("CancelledByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CancelledUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("CompletedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("CompletedOn")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("CompletedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("CompletionNote")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<Guid>("CreatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<Guid?>("DisplayChangedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("DisplayChangedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("EquipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EquipmentTypeCode")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<bool>("IsCancelled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid?>("MainInstanceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<Guid?>("PartPositionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("PlannedOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Priority")
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("ProgressNote")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int?>("ProgressPercent")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly?>("ProgressUpdatedOn")
+                        .HasColumnType("date");
+
+                    b.Property<int>("ReopenCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ResponsiblePerson")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<bool>("ShowOnDashboard")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<Guid?>("SubInstanceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TargetLevel")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("WorkStatus")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CancelledByProfileId");
+
+                    b.HasIndex("CompletedByProfileId");
+
+                    b.HasIndex("CreatedByProfileId");
+
+                    b.HasIndex("DisplayChangedByProfileId");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
+
+                    b.HasIndex("EquipmentId", "WorkStatus");
+
+                    b.HasIndex("EquipmentTypeCode", "WorkStatus");
+
+                    b.HasIndex("MainInstanceId", "EquipmentId");
+
+                    b.HasIndex("SubInstanceId", "EquipmentId", "MainInstanceId");
+
+                    b.HasIndex("PartPositionId", "EquipmentId", "SubInstanceId", "MainInstanceId");
+
+                    b.ToTable("Job", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_Job_Cancel", "[IsCancelled] = 0 OR ([CancelledUtc] IS NOT NULL AND [CancellationReason] IS NOT NULL AND [WorkStatus] <> 'completed')");
+
+                            t.HasCheckConstraint("CK_Job_Completed", "[WorkStatus] <> 'completed' OR ([CompletedOn] IS NOT NULL AND [CompletedUtc] IS NOT NULL AND [CompletedByProfileId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Job_Kind", "[Kind] IN ('repair', 'replacement', 'project')");
+
+                            t.HasCheckConstraint("CK_Job_Priority", "[Priority] IS NULL OR [Priority] IN ('low', 'normal', 'high')");
+
+                            t.HasCheckConstraint("CK_Job_Progress", "[ProgressPercent] IS NULL OR [ProgressPercent] BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("CK_Job_Scope", "([EquipmentId] IS NOT NULL AND [EquipmentTypeCode] IS NULL) OR ([EquipmentId] IS NULL AND [EquipmentTypeCode] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Job_Target", "([TargetLevel] = 'equipment' AND [MainInstanceId] IS NULL AND [SubInstanceId] IS NULL AND [PartPositionId] IS NULL) OR ([TargetLevel] = 'main' AND [MainInstanceId] IS NOT NULL AND [SubInstanceId] IS NULL AND [PartPositionId] IS NULL) OR ([TargetLevel] = 'sub' AND [MainInstanceId] IS NOT NULL AND [SubInstanceId] IS NOT NULL AND [PartPositionId] IS NULL) OR ([TargetLevel] = 'part' AND [MainInstanceId] IS NOT NULL AND [SubInstanceId] IS NOT NULL AND [PartPositionId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Job_TypeScopeTarget", "[EquipmentId] IS NOT NULL OR ([TargetLevel] = 'equipment')");
+
+                            t.HasCheckConstraint("CK_Job_WorkStatus", "[WorkStatus] IN ('pending', 'current', 'completed')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.JobCorrection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActorProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ItemsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("OccurredUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorProfileId");
+
+                    b.HasIndex("JobId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("JobCorrection", "eq");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.JobStatusEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActorProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("BusinessDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("FromStatus")
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<DateTime>("OccurredUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<int?>("Percent")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PreviousPercent")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("ToStatus")
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorProfileId");
+
+                    b.HasIndex("JobId", "OccurredUtc");
+
+                    b.ToTable("JobStatusEvent", "eq");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.ReplacementLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CommittedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("ConditionRemarks")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<Guid>("EquipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ExpectedCurrentInstallationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("InstallationEventId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ItemDescription")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Manufacturer")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("ModelOrPartNumber")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<Guid>("PartPositionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("decimal(12,3)");
+
+                    b.Property<string>("RemovedItemDescription")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("RemovedItemKnown")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("RemovedItemSerial")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal?>("RemovedQuantity")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("decimal(12,3)");
+
+                    b.Property<DateOnly>("ReplacedOn")
+                        .HasColumnType("date");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SerialNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("Uom")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstallationEventId");
+
+                    b.HasIndex("JobId", "PartPositionId")
+                        .IsUnique()
+                        .HasFilter("[State] = 'committed'");
+
+                    b.HasIndex("PartPositionId", "EquipmentId");
+
+                    b.ToTable("ReplacementLine", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_ReplacementLine_Mode", "[Mode] IN ('full', 'partial')");
+
+                            t.HasCheckConstraint("CK_ReplacementLine_Quantity", "[Quantity] > 0");
+
+                            t.HasCheckConstraint("CK_ReplacementLine_State", "[State] IN ('committed', 'voided')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.SparePartCondition", b =>
+                {
+                    b.Property<Guid>("PartPositionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Brand")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Condition")
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid?>("CurrentInstallationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EquipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ItemDescription")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid?>("LastJobId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("LastReplacementLineId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("LastSource")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<string>("ModelOrPartNumber")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateOnly?>("ReplacedOn")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("ReplacedPartial")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SerialNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid?>("UpdatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.HasKey("PartPositionId");
+
+                    b.HasIndex("CurrentInstallationId");
+
+                    b.HasIndex("UpdatedByProfileId");
+
+                    b.HasIndex("PartPositionId", "EquipmentId");
+
+                    b.ToTable("SparePartCondition", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_SparePartCondition_Condition", "[Condition] IS NULL OR [Condition] IN ('original', 'replaced')");
+
+                            t.HasCheckConstraint("CK_SparePartCondition_Dates", "([Condition] IS NULL) OR ([Condition] = 'replaced' AND [ReplacedOn] IS NOT NULL) OR ([Condition] = 'original' AND [ReplacedOn] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.SparePartConditionHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ActorProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AfterJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BeforeJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("EquipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("InstallationEventId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("JobCorrectionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("JobId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("OccurredUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("PartPositionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid?>("ReplacementLineId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorProfileId");
+
+                    b.HasIndex("JobCorrectionId");
+
+                    b.HasIndex("JobId");
+
+                    b.HasIndex("PartPositionId", "EquipmentId");
+
+                    b.HasIndex("PartPositionId", "Revision")
+                        .IsUnique();
+
+                    b.ToTable("SparePartConditionHistory", "eq");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Access.AccessPolicyChange", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ActorProfileId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Access.AccessPolicyEntry", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Access.AccessPolicyVersion", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Catalogue.SubMechanismDefinition", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Catalogue.MainMechanismDefinition", "Main")
+                        .WithMany()
+                        .HasForeignKey("MainDefinitionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Main");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.EqSettings", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.Equipment", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.EquipmentModel", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentModelId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.EquipmentType", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentTypeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ModelAssociatedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("RetiredByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.OperationalStatusChange", null)
+                        .WithMany()
+                        .HasForeignKey("CurrentStatusChangeId", "Id")
+                        .HasPrincipalKey("Id", "EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Equipment_CurrentStatusChange");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.EquipmentModel", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.EquipmentType", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentTypeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.MainMechanismInstance", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.Equipment", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Catalogue.MainMechanismDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("MainDefinitionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.ModelApplicability", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.EquipmentModel", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentModelId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Catalogue.SubMechanismDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("SubDefinitionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.OperationalStatusChange", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.Equipment", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("RecordedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.Job", null)
+                        .WithMany()
+                        .HasForeignKey("RelatedJobId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.PartPosition", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ConfirmedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.Equipment", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.PositionTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("PositionTemplateId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.SparePartType", null)
+                        .WithMany()
+                        .HasForeignKey("SparePartTypeId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.SubMechanismInstance", null)
+                        .WithMany()
+                        .HasForeignKey("SubInstanceId", "EquipmentId", "MainInstanceId")
+                        .HasPrincipalKey("Id", "EquipmentId", "MainInstanceId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_PartPosition_SubInstance_Chain");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.PositionTemplate", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.EquipmentModel", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentModelId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.SparePartType", null)
+                        .WithMany()
+                        .HasForeignKey("SparePartTypeId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Catalogue.SubMechanismDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("SubDefinitionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.SubMechanismInstance", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.Equipment", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Catalogue.SubMechanismDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("SubDefinitionId", "MainDefinitionId")
+                        .HasPrincipalKey("Id", "MainDefinitionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_SubInstance_SubDefinition_Parent");
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.MainMechanismInstance", null)
+                        .WithMany()
+                        .HasForeignKey("MainInstanceId", "EquipmentId", "MainDefinitionId")
+                        .HasPrincipalKey("Id", "EquipmentId", "MainDefinitionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_SubInstance_MainInstance_Chain");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Parameters.ParameterDefinition", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.EquipmentModel", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentModelId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Parameters.ParameterGroup", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.EquipmentModel", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentModelId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Parameters.ParameterGroupMember", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Parameters.ParameterGroup", null)
+                        .WithMany()
+                        .HasForeignKey("GroupCode")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Parameters.ParameterDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("ParameterCode")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Parameters.ParameterGroupTarget", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Parameters.ParameterGroup", null)
+                        .WithMany()
+                        .HasForeignKey("GroupCode")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Parameters.ParameterObservation", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.EquipmentModel", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentModelId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Audit.ReferenceImportBatch", null)
+                        .WithMany()
+                        .HasForeignKey("ImportBatchId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ObservedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Parameters.ParameterDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("ParameterCode")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Parameters.ParameterObservationSource", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Parameters.ParameterObservation", null)
+                        .WithMany("Sources")
+                        .HasForeignKey("ObservationId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Parameters.ParameterValue", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("DecidedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Parameters.ParameterDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("ParameterCode")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Parameters.ParameterObservation", null)
+                        .WithMany()
+                        .HasForeignKey("SelectedObservationId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Scene.EquipmentSceneBinding", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ActivatedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.Equipment", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Scene.SceneModelVersion", null)
+                        .WithMany()
+                        .HasForeignKey("SceneModelVersionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Scene.SceneBindingEntry", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Scene.EquipmentSceneBinding", null)
+                        .WithMany()
+                        .HasForeignKey("BindingId", "EquipmentId")
+                        .HasPrincipalKey("Id", "EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_SceneBindingEntry_Binding_Equipment");
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.PartPosition", null)
+                        .WithMany()
+                        .HasForeignKey("PartPositionId", "EquipmentId")
+                        .HasPrincipalKey("Id", "EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_SceneBindingEntry_PartPosition_Equipment");
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.SubMechanismInstance", null)
+                        .WithMany()
+                        .HasForeignKey("SubInstanceId", "EquipmentId")
+                        .HasPrincipalKey("Id", "EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_SceneBindingEntry_SubInstance_Equipment");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Scene.SceneModel", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.EquipmentModel", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentModelId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Scene.SceneModelVersion", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Scene.SceneModel", null)
+                        .WithMany()
+                        .HasForeignKey("SceneModelId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ValidatedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Scene.SceneNode", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Scene.SceneModelVersion", null)
+                        .WithMany()
+                        .HasForeignKey("SceneModelVersionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Cict.EqMaintenance.Domain.Users.UserProfileRole", b =>
                 {
                     b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
@@ -245,6 +3141,242 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ProfileId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.IdempotencyRecord", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ActorProfileId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.Installation", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.InstallationEvent", null)
+                        .WithMany()
+                        .HasForeignKey("ClosedByEventId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Installation_ClosedByEvent");
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.InstallationEvent", null)
+                        .WithMany()
+                        .HasForeignKey("InstalledByEventId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Installation_InstalledByEvent");
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.PartPosition", null)
+                        .WithMany()
+                        .HasForeignKey("PartPositionId", "EquipmentId")
+                        .HasPrincipalKey("Id", "EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_Installation_PartPosition_Equipment");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.InstallationEvent", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.Installation", null)
+                        .WithMany()
+                        .HasForeignKey("InstalledInstallationId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_InstallationEvent_InstalledInstallation");
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("RecordedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.Installation", null)
+                        .WithMany()
+                        .HasForeignKey("RemovedInstallationId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_InstallationEvent_RemovedInstallation");
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.ReplacementLine", null)
+                        .WithMany()
+                        .HasForeignKey("ReplacementLineId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_InstallationEvent_ReplacementLine");
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.SparePartConditionHistory", null)
+                        .WithMany()
+                        .HasForeignKey("SparePartEntryId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.JobCorrection", null)
+                        .WithMany()
+                        .HasForeignKey("VoidedByCorrectionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.PartPosition", null)
+                        .WithMany()
+                        .HasForeignKey("PartPositionId", "EquipmentId")
+                        .HasPrincipalKey("Id", "EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_InstallationEvent_PartPosition_Equipment");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.Job", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("CancelledByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("CompletedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("DisplayChangedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.Equipment", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.EquipmentType", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentTypeCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.MainMechanismInstance", null)
+                        .WithMany()
+                        .HasForeignKey("MainInstanceId", "EquipmentId")
+                        .HasPrincipalKey("Id", "EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Job_MainInstance_Equipment");
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.SubMechanismInstance", null)
+                        .WithMany()
+                        .HasForeignKey("SubInstanceId", "EquipmentId", "MainInstanceId")
+                        .HasPrincipalKey("Id", "EquipmentId", "MainInstanceId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Job_SubInstance_Chain");
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.PartPosition", null)
+                        .WithMany()
+                        .HasForeignKey("PartPositionId", "EquipmentId", "SubInstanceId", "MainInstanceId")
+                        .HasPrincipalKey("Id", "EquipmentId", "SubInstanceId", "MainInstanceId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Job_PartPosition_Chain");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.JobCorrection", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ActorProfileId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.Job", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.JobStatusEvent", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ActorProfileId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.Job", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.ReplacementLine", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.InstallationEvent", null)
+                        .WithMany()
+                        .HasForeignKey("InstallationEventId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.Job", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.PartPosition", null)
+                        .WithMany()
+                        .HasForeignKey("PartPositionId", "EquipmentId")
+                        .HasPrincipalKey("Id", "EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ReplacementLine_PartPosition_Equipment");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.SparePartCondition", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.Installation", null)
+                        .WithMany()
+                        .HasForeignKey("CurrentInstallationId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.PartPosition", null)
+                        .WithMany()
+                        .HasForeignKey("PartPositionId", "EquipmentId")
+                        .HasPrincipalKey("Id", "EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_SparePartCondition_PartPosition_Equipment");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.SparePartConditionHistory", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ActorProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.JobCorrection", null)
+                        .WithMany()
+                        .HasForeignKey("JobCorrectionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.Job", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.PartPosition", null)
+                        .WithMany()
+                        .HasForeignKey("PartPositionId", "EquipmentId")
+                        .HasPrincipalKey("Id", "EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_SparePartHistory_PartPosition_Equipment");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Parameters.ParameterObservation", b =>
+                {
+                    b.Navigation("Sources");
                 });
 
             modelBuilder.Entity("Cict.EqMaintenance.Domain.Users.UserProfile", b =>

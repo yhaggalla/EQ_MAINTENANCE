@@ -4,6 +4,9 @@ import type { Session } from '../api/types';
 import { Feature } from './features';
 import { Landing, RequireFeature, ShellLayout } from './Shell';
 import { NotFoundState } from './states';
+import { EquipmentDetailPage, EquipmentListPage } from '../admin/EquipmentPages';
+import { ModelDetailPage, ModelsPage } from '../admin/ModelPages';
+import { AccessPage, AdminLayout, AuditPage, CataloguePage, SparePartsPage } from '../admin/OtherPages';
 
 function useSessionContext(): Session {
   return useOutletContext<Session>();
@@ -23,6 +26,16 @@ function SectionPage({ title, feature, phase, detail }: { title: string; feature
           {detail ?? 'This part of the application is built in a later phase.'} Planned for {phase}. No data is shown here in the foundation build.
         </p>
       </section>
+    </RequireFeature>
+  );
+}
+
+/** Admin pages need admin.access; the server enforces the same feature on every Admin endpoint. */
+function AdminGate() {
+  const session = useSessionContext();
+  return (
+    <RequireFeature feature={Feature.AdminAccess} session={session}>
+      <AdminLayout />
     </RequireFeature>
   );
 }
@@ -64,15 +77,30 @@ export function buildRoutes(banner?: ReactNode): RouteObject[] {
         { path: 'fac/jobs', element: page('FAC Jobs', Feature.FacJobsView, 'P08B') },
         { path: 'fac/jobs/:jobId', element: page('FAC job', Feature.FacJobsView, 'P08B') },
 
-        { path: 'admin/access', element: page('Access matrix', Feature.AdminAccess, 'P06') },
-        { path: 'admin/eq/*', element: page('EQ settings', Feature.AdminAccess, 'P06') },
-        { path: 'admin/fac/*', element: page('FAC settings', Feature.AdminAccess, 'P08') },
+        {
+          path: 'admin',
+          element: <AdminGate />,
+          children: [
+            { index: true, element: <Navigate to="/admin/eq/equipment" replace /> },
+            { path: 'access', element: <AccessPage /> },
+            { path: 'eq', element: <Navigate to="/admin/eq/equipment" replace /> },
+            { path: 'eq/equipment', element: <EquipmentListPage /> },
+            { path: 'eq/equipment/:equipmentId', element: <EquipmentDetailPage /> },
+            { path: 'eq/models', element: <ModelsPage /> },
+            { path: 'eq/models/:modelId', element: <ModelDetailPage /> },
+            { path: 'eq/models/:modelId/:part', element: <ModelDetailPage /> },
+            { path: 'eq/catalogue', element: <CataloguePage /> },
+            { path: 'eq/spare-parts', element: <SparePartsPage /> },
+            { path: 'eq/audit', element: <AuditPage /> },
+            { path: 'eq/*', element: <NotFoundState /> },
+            { path: 'fac/*', element: page('FAC settings', Feature.AdminAccess, 'P08B') },
+          ],
+        },
 
         { path: 'fleet', element: <Legacy to={() => '/eq/fleet'} /> },
         { path: 'equipment/:equipmentId', element: <Legacy to={(p) => `/eq/equipment/${p.equipmentId ?? ''}`} /> },
         { path: 'jobs', element: <Legacy to={() => '/eq/jobs/special'} /> },
         { path: 'jobs/:jobId', element: <Legacy to={(p) => `/eq/jobs/special/${p.jobId ?? ''}`} /> },
-        { path: 'admin/:area', element: <Legacy to={(p) => `/admin/eq/${p.area ?? ''}`} /> },
 
         { path: '*', element: <NotFoundState /> },
       ],

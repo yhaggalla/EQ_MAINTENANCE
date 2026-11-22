@@ -83,3 +83,54 @@ code { font-family: var(--mono); font-size: 0.9em; }
   .user-chip { width: 100%; justify-content: space-between; }
   .brand-name { font-size: 0.9rem; }
 }
+
+/* ---- Admin (P06). Same navy/gold language as the reviewed prototype; text-first, keyboard reachable. ---- */
+.admin-shell { display: flex; flex-direction: column; gap: 0.75rem; }
+.admin-subnav { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+.admin-subnav a { color: var(--navy-800); text-decoration: none; padding: 0.3rem 0.75rem; border-radius: 999px; font-weight: 600; font-size: 0.9rem; }
+.admin-subnav a.active { background: var(--navy-700); color: #fff; }
+.admin-page h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.admin-page h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+.admin-page h3 { font-size: 1rem; margin: 0 0 0.5rem; }
+.admin-card, .admin-subcard { background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem; margin: 0.75rem 0; box-shadow: 0 1px 4px rgb(7 30 48 / 6%); }
+.admin-subcard { background: var(--page); }
+.admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.6rem 1rem; }
+.admin-field { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.9rem; }
+.admin-label { font-weight: 600; }
+.admin-hint { color: var(--ink-muted); font-size: 0.8rem; }
+.admin-field input, .admin-field select, .admin-field textarea, .admin-table input, .admin-table select, .admin-table textarea, .reason-inline input {
+  font: inherit; padding: 0.35rem 0.5rem; border: 1px solid #b7c7d4; border-radius: 0.4rem; background: #fff; color: var(--ink); min-width: 0; }
+.admin-table textarea { width: 100%; min-height: 4rem; }
+.narrow { width: 6.5rem; }
+.admin-toolbar, .admin-actions, .admin-inline-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 0.75rem; margin: 0.6rem 0; }
+.admin-status-choice { border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.6rem 0.8rem; margin: 0.75rem 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: flex-end; }
+.admin-status-choice legend { font-weight: 700; padding: 0 0.3rem; }
+.admin-check { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: 0.75rem; }
+.admin-table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 0.9rem; }
+.admin-table th, .admin-table td { border-bottom: 1px solid var(--border); padding: 0.45rem 0.5rem; text-align: left; vertical-align: top; }
+.admin-table thead th { background: #eaf1f6; color: var(--navy-900); position: sticky; top: 0; }
+.admin-table.compact th, .admin-table.compact td { padding: 0.3rem 0.45rem; }
+.admin-table .row-conflict { background: var(--warn-bg); }
+.admin-row-actions { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.admin-tree { margin: 0.4rem 0; border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.35rem 0.6rem; background: var(--surface); }
+.admin-tree > summary, .admin-tree-sub > summary { cursor: pointer; font-weight: 600; padding: 0.2rem 0; }
+.admin-tree-sub { margin: 0.3rem 0 0.3rem 1rem; }
+.admin-problem { margin: 0.5rem 0; padding: 0.5rem 0.75rem; border: 1px solid #e08a93; background: var(--danger-bg); color: var(--danger); border-radius: 0.5rem; font-size: 0.9rem; }
+.admin-problem ul { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+.admin-note { background: var(--warn-bg); color: var(--warn); border-radius: 0.5rem; padding: 0.4rem 0.7rem; }
+.reason-inline { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+.small { font-size: 0.82rem; }
+.mono-wrap { font-family: var(--mono); word-break: break-all; max-width: 28rem; }
+.btn-danger { border-color: var(--danger); color: var(--danger); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.badge { display: inline-block; border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.78rem; font-weight: 700; }
+.badge-readyForOps { background: #dff3e4; color: #145c2b; }
+.badge-isolated { background: #fde4e4; color: #8a1c1c; }
+.pill { display: inline-block; border-radius: 999px; padding: 0.05rem 0.5rem; font-size: 0.75rem; font-weight: 600; background: #e6edf3; color: var(--navy-900); }
+.pill-ok { background: #dff3e4; color: #145c2b; }
+.pill-warn { background: var(--warn-bg); color: var(--warn); }
+.pill-muted { background: #eef1f4; color: var(--ink-muted); }
+.pill-danger { background: var(--danger-bg); color: var(--danger); }
+.access-matrix td, .access-matrix th { text-align: center; }
+.access-matrix th[scope='row'] { text-align: left; }
+@media (max-width: 760px) { .admin-table { display: block; overflow-x: auto; } }

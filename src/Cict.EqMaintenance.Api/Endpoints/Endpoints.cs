@@ -26,6 +26,9 @@ public static class EqEndpoints
         // GET /session needs only EqSession so a user with every tab switched off still reaches the No-access page (ACC05).
         api.MapGet("/session", SessionAsync).RequireAuthorization(EqPolicies.Session);
 
+        // P06: catalogue reads and the Admin configuration API (feature policies on every route).
+        app.MapEqAdmin();
+
         foreach (var module in app.ServiceProvider.GetServices<IEndpointModule>()) module.Map(app);
 
         // Server-to-server convergence from the Portal (API_CONTRACT s5). Mapped only when enabled with a runtime credential;

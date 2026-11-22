@@ -1,0 +1,22 @@
+{
+  "batchId": "01a200ee-c6d1-79c1-bb87-8217bcfbcca3",
+  "outcome": "noChange",
+  "equipment": [
+    "SYN-ES01",
+    "SYN-QC01",
+    "SYN-QC02",
+    "SYN-QC03",
+    "SYN-RTG01"
+  ],
+  "positionsPerEquipment": {
+    "SYN-ES01": 0,
+    "SYN-QC01": 388,
+    "SYN-QC02": 388,
+    "SYN-QC03": 0,
+    "SYN-RTG01": 0
+  },
+  "sharedPositionIds": false,
+  "steps": [
+    "fixture equipment already present; nothing changed"
+  ]
+}

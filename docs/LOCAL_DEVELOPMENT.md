@@ -36,3 +36,23 @@ Provisioning stays disabled (`EqProvisioning:Enabled=false`). There is no startu
 
 The host has no sign-in: every protected endpoint answers 401 (fail closed). Only health, the SPA shell, static assets and problem responses work. Authenticated behaviour is proven by the automated test
 host (header-based test authentication that exists only in `tests/Cict.EqMaintenance.Api.IntegrationTests`).
+
+## Reference data, fixtures and Admin walkthrough (P06)
+
+All commands need `ConnectionStrings__EqMaintenance` pointing at a marked `EqMaintenanceDisposable_*` database on a local server
+(`tools\eq-local.ps1 DbCreate` / `DbMigrate` create one). Run from the repository root (or pass `--root`):
+
+```
+dotnet run --project src/Cict.EqMaintenance.AdminCli -- import-equipment-types
+dotnet run --project src/Cict.EqMaintenance.AdminCli -- import-mechanisms        # [--resolve 011=keep-admin|take-source]; exit 4 = conflicts left
+dotnet run --project src/Cict.EqMaintenance.AdminCli -- import-parameters
+dotnet run --project src/Cict.EqMaintenance.AdminCli -- register-scene-version   # [--dir artifacts/models/cict-j526a-sts-scene/1]
+dotnet run --project src/Cict.EqMaintenance.AdminCli -- seed-fixtures            # optional synthetic SYN-* set, disposable only
+```
+
+Every command is idempotent and prints a JSON report; none runs at host startup. Reviewed migration SQL and rollback:
+`docs/evidence/P06/migration/`.
+
+`node tools/p06/admin-walkthrough.mjs <outDir>` (after a Debug build and `npm run build:host`) creates its own disposable database,
+starts the unchanged host on 127.0.0.1:5387 behind a test-only issuer stand-in on 5386, drives the Admin screens in headless Chrome
+(CDP 9346), then stops everything and drops the database. Keys, credentials and tokens stay in memory and are never printed.

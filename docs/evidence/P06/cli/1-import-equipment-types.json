@@ -1,0 +1,28 @@
+{
+  "batchId": "01a200ee-5be5-77da-95cf-2d80ae5375d5",
+  "outcome": "applied",
+  "sourceSha256": "16801e1fcc1a90994585614dd135a32517e1b97c59ba95b141301aa3442323b9",
+  "counts": {
+    "created": 3
+  },
+  "items": [
+    {
+      "code": "QC",
+      "level": "type",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "RTG",
+      "level": "type",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "ES",
+      "level": "type",
+      "action": "created",
+      "detail": null
+    }
+  ]
+}

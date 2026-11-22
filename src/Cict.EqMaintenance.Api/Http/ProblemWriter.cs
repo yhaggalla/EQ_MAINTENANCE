@@ -30,6 +30,30 @@ public static class ProblemWriter
         return ctx.Response.WriteAsync(JsonSerializer.Serialize(body, Json), ctx.RequestAborted);
     }
 
+    /// <summary>Problem with field errors, the current representation (409 version_conflict) and further members (API_CONTRACT s1.6).</summary>
+    public static Task WriteAsync(HttpContext ctx, Application.Abstractions.EqProblemException problem)
+    {
+        if (ctx.Response.HasStarted) return Task.CompletedTask;
+        ctx.Response.Clear();
+        ctx.Response.StatusCode = problem.Status;
+        ctx.Response.ContentType = "application/problem+json";
+        ctx.Response.Headers.CacheControl = "no-store";
+        var body = new Dictionary<string, object?>
+        {
+            ["type"] = "https://internal.cict/errors/" + problem.Code,
+            ["title"] = problem.Message,
+            ["status"] = problem.Status,
+            ["code"] = problem.Code,
+            ["correlationId"] = CorrelationId(ctx),
+        };
+        if (problem.Errors is not null) body["errors"] = problem.Errors;
+        if (problem.Current is not null) body["current"] = problem.Current;
+        if (problem.Extensions is not null)
+            foreach (var (k, v) in problem.Extensions)
+                if (!body.ContainsKey(k)) body[k] = v;
+        return ctx.Response.WriteAsync(JsonSerializer.Serialize(body, Json), ctx.RequestAborted);
+    }
+
     public static (string Code, string Title) ForStatus(int status) => status switch
     {
         400 => ("malformed_request", "The request could not be understood."),

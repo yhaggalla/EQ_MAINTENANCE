@@ -1,0 +1,27 @@
+{
+  "batchId": "01a200ee-be4b-7601-af16-e0580b1dee54",
+  "outcome": "applied",
+  "equipment": [
+    "SYN-ES01",
+    "SYN-QC01",
+    "SYN-QC02",
+    "SYN-QC03",
+    "SYN-RTG01"
+  ],
+  "positionsPerEquipment": {
+    "SYN-ES01": 0,
+    "SYN-QC01": 388,
+    "SYN-QC02": 388,
+    "SYN-QC03": 0,
+    "SYN-RTG01": 0
+  },
+  "sharedPositionIds": false,
+  "steps": [
+    "generated draft templates from scene version 1: {\u0022created\u0022:388,\u0022skippedExisting\u0022:0,\u0022skippedExistingKeys\u0022:[],\u0022skippedDefinition\u0022:[],\u0022templateRevision\u0022:1,\u0022positionNodes\u0022:388}",
+    "marked 24 manifest-classified sub mechanisms applicable",
+    "confirmed 388 templates",
+    "activated CICT-J526A-STS",
+    "SYN-QC01: instantiated and confirmed 388 positions",
+    "SYN-QC02: instantiated and confirmed 388 positions"
+  ]
+}

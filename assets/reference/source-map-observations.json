@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "equipmentModelCode": "CICT-J526A-STS",
+  "description": "Project-authored supplementary observations of docs/SOURCE_MAP.md s5.3 that neither major-parameters.json nor qc-component-parameters.json carries (P06, DATA_CONTRACT s8 import-parameters). U-02: J526A0400 main data reports 270 kW for the trolley motor beside 275 kW on J526A00 and the manual; the pair stays an unresolved conflict until an audited Admin decision.",
+  "observations": [
+    {
+      "parameterCode": "trolley-motor-power",
+      "value": 270,
+      "sources": [{ "document": "J526A0400", "page": 1, "locator": "main data" }],
+      "verification": "visually_read_from_drawing"
+    }
+  ]
+}

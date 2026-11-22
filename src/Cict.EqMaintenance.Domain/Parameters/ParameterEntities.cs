@@ -1,0 +1,107 @@
+namespace Cict.EqMaintenance.Domain.Parameters;
+
+/// <summary>Parameter definition (DATA_CONTRACT s3.8). Reference definitions are fixed; Admin-entered ones are editable.</summary>
+public sealed class ParameterDefinition
+{
+    public string Code { get; set; } = "";
+    public string Label { get; set; } = "";
+    public string? Unit { get; set; }
+    /// <summary>number | text.</summary>
+    public string DataType { get; set; } = "";
+    /// <summary>major | technical.</summary>
+    public string Stage1Use { get; set; } = "";
+    public int SortOrder { get; set; }
+    /// <summary>referenceImport | componentReference | admin.</summary>
+    public string Origin { get; set; } = "";
+    public Guid? EquipmentModelId { get; set; }
+    public string? Condition { get; set; }
+    public string? MechanismCode { get; set; }
+    public byte[] RowVersion { get; set; } = [];
+}
+
+/// <summary>Immutable source fact about a drawing family (DATA_CONTRACT s3.8). Never assigned to equipment by import.</summary>
+public sealed class ParameterObservation
+{
+    public Guid Id { get; set; }
+    public string ParameterCode { get; set; } = "";
+    public Guid EquipmentModelId { get; set; }
+    public decimal? NumericValue { get; set; }
+    public string? TextValue { get; set; }
+    public string? Unit { get; set; }
+    public string? Condition { get; set; }
+    public string? DrawingNumber { get; set; }
+    public int? PdfPage { get; set; }
+    public string Verification { get; set; } = "";
+    /// <summary>sha256 of the canonical (code, model, sources, value, condition) tuple; unique, so a repeat import is a no-op.</summary>
+    public string ObservationKey { get; set; } = "";
+    public Guid? ImportBatchId { get; set; }
+    /// <summary>referenceImport | admin.</summary>
+    public string ObservedBy { get; set; } = "";
+    public Guid? ObservedByProfileId { get; set; }
+    public DateTime RecordedUtc { get; set; }
+    public List<ParameterObservationSource> Sources { get; set; } = [];
+}
+
+public sealed class ParameterObservationSource
+{
+    public Guid ObservationId { get; set; }
+    public int Ordinal { get; set; }
+    public string DocumentNumber { get; set; } = "";
+    public int? PdfPage { get; set; }
+    public string? Locator { get; set; }
+}
+
+public static class ParameterBases
+{
+    public const string ResolvedConflict = "resolvedConflict";
+    public const string AdminEntered = "adminEntered";
+    public const string EquipmentOverride = "equipmentOverride";
+}
+
+/// <summary>An authorized chosen value; superseded rows are kept with IsCurrent = 0 (DATA_CONTRACT s3.8).</summary>
+public sealed class ParameterValue
+{
+    public Guid Id { get; set; }
+    public string ParameterCode { get; set; } = "";
+    /// <summary>equipmentModel | equipment.</summary>
+    public string ScopeType { get; set; } = "";
+    public Guid ScopeId { get; set; }
+    public decimal? NumericValue { get; set; }
+    public string? TextValue { get; set; }
+    public string? Unit { get; set; }
+    public string? Condition { get; set; }
+    public string Basis { get; set; } = "";
+    public Guid? SelectedObservationId { get; set; }
+    public string Reason { get; set; } = "";
+    public string? SourceNote { get; set; }
+    public Guid DecidedByProfileId { get; set; }
+    public DateTime DecidedUtc { get; set; }
+    public bool IsCurrent { get; set; }
+    public Guid? SupersededByValueId { get; set; }
+    public byte[] RowVersion { get; set; } = [];
+}
+
+/// <summary>Component parameter group (U1-C68) and its members and scene targets.</summary>
+public sealed class ParameterGroup
+{
+    public string Code { get; set; } = "";
+    public Guid EquipmentModelId { get; set; }
+    public string Title { get; set; } = "";
+    public int SortOrder { get; set; }
+    public string Origin { get; set; } = "";
+}
+
+public sealed class ParameterGroupMember
+{
+    public string GroupCode { get; set; } = "";
+    public string ParameterCode { get; set; } = "";
+    public int SortOrder { get; set; }
+}
+
+public sealed class ParameterGroupTarget
+{
+    public string GroupCode { get; set; } = "";
+    /// <summary>area | node.</summary>
+    public string TargetType { get; set; } = "";
+    public string TargetKey { get; set; } = "";
+}

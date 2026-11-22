@@ -13,9 +13,14 @@ export interface ApiClientOptions {
   onError?: (error: ApiError) => void;
 }
 
+export interface SendOptions {
+  /** Idempotency-Key (API_CONTRACT s1.5). The same key is reused by the client's single recovery retry. */
+  idempotencyKey?: string;
+}
+
 export interface ApiClient {
   get<T>(path: string, signal?: AbortSignal): Promise<T>;
-  send<T>(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown, signal?: AbortSignal): Promise<T>;
+  send<T>(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown, signal?: AbortSignal, options?: SendOptions): Promise<T>;
 }
 
 /**
@@ -28,8 +33,9 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
   const doFetch = options.fetchImpl ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
   const portal = options.portal;
 
-  async function request<T>(method: string, path: string, body: unknown, signal: AbortSignal | undefined, allowRecovery: boolean): Promise<T> {
+  async function request<T>(method: string, path: string, body: unknown, signal: AbortSignal | undefined, allowRecovery: boolean, sendOptions?: SendOptions): Promise<T> {
     const headers: Record<string, string> = { Accept: 'application/json' };
+    if (sendOptions?.idempotencyKey) headers['Idempotency-Key'] = sendOptions.idempotencyKey;
     const unsafe = method !== 'GET';
     let csrf: string | null = null;
     if (unsafe) {
@@ -67,11 +73,11 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       } catch {
         recovered = false; // the refresh session has ended too: keep the EQ 401
       }
-      if (recovered) return request<T>(method, path, body, signal, false);
+      if (recovered) return request<T>(method, path, body, signal, false, sendOptions);
     }
     if (allowRecovery && portal && response.status === 403 && response.headers.get('X-CICT-CSRF-Invalid') === 'true') {
       portal.forgetCsrf(csrf);
-      return request<T>(method, path, body, signal, false);
+      return request<T>(method, path, body, signal, false, sendOptions);
     }
 
     if (!response.ok) {
@@ -90,6 +96,6 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
 
   return {
     get: (path, signal) => request('GET', path, undefined, signal, true),
-    send: (method, path, body, signal) => request(method, path, body, signal, true),
+    send: (method, path, body, signal, sendOpts) => request(method, path, body, signal, true, sendOpts),
   };
 }

@@ -1,25 +1,49 @@
+using System.Text.Json;
+using Cict.EqMaintenance.Application.Abstractions;
+using Cict.EqMaintenance.Infrastructure.Imports;
 using Cict.EqMaintenance.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 // Explicit disposable-database tooling (ARCHITECTURE s10, D-08, D-23). Every command refuses a target that is not provably
 // disposable: database name EqMaintenanceDisposable_*, local server, and (except create) the matching marker table.
-// The connection string is read from an environment variable and never printed.
+// The connection string is read from an environment variable and never printed. Nothing here runs at host startup.
 const string defaultVar = "ConnectionStrings__EqMaintenance";
 
 var command = args.Length > 0 ? args[0].ToLowerInvariant() : "help";
 var varName = defaultVar;
+var root = Directory.GetCurrentDirectory();
+string? dir = null;
+var resolutions = new Dictionary<string, string>(StringComparer.Ordinal);
 for (var i = 1; i < args.Length - 1; i++)
-    if (args[i] == "--connection-env") varName = args[i + 1];
+{
+    switch (args[i])
+    {
+        case "--connection-env": varName = args[++i]; break;
+        case "--root": root = Path.GetFullPath(args[++i]); break;
+        case "--dir": dir = args[++i]; break;
+        case "--resolve":
+            var parts = args[++i].Split('=', 2);
+            if (parts.Length == 2) resolutions[parts[0]] = parts[1];
+            break;
+    }
+}
 
 if (command is "help" or "-h" or "--help")
 {
     Console.WriteLine("""
-        Cict.EqMaintenance.AdminCli <command> [--connection-env VARIABLE]
-          create-disposable   create an empty EqMaintenanceDisposable_* database on a local server and write the marker
-          migrate             apply EF Core migrations (disposable target only)
-          check               verify the target is disposable (no change)
-          drop                drop the disposable database
+        Cict.EqMaintenance.AdminCli <command> [--connection-env VARIABLE] [--root REPOSITORY]
+          create-disposable        create an empty EqMaintenanceDisposable_* database on a local server and write the marker
+          migrate                  apply EF Core migrations (disposable target only)
+          check                    verify the target is disposable (no change)
+          drop                     drop the disposable database
+          import-equipment-types   create the reference types QC, RTG and ES when absent (no fleet facts)
+          import-mechanisms        import documents/prompt-pack/reference/mechanisms-approved.json (checksum + invariant checks)
+                                   [--resolve CODE=keep-admin|take-source ...] explicit decision for a reported conflict
+          import-parameters        import the J526A drawing-family observations (major-parameters.json + assets/reference/*.json)
+          register-scene-version   register a generated scene version [--dir artifacts/models/cict-j526a-sts-scene/1]
+          seed-fixtures            synthetic development fixture set (SYN-*), disposable databases only
         The connection string is read from the environment variable (default ConnectionStrings__EqMaintenance).
-        Import and fixture commands are not part of P04.
+        Reports are printed as JSON; they contain no connection details.
         """);
     return 0;
 }
@@ -31,9 +55,17 @@ if (string.IsNullOrWhiteSpace(connection))
     return 2;
 }
 
+var json = new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true };
+EqDbContext NewContext() => new(new DbContextOptionsBuilder<EqDbContext>()
+    .UseSqlServer(connection, sql => sql.MigrationsHistoryTable(EqDbContext.MigrationsHistoryTable, EqDbContext.Schema).EnableRetryOnFailure())
+    .Options);
+string Ref(string relative) => Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
+const string runBy = "AdminCli";
+
 try
 {
-    using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+    using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+    var clock = new SystemClock();
     switch (command)
     {
         case "create-disposable":
@@ -52,6 +84,50 @@ try
             await DisposableDatabase.DropAsync(connection, cts.Token);
             Console.WriteLine("Dropped disposable database.");
             break;
+        case "import-equipment-types":
+        {
+            await DisposableGuard.EnsureDisposableAsync(connection, cts.Token);
+            await using var db = NewContext();
+            Console.WriteLine(JsonSerializer.Serialize(await new ReferenceImporter(db, clock).ImportEquipmentTypesAsync(runBy, cts.Token), json));
+            break;
+        }
+        case "import-mechanisms":
+        {
+            await DisposableGuard.EnsureDisposableAsync(connection, cts.Token);
+            await using var db = NewContext();
+            var report = await new MechanismImporter(db, clock).ImportAsync(
+                Ref("documents/prompt-pack/reference/mechanisms-approved.json"), Ref("documents/prompt-pack/reference/mechanisms-original.txt"),
+                resolutions, runBy, cts.Token);
+            Console.WriteLine(JsonSerializer.Serialize(report, json));
+            if (report.Conflicts > 0) return 4;
+            break;
+        }
+        case "import-parameters":
+        {
+            await DisposableGuard.EnsureDisposableAsync(connection, cts.Token);
+            await using var db = NewContext();
+            var report = await new ReferenceImporter(db, clock).ImportParametersAsync(
+                Ref("documents/prompt-pack/reference/major-parameters.json"), Ref("assets/reference/qc-component-parameters.json"),
+                Ref("assets/reference/source-map-observations.json"), Ref("artifacts/models/cict-j526a-sts-scene/1/manifest.json"), runBy, cts.Token);
+            Console.WriteLine(JsonSerializer.Serialize(report, json));
+            break;
+        }
+        case "register-scene-version":
+        {
+            await DisposableGuard.EnsureDisposableAsync(connection, cts.Token);
+            await using var db = NewContext();
+            var relative = dir ?? "artifacts/models/cict-j526a-sts-scene/1";
+            var report = await new SceneRegistrar(db, clock).RegisterAsync(Ref(relative), relative.Replace('\\', '/'), runBy, cts.Token);
+            Console.WriteLine(JsonSerializer.Serialize(report, json));
+            break;
+        }
+        case "seed-fixtures":
+        {
+            await DisposableGuard.EnsureDisposableAsync(connection, cts.Token);
+            await using var db = NewContext();
+            Console.WriteLine(JsonSerializer.Serialize(await new FixtureSeeder(db, clock).SeedAsync(runBy, cts.Token), json));
+            break;
+        }
         default:
             Console.Error.WriteLine($"Unknown command '{command}'. Run with 'help'.");
             return 2;
@@ -62,6 +138,16 @@ catch (DisposableGuardException ex)
 {
     Console.Error.WriteLine(ex.Message);
     return 3;
+}
+catch (ImportRefusedException ex)
+{
+    Console.Error.WriteLine(ex.Message);
+    return 5;
+}
+catch (EqProblemException ex)
+{
+    Console.Error.WriteLine($"Refused: {ex.Code}: {ex.Message}");
+    return 5;
 }
 catch (Exception ex)
 {

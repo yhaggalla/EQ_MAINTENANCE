@@ -1,0 +1,368 @@
+{
+  "batchId": "01a200ee-7a2c-73f5-a7d4-6144d66f35e7",
+  "outcome": "noChange",
+  "sourceSha256": "93db494645a7e9c306b1a08eaadc68fdf3a51f8a641f698b4e725fb67385490a",
+  "created": 0,
+  "updated": 0,
+  "unchanged": 59,
+  "conflicts": 0,
+  "items": [
+    {
+      "code": "01",
+      "level": "main",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "02",
+      "level": "main",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "03",
+      "level": "main",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "04",
+      "level": "main",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "05",
+      "level": "main",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "06",
+      "level": "main",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "07",
+      "level": "main",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "08",
+      "level": "main",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "09",
+      "level": "main",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "11",
+      "level": "main",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "12",
+      "level": "main",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "13",
+      "level": "main",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "14",
+      "level": "main",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "15",
+      "level": "main",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "16",
+      "level": "main",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "17",
+      "level": "main",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "011",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "012",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "013",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "014",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "015",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "021",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "022",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "023",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "024",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "025",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "031",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "032",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "033",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "041",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "042",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "043",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "044",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "045",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "046",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "047",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "048",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "051",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "061",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "062",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "063",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "064",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "071",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "081",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "091",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "092",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "093",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "094",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "111",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "121",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "131",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "141",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "151",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "152",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "153",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "154",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "155",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "161",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    },
+    {
+      "code": "171",
+      "level": "sub",
+      "action": "unchanged",
+      "detail": null
+    }
+  ],
+  "referenceMainCount": 16,
+  "referenceSubCount": 43,
+  "referenceActiveSubCount": 41
+}

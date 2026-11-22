@@ -124,6 +124,8 @@ public sealed class EqFactory : WebApplicationFactory<Program>
     /// <summary>When set, the real CictEng.Auth scheme trusts this key through the library's own JWKS manager (no network).</summary>
     public SharedAuthTokens? Tokens { get; init; }
     public bool UseRealProfiles { get; init; }
+    /// <summary>P06: keep the host's database-backed Access matrix (SqlAccessOverrideProvider) instead of the in-memory fake.</summary>
+    public bool UseRealAccessMatrix { get; init; }
     public string? ConnectionString { get; init; } = "Server=(localdb)\\MSSQLLocalDB;Database=EqMaintenanceDisposable_Unused;Integrated Security=true;TrustServerCertificate=true";
     public string? StorageRoot { get; init; }
     public string Environment { get; init; } = "Testing";
@@ -159,7 +161,7 @@ public sealed class EqFactory : WebApplicationFactory<Program>
                 services.AddSingleton<IUserProfileReader>(Profiles);
                 services.AddScoped<IUserProfileReader>(_ => Profiles);
             }
-            services.AddSingleton<IAccessOverrideProvider>(Overrides);
+            if (!UseRealAccessMatrix) services.AddSingleton<IAccessOverrideProvider>(Overrides);
             services.AddSingleton<ISpaFiles>(new TestSpaFiles(WebRoot));
             if (Tokens is not null)
             {

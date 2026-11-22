@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace Cict.EqMaintenance.Infrastructure.Persistence;
 
-public sealed class EqDbContext(DbContextOptions<EqDbContext> options) : DbContext(options)
+public sealed partial class EqDbContext(DbContextOptions<EqDbContext> options) : DbContext(options)
 {
     public const string Schema = "eq";
     public const string MigrationsHistoryTable = "__EFMigrationsHistory";
@@ -85,7 +85,10 @@ public sealed class EqDbContext(DbContextOptions<EqDbContext> options) : DbConte
             e.Property(x => x.AfterJson).HasMaxLength(AuditEntry.MaxJsonLength);
             e.HasIndex(x => new { x.EntityType, x.EntityId, x.Id });
             e.HasIndex(x => x.OccurredUtc);
+            e.HasIndex(x => new { x.EquipmentId, x.Id });
         });
+
+        ConfigureDomain(modelBuilder);
     }
 }
 
