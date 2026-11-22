@@ -1,0 +1,5 @@
+PASS D1 Dedicated disposable SQL Server migrated with synthetic EQ fixtures
+PASS H1 Real EQ host ready
+FAIL R04-VIS05 A validated draft cannot become active after its model association is removed
+FAIL R04-DUE-ORDER Running-hours due date must be after the persisted completion date
+2/4 PASS; database dropped: true

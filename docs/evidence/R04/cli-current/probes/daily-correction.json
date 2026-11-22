@@ -1,0 +1,300 @@
+{
+  "today": "2026-11-22",
+  "yesterday": "2026-11-21",
+  "jobId": "01a20422-e4b1-7d39-92e7-7bbf53f84cb1",
+  "cycleBefore": {
+    "id": "01a20422-e65d-7880-b814-84d23c98e12d",
+    "sequence": 1,
+    "basis": "period",
+    "periodStart": "2026-11-22",
+    "periodEnd": "2026-11-22",
+    "dueOn": "2026-11-22",
+    "dueBasis": "period",
+    "periodOrDue": "2026-11-22",
+    "completedOn": "2026-11-22",
+    "completedQuantity": 1,
+    "targetQuantity": 1,
+    "workState": "completed",
+    "onTime": "onTime",
+    "lateDays": null,
+    "openedReason": "periodFirstUpdate",
+    "version": "AAAAAAAAhbg="
+  },
+  "request": {
+    "version": "AAAAAAAAhbg=",
+    "reason": "R04 synthetic date correction",
+    "updates": [
+      {
+        "updateId": "01a20422-e666-70a0-a6d3-5792c326eb52",
+        "workDate": "2026-11-21"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "correctionId": "01a20422-e7bf-745b-8a70-f24c57545b61",
+      "reason": "R04 synthetic date correction",
+      "items": [
+        {
+          "entity": "update",
+          "id": "01a20422-e666-70a0-a6d3-5792c326eb52",
+          "field": "workDate",
+          "before": "2026-11-22",
+          "after": "2026-11-21"
+        },
+        {
+          "entity": "cycle",
+          "id": "01a20422-e65d-7880-b814-84d23c98e12d",
+          "field": "completedOn",
+          "before": "2026-11-22",
+          "after": "2026-11-21"
+        },
+        {
+          "entity": "job",
+          "id": "01a20422-e4b1-7d39-92e7-7bbf53f84cb1",
+          "field": "lastDoneOn",
+          "before": "2026-11-22",
+          "after": "2026-11-21"
+        }
+      ],
+      "job": {
+        "id": "01a20422-e4b1-7d39-92e7-7bbf53f84cb1",
+        "number": "FAC-00115",
+        "version": "AAAAAAAAhbs=",
+        "discipline": {
+          "code": "electrical",
+          "name": "Electrical"
+        },
+        "type": {
+          "code": "inspection",
+          "name": "Inspection",
+          "icon": "inspection"
+        },
+        "name": "R04 SYN daily correction probe",
+        "frequency": {
+          "code": "daily",
+          "label": "Daily"
+        },
+        "quantity": 1,
+        "kind": "recurring",
+        "pic": null,
+        "mode": null,
+        "state": "active",
+        "status": "completed",
+        "flags": [],
+        "holdReason": null,
+        "currentCycle": {
+          "id": "01a20422-e65d-7880-b814-84d23c98e12d",
+          "version": "AAAAAAAAhbo=",
+          "basis": "period",
+          "periodStart": "2026-11-22",
+          "periodEnd": "2026-11-22",
+          "dueOn": "2026-11-22",
+          "dueBasis": "period",
+          "noDueReason": null,
+          "daysOverdue": null,
+          "dueInDays": null,
+          "completedQuantity": 1,
+          "targetQuantity": 1,
+          "progressQuantity": 1,
+          "progressTargetQuantity": 1,
+          "percent": 100,
+          "sequence": 1,
+          "awaitingConfirmation": false
+        },
+        "lastDoneOn": "2026-11-21",
+        "openingLastDoneOn": null,
+        "canEditLastDoneOn": false,
+        "jobPicture": null,
+        "remarks": null,
+        "origin": "user",
+        "sourceRow": null,
+        "sourceSplitIndex": null,
+        "updatedUtc": "2026-11-22T16:42:06.143Z",
+        "statusChangedUtc": "2026-11-22T16:42:06.143Z",
+        "showOnDashboard": true,
+        "doneAction": "doneToday",
+        "nextDueRequired": false,
+        "createdByProfileId": "e63f4395-a9bc-4bc4-b5b6-10dd1ff9b977",
+        "hasProgress": true
+      }
+    }
+  },
+  "after": {
+    "job": {
+      "id": "01a20422-e4b1-7d39-92e7-7bbf53f84cb1",
+      "number": "FAC-00115",
+      "version": "AAAAAAAAhbs=",
+      "discipline": {
+        "code": "electrical",
+        "name": "Electrical"
+      },
+      "type": {
+        "code": "inspection",
+        "name": "Inspection",
+        "icon": "inspection"
+      },
+      "name": "R04 SYN daily correction probe",
+      "frequency": {
+        "code": "daily",
+        "label": "Daily"
+      },
+      "quantity": 1,
+      "kind": "recurring",
+      "pic": null,
+      "mode": null,
+      "state": "active",
+      "status": "completed",
+      "flags": [],
+      "holdReason": null,
+      "currentCycle": {
+        "id": "01a20422-e65d-7880-b814-84d23c98e12d",
+        "version": "AAAAAAAAhbo=",
+        "basis": "period",
+        "periodStart": "2026-11-22",
+        "periodEnd": "2026-11-22",
+        "dueOn": "2026-11-22",
+        "dueBasis": "period",
+        "noDueReason": null,
+        "daysOverdue": null,
+        "dueInDays": null,
+        "completedQuantity": 1,
+        "targetQuantity": 1,
+        "progressQuantity": 1,
+        "progressTargetQuantity": 1,
+        "percent": 100,
+        "sequence": 1,
+        "awaitingConfirmation": false
+      },
+      "lastDoneOn": "2026-11-21",
+      "openingLastDoneOn": null,
+      "canEditLastDoneOn": false,
+      "jobPicture": null,
+      "remarks": null,
+      "origin": "user",
+      "sourceRow": null,
+      "sourceSplitIndex": null,
+      "updatedUtc": "2026-11-22T16:42:06.143Z",
+      "statusChangedUtc": "2026-11-22T16:42:06.143Z",
+      "showOnDashboard": true,
+      "doneAction": "doneToday",
+      "nextDueRequired": false,
+      "createdByProfileId": "e63f4395-a9bc-4bc4-b5b6-10dd1ff9b977",
+      "hasProgress": true
+    },
+    "timeline": [
+      {
+        "entry": "correction",
+        "id": "01a20422-e7bf-745b-8a70-f24c57545b61",
+        "utc": "2026-11-22T16:42:06.143Z",
+        "who": {
+          "profileId": "e63f4395-a9bc-4bc4-b5b6-10dd1ff9b977",
+          "displayName": "admin (synthetic)"
+        },
+        "reason": "R04 synthetic date correction",
+        "cycleSequence": 1,
+        "items": [
+          {
+            "entity": "update",
+            "id": "01a20422-e666-70a0-a6d3-5792c326eb52",
+            "field": "workDate",
+            "before": "2026-11-22",
+            "after": "2026-11-21"
+          },
+          {
+            "entity": "cycle",
+            "id": "01a20422-e65d-7880-b814-84d23c98e12d",
+            "field": "completedOn",
+            "before": "2026-11-22",
+            "after": "2026-11-21"
+          },
+          {
+            "entity": "job",
+            "id": "01a20422-e4b1-7d39-92e7-7bbf53f84cb1",
+            "field": "lastDoneOn",
+            "before": "2026-11-22",
+            "after": "2026-11-21"
+          }
+        ]
+      },
+      {
+        "entry": "update",
+        "id": "01a20422-e666-70a0-a6d3-5792c326eb52",
+        "ordinal": 1,
+        "utc": "2026-11-22T16:42:05.769Z",
+        "who": {
+          "profileId": "e63f4395-a9bc-4bc4-b5b6-10dd1ff9b977",
+          "displayName": "admin (synthetic)"
+        },
+        "kind": "doneToday",
+        "quantity": 1,
+        "workDate": "2026-11-21",
+        "note": null,
+        "completesCycle": true,
+        "state": "active",
+        "undoneUtc": null,
+        "cycleSequence": 1,
+        "photos": [],
+        "canUndo": true
+      },
+      {
+        "entry": "master",
+        "id": 208,
+        "utc": "2026-11-22T16:42:05.361Z",
+        "who": {
+          "profileId": "e63f4395-a9bc-4bc4-b5b6-10dd1ff9b977",
+          "displayName": "admin (synthetic)"
+        },
+        "action": "fac.job.create",
+        "reason": null,
+        "before": null,
+        "after": {
+          "number": "FAC-00115",
+          "master": {
+            "name": "R04 SYN daily correction probe",
+            "disciplineId": "01a20422-ddfa-7071-81f4-d186f9fcb65b",
+            "typeId": "01a20422-de16-7bcc-9ac3-a3b07897d2c0",
+            "frequencyId": "01a20422-de2c-7f93-b613-df1c3088b7ae",
+            "quantity": 1,
+            "kind": "recurring",
+            "picProfileId": null,
+            "picName": null,
+            "mode": null,
+            "lastDoneOn": null,
+            "remarks": null
+          },
+          "dueOn": null
+        }
+      }
+    ],
+    "previousCycles": [],
+    "moreCycles": false,
+    "jobPictures": [],
+    "readOnly": false
+  },
+  "cycles": {
+    "items": [
+      {
+        "id": "01a20422-e65d-7880-b814-84d23c98e12d",
+        "sequence": 1,
+        "basis": "period",
+        "periodStart": "2026-11-22",
+        "periodEnd": "2026-11-22",
+        "dueOn": "2026-11-22",
+        "dueBasis": "period",
+        "periodOrDue": "2026-11-22",
+        "completedOn": "2026-11-21",
+        "completedQuantity": 1,
+        "targetQuantity": 1,
+        "workState": "completed",
+        "onTime": "onTime",
+        "lateDays": null,
+        "openedReason": "periodFirstUpdate",
+        "version": "AAAAAAAAhbo="
+      }
+    ],
+    "nextCursor": null,
+    "total": 1
+  }
+}

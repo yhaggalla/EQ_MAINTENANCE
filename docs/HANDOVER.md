@@ -1,5 +1,17 @@
 # Handover
 
+## R04 independent workflow, data and access review - 22 November 2026
+
+**Outcome** is NEEDS FIXES against `cebf1f7`. The independent CLI reviewed P06-P10 and found two High FAC date-integrity defects and two Medium QC binding/workflow defects. The full report includes reproduction evidence, source locations and acceptance coverage. [Review report](evidence/R04/review-20261122-2239-62sol.md).
+
+**Runtime** was Codex CLI `gpt-6-astra` with xhigh effort until its usage limit, continued on the user-requested `gpt-6.2-sol` with xhigh effort. Exact prompts are `docs/runs/R04-cli-20261122-220316.md` and `docs/runs/R04-resume-62sol-20261122-222430.md`. The earlier stopped Claude prompt is preserved.
+
+Independent validation passed with 380 backend tests, one optional live-token skip, and 149 web tests. Authenticated walkthroughs passed Admin 23/23, EQ work 27/27, manual status 30/30, protected files/history 28/28, FAC 33/33, Fleet/Dashboard 47/47 and QC viewer 51/51. Targeted probes reproduced the four defects. Two-QC replacement identity and delayed-history probes passed after corrections to the scratch driver. Local software evidence and verification limits are stated in the report.
+
+The final tracked application diff was empty. Reviewer cleanup verified zero matching disposable databases and no review processes/listeners. The parent removed the interrupted P08 store and browser profile after exact-path, creation-time and zero-process verification. [Parent cleanup record](evidence/R04/interrupted-resource-cleanup.json).
+
+**Next** is Repair-R04 followed by a fresh independent R04 repeat. P11 remains gated on R04 PASS. Shared deployment G1 stays P12/R05 under D-269.
+
 ## P10 Production QC viewer and current-state drill-down - 22 November 2026
 
 **Outcome:** COMPLETE locally, builder verification only. No independent review (R04 pending), no target-environment or production acceptance, no engineering certification. All changes remain **uncommitted** on branch `main`, base `3551b3b` (the orchestrator commits). Next prompt: **R04** (Workflow, data and file-access review; read-only). Do not self-pass R04.

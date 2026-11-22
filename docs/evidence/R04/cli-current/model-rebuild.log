@@ -1,0 +1,22 @@
+{
+  "out": "tmp/r04/rebuilt-model",
+  "bytes": 4195796,
+  "sha256": "42c80699978385c65613530b47c66e60cf32883fdc8f388469534ffa6c76c6cc",
+  "nodes": 423,
+  "positions": 388,
+  "hotspots": 19,
+  "containers": 12,
+  "triangles": 96350,
+  "drawCalls": 248,
+  "overall": {
+    "triangles": 80662,
+    "drawCallsEstimate": 181,
+    "meshObjects": 123
+  },
+  "technical": {
+    "triangles": 96312,
+    "drawCallsEstimate": 246,
+    "meshObjects": 168
+  },
+  "landmarkFailures": []
+}

@@ -1,0 +1,14 @@
+{
+  "checkedUtc": "2026-11-22T17:04:28.067Z",
+  "method": "Native filesystem removal after exact real-path, directory, creation-time and zero-process checks",
+  "targets": [
+    {
+      "name": "eq-p03-chrome-AOQ10v",
+      "removed": true
+    },
+    {
+      "name": "eq-p08-walk-storage-20261122164129",
+      "removed": true
+    }
+  ]
+}

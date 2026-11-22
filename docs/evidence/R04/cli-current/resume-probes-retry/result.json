@@ -1,0 +1,202 @@
+{
+  "generatedUtc": "2026-11-22T17:02:20.311Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_R04Resume_20261122170041",
+    "ports": {
+      "portal": 5428,
+      "host": 5429
+    },
+    "browser": "Chrome/158.0.8127.36",
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "promote-scene-assets",
+      "exit": 0
+    },
+    {
+      "command": "promote-scene-assets",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "S1",
+      "name": "Registered J526A v1 promoted to protected storage by checksum; repeat promotion is a no-op",
+      "result": "PASS",
+      "detail": {
+        "version": "01a20434-8a55-755a-84e4-225df937aefc",
+        "items": [
+          {
+            "role": "asset",
+            "sha256": "42c80699978385c65613530b47c66e60cf32883fdc8f388469534ffa6c76c6cc",
+            "bytes": 4195796
+          },
+          {
+            "role": "manifest",
+            "sha256": "d6ffea7d2652a37a29c9b018f02dd8291f336fcba4bac5c1fab5855e1d7c37ad",
+            "bytes": 628692
+          }
+        ]
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B1",
+      "name": "Admin validate/activate binds SYN-QC01 and SYN-QC02 by exact keys; shared node keys resolve to disjoint equipment-specific positions",
+      "result": "PASS",
+      "detail": {
+        "sharedNodeKeys": 388,
+        "binding_QC01": {
+          "exactKeyProposals": 388,
+          "hotspots": 12,
+          "noVisual": 0
+        },
+        "binding_QC02": {
+          "exactKeyProposals": 388,
+          "hotspots": 12,
+          "noVisual": 0
+        }
+      }
+    },
+    {
+      "id": "R04-ISO",
+      "name": "Both replacements leave each crane status event unchanged",
+      "result": "PASS",
+      "detail": {
+        "first": "isolated",
+        "second": "isolated"
+      }
+    },
+    {
+      "id": "R04-HIS01",
+      "name": "Same geometry shows a different installed item on each QC with the same selected node key",
+      "result": "PASS",
+      "detail": {
+        "key": "hoist.drive.motor.a",
+        "firstPosition": "01a20434-ccaf-7ddc-baa3-0a4bf3338867",
+        "secondPosition": "01a20434-cf25-72fd-9d80-f6f3efbf96ae",
+        "firstSelected": [
+          "hoist.drive.motor.a"
+        ],
+        "secondSelected": [
+          "hoist.drive.motor.a"
+        ],
+        "firstSerial": true,
+        "secondSerial": true
+      }
+    },
+    {
+      "id": "R04-HIS06",
+      "name": "Both Open in Jobs links and exact histories retain their own target",
+      "result": "PASS",
+      "detail": {
+        "histPath1": "/eq-maintenance/eq/jobs/special/history?equipment=01a20434-caba-70ad-aa7f-4ee8eeaeb75e&scope=part&target=01a20434-ccaf-7ddc-baa3-0a4bf3338867",
+        "histPath2": "/eq-maintenance/eq/jobs/special/history?equipment=01a20434-cee9-79b3-80ce-35acccba7ec9&scope=part&target=01a20434-cf25-72fd-9d80-f6f3efbf96ae",
+        "history1": {
+          "openJobs": 0,
+          "completedJobs": 1,
+          "installationEvents": 1
+        },
+        "history2": {
+          "openJobs": 0,
+          "completedJobs": 1,
+          "installationEvents": 1
+        }
+      }
+    },
+    {
+      "id": "R04-HIS05",
+      "name": "A delayed exact history request never supplies QC01 content to QC02",
+      "result": "PASS",
+      "detail": {
+        "latest": true,
+        "stale": false,
+        "aborted": 3
+      }
+    },
+    {
+      "id": "R04-READY",
+      "name": "Management write denied, authorized explicit Ready recorded with original isolation audit retained",
+      "result": "PASS",
+      "detail": {
+        "denied": 403,
+        "finalStatus": "readyForOps",
+        "events": [
+          {
+            "status": "readyForOps",
+            "kind": "change",
+            "id": "01a20435-5b27-7485-9bf6-55b027f1f01b",
+            "reason": null
+          },
+          {
+            "status": "isolated",
+            "kind": "change",
+            "id": "01a20435-00ff-71b9-a0a7-491107389b99",
+            "reason": "R04 synthetic motor work"
+          },
+          {
+            "status": "readyForOps",
+            "kind": "initialization",
+            "id": "01a20434-cb16-7b85-879f-82c4320fbf53",
+            "reason": null
+          }
+        ]
+      }
+    }
+  ],
+  "counters": {
+    "binding_QC01": {
+      "exactKeyProposals": 388,
+      "hotspots": 12,
+      "noVisual": 0
+    },
+    "binding_QC02": {
+      "exactKeyProposals": 388,
+      "hotspots": 12,
+      "noVisual": 0
+    }
+  },
+  "narrative": [
+    "AdminCli registered cict-j526a-sts-scene v1 (status validated) and promoted its GLB (4195796 bytes) and manifest into the protected store; a second promotion changed nothing.",
+    "Admin validated and activated bindings for SYN-QC01 and SYN-QC02 against version 1 through the Admin API. 388 node keys are bound on both; every one resolves to a different position ID on each crane."
+  ]
+}

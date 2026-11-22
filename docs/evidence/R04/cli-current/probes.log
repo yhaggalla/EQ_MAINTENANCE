@@ -1,0 +1,7 @@
+PASS D1 Dedicated disposable SQL Server migrated with synthetic EQ fixtures
+PASS H1 Real EQ host ready
+FAIL R04-DATE A correction cannot leave yesterday work completing today daily cycle
+FAIL R04-DUE Admin correction completion preserves running-hours next-due requirement
+FAIL R04-AM08 Approved workbook control and scoped current-panel search exist
+PASS R04-RESTART Correction result is persisted across fresh host startup
+3/6 PASS; database dropped: true

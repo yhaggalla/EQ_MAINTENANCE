@@ -1,0 +1,259 @@
+{
+  "today": "2026-11-22",
+  "yesterday": "2026-11-21",
+  "firstUpdate": {
+    "id": "01a20434-6834-7319-bfed-bae99b664328",
+    "kind": "progress",
+    "quantity": 1,
+    "workDate": "2026-11-22",
+    "note": null,
+    "completesCycle": false,
+    "recordedUtc": "2026-11-22T17:01:13.1125677Z",
+    "photoIds": []
+  },
+  "request": {
+    "cycleId": "01a20434-666c-7be1-888d-fdd86765bc7d",
+    "cycleVersion": "AAAAAAAAhbw=",
+    "allDone": true,
+    "workDate": "2026-11-21",
+    "confirmCompletion": true,
+    "nextDueOn": "2026-11-22"
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "update": {
+        "id": "01a20434-689f-7f99-8743-37e8638107c8",
+        "kind": "progress",
+        "quantity": 1,
+        "workDate": "2026-11-21",
+        "note": null,
+        "completesCycle": true,
+        "recordedUtc": "2026-11-22T17:01:13.2455635Z",
+        "photoIds": []
+      },
+      "job": {
+        "id": "01a20434-666a-7e5a-b7bc-38b0e09512bf",
+        "number": "FAC-00115",
+        "version": "AAAAAAAAhcE=",
+        "discipline": {
+          "code": "electrical",
+          "name": "Electrical"
+        },
+        "type": {
+          "code": "inspection",
+          "name": "Inspection",
+          "icon": "inspection"
+        },
+        "name": "R04 SYN running-hours date-order probe",
+        "frequency": {
+          "code": "running-hours",
+          "label": "Running hours (next due entered at completion)"
+        },
+        "quantity": 2,
+        "kind": "recurring",
+        "pic": null,
+        "mode": null,
+        "state": "active",
+        "status": "pending",
+        "flags": [
+          "dueSoon"
+        ],
+        "holdReason": null,
+        "currentCycle": {
+          "id": "01a20434-68e4-7c08-a44c-089f10cc9e32",
+          "version": "AAAAAAAAhcI=",
+          "basis": "rolling",
+          "periodStart": null,
+          "periodEnd": null,
+          "dueOn": "2026-11-22",
+          "dueBasis": "enteredAtCompletion",
+          "noDueReason": null,
+          "daysOverdue": null,
+          "dueInDays": 0,
+          "completedQuantity": 0,
+          "targetQuantity": 2,
+          "progressQuantity": 0,
+          "progressTargetQuantity": 2,
+          "percent": 0,
+          "sequence": 2,
+          "awaitingConfirmation": false
+        },
+        "lastDoneOn": "2026-11-22",
+        "openingLastDoneOn": null,
+        "canEditLastDoneOn": false,
+        "jobPicture": null,
+        "remarks": null,
+        "origin": "user",
+        "sourceRow": null,
+        "sourceSplitIndex": null,
+        "updatedUtc": "2026-11-22T17:01:13.245Z",
+        "statusChangedUtc": "2026-11-22T17:01:13.245Z",
+        "showOnDashboard": true,
+        "doneAction": null,
+        "nextDueRequired": true,
+        "createdByProfileId": "ff61eee0-f63e-4b5e-8fe3-4eb81bfacd9e",
+        "hasProgress": true
+      }
+    }
+  },
+  "after": {
+    "job": {
+      "id": "01a20434-666a-7e5a-b7bc-38b0e09512bf",
+      "number": "FAC-00115",
+      "version": "AAAAAAAAhcE=",
+      "discipline": {
+        "code": "electrical",
+        "name": "Electrical"
+      },
+      "type": {
+        "code": "inspection",
+        "name": "Inspection",
+        "icon": "inspection"
+      },
+      "name": "R04 SYN running-hours date-order probe",
+      "frequency": {
+        "code": "running-hours",
+        "label": "Running hours (next due entered at completion)"
+      },
+      "quantity": 2,
+      "kind": "recurring",
+      "pic": null,
+      "mode": null,
+      "state": "active",
+      "status": "pending",
+      "flags": [
+        "dueSoon"
+      ],
+      "holdReason": null,
+      "currentCycle": {
+        "id": "01a20434-68e4-7c08-a44c-089f10cc9e32",
+        "version": "AAAAAAAAhcI=",
+        "basis": "rolling",
+        "periodStart": null,
+        "periodEnd": null,
+        "dueOn": "2026-11-22",
+        "dueBasis": "enteredAtCompletion",
+        "noDueReason": null,
+        "daysOverdue": null,
+        "dueInDays": 0,
+        "completedQuantity": 0,
+        "targetQuantity": 2,
+        "progressQuantity": 0,
+        "progressTargetQuantity": 2,
+        "percent": 0,
+        "sequence": 2,
+        "awaitingConfirmation": false
+      },
+      "lastDoneOn": "2026-11-22",
+      "openingLastDoneOn": null,
+      "canEditLastDoneOn": false,
+      "jobPicture": null,
+      "remarks": null,
+      "origin": "user",
+      "sourceRow": null,
+      "sourceSplitIndex": null,
+      "updatedUtc": "2026-11-22T17:01:13.245Z",
+      "statusChangedUtc": "2026-11-22T17:01:13.245Z",
+      "showOnDashboard": true,
+      "doneAction": null,
+      "nextDueRequired": true,
+      "createdByProfileId": "ff61eee0-f63e-4b5e-8fe3-4eb81bfacd9e",
+      "hasProgress": true
+    },
+    "timeline": [
+      {
+        "entry": "update",
+        "id": "01a20434-689f-7f99-8743-37e8638107c8",
+        "ordinal": 2,
+        "utc": "2026-11-22T17:01:13.245Z",
+        "who": {
+          "profileId": "ff61eee0-f63e-4b5e-8fe3-4eb81bfacd9e",
+          "displayName": "admin (synthetic)"
+        },
+        "kind": "progress",
+        "quantity": 1,
+        "workDate": "2026-11-21",
+        "note": null,
+        "completesCycle": true,
+        "state": "active",
+        "undoneUtc": null,
+        "cycleSequence": 1,
+        "photos": [],
+        "canUndo": true
+      },
+      {
+        "entry": "update",
+        "id": "01a20434-6834-7319-bfed-bae99b664328",
+        "ordinal": 1,
+        "utc": "2026-11-22T17:01:13.112Z",
+        "who": {
+          "profileId": "ff61eee0-f63e-4b5e-8fe3-4eb81bfacd9e",
+          "displayName": "admin (synthetic)"
+        },
+        "kind": "progress",
+        "quantity": 1,
+        "workDate": "2026-11-22",
+        "note": null,
+        "completesCycle": false,
+        "state": "active",
+        "undoneUtc": null,
+        "cycleSequence": 1,
+        "photos": [],
+        "canUndo": false
+      },
+      {
+        "entry": "master",
+        "id": 213,
+        "utc": "2026-11-22T17:01:12.682Z",
+        "who": {
+          "profileId": "ff61eee0-f63e-4b5e-8fe3-4eb81bfacd9e",
+          "displayName": "admin (synthetic)"
+        },
+        "action": "fac.job.create",
+        "reason": null,
+        "before": null,
+        "after": {
+          "number": "FAC-00115",
+          "master": {
+            "name": "R04 SYN running-hours date-order probe",
+            "disciplineId": "01a20434-584d-74f4-822c-47a2f1832b44",
+            "typeId": "01a20434-5876-7d39-88bf-03accce17e1a",
+            "frequencyId": "01a20434-58b7-7d41-81a6-3a8d4e062085",
+            "quantity": 2,
+            "kind": "recurring",
+            "picProfileId": null,
+            "picName": null,
+            "mode": null,
+            "lastDoneOn": null,
+            "remarks": null
+          },
+          "dueOn": null
+        }
+      }
+    ],
+    "previousCycles": [
+      {
+        "id": "01a20434-666c-7be1-888d-fdd86765bc7d",
+        "sequence": 1,
+        "basis": "rolling",
+        "periodStart": null,
+        "periodEnd": null,
+        "dueOn": null,
+        "dueBasis": "none",
+        "periodOrDue": null,
+        "completedOn": "2026-11-22",
+        "completedQuantity": 2,
+        "targetQuantity": 2,
+        "workState": "completed",
+        "onTime": "noDueDate",
+        "lateDays": null,
+        "openedReason": "jobCreated",
+        "version": "AAAAAAAAhcA="
+      }
+    ],
+    "moreCycles": false,
+    "jobPictures": [],
+    "readOnly": false
+  }
+}

@@ -1,0 +1,9 @@
+PASS D1 Disposable database with the reference imports and the synthetic fixture set (SYN-QC01/02 with 388 confirmed positions each)
+PASS D2 import-drawings registers the 47 listed references (38 drawings, 4 rasters, 5 manuals) with links; Thumbs.db never imported; unlisted files reported
+PASS D3 A repeat import changes nothing (47 unchanged, no new links) and the supplied folder is byte-for-byte unchanged
+PASS D4 import-drawings refuses a storage root inside the repository (exit 2) without printing a path
+PASS H1 Unchanged EQ host started against the disposable database (health ready)
+PASS H2 Five synthetic users created through the real provisioning endpoint
+PASS H3 Two completed replacements at one exact position of SYN-QC01 (API set-up)
+PASS B1 EQ Team attaches a PDF to the completed job; it is listed with caption, uploader and protected View/Download links
+PASS B2 View opens the authenticated file page with an inline PDF preview from the content endpoint

@@ -1,0 +1,121 @@
+{
+  "generatedUtc": "2026-11-22T17:01:16.570Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_R04Guard_20261122165953",
+    "ports": {
+      "portal": 5430,
+      "host": 5431,
+      "cdp": 9390
+    },
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Dedicated disposable SQL Server migrated with synthetic EQ fixtures",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_R04Guard_20261122165953"
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "R04-VIS05",
+      "name": "A validated draft cannot become active after its model association is removed",
+      "result": "FAIL",
+      "detail": {
+        "equipmentId": "01a20434-2347-74e1-9b92-4ce33240266a",
+        "association": "unassigned",
+        "baseline": "01a20434-62b0-7c23-84e9-5457943d866f",
+        "draft": "01a20434-6407-7b2e-afcf-50f4fd1665e9",
+        "validatedNow": {
+          "status": 422,
+          "body": {
+            "type": "https://internal.cict/errors/model_not_verified",
+            "title": "The equipment has no verified association with this scene's model family.",
+            "status": 422,
+            "code": "model_not_verified",
+            "correlationId": "00-44af393d2967058adce1e3a611724060-07b35093fd84250d-00"
+          }
+        },
+        "activateStale": {
+          "status": 200,
+          "body": {
+            "bindingId": "01a20434-6407-7b2e-afcf-50f4fd1665e9",
+            "status": "active",
+            "superseded": "01a20434-62b0-7c23-84e9-5457943d866f"
+          }
+        },
+        "scene": {
+          "equipmentId": "01a20434-2347-74e1-9b92-4ce33240266a",
+          "available": false,
+          "reason": "noVerifiedModel",
+          "message": "No verified model association. Equipment records remain available."
+        },
+        "bindings": [
+          {
+            "id": "01a20434-6407-7b2e-afcf-50f4fd1665e9",
+            "status": "active",
+            "version": "AAAAAAAAhbk="
+          },
+          {
+            "id": "01a20434-62b0-7c23-84e9-5457943d866f",
+            "status": "superseded",
+            "version": "AAAAAAAAhbg="
+          }
+        ]
+      }
+    },
+    {
+      "id": "R04-DUE-ORDER",
+      "name": "Running-hours due date must be after the persisted completion date",
+      "result": "FAIL",
+      "detail": {
+        "status": 201,
+        "lastDoneOn": "2026-11-22",
+        "nextDueOn": "2026-11-22",
+        "completedOn": "2026-11-22"
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "runs": [
+    {
+      "evidence": "p06",
+      "passed": 23,
+      "total": 23,
+      "database": "EqMaintenanceDisposable_P06Walk_20261122163818",
+      "dropped": true,
+      "storageRemoved": null
+    },
+    {
+      "evidence": "p07",
+      "passed": 27,
+      "total": 27,
+      "database": "EqMaintenanceDisposable_P07Walk_20261122163925",
+      "dropped": true,
+      "storageRemoved": null
+    },
+    {
+      "evidence": "p07b",
+      "passed": 30,
+      "total": 30,
+      "database": "EqMaintenanceDisposable_P07BWalk_20261122164025",
+      "dropped": true,
+      "storageRemoved": null
+    },
+    {
+      "evidence": "probes",
+      "passed": 3,
+      "total": 6,
+      "database": "EqMaintenanceDisposable_R04Probe_20261122164118",
+      "dropped": true,
+      "storageRemoved": true
+    },
+    {
+      "evidence": "resume-p08",
+      "passed": 28,
+      "total": 28,
+      "database": "EqMaintenanceDisposable_P08Walk_20261122165608",
+      "dropped": true,
+      "storageRemoved": true
+    },
+    {
+      "evidence": "resume-p08b",
+      "passed": 33,
+      "total": 33,
+      "database": "EqMaintenanceDisposable_P08BWalk_20261122165729",
+      "dropped": true,
+      "storageRemoved": true
+    },
+    {
+      "evidence": "resume-p09",
+      "passed": 47,
+      "total": 47,
+      "database": "EqMaintenanceDisposable_P09Walk_20261122165842",
+      "dropped": true,
+      "storageRemoved": true
+    },
+    {
+      "evidence": "resume-p10",
+      "passed": 51,
+      "total": 51,
+      "database": "EqMaintenanceDisposable_P10Walk_20261122170055",
+      "dropped": true,
+      "storageRemoved": true
+    },
+    {
+      "evidence": "resume-probes",
+      "passed": 5,
+      "total": 8,
+      "database": "EqMaintenanceDisposable_R04Resume_20261122165823",
+      "dropped": true,
+      "storageRemoved": true
+    },
+    {
+      "evidence": "resume-probes-retry",
+      "passed": 8,
+      "total": 8,
+      "database": "EqMaintenanceDisposable_R04Resume_20261122170041",
+      "dropped": true,
+      "storageRemoved": true
+    },
+    {
+      "evidence": "resume-guards",
+      "passed": 2,
+      "total": 4,
+      "database": "EqMaintenanceDisposable_R04Guard_20261122165953",
+      "dropped": true,
+      "storageRemoved": true
+    }
+  ],
+  "listeners": [
+    {
+      "LocalPort": 5312,
+      "OwningProcess": 28588
+    }
+  ],
+  "ownedProcesses": [],
+  "recentTempDirs": [],
+  "interruptedP08Database": "EqMaintenanceDisposable_P08Walk_20261122164129",
+  "interruptedP08Drop": "AdminCli check verified marker and local server, then AdminCli drop returned success",
+  "interruptedP08Residual": "Direct cleanup was refused by tool policy. The two resolved paths were absent at final verification; the review did not establish who removed them.",
+  "head": "cebf1f7c6ebeb808f89d6a912e9c2b1c6d95f2be",
+  "trackedDiff": [],
+  "interruptedStoreExists": false,
+  "interruptedProfileExists": false
+}
