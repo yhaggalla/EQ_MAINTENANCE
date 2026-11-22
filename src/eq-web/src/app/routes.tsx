@@ -13,6 +13,9 @@ import { JobDetailPage } from '../jobs/JobDetailPage';
 import { SparePartsPart } from '../jobs/SparePartsPart';
 import { SpecialJobsPart } from '../jobs/SpecialJobsPart';
 import { StatusPart } from '../jobs/StatusPart';
+import { FacJobDetailPage } from '../fac/FacJobDetailPage';
+import { FacJobsPage } from '../fac/FacJobsPage';
+import { FacImportPage, FacListsPage, FacMasterListPage, FacSettingsPage } from '../fac/FacAdminPages';
 
 function useSessionContext(): Session {
   return useOutletContext<Session>();
@@ -49,6 +52,11 @@ function AdminGate() {
 function JobsGate({ children }: { children: ReactNode }) {
   const session = useSessionContext();
   return <RequireFeature feature={Feature.EqJobsView} session={session}>{children}</RequireFeature>;
+}
+
+function FacJobsGate({ children }: { children: ReactNode }) {
+  const session = useSessionContext();
+  return <RequireFeature feature={Feature.FacJobsView} session={session}>{children}</RequireFeature>;
 }
 
 function LandingRoute() {
@@ -100,8 +108,9 @@ export function buildRoutes(banner?: ReactNode): RouteObject[] {
 
         { path: 'fac/dashboard', element: page('FAC Dashboard', Feature.FacDashboardView, 'P09') },
         { path: 'fac/dashboard/jobs/:jobId', element: page('FAC job (read-only)', Feature.FacDashboardView, 'P09') },
-        { path: 'fac/jobs', element: page('FAC Jobs', Feature.FacJobsView, 'P08B') },
-        { path: 'fac/jobs/:jobId', element: page('FAC job', Feature.FacJobsView, 'P08B') },
+        // P08B: FAC Jobs tab on real data (the server enforces fac.jobs.view / fac.work / fac.work.admin on every call).
+        { path: 'fac/jobs', element: <FacJobsGate><FacJobsPage /></FacJobsGate> },
+        { path: 'fac/jobs/:jobId', element: <FacJobsGate><FacJobDetailPage /></FacJobsGate> },
 
         {
           path: 'admin',
@@ -119,7 +128,12 @@ export function buildRoutes(banner?: ReactNode): RouteObject[] {
             { path: 'eq/spare-parts', element: <SparePartsPage /> },
             { path: 'eq/audit', element: <AuditPage /> },
             { path: 'eq/*', element: <NotFoundState /> },
-            { path: 'fac/*', element: page('FAC settings', Feature.AdminAccess, 'P08B') },
+            { path: 'fac', element: <Navigate to="/admin/fac/master-list" replace /> },
+            { path: 'fac/master-list', element: <FacMasterListPage /> },
+            { path: 'fac/import', element: <FacImportPage /> },
+            { path: 'fac/lists', element: <FacListsPage /> },
+            { path: 'fac/settings', element: <FacSettingsPage /> },
+            { path: 'fac/*', element: <NotFoundState /> },
           ],
         },
 

@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
+import { apiUrl } from '../app/paths';
 import { Field, Pill, ProblemText, colombo } from '../admin/common';
 import { WORK_KEY, WorkUnavailable, query, useEquipmentList, useWork, useWorkCommand, useWorkRights } from './common';
 import type { Selectable, SparePartRow, SpareType } from './types';
@@ -56,6 +57,7 @@ export function SparePartsPart() {
             {rights.write ? <button type="button" className="btn btn-primary" onClick={() => setAdding(!adding)}>{adding ? 'Close' : 'Add spare part'}</button> : <Pill tone="muted">Read-only</Pill>}
           </div>
           {adding ? <AddSparePart onDone={() => setAdding(false)} /> : null}
+          {rights.export ? <div className="admin-actions"><a className="btn" href={apiUrl(`/exports/spare-parts.xlsx${qs}`)} download>Export to Excel</a></div> : null}
           {open ? <RowPanel row={open.row} mode={open.mode} onClose={() => setOpen(null)} /> : null}
           {list.isPending ? <LoadingState label="Loading the spare-part register" /> : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : (
             <table className="admin-table compact" data-testid="spare-parts-table">

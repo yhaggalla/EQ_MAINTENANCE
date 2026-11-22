@@ -83,3 +83,11 @@ files, link counts and citations of documents that were not supplied (`unresolve
 `node tools/p08/evidence-walkthrough.mjs <outDir>` (after a Debug build and `npm run build:host`) runs the D-283 harness with
 the full import, evidence upload/preview, refusals, missing-file recovery and the scoped history, using a temporary storage root under
 the OS temp folder that it deletes at the end together with its disposable database.
+
+## FAC persistence and workflows (P08B)
+
+Use the same verified disposable database and protected storage as P08. Apply migrations explicitly through AdminCli/eq-local; the app never migrates or imports at startup. On Windows, sign in as app Admin, open **Admin > FAC import**, preview the bundled 114-job reference and every source issue, then confirm. A revised schema-1 JSON may be uploaded (2 MiB); conflicts offer keepAdmin/takeSource. Reruns are allowed only until the first non-import progress on any imported job, including an update later undone. Do not use an unreviewed import as current facility-condition evidence.
+
+FAC Team uses **FAC > Jobs** for progress, day/week completion, hold/release, pictures and one-time jobs. Admin may enable `fac.masterList.manage` for FAC Team under Access; this enables master actions in FAC Jobs and never grants Admin pages/import/list settings. Management and EQ Team remain read-only in FAC. Admin corrections and due dates are in the job record. Photos require the Windows imaging stack (System.Drawing.Common); non-Windows upload returns 503. Staged files expire in 24 hours and purge on later photo uploads; business photo content/history is retained.
+
+Run `node tools/p08b/fac-walkthrough.mjs docs/evidence/P08B/browser` after a full build and web `build:host`. It creates a marked `EqMaintenanceDisposable_P08BWalk_*` database, an OS-temp protected store, four synthetic profiles via real provisioning and test-only issuer/proxy on 5396/5397; headless Chrome uses 9356. All credentials stay in memory. It drops its database, deletes its store and stops its own processes in finally. This is local authenticated integration proof with an issuer stand-in, separate from deployed G1 and production acceptance. Keep those ports free; do not run two walkthroughs concurrently.

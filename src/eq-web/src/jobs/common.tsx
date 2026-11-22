@@ -20,7 +20,7 @@ export function useWorkSession(): Session {
 export function useWorkRights() {
   const session = useWorkSession();
   const f = session.access.features;
-  return { write: f.includes('eq.work'), admin: f.includes('eq.work.admin'), profileId: session.profile.profileId, today: session.businessDate };
+  return { write: f.includes('eq.work'), admin: f.includes('eq.work.admin'), export: f.includes('export.excel') && f.includes('eq.jobs.view'), profileId: session.profile.profileId, today: session.businessDate };
 }
 
 /** A work command; on success every EQ work query is refreshed (the server is the source of truth). */

@@ -1,0 +1,19 @@
+PASS D1 Dedicated disposable SQL Server migrated with synthetic EQ fixtures
+FAIL H1 Real EQ host ready
+PASS I1 Admin UI previews every supplied row, all seven source issues and source checksum
+PASS I2 Preview writes no jobs
+PASS I3 Admin confirmation persists 114 jobs with blank/split/hold opening rules
+PASS I4 Safe repeat creates no duplicate or opening-history reset
+PASS I5 Master edit is persisted with stable source identity
+PASS I6 Revised source conflict keepAdmin preserves Admin values
+PASS I7 Explicit takeSource updates existing identity and records source metadata
+PASS B1 Phone update offers camera capture and staged resized image
+PASS B2 Phone page fits viewport without horizontal overflow
+PASS B3 Partial progress and protected thumbnail persist after reopening
+PASS B4 Completion requires a visible confirmation
+PASS B5 Recurring completion records last done, next due, previous cycle
+PASS B6 Next-cycle form starts with the new cycle remainder
+PASS B7 Same-day own completion undo restores partial progress and original due
+FAIL B8 Hold requires and persists reason
+FAIL X Walkthrough aborted
+15/18 PASS; database dropped: true

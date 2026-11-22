@@ -1,0 +1,22 @@
+ M Directory.Packages.props
+ M src/Cict.EqMaintenance.Api/Endpoints/Endpoints.cs
+ M src/Cict.EqMaintenance.Api/Endpoints/WorkEndpoints.cs
+ M src/Cict.EqMaintenance.Api/Program.cs
+ M src/Cict.EqMaintenance.Infrastructure/Cict.EqMaintenance.Infrastructure.csproj
+ M src/Cict.EqMaintenance.Infrastructure/Persistence/EqDbContext.cs
+ M src/Cict.EqMaintenance.Infrastructure/Persistence/Migrations/EqDbContextModelSnapshot.cs
+ M src/eq-web/src/admin/OtherPages.tsx
+ M src/eq-web/src/app/routes.tsx
+ M src/eq-web/src/styles/app.css
+?? docs/runs/P08B-20261122-1339.md
+?? docs/runs/P08B-complete-cli-20261122-150319.md
+?? src/Cict.EqMaintenance.Api/Endpoints/FacEndpoints.cs
+?? src/Cict.EqMaintenance.Domain/Fac/
+?? src/Cict.EqMaintenance.Infrastructure/Exports/
+?? src/Cict.EqMaintenance.Infrastructure/Fac/
+?? src/Cict.EqMaintenance.Infrastructure/Persistence/EqDbContext.Fac.cs
+?? src/Cict.EqMaintenance.Infrastructure/Persistence/Migrations/20261122085135_FacJobsCyclesAndPhotos.Designer.cs
+?? src/Cict.EqMaintenance.Infrastructure/Persistence/Migrations/20261122085135_FacJobsCyclesAndPhotos.cs
+?? src/eq-web/src/fac/
+?? tests/Cict.EqMaintenance.Api.IntegrationTests/P08B/
+?? tests/Cict.EqMaintenance.Domain.Tests/FacRulesTests.cs

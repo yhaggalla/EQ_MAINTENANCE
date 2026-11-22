@@ -1,0 +1,48 @@
+
+> eq-web@0.1.0 typecheck
+> tsc --noEmit
+
+
+> eq-web@0.1.0 lint
+> eslint .
+
+
+> eq-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.3 F:/CODEX/EQ_MAINTENANCE/src/eq-web
+
+(node:5672) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  9 passed (9)
+      Tests  122 passed (122)
+   Start at  15:33:39
+   Duration  24.53s (environment 69%, import 13%, tests 11%, transform 6%)
+
+
+> eq-web@0.1.0 build:host
+> tsc --noEmit && vite build --outDir ../Cict.EqMaintenance.Api/wwwroot --emptyOutDir
+
+vite v8.3.3 building client environment for production...
+transforming...
+✓ 96 modules transformed.
+rendering chunks...
+computing gzip size...
+../Cict.EqMaintenance.Api/wwwroot/index.html                   0.57 kB │ gzip:   0.33 kB
+../Cict.EqMaintenance.Api/wwwroot/assets/index-B574-bP-.css   12.54 kB │ gzip:   3.32 kB
+../Cict.EqMaintenance.Api/wwwroot/assets/index-CBKgs-Ty.js   576.02 kB │ gzip: 158.00 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.90s
+
+> eq-web@0.1.0 check:bundle
+> node scripts/check-bundle.mjs
+
+check-bundle: 4 files scanned in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\wwwroot, 0 failure(s)

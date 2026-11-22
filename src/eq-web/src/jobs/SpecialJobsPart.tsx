@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
+import { apiUrl } from '../app/paths';
 import { Field, Pill, ProblemText } from '../admin/common';
 import { KIND_LABEL, WORK_KEY, WorkUnavailable, query, useEquipmentList, useWork, useWorkCommand, useWorkRights } from './common';
 import { historyLink } from './HistoryPart';
@@ -54,6 +55,7 @@ export function SpecialJobsPart() {
             <Field label="Search number, title or equipment"><input value={filter.q} maxLength={100} onChange={(e) => set({ q: e.target.value })} /></Field>
             <label className="admin-check"><input type="checkbox" checked={filter.includeCancelled} onChange={(e) => set({ includeCancelled: e.target.checked })} /> Include cancelled</label>
             <Link className="btn" to={filter.equipmentId ? historyLink(filter.equipmentId) : '/eq/jobs/special/history'}>Scoped history</Link>
+            {rights.export ? <a className="btn" href={apiUrl(`/exports/eq-special-jobs.xlsx${query(filter)}`)} download>Export to Excel</a> : null}
             {rights.write ? <button type="button" className="btn btn-primary" onClick={() => setAdding(!adding)}>{adding ? 'Close' : 'Add special job'}</button> : <Pill tone="muted">Read-only</Pill>}
           </div>
           {adding ? <CreateJob defaultEquipment={filter.equipmentId} onClose={() => setAdding(false)} /> : null}

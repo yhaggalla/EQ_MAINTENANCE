@@ -1,0 +1,4665 @@
+{
+  "previewHash": "a9d943046f062a83cd10af1a5f3cfeb0fac075a9e685b0ae441b9696adf09c26",
+  "sourceSha256": "20f943fdf74bec960f7e75eb8b5aa67fddc2fde63adc136ac84b02bea2238b23",
+  "sheetSha256": "a7ee8c710cd4ed379d594b659b096f0aefe07c8e6fafcafed63c3b06bea5e6d0",
+  "sourceKind": "bundledReference",
+  "counts": {
+    "sheetRows": 111,
+    "jobs": 114,
+    "create": 114,
+    "update": 0,
+    "unchanged": 0,
+    "conflict": 0,
+    "missingFromSource": 0,
+    "rowsWithIssues": 101,
+    "byDiscipline": {
+      "Electrical": 18,
+      "Mechanical": 55,
+      "Civil": 41
+    },
+    "onHold": 1,
+    "inProgress": 2,
+    "withDueDate": 17
+  },
+  "locked": false,
+  "knownSourceIssues": [
+    {
+      "rows": [
+        55,
+        57
+      ],
+      "issue": "Frequency blank (QC HVAC service, RTG air conditioning service)"
+    },
+    {
+      "rows": [
+        21
+      ],
+      "issue": "Multiple frequencies - refer to source ledger (Building HVAC service)"
+    },
+    {
+      "rows": [
+        80,
+        82
+      ],
+      "issue": "Quarterly, but sheet next date is 6 months after last date"
+    },
+    {
+      "rows": [
+        12
+      ],
+      "issue": "Next date 2026-08-12 passed while status Completed"
+    },
+    {
+      "rows": [
+        14
+      ],
+      "issue": "On hold since Jul 2024 (remark); completed 4 and pending 4 of 4"
+    },
+    {
+      "rows": [
+        35,
+        50
+      ],
+      "issue": "Possible duplicate (oil separator evacuation)"
+    },
+    {
+      "rows": [
+        38,
+        39
+      ],
+      "issue": "Possible duplicate (FM-200)"
+    }
+  ],
+  "frequencies": [
+    {
+      "code": "daily",
+      "label": "Daily",
+      "intervalMonths": 0,
+      "intervalDays": 1
+    },
+    {
+      "code": "weekly",
+      "label": "Weekly",
+      "intervalMonths": 0,
+      "intervalDays": 7
+    },
+    {
+      "code": "monthly",
+      "label": "Monthly",
+      "intervalMonths": 1,
+      "intervalDays": 0
+    },
+    {
+      "code": "quarterly",
+      "label": "Quarterly",
+      "intervalMonths": 3,
+      "intervalDays": 0
+    },
+    {
+      "code": "tri-annually",
+      "label": "Tri-annually",
+      "intervalMonths": 4,
+      "intervalDays": 0
+    },
+    {
+      "code": "bi-annually",
+      "label": "Bi-annually",
+      "intervalMonths": 6,
+      "intervalDays": 0
+    },
+    {
+      "code": "annually",
+      "label": "Annually",
+      "intervalMonths": 12,
+      "intervalDays": 0
+    },
+    {
+      "code": "2-years",
+      "label": "Once in 2 years",
+      "intervalMonths": 24,
+      "intervalDays": 0
+    },
+    {
+      "code": "3-years",
+      "label": "Once in 3 years",
+      "intervalMonths": 36,
+      "intervalDays": 0
+    },
+    {
+      "code": "5-years",
+      "label": "Once in 5 years",
+      "intervalMonths": 60,
+      "intervalDays": 0
+    },
+    {
+      "code": "running-hours",
+      "label": "Running hours (next due entered at completion)",
+      "intervalMonths": null,
+      "intervalDays": null
+    },
+    {
+      "code": "as-required",
+      "label": "As required",
+      "intervalMonths": null,
+      "intervalDays": null
+    }
+  ],
+  "missingFromSource": [],
+  "rows": [
+    {
+      "sourceRow": 2,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Service",
+        "name": "Electrical Panel Board",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 414,
+        "sheetQuantity": 414,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "inProgress",
+        "dueOn": null,
+        "completedQuantity": 345,
+        "targetQuantity": 414,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": "Pending",
+        "completedQuantity": 345,
+        "nextDate": null
+      },
+      "issues": [
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 3,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Inspection",
+        "name": "Weighbridge maintenance",
+        "frequency": "Monthly",
+        "frequencyCode": "monthly",
+        "sheetFrequency": "Monthly",
+        "quantity": 3,
+        "sheetQuantity": 3,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "outsource",
+        "lastDoneOn": "2026-10-14",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2026-11-14",
+        "completedQuantity": 0,
+        "targetQuantity": 3,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": "Completed",
+        "completedQuantity": 3,
+        "nextDate": "formula"
+      },
+      "issues": []
+    },
+    {
+      "sourceRow": 4,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Service",
+        "name": "Weighbridge government stamping",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 3,
+        "sheetQuantity": 3,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "outsource",
+        "lastDoneOn": "2026-09-08",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2027-09-08",
+        "completedQuantity": 0,
+        "targetQuantity": 3,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": "Completed",
+        "completedQuantity": 3,
+        "nextDate": "formula"
+      },
+      "issues": []
+    },
+    {
+      "sourceRow": 5,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Inspection",
+        "name": "Elevator & Dumb waiter maintenance",
+        "frequency": "Monthly",
+        "frequencyCode": "monthly",
+        "sheetFrequency": "Monthly",
+        "quantity": 3,
+        "sheetQuantity": 3,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "outsource",
+        "lastDoneOn": "2026-10-01",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2026-11-01",
+        "completedQuantity": 0,
+        "targetQuantity": 3,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": "Completed",
+        "completedQuantity": 3,
+        "nextDate": "formula"
+      },
+      "issues": []
+    },
+    {
+      "sourceRow": 6,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Service",
+        "name": "Elevator & Dumb waiter maintenance",
+        "frequency": "Monthly",
+        "frequencyCode": "monthly",
+        "sheetFrequency": "Monthly",
+        "quantity": 3,
+        "sheetQuantity": 3,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "outsource",
+        "lastDoneOn": "2026-10-01",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2026-11-01",
+        "completedQuantity": 0,
+        "targetQuantity": 3,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": "Completed",
+        "completedQuantity": 3,
+        "nextDate": "formula"
+      },
+      "issues": []
+    },
+    {
+      "sourceRow": 7,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Inspection",
+        "name": "Over-head crane",
+        "frequency": "Monthly",
+        "frequencyCode": "monthly",
+        "sheetFrequency": "Monthly",
+        "quantity": 2,
+        "sheetQuantity": 2,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "outsource",
+        "lastDoneOn": "2026-09-27",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2026-10-27",
+        "completedQuantity": 0,
+        "targetQuantity": 2,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": "Completed",
+        "completedQuantity": 2,
+        "nextDate": "formula"
+      },
+      "issues": []
+    },
+    {
+      "sourceRow": 8,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Service",
+        "name": "Over-head crane",
+        "frequency": "Bi-annually",
+        "frequencyCode": "bi-annually",
+        "sheetFrequency": "Bi-annually",
+        "quantity": 2,
+        "sheetQuantity": 2,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "outsource",
+        "lastDoneOn": "2026-09-30",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2027-03-30",
+        "completedQuantity": 0,
+        "targetQuantity": 2,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": "Completed",
+        "completedQuantity": 2,
+        "nextDate": "formula"
+      },
+      "issues": []
+    },
+    {
+      "sourceRow": 9,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Service",
+        "name": "EV charging piles",
+        "frequency": "Tri-annually",
+        "frequencyCode": "tri-annually",
+        "sheetFrequency": "Tri-annually",
+        "quantity": 14,
+        "sheetQuantity": 14,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 14,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": "Completed",
+        "completedQuantity": 14,
+        "nextDate": null
+      },
+      "issues": [
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 10,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Service",
+        "name": "Human body electrostatic discharge ball touch releaser device",
+        "frequency": "Bi-annually",
+        "frequencyCode": "bi-annually",
+        "sheetFrequency": "Bi-annually",
+        "quantity": 9,
+        "sheetQuantity": 9,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 9,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": "Completed",
+        "completedQuantity": 9,
+        "nextDate": null
+      },
+      "issues": [
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 11,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Inspection",
+        "name": "Substations",
+        "frequency": "Daily",
+        "frequencyCode": "daily",
+        "sheetFrequency": "Daily",
+        "quantity": 3,
+        "sheetQuantity": 3,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 3,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": "Completed",
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 12,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Service",
+        "name": "Deisel generators",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 3,
+        "sheetQuantity": 3,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "inHouse",
+        "lastDoneOn": "2025-08-12",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2026-08-12",
+        "completedQuantity": 0,
+        "targetQuantity": 3,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": "Completed",
+        "completedQuantity": 3,
+        "nextDate": "2026-08-12"
+      },
+      "issues": [
+        "known: Next date 2026-08-12 passed while status Completed",
+        "sheet-next-date-ignored"
+      ]
+    },
+    {
+      "sourceRow": 13,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Service",
+        "name": "Substations",
+        "frequency": "Once in 2 years",
+        "frequencyCode": "2-years",
+        "sheetFrequency": "Onece in two years",
+        "quantity": 3,
+        "sheetQuantity": 3,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "outsource",
+        "lastDoneOn": "2025-05-03",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2027-05-03",
+        "completedQuantity": 0,
+        "targetQuantity": 3,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": "Completed",
+        "completedQuantity": 3,
+        "nextDate": "formula"
+      },
+      "issues": []
+    },
+    {
+      "sourceRow": 14,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Service",
+        "name": "Converter stations",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 4,
+        "sheetQuantity": 4,
+        "kind": "continuous",
+        "picName": "Mahesh",
+        "mode": "inHouse",
+        "lastDoneOn": "2024-07-20",
+        "remarks": "Not released required areas for maintenances and services from OPS"
+      },
+      "openingState": {
+        "status": "onHold",
+        "dueOn": null,
+        "completedQuantity": 4,
+        "targetQuantity": 4,
+        "onHold": true,
+        "holdReason": "Not released required areas for maintenances and services from OPS",
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": "Pending",
+        "completedQuantity": 4,
+        "nextDate": "formula"
+      },
+      "issues": [
+        "known: On hold since Jul 2024 (remark); completed 4 and pending 4 of 4",
+        "completed-quantity-at-target-on-pending-row",
+        "opens-on-hold-with-remark"
+      ]
+    },
+    {
+      "sourceRow": 15,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Service",
+        "name": "Compact substations",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 2,
+        "sheetQuantity": 2,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "outsource",
+        "lastDoneOn": "2026-06-24",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2027-06-24",
+        "completedQuantity": 0,
+        "targetQuantity": 2,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": "formula"
+      },
+      "issues": []
+    },
+    {
+      "sourceRow": 16,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Service",
+        "name": "Earth resistence testing- entire terminal",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": 1,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "outsource",
+        "lastDoneOn": "2026-01-20",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2027-01-20",
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": 1,
+        "nextDate": "formula"
+      },
+      "issues": []
+    },
+    {
+      "sourceRow": 17,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Service",
+        "name": "Earth resistence testing- DG yard & fuel station",
+        "frequency": "Bi-annually",
+        "frequencyCode": "bi-annually",
+        "sheetFrequency": "Bi-annually",
+        "quantity": 1,
+        "sheetQuantity": 1,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "outsource",
+        "lastDoneOn": "2026-06-16",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2026-12-16",
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": 1,
+        "nextDate": "formula"
+      },
+      "issues": []
+    },
+    {
+      "sourceRow": 18,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Service",
+        "name": "Substations generators & fire engine emission test",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 4,
+        "sheetQuantity": 4,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "outsource",
+        "lastDoneOn": "2026-10-21",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2027-10-21",
+        "completedQuantity": 0,
+        "targetQuantity": 4,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": 4,
+        "nextDate": "formula"
+      },
+      "issues": []
+    },
+    {
+      "sourceRow": 19,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Electrical",
+        "type": "Service",
+        "name": "Lux level testing",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": "Mahesh",
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": "Completed in all terminal buildings"
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": "Completed",
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 20,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Building HVAC / air conditioning",
+        "frequency": "Daily",
+        "frequencyCode": "daily",
+        "sheetFrequency": "Daily",
+        "quantity": 414,
+        "sheetQuantity": 414,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 414,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 21,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Building HVAC / air conditioning",
+        "frequency": null,
+        "frequencyCode": null,
+        "sheetFrequency": "Multiple frequencies — refer to source ledger",
+        "quantity": 414,
+        "sheetQuantity": 414,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 414,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "frequency-missing-or-unparsed",
+        "no-last-done-date",
+        "known: Multiple frequencies - refer to source ledger (Building HVAC service)"
+      ]
+    },
+    {
+      "sourceRow": 22,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Checking external water supply distribution network",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 23,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Checking of STP functions and chemicals",
+        "frequency": "Weekly",
+        "frequencyCode": "weekly",
+        "sheetFrequency": "Weekly",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 24,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Checking of cold rooms",
+        "frequency": "Daily",
+        "frequencyCode": "daily",
+        "sheetFrequency": "Daily",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 25,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Cleaning of water tanks",
+        "frequency": "Once in 2 years",
+        "frequencyCode": "2-years",
+        "sheetFrequency": "Once in 2 years",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "outsource",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 26,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Cold room refrigeration preventive service",
+        "frequency": "Tri-annually",
+        "frequencyCode": "tri-annually",
+        "sheetFrequency": "Tri-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 27,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Cold room temperature monitoring",
+        "frequency": "Daily",
+        "frequencyCode": "daily",
+        "sheetFrequency": "Daily",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 28,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Cold room unit functional inspection",
+        "frequency": "Monthly",
+        "frequencyCode": "monthly",
+        "sheetFrequency": "Monthly",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 29,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Compressor oil changing in water chiller",
+        "frequency": "Running hours (next due entered at completion)",
+        "frequencyCode": "running-hours",
+        "sheetFrequency": "Upon reaching 5000 running hours",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 30,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Cooling tower daily operating inspection",
+        "frequency": "Daily",
+        "frequencyCode": "daily",
+        "sheetFrequency": "Daily",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 31,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Cooling tower inspections",
+        "frequency": "Daily",
+        "frequencyCode": "daily",
+        "sheetFrequency": "Daily",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 32,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Cooling tower preventive maintenance",
+        "frequency": "Tri-annually",
+        "frequencyCode": "tri-annually",
+        "sheetFrequency": "Tri-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 33,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Diesel fire pump test run",
+        "frequency": "Monthly",
+        "frequencyCode": "monthly",
+        "sheetFrequency": "Monthly",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 34,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Fire deisel engine service",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": 1,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "outsource",
+        "lastDoneOn": "2026-10-15",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2027-10-15",
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": "formula"
+      },
+      "issues": []
+    },
+    {
+      "sourceRow": 35,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Evacuation of oil separator’s connected workshop area",
+        "frequency": "Quarterly",
+        "frequencyCode": "quarterly",
+        "sheetFrequency": "Quarterly",
+        "quantity": 2,
+        "sheetQuantity": 2,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 2,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "no-last-done-date",
+        "known: Possible duplicate (oil separator evacuation)"
+      ]
+    },
+    {
+      "sourceRow": 36,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Evacuation of septic tanks connected manholes",
+        "frequency": "Quarterly",
+        "frequencyCode": "quarterly",
+        "sheetFrequency": "Quarterly",
+        "quantity": 6,
+        "sheetQuantity": 6,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "outsource",
+        "lastDoneOn": "2026-10-07",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2027-01-07",
+        "completedQuantity": 0,
+        "targetQuantity": 6,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": "formula"
+      },
+      "issues": []
+    },
+    {
+      "sourceRow": 37,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "FCU / VRV / packaged / split AC preventive service",
+        "frequency": "Tri-annually",
+        "frequencyCode": "tri-annually",
+        "sheetFrequency": "Tri-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 38,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "FM-200 suppression cylinder and actuation inspection",
+        "frequency": "Bi-annually",
+        "frequencyCode": "bi-annually",
+        "sheetFrequency": "Bi-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "outsource",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date",
+        "known: Possible duplicate (FM-200)"
+      ]
+    },
+    {
+      "sourceRow": 39,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "FM200 systems",
+        "frequency": "Bi-annually",
+        "frequencyCode": "bi-annually",
+        "sheetFrequency": "Bi-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "outsource",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date",
+        "known: Possible duplicate (FM-200)"
+      ]
+    },
+    {
+      "sourceRow": 40,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Fire alarm control panels operational condition inspection",
+        "frequency": "Weekly",
+        "frequencyCode": "weekly",
+        "sheetFrequency": "Weekly",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 41,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Fire alarm detection and fire-fighting system service",
+        "frequency": "Bi-annually",
+        "frequencyCode": "bi-annually",
+        "sheetFrequency": "Bi-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "outsource",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 42,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Fire facilities checking and servicing",
+        "frequency": "Bi-annually",
+        "frequencyCode": "bi-annually",
+        "sheetFrequency": "Bi-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "outsource",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 43,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Fire facilities in yards",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 44,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Fire protection equipment (detectors, alarms, and associated devices)",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1020,
+        "sheetQuantity": 1020,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "outsource",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1020,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 45,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Fire protection equipment (detectors, alarms, and associated devices)",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1020,
+        "sheetQuantity": 1020,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "outsource",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1020,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 46,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Fire pump house / pump controls inspection",
+        "frequency": "Daily",
+        "frequencyCode": "daily",
+        "sheetFrequency": "Daily",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 47,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "General service and maintenance of fire hydrant",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 48,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "MEP STP",
+        "frequency": "Weekly",
+        "frequencyCode": "weekly",
+        "sheetFrequency": "Weekly",
+        "quantity": 2,
+        "sheetQuantity": 2,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 2,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 49,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Washing bay",
+        "frequency": "Weekly",
+        "frequencyCode": "weekly",
+        "sheetFrequency": "Weekly",
+        "quantity": 1,
+        "sheetQuantity": 1,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 50,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Oil separator waste evacuation",
+        "frequency": "Quarterly",
+        "frequencyCode": "quarterly",
+        "sheetFrequency": "Quarterly",
+        "quantity": 1,
+        "sheetQuantity": 1,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "outsource",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "no-last-done-date",
+        "known: Possible duplicate (oil separator evacuation)"
+      ]
+    },
+    {
+      "sourceRow": 51,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Potable water storage tank level inspection",
+        "frequency": "Daily",
+        "frequencyCode": "daily",
+        "sheetFrequency": "Daily",
+        "quantity": 2,
+        "sheetQuantity": 2,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 2,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 52,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Pressure meter testing",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 53,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Pump house inspection",
+        "frequency": "Daily",
+        "frequencyCode": "daily",
+        "sheetFrequency": "Daily",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 54,
+      "splitIndex": 0,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "QC HVAC",
+        "frequency": "Daily",
+        "frequencyCode": "daily",
+        "sheetFrequency": "Daily; Monthly",
+        "quantity": 98,
+        "sheetQuantity": 98,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 98,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "split-from-multi-frequency-row",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 54,
+      "splitIndex": 1,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "QC HVAC",
+        "frequency": "Monthly",
+        "frequencyCode": "monthly",
+        "sheetFrequency": "Daily; Monthly",
+        "quantity": 98,
+        "sheetQuantity": 98,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 98,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "split-from-multi-frequency-row",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 55,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "QC HVAC",
+        "frequency": null,
+        "frequencyCode": null,
+        "sheetFrequency": null,
+        "quantity": 98,
+        "sheetQuantity": 98,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 98,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "frequency-missing-or-unparsed",
+        "no-last-done-date",
+        "known: Frequency blank (QC HVAC service, RTG air conditioning service)"
+      ]
+    },
+    {
+      "sourceRow": 56,
+      "splitIndex": 0,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "RTG air conditioning",
+        "frequency": "Daily",
+        "frequencyCode": "daily",
+        "sheetFrequency": "Daily; Monthly",
+        "quantity": 138,
+        "sheetQuantity": 138,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 138,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "split-from-multi-frequency-row",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 56,
+      "splitIndex": 1,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "RTG air conditioning",
+        "frequency": "Monthly",
+        "frequencyCode": "monthly",
+        "sheetFrequency": "Daily; Monthly",
+        "quantity": 138,
+        "sheetQuantity": 138,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 138,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "split-from-multi-frequency-row",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 57,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "RTG air conditioning",
+        "frequency": null,
+        "frequencyCode": null,
+        "sheetFrequency": null,
+        "quantity": 138,
+        "sheetQuantity": 138,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 138,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "frequency-missing-or-unparsed",
+        "no-last-done-date",
+        "known: Frequency blank (QC HVAC service, RTG air conditioning service)"
+      ]
+    },
+    {
+      "sourceRow": 58,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "STP treated effluent laboratory testing",
+        "frequency": "Quarterly",
+        "frequencyCode": "quarterly",
+        "sheetFrequency": "Quarterly",
+        "quantity": 3,
+        "sheetQuantity": 3,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "outsource",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 3,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 59,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Service and maintenance of FCUs",
+        "frequency": "Tri-annually",
+        "frequencyCode": "tri-annually",
+        "sheetFrequency": "Tri-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 60,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Service and maintenance of VRV system",
+        "frequency": "Tri-annually",
+        "frequencyCode": "tri-annually",
+        "sheetFrequency": "Tri-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 61,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Service and maintenance of cold rooms",
+        "frequency": "Tri-annually",
+        "frequencyCode": "tri-annually",
+        "sheetFrequency": "Tri-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 62,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Service and maintenance of cooling towers",
+        "frequency": "Tri-annually",
+        "frequencyCode": "tri-annually",
+        "sheetFrequency": "Tri-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 63,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Service and maintenance of package system",
+        "frequency": "Tri-annually",
+        "frequencyCode": "tri-annually",
+        "sheetFrequency": "Tri-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 64,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Service and maintenance of split units in buildings",
+        "frequency": "Tri-annually",
+        "frequencyCode": "tri-annually",
+        "sheetFrequency": "Tri-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 65,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Service and maintenance of split units in cranes",
+        "frequency": "Quarterly",
+        "frequencyCode": "quarterly",
+        "sheetFrequency": "Quarterly",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 66,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Service",
+        "name": "Service and maintenance of water chiller",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 67,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Water chiller and pumps periodic inspection",
+        "frequency": "Bi-annually",
+        "frequencyCode": "bi-annually",
+        "sheetFrequency": "Bi-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 68,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Water chiller daily operating parameters",
+        "frequency": "Daily",
+        "frequencyCode": "daily",
+        "sheetFrequency": "Daily",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 69,
+      "splitIndex": 0,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Water chiller inspections",
+        "frequency": "Daily",
+        "frequencyCode": "daily",
+        "sheetFrequency": "Daily; Bi-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "split-from-multi-frequency-row",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 69,
+      "splitIndex": 1,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Water chiller inspections",
+        "frequency": "Bi-annually",
+        "frequencyCode": "bi-annually",
+        "sheetFrequency": "Daily; Bi-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "split-from-multi-frequency-row",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 70,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Water level checking",
+        "frequency": "Daily",
+        "frequencyCode": "daily",
+        "sheetFrequency": "Daily",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "inHouse",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 71,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Mechanical",
+        "type": "Inspection",
+        "name": "Portable water quality sampling and testing",
+        "frequency": "Quarterly",
+        "frequencyCode": "quarterly",
+        "sheetFrequency": "Quarterly",
+        "quantity": 2,
+        "sheetQuantity": 2,
+        "kind": "recurring",
+        "picName": null,
+        "mode": "outsource",
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 2,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 72,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Water storage tank wall condition inspection",
+        "frequency": "Once in 2 years",
+        "frequencyCode": "2-years",
+        "sheetFrequency": "Once in 2 years",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 73,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Service",
+        "name": "Water tank external painting",
+        "frequency": "Once in 3 years",
+        "frequencyCode": "3-years",
+        "sheetFrequency": "Once in 3 years",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 74,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Service",
+        "name": "External wall painting",
+        "frequency": "Once in 3 years",
+        "frequencyCode": "3-years",
+        "sheetFrequency": "Once in 3 years",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 75,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Inspection of vertical walls",
+        "frequency": "Once in 2 years",
+        "frequencyCode": "2-years",
+        "sheetFrequency": "Once in 2 years",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 76,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Bathymetric survey",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 77,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Service",
+        "name": "Bollard painting",
+        "frequency": "Bi-annually",
+        "frequencyCode": "bi-annually",
+        "sheetFrequency": "Bi-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 78,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Building stability inspection",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 79,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Ceiling structure & sheets inspections",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 80,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Bollards facilities",
+        "frequency": "Quarterly",
+        "frequencyCode": "quarterly",
+        "sheetFrequency": "Quarterly",
+        "quantity": 60,
+        "sheetQuantity": 60,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": "2026-06-05",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2026-09-05",
+        "completedQuantity": 0,
+        "targetQuantity": 60,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": "2026-12-05"
+      },
+      "issues": [
+        "known: Quarterly, but sheet next date is 6 months after last date",
+        "sheet-next-date-ignored"
+      ]
+    },
+    {
+      "sourceRow": 81,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Caisson joint Inspection",
+        "frequency": "Monthly",
+        "frequencyCode": "monthly",
+        "sheetFrequency": "Monthly",
+        "quantity": 3,
+        "sheetQuantity": 3,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": "2026-06-05",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2026-07-05",
+        "completedQuantity": 0,
+        "targetQuantity": 3,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": "2026-07-05"
+      },
+      "issues": [
+        "sheet-next-date-ignored"
+      ]
+    },
+    {
+      "sourceRow": 82,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Fenders facilities",
+        "frequency": "Quarterly",
+        "frequencyCode": "quarterly",
+        "sheetFrequency": "Quarterly",
+        "quantity": 85,
+        "sheetQuantity": 85,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": "2026-06-05",
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": "2026-09-05",
+        "completedQuantity": 0,
+        "targetQuantity": 85,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": "2026-12-05"
+      },
+      "issues": [
+        "known: Quarterly, but sheet next date is 6 months after last date",
+        "sheet-next-date-ignored"
+      ]
+    },
+    {
+      "sourceRow": 83,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "PowerPit Qc",
+        "frequency": "Weekly",
+        "frequencyCode": "weekly",
+        "sheetFrequency": "Weekly",
+        "quantity": 19,
+        "sheetQuantity": 19,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 19,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": true
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 84,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Container yard / RTG track pavement condition inspection",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 85,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Dredging works",
+        "frequency": "As required",
+        "frequencyCode": "as-required",
+        "sheetFrequency": "No specific frequency",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "oneTime",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 86,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "External wall inspection",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 87,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Fixing bolts",
+        "frequency": "Quarterly",
+        "frequencyCode": "quarterly",
+        "sheetFrequency": "Quarterly",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 88,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "ILB inspection",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 89,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Internal wall inspection",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 90,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Manholes and draw pit cover",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 91,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Outdoor Fencing",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 92,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Outdoor steel ladders inspection",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 93,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Service",
+        "name": "PM line painting",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 94,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Plumbing inspections",
+        "frequency": "Bi-annually",
+        "frequencyCode": "bi-annually",
+        "sheetFrequency": "Bi-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 95,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "QC Rail Beam inspection",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 96,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Quay crane storm and tie-down anchor pit inspection",
+        "frequency": "Bi-annually",
+        "frequencyCode": "bi-annually",
+        "sheetFrequency": "Bi-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 97,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Quay wall breast wall / concrete face visual inspection",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 98,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Quay wall settlement and horizontal displacement monitoring",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 99,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Quay wall structural underwater inspection",
+        "frequency": "Once in 5 years",
+        "frequencyCode": "5-years",
+        "sheetFrequency": "Once in 5 years",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 100,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "RTG align marking",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 101,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "RTG tracks inspection",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 102,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Service",
+        "name": "RTG tracks painting",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 103,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Road marking",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 104,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Road pavement and drainage condition inspection",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 105,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Roof inspections",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 106,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Settlement monitoring",
+        "frequency": "Once in 2 years",
+        "frequencyCode": "2-years",
+        "sheetFrequency": "Once in 2 years",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 107,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Stairs, landings and handrails inspection",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 108,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Visual inspection in tie down pits",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 109,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Visual inspection to grout layer",
+        "frequency": "Bi-annually",
+        "frequencyCode": "bi-annually",
+        "sheetFrequency": "Bi-annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 110,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Water leakages in roof slabs inspection",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 111,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Inspection",
+        "name": "Windows and doors inspections",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    },
+    {
+      "sourceRow": 112,
+      "splitIndex": null,
+      "action": "create",
+      "jobId": null,
+      "number": null,
+      "savedForm": {
+        "discipline": "Civil",
+        "type": "Service",
+        "name": "Yard marking painting",
+        "frequency": "Annually",
+        "frequencyCode": "annually",
+        "sheetFrequency": "Annually",
+        "quantity": 1,
+        "sheetQuantity": null,
+        "kind": "recurring",
+        "picName": null,
+        "mode": null,
+        "lastDoneOn": null,
+        "remarks": null
+      },
+      "openingState": {
+        "status": "pending",
+        "dueOn": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "onHold": false,
+        "holdReason": null,
+        "periodCycles": false
+      },
+      "sheet": {
+        "status": null,
+        "completedQuantity": null,
+        "nextDate": null
+      },
+      "issues": [
+        "quantity-blank-import-as-1",
+        "no-last-done-date"
+      ]
+    }
+  ]
+}

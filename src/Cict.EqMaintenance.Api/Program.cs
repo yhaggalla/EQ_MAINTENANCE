@@ -62,6 +62,16 @@ builder.Services.AddSingleton<Cict.EqMaintenance.Infrastructure.Files.ProtectedF
 builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.Files.EvidenceWork>();
 builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.Files.DocumentRead>();
 builder.Services.AddScoped<HistoryQuery>();
+// P08B: FAC section. Photos are re-encoded through the Windows imaging stack (D-313); other platforms refuse photo uploads (503).
+builder.Services.AddSingleton<Cict.EqMaintenance.Infrastructure.Fac.IFacImageProcessor>(_ => OperatingSystem.IsWindows()
+    ? new Cict.EqMaintenance.Infrastructure.Fac.WindowsFacImageProcessor()
+    : new Cict.EqMaintenance.Infrastructure.Fac.UnavailableFacImageProcessor());
+builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.Fac.FacQuery>();
+builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.Fac.FacPhotos>();
+builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.Fac.FacWork>();
+builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.Fac.FacAdmin>();
+builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.Fac.FacImport>();
+builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.Exports.ExportService>();
 
 // ---- Authentication: the shared Portal cookie (CictEng.Auth, audience urn:cict-eng:eq-maintenance) is the only scheme ----
 builder.Services.AddEqSharedAuthentication(builder.Configuration);

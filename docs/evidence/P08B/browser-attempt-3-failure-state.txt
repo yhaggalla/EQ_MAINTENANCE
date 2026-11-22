@@ -1,0 +1,117 @@
+EQ
+EQ & FAC Asset Management
+EQ
+FAC
+Dashboard
+Jobs
+fac (synthetic)
+FAC Team
+Portal
+Sign out
+FAC Jobs
+My work
+All jobs
+Board
+List
+0
+Pending
+0
+In progress
+0
+On hold
+0
+Completed
+0
+Overdue
+0
+Due in 7 d
+Filters and search
+Search
+Discipline
+All
+Electrical
+Mechanical
+Civil
+Type
+All
+Inspection
+Service
+In-house / Outsource
+All
+In-house
+Outsource
+Not set
+PIC
+All
+Unassigned
+fac (synthetic)
+Mahesh
+Frequency
+All
+Not set
+Daily
+Weekly
+Monthly
+Quarterly
+Tri-annually
+Bi-annually
+Annually
+Once in 2 years
+Once in 3 years
+Once in 5 years
+Running hours (next due entered at completion)
+As required
+Kind
+All
+Recurring
+One time
+Continuous
+Clear filters
+Close
+Export to Excel
+Add one-time job
+Discipline
+Choose
+Electrical
+Mechanical
+Civil
+Type
+Choose
+Inspection
+Service
+Job name
+Frequency
+Choose
+Daily
+Weekly
+Monthly
+Quarterly
+Tri-annually
+Bi-annually
+Annually
+Once in 2 years
+Once in 3 years
+Once in 5 years
+Running hours (next due entered at completion)
+As required
+Quantity
+Units covered in one cycle
+Job kind
+One time
+PIC (optional)
+None
+fac (synthetic)
+Type a name…
+In-house / Outsource (optional)
+Not set
+In-house
+Outsource
+Last done date (optional)
+Starting point for the next due date
+Remarks (optional)
+📷 Job picture (optional)
+0/1 · JPG or PNG, up to 10 MB each
+Save job
+Cancel
+
+Nothing overdue, due soon or in progress for these filters.

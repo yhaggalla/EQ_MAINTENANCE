@@ -1,0 +1,223 @@
+{
+  "branch": "main",
+  "baseCommit": "372464b8d5ab1f370d54826328a163530f6e67ef",
+  "scope": "P08B uncommitted builder candidate; docs/evidence excluded from source hashes",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "da269f1d171859c0d39fe8334620b1093ed8f1c2c7f1bdacfbf055d94b07ecf0"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "71216465e74ccdf8e8d0e3b98821bb4c6b87d8002cd3d0317b92daf05ebefbf3"
+    },
+    {
+      "path": "Directory.Packages.props",
+      "sha256": "90110206c8d6e764ffb87fa787b98a467c9f44742bad8ae0e60862f793797e8f"
+    },
+    {
+      "path": "docs/API_CONTRACT.md",
+      "sha256": "84236189ce7d94e97193d01af11948ea982a0e680a90a85ae3b75a1c756eb6cf"
+    },
+    {
+      "path": "docs/DATA_CONTRACT.md",
+      "sha256": "89c838c4999814f5f5772df65f809c11c3b9518f782c42c513aa9cccfa36c388"
+    },
+    {
+      "path": "docs/DECISIONS.md",
+      "sha256": "474649cc318caddf59fd484ba97f6d0672993e4e50f4665bab5d33a029ecd0f3"
+    },
+    {
+      "path": "docs/HANDOVER.md",
+      "sha256": "9b134168ab5cbb0a57bbc3188b8abe5a6b02f0392ea747f2000e00c034bc04b0"
+    },
+    {
+      "path": "docs/IMPLEMENTATION_STATUS.md",
+      "sha256": "53f56cf39b5720001f302eeff320fef1f7e41da60584c378315057bd6b860983"
+    },
+    {
+      "path": "docs/LOCAL_DEVELOPMENT.md",
+      "sha256": "982bf1ba4f9350e10058313090749f6d1146103c3f35ff354074548851ab5773"
+    },
+    {
+      "path": "docs/runs/P08B-20261122-1339.md",
+      "sha256": "84a3b057a38a0b459e9609463592fc67f301439d6d3079a66cca72a745b0eda7"
+    },
+    {
+      "path": "docs/runs/P08B-complete-cli-20261122-150319.md",
+      "sha256": "3c64981d5f7913a83d8ea7bb2e331a157df68c3212e92e481d0b6b14c5d4faad"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Api/Endpoints/Endpoints.cs",
+      "sha256": "07b67dca01f6484ae7a001807734e98066ca592cfbbd2d102c8a58532038ad70"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Api/Endpoints/FacEndpoints.cs",
+      "sha256": "4ff0bab55344a0d8b3bc58a758d892803556a4a5b2df057d1fb5bde527684b46"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Api/Endpoints/WorkEndpoints.cs",
+      "sha256": "e679ad0c9045d76a3eb000e52a21b97c36a3f59e2cd19d99aaa6ad14807f4b33"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Api/Program.cs",
+      "sha256": "e44addb00e798bea50f1939177e8f156f86ae070e1966c4364f05a225104f463"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Domain/Fac/FacEntities.cs",
+      "sha256": "4cf4bae7402f2a97fa713a37e6233472a7a3e26c6ead49ab83618fbc5a2089ee"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Domain/Fac/FacRules.cs",
+      "sha256": "91bad58a51bd0d9b1d05b458caf081a350375265563cd674021d7beb71a6a974"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Infrastructure/Cict.EqMaintenance.Infrastructure.csproj",
+      "sha256": "0eab9ad923b053bb355c5a8d104b01c3813aab1c39ad83f69948ef9ea681b073"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Infrastructure/Exports/ExportService.cs",
+      "sha256": "32fc8d40892a1972470d64b48819b1532638c70ede30dc5431a998bce2b0548e"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Infrastructure/Exports/XlsxWriter.cs",
+      "sha256": "fba5c4647bad47c9ad8a9b360d334c10055dcfdeef88d44750142442a914a512"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Infrastructure/Fac/FacAdmin.cs",
+      "sha256": "d42d0b5836bfbdbee20e55e327267353ae65243248a34f943dac3c27fc4ed621"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Infrastructure/Fac/FacImages.cs",
+      "sha256": "18af3d302b2a8c1633e5379afa832e8d97ef32fbbdd14a98bd90e0d776bc681a"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Infrastructure/Fac/FacImport.cs",
+      "sha256": "f6dc4f01fb772b38d30ecd3b15824ce1778958325e833518dfc4770b93e4c2c3"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Infrastructure/Fac/FacPhotos.cs",
+      "sha256": "2149c7124548301723991ce7c855e364d911a76cd48c12b2a222f8ebe87ec5e0"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Infrastructure/Fac/FacQuery.cs",
+      "sha256": "0068b8e7c26e9448585f4dbccccfe771c29288a9c36620f3840fc5243a25d2de"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Infrastructure/Fac/FacSupport.cs",
+      "sha256": "035e585d0f1cc60768cd83df837bb3f24944b5b21f9f9a2628668f867c240566"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Infrastructure/Fac/FacWork.cs",
+      "sha256": "63389b037828e0ff552a446643e17aca2bff9dbba831d9ad2c4a814b73288e17"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Infrastructure/Persistence/EqDbContext.Fac.cs",
+      "sha256": "7a482c6d72e0fb07019705cdc769b5b0e97fa56abc9a061541bb61ec70e74ece"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Infrastructure/Persistence/EqDbContext.cs",
+      "sha256": "a600f81f65ac02e7a5746053732b1849b8d980883c10b83f114883cb461ea632"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Infrastructure/Persistence/Migrations/20261122085135_FacJobsCyclesAndPhotos.Designer.cs",
+      "sha256": "443b74f56432b696c3ce5c8b8ce53072d6f53b8341c684d0672c7700a9240ba4"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Infrastructure/Persistence/Migrations/20261122085135_FacJobsCyclesAndPhotos.cs",
+      "sha256": "8a65cd18af477514b04b8a57d28885406b167eeee075188ddc1f744b438e29b5"
+    },
+    {
+      "path": "src/Cict.EqMaintenance.Infrastructure/Persistence/Migrations/EqDbContextModelSnapshot.cs",
+      "sha256": "0e729bc0c51e4bcf7bc5a12dca5d848472b8298b5f424bb9d2d6bf59ce57a739"
+    },
+    {
+      "path": "src/eq-web/src/admin/OtherPages.tsx",
+      "sha256": "07b87d1e99fc75244a78b88728704988ae746f4785ec7c4d327b210121721959"
+    },
+    {
+      "path": "src/eq-web/src/app/routes.tsx",
+      "sha256": "cb81cca6329a1ff24c2376103f517191d7b65bfe39bb61dca69c98831316d7d5"
+    },
+    {
+      "path": "src/eq-web/src/fac/FacAdminPages.tsx",
+      "sha256": "db876c39057db6817a2c126aa3f43e40ead90c65448133d48c9a424605b41aff"
+    },
+    {
+      "path": "src/eq-web/src/fac/FacJobDetailPage.tsx",
+      "sha256": "34982e1046815bd3d36710ca6657e8be0ad3558225a826f4412d987e60f87d90"
+    },
+    {
+      "path": "src/eq-web/src/fac/FacJobsPage.tsx",
+      "sha256": "d05fee689de02ec9dd7bf75261c47afafc4ec5dcc07a8256a1b94c13b65332f4"
+    },
+    {
+      "path": "src/eq-web/src/fac/UpdateForm.tsx",
+      "sha256": "c276a148fa532f047cdf561fef0f402a7a59f8c45f11ad575d9f43373ec0d33c"
+    },
+    {
+      "path": "src/eq-web/src/fac/common.tsx",
+      "sha256": "5ccb574f29bb8edb76e4d61141a83f83a9014bcd92f9d8cc0d1069ce1a4d2e87"
+    },
+    {
+      "path": "src/eq-web/src/fac/fac.test.tsx",
+      "sha256": "f2336580fb0267d6a06db7e1852585e5dc5e50ab52f9ac861c6259fe547672a1"
+    },
+    {
+      "path": "src/eq-web/src/fac/types.ts",
+      "sha256": "c0ea0bf6a401a5d0f81fa80d6f1a8f1628d7169ec44d07c9ed32382a17953d41"
+    },
+    {
+      "path": "src/eq-web/src/jobs/SparePartsPart.tsx",
+      "sha256": "17a475d166332c5d2d1eddf1bccd790332c71ed368fa0b3782eb1c3eae0a051e"
+    },
+    {
+      "path": "src/eq-web/src/jobs/SpecialJobsPart.tsx",
+      "sha256": "7d444e57c6761ef4c822338a0d2553eefae9fad350bd23cad411a08da77faf74"
+    },
+    {
+      "path": "src/eq-web/src/jobs/StatusPart.tsx",
+      "sha256": "b7827b1862443f51908f058a1e86768d66a897bca47c7e08e9c5e95bfc7c481d"
+    },
+    {
+      "path": "src/eq-web/src/jobs/common.tsx",
+      "sha256": "9c8ad77e66d46bd3442e1d15cfe4252f35631865e7b75a8187d1b752ffd2ab6f"
+    },
+    {
+      "path": "src/eq-web/src/styles/app.css",
+      "sha256": "5aa3f9a5367451fd6360421a4e671481b4b73baba00b037dbe5798312f0a9701"
+    },
+    {
+      "path": "tests/Cict.EqMaintenance.Api.IntegrationTests/P08B/FacCompletionRegressionTests.cs",
+      "sha256": "da94dddeb7321a3d5c11b573219fe0df8a1d0fa253d9f508ac8f087d0ef3af22"
+    },
+    {
+      "path": "tests/Cict.EqMaintenance.Api.IntegrationTests/P08B/FacCycleTests.cs",
+      "sha256": "aff64ac58b961cde566247de0b3f7dccbbf6cad84de4777b80eff8cfdfd581ce"
+    },
+    {
+      "path": "tests/Cict.EqMaintenance.Api.IntegrationTests/P08B/FacImportTests.cs",
+      "sha256": "2a596f4d8f6bcda72c037bd256cb161881b272e757a3452814ec422bfdff5c6f"
+    },
+    {
+      "path": "tests/Cict.EqMaintenance.Api.IntegrationTests/P08B/FacMasterTests.cs",
+      "sha256": "168aed2478c7396d9548b8598f84c4535884e2a02616b6f9379e676f9d11f6d2"
+    },
+    {
+      "path": "tests/Cict.EqMaintenance.Api.IntegrationTests/P08B/FacPhotoAccessExportTests.cs",
+      "sha256": "c1629c90daf55a8aa7fdcb85d2f222516da5c84c9863ae23b4cdad92d5ee6da4"
+    },
+    {
+      "path": "tests/Cict.EqMaintenance.Api.IntegrationTests/P08B/P08BInfrastructure.cs",
+      "sha256": "e2d9bf3632ddb627263d9b3c35ada7583665cfa5f4ad19261d2b4ad23170016a"
+    },
+    {
+      "path": "tests/Cict.EqMaintenance.Domain.Tests/FacRulesTests.cs",
+      "sha256": "a924eeba4a3ae86fb5b6a19d7c321cb09e56857002af23c3bfd09d43b629c7d1"
+    },
+    {
+      "path": "tools/p08b/fac-walkthrough.mjs",
+      "sha256": "30996ce6a71c2409657574250d6eeaa5ed8c98787daf3cd2e8cfc5945dea1303"
+    }
+  ]
+}

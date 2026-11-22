@@ -1,0 +1,179 @@
+{
+  "generatedUtc": "2026-11-22T09:53:18.006Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P08BWalk_20261122095138",
+    "ports": {
+      "portal": 5396,
+      "host": 5397,
+      "cdp": 9356
+    },
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Dedicated disposable SQL Server migrated with synthetic EQ fixtures",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_P08BWalk_20261122095138"
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I1",
+      "name": "Admin UI previews every supplied row, all seven source issues and source checksum",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I2",
+      "name": "Preview writes no jobs",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I3",
+      "name": "Admin confirmation persists 114 jobs with blank/split/hold opening rules",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I4",
+      "name": "Safe repeat creates no duplicate or opening-history reset",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I5",
+      "name": "Master edit is persisted with stable source identity",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I6",
+      "name": "Revised source conflict keepAdmin preserves Admin values",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I7",
+      "name": "Explicit takeSource updates existing identity and records source metadata",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B1",
+      "name": "Phone update offers camera capture and staged resized image",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B2",
+      "name": "Phone page fits viewport without horizontal overflow",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B3",
+      "name": "Partial progress and protected thumbnail persist after reopening",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B3-picture",
+      "name": "Phone job picture persists beside five completion photos",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B4",
+      "name": "Completion requires a visible confirmation",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B5",
+      "name": "Recurring completion records last done, next due, previous cycle",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B6",
+      "name": "Next-cycle form starts with the new cycle remainder",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B7",
+      "name": "Same-day own completion undo restores partial progress and original due",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B8",
+      "name": "Hold requires and persists reason",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B9-daily",
+      "name": "Done today persists exactly once",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B9-weekly",
+      "name": "Done this week persists exactly once",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "X",
+      "name": "Walkthrough aborted",
+      "result": "FAIL",
+      "detail": {
+        "error": "clickText: no element button Update progress"
+      }
+    }
+  ]
+}

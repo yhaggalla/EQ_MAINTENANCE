@@ -17,5 +17,10 @@
     <PackageVersion Include="CictEng.Auth" Version="0.3.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="$(EfVersion)" />
     <PackageVersion Include="xunit.v3" Version="4.0.2" />
+    <!-- P08B (D-312, D-313): Excel export (DocumentFormat.OpenXml, MIT, Microsoft; D-121) and FAC photo re-encoding through the
+         Windows imaging stack (System.Drawing.Common, MIT, Microsoft; D-116 candidate SkiaSharp is not in the offline package
+         cache and no external network is allowed in this phase). Both resolve from the local cache only. -->
+    <PackageVersion Include="DocumentFormat.OpenXml" Version="3.1.1" />
+    <PackageVersion Include="System.Drawing.Common" Version="6.0.0" />
   </ItemGroup>
 </Project>

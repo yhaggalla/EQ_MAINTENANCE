@@ -1168,3 +1168,13 @@ Migration `20261122072925_ProtectedDocumentsAndEvidence` adds `Document`, `Docum
 - JobAttachment: `UQ (DocumentId)`; CHECK keeps removal fields consistent with `State`. Removal also sets `Document.State = removed`; content is retained.
 - s9 history as implemented: see API notes and D-310 (equipment scope includes jobs with committed lines on its positions; voided lines in scope are returned as `supersededLines`).
 - s12 `import-drawings`: driven by `assets/reference/document-import.json` (D-304), checksums verified, excluded files never imported, unresolved citations reported (D-305).
+
+## P08B implementation notes (22 November 2026)
+
+Schema migration `20261122085135_FacJobsCyclesAndPhotos` implements section 17 in schema `eq`: FacDiscipline, FacJobType, FacFrequency, FacJob, FacCycle, FacProgressUpdate, FacHoldEvent, FacPhoto, FacUpload (photo and import staging), FacCorrection, FacImportBatch, FacSettings and FacDataVersion, plus the FacJobNumber sequence. FAC has no equipment/position/special-job foreign keys. Rowversions and quantity/state CHECKs, a unique live rolling cycle, unique live period cycle and unique imported source-row/split identity backstop service validation. Every business relationship is NO ACTION.
+
+`FacJob.OpeningLastDoneOn` retains the import/add-form date separately from calculated LastDoneOn. Progress carries a per-job ordinal for same-day latest-update undo. A zero-quantity entry is allowed only when confirming a cycle already at target (D-315). Corrections retain prior field values in FacCorrection.ItemsJson; no business history/photo content is hard-deleted. Imported opening cycles superseded by a changed source are voided and their opening updates marked voidedByImport.
+
+Period back-entry into yesterday/the preceding week does not move LastDoneOn backwards. Calendar-month arithmetic clamps to month end. Corrections reopen a completed cycle only after safely voiding its empty following cycle; correcting an update's date recomputes its completed cycle date unless an explicit completion-date correction was supplied. The following due date recomputes only for lastDonePlusInterval, preserving Admin-entered dates.
+
+Photo and revised-JSON staging are uploader-owned and expire after 24 hours. Expired unconsumed staging is purged on a subsequent photo upload (bounded 25 per call); no background purge service is claimed. Full/thumbnail content uses the P08 protected IFileStore, server-generated paths and the FAC photo endpoint only. Windows image processing is recorded in D-313. Current FAC list/status read models are shared by the export; the P09 Dashboard will consume the same underlying state and FacDataVersion.

@@ -5,7 +5,7 @@ import { ErrorState, LoadingState } from '../app/states';
 import { AdminUnavailable, Field, Pill, ProblemText, ReasonAction, colombo, useAdmin, useCommand } from './common';
 import type { AccessChange, AccessMatrix, AuditItem, Catalogue, EqSettings, MainDefinition, SparePartType, SubDefinition } from './types';
 
-/** Admin section frame: EQ settings, Access and audit (DATA_CONTRACT s14.1). FAC settings arrive with P08B. */
+/** Admin section frame: EQ settings, FAC settings (P08B), Access and audit (DATA_CONTRACT s14.1). */
 export function AdminLayout() {
   const session = useOutletContext();
   return (
@@ -15,6 +15,10 @@ export function AdminLayout() {
         <NavLink to="/admin/eq/models">Types and models</NavLink>
         <NavLink to="/admin/eq/catalogue">Mechanism catalogue</NavLink>
         <NavLink to="/admin/eq/spare-parts">Spare parts and settings</NavLink>
+        <NavLink to="/admin/fac/master-list">FAC master list</NavLink>
+        <NavLink to="/admin/fac/import">FAC import</NavLink>
+        <NavLink to="/admin/fac/lists">FAC lists</NavLink>
+        <NavLink to="/admin/fac/settings">FAC settings</NavLink>
         <NavLink to="/admin/access">Access</NavLink>
         <NavLink to="/admin/eq/audit">Audit</NavLink>
       </nav>

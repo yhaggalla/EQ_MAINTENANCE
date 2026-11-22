@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError } from '../api/errors';
+import { apiUrl } from '../app/paths';
 import { ErrorState, LoadingState } from '../app/states';
 import { Field, Pill, ProblemText, StatusBadge, colombo } from '../admin/common';
 import type { OperationalStatus } from '../admin/types';
@@ -41,6 +42,7 @@ export function StatusPart() {
           <div className="admin-toolbar" role="search">
             <Field label="Type"><select value={filter.type} onChange={(e) => setFilter({ ...filter, type: e.target.value })}><option value="">All types</option><option value="QC">QC</option><option value="RTG">RTG</option><option value="ES">ES</option></select></Field>
             <Field label="Search code"><input value={filter.q} maxLength={32} onChange={(e) => setFilter({ ...filter, q: e.target.value })} /></Field>
+            {rights.export ? <a className="btn" href={apiUrl(`/exports/eq-status.xlsx${qs}`)} download>Export to Excel</a> : null}
             {!rights.write ? <Pill tone="muted">Read-only</Pill> : null}
           </div>
           {open ? <StatusPanel key={`${open.item.equipment.id}:${open.mode}`} item={open.item} mode={open.mode} onClose={() => { setOpen(null); void board.refetch(); }} /> : null}

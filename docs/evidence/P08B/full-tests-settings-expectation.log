@@ -1,0 +1,1652 @@
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Domain.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Application.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.SharedAuthCompatibility.Tests\bin\Debug\net8.0\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Architecture.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64)
+skipped Cict.EqMaintenance.SharedAuthCompatibility.Tests.LiveIssuerTokenTests.Real_issuer_tokens_against_the_0_2_1_portal_validator
+  EQ_P05_LIVE_TOKENS is not set (only the P05 local run provides real issuer tokens).
+  from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.SharedAuthCompatibility.Tests\bin\Debug\net8.0\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Domain.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64) passed (3s 355ms)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Application.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64) passed (3s 366ms)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.SharedAuthCompatibility.Tests\bin\Debug\net8.0\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64) passed (8s 619ms)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Architecture.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64) passed (9s 844ms)
+failed Cict.EqMaintenance.Api.IntegrationTests.P08B.FacMasterTests.Frequency_and_settings_maintenance_is_versioned_and_new_cycles_take_new_interval (1s 969ms)
+  from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64)
+  Assert.Equal() Failure: Values differ
+  Expected: Conflict
+  Actual:   BadRequest
+    at Cict.EqMaintenance.Api.IntegrationTests.P08B.FacMasterTests.Frequency_and_settings_maintenance_is_versioned_and_new_cycles_take_new_interval() in F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\P08B\FacMasterTests.cs:57
+    --- End of stack trace from previous location ---
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) failed with 1 error(s) (1m 52s 759ms)
+Exit code: 2
+  Standard output: info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  fail: Microsoft.Extensions.Hosting.Internal.Host[11]
+        Hosting failed to start
+        Microsoft.Extensions.Options.OptionsValidationException: EqHost:CanonicalOrigin must be an absolute http(s) origin without path, query or credentials.
+           at Microsoft.Extensions.Options.OptionsFactory`1.Create(String name)
+           at System.Lazy`1.ViaFactory(LazyThreadSafetyMode mode)
+           at System.Lazy`1.ExecutionAndPublication(LazyHelper executionAndPublication, Boolean useDefaultConstructor)
+           at System.Lazy`1.CreateValue()
+           at Microsoft.Extensions.Options.OptionsCache`1.GetOrAdd[TArg](String name, Func`3 createOptions, TArg factoryArgument)
+           at Microsoft.Extensions.Options.OptionsMonitor`1.Get(String name)
+           at Microsoft.Extensions.DependencyInjection.OptionsBuilderExtensions.<>c__DisplayClass0_1`1.<ValidateOnStart>b__1()
+           at Microsoft.Extensions.Options.StartupValidator.Validate()
+        --- End of stack trace from previous location ---
+           at Microsoft.Extensions.Options.StartupValidator.Validate()
+           at Microsoft.Extensions.Hosting.Internal.Host.StartAsync(CancellationToken cancellationToken)
+  fail: Microsoft.Extensions.Hosting.Internal.Host[11]
+        Hosting failed to start
+        Microsoft.Extensions.Options.OptionsValidationException: EqHost:CanonicalOrigin must use https outside development.
+           at Microsoft.Extensions.Options.OptionsFactory`1.Create(String name)
+           at System.Lazy`1.ViaFactory(LazyThreadSafetyMode mode)
+           at System.Lazy`1.ExecutionAndPublication(LazyHelper executionAndPublication, Boolean useDefaultConstructor)
+           at System.Lazy`1.CreateValue()
+           at Microsoft.Extensions.Options.OptionsCache`1.GetOrAdd[TArg](String name, Func`3 createOptions, TArg factoryArgument)
+           at Microsoft.Extensions.Options.OptionsMonitor`1.Get(String name)
+           at Microsoft.Extensions.DependencyInjection.OptionsBuilderExtensions.<>c__DisplayClass0_1`1.<ValidateOnStart>b__1()
+           at Microsoft.Extensions.Options.StartupValidator.Validate()
+        --- End of stack trace from previous location ---
+           at Microsoft.Extensions.Options.StartupValidator.Validate()
+           at Microsoft.Extensions.Hosting.Internal.Host.StartAsync(CancellationToken cancellationToken)
+  fail: Microsoft.Extensions.Hosting.Internal.Host[11]
+        Hosting failed to start
+        Microsoft.Extensions.Options.OptionsValidationException: ConnectionStrings:EqMaintenance is required (set it outside source control).
+           at Microsoft.Extensions.Options.OptionsFactory`1.Create(String name)
+           at System.Lazy`1.ViaFactory(LazyThreadSafetyMode mode)
+           at System.Lazy`1.ExecutionAndPublication(LazyHelper executionAndPublication, Boolean useDefaultConstructor)
+           at System.Lazy`1.CreateValue()
+           at Microsoft.Extensions.Options.OptionsCache`1.GetOrAdd[TArg](String name, Func`3 createOptions, TArg factoryArgument)
+           at Microsoft.Extensions.Options.OptionsMonitor`1.Get(String name)
+           at Microsoft.Extensions.DependencyInjection.OptionsBuilderExtensions.<>c__DisplayClass0_1`1.<ValidateOnStart>b__1()
+           at Microsoft.Extensions.Options.StartupValidator.Validate()
+        --- End of stack trace from previous location ---
+           at Microsoft.Extensions.Options.StartupValidator.Validate()
+           at Microsoft.Extensions.Hosting.Internal.Host.StartAsync(CancellationToken cancellationToken)
+  fail: Microsoft.Extensions.Hosting.Internal.Host[11]
+        Hosting failed to start
+        Microsoft.Extensions.Options.OptionsValidationException: ConnectionStrings:EqMaintenance: Refused: database name must match ^EqMaintenanceDisposable_[A-Za-z0-9_]+$.
+           at Microsoft.Extensions.Options.OptionsFactory`1.Create(String name)
+           at System.Lazy`1.ViaFactory(LazyThreadSafetyMode mode)
+           at System.Lazy`1.ExecutionAndPublication(LazyHelper executionAndPublication, Boolean useDefaultConstructor)
+           at System.Lazy`1.CreateValue()
+           at Microsoft.Extensions.Options.OptionsCache`1.GetOrAdd[TArg](String name, Func`3 createOptions, TArg factoryArgument)
+           at Microsoft.Extensions.Options.OptionsMonitor`1.Get(String name)
+           at Microsoft.Extensions.DependencyInjection.OptionsBuilderExtensions.<>c__DisplayClass0_1`1.<ValidateOnStart>b__1()
+           at Microsoft.Extensions.Options.StartupValidator.Validate()
+        --- End of stack trace from previous location ---
+           at Microsoft.Extensions.Options.StartupValidator.Validate()
+           at Microsoft.Extensions.Hosting.Internal.Host.StartAsync(CancellationToken cancellationToken)
+  fail: Microsoft.Extensions.Hosting.Internal.Host[11]
+        Hosting failed to start
+        Microsoft.Extensions.Options.OptionsValidationException: ConnectionStrings:EqMaintenance: The connection string is not valid.
+           at Microsoft.Extensions.Options.OptionsFactory`1.Create(String name)
+           at System.Lazy`1.ViaFactory(LazyThreadSafetyMode mode)
+           at System.Lazy`1.ExecutionAndPublication(LazyHelper executionAndPublication, Boolean useDefaultConstructor)
+           at System.Lazy`1.CreateValue()
+           at Microsoft.Extensions.Options.OptionsCache`1.GetOrAdd[TArg](String name, Func`3 createOptions, TArg factoryArgument)
+           at Microsoft.Extensions.Options.OptionsMonitor`1.Get(String name)
+           at Microsoft.Extensions.DependencyInjection.OptionsBuilderExtensions.<>c__DisplayClass0_1`1.<ValidateOnStart>b__1()
+           at Microsoft.Extensions.Options.StartupValidator.Validate()
+        --- End of stack trace from previous location ---
+           at Microsoft.Extensions.Options.StartupValidator.Validate()
+           at Microsoft.Extensions.Hosting.Internal.Host.StartAsync(CancellationToken cancellationToken)
+  fail: Microsoft.Extensions.Hosting.Internal.Host[11]
+        Hosting failed to start
+        Microsoft.Extensions.Options.OptionsValidationException: ConnectionStrings:EqMaintenance: Refused: the SQL Server must be local to this machine for disposable operations.
+           at Microsoft.Extensions.Options.OptionsFactory`1.Create(String name)
+           at System.Lazy`1.ViaFactory(LazyThreadSafetyMode mode)
+           at System.Lazy`1.ExecutionAndPublication(LazyHelper executionAndPublication, Boolean useDefaultConstructor)
+           at System.Lazy`1.CreateValue()
+           at Microsoft.Extensions.Options.OptionsCache`1.GetOrAdd[TArg](String name, Func`3 createOptions, TArg factoryArgument)
+           at Microsoft.Extensions.Options.OptionsMonitor`1.Get(String name)
+           at Microsoft.Extensions.DependencyInjection.OptionsBuilderExtensions.<>c__DisplayClass0_1`1.<ValidateOnStart>b__1()
+           at Microsoft.Extensions.Options.StartupValidator.Validate()
+        --- End of stack trace from previous location ---
+           at Microsoft.Extensions.Options.StartupValidator.Validate()
+           at Microsoft.Extensions.Hosting.Internal.Host.StartAsync(CancellationToken cancellationToken)
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: Microsoft.EntityFrameworkCore.Query[10102]
+        The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  warn: Microsoft.EntityFrameworkCore.Query[10102]
+        The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: EqProvisioning[0]
+        Provisioning created revision 5 correlation 00-f8d2e8fa3212e00ce137cc289c1fa5fc-05b39236d153f12c-00
+  warn: EqProvisioning[0]
+        Provisioning rejected stale_revision correlation 00-3244444cc7b88cf4e46de456daa0c1de-dd8d4890c030b2e2-00
+  warn: EqProvisioning[0]
+        Provisioning rejected revision_hash_conflict correlation 00-ecbb595a32b844f92b3492f08a29d99f-b261338f26f8124f-00
+  warn: EqProvisioning[0]
+        Provisioning rejected revision_state_conflict correlation 00-4a0850ef57825e79ce2994cbf02076a9-6b63dcb1965daf17-00
+  warn: EqProvisioning[0]
+        Provisioning rejected local_user_mismatch correlation 00-bdda46b1be7aadf9f5e7542eaba6bc54-7acc29d62f0932c9-00
+  warn: EqProvisioning[0]
+        Provisioning rejected local_user_missing correlation 00-75f7c87db0917f4b969ab987e02cf07f-a17583671072da07-00
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: EqProvisioning[0]
+        Provisioning created revision 1 correlation 00-f315e6ea9d8f27cb9e5a36f462796c24-bbe4216ce8e55cca-00
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: EqProvisioning[0]
+        Provisioning created revision 1 correlation 00-bbaf8bd511e388cb5c76f30f1218ddae-cd8ef13e6e4c87c5-00
+  info: EqProvisioning[0]
+        Provisioning unchanged revision 1 correlation 00-329865b8e9e258e525b3a67850ddafc1-bb665b3ab318248c-00
+  info: EqProvisioning[0]
+        Provisioning updated revision 2 correlation 00-a348d6e6e39a9ad8e02c7981698bf0c5-4bcd82f3b6606f28-00
+  info: EqProvisioning[0]
+        Provisioning updated revision 3 correlation 00-2c3c568fcd907a419478f1d559080ade-82e7a0515f7898e2-00
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: EqProvisioning[0]
+        Provisioning created revision 1 correlation 00-aa0148b33f5cfcf6c244058fcbe44f69-8b7c63aeaef35646-00
+  info: EqProvisioning[0]
+        Provisioning updated revision 2 correlation 00-1a61a8e7480c5bc8aac5e6733890df11-79efe9114cc0f5eb-00
+  info: EqProvisioning[0]
+        Provisioning updated revision 3 correlation 00-f1c95f36829af0953ec457054f62905d-e90139c4c7b44fb5-00
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: EqProvisioning[0]
+        Provisioning created revision 1 correlation 00-371659670f01b3a7396b022f8b1000f3-6aed7cb526af5bfc-00
+  warn: EqProvisioning[0]
+        Provisioning rejected username_conflict correlation 00-6c26d4884eb709b1a2b6b73e9948544d-409d522cbbd2fb37-00
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  warn: EqProvisioning[0]
+        Provisioning rejected invalid_provisioning_request correlation 00-6276830ec14be09af9a0095b878c4b03-3df89c527b78cbf0-00
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: EqProvisioning[0]
+        Provisioning rejected invalid_provisioning_request correlation 00-cc3fdf3c490371da0d2a13c408e7ffb1-374aa6ba52493bf2-00
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  warn: Microsoft.EntityFrameworkCore.Query[10102]
+        The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: EqProvisioning[0]
+        Provisioning rejected invalid_provisioning_request correlation 00-d5d37ee052ea60e2f5c9104908131401-77141422b4f36bc8-00
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: EqProvisioning[0]
+        Provisioning rejected invalid_provisioning_request correlation 00-06745a227ea04b776f4f87c401676fc0-0e6698f9496f6c40-00
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: EqProvisioning[0]
+        Provisioning rejected invalid_provisioning_request correlation 00-69ddb4866996c0618c8b6ffeac2c612e-5945f94b41b16f38-00
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: EqProvisioning[0]
+        Provisioning rejected invalid_provisioning_request correlation 00-17f4045a64a192d4574bb760dec80efd-4098fc2e17da783b-00
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: EqProvisioning[0]
+        Provisioning rejected invalid_provisioning_request correlation 00-e105d0281f8e558f42ba119d22c7280d-7c34b41128acdaf9-00
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: EqProvisioning[0]
+        Provisioning rejected invalid_provisioning_request correlation 00-986a5de14553b2916239eb0f771e1124-2675f66e628712fb-00
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: EqProvisioning[0]
+        Provisioning rejected invalid_provisioning_request correlation 00-da8526d2b3ded9f76a6159fd503a14da-697da26b93dede45-00
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  fail: Microsoft.EntityFrameworkCore.Database.Transaction[20205]
+        An error occurred using a transaction.
+  fail: Microsoft.EntityFrameworkCore.Database.Transaction[20205]
+        An error occurred using a transaction.
+  fail: Microsoft.EntityFrameworkCore.Update[10000]
+        An exception occurred in the database while saving changes for context type 'Cict.EqMaintenance.Infrastructure.Persistence.EqDbContext'.
+        Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+         ---> Microsoft.Data.SqlClient.SqlException (0x80131904): Transaction (Process ID 62) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.
+           at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+           at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+           at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreResults(Boolean& moreResults)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryNextResult(Boolean& more)
+           at Microsoft.Data.SqlClient.SqlDataReader.NextResultAsyncExecute(Task task, Object state)
+           at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)
+        --- End of stack trace from previous location ---
+           at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)
+        ClientConnectionId:3932ac41-d32f-490a-b42e-8013684e4ab4
+        Error Number:1205,State:48,Class:13
+           --- End of inner exception stack trace ---
+           at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.SqlServer.Update.Internal.SqlServerModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+        Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+         ---> Microsoft.Data.SqlClient.SqlException (0x80131904): Transaction (Process ID 62) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.
+           at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+           at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+           at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreResults(Boolean& moreResults)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryNextResult(Boolean& more)
+           at Microsoft.Data.SqlClient.SqlDataReader.NextResultAsyncExecute(Task task, Object state)
+           at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)
+        --- End of stack trace from previous location ---
+           at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)
+        ClientConnectionId:3932ac41-d32f-490a-b42e-8013684e4ab4
+        Error Number:1205,State:48,Class:13
+           --- End of inner exception stack trace ---
+           at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.SqlServer.Update.Internal.SqlServerModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+  fail: Microsoft.EntityFrameworkCore.Update[10000]
+        An exception occurred in the database while saving changes for context type 'Cict.EqMaintenance.Infrastructure.Persistence.EqDbContext'.
+        Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+         ---> Microsoft.Data.SqlClient.SqlException (0x80131904): Transaction (Process ID 69) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.
+           at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+           at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+           at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreResults(Boolean& moreResults)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryNextResult(Boolean& more)
+           at Microsoft.Data.SqlClient.SqlDataReader.NextResultAsyncExecute(Task task, Object state)
+           at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)
+        --- End of stack trace from previous location ---
+           at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)
+        ClientConnectionId:da84fcb6-0f2c-4b59-b4fc-bf8098fd65ec
+        Error Number:1205,State:48,Class:13
+           --- End of inner exception stack trace ---
+           at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.SqlServer.Update.Internal.SqlServerModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+        Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+         ---> Microsoft.Data.SqlClient.SqlException (0x80131904): Transaction (Process ID 69) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.
+           at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+           at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+           at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreResults(Boolean& moreResults)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryNextResult(Boolean& more)
+           at Microsoft.Data.SqlClient.SqlDataReader.NextResultAsyncExecute(Task task, Object state)
+           at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)
+        --- End of stack trace from previous location ---
+           at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)
+        ClientConnectionId:da84fcb6-0f2c-4b59-b4fc-bf8098fd65ec
+        Error Number:1205,State:48,Class:13
+           --- End of inner exception stack trace ---
+           at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.SqlServer.Update.Internal.SqlServerModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  fail: Microsoft.EntityFrameworkCore.Query[10100]
+        An exception occurred while iterating over the results of a query for context type 'Cict.EqMaintenance.Infrastructure.Persistence.EqDbContext'.
+        Microsoft.Data.SqlClient.SqlException (0x80131904): Transaction (Process ID 71) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.
+           at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+           at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+           at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+           at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)
+           at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)
+        --- End of stack trace from previous location ---
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.BufferedDataRecord.InitializeAsync(DbDataReader reader, IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.InitializeAsync(IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.InitializeAsync(IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+        ClientConnectionId:6965f0fb-c625-494f-acef-4d98c6275ea1
+        Error Number:1205,State:49,Class:13
+        Microsoft.Data.SqlClient.SqlException (0x80131904): Transaction (Process ID 71) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.
+           at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+           at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+           at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+           at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)
+           at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)
+        --- End of stack trace from previous location ---
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.BufferedDataRecord.InitializeAsync(DbDataReader reader, IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.InitializeAsync(IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.InitializeAsync(IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+        ClientConnectionId:6965f0fb-c625-494f-acef-4d98c6275ea1
+        Error Number:1205,State:49,Class:13
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  fail: Microsoft.EntityFrameworkCore.Query[10100]
+        An exception occurred while iterating over the results of a query for context type 'Cict.EqMaintenance.Infrastructure.Persistence.EqDbContext'.
+        Microsoft.Data.SqlClient.SqlException (0x80131904): Transaction (Process ID 72) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.
+           at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+           at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+           at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+           at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)
+           at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)
+        --- End of stack trace from previous location ---
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.BufferedDataRecord.InitializeAsync(DbDataReader reader, IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.InitializeAsync(IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.InitializeAsync(IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+        ClientConnectionId:873df3cb-1d05-495a-96bc-7278fcea471c
+        Error Number:1205,State:49,Class:13
+        Microsoft.Data.SqlClient.SqlException (0x80131904): Transaction (Process ID 72) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.
+           at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+           at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+           at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+           at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)
+           at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)
+        --- End of stack trace from previous location ---
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.BufferedDataRecord.InitializeAsync(DbDataReader reader, IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.InitializeAsync(IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.InitializeAsync(IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+        ClientConnectionId:873df3cb-1d05-495a-96bc-7278fcea471c
+        Error Number:1205,State:49,Class:13
+  fail: Microsoft.EntityFrameworkCore.Query[10100]
+        An exception occurred while iterating over the results of a query for context type 'Cict.EqMaintenance.Infrastructure.Persistence.EqDbContext'.
+        Microsoft.Data.SqlClient.SqlException (0x80131904): Transaction (Process ID 73) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.
+           at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+           at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+           at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+           at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)
+           at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)
+        --- End of stack trace from previous location ---
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.BufferedDataRecord.InitializeAsync(DbDataReader reader, IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.InitializeAsync(IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.InitializeAsync(IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+        ClientConnectionId:8a1cfc5e-112d-4083-a0c7-0ee8a0372fcb
+        Error Number:1205,State:49,Class:13
+        Microsoft.Data.SqlClient.SqlException (0x80131904): Transaction (Process ID 73) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.
+           at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+           at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+           at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+           at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+           at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)
+           at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)
+        --- End of stack trace from previous location ---
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.BufferedDataRecord.InitializeAsync(DbDataReader reader, IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.InitializeAsync(IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.BufferedDataReader.InitializeAsync(IReadOnlyList`1 columns, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+        ClientConnectionId:8a1cfc5e-112d-4083-a0c7-0ee8a0372fcb
+        Error Number:1205,State:49,Class:13
+  info: EqProvisioning[0]
+        Provisioning created revision 1 correlation 00-49516c668574237794f349912df2af80-91d580dea53ba8c5-00
+  info: EqProvisioning[0]
+        Provisioning unchanged revision 1 correlation 00-591c988e4ba0fb128fdd12e052d100c0-21049fc37e0f38b5-00
+  info: EqProvisioning[0]
+        Provisioning unchanged revision 1 correlation 00-63b753d632b81db68230badbc4b32291-57dea5dad17bceed-00
+  info: EqProvisioning[0]
+        Provisioning unchanged revision 1 correlation 00-dab831edc06de8302ef22755aafcf1e3-b05de67a3a0bbb93-00
+  info: EqProvisioning[0]
+        Provisioning unchanged revision 1 correlation 00-436a5d95b2e23d037e407c79ca0520be-5910e73a4acf9895-00
+  info: EqProvisioning[0]
+        Provisioning unchanged revision 1 correlation 00-24b0d6c4a997c3a3dfb95aee94683201-164be89aa1e635d0-00
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: EqProvisioning[0]
+        Provisioning rejected subject_mismatch correlation 00-3a7973f60c4a977364f3118990542274-424252fa8220f1aa-00
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.EntityFrameworkCore.Query[10102]
+        The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  fail: EqErrors[0]
+        Unhandled InvalidOperationException correlation 00-c4576bf55b28d7791feab398e4aeda10-db289d15e3a9ceb6-00
+  fail: Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware[1]
+        An unhandled exception has occurred while executing the request.
+        System.InvalidOperationException: P07B test-only failure before initialization
+           at Cict.EqMaintenance.Api.IntegrationTests.P07B.ManualStatusTests.FailInitialization.SavingChangesAsync(DbContextEventData eventData, InterceptionResult`1 result, CancellationToken cancellationToken) in F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\P07B\ManualStatusTests.cs:line 125
+           at Microsoft.EntityFrameworkCore.Diagnostics.CoreLoggerExtensions.SaveChangesStartingAsync(IDiagnosticsLogger`1 diagnostics, DbContext context, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+           at Cict.EqMaintenance.Infrastructure.Admin.FleetAdmin.CreateEquipmentAsync(ActorContext actor, CreateEquipment body, CancellationToken ct, String origin) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\Admin\FleetAdmin.Equipment.cs:line 129
+           at Cict.EqMaintenance.Infrastructure.Admin.CommandRunner.<>c__DisplayClass4_1.<<RunAsync>b__1>d.MoveNext() in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\Admin\Support.cs:line 136
+        --- End of stack trace from previous location ---
+           at Cict.EqMaintenance.Infrastructure.Admin.CommandRunner.<>c__DisplayClass4_1.<<RunAsync>b__1>d.MoveNext() in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\Admin\Support.cs:line 149
+        --- End of stack trace from previous location ---
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+        --- End of stack trace from previous location ---
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+           at Cict.EqMaintenance.Infrastructure.Admin.CommandRunner.RunAsync(ActorContext actor, String operation, String targetId, String requestCanonical, Func`2 command, CancellationToken ct, Boolean idempotent, Func`2 lockAggregate, Func`2 currentOnConflict) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\Admin\Support.cs:line 125
+           at Cict.EqMaintenance.Api.Endpoints.AdminEndpoints.Command[TBody](HttpContext ctx, String operation, Nullable`1 target, Boolean idempotent, Func`4 run) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Endpoints\AdminEndpoints.cs:line 181
+           at Microsoft.AspNetCore.Http.RequestDelegateFactory.ExecuteTaskResult[T](Task`1 task, HttpContext httpContext)
+           at Cict.EqMaintenance.Api.Security.EqAuthorizationResultHandler.HandleAsync(RequestDelegate next, HttpContext context, AuthorizationPolicy policy, PolicyAuthorizationResult result) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Security\Authorization.cs:line 124
+           at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+           at Cict.EqMaintenance.Api.Security.BrowserRequestSecurityMiddleware.InvokeAsync(HttpContext context, IOptions`1 host) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Security\BrowserRequestSecurity.cs:line 34
+           at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+           at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+           at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  fail: EqErrors[0]
+        Unhandled InvalidOperationException correlation 00-5306940b82c3ffc917c8e6912cdf42c6-da4ccbfd64aa7529-00
+  fail: Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware[1]
+        An unhandled exception has occurred while executing the request.
+        System.InvalidOperationException: Injected test fault at afterInstallations
+           at Cict.EqMaintenance.Api.IntegrationTests.P07.SwitchableFaults.Inject(String stage) in F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\P07\P07Infrastructure.cs:line 96
+           at Cict.EqMaintenance.Infrastructure.Work.JobWork.CommitLinesAsync(ActorContext actor, Job job, List`1 lines, DateTime now, Nullable`1 correctionId, CancellationToken ct) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\Work\JobWork.Complete.cs:line 111
+           at Cict.EqMaintenance.Infrastructure.Work.JobWork.CompleteCoreAsync(ActorContext actor, Job job, DateOnly completedOn, String note, IReadOnlyList`1 lines, CancellationToken ct) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\Work\JobWork.Complete.cs:line 150
+           at Cict.EqMaintenance.Infrastructure.Work.JobWork.CompleteAsync(ActorContext actor, Guid id, CompleteJob body, CancellationToken ct) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\Work\JobWork.Complete.cs:line 133
+           at Cict.EqMaintenance.Infrastructure.Admin.CommandRunner.<>c__DisplayClass4_1.<<RunAsync>b__1>d.MoveNext() in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\Admin\Support.cs:line 136
+        --- End of stack trace from previous location ---
+           at Cict.EqMaintenance.Infrastructure.Admin.CommandRunner.<>c__DisplayClass4_1.<<RunAsync>b__1>d.MoveNext() in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\Admin\Support.cs:line 149
+        --- End of stack trace from previous location ---
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+        --- End of stack trace from previous location ---
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+           at Cict.EqMaintenance.Infrastructure.Admin.CommandRunner.RunAsync(ActorContext actor, String operation, String targetId, String requestCanonical, Func`2 command, CancellationToken ct, Boolean idempotent, Func`2 lockAggregate, Func`2 currentOnConflict) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\Admin\Support.cs:line 125
+           at Cict.EqMaintenance.Api.Endpoints.WorkEndpoints.Command[TBody](HttpContext ctx, String operation, Nullable`1 target, Boolean idempotent, Func`2 lockFor, Func`5 run, Func`2 current) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Endpoints\WorkEndpoints.cs:line 157
+           at Microsoft.AspNetCore.Http.RequestDelegateFactory.ExecuteTaskResult[T](Task`1 task, HttpContext httpContext)
+           at Cict.EqMaintenance.Api.Security.EqAuthorizationResultHandler.HandleAsync(RequestDelegate next, HttpContext context, AuthorizationPolicy policy, PolicyAuthorizationResult result) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Security\Authorization.cs:line 124
+           at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+           at Cict.EqMaintenance.Api.Security.BrowserRequestSecurityMiddleware.InvokeAsync(HttpContext context, IOptions`1 host) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Security\BrowserRequestSecurity.cs:line 34
+           at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+           at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+           at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+  fail: EqErrors[0]
+        Unhandled InvalidOperationException correlation 00-35edcffbf7eeaac710897ed0c6678364-a218de19d67c6794-00
+  fail: Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware[1]
+        An unhandled exception has occurred while executing the request.
+        System.InvalidOperationException: Injected test fault at afterRegister
+           at Cict.EqMaintenance.Api.IntegrationTests.P07.SwitchableFaults.Inject(String stage) in F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\P07\P07Infrastructure.cs:line 96
+           at Cict.EqMaintenance.Infrastructure.Work.JobWork.CommitLinesAsync(ActorContext actor, Job job, List`1 lines, DateTime now, Nullable`1 correctionId, CancellationToken ct) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\Work\JobWork.Complete.cs:line 114
+           at Cict.EqMaintenance.Infrastructure.Work.JobWork.CompleteCoreAsync(ActorContext actor, Job job, DateOnly completedOn, String note, IReadOnlyList`1 lines, CancellationToken ct) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\Work\JobWork.Complete.cs:line 150
+           at Cict.EqMaintenance.Infrastructure.Work.JobWork.CompleteAsync(ActorContext actor, Guid id, CompleteJob body, CancellationToken ct) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\Work\JobWork.Complete.cs:line 133
+           at Cict.EqMaintenance.Infrastructure.Admin.CommandRunner.<>c__DisplayClass4_1.<<RunAsync>b__1>d.MoveNext() in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\Admin\Support.cs:line 136
+        --- End of stack trace from previous location ---
+           at Cict.EqMaintenance.Infrastructure.Admin.CommandRunner.<>c__DisplayClass4_1.<<RunAsync>b__1>d.MoveNext() in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\Admin\Support.cs:line 149
+        --- End of stack trace from previous location ---
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+        --- End of stack trace from previous location ---
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+           at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+           at Cict.EqMaintenance.Infrastructure.Admin.CommandRunner.RunAsync(ActorContext actor, String operation, String targetId, String requestCanonical, Func`2 command, CancellationToken ct, Boolean idempotent, Func`2 lockAggregate, Func`2 currentOnConflict) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\Admin\Support.cs:line 125
+           at Cict.EqMaintenance.Api.Endpoints.WorkEndpoints.Command[TBody](HttpContext ctx, String operation, Nullable`1 target, Boolean idempotent, Func`2 lockFor, Func`5 run, Func`2 current) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Endpoints\WorkEndpoints.cs:line 157
+           at Microsoft.AspNetCore.Http.RequestDelegateFactory.ExecuteTaskResult[T](Task`1 task, HttpContext httpContext)
+           at Cict.EqMaintenance.Api.Security.EqAuthorizationResultHandler.HandleAsync(RequestDelegate next, HttpContext context, AuthorizationPolicy policy, PolicyAuthorizationResult result) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Security\Authorization.cs:line 124
+           at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+           at Cict.EqMaintenance.Api.Security.BrowserRequestSecurityMiddleware.InvokeAsync(HttpContext context, IOptions`1 host) in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Security\BrowserRequestSecurity.cs:line 34
+           at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+           at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+           at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  warn: Microsoft.EntityFrameworkCore.Query[10102]
+        The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+
+Test run summary: Failed!
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) failed with 1 error(s) (1m 52s 759ms)
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Application.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64) passed (3s 366ms)
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Architecture.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64) passed (9s 844ms)
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Domain.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64) passed (3s 355ms)
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.SharedAuthCompatibility.Tests\bin\Debug\net8.0\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64) passed (8s 619ms)
+
+  total: 361
+  failed: 1
+  succeeded: 359
+  skipped: 1
+  duration: 1m 55s 561ms
+Test run completed with non-success exit code: 2 (see: https://aka.ms/testingplatform/exitcodes)

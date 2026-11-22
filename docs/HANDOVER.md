@@ -1,5 +1,19 @@
 # Handover
 
+## P08B FAC persistence and workflows - 22 November 2026
+
+**Outcome:** COMPLETE locally, builder verification only. No independent review verdict or target/production acceptance. All changes remain **uncommitted** on branch `main`, base `372464b8d5ab1f370d54826328a163530f6e67ef`. Preserve the interrupted run's existing source and both exact prompts. Next prompt: **P09**, after parent verification/commit; P09/P10 were not started. U1 D-245/local R03 repeat PASS govern the gate; deployed G1 remains P12/R05 (D-269).
+
+**Runtime:** interrupted Claude Code CLI, runner-declared claude-opus-5-5/high (usage limit at 14:29 Colombo, transcript and exact prompt identified in REPORT); completed in the separate Codex CLI runner-declared gpt-6.1-sol/high, matching the pack's P08B recommendation. Precise runtime model/effort cannot be independently introspected; no fallback/escalation was requested. Completion prompt `docs/runs/P08B-complete-cli-20261122-150319.md`; original prompt `docs/runs/P08B-20261122-1339.md`. UI/UX skill applied for phone/accessibility QA.
+
+**Requirements:** S23-S26/S28/S29 implemented and locally verified; S13/S19 concurrency/authorization/audit enforced. D-312..D-324. Schema: `20261122085135_FacJobsCyclesAndPhotos` (13 FAC tables/sequence; no EQ relationships). Admin preview/confirmation uses the supplied 114-job JSON and checksums; safe repeat/conflict resolutions retain Admin changes/history; first progress permanently locks rerun. FAC Jobs supplies My work, URL filters/search, board/list/paging, phone progress/camera/photos, day/week actions, hold/release, one-time jobs, timeline/previous cycles, own-last same-day undo and Admin correction with kept values. Optional master rights use Access while Admin pages stay restricted. Protected image processing on Windows; filtered typed .xlsx exports for FAC and all retained EQ work lists.
+
+**Verification:** final `dotnet build` 0 warnings/errors; full `dotnet test --solution ... --no-build` 361 total / 360 passed / 1 existing live-issuer skip, including 25 real SQL P08B cases; web typecheck/lint/122 tests/build:host/bundle guard pass; EF model has no pending changes. `tools/validate.ps1` passed all steps on the preceding snapshot. Final authenticated walkthrough **33/33**, real host and marked disposable LocalDB with test issuer stand-in, HttpOnly shared cookie, CSRF and Origin; phone five completion photos plus job picture, import/repeat/conflicts, completion/undo/hold/one-time, correction, filters/exports and role denials. Cleanup confirms no matching disposable database, run store or owned listener remains; workbook hash and protected directories unchanged.
+
+**Records:** [REPORT](evidence/P08B/REPORT.md), [acceptance](evidence/P08B/acceptance-matrix.md), exact changed-file list `docs/evidence/P08B/changed-files.txt`, candidate file hashes `candidate.json`, final build/tests/web logs, `browser/result.json` and screenshots, `cleanup.json`. Earlier browser harness failures/settings-test expectation are retained and explained in REPORT.
+
+**Limits:** Windows-only photo processor (non-Windows 503); physical phone camera untested; one live-issuer compatibility test skipped without its supplied tokens; Vite chunk-size/Three CJS warnings remain. FAC Dashboard working API/motion is P09; no FDB completion claimed. Shared deployment/IIS/storage ACLs/production import and deployed G1 remain P12/R05. Independent R04 has not run. No deployment, package publishing, shared/production SQL writes, CMMS contact or neighbouring-app changes.
+
 ## P08 Protected evidence, drawing import and scoped history - 22 November 2026
 
 **Runtime record:** Claude Code CLI, model `claude-opus-5-5`, effort high, in a fresh session started by the orchestrator (exact prompt `docs/runs/P08-20261122-1242.md`). Recommended profile for P08: Codex `gpt-6.1-sol` high / Claude Code `claude-opus-5-5` high (matches). No fallback or escalation.

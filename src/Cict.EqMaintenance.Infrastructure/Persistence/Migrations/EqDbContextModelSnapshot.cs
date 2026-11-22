@@ -23,6 +23,8 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence("FacJobNumber", "eq");
+
             modelBuilder.HasSequence("JobNumber", "eq");
 
             modelBuilder.Entity("Cict.EqMaintenance.Domain.Access.AccessPolicyChange", b =>
@@ -411,6 +413,909 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_SubDef_Origin", "[Origin] IN ('referenceImport', 'admin')");
 
                             t.HasCheckConstraint("CK_SubDef_Reserved", "[IsReserved] = 0 OR ([IsActive] = 0 AND [Name] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacCorrection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActorProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("FacCycleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("FacJobId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ItemsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("OccurredUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorProfileId");
+
+                    b.HasIndex("FacCycleId");
+
+                    b.HasIndex("FacJobId", "OccurredUtc");
+
+                    b.ToTable("FacCorrection", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_FacCorrection_Reason", "LEN([Reason]) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacCycle", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Basis")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid?>("CompletedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("CompletedOn")
+                        .HasColumnType("date");
+
+                    b.Property<int>("CompletedQuantity")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CompletedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("DueBasis")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<DateOnly?>("DueOn")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("FacJobId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("IntervalDays")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IntervalMonths")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OpenedReason")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<DateTime>("OpenedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<DateOnly?>("PeriodEnd")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("PeriodStart")
+                        .HasColumnType("date");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TargetQuantity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("VoidedReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("VoidedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("WorkState")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompletedByProfileId");
+
+                    b.HasIndex("FacJobId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_FacCycle_OneOpenRolling")
+                        .HasFilter("[Basis] = 'rolling' AND [WorkState] IN ('pending', 'inProgress')");
+
+                    b.HasIndex("FacJobId", "PeriodStart")
+                        .IsUnique()
+                        .HasDatabaseName("UX_FacCycle_Period")
+                        .HasFilter("[Basis] = 'period' AND [WorkState] <> 'voided'");
+
+                    b.HasIndex("FacJobId", "Sequence")
+                        .IsUnique();
+
+                    b.HasIndex("WorkState", "CompletedOn");
+
+                    b.ToTable("FacCycle", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_FacCycle_Basis", "[Basis] IN ('rolling', 'period')");
+
+                            t.HasCheckConstraint("CK_FacCycle_Completed", "([WorkState] = 'completed' AND [CompletedOn] IS NOT NULL AND [CompletedQuantity] = [TargetQuantity]) OR ([WorkState] <> 'completed' AND [CompletedOn] IS NULL)");
+
+                            t.HasCheckConstraint("CK_FacCycle_Due", "([DueBasis] = 'none' AND [DueOn] IS NULL) OR ([DueBasis] <> 'none' AND [DueOn] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_FacCycle_DueBasis", "[DueBasis] IN ('lastDonePlusInterval', 'period', 'enteredAtCompletion', 'adminEntered', 'none')");
+
+                            t.HasCheckConstraint("CK_FacCycle_Opened", "[OpenedReason] IN ('jobCreated', 'import', 'previousCompleted', 'periodFirstUpdate', 'importRerun', 'adminCorrection', 'reactivated')");
+
+                            t.HasCheckConstraint("CK_FacCycle_Period", "([Basis] = 'period' AND [PeriodStart] IS NOT NULL AND [PeriodEnd] >= [PeriodStart]) OR ([Basis] = 'rolling' AND [PeriodStart] IS NULL AND [PeriodEnd] IS NULL)");
+
+                            t.HasCheckConstraint("CK_FacCycle_Quantity", "[TargetQuantity] >= 1 AND [CompletedQuantity] >= 0 AND [CompletedQuantity] <= [TargetQuantity]");
+
+                            t.HasCheckConstraint("CK_FacCycle_Voided", "([WorkState] = 'voided' AND [VoidedUtc] IS NOT NULL) OR ([WorkState] <> 'voided' AND [VoidedUtc] IS NULL)");
+
+                            t.HasCheckConstraint("CK_FacCycle_WorkState", "[WorkState] IN ('pending', 'inProgress', 'completed', 'voided')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacDataVersion", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FacDataVersion", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_FacDataVersion_Single", "[Id] = 1");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacDiscipline", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("FacDiscipline", "eq");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacFrequency", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("CycleBasis")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<int?>("IntervalDays")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IntervalMonths")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("FacFrequency", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_FacFrequency_Basis", "[CycleBasis] IN ('rolling', 'period')");
+
+                            t.HasCheckConstraint("CK_FacFrequency_Interval", "([Kind] = 'interval' AND (([IntervalMonths] > 0 AND [IntervalDays] IS NULL) OR ([IntervalDays] > 0 AND [IntervalMonths] IS NULL))) OR ([Kind] <> 'interval' AND [IntervalMonths] IS NULL AND [IntervalDays] IS NULL)");
+
+                            t.HasCheckConstraint("CK_FacFrequency_Kind", "[Kind] IN ('interval', 'runningHours', 'asRequired')");
+
+                            t.HasCheckConstraint("CK_FacFrequency_Period", "[CycleBasis] = 'rolling' OR ([Kind] = 'interval' AND [IntervalDays] IN (1, 7))");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacHoldEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ActorProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("FacJobId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<DateTime>("OccurredUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorProfileId");
+
+                    b.HasIndex("FacJobId", "OccurredUtc");
+
+                    b.ToTable("FacHoldEvent", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_FacHoldEvent_Kind", "[Kind] IN ('hold', 'release')");
+
+                            t.HasCheckConstraint("CK_FacHoldEvent_Reason", "[Kind] = 'release' OR LEN([Reason]) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacImportBatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ConfirmedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ConfirmedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("CountsJson")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("PreviewHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("ResolutionsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SchemaVersion")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SheetSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("SourceFileSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("SourceKind")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConfirmedByProfileId");
+
+                    b.ToTable("FacImportBatch", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_FacImportBatch_Source", "[SourceKind] IN ('bundledReference', 'uploadedJson')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacJob", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ClosedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("CreatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("DataOrigin")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<Guid?>("DeactivatedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DeactivatedReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("DeactivatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("DisciplineId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("DisplayChangedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("DisplayChangedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("FrequencyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("HeldByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("HeldSinceUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("HoldReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid?>("ImportBatchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ImportedValuesHash")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<bool>("IsOnHold")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("JobPictureId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<DateOnly?>("LastDoneOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Mode")
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<DateOnly?>("OpeningLastDoneOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("PicName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid?>("PicProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<bool>("ShowOnDashboard")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int?>("SourceRow")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SourceSplitIndex")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SourceSplitKey")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("int")
+                        .HasComputedColumnSql("ISNULL([SourceSplitIndex], -1)", true);
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<DateTime?>("StatusChangedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("TypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByProfileId");
+
+                    b.HasIndex("DeactivatedByProfileId");
+
+                    b.HasIndex("DisciplineId");
+
+                    b.HasIndex("DisplayChangedByProfileId");
+
+                    b.HasIndex("FrequencyId");
+
+                    b.HasIndex("HeldByProfileId");
+
+                    b.HasIndex("ImportBatchId");
+
+                    b.HasIndex("JobPictureId");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
+
+                    b.HasIndex("PicProfileId");
+
+                    b.HasIndex("TypeId");
+
+                    b.HasIndex("SourceRow", "SourceSplitKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_FacJob_ImportKey")
+                        .HasFilter("[DataOrigin] = 'facImport'");
+
+                    b.HasIndex("State", "DisciplineId");
+
+                    b.ToTable("FacJob", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_FacJob_Hold", "([IsOnHold] = 1 AND [HoldReason] IS NOT NULL AND [HeldSinceUtc] IS NOT NULL) OR ([IsOnHold] = 0 AND [HoldReason] IS NULL AND [HeldSinceUtc] IS NULL AND [HeldByProfileId] IS NULL)");
+
+                            t.HasCheckConstraint("CK_FacJob_ImportKey", "([DataOrigin] = 'facImport' AND [SourceRow] IS NOT NULL AND [ImportBatchId] IS NOT NULL) OR ([DataOrigin] <> 'facImport' AND [SourceRow] IS NULL)");
+
+                            t.HasCheckConstraint("CK_FacJob_Kind", "[Kind] IN ('recurring', 'oneTime', 'continuous')");
+
+                            t.HasCheckConstraint("CK_FacJob_Mode", "[Mode] IS NULL OR [Mode] IN ('inHouse', 'outsource')");
+
+                            t.HasCheckConstraint("CK_FacJob_Origin", "[DataOrigin] IN ('facImport', 'user', 'developmentFixture')");
+
+                            t.HasCheckConstraint("CK_FacJob_Pic", "[PicProfileId] IS NULL OR [PicName] IS NULL");
+
+                            t.HasCheckConstraint("CK_FacJob_Quantity", "[Quantity] >= 1 AND [Quantity] <= 1000000");
+
+                            t.HasCheckConstraint("CK_FacJob_State", "[State] IN ('active', 'closed', 'deactivated')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacJobType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("FacJobType", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_FacJobType_Icon", "[Icon] IN ('inspection', 'service', 'generic')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacPhoto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("Bytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("FacJobId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("FacProgressUpdateId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid?>("RemovedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RemovedReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("RemovedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid>("ThumbnailDocumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UploadedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("UploadedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentId")
+                        .IsUnique();
+
+                    b.HasIndex("FacProgressUpdateId");
+
+                    b.HasIndex("RemovedByProfileId");
+
+                    b.HasIndex("ThumbnailDocumentId")
+                        .IsUnique();
+
+                    b.HasIndex("UploadedByProfileId");
+
+                    b.HasIndex("FacJobId", "UploadedUtc");
+
+                    b.ToTable("FacPhoto", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_FacPhoto_Purpose", "[Purpose] IN ('jobPicture', 'completion')");
+
+                            t.HasCheckConstraint("CK_FacPhoto_Removed", "([State] = 'removed' AND [RemovedUtc] IS NOT NULL AND [RemovedByProfileId] IS NOT NULL AND [RemovedReason] IS NOT NULL) OR ([State] <> 'removed' AND [RemovedUtc] IS NULL)");
+
+                            t.HasCheckConstraint("CK_FacPhoto_State", "[State] IN ('active', 'replaced', 'removed')");
+
+                            t.HasCheckConstraint("CK_FacPhoto_Update", "([Purpose] = 'completion' AND [FacProgressUpdateId] IS NOT NULL) OR ([Purpose] = 'jobPicture' AND [FacProgressUpdateId] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacProgressUpdate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ActorProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("CompletesCycle")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("FacCorrectionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("FacCycleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("FacJobId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PhotoCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RecordedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<DateTime?>("UndoneUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<DateOnly>("WorkDate")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorProfileId");
+
+                    b.HasIndex("FacCorrectionId");
+
+                    b.HasIndex("RecordedUtc");
+
+                    b.HasIndex("FacCycleId", "State");
+
+                    b.HasIndex("FacJobId", "Ordinal")
+                        .IsUnique();
+
+                    b.ToTable("FacProgressUpdate", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_FacProgressUpdate_Actor", "[ActorProfileId] IS NOT NULL OR [Kind] = 'importOpening'");
+
+                            t.HasCheckConstraint("CK_FacProgressUpdate_Kind", "[Kind] IN ('progress', 'doneToday', 'doneThisWeek', 'importOpening')");
+
+                            t.HasCheckConstraint("CK_FacProgressUpdate_Ordinal", "[Ordinal] >= 1");
+
+                            t.HasCheckConstraint("CK_FacProgressUpdate_Photos", "[PhotoCount] BETWEEN 0 AND 5");
+
+                            t.HasCheckConstraint("CK_FacProgressUpdate_Quantity", "[Quantity] >= 1 OR ([Quantity] = 0 AND [CompletesCycle] = 1)");
+
+                            t.HasCheckConstraint("CK_FacProgressUpdate_State", "[State] IN ('active', 'undone', 'voidedByCorrection', 'voidedByImport')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DashboardRefreshSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DashboardScrollPixelsPerSecond")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DueSoonDays")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FacSettings", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_FacSettings_Ranges", "[DueSoonDays] BETWEEN 1 AND 60 AND [DashboardRefreshSeconds] BETWEEN 30 AND 600 AND [DashboardScrollPixelsPerSecond] BETWEEN 5 AND 80");
+
+                            t.HasCheckConstraint("CK_FacSettings_Single", "[Id] = 1");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacUpload", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("Bytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("ConsumedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<DateTime>("ExpiresUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<int?>("Height")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(400)");
+
+                    b.Property<long?>("ThumbBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ThumbSha256")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("ThumbStorageKey")
+                        .HasMaxLength(400)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(400)");
+
+                    b.Property<Guid>("UploaderProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("Width")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StorageKey")
+                        .IsUnique();
+
+                    b.HasIndex("UploaderProfileId");
+
+                    b.HasIndex("ConsumedUtc", "ExpiresUtc");
+
+                    b.ToTable("FacUpload", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_FacUpload_Purpose", "[Purpose] IN ('photo', 'importJson')");
                         });
                 });
 
@@ -2969,6 +3874,190 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Main");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacCorrection", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ActorProfileId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fac.FacCycle", null)
+                        .WithMany()
+                        .HasForeignKey("FacCycleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fac.FacJob", null)
+                        .WithMany()
+                        .HasForeignKey("FacJobId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacCycle", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("CompletedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fac.FacJob", null)
+                        .WithMany()
+                        .HasForeignKey("FacJobId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacHoldEvent", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ActorProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fac.FacJob", null)
+                        .WithMany()
+                        .HasForeignKey("FacJobId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacImportBatch", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ConfirmedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacJob", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("DeactivatedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fac.FacDiscipline", null)
+                        .WithMany()
+                        .HasForeignKey("DisciplineId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("DisplayChangedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fac.FacFrequency", null)
+                        .WithMany()
+                        .HasForeignKey("FrequencyId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("HeldByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fac.FacImportBatch", null)
+                        .WithMany()
+                        .HasForeignKey("ImportBatchId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fac.FacPhoto", null)
+                        .WithMany()
+                        .HasForeignKey("JobPictureId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("PicProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fac.FacJobType", null)
+                        .WithMany()
+                        .HasForeignKey("TypeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacPhoto", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Files.Document", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fac.FacJob", null)
+                        .WithMany()
+                        .HasForeignKey("FacJobId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fac.FacProgressUpdate", null)
+                        .WithMany()
+                        .HasForeignKey("FacProgressUpdateId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("RemovedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Files.Document", null)
+                        .WithMany()
+                        .HasForeignKey("ThumbnailDocumentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("UploadedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacProgressUpdate", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ActorProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fac.FacCorrection", null)
+                        .WithMany()
+                        .HasForeignKey("FacCorrectionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fac.FacCycle", null)
+                        .WithMany()
+                        .HasForeignKey("FacCycleId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fac.FacJob", null)
+                        .WithMany()
+                        .HasForeignKey("FacJobId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fac.FacUpload", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("UploaderProfileId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Cict.EqMaintenance.Domain.Files.Document", b =>

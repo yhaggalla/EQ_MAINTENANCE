@@ -35,6 +35,9 @@ public static class EqEndpoints
         // P08: protected documents, job evidence and technical drawings (feature policies plus per-kind checks on every route).
         app.MapEqFiles();
 
+        // P08B: FAC master list, cycles, progress, photos, import, Admin corrections and the Excel exports.
+        app.MapEqFac();
+
         foreach (var module in app.ServiceProvider.GetServices<IEndpointModule>()) module.Map(app);
 
         // Server-to-server convergence from the Portal (API_CONTRACT s5). Mapped only when enabled with a runtime credential;

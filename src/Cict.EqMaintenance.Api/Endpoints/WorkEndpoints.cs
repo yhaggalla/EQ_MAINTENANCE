@@ -110,7 +110,7 @@ public static class WorkEndpoints
         return parts;
     }
 
-    private static JobFilter JobFilterFrom(HttpContext ctx)
+    internal static JobFilter JobFilterFrom(HttpContext ctx)
     {
         var display = Str(ctx, "display");
         if (display is not (null or "all" or "shown" or "hidden")) throw EqProblemException.Validation("display", "all, shown or hidden.");

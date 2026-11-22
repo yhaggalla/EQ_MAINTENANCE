@@ -165,3 +165,40 @@ button.work-tile { cursor: pointer; }
 .file-preview-image { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 4px; }
 .nowrap { white-space: nowrap; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------------------------------------------------------------- P08B FAC Jobs (phone-first update form, board, timeline) */
+.fac-viewbar { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .3rem 0 .6rem; }
+.fac-spacer { flex: 1; }
+.fac-overdue-n { color: var(--danger); }
+.fac-filters > summary { cursor: pointer; font-weight: 600; margin: .3rem 0; }
+.fac-board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fac-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: .6rem; }
+.fac-card { display: flex; flex-direction: column; gap: .35rem; }
+.fac-card-main { display: flex; gap: .6rem; align-items: flex-start; }
+.fac-thumb { width: 64px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border); flex: none; background: var(--page); }
+.fac-thumb-empty { display: inline-block; }
+.fac-status { display: flex; flex-wrap: wrap; gap: .3rem; }
+.fac-hold { color: var(--warn); }
+.fac-progress { display: flex; align-items: center; gap: .5rem; }
+.fac-bar { flex: 1; height: .55rem; background: #e6edf3; border-radius: 999px; overflow: hidden; }
+.fac-bar > span { display: block; height: 100%; background: var(--navy-700); }
+.fac-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.fac-actions .btn, .fac-update .btn { min-height: 2.75rem; }
+.fac-photos .btn:focus-within { outline: 3px solid var(--navy-700); outline-offset: 2px; }
+.fac-update-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .5rem .9rem; align-items: end; }
+.fac-update input[type='number'], .fac-update input[type='date'] { font-size: 1rem; min-height: 2.4rem; }
+.fac-photos { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; margin: .5rem 0; }
+.fac-photos .btn.disabled { opacity: .55; pointer-events: none; }
+.fac-staged { margin: 0; padding-left: 1.1rem; width: 100%; }
+.fac-detail-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: .8rem; align-items: start; }
+.fac-picture-img { max-width: 100%; border-radius: 6px; border: 1px solid var(--border); }
+.fac-timeline { padding-left: 1.2rem; }
+.fac-timeline > li { margin: .45rem 0; }
+.fac-timeline .fac-undone { opacity: .7; }
+.fac-photo-row { display: flex; flex-wrap: wrap; gap: .4rem; margin: .3rem 0; }
+.fac-photo { margin: 0; display: flex; flex-direction: column; gap: .2rem; max-width: 130px; }
+.fac-photo img { width: 120px; height: 90px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border); }
+.fac-table-wrap { overflow-x: auto; max-height: 70vh; }
+.fac-correct { background: var(--page); padding: .4rem; border-radius: 6px; }
+@media (max-width: 900px) { .fac-board { grid-template-columns: 1fr; } .fac-detail-grid { grid-template-columns: 1fr; } .fac-list { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .fac-update-grid { grid-template-columns: 1fr; } .fac-actions .btn { flex: 1 1 auto; } }
