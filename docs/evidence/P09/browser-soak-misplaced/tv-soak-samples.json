@@ -1,0 +1,422 @@
+[
+  {
+    "elapsed": 0,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2221416
+  },
+  {
+    "elapsed": 30,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2236852
+  },
+  {
+    "elapsed": 60,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2488164
+  },
+  {
+    "elapsed": 90,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2488384
+  },
+  {
+    "elapsed": 120,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2595932
+  },
+  {
+    "elapsed": 150,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2596032
+  },
+  {
+    "elapsed": 180,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2651272
+  },
+  {
+    "elapsed": 210,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2651648
+  },
+  {
+    "elapsed": 240,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2693196
+  },
+  {
+    "elapsed": 270,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2698264
+  },
+  {
+    "elapsed": 300,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2727872
+  },
+  {
+    "elapsed": 330,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2731320
+  },
+  {
+    "elapsed": 360,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2737368
+  },
+  {
+    "elapsed": 390,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2737552
+  },
+  {
+    "elapsed": 420,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2742760
+  },
+  {
+    "elapsed": 450,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2742836
+  },
+  {
+    "elapsed": 480,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2761788
+  },
+  {
+    "elapsed": 510,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2761924
+  },
+  {
+    "elapsed": 540,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2769632
+  },
+  {
+    "elapsed": 570,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2769740
+  },
+  {
+    "elapsed": 600,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2771680
+  },
+  {
+    "elapsed": 630,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2771756
+  },
+  {
+    "elapsed": 660,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2773780
+  },
+  {
+    "elapsed": 690,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2773856
+  },
+  {
+    "elapsed": 720,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2778356
+  },
+  {
+    "elapsed": 750,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2778516
+  },
+  {
+    "elapsed": 780,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2780224
+  },
+  {
+    "elapsed": 810,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2780336
+  },
+  {
+    "elapsed": 840,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2781844
+  },
+  {
+    "elapsed": 871,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2781920
+  },
+  {
+    "elapsed": 901,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2787504
+  },
+  {
+    "elapsed": 931,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2787580
+  },
+  {
+    "elapsed": 961,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2790648
+  },
+  {
+    "elapsed": 991,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2790724
+  },
+  {
+    "elapsed": 1021,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2796304
+  },
+  {
+    "elapsed": 1051,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2796380
+  },
+  {
+    "elapsed": 1081,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2823916
+  },
+  {
+    "elapsed": 1111,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2823992
+  },
+  {
+    "elapsed": 1141,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2828056
+  },
+  {
+    "elapsed": 1171,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2828132
+  },
+  {
+    "elapsed": 1201,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2842752
+  },
+  {
+    "elapsed": 1231,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2842828
+  },
+  {
+    "elapsed": 1261,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2852704
+  },
+  {
+    "elapsed": 1291,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2852780
+  },
+  {
+    "elapsed": 1321,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2852812
+  },
+  {
+    "elapsed": 1351,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2852888
+  },
+  {
+    "elapsed": 1381,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2854704
+  },
+  {
+    "elapsed": 1411,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2854780
+  },
+  {
+    "elapsed": 1441,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2861216
+  },
+  {
+    "elapsed": 1471,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2861292
+  },
+  {
+    "elapsed": 1501,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2862868
+  },
+  {
+    "elapsed": 1531,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2862944
+  },
+  {
+    "elapsed": 1561,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2871472
+  },
+  {
+    "elapsed": 1591,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2871548
+  },
+  {
+    "elapsed": 1621,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2870416
+  },
+  {
+    "elapsed": 1651,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2870492
+  },
+  {
+    "elapsed": 1681,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2871660
+  },
+  {
+    "elapsed": 1711,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2871736
+  },
+  {
+    "elapsed": 1741,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2872616
+  },
+  {
+    "elapsed": 1771,
+    "Documents": 1,
+    "JSEventListeners": 175,
+    "Nodes": 386,
+    "JSHeapUsedSize": 2872692
+  }
+]

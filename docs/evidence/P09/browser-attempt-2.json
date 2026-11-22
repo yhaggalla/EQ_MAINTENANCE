@@ -1,0 +1,83 @@
+{
+  "generatedUtc": "2026-11-22T10:34:58.468Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P09Walk_20261122103407",
+    "ports": {
+      "portal": 5406,
+      "host": 5407,
+      "cdp": 9366
+    },
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Dedicated disposable SQL Server migrated with reference records only",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_P09Walk_20261122103407"
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "E1",
+      "name": "Empty real equipment register renders dash ratio and no invented ready records",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "E2",
+      "name": "Empty FAC Dashboard has no Completed KPI and retains all disciplines from real lists",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "X",
+      "name": "Walkthrough aborted",
+      "result": "FAIL",
+      "detail": {
+        "error": "Expected 200, got 201 {\"update\":{\"id\":\"01a202d2-bdfb-731e-abd0-27a3df2474b4\",\"kind\":\"progress\",\"quantity\":1,\"workDate\":\"2026-11-22\",\"note\":\"Synthetic P09 proof\",\"completesCycle\":false,\"recordedUtc\":\"2026-11-22T10:34:55.3237571Z\",\"photoIds\":[\"01a202d2-bd39-7165-9526-d143d7636e19\"]},\"job\":{\"id\":\"01a202d2-b22b-707f-a77a-edc"
+      }
+    }
+  ]
+}

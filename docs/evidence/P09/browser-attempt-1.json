@@ -1,0 +1,83 @@
+{
+  "generatedUtc": "2026-11-22T10:32:51.870Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P09Walk_20261122103159",
+    "ports": {
+      "portal": 5406,
+      "host": 5407,
+      "cdp": 9366
+    },
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Dedicated disposable SQL Server migrated with reference records only",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_P09Walk_20261122103159"
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "E1",
+      "name": "Empty real equipment register renders dash ratio and no invented ready records",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "E2",
+      "name": "Empty FAC Dashboard has no Completed KPI and retains all disciplines from real lists",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "X",
+      "name": "Walkthrough aborted",
+      "result": "FAIL",
+      "detail": {
+        "error": "Expected 200, got 201 {\"equipment\":{\"id\":\"01a202d0-bd12-7fba-a3fa-55be581b8723\",\"code\":\"SYN-QC01\",\"type\":\"QC\",\"lifecycle\":\"active\",\"commissionedOn\":null},\"position\":{\"id\":\"01a202d0-bf21-7eaa-9284-0030e1869cf9\",\"semanticKey\":\"reeving.hoist-sheave.back-reach.4\",\"displayName\":\"Hoist Sheave 04 - back reach (girder tail)\",\"ma"
+      }
+    }
+  ]
+}

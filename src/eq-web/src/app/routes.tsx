@@ -16,27 +16,17 @@ import { StatusPart } from '../jobs/StatusPart';
 import { FacJobDetailPage } from '../fac/FacJobDetailPage';
 import { FacJobsPage } from '../fac/FacJobsPage';
 import { FacImportPage, FacListsPage, FacMasterListPage, FacSettingsPage } from '../fac/FacAdminPages';
+import { FleetPage } from '../fleet/FleetPage';
+import { EquipmentPage } from '../fleet/EquipmentPage';
+import { FacDashboardPage } from '../fac/FacDashboardPage';
 
 function useSessionContext(): Session {
   return useOutletContext<Session>();
 }
 
-/** Section shell page. Real content arrives with the named phase; this page shows no data and implies no workflow. */
-function SectionPage({ title, feature, phase, detail }: { title: string; feature: string; phase: string; detail?: string }) {
+function ViewGate({ feature, children }: { feature: string; children: ReactNode }) {
   const session = useSessionContext();
-  const params = useParams();
-  const idText = Object.values(params).filter((v) => v && v !== '*').join(' / ');
-  return (
-    <RequireFeature feature={feature} session={session}>
-      <section className="page" aria-labelledby="page-title">
-        <h1 id="page-title">{title}</h1>
-        {idText ? <p className="muted">Record: <code>{idText}</code></p> : null}
-        <p className="placeholder">
-          {detail ?? 'This part of the application is built in a later phase.'} Planned for {phase}. No data is shown here in the foundation build.
-        </p>
-      </section>
-    </RequireFeature>
-  );
+  return <RequireFeature feature={feature} session={session}>{children}</RequireFeature>;
 }
 
 /** Admin pages need admin.access; the server enforces the same feature on every Admin endpoint. */
@@ -80,10 +70,6 @@ function Legacy({ to }: { to: (params: Record<string, string | undefined>) => st
   return <Navigate to={`${to(params)}${fixed}`} replace />;
 }
 
-const page = (title: string, feature: string, phase: string, detail?: string): ReactNode => (
-  <SectionPage title={title} feature={feature} phase={phase} {...(detail ? { detail } : {})} />
-);
-
 export function buildRoutes(banner?: ReactNode): RouteObject[] {
   return [
     {
@@ -92,8 +78,8 @@ export function buildRoutes(banner?: ReactNode): RouteObject[] {
       children: [
         { index: true, element: <LandingRoute /> },
 
-        { path: 'eq/fleet', element: page('EQ Fleet', Feature.EqFleetView, 'P06 and P09', 'Fleet cards, five KPIs and the manual Ready for OPS / Isolated status.') },
-        { path: 'eq/equipment/:equipmentId', element: page('Equipment', Feature.EqFleetView, 'P06 and P10', 'Crane view with Spare part status, Projects/Special and Technical tabs.') },
+        { path: 'eq/fleet', element: <ViewGate feature={Feature.EqFleetView}><FleetPage /></ViewGate> },
+        { path: 'eq/equipment/:equipmentId', element: <ViewGate feature={Feature.EqFleetView}><EquipmentPage /></ViewGate> },
         { path: 'eq/jobs', element: <Navigate to="/eq/jobs/spare-parts" replace /> },
         // P07: the three EQ Jobs parts on real data (the server enforces eq.jobs.view / eq.work / eq.work.admin on every call).
         { path: 'eq/jobs/spare-parts', element: <JobsGate><SparePartsPart /></JobsGate> },
@@ -106,8 +92,8 @@ export function buildRoutes(banner?: ReactNode): RouteObject[] {
         ...['eq/jobs/daily', 'eq/jobs/daily-work', 'eq/jobs/daily-jobs', 'eq/jobs/cmms', 'jobs/daily', 'jobs/daily-work', 'jobs/daily-jobs', 'cmms', 'cmms/*'].map((path) => ({ path, element: <RemovedRoute /> })),
         ...['admin/cmms', 'admin/cmms/*', 'admin/eq/cmms', 'admin/eq/cmms/*', 'admin/eq/sync', 'admin/eq/sync/*'].map((path) => ({ path, element: <RemovedRoute admin /> })),
 
-        { path: 'fac/dashboard', element: page('FAC Dashboard', Feature.FacDashboardView, 'P09') },
-        { path: 'fac/dashboard/jobs/:jobId', element: page('FAC job (read-only)', Feature.FacDashboardView, 'P09') },
+        { path: 'fac/dashboard', element: <ViewGate feature={Feature.FacDashboardView}><FacDashboardPage /></ViewGate> },
+        { path: 'fac/dashboard/jobs/:jobId', element: <ViewGate feature={Feature.FacDashboardView}><FacJobDetailPage dashboard /></ViewGate> },
         // P08B: FAC Jobs tab on real data (the server enforces fac.jobs.view / fac.work / fac.work.admin on every call).
         { path: 'fac/jobs', element: <FacJobsGate><FacJobsPage /></FacJobsGate> },
         { path: 'fac/jobs/:jobId', element: <FacJobsGate><FacJobDetailPage /></FacJobsGate> },

@@ -1,0 +1,20 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Cict.EqMaintenance.SharedAuthCompatibility.Tests -> F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.SharedAuthCompatibility.Tests\bin\Debug\net8.0\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll
+  Cict.EqMaintenance.Domain -> F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Domain\bin\Debug\net10.0\Cict.EqMaintenance.Domain.dll
+  Cict.EqMaintenance.Application -> F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Application\bin\Debug\net10.0\Cict.EqMaintenance.Application.dll
+  Cict.EqMaintenance.Domain.Tests -> F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Domain.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Domain.Tests.dll
+  Cict.EqMaintenance.Application.Tests -> F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Application.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Application.Tests.dll
+  Cict.EqMaintenance.Infrastructure -> F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Infrastructure\bin\Debug\net10.0\Cict.EqMaintenance.Infrastructure.dll
+  Cict.EqMaintenance.AdminCli -> F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.AdminCli\bin\Debug\net10.0\Cict.EqMaintenance.AdminCli.dll
+F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Endpoints\DashboardEndpoints.cs(34,81): error CS0103: The name 'EqProblemException' does not exist in the current context [F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Cict.EqMaintenance.Api.csproj]
+F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Endpoints\DashboardEndpoints.cs(36,113): error CS0103: The name 'EqProblemException' does not exist in the current context [F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Cict.EqMaintenance.Api.csproj]
+
+Build FAILED.
+
+F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Endpoints\DashboardEndpoints.cs(34,81): error CS0103: The name 'EqProblemException' does not exist in the current context [F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Cict.EqMaintenance.Api.csproj]
+F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Endpoints\DashboardEndpoints.cs(36,113): error CS0103: The name 'EqProblemException' does not exist in the current context [F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\Cict.EqMaintenance.Api.csproj]
+    0 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:13.13

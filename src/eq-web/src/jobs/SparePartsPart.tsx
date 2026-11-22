@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router';
 import { ErrorState, LoadingState } from '../app/states';
 import { apiUrl } from '../app/paths';
 import { Field, Pill, ProblemText, colombo } from '../admin/common';
@@ -16,7 +17,9 @@ const WHY: Record<string, string> = {
 export function SparePartsPart() {
   const work = useWork();
   const rights = useWorkRights();
-  const [filter, setFilter] = useState({ equipmentId: '', type: '', flag: '', q: '' });
+  const [params, setParams] = useSearchParams();
+  const filter = { equipmentId: params.get('equipment') ?? '', type: params.get('type') ?? '', flag: params.get('flag') ?? '', q: params.get('q') ?? '' };
+  function setFilter(next: typeof filter) { const p = new URLSearchParams(params); for (const [key, value] of Object.entries(next)) { const name = key === 'equipmentId' ? 'equipment' : key; if (value) p.set(name, value); else p.delete(name); } setParams(p); }
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<{ row: SparePartRow; mode: 'update' | 'history' } | null>(null);
   const qs = query(filter);
@@ -56,7 +59,7 @@ export function SparePartsPart() {
             <Field label="Search part or equipment"><input value={filter.q} maxLength={100} onChange={(e) => setFilter({ ...filter, q: e.target.value })} /></Field>
             {rights.write ? <button type="button" className="btn btn-primary" onClick={() => setAdding(!adding)}>{adding ? 'Close' : 'Add spare part'}</button> : <Pill tone="muted">Read-only</Pill>}
           </div>
-          {adding ? <AddSparePart onDone={() => setAdding(false)} /> : null}
+          {adding ? <AddSparePart equipmentId={filter.equipmentId} onDone={() => setAdding(false)} /> : null}
           {rights.export ? <div className="admin-actions"><a className="btn" href={apiUrl(`/exports/spare-parts.xlsx${qs}`)} download>Export to Excel</a></div> : null}
           {open ? <RowPanel row={open.row} mode={open.mode} onClose={() => setOpen(null)} /> : null}
           {list.isPending ? <LoadingState label="Loading the spare-part register" /> : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : (
@@ -90,12 +93,12 @@ export function SparePartsPart() {
   );
 }
 
-function AddSparePart({ onDone }: { onDone: () => void }) {
+function AddSparePart({ equipmentId = '', onDone }: { equipmentId?: string; onDone: () => void }) {
   const work = useWork();
   const rights = useWorkRights();
   const equipment = useEquipmentList();
   const types = useQuery({ queryKey: [...WORK_KEY, 'spare-types'], queryFn: ({ signal }) => work!.get<SpareType[]>('/spare-part-types', signal), enabled: !!work });
-  const empty = { equipmentId: '', positionId: '', sparePartTypeId: '', life: '', condition: '' as '' | 'original' | 'replaced' | 'keep', replacedOn: '', itemDescription: '', brand: '', modelOrPartNumber: '', serialNumber: '', remarks: '' };
+  const empty = { equipmentId, positionId: '', sparePartTypeId: '', life: '', condition: '' as '' | 'original' | 'replaced' | 'keep', replacedOn: '', itemDescription: '', brand: '', modelOrPartNumber: '', serialNumber: '', remarks: '' };
   const [form, setForm] = useState(empty);
   const sel = useQuery({ queryKey: [...WORK_KEY, 'selectable', form.equipmentId], queryFn: ({ signal }) => work!.get<Selectable>(`/catalog/selectable?equipmentId=${form.equipmentId}`, signal), enabled: !!work && !!form.equipmentId });
   const positions = useMemo(() => (sel.data?.mains ?? []).flatMap((m) => m.subs.flatMap((s) => s.positions.filter((p) => !p.isMajorSparePart).map((p) => ({ ...p, path: `${m.code} / ${s.code}` })))), [sel.data]);
@@ -144,12 +147,12 @@ function AddSparePart({ onDone }: { onDone: () => void }) {
 
 interface HistoryRow { id: string; revision: number; source: string; before: Record<string, unknown> | null; after: Record<string, unknown> | null; reason: string | null; job: { id: string; number: string } | null; actor: { displayName: string } | null; occurredUtc: string }
 
-function RowPanel({ row, mode, onClose }: { row: SparePartRow; mode: 'update' | 'history'; onClose: () => void }) {
+export function RowPanel({ row, mode, onClose }: { row: SparePartRow; mode: 'update' | 'history'; onClose: () => void }) {
   const work = useWork();
   const rights = useWorkRights();
   const history = useQuery({
     queryKey: [...WORK_KEY, 'spare-history', row.position.id],
-    queryFn: ({ signal }) => work!.get<{ history: HistoryRow[]; installationPeriods: Array<{ id: string; itemDescription: string; serialNumber: string | null; installedOn: string | null; closedOn: string | null; state: string }> }>(`/equipment/${row.equipment.id}/positions/${row.position.id}/spare-part/history`, signal),
+    queryFn: ({ signal }) => work!.get<{ history: HistoryRow[]; installationPeriods: Array<{ id: string; itemDescription: string; manufacturer: string | null; modelOrPartNumber: string | null; serialNumber: string | null; installedOn: string | null; closedOn: string | null; state: string }> }>(`/equipment/${row.equipment.id}/positions/${row.position.id}/spare-part/history`, signal),
     enabled: !!work && mode === 'history',
   });
   const [action, setAction] = useState<'original' | 'replacement' | 'amend' | 'remarks' | 'void'>(row.condition ? 'replacement' : 'original');
@@ -174,7 +177,7 @@ function RowPanel({ row, mode, onClose }: { row: SparePartRow; mode: 'update' | 
           <>
             <h3>Installation periods</h3>
             {history.data.installationPeriods.length === 0 ? <p className="muted">No installation recorded. This is not proof that the part is original or healthy.</p> : (
-              <ul>{history.data.installationPeriods.map((i) => <li key={i.id}>{i.itemDescription}{i.serialNumber ? `, S/N ${i.serialNumber}` : ', serial unknown'}: {i.installedOn ?? 'installation date unknown'} to {i.closedOn ?? (i.state === 'open' ? 'now' : '-')}</li>)}</ul>
+              <ul>{history.data.installationPeriods.map((i) => <li key={i.id}>{i.itemDescription}{i.manufacturer ? ` · ${i.manufacturer}` : ''}{i.modelOrPartNumber ? ` · ${i.modelOrPartNumber}` : ''}{i.serialNumber ? `, S/N ${i.serialNumber}` : ', serial unknown'}: {i.installedOn ?? 'installation date unknown'} to {i.closedOn ?? (i.state === 'open' ? 'now' : '-')}</li>)}</ul>
             )}
             <h3>Register changes (append-only)</h3>
             <table className="admin-table compact" data-testid="spare-history">

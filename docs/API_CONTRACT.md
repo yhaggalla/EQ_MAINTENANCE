@@ -753,3 +753,10 @@ Implemented in `src/Cict.EqMaintenance.Api/Endpoints/FileEndpoints.cs` and the h
 - Admin may upload a revised schema-1 FAC JSON (2 MiB) in the import page. Source and workbook checksums are recorded separately. Blank source quantities import as 1; blank PIC/mode/dates remain blank.
 - Added `GET /exports/eq-status.xlsx?type=&q=` under `export.excel` plus `eq.jobs.view`, matching the manual status board filters. Export links now exist on FAC Jobs and all three retained EQ work lists. All exports are typed XLSX, audited, limited to 10,000 filtered rows, no-store, and never interpret user text as formulas.
 - Windows/IIS photo processing uses System.Drawing.Common (D-313). Non-Windows photo upload fails explicitly with 503. The original pixels are re-encoded to JPEG without metadata, with EXIF orientation applied, long edge 1920 px and thumbnail 320 px; content remains behind the FAC file policy.
+
+## P09 implementation notes (22 November 2026)
+
+- Implemented in `DashboardEndpoints` with `FleetRead` and `FacDashboardRead` (Infrastructure `ReadModels/`): `GET /fleet` (s4.2), `GET /equipment/{id}`, `/equipment/{id}/hierarchy`, `/equipment/{id}/current-state/{summary|spare-parts|special|technical}?scope=&targetId=` (s4.16, `F:eq.fleet.view`) and `GET /fac/dashboard` (s4.25, `F:fac.dashboard.view`). Unknown query parameters are 400 `unknown_parameter`; unknown status filters 422 `invalid_status`.
+- `GET /fleet` adds `lifecycle=active|retired|all` (default active) and `flag=overdue`; totals are the type/search-scoped active population and are not narrowed by `status`/`flag` (D-325). It returns no ETag in P09 (D-332).
+- Current-state responses echo `equipmentId`, `scope`, `targetId` and `tab`; `special` returns open jobs plus at most 50 completed summaries (`moreCompleted`) and `openInJobs` only with `eq.jobs.view`; spare rows are reduced to an allowlist without actors/revisions (D-326).
+- `GET /fac/dashboard` filters `discipline`, `type`, `mode` (`inHouse|outsource|none`), `pic`, `q` and `focus` (`overdue|dueSoon|inProgress|completed|onHold`, lanes only). ETag/304 per D-328.

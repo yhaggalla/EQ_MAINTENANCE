@@ -1,0 +1,109 @@
+PASS D1 Dedicated disposable SQL Server migrated with reference records only
+PASS H1 Real EQ host ready
+PASS E1 Empty real equipment register renders dash ratio and no invented ready records
+PASS E2 Empty FAC Dashboard has no Completed KPI and retains all disciplines from real lists
+PASS F1 Five Fleet KPIs reconcile with actual SQL fixture without open-job multiplication
+PASS F2 Only active isolated cards use 2.5 second background pulse
+PASS F3 Management writer actions absent
+PASS F4 Overdue KPI filters equipment and matching tag
+PASS F5 Fleet filter survives page reload
+PASS F6 1366x768 Fleet has no horizontal overflow
+PASS F7 Pause stops isolated pulse
+PASS Q1 Deep link resolves real part identity, Technical panel and scoped Jobs link
+PASS Q2 Mechanisms starts collapsed and no history endpoint is loaded by current tabs
+PASS Q3 Spare line expands into current full record
+PASS Q4 Browser back restores selected technical tab
+PASS Q5-SYN-RTG01 Honest record-first fallback SYN-RTG01
+PASS Q5-SYN-ES01 Honest record-first fallback SYN-ES01
+PASS Q5-SYN-QC03 Honest record-first fallback SYN-QC03
+PASS W1 EQ Team sees authorized writer link
+PASS W2 Concurrent stale status command is rejected
+PASS W3 Omitted and legacy statuses rejected
+PASS W4 Refresh displays successful manual write
+PASS W5 Ready status persists after page reload
+PASS S1 Failed Fleet refresh retains last-good values with visible stale warning
+PASS S2 Obsolete delayed filter request cannot overwrite newer equipment population
+PASS D2 FAC Dashboard reconciles with actual FAC Jobs population
+PASS D3 Three discipline lanes follow contracted row group priority
+PASS D4 Protected proof thumbnail appears and is authenticated
+PASS D5 Lanes move continuously
+PASS D6 Pause freezes lane positions
+PASS D7 Conditional refresh retains lane positions and layout
+PASS D8 Real HTTP ETag returns 304 without response body
+PASS D9 Failed FAC refresh retains lanes, proof and last update warning
+PASS D10 Static alternative removes duplicate moving rows
+PASS D11 FAC deep-link population and KPI focus survive reload
+PASS D12 Reduced motion stops continuous movement
+PASS D13 Reduced-motion list flips a page at 8 seconds
+PASS R1 Tablet current panel and collapsed tree fit
+PASS R2 Phone combines lanes without auto-scroll and thumbnails stay protected
+PASS R3 Phone fleet fits
+PASS R4 Existing real FAC phone work form fits
+PASS R5 EQ Team 1366 layout fits
+PASS R6 1366 FAC layout fits
+PASS T1 Authenticated TV mode hides navigation and enlarges job text
+PASS T3 Fleet TV mode (U1-C28) hides navigation, is read-only, keeps five KPIs and fits 1920x1080 without page scroll
+PASS T4 Escape leaves Fleet TV mode to the normal signed-in page
+TV soak 0 / 1800 s
+TV soak 30 / 1800 s
+TV soak 60 / 1800 s
+TV soak 90 / 1800 s
+TV soak 120 / 1800 s
+TV soak 150 / 1800 s
+TV soak 180 / 1800 s
+TV soak 210 / 1800 s
+TV soak 240 / 1800 s
+TV soak 270 / 1800 s
+TV soak 300 / 1800 s
+TV soak 330 / 1800 s
+TV soak 360 / 1800 s
+TV soak 390 / 1800 s
+TV soak 420 / 1800 s
+TV soak 450 / 1800 s
+TV soak 480 / 1800 s
+TV soak 510 / 1800 s
+TV soak 540 / 1800 s
+TV soak 570 / 1800 s
+TV soak 600 / 1800 s
+TV soak 630 / 1800 s
+TV soak 660 / 1800 s
+TV soak 690 / 1800 s
+TV soak 720 / 1800 s
+TV soak 750 / 1800 s
+TV soak 780 / 1800 s
+TV soak 810 / 1800 s
+TV soak 840 / 1800 s
+TV soak 871 / 1800 s
+TV soak 901 / 1800 s
+TV soak 931 / 1800 s
+TV soak 961 / 1800 s
+TV soak 991 / 1800 s
+TV soak 1021 / 1800 s
+TV soak 1051 / 1800 s
+TV soak 1081 / 1800 s
+TV soak 1111 / 1800 s
+TV soak 1141 / 1800 s
+TV soak 1171 / 1800 s
+TV soak 1201 / 1800 s
+TV soak 1231 / 1800 s
+TV soak 1261 / 1800 s
+TV soak 1291 / 1800 s
+TV soak 1321 / 1800 s
+TV soak 1351 / 1800 s
+TV soak 1381 / 1800 s
+TV soak 1411 / 1800 s
+TV soak 1441 / 1800 s
+TV soak 1471 / 1800 s
+TV soak 1501 / 1800 s
+TV soak 1531 / 1800 s
+TV soak 1561 / 1800 s
+TV soak 1591 / 1800 s
+TV soak 1621 / 1800 s
+TV soak 1651 / 1800 s
+TV soak 1681 / 1800 s
+TV soak 1711 / 1800 s
+TV soak 1741 / 1800 s
+TV soak 1771 / 1800 s
+PASS T2 30 minute authenticated TV run has bounded heap/listeners/DOM
+PASS Z1 No unexpected browser exceptions
+48/48 PASS; database dropped: true

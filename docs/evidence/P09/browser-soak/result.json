@@ -1,0 +1,372 @@
+{
+  "generatedUtc": "2026-11-22T14:31:02.095Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P09Walk_20261122135941",
+    "ports": {
+      "portal": 5406,
+      "host": 5407,
+      "cdp": 9366
+    },
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Dedicated disposable SQL Server migrated with reference records only",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_P09Walk_20261122135941"
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "E1",
+      "name": "Empty real equipment register renders dash ratio and no invented ready records",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "E2",
+      "name": "Empty FAC Dashboard has no Completed KPI and retains all disciplines from real lists",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F1",
+      "name": "Five Fleet KPIs reconcile with actual SQL fixture without open-job multiplication",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F2",
+      "name": "Only active isolated cards use 2.5 second background pulse",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F3",
+      "name": "Management writer actions absent",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F4",
+      "name": "Overdue KPI filters equipment and matching tag",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F5",
+      "name": "Fleet filter survives page reload",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F6",
+      "name": "1366x768 Fleet has no horizontal overflow",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F7",
+      "name": "Pause stops isolated pulse",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "Q1",
+      "name": "Deep link resolves real part identity, Technical panel and scoped Jobs link",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "Q2",
+      "name": "Mechanisms starts collapsed and no history endpoint is loaded by current tabs",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "Q3",
+      "name": "Spare line expands into current full record",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "Q4",
+      "name": "Browser back restores selected technical tab",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "Q5-SYN-RTG01",
+      "name": "Honest record-first fallback SYN-RTG01",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "Q5-SYN-ES01",
+      "name": "Honest record-first fallback SYN-ES01",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "Q5-SYN-QC03",
+      "name": "Honest record-first fallback SYN-QC03",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W1",
+      "name": "EQ Team sees authorized writer link",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W2",
+      "name": "Concurrent stale status command is rejected",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W3",
+      "name": "Omitted and legacy statuses rejected",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W4",
+      "name": "Refresh displays successful manual write",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W5",
+      "name": "Ready status persists after page reload",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "S1",
+      "name": "Failed Fleet refresh retains last-good values with visible stale warning",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "S2",
+      "name": "Obsolete delayed filter request cannot overwrite newer equipment population",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "D2",
+      "name": "FAC Dashboard reconciles with actual FAC Jobs population",
+      "result": "PASS",
+      "detail": {
+        "dashboard": 114,
+        "jobs": 114
+      }
+    },
+    {
+      "id": "D3",
+      "name": "Three discipline lanes follow contracted row group priority",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "D4",
+      "name": "Protected proof thumbnail appears and is authenticated",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "D5",
+      "name": "Lanes move continuously",
+      "result": "PASS",
+      "detail": {
+        "offsets": [
+          37,
+          37,
+          37
+        ],
+        "moving": [
+          61,
+          61,
+          61
+        ]
+      }
+    },
+    {
+      "id": "D6",
+      "name": "Pause freezes lane positions",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "D7",
+      "name": "Conditional refresh retains lane positions and layout",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "D8",
+      "name": "Real HTTP ETag returns 304 without response body",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "D9",
+      "name": "Failed FAC refresh retains lanes, proof and last update warning",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "D10",
+      "name": "Static alternative removes duplicate moving rows",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "D11",
+      "name": "FAC deep-link population and KPI focus survive reload",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "D12",
+      "name": "Reduced motion stops continuous movement",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "D13",
+      "name": "Reduced-motion list flips a page at 8 seconds",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "R1",
+      "name": "Tablet current panel and collapsed tree fit",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "R2",
+      "name": "Phone combines lanes without auto-scroll and thumbnails stay protected",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "R3",
+      "name": "Phone fleet fits",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "R4",
+      "name": "Existing real FAC phone work form fits",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "R5",
+      "name": "EQ Team 1366 layout fits",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "R6",
+      "name": "1366 FAC layout fits",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "T3",
+      "name": "Fleet TV mode (U1-C28) hides navigation, is read-only, keeps five KPIs and fits 1920x1080 without page scroll",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "T4",
+      "name": "Escape leaves Fleet TV mode to the normal signed-in page",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "T1",
+      "name": "Authenticated TV mode hides navigation and enlarges job text",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "T2",
+      "name": "30 minute authenticated FAC Dashboard TV run has bounded heap/listeners/DOM",
+      "result": "PASS",
+      "detail": {
+        "seconds": 1800,
+        "page": "/eq-maintenance/fac/dashboard?tv=1 [tv]",
+        "first": {
+          "elapsed": 60,
+          "Documents": 1,
+          "JSEventListeners": 414,
+          "Nodes": 7744,
+          "JSHeapUsedSize": 6400544
+        },
+        "last": {
+          "elapsed": 1774,
+          "Documents": 1,
+          "JSEventListeners": 414,
+          "Nodes": 7744,
+          "JSHeapUsedSize": 6774120
+        }
+      }
+    },
+    {
+      "id": "Z1",
+      "name": "No unexpected browser exceptions",
+      "result": "PASS",
+      "detail": {
+        "errors": []
+      }
+    }
+  ]
+}

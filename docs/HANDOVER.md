@@ -1,5 +1,23 @@
 # Handover
 
+## P09 Real-data Fleet, equipment detail and FAC Dashboard - 22 November 2026
+
+**Outcome:** COMPLETE locally, builder verification only. No independent review (R04 pending), no target-environment or production acceptance. All changes remain **uncommitted** on branch `main`, base `9038dbf`. Next prompt: **P10** (QC viewer and drill-down), after parent verification/commit. Do not self-pass R04.
+
+**Runtime:** main work in a separate Codex CLI, runner-declared `gpt-6.1-sol`, effort high (exact prompt `docs/runs/P09-cli-20261122-153954.md`; it stopped at about 16:07 Colombo without records). Completed by Claude Code CLI, model `claude-opus-5-5`, effort high (exact prompt `docs/runs/P09-complete-20261122-1845.md`). Pack recommendation for P09: Codex gpt-6.1-sol high / Claude Code claude-sonnet-5-5 medium. No fallback or escalation.
+
+**Requirements:** S02, S03, S07/S08 (current state vs scoped history), S16, S20 (no CMMS/daily UI), S27; AM03, AM05, AM10, AM11, OPS01, HIS05, HIS06, VIS07, VIS10 (Fleet), FDB01-FDB06 at builder level. Decisions D-325..D-332. No schema change.
+
+**Files:** API `Endpoints/DashboardEndpoints.cs` (new), `Endpoints.cs`, `WorkEndpoints.cs` (304 passthrough), `Program.cs`; Infrastructure `ReadModels/FleetRead.cs`, `ReadModels/FacDashboardRead.cs` (new); web `fleet/` (FleetPage, EquipmentPage, common, types, readViews.test), `fac/FacDashboardPage.tsx`, `fac/dashboardTypes.ts` (new), `api/client.ts` (bounded dashboard conditional cache), `app/routes.tsx`, `fac/FacJobDetailPage.tsx` (dashboard read-only route), `jobs/SparePartsPart.tsx`, `jobs/StatusPart.tsx` (URL filters), `styles/app.css`; tests `IntegrationTests/P09/`; tool `tools/p09/dashboard-walkthrough.mjs`; contract notes in `docs/API_CONTRACT.md`. Full list: `docs/evidence/P09/changed-files.txt`.
+
+**Completion-run fixes:** Fleet TV mode (U1-C28) was missing and is added (D-330); a filter change replaced the page with a loading state, hiding the toolbar (D-331); ticker labels/new-entry highlight and FAC TV Escape (D-329). `GET /fleet` has no ETag (D-332, measure in P11).
+
+**Verification:** `dotnet build` 0 warnings/errors; `dotnet test --solution` 376 total / 375 passed / 1 existing live-issuer skip; P09 SQL integration 15/15; web typecheck/lint/136 vitest/build:host/bundle guard PASS; authenticated browser walkthrough 47/47 against the real host and a disposable LocalDB with the supplied FAC list. `tools/validate.ps1` was refused by the permission system, so each of its steps was run individually. Final script with the 30-minute FAC TV soak: 48/48 (heap 6.40 -> 6.77 MB, listeners and DOM nodes unchanged).
+
+**Records:** [REPORT](evidence/P09/REPORT.md), [acceptance](evidence/P09/acceptance-matrix.md), `final-*.log`, `browser/result.json` + screenshots, Codex logs and archived attempt-2 failure files.
+
+**Limits:** QC viewer/scene picking and detail renderer count are P10 (fixtures carry no active scene binding, so every QC shows the honest fallback). Status-change glow and hover/focus pause are code-reviewed only; no screen-reader run; Vite chunk-size / Three CJS warnings remain. Cleanup: all `EqMaintenanceDisposable_*` databases of this phase dropped (including the Codex run's leftover), temp stores removed, task ports free, 5312 untouched.
+
 ## P08B FAC persistence and workflows - 22 November 2026
 
 **Outcome:** COMPLETE locally, builder verification only. No independent review verdict or target/production acceptance. All changes remain **uncommitted** on branch `main`, base `372464b8d5ab1f370d54826328a163530f6e67ef`. Preserve the interrupted run's existing source and both exact prompts. Next prompt: **P09**, after parent verification/commit; P09/P10 were not started. U1 D-245/local R03 repeat PASS govern the gate; deployed G1 remains P12/R05 (D-269).

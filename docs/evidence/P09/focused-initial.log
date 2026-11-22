@@ -1,0 +1,3 @@
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\P09\FleetReadTests.cs(59,114): error CS0234: The type or namespace name 'Code' does not exist in the namespace 'Cict.EqMaintenance.Api' (are you missing an assembly reference?) [F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\Cict.EqMaintenance.Api.IntegrationTests.csproj]
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\P09\FleetReadTests.cs(94,165): error CS0234: The type or namespace name 'Code' does not exist in the namespace 'Cict.EqMaintenance.Api' (are you missing an assembly reference?) [F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\Cict.EqMaintenance.Api.IntegrationTests.csproj]
+Build failed with exit code: 1.

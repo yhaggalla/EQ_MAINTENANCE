@@ -34,9 +34,13 @@ export interface ApiClient {
 export function createApiClient(options: ApiClientOptions = {}): ApiClient {
   const doFetch = options.fetchImpl ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
   const portal = options.portal;
+  // Bounded per-client cache for explicit conditional dashboard reads. Never bypasses server authorization.
+  const conditional = new Map<string, { etag: string; value: unknown }>();
 
   async function request<T>(method: string, path: string, body: unknown, signal: AbortSignal | undefined, allowRecovery: boolean, sendOptions?: SendOptions): Promise<T> {
     const headers: Record<string, string> = { Accept: 'application/json' };
+    const cached = method === 'GET' && /^\/fac\/dashboard(?:\?|$)/.test(path) ? conditional.get(path) : undefined;
+    if (cached) headers['If-None-Match'] = cached.etag;
     if (sendOptions?.idempotencyKey) headers['Idempotency-Key'] = sendOptions.idempotencyKey;
     const unsafe = method !== 'GET';
     let csrf: string | null = null;
@@ -83,6 +87,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       return request<T>(method, path, body, signal, false, sendOptions);
     }
 
+    if (response.status === 304 && cached) return cached.value as T;
     if (!response.ok) {
       const err = await readProblem(response);
       options.onError?.(err);
@@ -94,7 +99,14 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       options.onError?.(err);
       throw err;
     }
-    return (await response.json()) as T;
+    const value = (await response.json()) as T;
+    if (unsafe) conditional.clear();
+    const etag = response.headers.get('ETag');
+    if (!unsafe && /^\/fac\/dashboard(?:\?|$)/.test(path) && etag && !signal?.aborted) {
+      if (conditional.size >= 8) conditional.delete(conditional.keys().next().value!);
+      conditional.set(path, { etag, value });
+    }
+    return value;
   }
 
   return {

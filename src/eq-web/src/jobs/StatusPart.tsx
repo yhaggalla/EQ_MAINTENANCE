@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router';
 import { ApiError } from '../api/errors';
 import { apiUrl } from '../app/paths';
 import { ErrorState, LoadingState } from '../app/states';
@@ -19,7 +20,10 @@ const LABEL: Record<string, string> = { readyForOps: 'Ready for OPS', isolated: 
 export function StatusPart() {
   const work = useWork();
   const rights = useWorkRights();
-  const [filter, setFilter] = useState({ type: '', q: '' });
+  const [params, setParams] = useSearchParams();
+  const filter = { type: params.get('type') ?? '', q: params.get('q') ?? '' };
+  const selectedEquipment = params.get('equipment');
+  function setFilter(next: typeof filter) { const p = new URLSearchParams(params); p.delete('equipment'); for (const [key, value] of Object.entries(next)) { if (value) p.set(key, value); else p.delete(key); } setParams(p); }
   const [open, setOpen] = useState<{ item: BoardItem; mode: 'update' | 'history' } | null>(null);
   const qs = query(filter);
   const board = useQuery({
@@ -49,7 +53,7 @@ export function StatusPart() {
           {board.isPending ? <LoadingState label="Loading equipment status" /> : board.isError ? <ErrorState error={board.error} onRetry={() => void board.refetch()} /> : (
             <table className="admin-table compact" data-testid="status-board">
               <thead><tr><th>Equipment</th><th>Status</th><th>Since (Colombo)</th><th>Recorded duration</th><th>Reason</th><th>Changed by</th><th>Related job</th><th /></tr></thead>
-              <tbody>{board.data.items.map((i) => (
+              <tbody>{board.data.items.filter(i => !selectedEquipment || i.equipment.id === selectedEquipment).map((i) => (
                 <tr key={i.equipment.id}>
                   <td>{i.equipment.code}<div className="muted small">{i.equipment.type}</div></td>
                   <td><StatusBadge status={i.status.current} /></td>

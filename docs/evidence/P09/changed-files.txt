@@ -1,0 +1,139 @@
+ M AGENTS.md
+ M CLAUDE.md
+ M docs/API_CONTRACT.md
+ M docs/DECISIONS.md
+ M docs/HANDOVER.md
+ M docs/IMPLEMENTATION_STATUS.md
+ M src/Cict.EqMaintenance.Api/Endpoints/Endpoints.cs
+ M src/Cict.EqMaintenance.Api/Endpoints/WorkEndpoints.cs
+ M src/Cict.EqMaintenance.Api/Program.cs
+ M src/eq-web/src/api/client.ts
+ M src/eq-web/src/app/routes.tsx
+ M src/eq-web/src/fac/FacJobDetailPage.tsx
+ M src/eq-web/src/jobs/SparePartsPart.tsx
+ M src/eq-web/src/jobs/StatusPart.tsx
+ M src/eq-web/src/styles/app.css
+?? docs/evidence/P09/REPORT.md
+?? docs/evidence/P09/acceptance-matrix.md
+?? docs/evidence/P09/backend-full.log
+?? docs/evidence/P09/browser-attempt-1.json
+?? docs/evidence/P09/browser-attempt-2-failure-state.txt
+?? docs/evidence/P09/browser-attempt-2-failure.png
+?? docs/evidence/P09/browser-attempt-2-result.json
+?? docs/evidence/P09/browser-attempt-2.json
+?? docs/evidence/P09/browser-final.log
+?? docs/evidence/P09/browser-initial.log
+?? docs/evidence/P09/browser-second.log
+?? docs/evidence/P09/browser-soak-misplaced.log
+?? docs/evidence/P09/browser-soak-misplaced/01-empty-fleet.png
+?? docs/evidence/P09/browser-soak-misplaced/02-empty-dashboard.png
+?? docs/evidence/P09/browser-soak-misplaced/03-management-fleet-1920.png
+?? docs/evidence/P09/browser-soak-misplaced/04-fleet-overdue-filter.png
+?? docs/evidence/P09/browser-soak-misplaced/05-fleet-1366.png
+?? docs/evidence/P09/browser-soak-misplaced/06-equipment-technical-1366.png
+?? docs/evidence/P09/browser-soak-misplaced/07-spare-floating-history.png
+?? docs/evidence/P09/browser-soak-misplaced/08-fallback-SYN-ES01.png
+?? docs/evidence/P09/browser-soak-misplaced/08-fallback-SYN-QC03.png
+?? docs/evidence/P09/browser-soak-misplaced/08-fallback-SYN-RTG01.png
+?? docs/evidence/P09/browser-soak-misplaced/09-fleet-stale.png
+?? docs/evidence/P09/browser-soak-misplaced/10-dashboard-management-1920.png
+?? docs/evidence/P09/browser-soak-misplaced/11-dashboard-stale.png
+?? docs/evidence/P09/browser-soak-misplaced/12-dashboard-static.png
+?? docs/evidence/P09/browser-soak-misplaced/13-dashboard-reduced-motion.png
+?? docs/evidence/P09/browser-soak-misplaced/14-tablet-equipment.png
+?? docs/evidence/P09/browser-soak-misplaced/15-phone-dashboard.png
+?? docs/evidence/P09/browser-soak-misplaced/16-phone-fleet.png
+?? docs/evidence/P09/browser-soak-misplaced/17-phone-work-form.png
+?? docs/evidence/P09/browser-soak-misplaced/18-eq-team-fleet.png
+?? docs/evidence/P09/browser-soak-misplaced/19-dashboard-1366.png
+?? docs/evidence/P09/browser-soak-misplaced/20-dashboard-tv-1920.png
+?? docs/evidence/P09/browser-soak-misplaced/21-fleet-tv-1920.png
+?? docs/evidence/P09/browser-soak-misplaced/result.json
+?? docs/evidence/P09/browser-soak-misplaced/tv-soak-samples.json
+?? docs/evidence/P09/browser-soak.log
+?? docs/evidence/P09/browser-soak/01-empty-fleet.png
+?? docs/evidence/P09/browser-soak/02-empty-dashboard.png
+?? docs/evidence/P09/browser-soak/03-management-fleet-1920.png
+?? docs/evidence/P09/browser-soak/04-fleet-overdue-filter.png
+?? docs/evidence/P09/browser-soak/05-fleet-1366.png
+?? docs/evidence/P09/browser-soak/06-equipment-technical-1366.png
+?? docs/evidence/P09/browser-soak/07-spare-floating-history.png
+?? docs/evidence/P09/browser-soak/08-fallback-SYN-ES01.png
+?? docs/evidence/P09/browser-soak/08-fallback-SYN-QC03.png
+?? docs/evidence/P09/browser-soak/08-fallback-SYN-RTG01.png
+?? docs/evidence/P09/browser-soak/09-fleet-stale.png
+?? docs/evidence/P09/browser-soak/10-dashboard-management-1920.png
+?? docs/evidence/P09/browser-soak/11-dashboard-stale.png
+?? docs/evidence/P09/browser-soak/12-dashboard-static.png
+?? docs/evidence/P09/browser-soak/13-dashboard-reduced-motion.png
+?? docs/evidence/P09/browser-soak/14-tablet-equipment.png
+?? docs/evidence/P09/browser-soak/15-phone-dashboard.png
+?? docs/evidence/P09/browser-soak/16-phone-fleet.png
+?? docs/evidence/P09/browser-soak/17-phone-work-form.png
+?? docs/evidence/P09/browser-soak/18-eq-team-fleet.png
+?? docs/evidence/P09/browser-soak/19-dashboard-1366.png
+?? docs/evidence/P09/browser-soak/20-dashboard-tv-1920.png
+?? docs/evidence/P09/browser-soak/21-fleet-tv-1920.png
+?? docs/evidence/P09/browser-soak/result.json
+?? docs/evidence/P09/browser-soak/tv-soak-samples.json
+?? docs/evidence/P09/browser-third.log
+?? docs/evidence/P09/browser/01-empty-fleet.png
+?? docs/evidence/P09/browser/02-empty-dashboard.png
+?? docs/evidence/P09/browser/03-management-fleet-1920.png
+?? docs/evidence/P09/browser/04-fleet-overdue-filter.png
+?? docs/evidence/P09/browser/05-fleet-1366.png
+?? docs/evidence/P09/browser/06-equipment-technical-1366.png
+?? docs/evidence/P09/browser/07-spare-floating-history.png
+?? docs/evidence/P09/browser/08-fallback-SYN-ES01.png
+?? docs/evidence/P09/browser/08-fallback-SYN-QC03.png
+?? docs/evidence/P09/browser/08-fallback-SYN-RTG01.png
+?? docs/evidence/P09/browser/09-fleet-stale.png
+?? docs/evidence/P09/browser/10-dashboard-management-1920.png
+?? docs/evidence/P09/browser/11-dashboard-stale.png
+?? docs/evidence/P09/browser/12-dashboard-static.png
+?? docs/evidence/P09/browser/13-dashboard-reduced-motion.png
+?? docs/evidence/P09/browser/14-tablet-equipment.png
+?? docs/evidence/P09/browser/15-phone-dashboard.png
+?? docs/evidence/P09/browser/16-phone-fleet.png
+?? docs/evidence/P09/browser/17-phone-work-form.png
+?? docs/evidence/P09/browser/18-eq-team-fleet.png
+?? docs/evidence/P09/browser/19-dashboard-1366.png
+?? docs/evidence/P09/browser/20-dashboard-tv-1920.png
+?? docs/evidence/P09/browser/21-fleet-tv-1920.png
+?? docs/evidence/P09/browser/failure-state.txt
+?? docs/evidence/P09/browser/failure.png
+?? docs/evidence/P09/browser/result.json
+?? docs/evidence/P09/build-initial.log
+?? docs/evidence/P09/build-second.log
+?? docs/evidence/P09/changed-files.txt
+?? docs/evidence/P09/final-backend-tests.log
+?? docs/evidence/P09/final-build.log
+?? docs/evidence/P09/final-p09-integration.log
+?? docs/evidence/P09/final-web.log
+?? docs/evidence/P09/focused-initial.log
+?? docs/evidence/P09/focused-second.log
+?? docs/evidence/P09/focused-third.log
+?? docs/evidence/P09/initial-git-status.txt
+?? docs/evidence/P09/lint-initial.log
+?? docs/evidence/P09/lint-second.log
+?? docs/evidence/P09/web-build-initial.log
+?? docs/evidence/P09/web-build-second.log
+?? docs/evidence/P09/web-tests-initial.log
+?? docs/evidence/P09/web-tests-second.log
+?? docs/evidence/P09/web-tests-third.log
+?? docs/evidence/P09/web-typecheck-initial.log
+?? docs/runs/P09-cli-20261122-153954.md
+?? docs/runs/P09-complete-20261122-1845.md
+?? src/Cict.EqMaintenance.Api/Endpoints/DashboardEndpoints.cs
+?? src/Cict.EqMaintenance.Infrastructure/ReadModels/FacDashboardRead.cs
+?? src/Cict.EqMaintenance.Infrastructure/ReadModels/FleetRead.cs
+?? src/eq-web/src/fac/FacDashboardPage.tsx
+?? src/eq-web/src/fac/dashboardTypes.ts
+?? src/eq-web/src/fleet/EquipmentPage.tsx
+?? src/eq-web/src/fleet/FleetPage.tsx
+?? src/eq-web/src/fleet/common.tsx
+?? src/eq-web/src/fleet/readViews.test.tsx
+?? src/eq-web/src/fleet/types.ts
+?? tests/Cict.EqMaintenance.Api.IntegrationTests/P09/FacDashboardTests.cs
+?? tests/Cict.EqMaintenance.Api.IntegrationTests/P09/FleetReadTests.cs
+?? tools/p09/dashboard-walkthrough.mjs

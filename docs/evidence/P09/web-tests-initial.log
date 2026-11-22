@@ -1,0 +1,16 @@
+
+> eq-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.3 F:/CODEX/EQ_MAINTENANCE/src/eq-web
+
+(node:10228) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  9 passed (9)
+      Tests  122 passed (122)
+   Start at  15:59:09
+   Duration  27.20s (environment 71%, import 12%, tests 9%, transform 8%, worker 1%)
+

@@ -1,0 +1,153 @@
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64)
+failed Cict.EqMaintenance.Api.IntegrationTests.P09.FleetReadTests.Hidden_work_is_absent_and_retirement_does_not_change_active_KPI_population (2s 359ms)
+  from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64)
+  Expected success, got 409: {"type":"https://internal.cict/errors/open_jobs_exist","title":"Complete or cancel the open special jobs (including shared type-wide jobs) before retiring.","status":409,"code":"open_jobs_exist","correlationId":"00-5d03b4f75627b158a489c7e0b54a3b62-720b5b7d6b2eaec7-00","jobs":[{"id":"01a202cd-9876-7084-910d-e23bec3a328c","number":"EQJ-2026-000001"}]}
+    at Cict.EqMaintenance.Api.IntegrationTests.P06.Api.Ok(Task`1 call) in F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\P06\P06Infrastructure.cs:143
+    at Cict.EqMaintenance.Api.IntegrationTests.P09.FleetReadTests.Hidden_work_is_absent_and_retirement_does_not_change_active_KPI_population() in F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\P09\FleetReadTests.cs:71
+    --- End of stack trace from previous location ---
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) failed with 1 error(s) (33s 570ms)
+Exit code: 2
+  Standard output: info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+        A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: Microsoft.EntityFrameworkCore.Query[10102]
+        The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+  warn: Microsoft.EntityFrameworkCore.Query[10102]
+        The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+  warn: Microsoft.EntityFrameworkCore.Query[10102]
+        The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+  warn: Microsoft.EntityFrameworkCore.Query[10102]
+        The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: Microsoft.EntityFrameworkCore.Query[10102]
+        The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: Microsoft.EntityFrameworkCore.Query[10102]
+        The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  warn: Microsoft.EntityFrameworkCore.Query[10102]
+        The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+  info: Microsoft.Hosting.Lifetime[0]
+        Application started. Press Ctrl+C to shut down.
+  info: Microsoft.Hosting.Lifetime[0]
+        Hosting environment: Testing
+  info: Microsoft.Hosting.Lifetime[0]
+        Content root path: F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api
+  info: Microsoft.Hosting.Lifetime[0]
+        Application is shutting down...
+
+Test run summary: Failed!
+  total: 15
+  failed: 1
+  succeeded: 14
+  skipped: 0
+  duration: 34s 942ms
+Test run completed with non-success exit code: 2 (see: https://aka.ms/testingplatform/exitcodes)

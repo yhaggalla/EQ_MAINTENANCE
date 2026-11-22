@@ -1,0 +1,4 @@
+PASS D1 Dedicated disposable SQL Server migrated with reference records only
+PASS H1 Real EQ host ready
+PASS E1 Empty real equipment register renders dash ratio and no invented ready records
+PASS E2 Empty FAC Dashboard has no Completed KPI and retains all disciplines from real lists

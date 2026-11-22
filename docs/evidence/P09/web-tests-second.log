@@ -1,0 +1,743 @@
+
+> eq-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.3 F:/CODEX/EQ_MAINTENANCE/src/eq-web
+
+ ❯ src/fleet/readViews.test.tsx (10 tests | 1 failed) 1463ms
+   × keeps FAC filters and KPI focus in the URL and normal signed-in TV route 155ms
+(node:30624) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/fleet/readViews.test.tsx > keeps FAC filters and KPI focus in the URL and normal signed-in TV route
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Overdue 0"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  <header
+    class="topbar"
+  />
+
+  Name "":
+  <header />
+
+  --------------------------------------------------
+  link:
+
+  Name "EQ & FAC Asset Management home":
+  <a
+    aria-label="EQ & FAC Asset Management home"
+    class="brand"
+    data-discover="true"
+    href="/"
+  />
+
+  Name "EQ":
+  <a
+    class=""
+    data-discover="true"
+    href="/eq/fleet"
+  />
+
+  Name "FAC":
+  <a
+    aria-current="page"
+    class="active"
+    data-discover="true"
+    href="/fac/dashboard"
+  />
+
+  Name "Dashboard":
+  <a
+    aria-current="page"
+    class="tab active"
+    data-discover="true"
+    href="/fac/dashboard"
+  />
+
+  Name "Jobs":
+  <a
+    class="tab"
+    data-discover="true"
+    href="/fac/jobs"
+  />
+
+  Name "Synthetic facility inspection":
+  <a
+    data-discover="true"
+    href="/fac/dashboard/jobs/11111111-1111-4111-8111-111111111111"
+  />
+
+  --------------------------------------------------
+  navigation:
+
+  Name "Section":
+  <nav
+    aria-label="Section"
+    class="section-switch"
+  />
+
+  Name "FAC tabs":
+  <nav
+    aria-label="FAC tabs"
+    class="tabs"
+  />
+
+  --------------------------------------------------
+  main:
+
+  Name "":
+  <main
+    class="content"
+    id="main"
+    tabindex="-1"
+  />
+
+  --------------------------------------------------
+  region:
+
+  Name "FAC Dashboard":
+  <section
+    aria-labelledby="page-title"
+    class="page fac-dashboard  "
+  />
+
+  Name "Civil maintenance":
+  <section
+    aria-label="Civil maintenance"
+    class="discipline-lane lane-civil"
+  />
+
+  Name "Latest facility updates":
+  <section
+    aria-label="Latest facility updates"
+    class="dashboard-ticker"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "FAC Dashboard":
+  <h1
+    id="page-title"
+  />
+
+  Name "Civil":
+  <h2 />
+
+  Name "Latest updates":
+  <h2 />
+
+  Name "Latest proof":
+  <h2 />
+
+  Name "Due load · next 8 weeks":
+  <h2 />
+
+  Name "Completion trend · 4 weeks":
+  <h2 />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p
+    class="muted small"
+  />
+
+  Name "":
+  <p
+    class="small muted"
+  />
+
+  Name "":
+  <p
+    class="muted small"
+  />
+
+  Name "":
+  <p
+    class="chart-legend small"
+  />
+
+  Name "":
+  <p
+    class="chart-legend small"
+  />
+
+  Name "":
+  <p
+    class="small muted"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Pause":
+  <button
+    aria-pressed="false"
+    class="btn"
+  />
+
+  Name "Static accessible list":
+  <button
+    aria-pressed="false"
+    class="btn"
+  />
+
+  Name "Exit TV mode":
+  <button
+    aria-pressed="true"
+    class="btn"
+  />
+
+  Name "Active jobs1":
+  <button
+    class="kpi "
+  />
+
+  Name "In progress0":
+  <button
+    class="kpi "
+  />
+
+  Name "On hold0":
+  <button
+    class="kpi "
+  />
+
+  Name "Overdue0":
+  <button
+    class="kpi "
+  />
+
+  Name "Due in 7 days0":
+  <button
+    class="kpi "
+  />
+
+  Name "On time · 30 days—0/0 eligible rolling cycles":
+  <button
+    class="kpi "
+    disabled=""
+  />
+
+  Name "Today's checks0/0":
+  <button
+    class="kpi "
+    disabled=""
+  />
+
+  Name "Refresh":
+  <button
+    class="btn btn-small"
+  />
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  --------------------------------------------------
+  combobox:
+
+  Name "Discipline":
+  <select />
+
+  Name "Inspection / Service":
+  <select />
+
+  Name "In-house / Outsource":
+  <select />
+
+  Name "PIC":
+  <select />
+
+  --------------------------------------------------
+  option:
+
+  Name "All disciplines":
+  <option
+    value=""
+  />
+
+  Name "All types":
+  <option
+    value=""
+  />
+
+  Name "All modes":
+  <option
+    value=""
+  />
+
+  Name "In-house":
+  <option
+    value="inHouse"
+  />
+
+  Name "Outsource":
+  <option
+    value="outsource"
+  />
+
+  Name "Not set":
+  <option
+    value="none"
+  />
+
+  Name "All PICs":
+  <option
+    value=""
+  />
+
+  Name "Unassigned":
+  <option
+    value="none"
+  />
+
+  --------------------------------------------------
+  searchbox:
+
+  Name "Search jobs":
+  <input
+    type="search"
+    value=""
+  />
+
+  --------------------------------------------------
+  status:
+
+  Name "":
+  <div
+    class="freshness "
+    role="status"
+  />
+
+  --------------------------------------------------
+  img:
+
+  Name "0 of 1 completed, 0 percent":
+  <span
+    aria-label="0 of 1 completed, 0 percent"
+    class="completion-ring"
+    role="img"
+    style="background: conic-gradient(var(--lane-color) 0deg, #e4ebf0 0);"
+  />
+
+  Name "Due load · next 8 weeks: 2026-12-01: civil 0; 2026-12-02: civil 0; 2026-12-03: civil 0; 2026-12-04: civil 0; 2026-12-05: civil 0; 2026-12-06: civil 0; 2026-12-07: civil 0; 2026-12-08: civil 0":
+  <div
+    aria-label="Due load · next 8 weeks: 2026-12-01: civil 0; 2026-12-02: civil 0; 2026-12-03: civil 0; 2026-12-04: civil 0; 2026-12-05: civil 0; 2026-12-06: civil 0; 2026-12-07: civil 0; 2026-12-08: civil 0"
+    class="week-bars"
+    role="img"
+  />
+
+  Name "Completion trend · 4 weeks:":
+  <div
+    aria-label="Completion trend · 4 weeks: "
+    class="week-bars"
+    role="img"
+  />
+
+  --------------------------------------------------
+  article:
+
+  Name "":
+  <article
+    class="dashboard-job "
+    data-group="pending"
+    data-job="11111111-1111-4111-8111-111111111111"
+  />
+
+  --------------------------------------------------
+  progressbar:
+
+  Name "Cycle progress":
+  <div
+    aria-label="Cycle progress"
+    aria-valuemax="2"
+    aria-valuemin="0"
+    aria-valuenow="0"
+    class="fac-bar"
+    role="progressbar"
+  />
+
+  --------------------------------------------------
+  group:
+
+  Name "":
+  <details />
+
+  Name "":
+  <details />
+
+  --------------------------------------------------
+  table:
+
+  Name "":
+  <table
+    class="admin-table compact"
+  />
+
+  Name "":
+  <table
+    class="admin-table compact"
+  />
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  <thead />
+
+  Name "":
+  <tbody />
+
+  Name "":
+  <thead />
+
+  Name "":
+  <tbody />
+
+  --------------------------------------------------
+  row:
+
+  Name "Week civil":
+  <tr />
+
+  Name "2026-12-01 0":
+  <tr />
+
+  Name "2026-12-02 0":
+  <tr />
+
+  Name "2026-12-03 0":
+  <tr />
+
+  Name "2026-12-04 0":
+  <tr />
+
+  Name "2026-12-05 0":
+  <tr />
+
+  Name "2026-12-06 0":
+  <tr />
+
+  Name "2026-12-07 0":
+  <tr />
+
+  Name "2026-12-08 0":
+  <tr />
+
+  Name "Week":
+  <tr />
+
+  --------------------------------------------------
+  columnheader:
+
+  Name "Week":
+  <th />
+
+  Name "civil":
+  <th />
+
+  Name "2026-12-01":
+  <th />
+
+  Name "2026-12-02":
+  <th />
+
+  Name "2026-12-03":
+  <th />
+
+  Name "2026-12-04":
+  <th />
+
+  Name "2026-12-05":
+  <th />
+
+  Name "2026-12-06":
+  <th />
+
+  Name "2026-12-07":
+  <th />
+
+  Name "2026-12-08":
+  <th />
+
+  Name "Week":
+  <th />
+
+  --------------------------------------------------
+  cell:
+
+  Name "0":
+  <td />
+
+  Name "0":
+  <td />
+
+  Name "0":
+  <td />
+
+  Name "0":
+  <td />
+
+  Name "0":
+  <td />
+
+  Name "0":
+  <td />
+
+  Name "0":
+  <td />
+
+  Name "0":
+  <td />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body
+  class="dashboard-tv"
+>
+  <div>
+    <div
+      class="app"
+    >
+      <header
+        class="topbar"
+      >
+        <div
+          class="topbar-row"
+        >
+          <a
+            aria-label="EQ & FAC Asset Management home"
+            class="brand"
+            data-discover="true"
+            href="/"
+          >
+            <span
+              aria-hidden="true"
+              class="brand-mark"
+            >
+              EQ
+            </span>
+            <span
+              class="brand-name"
+            >
+              EQ & FAC Asset Management
+            </span>
+          </a>
+          <nav
+            aria-label="Section"
+            class="section-switch"
+          >
+            <a
+              class=""
+              data-discover="true"
+              href="/eq/fleet"
+            >
+              EQ
+            </a>
+            <a
+              aria-current="page"
+              class="active"
+              data-discover="true"
+              href="/fac/dashboard"
+            >
+              FAC
+            </a>
+          </nav>
+          <nav
+            aria-label="FAC tabs"
+            class="tabs"
+          >
+            <a
+              aria-current="page"
+              class="tab active"
+              data-discover="true"
+              href="/fac/dashboard"
+            >
+              Dashboard
+            </a>
+            <a
+              class="tab"
+              data-discover="true"
+              href="/fac/jobs"
+            >
+              Jobs
+            </a>
+          </nav>
+          <div
+            class="user-chip"
+          >
+            <span
+              class="chip chip-readonly"
+            >
+              Read-only access
+            </span>
+            <span
+              class="user-name"
+            >
+              Test
+            </span>
+            <span
+              class="user-roles"
+            >
+              Management
+            </span>
+          </div>
+        </div>
+      </header>
+      <main
+        class="content"
+        id="main"
+        tabindex="-1"
+      >
+        <section
+          aria-labelledby="page-title"
+          class="page fac-dashboard  "
+        >
+          <div
+            class="view-heading"
+          >
+            <div>
+              <h1
+                id="page-title"
+              >
+                FAC Dashboard
+              </h1>
+              <p
+                class="muted small"
+              >
+                Facility maintenance · 
+                2026-11-22
+                 · 
+                Management · read-only
+              </p>
+            </div>
+            <div
+              class="admin-actions"
+            >
+              <button
+                aria-pressed="false"
+                class="btn"
+              >
+                Pause
+              </button>
+              <button
+                aria-pressed="false"
+                class="btn"
+              >
+                Static accessible list
+              </button>
+              <button
+                aria-pressed="true"
+                class="btn"
+              >
+                Exit TV mode
+              </button>
+            </div>
+          </div>
+          <div
+            class="kpi-strip fac-kpis"
+          >
+            <button
+              class="kpi "
+            >
+              <span>
+                Active jobs
+              </span>
+              <strong>
+                1
+              </strong>
+            </button>
+            <button
+              class="kpi "
+            >
+              <span>
+                In progress
+              </span>
+              <strong>
+                0
+              </strong>
+            </button>
+            <button
+              class="kpi "
+            >
+              <span>
+                On hold
+              </span>
+              <strong>
+                0
+              </strong>
+            </button>
+            <button
+              class="kpi "
+            >
+              <span>
+                Overdue
+              </span>
+              <strong>
+                0
+              </strong>
+            </button>
+            <button
+              class="kpi "
+            >
+              <span>
+                Due in 7 days
+              </span>
+              <strong>
+                0
+              </strong>
+            </button>
+            <button
+              class="kpi "
+              disabled=""
+            >
+              <span>
+                On time · 30 days
+              </sp...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/fleet/readViews.test.tsx:72:133
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  1 failed | 131 passed (132)
+   Start at  16:03:32
+   Duration  9.05s (environment 50%, tests 25%, transform 12%, import 12%)
+

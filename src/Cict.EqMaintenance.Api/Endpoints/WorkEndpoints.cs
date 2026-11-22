@@ -133,7 +133,8 @@ public static class WorkEndpoints
         {
             var unknown = ctx.Request.Query.Keys.FirstOrDefault(k => !allowed.Contains(k, StringComparer.Ordinal));
             if (unknown is not null) throw new EqProblemException(400, "unknown_parameter", $"Unknown query parameter {unknown}.");
-            return Results.Json(await read(), AdminEndpoints.OutJson);
+            var value = await read();
+            return value is IResult result ? result : Results.Json(value, AdminEndpoints.OutJson);
         }
         catch (EqProblemException ex) { return new EqProblemResult(ex); }
     }

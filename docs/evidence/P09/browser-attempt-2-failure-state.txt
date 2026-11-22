@@ -1,0 +1,32 @@
+EQ
+EQ & FAC Asset Management
+EQ
+FAC
+Admin
+admin (synthetic)
+Admin
+Portal
+Sign out
+Equipment
+Types and models
+Mechanism catalogue
+Spare parts and settings
+FAC master list
+FAC import
+FAC lists
+FAC settings
+Access
+Audit
+FAC import
+
+Source: the bundled normalised facility job list (fac-job-list.json from Facility- Dashboard.xlsx). The preview writes nothing. The import can be repeated over the imported set until the first progress is recorded.
+
+Confirmed imports
+
+No import confirmed yet.
+
+Use bundled reference
+Upload revised FAC JSON
+Same schema as the reference, at most 2 MB
+Bundled reference selected
+Preview import

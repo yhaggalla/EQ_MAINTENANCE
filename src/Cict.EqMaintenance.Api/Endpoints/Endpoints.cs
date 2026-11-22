@@ -37,6 +37,7 @@ public static class EqEndpoints
 
         // P08B: FAC master list, cycles, progress, photos, import, Admin corrections and the Excel exports.
         app.MapEqFac();
+        app.MapEqDashboards();
 
         foreach (var module in app.ServiceProvider.GetServices<IEndpointModule>()) module.Map(app);
 

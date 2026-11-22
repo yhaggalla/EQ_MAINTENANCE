@@ -12,7 +12,7 @@ import type { FacCycleView, FacDetail, FacJob, FacPhotoView, FacTimelineEntry } 
 const ON_TIME: Record<string, string> = { onTime: 'On time', late: 'Late', missed: 'Missed', noDueDate: 'No due date' };
 
 /** FAC job detail (S28; SOW V2 5.6): fields, picture, current cycle, timeline with photos, previous cycles; read-only without fac.work. */
-export function FacJobDetailPage() {
+export function FacJobDetailPage({ dashboard = false }: { dashboard?: boolean }) {
   const { jobId = '' } = useParams();
   const work = useWork();
   const rights = useFacRights();
@@ -24,7 +24,7 @@ export function FacJobDetailPage() {
   const canEdit = rights.master || (rights.oneTime && job.kind === 'oneTime' && job.createdByProfileId === rights.profileId && !job.hasProgress);
   return (
     <section className="page work-page fac-page" aria-labelledby="page-title">
-      <p className="small"><Link to="/fac/jobs">FAC Jobs</Link> › {job.number}</p>
+      <p className="small"><Link to={dashboard ? '/fac/dashboard' : '/fac/jobs'}>{dashboard ? 'FAC Dashboard' : 'FAC Jobs'}</Link> › {job.number}</p>
       <h1 id="page-title">{job.name}</h1>
       {detail.data.readOnly ? <p><Pill tone="muted">Read-only</Pill></p> : null}
       <div className="fac-detail-grid">
