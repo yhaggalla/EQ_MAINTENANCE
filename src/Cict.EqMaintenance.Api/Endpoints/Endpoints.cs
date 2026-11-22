@@ -29,6 +29,9 @@ public static class EqEndpoints
         // P06: catalogue reads and the Admin configuration API (feature policies on every route).
         app.MapEqAdmin();
 
+        // P07: special jobs, manual operational status and the spare-part register (feature policies on every route).
+        app.MapEqWork();
+
         foreach (var module in app.ServiceProvider.GetServices<IEndpointModule>()) module.Map(app);
 
         // Server-to-server convergence from the Portal (API_CONTRACT s5). Mapped only when enabled with a runtime credential;

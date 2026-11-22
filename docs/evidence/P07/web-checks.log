@@ -1,0 +1,15 @@
+== typecheck
+> tsc --noEmit
+
+exit 0
+== lint
+> eslint .
+
+== test
+ Test Files  7 passed (7)
+      Tests  102 passed (102)
+== build:host
+
+[32m✓ built in 227ms[39m
+== check:bundle
+check-bundle: 4 files scanned in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\wwwroot, 0 failure(s)

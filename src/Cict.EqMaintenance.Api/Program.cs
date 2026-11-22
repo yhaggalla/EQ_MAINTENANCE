@@ -9,6 +9,7 @@ using Cict.EqMaintenance.Infrastructure.Admin;
 using Cict.EqMaintenance.Infrastructure.Persistence;
 using Cict.EqMaintenance.Infrastructure.Provisioning;
 using Cict.EqMaintenance.Infrastructure.Storage;
+using Cict.EqMaintenance.Infrastructure.Work;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
@@ -49,6 +50,13 @@ builder.Services.AddScoped<ParameterAdmin>();
 builder.Services.AddScoped<SceneBindingAdmin>();
 builder.Services.AddScoped<AccessMatrixAdmin>();
 builder.Services.AddScoped<AuditRead>();
+// P07: special jobs, manual status and the spare-part register. The completion fault injector is a no-op with no configuration;
+// only the integration-test host replaces it (DATA_CONTRACT s5.1, JOB08).
+builder.Services.AddSingleton<ICompletionFaultInjector, NoCompletionFaults>();
+builder.Services.AddScoped<InstallationEngine>();
+builder.Services.AddScoped<SparePartRegister>();
+builder.Services.AddScoped<JobWork>();
+builder.Services.AddScoped<StatusWork>();
 
 // ---- Authentication: the shared Portal cookie (CictEng.Auth, audience urn:cict-eng:eq-maintenance) is the only scheme ----
 builder.Services.AddEqSharedAuthentication(builder.Configuration);

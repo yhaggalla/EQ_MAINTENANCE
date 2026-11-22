@@ -99,8 +99,14 @@ public sealed class CommandRunner(EqDbContext db, IClock clock)
 {
     public static readonly TimeSpan Retention = TimeSpan.FromDays(30);
 
+    /// <param name="lockAggregate">
+    /// P07 (DATA_CONTRACT s5.1 steps 2-3): takes the aggregate lock (UPDLOCK, HOLDLOCK) inside the transaction BEFORE the
+    /// idempotency re-check, so a same-key request that waited on the lock replays the winner's committed record instead of
+    /// failing the version check (double-click, retry after a timeout while the first attempt still runs).
+    /// </param>
     public async Task<CommandReply> RunAsync(ActorContext actor, string operation, string? targetId, string requestCanonical,
-        Func<CancellationToken, Task<CommandOutcome>> command, CancellationToken ct, bool idempotent = true)
+        Func<CancellationToken, Task<CommandOutcome>> command, CancellationToken ct, bool idempotent = true, Func<CancellationToken, Task>? lockAggregate = null,
+        Func<CancellationToken, Task<object>>? currentOnConflict = null)
     {
         Guid key = Guid.Empty;
         if (idempotent && (actor.IdempotencyKey is null || !Guid.TryParse(actor.IdempotencyKey, out key)))
@@ -120,6 +126,7 @@ public sealed class CommandRunner(EqDbContext db, IClock clock)
             {
                 db.ChangeTracker.Clear();
                 await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+                if (lockAggregate is not null) await lockAggregate(ct);
                 if (idempotent)
                 {
                     // Re-check inside the transaction (a same-key request that raced the first one replays it).
@@ -144,7 +151,19 @@ public sealed class CommandRunner(EqDbContext db, IClock clock)
         }
         catch (DbUpdateConcurrencyException)
         {
-            throw EqProblemException.Conflict("version_conflict", "The record changed before your update was saved. Reload and review.");
+            // A concurrent update committed between this request's version check and its save (JOB07): 409 with the current record.
+            object? current = null;
+            if (currentOnConflict is not null) { db.ChangeTracker.Clear(); current = await currentOnConflict(ct); }
+            throw EqProblemException.Conflict("version_conflict", "The record changed before your update was saved. Reload and review.", current);
+        }
+        catch (DbUpdateException ex) when (idempotent && ex.InnerException is SqlException { Number: 2627 or 2601 } sql && sql.Message.Contains("IdempotencyRecord", StringComparison.Ordinal))
+        {
+            // s5.1 step 8: the same caller sent the same key concurrently for a different aggregate. Everything was rolled back;
+            // replay the winner when it was the same request, else 422 idempotency_key_reused.
+            db.ChangeTracker.Clear();
+            var winner = await db.IdempotencyRecords.AsNoTracking().SingleOrDefaultAsync(r => r.ActorProfileId == actor.ProfileId && r.Key == key, ct);
+            if (winner is null) throw EqProblemException.Conflict("version_conflict", "The record changed before your update was saved. Reload and review.");
+            return Replay(winner, requestHash);
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException sql)
         {
@@ -167,6 +186,11 @@ public sealed class CommandRunner(EqDbContext db, IClock clock)
         {
             2601 or 2627 when message.Contains("SemanticKey", StringComparison.Ordinal) =>
                 EqProblemException.Conflict("duplicate_semantic_key", "This semantic key already exists for this equipment or model."),
+            // P07 relational backstops of the position event order (s8): a parallel installation lost the race.
+            2601 or 2627 when message.Contains("InstallationEvent", StringComparison.Ordinal) || message.Contains("UX_Installation_OneOpenSerialized", StringComparison.Ordinal) =>
+                EqProblemException.Conflict("installation_changed", "The installed item at this position changed before your update was saved. Reload and review."),
+            2601 or 2627 when message.Contains("ReplacementLine", StringComparison.Ordinal) =>
+                EqProblemException.Unprocessable("duplicate_position", "This job already holds a committed line for this position."),
             2601 or 2627 when message.Contains("Code", StringComparison.Ordinal) =>
                 EqProblemException.Conflict("duplicate_code", "This code is already in use."),
             2601 or 2627 => EqProblemException.Conflict("version_conflict", "The record changed before your update was saved."),

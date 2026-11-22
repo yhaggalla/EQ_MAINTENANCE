@@ -60,7 +60,11 @@ public class P06Database : IAsyncLifetime
                 Ref("artifacts/models/cict-j526a-sts-scene/1/manifest.json"), "test", default);
         await using (var db = NewContext())
             await new SceneRegistrar(db, clock).RegisterAsync(Ref("artifacts/models/cict-j526a-sts-scene/1"), "artifacts/models/cict-j526a-sts-scene/1", "test", default);
+        await AfterImportAsync();
     }
+
+    /// <summary>P07: extra disposable-database setup after the reference imports (for example the synthetic fixture set).</summary>
+    protected virtual Task AfterImportAsync() => Task.CompletedTask;
 
     public async ValueTask DisposeAsync()
     {
@@ -90,7 +94,8 @@ public class P06Database : IAsyncLifetime
         return user;
     }
 
-    public EqFactory Factory(bool realAccessMatrix = true) => new() { UseTestAuth = true, UseRealProfiles = true, UseRealAccessMatrix = realAccessMatrix, ConnectionString = Connection };
+    public EqFactory Factory(bool realAccessMatrix = true, Action<Microsoft.Extensions.DependencyInjection.IServiceCollection>? services = null) =>
+        new() { UseTestAuth = true, UseRealProfiles = true, UseRealAccessMatrix = realAccessMatrix, ConnectionString = Connection, ExtraServices = services };
 
     public async Task<long> ScalarAsync(string sql)
     {

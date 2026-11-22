@@ -26,7 +26,7 @@ public static class AdminEndpoints
         AllowTrailingCommas = false,
     };
 
-    private static readonly JsonSerializerOptions OutJson = new(JsonSerializerDefaults.Web);
+    internal static readonly JsonSerializerOptions OutJson = new(JsonSerializerDefaults.Web);
 
     private static readonly string[] Readers = [EqFeatures.EqFleetView, EqFeatures.EqJobsView, EqFeatures.AdminAccess];
 
@@ -185,7 +185,7 @@ public static class AdminEndpoints
         catch (EqProblemException ex) { return new EqProblemResult(ex); }
     }
 
-    private static async Task<T> ReadBodyAsync<T>(HttpContext ctx) where T : class
+    internal static async Task<T> ReadBodyAsync<T>(HttpContext ctx) where T : class
     {
         if (!(ctx.Request.ContentType ?? "").StartsWith("application/json", StringComparison.OrdinalIgnoreCase))
             throw new EqProblemException(415, "unsupported_media_type", "The request body must be JSON.");

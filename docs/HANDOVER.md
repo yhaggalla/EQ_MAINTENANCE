@@ -1,5 +1,57 @@
 # Handover
 
+## P07 EQ special jobs, manual status and spare-part register - 22 November 2026
+
+**Runtime record:** client Claude Code subagent eq-build-opus-high, model claude-opus-5-5, effort high (per agent definition). Recommended profile for P07: Claude Code claude-opus-5-5 high (matches). No fallback or escalation. Exact prompt: `docs/runs/P07-20261122-0724.md`.
+
+**Outcome:** complete locally; builder checks only (no independent review). Verification reached: source review, automated integration tests against disposable LocalDB databases through the real host pipeline, and a local authenticated browser walkthrough (shared HttpOnly cookie, CSRF, Origin) against the unchanged host and a disposable database. Not reached: independent review (R04), target environment, production. Nothing committed, pushed, published or deployed.
+
+**Requirement IDs:** S03, S08, S09, S12, S13, S21 (manual status part), S22; JOB01-JOB13, AM05/AM06 (P07 commands), SP01-SP04, HIS03 (installation record), AUTH03 (EQ work writes); DATA s3.5-s3.7, s4.1, s4.2, s5.1-s5.5, s8, s16; API s4.3-s4.8, s4.17, s4.18. Decisions D-285..D-296.
+
+### What was built
+
+- **Services** (`src/Cict.EqMaintenance.Infrastructure/Work/`): `JobWork` (create with server-side equipment/main/sub/part validation and U1-C51 type-wide scope, edit with the reopened-job rules J6, start/return, progress U1-C50, complete, cancel, Admin reopen, display switch, Admin corrections, list/counts/detail, target selector, position installations), `InstallationEngine` (append-only events, expected-installation and date-order checks, serialized/lot semantics, latest-event void with restore, register derivation and append-only history), `SparePartRegister` (list with read-time predictions and flags, per-position history, add/original/replacement/amend/remarks/Admin void), `StatusWork` (explicit manual Ready for OPS / Isolated with reason, related-job scope check, history with recorded durations, status board, change list, equipment identity list).
+- **Transactions:** one transaction per command; `CommandRunner` takes the job/equipment/position lock (UPDLOCK, HOLDLOCK) before the idempotency re-check, replays same-key collisions, and returns `current` on a save-time version conflict. A completion writes lines, events, installations, register rows, job fields, status events, audit and the idempotency record together; the test-only fault injector proves rollback at two stages. Job commands never touch the operational status.
+- **API** (`src/Cict.EqMaintenance.Api/Endpoints/WorkEndpoints.cs`): see API_CONTRACT "P07 implementation notes".
+- **UI** (`src/eq-web/src/jobs/`): Spare parts condition (filters and counts, Add spare part, Update condition, History), Projects / Special (Pending/Current/Completed columns, Include cancelled, Add special job with target picker), job record (Start/Return, Update progress, Complete with line editor and the pre-filled condition form, Cancel for Admin or creator, display switch, Admin Reopen and Correct), EQ status (board, Update status without preselection, history). Management sees read-only views.
+- **Instants:** every DateTime is read back as UTC kind, so the API writes `Z` (D-286); this also fixes the P06 Admin pages' Colombo display. No schema change.
+
+### Checks run and results
+
+| Check | Result |
+| --- | --- |
+| `dotnet build Cict.EqMaintenance.sln` (warnings as errors, audit) | PASS, 0 warnings |
+| `dotnet ef migrations has-pending-model-changes` | No changes since the last migration |
+| `dotnet test --solution Cict.EqMaintenance.sln --no-build` | 299 total, 298 passed, 1 skipped (live-token test; needs a Portal run) (`docs/evidence/P07/dotnet-test.log`). P07 integration 17/17 (re-run after the last test edit: 17/17) |
+| Web `typecheck` / `lint` / `npm test` / `build:host` / `check:bundle` | PASS / PASS / 102/102 (4 new jobs tests) / PASS / 0 failures (`web-checks.log`) |
+| `tools/validate.ps1` | not run as a script (PowerShell invocation refused by the session permission classifier); every step was run individually as above |
+| Browser walkthrough `node tools/p07/work-walkthrough.mjs docs/evidence/P07/browser` | 27/27 (setup D1/H1-H3, browser B1-B10, in-session API W1-W13; 10 screenshots, `result.json`, `run.log`). The first run aborted at start-up on a missing import in the new script (nothing created); a second run passed 27/27 and its screenshot showed zone-less instants displayed as local time, which led to D-286; the third run after the fix passed 27/27 |
+| Cleanup | 0 `EqMaintenanceDisposable_%` databases on LocalDB; no listeners on 5386/5387/9346; 5312 untouched; secret patterns in P07 evidence: 0 |
+
+Acceptance matrix with test names and limits: `docs/evidence/P07/acceptance-matrix.md`.
+
+### Changed files (EQ, uncommitted)
+
+Modified: `src/Cict.EqMaintenance.Api/{Program.cs, Endpoints/Endpoints.cs, Endpoints/AdminEndpoints.cs}`, `src/Cict.EqMaintenance.Infrastructure/{Admin/Support.cs, Persistence/EqDbContext.cs}`, `src/eq-web/src/{api/dataSource.ts, app/routes.tsx, styles/app.css}`, `tests/Cict.EqMaintenance.Api.IntegrationTests/{TestInfrastructure.cs, P06/P06Infrastructure.cs}`, `docs/{API_CONTRACT.md, DATA_CONTRACT.md, DECISIONS.md, HANDOVER.md, IMPLEMENTATION_STATUS.md}`.
+New: `src/Cict.EqMaintenance.Application/Abstractions/WorkAbstractions.cs`; `src/Cict.EqMaintenance.Infrastructure/Work/{WorkRequests, WorkSupport, InstallationEngine, JobWork, JobWork.Complete, JobWork.Corrections, JobWork.Views, SparePartRegister, StatusWork}.cs`; `src/Cict.EqMaintenance.Api/Endpoints/WorkEndpoints.cs`; `src/eq-web/src/jobs/{types.ts, common.tsx, SparePartsPart.tsx, SpecialJobsPart.tsx, JobDetailPage.tsx, StatusPart.tsx, jobs.test.tsx}`; `tests/Cict.EqMaintenance.Api.IntegrationTests/P07/{P07Infrastructure, JobLifecycleTests, CompletionTests, CorrectionTests, StatusAndSparePartTests}.cs`; `tools/p07/work-walkthrough.mjs`; `docs/evidence/P07/{acceptance-matrix.md, dotnet-test.log, web-checks.log, browser/*}`. The exact prompt `docs/runs/P07-20261122-0724.md` was written by the orchestrator. The built SPA in `src/Cict.EqMaintenance.Api/wwwroot` is ignored by git.
+
+### Open issues and impact
+
+1. Not in P07 (phase boundaries, D-295): scoped history `GET /equipment/{id}/history` and job evidence (P08), crane current-state routes and the Fleet page (P09/P10), Excel exports, an Admin baseline-installation route for non-designated positions. Low impact: no P07 acceptance case depends on them.
+2. JOB02/AM06 "cross midnight" and "former sync times" are covered structurally (no time-driven code path exists) and not exercised with a controllable clock; P07B verifies the removal/manual-status boundary.
+3. The completion dialog sends one Idempotency-Key per dialog; the other command buttons rely on disabled-while-pending plus server version checks.
+4. The jobs list uses an offset cursor (D-292); acceptable for stage-1 volumes, revisit if lists grow large.
+5. The UI follows the prototype layout loosely (navy/gold app styling); no screen-by-screen comparison with `artifacts/prototypes/p02-ui` was made. No independent review yet.
+6. Carried from P06: OPENJSON compatibility level 130+ on the target SQL Server (P12); `tools/validate.ps1` not run as a script by the builder.
+
+### Git
+
+EQ `main` at `4cc3ab8` plus the uncommitted changes above. Portal untouched. Not pushed.
+
+### Next prompt
+
+**P07B** CMMS removal and persistent manual status verification.
+
 ## P06 persistent catalogue, equipment and Admin workflows - 22 November 2026
 
 **Runtime record:** client Claude Code subagent eq-build-opus-high, model claude-opus-5-5, effort high (per agent definition). Recommended profile for P06: Claude Code claude-opus-5-5 high (matches). One interruption by an API usage limit; resumed by the orchestrator with no decision taken in between. No fallback or escalation. Exact prompt: `docs/runs/P06-20261122-0255.md`.

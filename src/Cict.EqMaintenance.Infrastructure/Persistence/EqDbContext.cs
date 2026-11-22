@@ -17,6 +17,21 @@ public sealed partial class EqDbContext(DbContextOptions<EqDbContext> options) :
     public DbSet<ProvisioningEvent> ProvisioningEvents => Set<ProvisioningEvent>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
+    /// <summary>
+    /// P07 (D-286): every DateTime in this schema is a UTC audit instant (DATA_CONTRACT s1). Values read back from datetime2 are
+    /// marked DateTimeKind.Utc so the API writes ISO 8601 with "Z" and clients convert them to Asia/Colombo correctly. Business dates
+    /// are DateOnly and unaffected. The stored values and the schema do not change.
+    /// </summary>
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcKindConverter>();
+        configurationBuilder.Properties<DateTime?>().HaveConversion<UtcKindConverter>();
+    }
+
+    private sealed class UtcKindConverter() : Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateTime, DateTime>(
+        v => v.Kind == DateTimeKind.Local ? v.ToUniversalTime() : v,
+        v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);

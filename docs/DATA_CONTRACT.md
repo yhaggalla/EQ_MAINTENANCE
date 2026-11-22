@@ -1148,3 +1148,14 @@ Migration `20261121215719_CatalogueEquipmentAndAccess` creates 38 tables and the
 - `ParameterObservation.ObservationKey` (sha256 of family, code, value, unit, condition and sources) is unique, so a repeat import is a no-op. `ReferenceImportBatch` stores every import, scene registration and fixture run with its checksum and report.
 - `SceneModelVersion` stores the manifest checksum, GLB checksum/size and validation report; the GLB is promoted to protected storage in P10.
 - `PositionTemplate`/`PartPosition` refuse `container.` keys by CHECK; serialized positions are `ea` with quantity 1.
+
+## P07 implementation notes (22 November 2026)
+
+No schema change: the P06 migration already holds every P07 table (D-275); `dotnet ef migrations has-pending-model-changes` reports none after P07. Recorded choices (D-285..D-295):
+- Installation state (s3.5, I1): closing a serialized item sets `RemainingQuantity` 0 (1 again when a void restores it); a full lot replacement closes every open lot and keeps each lot's quantity at removal; a partial replacement reduces the named lot (closed at 0). A void restores what the voided event closed (`ClosedByEventId`) and adds back a partial removal. For a full replacement of a lot position, `expectedCurrentInstallationId` names the newest open lot (by the Sequence of the event that installed it). The event's `RemovedQuantity` is the sum removed.
+- Unknown removed items (s5.2, JOB04): when nothing is tracked the event stores `RemovedItemKnown = 0` and no description; describing a removed item is refused when a tracked installation is removed. No opening installation is created.
+- Register (s16.3-s16.5): every change recomputes the stored view from the non-voided events and appends one history row (history row written before the event when the event references it, I5). A completion line's `conditionRemarks` replaces the remarks only when given. Register voids leave `VoidedByCorrectionId` null (no JobCorrection exists) and carry the reason in the history and audit.
+- Corrections (s5.3): order within one correction is voids, job fields, line amendments, added lines, then kind and completion-date checks against the final committed line set.
+- Locks (s5.1, s8): job commands lock `eq.Job`, status commands `eq.Equipment`, register commands and line commits `eq.PartPosition` (ascending SQL Server uniqueidentifier order), each with UPDLOCK, HOLDLOCK until commit. Unique-index backstops translate to 409 `installation_changed` (event sequence, one open serialized item) and 422 `duplicate_position` (committed line per job and position).
+- DateTime values are read back as UTC kind (D-286); stored values and the schema are unchanged.
+

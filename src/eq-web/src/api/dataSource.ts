@@ -5,8 +5,11 @@ import type { PortalSession } from './portalSession';
 /** Admin configuration API (API_CONTRACT s4.12-s4.21). Every call is re-authorized by the server; hidden buttons are not authorization. */
 export interface AdminClient {
   get<T>(path: string, signal?: AbortSignal): Promise<T>;
-  /** POST commands carry a fresh Idempotency-Key; PUT updates carry the record version in the body. */
-  command<T>(method: 'POST' | 'PUT', path: string, body: unknown): Promise<T>;
+  /**
+   * POST commands carry an Idempotency-Key (fresh unless the caller passes the key of a dialog, so a resubmission replays the
+   * stored response); PUT updates carry the record version in the body.
+   */
+  command<T>(method: 'POST' | 'PUT', path: string, body: unknown, idempotencyKey?: string): Promise<T>;
 }
 
 /**
@@ -19,6 +22,8 @@ export interface EqDataSource {
   portal?: Pick<PortalSession, 'accessStatus' | 'logout'>;
   /** Admin configuration (P06). Absent in the prototype build. */
   admin?: AdminClient;
+  /** EQ work: special jobs, manual status, spare-part register (P07). Same shape; absent in the prototype build. */
+  work?: AdminClient;
 }
 
 export function newIdempotencyKey(): string {
@@ -28,8 +33,8 @@ export function newIdempotencyKey(): string {
 export function createAdminClient(client: ApiClient): AdminClient {
   return {
     get: (path, signal) => client.get(path, signal),
-    command: (method, path, body) =>
-      client.send(method, path, body, undefined, method === 'POST' || path === '/admin/access' ? { idempotencyKey: newIdempotencyKey() } : undefined),
+    command: (method, path, body, idempotencyKey) =>
+      client.send(method, path, body, undefined, method === 'POST' || path === '/admin/access' ? { idempotencyKey: idempotencyKey ?? newIdempotencyKey() } : undefined),
   };
 }
 
@@ -37,6 +42,7 @@ export function createHttpDataSource(client: ApiClient = createApiClient(), port
   return {
     getSession: (signal) => client.get<Session>('/session', signal),
     admin: createAdminClient(client),
+    work: createAdminClient(client),
     ...(portal ? { portal } : {}),
   };
 }

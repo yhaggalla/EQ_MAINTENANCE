@@ -1,0 +1,81 @@
+/** EQ work API shapes (API_CONTRACT s4.3, s4.7, s4.8, s4.17, s4.18 as implemented in P07). null means unknown. */
+import type { Actor, OperationalStatus } from '../admin/types';
+
+export type WorkStatus = 'pending' | 'current' | 'completed';
+export type JobKind = 'repair' | 'replacement' | 'project';
+export type TargetLevel = 'equipment' | 'main' | 'sub' | 'part';
+
+export interface EquipmentRef { id: string; code: string; type: string }
+
+export interface Crumb { level: string; id: string | null; code: string | null; name: string }
+
+export interface TargetRef { level: TargetLevel; mainInstanceId: string | null; subInstanceId: string | null; partPositionId: string | null; breadcrumb: Crumb[] }
+
+export interface JobSummary {
+  id: string; number: string; version: string; equipment: EquipmentRef | null; equipmentTypeCode: string | null; target: TargetRef; kind: JobKind; title: string;
+  workStatus: WorkStatus; isCancelled: boolean; priority: 'low' | 'normal' | 'high' | null; plannedOn: string | null; completedOn: string | null;
+  responsiblePerson: string | null; createdBy: Actor; createdUtc: string; createdOn: string; updatedUtc: string; lineCount: number; committedLineCount: number;
+  progressPercent: number | null; progressUpdatedOn: string | null; progressNote: string | null; showOnDashboard: boolean; reopenCount: number;
+}
+
+export interface InstallationView {
+  id: string; state: 'open' | 'closed' | 'voided'; itemDescription: string; manufacturer: string | null; modelOrPartNumber: string | null; serialNumber: string | null;
+  installedQuantity: number; remainingQuantity: number; uom: string; installedOn: string | null; closedOn: string | null; installedByJob: { id: string; number: string } | null;
+}
+
+export interface SparePartRow {
+  equipment: { id: string; code: string; type: string; lifecycle: string; commissionedOn: string | null };
+  position: { id: string; semanticKey: string; displayName: string; mainCode: string; subCode: string; kind: 'serialized' | 'quantityLot'; uom: string; state: string };
+  sparePartType: { id: string; code: string; name: string } | null;
+  condition: 'original' | 'replaced' | null; brand: string | null; modelOrPartNumber: string | null; serialNumber: string | null; itemDescription: string | null;
+  replacedOn: string | null; replacedPartial: boolean; expectedLifeMonths: number | null; expectedLifeSource: 'position' | 'type' | null;
+  nextPredictedReplacement: string | null; predictionUnavailableReason: 'conditionNotRecorded' | 'commissioningDateUnknown' | 'expectedLifeNotSet' | null;
+  flag: 'overdue' | 'dueSoon' | null; predictionNote: string; remarks: string | null; currentInstallationId: string | null; revision: number; lastSource: string | null;
+  updatedUtc: string | null; updatedBy: Actor | null; version: string | null;
+}
+
+export interface LineView {
+  id: string; version: string; state: 'committed' | 'voided';
+  position: { id: string; semanticKey: string; displayName: string; kind: 'serialized' | 'quantityLot'; uom: string; subCode: string | null; mainCode: string | null; equipment: EquipmentRef; isMajorSparePart: boolean };
+  mode: 'full' | 'partial'; replacedOn: string;
+  removed: { installation: InstallationView | null; quantity: number | null; itemKnown: boolean; description: string | null; serial: string | null; unknown: boolean };
+  installed: InstallationView | null; itemDescription: string; manufacturer: string | null; modelOrPartNumber: string | null; serialNumber: string | null;
+  quantity: number; uom: string; note: string | null; conditionRemarks: string | null; eventSequence: number | null; eventVoided: boolean; sparePart: SparePartRow | null;
+}
+
+export interface JobEvent { id: string; kind: string; fromStatus: string | null; toStatus: string | null; reason: string | null; businessDate: string | null; percent: number | null; previousPercent: number | null; actor: Actor; occurredUtc: string }
+
+export interface JobDetail extends JobSummary {
+  description: string | null;
+  completion: { completedOn: string; completionNote: string | null; completedUtc: string; completedBy: Actor | null; previouslyCompleted: boolean } | null;
+  cancellation: { reason: string; by: Actor; utc: string } | null;
+  lines: LineView[]; progress: JobEvent[];
+  corrections: Array<{ id: string; number: number; reason: string; actor: Actor; occurredUtc: string; items: unknown }>;
+  members: Array<{ id: string; code: string }> | null;
+}
+
+export interface EquipmentItem { id: string; code: string; name: string | null; type: string; lifecycle: string; model: string | null; commissionedOn: string | null; status: { current: OperationalStatus; sinceUtc: string; currentChangeId: string | null } }
+
+export interface SelectablePosition { id: string; semanticKey: string; displayName: string; kind: 'serialized' | 'quantityLot'; uom: string; nominalQuantity: number | null; isMajorSparePart: boolean }
+export interface Selectable {
+  equipmentId: string; code: string; lifecycle: string;
+  mains: Array<{ instanceId: string; code: string; name: string; subs: Array<{ instanceId: string; code: string; name: string | null; positions: SelectablePosition[] }> }>;
+}
+
+export interface PositionState {
+  position: { id: string; semanticKey: string; displayName: string; kind: 'serialized' | 'quantityLot'; uom: string; nominalQuantity: number | null; isMajorSparePart: boolean };
+  current: InstallationView[]; newestOpenInstallationId: string | null; knownInstalledQuantity: number; latestEventDate: string | null; emptyState: string | null;
+}
+
+export interface StatusSummary {
+  current: OperationalStatus; sinceUtc: string; currentChangeId: string | null; reason: string | null; relatedJob: { id: string; number: string; title: string } | null;
+  changedBy: Actor | null; durationSeconds: number; source: 'manual';
+}
+
+export interface StatusEvent {
+  id: string; sequence: number; kind: 'initialization' | 'change'; status: string; previousStatus: string | null; reason: string | null;
+  relatedJob: { id: string; number: string; title: string } | null; effectiveUtc: string; effectiveOn: string; recordedBy: Actor | null; current: boolean;
+  endedUtc: string | null; durationSeconds: number; legacy: boolean;
+}
+
+export interface SpareType { id: string; code: string; name: string; defaultExpectedLifeMonths: number | null; active: boolean }

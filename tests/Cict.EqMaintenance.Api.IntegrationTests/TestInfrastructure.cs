@@ -130,6 +130,8 @@ public sealed class EqFactory : WebApplicationFactory<Program>
     public string? StorageRoot { get; init; }
     public string Environment { get; init; } = "Testing";
     public Dictionary<string, string?> ExtraSettings { get; } = [];
+    /// <summary>P07: test-only service replacements (for example the completion fault injector of JOB08/SP02).</summary>
+    public Action<IServiceCollection>? ExtraServices { get; init; }
 
     public FakeProfiles Profiles { get; } = new();
     public FakeOverrides Overrides { get; } = new();
@@ -182,6 +184,7 @@ public sealed class EqFactory : WebApplicationFactory<Program>
                 });
                 services.AddSingleton<IEndpointModule, ProbeModule>();
             }
+            ExtraServices?.Invoke(services);
         });
     }
 

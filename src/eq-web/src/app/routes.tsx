@@ -7,6 +7,10 @@ import { NotFoundState } from './states';
 import { EquipmentDetailPage, EquipmentListPage } from '../admin/EquipmentPages';
 import { ModelDetailPage, ModelsPage } from '../admin/ModelPages';
 import { AccessPage, AdminLayout, AuditPage, CataloguePage, SparePartsPage } from '../admin/OtherPages';
+import { JobDetailPage } from '../jobs/JobDetailPage';
+import { SparePartsPart } from '../jobs/SparePartsPart';
+import { SpecialJobsPart } from '../jobs/SpecialJobsPart';
+import { StatusPart } from '../jobs/StatusPart';
 
 function useSessionContext(): Session {
   return useOutletContext<Session>();
@@ -40,6 +44,11 @@ function AdminGate() {
   );
 }
 
+function JobsGate({ children }: { children: ReactNode }) {
+  const session = useSessionContext();
+  return <RequireFeature feature={Feature.EqJobsView} session={session}>{children}</RequireFeature>;
+}
+
 function LandingRoute() {
   return <Landing session={useSessionContext()} />;
 }
@@ -67,10 +76,11 @@ export function buildRoutes(banner?: ReactNode): RouteObject[] {
         { path: 'eq/fleet', element: page('EQ Fleet', Feature.EqFleetView, 'P06 and P09', 'Fleet cards, five KPIs and the manual Ready for OPS / Isolated status.') },
         { path: 'eq/equipment/:equipmentId', element: page('Equipment', Feature.EqFleetView, 'P06 and P10', 'Crane view with Spare part status, Projects/Special and Technical tabs.') },
         { path: 'eq/jobs', element: <Navigate to="/eq/jobs/spare-parts" replace /> },
-        { path: 'eq/jobs/spare-parts', element: page('Spare parts condition', Feature.EqJobsView, 'P07') },
-        { path: 'eq/jobs/special', element: page('Projects / Special', Feature.EqJobsView, 'P07') },
-        { path: 'eq/jobs/special/:jobId', element: page('Special job', Feature.EqJobsView, 'P07') },
-        { path: 'eq/jobs/status', element: page('EQ status', Feature.EqJobsView, 'P07B', 'Manual Ready for OPS / Isolated status history.') },
+        // P07: the three EQ Jobs parts on real data (the server enforces eq.jobs.view / eq.work / eq.work.admin on every call).
+        { path: 'eq/jobs/spare-parts', element: <JobsGate><SparePartsPart /></JobsGate> },
+        { path: 'eq/jobs/special', element: <JobsGate><SpecialJobsPart /></JobsGate> },
+        { path: 'eq/jobs/special/:jobId', element: <JobsGate><JobDetailPage /></JobsGate> },
+        { path: 'eq/jobs/status', element: <JobsGate><StatusPart /></JobsGate> },
 
         { path: 'fac/dashboard', element: page('FAC Dashboard', Feature.FacDashboardView, 'P09') },
         { path: 'fac/dashboard/jobs/:jobId', element: page('FAC job (read-only)', Feature.FacDashboardView, 'P09') },

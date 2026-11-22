@@ -1,0 +1,156 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { RouterProvider, createMemoryRouter } from 'react-router';
+import type { AdminClient, EqDataSource } from '../api/dataSource';
+import { ApiError } from '../api/errors';
+import type { RoleCode, Session } from '../api/types';
+import { createEqQueryClient } from '../app/App';
+import { DataSourceContext } from '../app/DataSourceContext';
+import { buildRoutes } from '../app/routes';
+
+const EQ_TEAM = ['eq.fleet.view', 'eq.jobs.view', 'eq.work', 'fac.dashboard.view', 'fac.jobs.view', 'export.excel'];
+const MANAGEMENT = ['eq.fleet.view', 'eq.jobs.view', 'fac.dashboard.view', 'fac.jobs.view', 'export.excel'];
+const ME = '22222222-2222-4222-8222-222222222222';
+
+function session(role: RoleCode, features: string[]): Session {
+  return {
+    application: { code: 'eq-maintenance', pathBase: '/eq-maintenance', displayName: 'EQ & FAC Asset Management', apiVersion: 'v1' },
+    profile: { profileId: ME, userName: 'u', displayName: 'Test User', email: null },
+    roles: [role],
+    access: { policyVersion: 1, features, sections: [{ code: 'eq', tabs: ['fleet', 'jobs'] }], admin: false, noAccess: false, defaultLanding: '/eq/fleet' },
+    capabilities: {},
+    settings: { fleetRefreshSeconds: 60, businessTimeZone: 'Asia/Colombo', sessionRefreshSeconds: 60, facDashboardRefreshSeconds: 60 },
+    businessDate: '2026-11-22',
+    serverTimeUtc: '2026-11-22T00:00:00.000Z',
+  };
+}
+
+function mount(path: string, work: AdminClient, s: Session = session('eq-maintenance:eq-team', EQ_TEAM)) {
+  const ds: EqDataSource = { getSession: async () => s, work };
+  const router = createMemoryRouter(buildRoutes(), { initialEntries: [path] });
+  render(
+    <DataSourceContext.Provider value={ds}>
+      <QueryClientProvider client={createEqQueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </DataSourceContext.Provider>,
+  );
+}
+
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+const actor = { profileId: ME, displayName: 'Test User' };
+const row = (over: object) => ({
+  equipment: { id: 'e1', code: 'SYN-QC01', type: 'QC', lifecycle: 'active', commissionedOn: null },
+  position: { id: 'p1', semanticKey: 'hoist.motor.a', displayName: 'Hoist motor A', mainCode: '01', subCode: '011', kind: 'serialized', uom: 'ea', state: 'active' },
+  sparePartType: { id: 't1', code: 'motor', name: 'Motor' }, condition: 'original', brand: null, modelOrPartNumber: null, serialNumber: null, itemDescription: 'Motor',
+  replacedOn: null, replacedPartial: false, expectedLifeMonths: 120, expectedLifeSource: 'type', nextPredictedReplacement: null, predictionUnavailableReason: 'commissioningDateUnknown',
+  flag: null, predictionNote: '', remarks: null, currentInstallationId: 'i1', revision: 1, lastSource: 'registerAdd', updatedUtc: null, updatedBy: null, version: 'v1', ...over,
+});
+const job = (over: object) => ({
+  id: 'j1', number: 'EQJ-2026-000001', version: 'jv1', equipment: { id: 'e1', code: 'SYN-QC01', type: 'QC' }, equipmentTypeCode: null,
+  target: { level: 'equipment', mainInstanceId: null, subInstanceId: null, partPositionId: null, breadcrumb: [{ level: 'equipment', id: 'e1', code: 'SYN-QC01', name: 'SYN-QC01' }] },
+  kind: 'replacement', title: 'Replace hoist motor', workStatus: 'pending', isCancelled: false, priority: null, plannedOn: null, completedOn: null, responsiblePerson: null,
+  createdBy: actor, createdUtc: '2026-11-21T03:00:00Z', createdOn: '2026-11-21', updatedUtc: '2026-11-21T03:00:00Z', lineCount: 0, committedLineCount: 0,
+  progressPercent: 0, progressUpdatedOn: null, progressNote: null, showOnDashboard: true, reopenCount: 0,
+  description: null, completion: null, cancellation: null, lines: [], progress: [], corrections: [], members: null, ...over,
+});
+
+function client(routes: Record<string, unknown>, command = vi.fn(async () => ({}))): AdminClient {
+  return {
+    get: vi.fn(async (path: string) => {
+      const key = Object.keys(routes).find((k) => path.startsWith(k));
+      if (!key) throw new ApiError(404, 'not_found', `no stub for ${path}`);
+      return routes[key];
+    }) as AdminClient['get'],
+    command: command as unknown as AdminClient['command'],
+  };
+}
+
+describe('EQ Jobs: Spare parts condition', () => {
+  it('shows register rows with honest prediction states and offers writer actions only to writers', async () => {
+    const data = { rows: [row({}), row({ position: { ...row({}).position, id: 'p2', displayName: 'Brake B' }, condition: 'replaced', replacedOn: '2016-01-01', nextPredictedReplacement: '2026-01-01', predictionUnavailableReason: null, flag: 'overdue' })], counts: { total: 2, overdue: 1, dueSoon: 0, notRecorded: 0 }, dueSoonDays: 90, businessDate: '2026-11-22' };
+    mount('/eq/jobs/spare-parts', client({ '/spare-parts': data, '/equipment': { items: [] } }));
+    const table = await screen.findByTestId('spare-parts-table');
+    expect(within(table).getByText('No prediction (commissioning date unknown)')).toBeTruthy();
+    expect(within(table).getByText('Overdue')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Update condition' })).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Add spare part' })).toBeTruthy();
+    cleanup();
+    mount('/eq/jobs/spare-parts', client({ '/spare-parts': data, '/equipment': { items: [] } }), session('eq-maintenance:management', MANAGEMENT));
+    await screen.findByTestId('spare-parts-table');
+    expect(screen.queryByRole('button', { name: 'Update condition' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add spare part' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'History' })).toHaveLength(2);
+  });
+});
+
+describe('EQ Jobs: Projects / Special', () => {
+  it('lists Pending, Current and Completed columns and keeps cancelled jobs out unless Include cancelled', async () => {
+    const items = [job({}), job({ id: 'j2', number: 'EQJ-2026-000002', workStatus: 'current' }), job({ id: 'j3', number: 'EQJ-2026-000003', workStatus: 'completed', completedOn: '2026-11-20' }), job({ id: 'j4', number: 'EQJ-2026-000004', isCancelled: true })];
+    const work = client({ '/jobs/board-counts': { pending: 1, current: 1, completed: 1, cancelled: 1 }, '/jobs': { items, total: 4 }, '/equipment': { items: [] } });
+    mount('/eq/jobs/special', work);
+    const board = await screen.findByTestId('job-board');
+    expect(within(within(board).getByLabelText('Pending jobs')).getByText('EQJ-2026-000001')).toBeTruthy();
+    expect(within(within(board).getByLabelText('Current jobs')).getByText('EQJ-2026-000002')).toBeTruthy();
+    expect(within(within(board).getByLabelText('Completed jobs')).getByText('EQJ-2026-000003')).toBeTruthy();
+    expect(within(board).queryByText('EQJ-2026-000004')).toBeNull(); // the cancelled marker is not a fourth work column
+    fireEvent.click(screen.getByLabelText('Include cancelled'));
+    expect(await screen.findByLabelText('Cancelled jobs')).toBeTruthy();
+    await waitFor(() => expect((work.get as ReturnType<typeof vi.fn>).mock.calls.some(([p]) => String(p).includes('includeCancelled=true'))).toBe(true));
+  });
+});
+
+describe('EQ Jobs: EQ status', () => {
+  it('offers no preselected status, needs a reason for Isolated and sends the expected current change', async () => {
+    const command = vi.fn(async () => ({}));
+    const status = { current: 'readyForOps', sinceUtc: '2026-11-20T00:00:00Z', currentChangeId: 'c1', reason: null, relatedJob: null, changedBy: actor, durationSeconds: 90000, source: 'manual' };
+    mount('/eq/jobs/status', client({ '/status-board': { items: [{ equipment: { id: 'e1', code: 'SYN-QC01', name: null, type: 'QC' }, status, isolated: false }], counts: { active: 1, readyForOps: 1, isolated: 0 }, generatedUtc: '' }, '/jobs': { items: [] } }, command));
+    fireEvent.click(await screen.findByRole('button', { name: 'Update status' }));
+    const form = screen.getByRole('region', { name: /Update status of SYN-QC01/ });
+    const radios = within(form).getAllByRole('radio') as HTMLInputElement[];
+    expect(radios).toHaveLength(1); // only the other status can be chosen
+    expect(radios[0]!.checked).toBe(false);
+    const save = within(form).getByRole('button', { name: 'Save status' }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.click(radios[0]!);
+    expect(save.disabled).toBe(true); // Isolated needs a reason
+    fireEvent.change(within(form).getByLabelText('Reason for Isolated (required)'), { target: { value: 'Gearbox fault' } });
+    fireEvent.click(save);
+    await waitFor(() => expect(command).toHaveBeenCalled());
+    expect(command).toHaveBeenCalledWith('POST', '/equipment/e1/status', { status: 'isolated', reason: 'Gearbox fault', relatedJobId: null, expectedCurrentStatusChangeId: 'c1' });
+  });
+});
+
+describe('EQ Jobs: special job record', () => {
+  it('offers Cancel to the creator only, and completion sends the shown installation and reuses the dialog key on resubmission', async () => {
+    const command = vi.fn(async () => { throw new ApiError(503, 'database_unavailable', 'Try again'); });
+    const selectable = { equipmentId: 'e1', code: 'SYN-QC01', lifecycle: 'active', mains: [{ instanceId: 'm1', code: '01', name: 'Main hoist', subs: [{ instanceId: 's1', code: '011', name: 'Drive', positions: [{ id: 'p1', semanticKey: 'hoist.motor.a', displayName: 'Hoist motor A', kind: 'serialized', uom: 'ea', nominalQuantity: 1, isMajorSparePart: true }] }] }] };
+    const state = { position: selectable.mains[0]!.subs[0]!.positions[0], current: [{ id: 'inst-1', state: 'open', itemDescription: 'Old motor', manufacturer: null, modelOrPartNumber: null, serialNumber: null, installedQuantity: 1, remainingQuantity: 1, uom: 'ea', installedOn: '2020-01-01', closedOn: null, installedByJob: null }], newestOpenInstallationId: 'inst-1', knownInstalledQuantity: 1, latestEventDate: '2020-01-01', emptyState: null };
+    mount('/eq/jobs/special/j1', client({ '/jobs/j1': job({}), '/catalog/selectable': selectable, '/equipment/e1/positions/p1/installations': state }, command));
+    expect(await screen.findByRole('button', { name: 'Cancel job' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Reopen (Admin)' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Complete' }));
+    const form = screen.getByRole('form', { name: 'Complete job' });
+    fireEvent.change(within(form).getByLabelText('Completion note (required)'), { target: { value: 'Motor replaced' } });
+    await within(form).findByRole('option', { name: /Hoist motor A/ });
+    fireEvent.change(within(form).getByLabelText('Main-part position'), { target: { value: 'p1' } });
+    await within(form).findByText(/Currently installed: Old motor/);
+    expect(within(form).getByLabelText('Spare-part condition form')).toBeTruthy();
+    fireEvent.change(within(form).getByLabelText('Installed item description'), { target: { value: 'New motor' } });
+    fireEvent.click(within(form).getByRole('button', { name: 'Complete job' }));
+    await waitFor(() => expect(command).toHaveBeenCalledTimes(1));
+    fireEvent.click(within(form).getByRole('button', { name: 'Complete job' }));
+    await waitFor(() => expect(command).toHaveBeenCalledTimes(2));
+    const calls = command.mock.calls as unknown as Array<[string, string, { lines: Array<{ expectedCurrentInstallationId: string | null; partPositionId: string }> }, string]>;
+    expect(calls[0]![1]).toBe('/jobs/j1/complete');
+    expect(calls[0]![2].lines[0]).toMatchObject({ partPositionId: 'p1', expectedCurrentInstallationId: 'inst-1' });
+    expect(calls[0]![3]).toBeTruthy();
+    expect(calls[1]![3]).toBe(calls[0]![3]); // same Idempotency-Key: a resubmission replays instead of duplicating
+    cleanup();
+    mount('/eq/jobs/special/j1', client({ '/jobs/j1': job({ createdBy: { profileId: 'someone-else', displayName: 'Other' } }) }));
+    await screen.findByRole('heading', { name: /EQJ-2026-000001/ });
+    expect(screen.queryByRole('button', { name: 'Cancel job' })).toBeNull(); // EQ Team cancels only its own jobs (the server enforces it too)
+  });
+});
