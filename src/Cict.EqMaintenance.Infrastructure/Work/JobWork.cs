@@ -16,7 +16,7 @@ namespace Cict.EqMaintenance.Infrastructure.Work;
 /// idempotency re-check. No command here reads or writes the equipment operational status (J4, JOB02): status changes only
 /// through <see cref="StatusWork"/>.
 /// </summary>
-public sealed partial class JobWork(EqDbContext db, IClock clock, InstallationEngine engine, SparePartRegister register, ICompletionFaultInjector faults)
+public sealed partial class JobWork(EqDbContext db, IClock clock, InstallationEngine engine, SparePartRegister register, ICompletionFaultInjector faults, Files.EvidenceWork evidence)
 {
     public DateOnly Today => BusinessDate.Today(clock);
 

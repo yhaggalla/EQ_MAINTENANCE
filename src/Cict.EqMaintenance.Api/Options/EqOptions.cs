@@ -21,6 +21,8 @@ public sealed class EqStorageOptions
 {
     public const string Section = "EqStorage";
     public string? RootPath { get; set; }
+    /// <summary>P08: maximum EQ work-evidence file size (DATA s3.9: 20 MiB, configurable between 1 and 100 MiB).</summary>
+    public long MaxEvidenceBytes { get; set; } = 20L * 1024 * 1024;
 }
 
 /// <summary>
@@ -74,8 +76,12 @@ public sealed class EqHostOptionsValidator(IHostEnvironment env) : IValidateOpti
 
 public sealed class EqStorageOptionsValidator(IHostEnvironment env, IWebHostEnvironment web) : IValidateOptions<EqStorageOptions>
 {
-    public ValidateOptionsResult Validate(string? name, EqStorageOptions o) =>
-        Validation.Result(StoragePathValidator.Validate(o.RootPath, env.ContentRootPath, web.WebRootPath).ToList());
+    public ValidateOptionsResult Validate(string? name, EqStorageOptions o)
+    {
+        var problems = StoragePathValidator.Validate(o.RootPath, env.ContentRootPath, web.WebRootPath).ToList();
+        if (o.MaxEvidenceBytes is < 1024 * 1024 or > 100L * 1024 * 1024) problems.Add("EqStorage:MaxEvidenceBytes must be between 1 MiB and 100 MiB.");
+        return Validation.Result(problems);
+    }
 }
 
 public sealed class EqProvisioningOptionsValidator : IValidateOptions<EqProvisioningOptions>

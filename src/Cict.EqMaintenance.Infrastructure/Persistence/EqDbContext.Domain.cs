@@ -839,7 +839,7 @@ public sealed partial class EqDbContext
         {
             e.ToTable("ReferenceImportBatch", t =>
             {
-                t.HasCheckConstraint("CK_ImportBatch_Kind", $"[Kind] IN {In("mechanisms", "equipmentTypes", "parameters", "sceneVersion", "fixtures")}");
+                t.HasCheckConstraint("CK_ImportBatch_Kind", $"[Kind] IN {In("mechanisms", "equipmentTypes", "parameters", "sceneVersion", "fixtures", "drawings")}");
                 t.HasCheckConstraint("CK_ImportBatch_Outcome", $"[Outcome] IN {In("applied", "conflicts", "noChange", "refused")}");
             });
             e.HasKey(x => x.Id);

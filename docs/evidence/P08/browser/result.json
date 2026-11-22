@@ -1,0 +1,504 @@
+{
+  "generatedUtc": "2026-11-22T07:55:04.241Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P08Walk_20261122075410",
+    "ports": {
+      "portal": 5386,
+      "host": 5387,
+      "cdp": 9346
+    },
+    "importTypes": "applied",
+    "importMechanisms": {
+      "outcome": "applied",
+      "created": 59,
+      "refMain": 16,
+      "refSub": 43,
+      "refActive": 41
+    },
+    "importParameters": "applied",
+    "scene": {
+      "status": "validated",
+      "nodes": 423,
+      "errors": 0
+    },
+    "fixtures": {
+      "outcome": "applied",
+      "equipment": [
+        "SYN-ES01",
+        "SYN-QC01",
+        "SYN-QC02",
+        "SYN-QC03",
+        "SYN-RTG01"
+      ],
+      "positions": {
+        "SYN-ES01": 0,
+        "SYN-QC01": 388,
+        "SYN-QC02": 388,
+        "SYN-QC03": 0,
+        "SYN-RTG01": 0
+      }
+    },
+    "importDrawings": {
+      "outcome": "applied",
+      "counts": {
+        "skippedExcluded": 3,
+        "skippedUnlisted": 6,
+        "created": 47
+      },
+      "links": {
+        "equipmentModel": 47,
+        "equipment": 0,
+        "positionTemplate": 386,
+        "partPosition": 0,
+        "parameterObservation": 311,
+        "sceneNode": 431
+      },
+      "unresolved": 361,
+      "notes": []
+    },
+    "storedSources": 47,
+    "http": [
+      {
+        "id": "W1",
+        "name": "A traversal file name is refused (422 upload_invalid)",
+        "status": 422,
+        "code": "upload_invalid",
+        "replayed": null
+      },
+      {
+        "id": "W2",
+        "name": "PDF bytes labelled as a PNG are refused (415 unsupported_media_type)",
+        "status": 415,
+        "code": "unsupported_media_type",
+        "replayed": null
+      },
+      {
+        "id": "W3",
+        "name": "A 21 MiB file is refused (413 file_too_large)",
+        "status": 413,
+        "code": "file_too_large",
+        "replayed": null
+      },
+      {
+        "id": "W6",
+        "name": "Management sees and downloads the evidence (200) but has no uploader and the API refuses uploads (403 forbidden_role)",
+        "status": 403,
+        "code": "forbidden_role",
+        "replayed": null
+      },
+      {
+        "id": "W7",
+        "name": "FAC Team cannot attach EQ evidence (403)",
+        "status": 403,
+        "code": "forbidden_role",
+        "replayed": null
+      },
+      {
+        "id": "W8",
+        "name": "A part of another equipment item under SYN-QC01 is refused (422 target_not_in_equipment)",
+        "status": 422,
+        "code": "target_not_in_equipment",
+        "replayed": null
+      },
+      {
+        "id": "W10",
+        "name": "Missing content answers 404 file_unavailable without a path; the job and its history still load",
+        "status": 200,
+        "code": null,
+        "replayed": null
+      }
+    ],
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "import-drawings",
+      "exit": 0
+    },
+    {
+      "command": "import-drawings",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Disposable database with the reference imports and the synthetic fixture set (SYN-QC01/02 with 388 confirmed positions each)",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_P08Walk_20261122075410",
+        "ports": {
+          "portal": 5386,
+          "host": 5387,
+          "cdp": 9346
+        },
+        "importTypes": "applied",
+        "importMechanisms": {
+          "outcome": "applied",
+          "created": 59,
+          "refMain": 16,
+          "refSub": 43,
+          "refActive": 41
+        },
+        "importParameters": "applied",
+        "scene": {
+          "status": "validated",
+          "nodes": 423,
+          "errors": 0
+        },
+        "fixtures": {
+          "outcome": "applied",
+          "equipment": [
+            "SYN-ES01",
+            "SYN-QC01",
+            "SYN-QC02",
+            "SYN-QC03",
+            "SYN-RTG01"
+          ],
+          "positions": {
+            "SYN-ES01": 0,
+            "SYN-QC01": 388,
+            "SYN-QC02": 388,
+            "SYN-QC03": 0,
+            "SYN-RTG01": 0
+          }
+        },
+        "importDrawings": {
+          "outcome": "applied",
+          "counts": {
+            "skippedExcluded": 3,
+            "skippedUnlisted": 6,
+            "created": 47
+          },
+          "links": {
+            "equipmentModel": 47,
+            "equipment": 0,
+            "positionTemplate": 386,
+            "partPosition": 0,
+            "parameterObservation": 311,
+            "sceneNode": 431
+          },
+          "unresolved": 361,
+          "notes": []
+        },
+        "storedSources": 47,
+        "http": [
+          {
+            "id": "W1",
+            "name": "A traversal file name is refused (422 upload_invalid)",
+            "status": 422,
+            "code": "upload_invalid",
+            "replayed": null
+          },
+          {
+            "id": "W2",
+            "name": "PDF bytes labelled as a PNG are refused (415 unsupported_media_type)",
+            "status": 415,
+            "code": "unsupported_media_type",
+            "replayed": null
+          },
+          {
+            "id": "W3",
+            "name": "A 21 MiB file is refused (413 file_too_large)",
+            "status": 413,
+            "code": "file_too_large",
+            "replayed": null
+          },
+          {
+            "id": "W6",
+            "name": "Management sees and downloads the evidence (200) but has no uploader and the API refuses uploads (403 forbidden_role)",
+            "status": 403,
+            "code": "forbidden_role",
+            "replayed": null
+          },
+          {
+            "id": "W7",
+            "name": "FAC Team cannot attach EQ evidence (403)",
+            "status": 403,
+            "code": "forbidden_role",
+            "replayed": null
+          },
+          {
+            "id": "W8",
+            "name": "A part of another equipment item under SYN-QC01 is refused (422 target_not_in_equipment)",
+            "status": 422,
+            "code": "target_not_in_equipment",
+            "replayed": null
+          },
+          {
+            "id": "W10",
+            "name": "Missing content answers 404 file_unavailable without a path; the job and its history still load",
+            "status": 200,
+            "code": null,
+            "replayed": null
+          }
+        ],
+        "dropped": true,
+        "storageRemoved": true
+      }
+    },
+    {
+      "id": "D2",
+      "name": "import-drawings registers the 47 listed references (38 drawings, 4 rasters, 5 manuals) with links; Thumbs.db never imported; unlisted files reported",
+      "result": "PASS",
+      "detail": {
+        "outcome": "applied",
+        "counts": {
+          "skippedExcluded": 3,
+          "skippedUnlisted": 6,
+          "created": 47
+        },
+        "links": {
+          "equipmentModel": 47,
+          "equipment": 0,
+          "positionTemplate": 386,
+          "partPosition": 0,
+          "parameterObservation": 311,
+          "sceneNode": 431
+        },
+        "unresolved": 361,
+        "notes": []
+      }
+    },
+    {
+      "id": "D3",
+      "name": "A repeat import changes nothing (47 unchanged, no new links) and the supplied folder is byte-for-byte unchanged",
+      "result": "PASS",
+      "detail": {
+        "counts": {
+          "skippedExcluded": 3,
+          "skippedUnlisted": 6,
+          "unchanged": 47
+        },
+        "files": 56
+      }
+    },
+    {
+      "id": "D4",
+      "name": "import-drawings refuses a storage root inside the repository (exit 2) without printing a path",
+      "result": "PASS",
+      "detail": {
+        "exit": 2
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Unchanged EQ host started against the disposable database (health ready)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "H2",
+      "name": "Five synthetic users created through the real provisioning endpoint",
+      "result": "PASS",
+      "detail": {
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "id": "H3",
+      "name": "Two completed replacements at one exact position of SYN-QC01 (API set-up)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B1",
+      "name": "EQ Team attaches a PDF to the completed job; it is listed with caption, uploader and protected View/Download links",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B2",
+      "name": "View opens the authenticated file page with an inline PDF preview from the content endpoint",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W1",
+      "name": "A traversal file name is refused (422 upload_invalid)",
+      "result": "PASS",
+      "detail": {
+        "status": 422,
+        "code": "upload_invalid"
+      }
+    },
+    {
+      "id": "W2",
+      "name": "PDF bytes labelled as a PNG are refused (415 unsupported_media_type)",
+      "result": "PASS",
+      "detail": {
+        "status": 415,
+        "code": "unsupported_media_type"
+      }
+    },
+    {
+      "id": "W3",
+      "name": "A 21 MiB file is refused (413 file_too_large)",
+      "result": "PASS",
+      "detail": {
+        "status": 413,
+        "code": "file_too_large"
+      }
+    },
+    {
+      "id": "W4",
+      "name": "Only the accepted upload is in protected storage (refused uploads left nothing; no temporary files)",
+      "result": "PASS",
+      "detail": {
+        "evidenceFiles": 1
+      }
+    },
+    {
+      "id": "W5",
+      "name": "Content: no cookie 401; range 206 with private no-store and nosniff; guessed id 404; the storage key path is not served",
+      "result": "PASS",
+      "detail": {
+        "anon": 401,
+        "ranged": 206,
+        "guessed": 404,
+        "keyPath": 404
+      }
+    },
+    {
+      "id": "W6",
+      "name": "Management sees and downloads the evidence (200) but has no uploader and the API refuses uploads (403 forbidden_role)",
+      "result": "PASS",
+      "detail": {
+        "status": 403,
+        "code": "forbidden_role"
+      }
+    },
+    {
+      "id": "W7",
+      "name": "FAC Team cannot attach EQ evidence (403)",
+      "result": "PASS",
+      "detail": {
+        "status": 403,
+        "code": "forbidden_role"
+      }
+    },
+    {
+      "id": "B3",
+      "name": "Part history (exact position): both replacements, newest first, removed item kept, two installation events, current item SYN-P08-B",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B4",
+      "name": "Sub history includes the descendant part work, each job once",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B5",
+      "name": "SYN-QC02 equipment history shows its own manual status history and none of SYN-QC01's jobs",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W8",
+      "name": "A part of another equipment item under SYN-QC01 is refused (422 target_not_in_equipment)",
+      "result": "PASS",
+      "detail": {
+        "status": 422,
+        "code": "target_not_in_equipment"
+      }
+    },
+    {
+      "id": "B6",
+      "name": "A part with no work shows No work recorded, with the explicit not-original/not-healthy statement and Installed item unknown",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B7",
+      "name": "The Jobs history page lists the verified model family drawings; View opens the protected J526A0300 preview (PDF frame)",
+      "result": "PASS",
+      "detail": {
+        "drawingRows": 47
+      }
+    },
+    {
+      "id": "W9",
+      "name": "The drawing streams from protected storage with range support (206, %PDF-)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B8",
+      "name": "After the stored file is removed, the file page shows an actionable File unavailable state; the job record still loads",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W10",
+      "name": "Missing content answers 404 file_unavailable without a path; the job and its history still load",
+      "result": "PASS",
+      "detail": {
+        "status": 200,
+        "code": null
+      }
+    },
+    {
+      "id": "B9",
+      "name": "A deep link to a drawing after sign-out goes to the Portal sign-in with the same link as returnUrl; no file is shown",
+      "result": "PASS",
+      "detail": {
+        "url": "/login?returnUrl=%2Feq-maintenance%2Feq%2Ffiles%2F01a2023f-f42e-7663-a9c4-a7509c35ade0"
+      }
+    },
+    {
+      "id": "W11",
+      "name": "The drawing content URL itself answers 401 without a session",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B10",
+      "name": "No unexpected browser console errors (network lines of the deliberately refused requests excluded)",
+      "result": "PASS",
+      "detail": {
+        "errors": []
+      }
+    }
+  ]
+}

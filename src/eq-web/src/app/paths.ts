@@ -45,3 +45,12 @@ export function loginUrl(returnPath: string): string {
 
 /** The Portal launcher (return navigation). */
 export const PORTAL_HOME = '/';
+
+/**
+ * P08: same-origin URL of a protected document's content. The id must be a UUID; the browser sends the HttpOnly Portal cookie and
+ * the server authorizes every request (deep links still need the normal authenticated session).
+ */
+export function documentContentUrl(documentId: string, disposition: 'inline' | 'attachment' = 'inline'): string {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(documentId)) throw new Error('Invalid document id');
+  return apiUrl(`/documents/${documentId}/content?disposition=${disposition}`);
+}

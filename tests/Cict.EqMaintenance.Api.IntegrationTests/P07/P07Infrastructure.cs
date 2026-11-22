@@ -18,7 +18,7 @@ namespace Cict.EqMaintenance.Api.IntegrationTests.P07;
 /// imports plus the synthetic fixture set (SYN-QC01/02 with 388 distinct confirmed positions each, SYN-QC03, SYN-RTG01, SYN-ES01)
 /// and one Admin-created spare-part type. Tests in a class share it and use distinct positions through <see cref="Next"/>.
 /// </summary>
-public sealed class P07Database : P06Database
+public class P07Database : P06Database
 {
     public Guid SpareTypeId { get; private set; }
     private readonly Dictionary<string, int> _cursor = [];

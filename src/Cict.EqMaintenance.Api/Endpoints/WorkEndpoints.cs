@@ -44,6 +44,11 @@ public static class WorkEndpoints
         jobsView.MapGet("/jobs/{id:guid}", (Guid id, HttpContext ctx, JobWork s) => Query(ctx, [], () => s.DetailAsync(id, ctx.RequestAborted)));
         jobsView.MapGet("/equipment/{id:guid}/positions/{positionId:guid}/installations", (Guid id, Guid positionId, HttpContext ctx, JobWork s) =>
             Query(ctx, [], () => s.PositionInstallationsAsync(id, positionId, ctx.RequestAborted)));
+        // P08: scoped, de-duplicated history (API_CONTRACT s4.6, DATA s9); Jobs-tab data only, never called by the crane view.
+        jobsView.MapGet("/equipment/{id:guid}/history", (Guid id, HttpContext ctx, HistoryQuery s) =>
+            Query(ctx, ["scope", "targetId", "includeCancelled", "from", "to", "kind", "limit", "cursor"], () => s.HistoryAsync(id, new HistoryFilter(
+                Str(ctx, "scope") ?? TargetLevels.Equipment, GuidParam(ctx, "targetId"), Str(ctx, "includeCancelled") == "true",
+                BusinessDate.Optional(Str(ctx, "from"), "from"), BusinessDate.Optional(Str(ctx, "to"), "to"), Csv(ctx, "kind", JobKinds.All), Limit(ctx), Str(ctx, "cursor")), ctx.RequestAborted)));
         jobsView.MapGet("/equipment/{id:guid}/status-history", (Guid id, HttpContext ctx, StatusWork s) => Query(ctx, [], () => s.HistoryAsync(id, ctx.RequestAborted)));
         jobsView.MapGet("/status-board", (HttpContext ctx, StatusWork s) => Query(ctx, ["type", "q"], () => s.BoardAsync(Str(ctx, "type"), Str(ctx, "q"), ctx.RequestAborted)));
         jobsView.MapGet("/status-changes", (HttpContext ctx, StatusWork s) =>
@@ -90,14 +95,14 @@ public static class WorkEndpoints
     }
 
     // ================================================================ helpers
-    private static string? Str(HttpContext ctx, string name) => ctx.Request.Query[name].ToString() is { Length: > 0 } v ? v : null;
+    internal static string? Str(HttpContext ctx, string name) => ctx.Request.Query[name].ToString() is { Length: > 0 } v ? v : null;
 
-    private static Guid? GuidParam(HttpContext ctx, string name) =>
+    internal static Guid? GuidParam(HttpContext ctx, string name) =>
         Str(ctx, name) is { } v ? Guid.TryParse(v, out var g) ? g : throw EqProblemException.Validation(name, "Not a valid id.") : null;
 
-    private static int Limit(HttpContext ctx) => int.TryParse(ctx.Request.Query["limit"], out var l) ? l : 50;
+    internal static int Limit(HttpContext ctx) => int.TryParse(ctx.Request.Query["limit"], out var l) ? l : 50;
 
-    private static IReadOnlyList<string>? Csv(HttpContext ctx, string name, IReadOnlyList<string> allowed)
+    internal static IReadOnlyList<string>? Csv(HttpContext ctx, string name, IReadOnlyList<string> allowed)
     {
         if (Str(ctx, name) is not { } v) return null;
         var parts = v.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -119,10 +124,10 @@ public static class WorkEndpoints
             BusinessDate.Optional(Str(ctx, "from"), "from"), BusinessDate.Optional(Str(ctx, "to"), "to"), Str(ctx, "q"), Str(ctx, "mine") == "true", display);
     }
 
-    private static async Task<Guid> CallerAsync(HttpContext ctx, EqRequestContext eq) =>
+    internal static async Task<Guid> CallerAsync(HttpContext ctx, EqRequestContext eq) =>
         (await eq.ResolveAsync(ctx.User, ctx.RequestAborted)).Profile?.ProfileId ?? throw new EqProblemException(403, "access_not_ready", "Your access to this application is not ready.");
 
-    private static async Task<IResult> Query(HttpContext ctx, string[] allowed, Func<Task<object>> read)
+    internal static async Task<IResult> Query(HttpContext ctx, string[] allowed, Func<Task<object>> read)
     {
         try
         {
@@ -137,7 +142,7 @@ public static class WorkEndpoints
     /// One command through <see cref="CommandRunner"/>: strict body, bound actor (never from the body), optional aggregate lock taken
     /// inside the transaction before the idempotency re-check, replay header on a stored reply.
     /// </summary>
-    private static async Task<IResult> Command<TBody>(HttpContext ctx, string operation, Guid? target, bool idempotent, Func<TBody, Func<CancellationToken, Task>?>? lockFor,
+    internal static async Task<IResult> Command<TBody>(HttpContext ctx, string operation, Guid? target, bool idempotent, Func<TBody, Func<CancellationToken, Task>?>? lockFor,
         Func<ActorContext, TBody, EqResolution, CancellationToken, Task<CommandOutcome>> run, Func<CancellationToken, Task<object>>? current = null) where TBody : class
     {
         try

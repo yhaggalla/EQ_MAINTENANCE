@@ -13,6 +13,8 @@ var command = args.Length > 0 ? args[0].ToLowerInvariant() : "help";
 var varName = defaultVar;
 var root = Directory.GetCurrentDirectory();
 string? dir = null;
+string? source = null;
+string? storageRoot = Environment.GetEnvironmentVariable("EqStorage__RootPath");
 var resolutions = new Dictionary<string, string>(StringComparer.Ordinal);
 for (var i = 1; i < args.Length - 1; i++)
 {
@@ -21,6 +23,8 @@ for (var i = 1; i < args.Length - 1; i++)
         case "--connection-env": varName = args[++i]; break;
         case "--root": root = Path.GetFullPath(args[++i]); break;
         case "--dir": dir = args[++i]; break;
+        case "--source": source = args[++i]; break;
+        case "--storage-root": storageRoot = args[++i]; break;
         case "--resolve":
             var parts = args[++i].Split('=', 2);
             if (parts.Length == 2) resolutions[parts[0]] = parts[1];
@@ -42,6 +46,9 @@ if (command is "help" or "-h" or "--help")
           import-parameters        import the J526A drawing-family observations (major-parameters.json + assets/reference/*.json)
           register-scene-version   register a generated scene version [--dir artifacts/models/cict-j526a-sts-scene/1]
           seed-fixtures            synthetic development fixture set (SYN-*), disposable databases only
+          import-drawings          register the supplied drawings, rasters and manuals listed in assets/reference/document-import.json
+                                   --source "Drawings and manuals" (read only) --storage-root ABSOLUTE_PATH (or EqStorage__RootPath);
+                                   checksums verified, Thumbs.db/~$* never imported, content stored once by sha256
         The connection string is read from the environment variable (default ConnectionStrings__EqMaintenance).
         Reports are printed as JSON; they contain no connection details.
         """);
@@ -126,6 +133,20 @@ try
             await DisposableGuard.EnsureDisposableAsync(connection, cts.Token);
             await using var db = NewContext();
             Console.WriteLine(JsonSerializer.Serialize(await new FixtureSeeder(db, clock).SeedAsync(runBy, cts.Token), json));
+            break;
+        }
+        case "import-drawings":
+        {
+            await DisposableGuard.EnsureDisposableAsync(connection, cts.Token);
+            if (source is null) { Console.Error.WriteLine("--source FOLDER is required."); return 2; }
+            var sourceFull = Path.GetFullPath(Path.IsPathRooted(source) ? source : Path.Combine(root, source));
+            var problems = Cict.EqMaintenance.Infrastructure.Storage.StoragePathValidator.Validate(storageRoot, sourceFull, Ref("src/Cict.EqMaintenance.Api/wwwroot"), root);
+            if (problems.Count > 0) { foreach (var p in problems) Console.Error.WriteLine(p.Replace("application content root and web root", "source folder, repository and web root")); return 2; }
+            await using var db = NewContext();
+            var store = new Cict.EqMaintenance.Infrastructure.Storage.FileSystemFileStore(storageRoot!);
+            var report = await new DrawingImporter(db, store, clock).ImportAsync(sourceFull, Ref("assets/reference/document-import.json"),
+                Ref("documents/prompt-pack/reference/drawing-register.json"), runBy, cts.Token);
+            Console.WriteLine(JsonSerializer.Serialize(report, json));
             break;
         }
         default:

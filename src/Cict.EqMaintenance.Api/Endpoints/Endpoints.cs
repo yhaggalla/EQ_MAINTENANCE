@@ -32,6 +32,9 @@ public static class EqEndpoints
         // P07: special jobs, manual operational status and the spare-part register (feature policies on every route).
         app.MapEqWork();
 
+        // P08: protected documents, job evidence and technical drawings (feature policies plus per-kind checks on every route).
+        app.MapEqFiles();
+
         foreach (var module in app.ServiceProvider.GetServices<IEndpointModule>()) module.Map(app);
 
         // Server-to-server convergence from the Portal (API_CONTRACT s5). Mapped only when enabled with a runtime credential;
@@ -58,7 +61,7 @@ public static class EqEndpoints
         app.MapFallback(SpaFallback.HandleAsync).AllowAnonymous();
     }
 
-    private static async Task<IResult> SessionAsync(HttpContext ctx, EqRequestContext eq, IOptions<EqUiOptions> ui, IClock clock)
+    private static async Task<IResult> SessionAsync(HttpContext ctx, EqRequestContext eq, IOptions<EqUiOptions> ui, IOptions<EqStorageOptions> storage, IClock clock)
     {
         var r = await eq.ResolveAsync(ctx.User, ctx.RequestAborted);
         var profile = r.Profile!; // EqSession policy guarantees a ready profile
@@ -96,7 +99,7 @@ public static class EqEndpoints
             },
             settings = new
             {
-                fleetRefreshSeconds = ui.Value.FleetRefreshSeconds, businessTimeZone = "Asia/Colombo", maxEvidenceBytes = 20 * 1024 * 1024,
+                fleetRefreshSeconds = ui.Value.FleetRefreshSeconds, businessTimeZone = "Asia/Colombo", maxEvidenceBytes = storage.Value.MaxEvidenceBytes,
                 sessionRefreshSeconds = 60, facDashboardRefreshSeconds = ui.Value.FacDashboardRefreshSeconds,
                 maxFacPhotoBytes = 10 * 1024 * 1024, maxFacPhotosPerUpdate = 5,
             },

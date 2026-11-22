@@ -21,6 +21,8 @@ export interface SendOptions {
 export interface ApiClient {
   get<T>(path: string, signal?: AbortSignal): Promise<T>;
   send<T>(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown, signal?: AbortSignal, options?: SendOptions): Promise<T>;
+  /** P08: multipart POST (work evidence). The browser sets the boundary; CSRF, Idempotency-Key and recovery as for send. */
+  upload<T>(path: string, form: FormData, signal?: AbortSignal, options?: SendOptions): Promise<T>;
 }
 
 /**
@@ -38,8 +40,9 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
     if (sendOptions?.idempotencyKey) headers['Idempotency-Key'] = sendOptions.idempotencyKey;
     const unsafe = method !== 'GET';
     let csrf: string | null = null;
+    const multipart = body instanceof FormData;
     if (unsafe) {
-      headers['Content-Type'] = 'application/json';
+      if (!multipart) headers['Content-Type'] = 'application/json';
       if (portal) {
         try {
           csrf = await portal.getCsrf();
@@ -57,7 +60,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
         credentials: 'same-origin',
         cache: 'no-store',
         signal: signal ?? null,
-        body: unsafe && body !== undefined ? JSON.stringify(body) : null,
+        body: unsafe && body !== undefined ? (multipart ? body : JSON.stringify(body)) : null,
       });
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') throw e;
@@ -97,5 +100,6 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
   return {
     get: (path, signal) => request('GET', path, undefined, signal, true),
     send: (method, path, body, signal, sendOpts) => request(method, path, body, signal, true, sendOpts),
+    upload: (path, form, signal, sendOpts) => request('POST', path, form, signal, true, sendOpts),
   };
 }

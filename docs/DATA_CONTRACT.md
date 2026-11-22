@@ -1159,3 +1159,12 @@ No schema change: the P06 migration already holds every P07 table (D-275); `dotn
 - Locks (s5.1, s8): job commands lock `eq.Job`, status commands `eq.Equipment`, register commands and line commits `eq.PartPosition` (ascending SQL Server uniqueidentifier order), each with UPDLOCK, HOLDLOCK until commit. Unique-index backstops translate to 409 `installation_changed` (event sequence, one open serialized item) and 422 `duplicate_position` (committed line per job and position).
 - DateTime values are read back as UTC kind (D-286); stored values and the schema are unchanged.
 
+
+## P08 implementation notes (22 November 2026)
+
+Migration `20261122072925_ProtectedDocumentsAndEvidence` adds `Document`, `DocumentLink` and `JobAttachment` (reviewed SQL and rollback in `docs/evidence/P08/migration/`) and allows import batch kind `drawings`. Choices (D-302..D-311):
+- Document kinds: `sourceDrawing`, `sourceManual`, `referencePhoto`, `workEvidence`, `modelAsset`, `facPhoto`, `facPhotoThumbnail`. UQ `(Kind, Sha256)` filtered to the three reference kinds; storage key unique; `SourceRelativePath` (relative to the import source folder) instead of any absolute path; CHECK: uploaded by a profile or an import batch.
+- DocumentLink: `TargetKey` `''` and `PdfPage` `0` stand for "none" so `UQ (DocumentId, TargetType, TargetId, TargetKey, PdfPage)` holds; `sceneNode` links use `TargetId` = scene model version and `TargetKey` = node key.
+- JobAttachment: `UQ (DocumentId)`; CHECK keeps removal fields consistent with `State`. Removal also sets `Document.State = removed`; content is retained.
+- s9 history as implemented: see API notes and D-310 (equipment scope includes jobs with committed lines on its positions; voided lines in scope are returned as `supersededLines`).
+- s12 `import-drawings`: driven by `assets/reference/document-import.json` (D-304), checksums verified, excluded files never imported, unresolved citations reported (D-305).

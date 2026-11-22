@@ -57,6 +57,11 @@ builder.Services.AddScoped<InstallationEngine>();
 builder.Services.AddScoped<SparePartRegister>();
 builder.Services.AddScoped<JobWork>();
 builder.Services.AddScoped<StatusWork>();
+// P08: protected documents, work evidence and scoped history. ProtectedFiles is the shared write/read path P08B reuses for FAC photos.
+builder.Services.AddSingleton<Cict.EqMaintenance.Infrastructure.Files.ProtectedFiles>();
+builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.Files.EvidenceWork>();
+builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.Files.DocumentRead>();
+builder.Services.AddScoped<HistoryQuery>();
 
 // ---- Authentication: the shared Portal cookie (CictEng.Auth, audience urn:cict-eng:eq-maintenance) is the only scheme ----
 builder.Services.AddEqSharedAuthentication(builder.Configuration);

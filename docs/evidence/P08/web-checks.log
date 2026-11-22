@@ -1,0 +1,25 @@
+== typecheck
+> eq-web@0.1.0 typecheck
+> tsc --noEmit
+
+== lint
+
+> eq-web@0.1.0 lint
+> eslint .
+
+== test
+ Test Files  8 passed (8)
+      Tests  118 passed (118)
+== build:host
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 2.90s[39m
+== check:bundle
+
+> eq-web@0.1.0 check:bundle
+> node scripts/check-bundle.mjs
+
+check-bundle: 4 files scanned in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\wwwroot, 0 failure(s)

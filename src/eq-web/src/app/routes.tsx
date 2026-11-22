@@ -7,6 +7,8 @@ import { NotFoundState } from './states';
 import { EquipmentDetailPage, EquipmentListPage } from '../admin/EquipmentPages';
 import { ModelDetailPage, ModelsPage } from '../admin/ModelPages';
 import { AccessPage, AdminLayout, AuditPage, CataloguePage, SparePartsPage } from '../admin/OtherPages';
+import { DocumentPage } from '../files/FileViews';
+import { HistoryPart } from '../jobs/HistoryPart';
 import { JobDetailPage } from '../jobs/JobDetailPage';
 import { SparePartsPart } from '../jobs/SparePartsPart';
 import { SpecialJobsPart } from '../jobs/SpecialJobsPart';
@@ -88,7 +90,10 @@ export function buildRoutes(banner?: ReactNode): RouteObject[] {
         // P07: the three EQ Jobs parts on real data (the server enforces eq.jobs.view / eq.work / eq.work.admin on every call).
         { path: 'eq/jobs/spare-parts', element: <JobsGate><SparePartsPart /></JobsGate> },
         { path: 'eq/jobs/special', element: <JobsGate><SpecialJobsPart /></JobsGate> },
+        // P08: scoped history (Jobs-tab data; the crane view's Open in Jobs links here) and the protected file preview.
+        { path: 'eq/jobs/special/history', element: <JobsGate><HistoryPart /></JobsGate> },
         { path: 'eq/jobs/special/:jobId', element: <JobsGate><JobDetailPage /></JobsGate> },
+        { path: 'eq/files/:documentId', element: <DocumentPage /> },
         { path: 'eq/jobs/status', element: <JobsGate><StatusPart /></JobsGate> },
         ...['eq/jobs/daily', 'eq/jobs/daily-work', 'eq/jobs/daily-jobs', 'eq/jobs/cmms', 'jobs/daily', 'jobs/daily-work', 'jobs/daily-jobs', 'cmms', 'cmms/*'].map((path) => ({ path, element: <RemovedRoute /> })),
         ...['admin/cmms', 'admin/cmms/*', 'admin/eq/cmms', 'admin/eq/cmms/*', 'admin/eq/sync', 'admin/eq/sync/*'].map((path) => ({ path, element: <RemovedRoute admin /> })),

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
 import { Field, Pill, ProblemText } from '../admin/common';
 import { KIND_LABEL, WORK_KEY, WorkUnavailable, query, useEquipmentList, useWork, useWorkCommand, useWorkRights } from './common';
+import { historyLink } from './HistoryPart';
 import type { JobDetail, JobSummary, Selectable, TargetLevel } from './types';
 
 const COLUMNS = [['pending', 'Pending'], ['current', 'Current'], ['completed', 'Completed']] as const;
@@ -52,6 +53,7 @@ export function SpecialJobsPart() {
             <Field label="Kind"><select value={filter.kind} onChange={(e) => set({ kind: e.target.value })}><option value="">All kinds</option><option value="repair">Repair</option><option value="replacement">Replacement</option><option value="project">Project</option></select></Field>
             <Field label="Search number, title or equipment"><input value={filter.q} maxLength={100} onChange={(e) => set({ q: e.target.value })} /></Field>
             <label className="admin-check"><input type="checkbox" checked={filter.includeCancelled} onChange={(e) => set({ includeCancelled: e.target.checked })} /> Include cancelled</label>
+            <Link className="btn" to={filter.equipmentId ? historyLink(filter.equipmentId) : '/eq/jobs/special/history'}>Scoped history</Link>
             {rights.write ? <button type="button" className="btn btn-primary" onClick={() => setAdding(!adding)}>{adding ? 'Close' : 'Add special job'}</button> : <Pill tone="muted">Read-only</Pill>}
           </div>
           {adding ? <CreateJob defaultEquipment={filter.equipmentId} onClose={() => setAdding(false)} /> : null}

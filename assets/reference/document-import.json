@@ -1,0 +1,441 @@
+{
+  "schemaVersion": 1,
+  "description": "Explicit list of supplied reference files imported by AdminCli import-drawings into protected storage (P08). Paths are relative to the operator-supplied source folder; nothing outside this list is imported. Thumbs.db, ~$* and other non-source files are never imported.",
+  "drawingRegister": {
+    "path": "documents/prompt-pack/reference/drawing-register.json",
+    "sha256": "33f52b10ddc56ed56580b52bd4409dabd002018e03e64a8c944d15ba39857f01"
+  },
+  "familyModelCode": "CICT-J526A-STS",
+  "documents": [
+    {
+      "path": "As-bulit drawing/AS-bulit drawing list.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": null,
+      "title": "Drawing register",
+      "pages": 2,
+      "sha256": "60265fe8bd338331deac84593d65b0cb966efb0e6e2b23999b3c3f92ae943a5d",
+      "registerFile": "AS-bulit drawing list.pdf"
+    },
+    {
+      "path": "As-bulit drawing/cover.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": null,
+      "title": "CICT 12 STS cranes cover",
+      "pages": 1,
+      "sha256": "3faa6ffbb90f947fa3aa80a9dc4e2db28d442fcd2920f94069f3602700e91ff2",
+      "registerFile": "cover.pdf"
+    },
+    {
+      "path": "As-bulit drawing/DT1500F.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "DT1500F",
+      "title": "Spreader trailer",
+      "pages": 1,
+      "sha256": "f64718498d46361d4c1d5acc114643a715d05826693d63cf9f99333cf7a588f4",
+      "registerFile": "DT1500F.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A00（structure parameters）.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A00",
+      "title": "Crane general arrangement and subsidiary list",
+      "pages": 2,
+      "sha256": "1a971b8e394c7b7e99c9d39f5a5c5fce75625e54a5c14592ff9de416e14ff1ea",
+      "registerFile": "J526A00（structure parameters）.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A0100.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A0100",
+      "title": "General structure",
+      "pages": 64,
+      "sha256": "7a8e10915aa4b852e10e5a517d9486acd1693e9908d761915569083afee00340",
+      "registerFile": "J526A0100.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A0200.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A0200",
+      "title": "Trolley arrangement",
+      "pages": 7,
+      "sha256": "f5418e335b514fadf57c5d2970863766e7d0668df626c5da9c34946cfe5f0503",
+      "registerFile": "J526A0200.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A0300.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A0300",
+      "title": "Main hoist drive",
+      "pages": 4,
+      "sha256": "ab060092009b983df95db3f0173dc8ca768f14fd41c0860d5a873569ed8468b1",
+      "registerFile": "J526A0300.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A0400.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A0400",
+      "title": "Trolley drive",
+      "pages": 4,
+      "sha256": "af5adef3c437963ea52fba5229cdfbac4a8a8e7e84d5eb253844ff4b0cb34289",
+      "registerFile": "J526A0400.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A0500.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A0500",
+      "title": "Boom hoist drive",
+      "pages": 4,
+      "sha256": "a45a716a6d32c1ab0852c06f253d3b7dd5e5b1187fad073c1d9c97be2dce173c",
+      "registerFile": "J526A0500.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A0600.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A0600",
+      "title": "Gantry drive",
+      "pages": 5,
+      "sha256": "8b851e13d3e784aaedac6ab45d7e4b31ec78b87133ecd93e0817a6cc1e60a0bc",
+      "registerFile": "J526A0600.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A1000.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A1000",
+      "title": "Anti-snag and trim/list/skew device",
+      "pages": 2,
+      "sha256": "0a45524f5321689d27cae58114c9b7d10352716b77dc110ba3cf12d4518fbd6e",
+      "registerFile": "J526A1000.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A1200.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A1200",
+      "title": "Headblock",
+      "pages": 1,
+      "sha256": "cd0adb51080b4e4d9cf1ac5de60cc274e57c06ad54d987a0bf85f8eb7fc109c7",
+      "registerFile": "J526A1200.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A1300.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A1300",
+      "title": "Cargo beam",
+      "pages": 1,
+      "sha256": "275c6924d85f66b812ba97a1b5a7cc24428144cd08070cd0bf7fefc12f942511",
+      "registerFile": "J526A1300.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A1400.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A1400",
+      "title": "Emergency drive",
+      "pages": 1,
+      "sha256": "a3fc4a8952b40a3bf332bf9fffe50c3327119ac6b562cb9625549f3bfa8b7d68",
+      "registerFile": "J526A1400.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A1500.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A1500",
+      "title": "Rope re-reeving device",
+      "pages": 1,
+      "sha256": "436d8126e8dbdbaddd26479e83af0c3eb02816ccc5f2b8c59677f2e8bb7425d1",
+      "registerFile": "J526A1500.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A1600.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A1600",
+      "title": "Machinery-house service crane",
+      "pages": 1,
+      "sha256": "5012995288c4da2ed520acdf6a3d30d8722ec8ec1fef277aceded87fa0afdfe2",
+      "registerFile": "J526A1600.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A2000.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A2000",
+      "title": "Main hoist reeving",
+      "pages": 2,
+      "sha256": "0420721a0271b5ebd39cdee1a562234a5844ee684f97de5cac7a941d7a80bc47",
+      "registerFile": "J526A2000.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A2100.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A2100",
+      "title": "Trolley reeving",
+      "pages": 3,
+      "sha256": "69a449ae4de6ea46529300a11a01f7f155240c1aa16a6c2d1d7fcdbe8714d1ad",
+      "registerFile": "J526A2100.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A2200.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A2200",
+      "title": "Catenary trolley reeving",
+      "pages": 5,
+      "sha256": "36b7ce1d4af9ec51f5b82340c524c4d80b134f2b7f06ff195bbc90c68bff9c02",
+      "registerFile": "J526A2200.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A2300.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A2300",
+      "title": "Boom reeving",
+      "pages": 6,
+      "sha256": "be266414842412d4e39372ce1e9b3bc790aa6bfbf48f48d158fe5d54e8f6a087",
+      "registerFile": "J526A2300.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A3000.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A3000",
+      "title": "Machinery house",
+      "pages": 2,
+      "sha256": "04e7166f4d6abe7ff5bc2c9737c4fba83b56a306e7918f664aa5a45d1c0aabc2",
+      "registerFile": "J526A3000.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A3100.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A3100",
+      "title": "Operator cabin",
+      "pages": 1,
+      "sha256": "ad5b03d3670e5956fc70f8ddadc366cd8b8e5a5adff7d288ced7d990d5ae93d6",
+      "registerFile": "J526A3100.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A3200.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A3200",
+      "title": "Boom cabin",
+      "pages": 2,
+      "sha256": "94d59f8dcf78de130c15598a093378ebcfd1d3247f920accf39b149d433fc21b",
+      "registerFile": "J526A3200.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A3300.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A3300",
+      "title": "Checker cabin",
+      "pages": 1,
+      "sha256": "bf654fd0b9757e15b935912f37ceac2a0fff653da6364435310358c644d33c56",
+      "registerFile": "J526A3300.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A4000.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A4000",
+      "title": "High-voltage cable reel",
+      "pages": 1,
+      "sha256": "e2cd762a06f89989e2a0a4110fd9683a071a43e8d00fb6f456901a610c4d9be0",
+      "registerFile": "J526A4000.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A5000.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A5000",
+      "title": "Platforms and stairs",
+      "pages": 18,
+      "sha256": "3d131d9b5329dc90a9158d39e3147db22a89a43c7578759a31e7e3799e6e6295",
+      "registerFile": "J526A5000.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A5100.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A5100",
+      "title": "Elevator",
+      "pages": 1,
+      "sha256": "94245884d5a2c68b454398ab7458bd610bf498ddba24b0fafa44bfa6e50ea489",
+      "registerFile": "J526A5100.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A6000.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A6000",
+      "title": "Anchor device",
+      "pages": 1,
+      "sha256": "fe48bc5a10f9b8e578ed7fda81be4f4f874526a02db20b2f5316cf00e3aabeea",
+      "registerFile": "J526A6000.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A6100.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A6100",
+      "title": "Tie-down device",
+      "pages": 1,
+      "sha256": "68cc61de9df71d952dec6d184427a714ddcb5fb8194db6e93892c5332f42c98a",
+      "registerFile": "J526A6100.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A6200.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A6200",
+      "title": "Boom stowage device",
+      "pages": 1,
+      "sha256": "4a7ee0f0ce0303c67e64a063a4af50def683b886de1d67645a76802bb4d83035",
+      "registerFile": "J526A6200.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A6300.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A6300",
+      "title": "Boom anti-collision",
+      "pages": 1,
+      "sha256": "8a7bbd5026395ad51ee8e1c299cdc8d90844fcf5773ffbda20c91c3ddfda1b02",
+      "registerFile": "J526A6300.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A7000.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A7000",
+      "title": "Air compressor",
+      "pages": 1,
+      "sha256": "ea2b02bf39c0e2f1a1a0a1708a3bbbd135f2c94abcec955f8d23f2fd8bbd2b31",
+      "registerFile": "J526A7000.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A7100.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A7100",
+      "title": "Outdoor service crane",
+      "pages": 1,
+      "sha256": "f128ca341a3b6e389074ecf58f72092b38f764670d0f4cb9bbe676255d8b66bd",
+      "registerFile": "J526A7100.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A7300.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A7300",
+      "title": "Nameplate arrangement",
+      "pages": 1,
+      "sha256": "1c41356cf8dde5562b0c9870453daadb0b169eb4d9401a6ece65378399bfffc5",
+      "registerFile": "J526A7300.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A7400.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526A7400",
+      "title": "Limit-switch arrangement",
+      "pages": 4,
+      "sha256": "764474f3c92494530a3f2a27070cbf38d1fff382f632c5e8378b92f6dfea79e8",
+      "registerFile": "J526A7400.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526AM00.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "J526AM00",
+      "title": "Embedded parts",
+      "pages": 1,
+      "sha256": "17791dd52dd675d8819701a1a0792d97c62fa94806b5137f185ba9f0384f5d51",
+      "registerFile": "J526AM00.pdf"
+    },
+    {
+      "path": "As-bulit drawing/Sheave.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "ZT2-013069",
+      "title": "Sheave component drawings",
+      "pages": 6,
+      "sha256": "0db00274f7f8897b8a198f9e178a262ce1a7e1d84b3688fb7abed0e72d1095c7",
+      "registerFile": "Sheave.pdf"
+    },
+    {
+      "path": "As-bulit drawing/ZT2-015022 - Trolley wheel.pdf",
+      "kind": "sourceDrawing",
+      "drawingNumber": "ZT2-015022",
+      "title": "Trolley wheel",
+      "pages": 1,
+      "sha256": "57e3e967d132c2078f08c5b020ca3eaffa404acbb1bb3c97afbee952e7f65124",
+      "registerFile": "ZT2-015022 - Trolley wheel.pdf"
+    },
+    {
+      "path": "As-bulit drawing/J526A00_002.jpg",
+      "kind": "referencePhoto",
+      "drawingNumber": "J526A00",
+      "title": "General arrangement raster (JPEG)",
+      "pages": null,
+      "sha256": "30270c03744d53552776493ae28a8ca6ace35cb92094d88e9aadaf3165c1b7f3",
+      "registerFile": null
+    },
+    {
+      "path": "As-bulit drawing/J526A00_002.png",
+      "kind": "referencePhoto",
+      "drawingNumber": "J526A00",
+      "title": "General arrangement raster (PNG)",
+      "pages": null,
+      "sha256": "02ece01c8869f9ff9b9cfb0c8d819ffd48053a1ebb8b7c99ddec954f7f3f8a39",
+      "registerFile": null
+    },
+    {
+      "path": "As-bulit drawing/QC JPEG.jpg",
+      "kind": "referencePhoto",
+      "drawingNumber": null,
+      "title": "QC drawing-set raster (JPEG)",
+      "pages": null,
+      "sha256": "088342f01c1a8ffdb30bab675e04ef955d067a3233362852cf2f532a0e73286d",
+      "registerFile": null
+    },
+    {
+      "path": "As-bulit drawing/QC PNG.png",
+      "kind": "referencePhoto",
+      "drawingNumber": null,
+      "title": "QC drawing-set raster (PNG)",
+      "pages": null,
+      "sha256": "c1295a74efb517731b16a198fd6cf18697f1edeef2c216c896d09b973af51e41",
+      "registerFile": null
+    },
+    {
+      "path": "Mechanical manual/2 Chapter 1 Brief introduction-ok.pdf",
+      "kind": "sourceManual",
+      "drawingNumber": "ZPMC-MM-CH1",
+      "aliases": [],
+      "title": "Maintenance Manual for CICT 12 STS Cranes (mechanical), ch.1 Brief introduction",
+      "pages": 33,
+      "sha256": "a9a9d0f81c75648e31dea39b2a79912630a8082820415dcf132cf798c3453616",
+      "registerFile": null
+    },
+    {
+      "path": "Mechanical manual/3 Chapter2  Crane maintenance instructions.pdf",
+      "kind": "sourceManual",
+      "drawingNumber": "ZPMC-MM-CH2",
+      "aliases": [],
+      "title": "Maintenance Manual for CICT 12 STS Cranes (mechanical), ch.2 Crane maintenance instructions",
+      "pages": 72,
+      "sha256": "6168d9553a75ba74c5f1c50924eee1e2dcf4829ef2d922cfcef8a11c8ecbda12",
+      "registerFile": null
+    },
+    {
+      "path": "Mechanical manual/5 chapter 4  Wire rope.pdf",
+      "kind": "sourceManual",
+      "drawingNumber": "ZPMC-MM-CH4",
+      "aliases": [],
+      "title": "Maintenance Manual for CICT 12 STS Cranes (mechanical), ch.4 Wire rope",
+      "pages": 52,
+      "sha256": "60fe06d97a79c3b9ac1c2270d425e6b1eb6da8a99a84bb4e413d11a997e41b75",
+      "registerFile": null
+    },
+    {
+      "path": "Mechanical manual/6 Chapter5 Maintenance Instruction of Hydraulic System.pdf",
+      "kind": "sourceManual",
+      "drawingNumber": "ZPMC-MM-CH5",
+      "aliases": [],
+      "title": "Maintenance Manual for CICT 12 STS Cranes (mechanical), ch.5 Hydraulic system",
+      "pages": 30,
+      "sha256": "6c3bde6c0571963868525e54fbe0dcf39b72383c2d4f45a8a4e7752bd7bf1bc9",
+      "registerFile": null
+    },
+    {
+      "path": "Cavotec manual for QC/SC-121216-ME2a - Manual T5.1 NCC(2x5kW).4 VM922-38G KV26-4S-FC-R + BD5000N.pdf",
+      "kind": "sourceManual",
+      "drawingNumber": "CAVOTEC-SC-121216-ME2a",
+      "aliases": [
+        "SC-121216-ME2a"
+      ],
+      "title": "Cavotec instruction manual, motorised cable reel T5.1 (spreader cable reel)",
+      "pages": 144,
+      "sha256": "af31054ee0a042973130adeb5ded0026387fa3c7d9a7fddb28e6c6895e1fb7f7",
+      "registerFile": null
+    }
+  ]
+}

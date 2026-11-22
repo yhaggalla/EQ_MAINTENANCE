@@ -7,7 +7,7 @@ namespace Cict.EqMaintenance.Domain.Audit;
 public sealed class ReferenceImportBatch
 {
     public Guid Id { get; set; }
-    /// <summary>mechanisms | equipmentTypes | parameters | sceneVersion | fixtures.</summary>
+    /// <summary>mechanisms | equipmentTypes | parameters | sceneVersion | fixtures | drawings (P08).</summary>
     public string Kind { get; set; } = "";
     public string SourceName { get; set; } = "";
     public string SourceSha256 { get; set; } = "";

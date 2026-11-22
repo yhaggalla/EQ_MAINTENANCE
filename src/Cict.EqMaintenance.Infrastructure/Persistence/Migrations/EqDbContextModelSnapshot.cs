@@ -262,7 +262,7 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
 
                     b.ToTable("ReferenceImportBatch", "eq", t =>
                         {
-                            t.HasCheckConstraint("CK_ImportBatch_Kind", "[Kind] IN ('mechanisms', 'equipmentTypes', 'parameters', 'sceneVersion', 'fixtures')");
+                            t.HasCheckConstraint("CK_ImportBatch_Kind", "[Kind] IN ('mechanisms', 'equipmentTypes', 'parameters', 'sceneVersion', 'fixtures', 'drawings')");
 
                             t.HasCheckConstraint("CK_ImportBatch_Outcome", "[Outcome] IN ('applied', 'conflicts', 'noChange', 'refused')");
                         });
@@ -411,6 +411,219 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_SubDef_Origin", "[Origin] IN ('referenceImport', 'admin')");
 
                             t.HasCheckConstraint("CK_SubDef_Reserved", "[IsReserved] = 0 OR ([IsActive] = 0 AND [Name] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Files.Document", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("ByteLength")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("DrawingNumber")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<Guid?>("ImportBatchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("PageCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("SourceRelativePath")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(400)");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<Guid?>("UploadedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DrawingNumber");
+
+                    b.HasIndex("ImportBatchId");
+
+                    b.HasIndex("StorageKey")
+                        .IsUnique();
+
+                    b.HasIndex("UploadedByProfileId");
+
+                    b.HasIndex("Kind", "Sha256")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Document_ReferenceSha")
+                        .HasFilter("[Kind] IN ('sourceDrawing', 'sourceManual', 'referencePhoto')");
+
+                    b.ToTable("Document", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_Document_Kind", "[Kind] IN ('sourceDrawing', 'sourceManual', 'referencePhoto', 'workEvidence', 'modelAsset', 'facPhoto', 'facPhotoThumbnail')");
+
+                            t.HasCheckConstraint("CK_Document_Length", "[ByteLength] > 0");
+
+                            t.HasCheckConstraint("CK_Document_Origin", "[UploadedByProfileId] IS NOT NULL OR [ImportBatchId] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_Document_Sha", "LEN([Sha256]) = 64 AND [Sha256] NOT LIKE '%[^0-9a-f]%'");
+
+                            t.HasCheckConstraint("CK_Document_State", "[State] IN ('active', 'removed')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Files.DocumentLink", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ImportBatchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("PdfPage")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TargetKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ImportBatchId");
+
+                    b.HasIndex("TargetType", "TargetId", "TargetKey");
+
+                    b.HasIndex("DocumentId", "TargetType", "TargetId", "TargetKey", "PdfPage")
+                        .IsUnique();
+
+                    b.ToTable("DocumentLink", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_DocumentLink_Key", "([TargetType] = 'sceneNode' AND LEN([TargetKey]) > 0) OR ([TargetType] <> 'sceneNode' AND [TargetKey] = '')");
+
+                            t.HasCheckConstraint("CK_DocumentLink_Page", "[PdfPage] >= 0");
+
+                            t.HasCheckConstraint("CK_DocumentLink_Target", "[TargetType] IN ('equipmentModel', 'equipment', 'positionTemplate', 'partPosition', 'parameterObservation', 'sceneNode')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Files.JobAttachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Caption")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("RemovedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RemovedReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("RemovedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("ReplacementLineId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid>("UploadedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("UploadedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentId")
+                        .IsUnique();
+
+                    b.HasIndex("RemovedByProfileId");
+
+                    b.HasIndex("ReplacementLineId");
+
+                    b.HasIndex("UploadedByProfileId");
+
+                    b.HasIndex("JobId", "UploadedUtc");
+
+                    b.ToTable("JobAttachment", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_JobAttachment_Removed", "([State] = 'active' AND [RemovedUtc] IS NULL AND [RemovedByProfileId] IS NULL) OR ([State] = 'removed' AND [RemovedUtc] IS NOT NULL AND [RemovedByProfileId] IS NOT NULL AND [RemovedReason] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_JobAttachment_State", "[State] IN ('active', 'removed')");
                         });
                 });
 
@@ -2756,6 +2969,64 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Main");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Files.Document", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Audit.ReferenceImportBatch", null)
+                        .WithMany()
+                        .HasForeignKey("ImportBatchId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("UploadedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Files.DocumentLink", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Files.Document", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Audit.ReferenceImportBatch", null)
+                        .WithMany()
+                        .HasForeignKey("ImportBatchId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Files.JobAttachment", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Files.Document", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.Job", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("RemovedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Work.ReplacementLine", null)
+                        .WithMany()
+                        .HasForeignKey("ReplacementLineId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("UploadedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.EqSettings", b =>

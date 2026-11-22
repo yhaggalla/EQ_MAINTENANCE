@@ -104,6 +104,7 @@ public sealed partial class EqDbContext(DbContextOptions<EqDbContext> options) :
         });
 
         ConfigureDomain(modelBuilder);
+        ConfigureDocuments(modelBuilder);
     }
 }
 

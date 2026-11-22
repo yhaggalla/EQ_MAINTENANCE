@@ -104,7 +104,11 @@ public sealed partial class JobWork
     }
 
     // ================================================================ view builder
-    private async Task<List<object>> ViewsAsync(List<Job> jobs, bool detail, CancellationToken ct)
+    /// <param name="matching">
+    /// P08 scoped history (DATA s9): the replacement lines inside the selected scope. When given, each job also carries
+    /// <c>matchingLines</c> (its committed lines in the scope) and <c>supersededLines</c> (its voided lines in the scope, kept readable).
+    /// </param>
+    internal async Task<List<object>> ViewsAsync(List<Job> jobs, bool detail, CancellationToken ct, IReadOnlySet<Guid>? matching = null)
     {
         if (jobs.Count == 0) return [];
         var jobIds = jobs.Select(j => j.Id).ToList();
@@ -139,6 +143,9 @@ public sealed partial class JobWork
             var designated = lines.Where(l => l.State == LineStates.Committed && positions.TryGetValue(l.PartPositionId, out var pp) && pp.IsMajorSparePart).Select(l => l.PartPositionId).Distinct().ToList();
             foreach (var row in await register.RowsForPositionsAsync(designated, ct)) spare[row.PositionId] = row.View;
         }
+        // P08: work evidence (JobAttachment). Counts on every view; metadata (no storage key) on the detail view.
+        var attachments = await db.JobAttachments.AsNoTracking().Where(a => jobIds.Contains(a.JobId)).OrderBy(a => a.UploadedUtc).ThenBy(a => a.Id).ToListAsync(ct);
+        var attachmentViews = detail && attachments.Count > 0 ? await evidence.ViewsAsync(attachments, ct) : [];
         var actorIds = jobs.SelectMany(j => new[] { (Guid?)j.CreatedByProfileId, j.CompletedByProfileId, j.CancelledByProfileId }).Concat(events.Select(e => (Guid?)e.ActorProfileId)).Concat(corrections.Select(c => (Guid?)c.ActorProfileId))
             .Where(x => x != null).Select(x => x!.Value).Distinct().ToList();
         var names = await db.UserProfiles.AsNoTracking().Where(p => actorIds.Contains(p.ProfileId)).ToDictionaryAsync(p => p.ProfileId, p => p.DisplayName, ct);
@@ -202,10 +209,17 @@ public sealed partial class JobWork
                 ["priority"] = j.Priority, ["plannedOn"] = BusinessDate.Text(j.PlannedOn),
                 ["completedOn"] = j.WorkStatus == WorkStatuses.Completed ? BusinessDate.Text(j.CompletedOn) : null,
                 ["responsiblePerson"] = j.ResponsiblePerson, ["createdBy"] = Actor(j.CreatedByProfileId), ["createdUtc"] = j.CreatedUtc, ["createdOn"] = BusinessDate.Text(BusinessDate.Of(j.CreatedUtc)),
-                ["updatedUtc"] = j.UpdatedUtc, ["lineCount"] = jl.Count, ["committedLineCount"] = jl.Count(l => l.State == LineStates.Committed), ["attachmentCount"] = 0,
+                ["updatedUtc"] = j.UpdatedUtc, ["lineCount"] = jl.Count, ["committedLineCount"] = jl.Count(l => l.State == LineStates.Committed),
+                ["attachmentCount"] = attachments.Count(a => a.JobId == j.Id && a.State == Domain.Files.AttachmentStates.Active),
                 ["progressPercent"] = j.WorkStatus == WorkStatuses.Completed ? 100 : j.ProgressPercent, ["progressUpdatedOn"] = BusinessDate.Text(j.ProgressUpdatedOn), ["progressNote"] = j.ProgressNote,
                 ["showOnDashboard"] = j.ShowOnDashboard, ["reopenCount"] = j.ReopenCount,
             };
+            if (matching is not null)
+            {
+                var ordered = jl.Where(l => matching.Contains(l.Id)).OrderBy(l => l.CommittedUtc).ThenBy(l => l.Id).ToList();
+                summary["matchingLines"] = ordered.Where(l => l.State == LineStates.Committed).Select(LineView).ToList();
+                summary["supersededLines"] = ordered.Where(l => l.State == LineStates.Voided).Select(LineView).ToList();
+            }
             if (!detail) return (object)summary;
             summary["description"] = j.Description;
             summary["completion"] = j.CompletedOn is null ? null : new
@@ -226,7 +240,7 @@ public sealed partial class JobWork
                 items = System.Text.Json.JsonDocument.Parse(c.ItemsJson).RootElement.Clone(),
             }).ToList();
             summary["members"] = j.EquipmentTypeCode is { } code ? members.GetValueOrDefault(code) : null;
-            summary["attachments"] = Array.Empty<object>();
+            summary["attachments"] = attachments.Select((a, i) => (a, i)).Where(x => x.a.JobId == j.Id).Select(x => attachmentViews[x.i]).ToList();
             return summary;
         }).ToList();
     }

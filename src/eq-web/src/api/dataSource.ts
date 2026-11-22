@@ -10,6 +10,8 @@ export interface AdminClient {
    * stored response); PUT updates carry the record version in the body.
    */
   command<T>(method: 'POST' | 'PUT', path: string, body: unknown, idempotencyKey?: string): Promise<T>;
+  /** P08: multipart upload (work evidence) with an Idempotency-Key (the dialog's key, so a resubmission replays). */
+  upload?<T>(path: string, form: FormData, idempotencyKey: string): Promise<T>;
 }
 
 /**
@@ -35,6 +37,7 @@ export function createAdminClient(client: ApiClient): AdminClient {
     get: (path, signal) => client.get(path, signal),
     command: (method, path, body, idempotencyKey) =>
       client.send(method, path, body, undefined, method === 'POST' || path === '/admin/access' ? { idempotencyKey: idempotencyKey ?? newIdempotencyKey() } : undefined),
+    upload: (path, form, idempotencyKey) => client.upload(path, form, undefined, { idempotencyKey }),
   };
 }
 

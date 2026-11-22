@@ -5,6 +5,8 @@ import { ApiError } from '../api/errors';
 import { ErrorState, LoadingState } from '../app/states';
 import { Field, Pill, ProblemText, colombo } from '../admin/common';
 import { KIND_LABEL, WORK_KEY, WORK_LABEL, WorkUnavailable, useWork, useWorkCommand, useWorkRights } from './common';
+import { EvidencePart } from './EvidencePart';
+import { historyLink } from './HistoryPart';
 import { TargetPicker, targetBody, targetText } from './SpecialJobsPart';
 import type { JobDetail, LineView, PositionState, Selectable, SelectablePosition, TargetLevel } from './types';
 
@@ -38,7 +40,7 @@ export function JobDetailPage() {
       </div>
       <dl className="work-facts">
         <dt>Scope</dt><dd>{j.equipment ? j.equipment.code : `All active ${j.equipmentTypeCode} equipment`}{j.members ? ` (${j.members.map((m) => m.code).join(', ')})` : ''}</dd>
-        <dt>Target</dt><dd>{targetText(j)}</dd>
+        <dt>Target</dt><dd>{targetText(j)}{j.equipment ? <> · <Link to={historyLink(j.equipment.id, j.target.level, j.target.partPositionId ?? j.target.subInstanceId ?? j.target.mainInstanceId)}>Scoped history</Link></> : null}</dd>
         <dt>Progress</dt><dd>{j.progressPercent !== null ? `${j.progressPercent}%` : 'Not updated'}{j.progressUpdatedOn ? ` (work date ${j.progressUpdatedOn})` : ''}{j.progressNote ? `: ${j.progressNote}` : ''}</dd>
         <dt>Planned</dt><dd>{j.plannedOn ?? '-'}{j.priority ? ` · priority ${j.priority}` : ''}{j.responsiblePerson ? ` · ${j.responsiblePerson}` : ''}</dd>
         <dt>Created</dt><dd>{j.createdBy.displayName}, {colombo(j.createdUtc)}</dd>
@@ -86,6 +88,7 @@ export function JobDetailPage() {
           ))}</tbody>
         </table>
       )}
+      <EvidencePart job={j} />
       <h2>Timeline</h2>
       <ol className="work-timeline">{[...j.progress].reverse().map((e) => (
         <li key={e.id}><strong>{e.kind}</strong> {e.fromStatus && e.toStatus && e.fromStatus !== e.toStatus ? `${e.fromStatus} -> ${e.toStatus}` : ''} {e.percent !== null ? `${e.previousPercent ?? '-'}% -> ${e.percent}%` : ''} {e.businessDate ? `(work date ${e.businessDate})` : ''} · {e.actor.displayName}, {colombo(e.occurredUtc)}{e.reason ? `: ${e.reason}` : ''}</li>

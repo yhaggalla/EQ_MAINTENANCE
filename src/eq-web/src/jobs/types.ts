@@ -52,6 +52,37 @@ export interface JobDetail extends JobSummary {
   lines: LineView[]; progress: JobEvent[];
   corrections: Array<{ id: string; number: number; reason: string; actor: Actor; occurredUtc: string; items: unknown }>;
   members: Array<{ id: string; code: string }> | null;
+  attachments?: Attachment[];
+}
+
+/** P08 work evidence metadata (API_CONTRACT s4.9). No storage key or path. */
+export interface Attachment {
+  id: string; jobId: string; documentId: string; fileName: string; contentType: string; byteLength: number; sha256: string; caption: string | null;
+  replacementLineId: string | null; uploadedBy: Actor; uploadedUtc: string; state: 'active' | 'removed';
+  removal: { by: Actor; utc: string; reason: string } | null;
+}
+
+export type HistoryJob = JobDetail & { matchingLines: LineView[]; supersededLines: LineView[] };
+
+export interface InstallationEventView {
+  id: string; sequence: number; kind: string; businessDate: string | null; voided: boolean; voidedUtc: string | null; removedInstallationId: string | null;
+  removedQuantity: number | null; removedItemKnown: boolean; removedItemDescription: string | null; removedItemSerial: string | null; removedUnknown: boolean;
+  installedInstallationId: string | null; recordedUtc: string; job: { id: string; number: string } | null; mode: string | null;
+}
+
+/** P08 scoped history (API_CONTRACT s4.6, DATA s9). Echoes the selection so a late answer for another selection is ignored (HIS05). */
+export interface HistoryResponse {
+  equipmentId: string; scope: TargetLevel; targetId: string | null;
+  equipment: { id: string; code: string; name: string | null; type: string; lifecycle: string };
+  target: { level: TargetLevel; breadcrumb: Array<Crumb & { semanticKey?: string }>; isMajorSparePart: boolean; positionState: string | null };
+  counts: { openJobs: number; completedJobs: number; installationEvents: number };
+  openJobs: HistoryJob[];
+  completedJobs: { items: HistoryJob[]; nextCursor: string | null; total: number };
+  position: (PositionState & { installations: InstallationView[]; events: InstallationEventView[] }) | null;
+  installationEvents: InstallationEventView[] | null;
+  statusChanges: StatusEvent[] | null;
+  status: StatusSummary | null;
+  emptyState: 'noWorkRecorded' | null;
 }
 
 export interface EquipmentItem { id: string; code: string; name: string | null; type: string; lifecycle: string; model: string | null; commissionedOn: string | null; status: { current: OperationalStatus; sinceUtc: string; currentChangeId: string | null } }

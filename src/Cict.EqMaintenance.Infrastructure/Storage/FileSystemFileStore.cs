@@ -67,9 +67,18 @@ public sealed partial class FileSystemFileStore : IFileStore
         var path = Resolve(key);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        await using (var fs = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, useAsync: true))
-            await content.CopyToAsync(fs, ct);
-        File.Move(temp, path, overwrite: true);
+        try
+        {
+            await using (var fs = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, useAsync: true))
+                await content.CopyToAsync(fs, ct);
+            File.Move(temp, path, overwrite: true);
+        }
+        catch
+        {
+            // P08: a refused or interrupted upload (size limit, client abort) never leaves a partial file in the store.
+            try { File.Delete(temp); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            throw;
+        }
     }
 
     public Task<bool> DeleteAsync(string key, CancellationToken ct)

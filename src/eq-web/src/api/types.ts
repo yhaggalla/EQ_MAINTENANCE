@@ -21,7 +21,7 @@ export interface Session {
     defaultLanding: string | null;
   };
   capabilities: Record<string, boolean>;
-  settings: { fleetRefreshSeconds: number; businessTimeZone: string; sessionRefreshSeconds: number; facDashboardRefreshSeconds: number };
+  settings: { fleetRefreshSeconds: number; businessTimeZone: string; sessionRefreshSeconds: number; facDashboardRefreshSeconds: number; maxEvidenceBytes?: number };
   businessDate: string;
   serverTimeUtc: string;
 }
