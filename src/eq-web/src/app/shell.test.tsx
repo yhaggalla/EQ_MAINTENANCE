@@ -66,6 +66,24 @@ function portalStub(status: AccessStatus['status'], correlationId: string | null
 const unauthenticated = async (): Promise<Session> => { throw new ApiError(401, 'unauthenticated', 'x'); };
 
 describe('shell', () => {
+  it.each(['/eq/jobs/daily', '/eq/jobs/daily-work', '/eq/jobs/daily-jobs', '/jobs/daily', '/cmms/daily-jobs'])('redirects removed work link %s to retained Jobs without obsolete filters', async (path) => {
+    const router = mount(`${path}?source=cmms`, async () => MGMT);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/eq/jobs/spare-parts'));
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('resolves removed Admin links to a permitted landing for non-Admins', async () => {
+    const router = mount('/admin/eq/cmms/mappings', async () => MGMT);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/eq/fleet'));
+    expect(await screen.findByRole('heading', { name: 'EQ Fleet' })).toBeTruthy();
+  });
+
+  it('resolves removed work links for a FAC-only reader without requesting EQ work', async () => {
+    const fac = session(['eq-maintenance:fac-team'], ['fac.dashboard.view', 'fac.jobs.view'], { defaultLanding: '/fac/dashboard' });
+    const router = mount('/eq/jobs/daily', async () => fac);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/fac/dashboard'));
+  });
+
   it('shows the display name, the EQ and FAC switch, tabs and the read-only indicator for Management', async () => {
     mount('/eq/fleet', async () => MGMT);
     expect(await screen.findByRole('heading', { name: 'EQ Fleet' })).toBeTruthy();

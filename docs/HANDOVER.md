@@ -1,5 +1,53 @@
 # Handover
 
+## P07B CMMS removal and persistent manual status verification - 22 November 2026
+
+**Runtime record:** main work by a separate Codex CLI session, model `gpt-6-astra`, effort high, 09:55-10:09 (exact prompt `docs/runs/P07B-cli-20261122-095527.md`); that run exited (code 1) before the records were written. Completed by Claude Code CLI, model `claude-opus-5-5`, effort high (exact prompt `docs/runs/P07B-complete-20261122-1225.md`), which reviewed the Codex changes against the P07B prompt, re-ran the checks, refreshed stale evidence and wrote the records. An earlier Claude subagent attempt (`docs/runs/P07B-20261122-0818.md`) stopped at a usage limit before changing files. Recommended profile for P07B: Codex `gpt-6-astra` high / Claude Code `claude-opus-5-5` high (both match). No further fallback or escalation.
+
+**Outcome:** complete locally; builder checks only (no independent review). Verification reached: source and local Release package inspection, automated integration tests against disposable LocalDB databases through the real host pipeline (with an injected business clock and a second host), and a local authenticated browser walkthrough with a real host process restart and network accounting. AM03 (Isolated pulse) and retained FAC behaviour are proved at prototype level only. Not reached: independent review, target environment, production. Nothing committed, pushed, published or deployed.
+
+**Requirement IDs:** S20, S21 (with S02, S03, S08, S09, S13); AM02-AM07, JOB02, JOB13, history and authorization checks. Decisions D-297..D-301.
+
+### What changed
+
+- **Removed links** (`src/eq-web/src/app/routes.tsx`): saved Daily work / CMMS / sync links redirect to `/eq/jobs/spare-parts` or `/admin/eq/equipment` when permitted, otherwise to the role landing; obsolete query values are dropped (D-297). No removed API exists (404).
+- **Status panel** (`src/eq-web/src/jobs/StatusPart.tsx`): no carried choice/reason across equipment, identical retry reuses its Idempotency-Key, changed payload gets a new one, board refresh after closing (D-298).
+- **Reactivation** (`src/Cict.EqMaintenance.Infrastructure/Admin/FleetAdmin.Equipment.cs`): invalid status reason is 422 `validation_failed` instead of being discarded (D-299).
+- **Tests and tools:** `tests/.../P07B/ManualStatusTests.cs` (5 tests: clocked midnight/D-142 times/due flag/job events/restart; concurrent same-key and stale commands; initialization rollback via a test-only interceptor; legacy-value rejection on registration/change/reactivation; role and Access-matrix denials plus removed routes); web tests for removed links and the status panel; architecture test allows only the D-297 redirect literals; `tools/p07b/check-removal.mjs`; `tools/p07b/manual-status-walkthrough.mjs`; `tools/p02b/check_u1_c63_model.mjs` FAC-event assertions (D-301).
+
+### Checks run and results
+
+| Check | Result |
+| --- | --- |
+| `tools/validate.ps1` | Refused as a script by this session's permission classifier; steps run individually: dotnet build 0 warnings; dotnet test 304 total, 303 passed, 1 skipped (live-token); web typecheck PASS, lint PASS, tests 111/111, build:host PASS, bundle guard 0 failures (`docs/evidence/P07B/validation-claude-rerun.log`). The Codex run's script execution also passed (`validation.log`) |
+| P07B integration tests | 5/5 (`p07b-integration.log`) |
+| Local Release publish + `node tools/p07b/check-removal.mjs tmp/p07b-publish ...` | publish exit 0; 7/7 (110 source, 78 published files) |
+| `node tools/p07b/manual-status-walkthrough.mjs docs/evidence/P07B/browser` | 30/30; 124 requests, 0 external, 0 CMMS; disposable DB dropped. Re-run by Claude because the script changed after the Codex run's result |
+| Prototype: `check_u1_c63_model.mjs` / `check_u1_c64_browser.mjs` | 58/58 (re-run) / 63/63 (Codex run) |
+| Prototype FAC: `check_p02b.mjs` H/I subset / `check_u1_c57.mjs` | 14/16 (H01, H12 stale expectations) / 18 passed then a 1920 px chart-width failure (0.83 < 0.90), reproduced; prototype unchanged by P07B |
+| Cleanup | 0 `EqMaintenanceDisposable_%` databases; no listeners on 5386/5387/9346; 5312 left running and untouched |
+
+Acceptance matrix: `docs/evidence/P07B/acceptance-matrix.md`. Report: `docs/evidence/P07B/REPORT.md`.
+
+### Changed files (EQ, uncommitted)
+
+Modified: `src/Cict.EqMaintenance.Infrastructure/Admin/FleetAdmin.Equipment.cs`, `src/eq-web/src/app/{routes.tsx, shell.test.tsx}`, `src/eq-web/src/jobs/{StatusPart.tsx, jobs.test.tsx}`, `tests/Cict.EqMaintenance.Architecture.Tests/ArchitectureTests.cs`, `tools/p02b/check_u1_c63_model.mjs`, `docs/{IMPLEMENTATION_STATUS.md, DECISIONS.md, HANDOVER.md}`, `CLAUDE.md` (status line).
+New: `tests/Cict.EqMaintenance.Api.IntegrationTests/P07B/ManualStatusTests.cs`, `tools/p07b/{check-removal.mjs, manual-status-walkthrough.mjs}`, `docs/evidence/P07B/*`, `docs/runs/P07B-*.md` (written by the orchestrator).
+
+### Open issues and impact
+
+1. Prototype FAC check drift (D-301): H01/H12 expectations and the C57 chart-width threshold no longer match the accepted prototype. Low impact on P07B; re-baseline at the next prototype-regression touch.
+2. Working-app Fleet cards (U1-C64 pulse), FAC cycles and exports are P08B-P10; re-run AM03 and FAC-event persistence there against the working app.
+3. Carried: OPENJSON compatibility level on the target SQL Server (P12); deployed G1 (P12/R05, D-269); `validate.ps1` not runnable as a script in builder sessions.
+
+### Git
+
+EQ `main` at `9e826ba` plus the uncommitted changes above. Portal untouched. Not pushed.
+
+### Next prompt
+
+**P08** Protected evidence and history.
+
 ## P07 EQ special jobs, manual status and spare-part register - 22 November 2026
 
 **Runtime record:** client Claude Code subagent eq-build-opus-high, model claude-opus-5-5, effort high (per agent definition). Recommended profile for P07: Claude Code claude-opus-5-5 high (matches). No fallback or escalation. Exact prompt: `docs/runs/P07-20261122-0724.md`.

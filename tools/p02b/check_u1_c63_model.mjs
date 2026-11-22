@@ -7,8 +7,12 @@ const persisted=new Map(), checks=[];
 const check=(name,pass,detail)=>{checks.push({name,pass:!!pass,detail});if(!pass)throw Error(name+': '+JSON.stringify(detail));};
 function boot() {
   const box=vm.createContext({console,Intl,Date,URLSearchParams,setTimeout,clearTimeout});box.window=box;
+  // This rules-only VM does not dispatch UI clicks; views-jobs registers its delegated menu listener at load time.
+  box.document={addEventListener(){},querySelectorAll(){return [];}};
   box.localStorage={getItem:k=>persisted.get(k)||null,setItem:(k,v)=>persisted.set(k,v),removeItem:k=>persisted.delete(k)};
   for(const name of ['util','catalog','params','fac-ref','fixtures','access','store','manual-status','spares','fac','dialogs','views-jobs','views-eqjobs'])vm.runInContext(fs.readFileSync('artifacts/prototypes/p02-ui/js/'+name+'.js','utf8'),box,{filename:name+'.js'});
+  // Restore the non-browser rules environment; a document without Web Locks correctly selects session-only mode in the UI.
+  delete box.document;
   box.EQ.reset();box.EQ.state.role='admin';box.EQ.access.refreshSession('C63 model check');return box;
 }
 let box=boot(),E=box.EQ;
@@ -48,6 +52,15 @@ try {
   check('AM06 another equipment remains independent',E.eq('eq-qc-demo-03').status==='readyForOps');
   const b=before();E.spares.rows('eq-qc-demo-01');E.fac.dashboard({});
   check('AM06 FAC cycle and spare-date evaluation do not change EQ status',before()===b);
+  // P07B: retained FAC operations are still prototype-only until P08B; assert their isolation explicitly.
+  const daily=E.state.D.fac.jobs.find(j=>j.freqCode==='daily'&&j.state==='active'&&!j.isOnHold&&E.fac.info(j).status!=='completed');
+  const done=E.fac.api.progress(daily.id,{kind:'doneToday',key:'p07b-daily'});
+  check('AM06 FAC Done today leaves all EQ status events unchanged',done.ok&&before()===b);
+  const undone=E.fac.api.undo(daily.id);
+  check('AM06 FAC same-day undo leaves all EQ status events unchanged',undone.ok&&before()===b);
+  const monthly=E.state.D.fac.jobs.find(j=>j.freqCode==='monthly'&&j.kind==='recurring'&&j.state==='active'&&!j.isOnHold&&E.fac.info(j).done===0);
+  const completed=E.fac.api.progress(monthly.id,{allDone:true,confirmCompletion:true,workDate:E.todayColombo(),key:'p07b-monthly'});
+  check('AM06 FAC completion and next cycle due date leave all EQ status events unchanged',completed.ok&&monthly.lastDoneOn===E.todayColombo()&&monthly.cycles.some(c=>c.state==='open')&&before()===b);
   const regCount=E.state.D.equipment.length,histCount=E.state.D.statusChanges.length;
   for(const p of [{code:'C63X',typeCode:'QC'},{code:'C63X',typeCode:'QC',status:'maintenance'},{code:'C63X',typeCode:'QC',status:'isolated',reason:''}])check('ADM01 incomplete registration atomic '+JSON.stringify(p),E.api.createEquipment(p).status===422&&E.state.D.equipment.length===regCount&&E.state.D.statusChanges.length===histCount);
   const newEq=E.api.createEquipment({code:'C63-MANUAL',typeCode:'QC',status:'isolated',reason:'Synthetic registration isolation'});

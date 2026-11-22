@@ -1,0 +1,5 @@
+Error: 1920px measured chart fills available width without text distortion: {"cards":3,"order":"proof,trend,load","sameRow":true,"height":152,"lane":392,"svgWidth":560.671875,"svgHeight":92.515625,"vw":561,"vh":93,"coverage":0.8312500122396703,"clip":false,"overflow":0,"scroll":0,"dueWeeks":8,"trendWeeks":4,"labelsFit":true,"jobs":114}
+    at check (file:///F:/CODEX/EQ_MAINTENANCE/tools/p02b/check_u1_c57.mjs:7:116)
+    at file:///F:/CODEX/EQ_MAINTENANCE/tools/p02b/check_u1_c57.mjs:57:5
+
+Node.js v24.15.0

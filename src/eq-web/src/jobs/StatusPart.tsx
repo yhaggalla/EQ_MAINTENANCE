@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError } from '../api/errors';
 import { ErrorState, LoadingState } from '../app/states';
@@ -43,7 +43,7 @@ export function StatusPart() {
             <Field label="Search code"><input value={filter.q} maxLength={32} onChange={(e) => setFilter({ ...filter, q: e.target.value })} /></Field>
             {!rights.write ? <Pill tone="muted">Read-only</Pill> : null}
           </div>
-          {open ? <StatusPanel item={open.item} mode={open.mode} onClose={() => setOpen(null)} /> : null}
+          {open ? <StatusPanel key={`${open.item.equipment.id}:${open.mode}`} item={open.item} mode={open.mode} onClose={() => { setOpen(null); void board.refetch(); }} /> : null}
           {board.isPending ? <LoadingState label="Loading equipment status" /> : board.isError ? <ErrorState error={board.error} onRetry={() => void board.refetch()} /> : (
             <table className="admin-table compact" data-testid="status-board">
               <thead><tr><th>Equipment</th><th>Status</th><th>Since (Colombo)</th><th>Recorded duration</th><th>Reason</th><th>Changed by</th><th>Related job</th><th /></tr></thead>
@@ -86,7 +86,13 @@ function StatusPanel({ item, mode, onClose }: { item: BoardItem; mode: 'update' 
   const [status, setStatus] = useState<'' | OperationalStatus>('');
   const [reason, setReason] = useState('');
   const [relatedJobId, setRelatedJobId] = useState('');
-  const save = useWorkCommand((w, body: object) => w.command('POST', `/equipment/${item.equipment.id}/status`, body), onClose);
+  // Keep the same key for an identical retry after a lost response; edited payloads are new commands.
+  const attempt = useRef<{ payload: string; key: string } | null>(null);
+  const save = useWorkCommand((w, body: object) => {
+    const payload = JSON.stringify(body);
+    if (attempt.current?.payload !== payload) attempt.current = { payload, key: crypto.randomUUID() };
+    return w.command('POST', `/equipment/${item.equipment.id}/status`, body, attempt.current.key);
+  }, onClose);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     save.mutate({ status: status || null, reason: reason || null, relatedJobId: relatedJobId || null, expectedCurrentStatusChangeId: item.status.currentChangeId });

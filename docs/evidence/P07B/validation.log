@@ -1,0 +1,74 @@
+== dotnet build (warnings as errors, NuGet audit)
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.83
+== dotnet test (domain, application, architecture, API integration + disposable LocalDB)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Domain.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Architecture.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Application.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.SharedAuthCompatibility.Tests\bin\Debug\net8.0\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64)
+skipped Cict.EqMaintenance.SharedAuthCompatibility.Tests.LiveIssuerTokenTests.Real_issuer_tokens_against_the_0_2_1_portal_validator
+  EQ_P05_LIVE_TOKENS is not set (only the P05 local run provides real issuer tokens).
+  from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.SharedAuthCompatibility.Tests\bin\Debug\net8.0\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Domain.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64) passed (2s 551ms)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Application.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64) passed (2s 727ms)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Architecture.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64) passed (3s 279ms)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.SharedAuthCompatibility.Tests\bin\Debug\net8.0\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64) passed (6s 641ms)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) passed (28s 223ms)
+
+Test run summary: Passed!
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Domain.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64) passed (2s 551ms)
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) passed (28s 223ms)
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Architecture.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64) passed (3s 279ms)
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Application.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64) passed (2s 727ms)
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.SharedAuthCompatibility.Tests\bin\Debug\net8.0\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64) passed (6s 641ms)
+
+  total: 304
+  failed: 0
+  succeeded: 303
+  skipped: 1
+  duration: 29s 141ms
+== web typecheck
+== web lint
+== web unit tests
+
+ RUN  v5.0.3 F:/CODEX/EQ_MAINTENANCE/src/eq-web
+
+(node:13012) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  7 passed (7)
+      Tests  111 passed (111)
+   Start at  10:04:44
+   Duration  40.71s (environment 65%, tests 17%, import 10%, transform 8%)
+
+== web build into the host wwwroot
+vite v8.3.3 building client environment for production...
+transforming...
+✓ 88 modules transformed.
+rendering chunks...
+computing gzip size...
+../Cict.EqMaintenance.Api/wwwroot/index.html                   0.57 kB │ gzip:   0.33 kB
+../Cict.EqMaintenance.Api/wwwroot/assets/index-CPcmBn8t.css    9.77 kB │ gzip:   2.72 kB
+../Cict.EqMaintenance.Api/wwwroot/assets/index-DUsKOyGV.js   496.55 kB │ gzip: 140.20 kB
+
+✓ built in 8.90s
+== web bundle guard (no prototype, no external references)
+check-bundle: 4 files scanned in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\wwwroot, 0 failure(s)
+
+Step                                                                                  Result Seconds
+----                                                                                  ------ -------
+dotnet build (warnings as errors, NuGet audit)                                        PASS      4.30
+dotnet test (domain, application, architecture, API integration + disposable LocalDB) PASS     30.40
+web typecheck                                                                         PASS     20.20
+web lint                                                                              PASS     30.20
+web unit tests                                                                        PASS     51.00
+web build into the host wwwroot                                                       PASS     44.20
+web bundle guard (no prototype, no external references)                               PASS      4.50
+
+VALIDATION PASSED

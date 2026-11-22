@@ -1,0 +1,623 @@
+{
+  "passed": 18,
+  "failed": 1,
+  "checks": [
+    {
+      "name": "Completed-cycle trend reconciles {}",
+      "pass": true,
+      "detail": {
+        "actual": [
+          {
+            "start": "2026-10-26",
+            "end": "2026-11-01",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 1
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-16",
+            "end": "2026-11-22",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 3
+          }
+        ],
+        "want": [
+          {
+            "start": "2026-10-26",
+            "end": "2026-11-01",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 1
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-16",
+            "end": "2026-11-22",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "Completed-cycle trend reconciles {\"discipline\":\"civil\"}",
+      "pass": true,
+      "detail": {
+        "actual": [
+          {
+            "start": "2026-10-26",
+            "end": "2026-11-01",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 1
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-16",
+            "end": "2026-11-22",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 3
+          }
+        ],
+        "want": [
+          {
+            "start": "2026-10-26",
+            "end": "2026-11-01",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 1
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-16",
+            "end": "2026-11-22",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "Completed-cycle trend reconciles {\"discipline\":\"electrical\"}",
+      "pass": true,
+      "detail": {
+        "actual": [
+          {
+            "start": "2026-10-26",
+            "end": "2026-11-01",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 0
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 0
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 0
+          },
+          {
+            "start": "2026-11-16",
+            "end": "2026-11-22",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 0
+          }
+        ],
+        "want": [
+          {
+            "start": "2026-10-26",
+            "end": "2026-11-01",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 0
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 0
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 0
+          },
+          {
+            "start": "2026-11-16",
+            "end": "2026-11-22",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "Completed-cycle trend reconciles {\"type\":\"inspection\"}",
+      "pass": true,
+      "detail": {
+        "actual": [
+          {
+            "start": "2026-10-26",
+            "end": "2026-11-01",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 1
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-16",
+            "end": "2026-11-22",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          }
+        ],
+        "want": [
+          {
+            "start": "2026-10-26",
+            "end": "2026-11-01",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 1
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-16",
+            "end": "2026-11-22",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "Completed-cycle trend reconciles {\"type\":\"service\"}",
+      "pass": true,
+      "detail": {
+        "actual": [
+          {
+            "start": "2026-10-26",
+            "end": "2026-11-01",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 0
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 0
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 0
+          },
+          {
+            "start": "2026-11-16",
+            "end": "2026-11-22",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 1
+          }
+        ],
+        "want": [
+          {
+            "start": "2026-10-26",
+            "end": "2026-11-01",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 0
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 0
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 0
+          },
+          {
+            "start": "2026-11-16",
+            "end": "2026-11-22",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "Completed-cycle trend reconciles {\"mode\":\"none\"}",
+      "pass": true,
+      "detail": {
+        "actual": [
+          {
+            "start": "2026-10-26",
+            "end": "2026-11-01",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 1
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-16",
+            "end": "2026-11-22",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 3
+          }
+        ],
+        "want": [
+          {
+            "start": "2026-10-26",
+            "end": "2026-11-01",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 1
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-16",
+            "end": "2026-11-22",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "Completed-cycle trend reconciles {\"pic\":\"unassigned\"}",
+      "pass": true,
+      "detail": {
+        "actual": [
+          {
+            "start": "2026-10-26",
+            "end": "2026-11-01",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 1
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-16",
+            "end": "2026-11-22",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 3
+          }
+        ],
+        "want": [
+          {
+            "start": "2026-10-26",
+            "end": "2026-11-01",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 1
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-16",
+            "end": "2026-11-22",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "Completed-cycle trend reconciles {\"focus\":\"overdue\"}",
+      "pass": true,
+      "detail": {
+        "actual": [
+          {
+            "start": "2026-10-26",
+            "end": "2026-11-01",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 1
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-16",
+            "end": "2026-11-22",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 3
+          }
+        ],
+        "want": [
+          {
+            "start": "2026-10-26",
+            "end": "2026-11-01",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 1
+          },
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 2
+          },
+          {
+            "start": "2026-11-16",
+            "end": "2026-11-22",
+            "electrical": 0,
+            "mechanical": 0,
+            "civil": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "Boundary days, future cycles and routine checks reconcile independently",
+      "pass": true
+    },
+    {
+      "name": "Historical completions remain after job deactivation",
+      "pass": true
+    },
+    {
+      "name": "Hidden jobs leave completion trend",
+      "pass": true
+    },
+    {
+      "name": "Populated mode/PIC filters {\"mode\":\"inHouse\"}",
+      "pass": true
+    },
+    {
+      "name": "Populated mode/PIC filters {\"pic\":\"Named test PIC\"}",
+      "pass": true
+    },
+    {
+      "name": "Populated mode/PIC filters {\"discipline\":\"civil\",\"type\":\"inspection\",\"mode\":\"outsource\",\"pic\":\"Named test PIC\"}",
+      "pass": true
+    },
+    {
+      "name": "Wildcard search narrows trend to the matching job",
+      "pass": true
+    },
+    {
+      "name": "No matches return four explicit zero weeks",
+      "pass": true
+    },
+    {
+      "name": "Dashboard feature denial still protects trend",
+      "pass": true
+    },
+    {
+      "name": "1920px three cards retain chart/data and do not grow",
+      "pass": true,
+      "detail": {
+        "before": {
+          "w": 986.65625,
+          "h": 152
+        },
+        "after": {
+          "cards": 3,
+          "order": "proof,trend,load",
+          "sameRow": true,
+          "height": 152,
+          "lane": 392,
+          "svgWidth": 560.671875,
+          "svgHeight": 92.515625,
+          "vw": 561,
+          "vh": 93,
+          "coverage": 0.8312500122396703,
+          "clip": false,
+          "overflow": 0,
+          "scroll": 0,
+          "dueWeeks": 8,
+          "trendWeeks": 4,
+          "labelsFit": true,
+          "jobs": 114
+        }
+      }
+    },
+    {
+      "name": "1920px measured chart fills available width without text distortion",
+      "pass": false,
+      "detail": {
+        "cards": 3,
+        "order": "proof,trend,load",
+        "sameRow": true,
+        "height": 152,
+        "lane": 392,
+        "svgWidth": 560.671875,
+        "svgHeight": 92.515625,
+        "vw": 561,
+        "vh": 93,
+        "coverage": 0.8312500122396703,
+        "clip": false,
+        "overflow": 0,
+        "scroll": 0,
+        "dueWeeks": 8,
+        "trendWeeks": 4,
+        "labelsFit": true,
+        "jobs": 114
+      }
+    }
+  ],
+  "errors": []
+}

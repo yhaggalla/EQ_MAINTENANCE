@@ -1,0 +1,13 @@
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) passed (18s 880ms)
+
+  In process file artifacts produced:
+    - F:\CODEX\EQ_MAINTENANCE\TestResults\yasas_MSI_2026-11-22_07_02_20.986991.trx
+
+Test run summary: Passed!
+  total: 5
+  failed: 0
+  succeeded: 5
+  skipped: 0
+  duration: 19s 319ms
+5/5 P07B tests: Both_statuses_survive_Colombo_midnight..., Concurrent_same_key..., Initialization_failure_rolls_back..., Registration_reactivation..., Status_history_and_commands_obey_role...

@@ -185,7 +185,8 @@ public sealed partial class FleetAdmin
         var reason = Reason(body.Reason);
         if (e.Lifecycle == Lifecycles.Active) throw EqProblemException.Conflict("equipment_active", "The equipment is already active.");
         if (!OperationalStatuses.IsValid(body.Status)) throw EqProblemException.Unprocessable("invalid_status", "Choose the status explicitly: Ready for OPS or Isolated.");
-        var statusReason = Rules.CleanText(body.StatusReason, Rules.ReasonMax, out _);
+        var statusReason = Rules.CleanText(body.StatusReason, Rules.ReasonMax, out var statusReasonError);
+        if (statusReasonError is not null) throw EqProblemException.Validation("statusReason", statusReasonError);
         if (body.Status == OperationalStatuses.Isolated && statusReason is null) throw EqProblemException.Unprocessable("reason_required", "A reason is required for Isolated.");
         var now = clock.UtcNow;
         var last = await db.OperationalStatusChanges.Where(c => c.EquipmentId == id).OrderByDescending(c => c.Sequence).FirstAsync(ct);

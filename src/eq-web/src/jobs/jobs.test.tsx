@@ -103,6 +103,51 @@ describe('EQ Jobs: Projects / Special', () => {
 });
 
 describe('EQ Jobs: EQ status', () => {
+  it('clears an unsaved choice when switching equipment and reuses only identical retry payloads', async () => {
+    const command = vi.fn(async () => { throw new ApiError(503, 'database_unavailable', 'Try again'); });
+    const status = { current: 'readyForOps', sinceUtc: '2026-11-20T00:00:00Z', currentChangeId: 'c1', reason: null, relatedJob: null, changedBy: actor, durationSeconds: 90000, source: 'manual' };
+    const items = ['01', '02'].map((n) => ({ equipment: { id: `e${n}`, code: `SYN-QC${n}`, name: null, type: 'QC' }, status, isolated: false }));
+    mount('/eq/jobs/status', client({ '/status-board': { items, counts: { active: 2, readyForOps: 2, isolated: 0 }, generatedUtc: '' }, '/jobs': { items: [] } }, command));
+    const buttons = await screen.findAllByRole('button', { name: 'Update status' });
+    fireEvent.click(buttons[0]!);
+    fireEvent.click(screen.getByRole('radio', { name: 'Isolated' }));
+    fireEvent.change(screen.getByLabelText('Reason for Isolated (required)'), { target: { value: 'QC01 fault' } });
+    fireEvent.click(buttons[1]!);
+    expect((screen.getByRole('radio', { name: 'Isolated' }) as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByLabelText('Reason (optional)') as HTMLInputElement).value).toBe('');
+    fireEvent.click(screen.getByRole('radio', { name: 'Isolated' }));
+    fireEvent.change(screen.getByLabelText('Reason for Isolated (required)'), { target: { value: 'QC02 fault' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save status' }));
+    await waitFor(() => expect(command).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Save status' }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByRole('button', { name: 'Save status' }));
+    await waitFor(() => expect(command).toHaveBeenCalledTimes(2));
+    const calls = command.mock.calls as unknown as Array<[string, string, object, string]>;
+    expect(calls[0]![1]).toBe('/equipment/e02/status');
+    expect(calls[0]![3]).toBe(calls[1]![3]);
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Save status' }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.change(screen.getByLabelText('Reason for Isolated (required)'), { target: { value: 'Revised QC02 reason' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save status' }));
+    await waitFor(() => expect(command).toHaveBeenCalledTimes(3));
+    expect(calls[2]![3]).not.toBe(calls[1]![3]);
+  });
+
+  it('refreshes a stale board when the conflict panel is closed', async () => {
+    const status = { current: 'readyForOps', sinceUtc: '2026-11-20T00:00:00Z', currentChangeId: 'c1', reason: null, relatedJob: null, changedBy: actor, durationSeconds: 90000, source: 'manual' };
+    const data = { items: [{ equipment: { id: 'e1', code: 'SYN-QC01', name: null, type: 'QC' }, status, isolated: false }], counts: { active: 1, readyForOps: 1, isolated: 0 }, generatedUtc: '' };
+    const command = vi.fn(async () => { throw new ApiError(409, 'status_changed', 'Reload'); });
+    const work = client({ '/status-board': data, '/jobs': { items: [] } }, command);
+    mount('/eq/jobs/status', work);
+    fireEvent.click(await screen.findByRole('button', { name: 'Update status' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Isolated' }));
+    fireEvent.change(screen.getByLabelText('Reason for Isolated (required)'), { target: { value: 'Fault' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save status' }));
+    await screen.findByText(/Someone changed the status meanwhile/);
+    const before = (work.get as ReturnType<typeof vi.fn>).mock.calls.filter(([p]) => p === '/status-board').length;
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect((work.get as ReturnType<typeof vi.fn>).mock.calls.filter(([p]) => p === '/status-board').length).toBeGreaterThan(before));
+  });
+
   it('offers no preselected status, needs a reason for Isolated and sends the expected current change', async () => {
     const command = vi.fn(async () => ({}));
     const status = { current: 'readyForOps', sinceUtc: '2026-11-20T00:00:00Z', currentChangeId: 'c1', reason: null, relatedJob: null, changedBy: actor, durationSeconds: 90000, source: 'manual' };
@@ -119,7 +164,7 @@ describe('EQ Jobs: EQ status', () => {
     fireEvent.change(within(form).getByLabelText('Reason for Isolated (required)'), { target: { value: 'Gearbox fault' } });
     fireEvent.click(save);
     await waitFor(() => expect(command).toHaveBeenCalled());
-    expect(command).toHaveBeenCalledWith('POST', '/equipment/e1/status', { status: 'isolated', reason: 'Gearbox fault', relatedJobId: null, expectedCurrentStatusChangeId: 'c1' });
+    expect(command).toHaveBeenCalledWith('POST', '/equipment/e1/status', { status: 'isolated', reason: 'Gearbox fault', relatedJobId: null, expectedCurrentStatusChangeId: 'c1' }, expect.any(String));
   });
 });
 

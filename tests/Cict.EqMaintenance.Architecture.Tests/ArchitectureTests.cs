@@ -70,10 +70,20 @@ public class ArchitectureTests
     [Fact]
     public void Source_contains_no_cmms_integration()
     {
-        // CMMS integration is withdrawn (revision 7). Historical URLs live only in documents and evidence, never in src.
+        // CMMS integration is withdrawn (revision 7). Only exact saved-link redirect literals are permitted (AM07);
+        // these do not call an API. Web regression tests deliberately exercise those removed links.
+        static string RuntimeText(string f)
+        {
+            var text = File.ReadAllText(f);
+            if (Path.GetRelativePath(RepoRoot(), f).Replace('\\', '/') == "src/eq-web/src/app/routes.tsx")
+                foreach (var path in new[] { "eq/jobs/cmms", "cmms", "cmms/*", "admin/cmms", "admin/cmms/*", "admin/eq/cmms", "admin/eq/cmms/*" })
+                    text = text.Replace("'" + path + "'", "''", StringComparison.Ordinal);
+            return text;
+        }
         var hits = SourceFiles(".cs", ".ts", ".tsx", ".json", ".mjs", ".css", ".html")
             .Where(f => Path.GetFileName(f) != "check-bundle.mjs") // the bundle guard names the withdrawn host to forbid it
-            .Where(f => Regex.IsMatch(File.ReadAllText(f), @"zmms\.lk|cmms", RegexOptions.IgnoreCase))
+            .Where(f => !f.EndsWith(".test.ts", StringComparison.Ordinal) && !f.EndsWith(".test.tsx", StringComparison.Ordinal))
+            .Where(f => Regex.IsMatch(RuntimeText(f), @"zmms\.lk|cmms", RegexOptions.IgnoreCase))
             .Select(f => Path.GetRelativePath(RepoRoot(), f)).ToList();
         Assert.Empty(hits);
     }

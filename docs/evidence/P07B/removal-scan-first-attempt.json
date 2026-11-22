@@ -1,0 +1,52 @@
+{
+  "generatedUtc": "2026-11-22T04:36:57.314Z",
+  "scope": "Current application source and local Release publish only; protected sources and historical records preserved",
+  "sourceFiles": 110,
+  "publishedFiles": 66,
+  "checks": [
+    {
+      "name": "No application HTTP client, hosted service or scheduler registration/type in backend",
+      "pass": true,
+      "matches": []
+    },
+    {
+      "name": "No withdrawn connector/config/schema/dependency in backend or manifests",
+      "pass": true,
+      "matches": []
+    },
+    {
+      "name": "No daily EQ list/source/automatic controls in runtime web (redirect names excluded)",
+      "pass": true,
+      "matches": []
+    },
+    {
+      "name": "Current status writes are confined to explicit equipment initialization/reactivation and StatusWork",
+      "pass": false,
+      "matches": [
+        "src/Cict.EqMaintenance.Infrastructure/Persistence/Migrations/20261121215719_CatalogueEquipmentAndAccess.cs"
+      ],
+      "writers": [
+        "src/Cict.EqMaintenance.Infrastructure/Admin/FleetAdmin.Equipment.cs",
+        "src/Cict.EqMaintenance.Infrastructure/Persistence/Migrations/20261121215719_CatalogueEquipmentAndAccess.cs",
+        "src/Cict.EqMaintenance.Infrastructure/Work/StatusWork.cs"
+      ]
+    },
+    {
+      "name": "Release files have no connector/test/prototype artifact",
+      "pass": true,
+      "matches": []
+    },
+    {
+      "name": "Published config/dependency manifests contain no CMMS requirement",
+      "pass": true,
+      "matches": []
+    },
+    {
+      "name": "Published web contains no external CMMS host",
+      "pass": true,
+      "matches": []
+    }
+  ],
+  "passed": 6,
+  "total": 7
+}

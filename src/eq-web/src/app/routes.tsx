@@ -53,6 +53,15 @@ function LandingRoute() {
   return <Landing session={useSessionContext()} />;
 }
 
+/** Removed screens have no data or actions. Send saved links to a permitted retained view. */
+function RemovedRoute({ admin = false }: { admin?: boolean }) {
+  const session = useSessionContext();
+  const feature = admin ? Feature.AdminAccess : Feature.EqJobsView;
+  return session.access.features.includes(feature)
+    ? <Navigate to={admin ? '/admin/eq/equipment' : '/eq/jobs/spare-parts'} replace />
+    : <Landing session={session} />;
+}
+
 /** Keeps saved prototype links working: old paths redirect client-side with their query values (ARCHITECTURE s6). */
 function Legacy({ to }: { to: (params: Record<string, string | undefined>) => string }) {
   const params = useParams();
@@ -81,6 +90,8 @@ export function buildRoutes(banner?: ReactNode): RouteObject[] {
         { path: 'eq/jobs/special', element: <JobsGate><SpecialJobsPart /></JobsGate> },
         { path: 'eq/jobs/special/:jobId', element: <JobsGate><JobDetailPage /></JobsGate> },
         { path: 'eq/jobs/status', element: <JobsGate><StatusPart /></JobsGate> },
+        ...['eq/jobs/daily', 'eq/jobs/daily-work', 'eq/jobs/daily-jobs', 'eq/jobs/cmms', 'jobs/daily', 'jobs/daily-work', 'jobs/daily-jobs', 'cmms', 'cmms/*'].map((path) => ({ path, element: <RemovedRoute /> })),
+        ...['admin/cmms', 'admin/cmms/*', 'admin/eq/cmms', 'admin/eq/cmms/*', 'admin/eq/sync', 'admin/eq/sync/*'].map((path) => ({ path, element: <RemovedRoute admin /> })),
 
         { path: 'fac/dashboard', element: page('FAC Dashboard', Feature.FacDashboardView, 'P09') },
         { path: 'fac/dashboard/jobs/:jobId', element: page('FAC job (read-only)', Feature.FacDashboardView, 'P09') },
