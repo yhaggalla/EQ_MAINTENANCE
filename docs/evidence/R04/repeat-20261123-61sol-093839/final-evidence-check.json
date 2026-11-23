@@ -1,0 +1,13 @@
+{
+  "checkedUtc": "2026-11-23T04:34:12.368Z",
+  "missingReportLinks": [],
+  "possibleSecretFiles": [],
+  "acceptanceStatuses": {
+    "PASS": 88,
+    "BLOCKED": 7,
+    "NOT RUN": 2
+  },
+  "harnessAssertions": 281,
+  "harnessPassed": 281,
+  "harnessFailures": []
+}

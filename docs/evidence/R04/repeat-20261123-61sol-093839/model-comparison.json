@@ -1,0 +1,31 @@
+{
+  "generatedUtc": "2026-11-23T04:16:26.468Z",
+  "glbByteIdentical": true,
+  "originalSha256": "42c80699978385c65613530b47c66e60cf32883fdc8f388469534ffa6c76c6cc",
+  "rebuiltSha256": "42c80699978385c65613530b47c66e60cf32883fdc8f388469534ffa6c76c6cc",
+  "manifestDifferentTopLevelKeys": [
+    "generator"
+  ],
+  "manifestDifferences": [
+    {
+      "key": "generator",
+      "original": {
+        "name": "eq-model-generator",
+        "version": "1.0.0",
+        "sourceCommit": "16cd8d22a584a758b0a4d8c6ee3dfdee509ad176",
+        "sourceDirty": true,
+        "three": "0.186.1",
+        "node": "v24.15.0"
+      },
+      "rebuilt": {
+        "name": "eq-model-generator",
+        "version": "1.0.0",
+        "sourceCommit": "4abd4cf37846fbf8302758b232022ea55431dbd2",
+        "sourceDirty": false,
+        "three": "0.186.1",
+        "node": "v24.15.0"
+      }
+    }
+  ],
+  "landmarksByteIdentical": true
+}

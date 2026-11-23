@@ -1,0 +1,65 @@
+[
+  {
+    "name": "fac-repairs",
+    "command": "node tmp/r04-repeat-20261123-093839/fac.mjs docs/evidence/R04/repeat-20261123-61sol-093839/fac-repairs",
+    "startedUtc": "2026-11-23T04:13:16.674Z",
+    "finishedUtc": "2026-11-23T04:14:24.818Z",
+    "exit": 0
+  },
+  {
+    "name": "guard-repairs",
+    "command": "node tmp/r04-repeat-20261123-093839/guards.mjs docs/evidence/R04/repeat-20261123-61sol-093839/guard-repairs",
+    "startedUtc": "2026-11-23T04:14:24.825Z",
+    "finishedUtc": "2026-11-23T04:15:15.167Z",
+    "exit": 0
+  },
+  {
+    "name": "admin",
+    "command": "node tools/p06/admin-walkthrough.mjs docs/evidence/R04/repeat-20261123-61sol-093839/admin",
+    "startedUtc": "2026-11-23T04:15:15.174Z",
+    "finishedUtc": "2026-11-23T04:16:21.386Z",
+    "exit": 0
+  },
+  {
+    "name": "eq-work",
+    "command": "node tools/p07/work-walkthrough.mjs docs/evidence/R04/repeat-20261123-61sol-093839/eq-work",
+    "startedUtc": "2026-11-23T04:16:21.390Z",
+    "finishedUtc": "2026-11-23T04:17:33.231Z",
+    "exit": 0
+  },
+  {
+    "name": "manual-status",
+    "command": "node tools/p07b/manual-status-walkthrough.mjs docs/evidence/R04/repeat-20261123-61sol-093839/manual-status",
+    "startedUtc": "2026-11-23T04:17:33.235Z",
+    "finishedUtc": "2026-11-23T04:18:50.619Z",
+    "exit": 0
+  },
+  {
+    "name": "files-history",
+    "command": "node tools/p08/evidence-walkthrough.mjs docs/evidence/R04/repeat-20261123-61sol-093839/files-history",
+    "startedUtc": "2026-11-23T04:18:50.624Z",
+    "finishedUtc": "2026-11-23T04:20:14.434Z",
+    "exit": 0
+  },
+  {
+    "name": "fac",
+    "command": "node tools/p08b/fac-walkthrough.mjs docs/evidence/R04/repeat-20261123-61sol-093839/fac",
+    "startedUtc": "2026-11-23T04:20:14.440Z",
+    "finishedUtc": "2026-11-23T04:21:28.300Z",
+    "exit": 0
+  },
+  {
+    "name": "dashboards",
+    "command": "node tools/p09/dashboard-walkthrough.mjs docs/evidence/R04/repeat-20261123-61sol-093839/dashboards",
+    "startedUtc": "2026-11-23T04:21:28.305Z",
+    "finishedUtc": "2026-11-23T04:22:58.186Z",
+    "exit": 0
+  },
+  {
+    "name": "qc-viewer",
+    "command": "node tools/p10/viewer-walkthrough.mjs docs/evidence/R04/repeat-20261123-61sol-093839/qc-viewer",
+    "startedUtc": "2026-11-23T04:22:58.199Z",
+    "finishedUtc": "2026-11-23T04:28:30.974Z",
+    "exit": 0
+  }
+]

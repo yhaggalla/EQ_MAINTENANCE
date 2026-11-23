@@ -1,5 +1,14 @@
 # Handover
 
+## R04 independent repeat PASS - 23 November 2026
+
+Fresh separate Codex CLI reviewed `main` at `4abd4cf` and returned **VERDICT: PASS**. All four prior findings were independently closed; no new actionable findings. Actual runtime `gpt-6.1-sol` / `high`, explicitly requested by the user in place of pack R04 `gpt-6-astra` / `xhigh`; parent verified CLI turn-context metadata. [Exact prompt](runs/R04-61sol-20261123-093839.md) · [Full report](evidence/R04/review-20261123-61sol-high.md) · [Runtime](evidence/R04/repeat-20261123-61sol-093839/runtime-profile.json).
+
+Fresh checks passed: 388 backend tests with one optional live-issuer skip, 151 web tests plus typecheck/lint/build/bundle, and 281/281 local authenticated browser assertions. Admin 23/23, EQ work 27/27, manual status 30/30, protected files/history 28/28, FAC 33/33, dashboards 47/47, QC viewer/workbook 71/71, FAC repair probes 8/8, binding/date probes 6/6 and two-QC/delayed history 8/8. All 97 permanent acceptance IDs are mapped: 88 local PASS, 7 blocked wider/manual portions and 2 release cases not run. Actual Portal/live consumers, screen-reader/manual accessibility, office-PC performance and long soak/release checks remain explicitly limited. [Evidence and driver archive](evidence/R04/repeat-20261123-61sol-093839/).
+
+Source remained unchanged during review. Cleanup found no disposable LocalDB databases, task stores, browser profiles, listeners or test hosts; prototype port 5312 was unbound before and after. Parent records this review and commits only review evidence, prompt and status records. **Next: P11. This run does not start it.** U2 follows P11; deployment G1 remains P12/R05 under D-269 and shared EQ stays disabled pending it.
+
+
 ## Repair-R04 completed locally - 23 November 2026
 
 All four R04 findings have builder verification. FAC corrections enforce the recorded daily or weekly period and retain prior values. Both running-hours completion paths use the latest work date and require a later due date. Scene activation rechecks its verified family under the equipment lock. The QC page restores the approved workbook tree and scoped search in all three current-state tabs. The group view links to equipment history and the part view links to its exact position history. [Report](evidence/Repair-R04/REPORT.md) · [Acceptance matrix](evidence/Repair-R04/acceptance-matrix.md)

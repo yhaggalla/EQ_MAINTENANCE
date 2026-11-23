@@ -1,0 +1,14 @@
+[
+  {
+    "source": "tmp/repair-r04/fac.mjs",
+    "sha256": "e114cfffd4562c5aca830af20eae33d9ffecd8bc43ce08cdbbc6746528262624",
+    "copy": "tmp/r04-repeat-20261123-093839/fac.mjs",
+    "changes": "Only disposable DB/store prefixes changed; source harness remains unchanged."
+  },
+  {
+    "source": "tmp/repair-r04/guards.mjs",
+    "sha256": "df013c4daaa0e1c086585fbc2b47a01607a9264020ee8881d0415ee4bc7ae701",
+    "copy": "tmp/r04-repeat-20261123-093839/guards.mjs",
+    "changes": "Only disposable DB/store prefixes changed; source harness remains unchanged."
+  }
+]

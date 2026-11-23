@@ -1,0 +1,37 @@
+[
+  {
+    "ProcessId": 19516,
+    "CreationDate": "2026-11-23T09:53:46.255728+05:30",
+    "CommandLine": "\"C:/Program Files/Google/Chrome/Application/chrome.exe\" --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars --no-first-run --no-default-browser-check --disable-extensions --remote-debugging-port=9376 --user-data-dir=C:\\Users\\yasas\\AppData\\Local\\Temp\\eq-p03-chrome-0efDi2 about:blank"
+  },
+  {
+    "ProcessId": 29144,
+    "CreationDate": "2026-11-23T09:53:46.921687+05:30",
+    "CommandLine": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --type=renderer --top-chrome-webui --noerrdialogs --user-data-dir=\"C:\\Users\\yasas\\AppData\\Local\\Temp\\eq-p03-chrome-0efDi2\" --no-pre-read-main-dll --remote-debugging-port=9376 --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=5 --launch-time-ticks=4051823787 --field-trial-handle=2020,i,12623588455967526926,16958381156728643641,262144 --disable-features=PaintHolding --variations-seed-version --pseudonymization-salt-handle=2024,i,7567725483199260671,14722311069204259823,4 --trace-process-track-uuid=3190708990997080739 --mojo-platform-channel-handle=4044 /prefetch:1"
+  },
+  {
+    "ProcessId": 22752,
+    "CreationDate": "2026-11-23T09:55:16.99887+05:30",
+    "CommandLine": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --type=renderer --noerrdialogs --user-data-dir=\"C:\\Users\\yasas\\AppData\\Local\\Temp\\eq-p03-chrome-0efDi2\" --no-pre-read-main-dll --remote-debugging-port=9376 --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=78 --launch-time-ticks=4141895951 --field-trial-handle=2020,i,12623588455967526926,16958381156728643641,262144 --disable-features=PaintHolding --variations-seed-version --pseudonymization-salt-handle=2024,i,7567725483199260671,14722311069204259823,4 --trace-process-track-uuid=3190709059401135716 --mojo-platform-channel-handle=7072 /prefetch:1"
+  },
+  {
+    "ProcessId": 18404,
+    "CreationDate": "2026-11-23T09:55:27.470778+05:30",
+    "CommandLine": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --type=renderer --noerrdialogs --user-data-dir=\"C:\\Users\\yasas\\AppData\\Local\\Temp\\eq-p03-chrome-0efDi2\" --no-pre-read-main-dll --remote-debugging-port=9376 --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=80 --launch-time-ticks=4152372723 --field-trial-handle=2020,i,12623588455967526926,16958381156728643641,262144 --disable-features=PaintHolding --variations-seed-version --pseudonymization-salt-handle=2024,i,7567725483199260671,14722311069204259823,4 --trace-process-track-uuid=3190709061275219414 --mojo-platform-channel-handle=7404 /prefetch:1"
+  },
+  {
+    "ProcessId": 8288,
+    "CreationDate": "2026-11-23T09:55:29.394284+05:30",
+    "CommandLine": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --type=renderer --noerrdialogs --user-data-dir=\"C:\\Users\\yasas\\AppData\\Local\\Temp\\eq-p03-chrome-0efDi2\" --no-pre-read-main-dll --remote-debugging-port=9376 --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=82 --launch-time-ticks=4154296395 --field-trial-handle=2020,i,12623588455967526926,16958381156728643641,262144 --disable-features=PaintHolding --variations-seed-version --pseudonymization-salt-handle=2024,i,7567725483199260671,14722311069204259823,4 --trace-process-track-uuid=3190709063149303112 --mojo-platform-channel-handle=4376 /prefetch:1"
+  },
+  {
+    "ProcessId": 28388,
+    "CreationDate": "2026-11-23T09:55:40.547211+05:30",
+    "CommandLine": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --type=renderer --noerrdialogs --user-data-dir=\"C:\\Users\\yasas\\AppData\\Local\\Temp\\eq-p03-chrome-0efDi2\" --no-pre-read-main-dll --remote-debugging-port=9376 --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=84 --launch-time-ticks=4165446866 --field-trial-handle=2020,i,12623588455967526926,16958381156728643641,262144 --disable-features=PaintHolding --variations-seed-version --pseudonymization-salt-handle=2024,i,7567725483199260671,14722311069204259823,4 --trace-process-track-uuid=3190709065023386810 --mojo-platform-channel-handle=7084 /prefetch:1"
+  },
+  {
+    "ProcessId": 28224,
+    "CreationDate": "2026-11-23T09:55:40.569839+05:30",
+    "CommandLine": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --type=renderer --noerrdialogs --user-data-dir=\"C:\\Users\\yasas\\AppData\\Local\\Temp\\eq-p03-chrome-0efDi2\" --no-pre-read-main-dll --remote-debugging-port=9376 --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=85 --launch-time-ticks=4165471491 --field-trial-handle=2020,i,12623588455967526926,16958381156728643641,262144 --disable-features=PaintHolding --variations-seed-version --pseudonymization-salt-handle=2024,i,7567725483199260671,14722311069204259823,4 --trace-process-track-uuid=3190709065960428659 --mojo-platform-channel-handle=5668 /prefetch:1"
+  }
+]

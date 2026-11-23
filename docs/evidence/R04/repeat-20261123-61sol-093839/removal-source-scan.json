@@ -1,0 +1,36 @@
+{
+  "generatedUtc": "2026-11-23T04:16:25.916Z",
+  "scope": "Current source and Debug host web, not a release-package acceptance",
+  "sourceFiles": 162,
+  "checks": [
+    {
+      "name": "No backend CMMS client, hosted scheduler or HTTP client",
+      "matches": [],
+      "pass": true
+    },
+    {
+      "name": "No withdrawn CMMS config/dependency/schema in runtime source",
+      "matches": [],
+      "pass": true
+    },
+    {
+      "name": "No withdrawn daily EQ UI or automatic controls",
+      "matches": [],
+      "pass": true
+    },
+    {
+      "name": "Only explicit equipment/status code writes operational status",
+      "matches": [],
+      "writers": [
+        "src/Cict.EqMaintenance.Infrastructure/Admin/FleetAdmin.Equipment.cs",
+        "src/Cict.EqMaintenance.Infrastructure/Work/StatusWork.cs"
+      ],
+      "pass": true
+    },
+    {
+      "name": "Built host web has no CMMS host",
+      "matches": [],
+      "pass": true
+    }
+  ]
+}

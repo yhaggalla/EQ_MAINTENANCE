@@ -1,0 +1,164 @@
+{
+  "jobId": "01a2069c-7380-71db-b183-c2abf9fb815d",
+  "normalNoDue": {
+    "status": 422,
+    "body": {
+      "type": "https://internal.cict/errors/next_due_required",
+      "title": "Enter the next due date after the effective completion date for a running-hours job.",
+      "status": 422,
+      "code": "next_due_required",
+      "correlationId": "00-e3d3aa98663604eb53e04efd98b029ac-24e2498f652f47a6-00",
+      "errors": {
+        "nextDueOn": [
+          "Required, after 2026-11-23."
+        ]
+      }
+    }
+  },
+  "request": {
+    "version": "AAAAAAAAhbw=",
+    "reason": "R04 synthetic quantity correction and completion",
+    "updates": [
+      {
+        "updateId": "01a2069c-73db-741e-88dd-577c5d0d333c",
+        "quantity": 2
+      }
+    ],
+    "cycle": {
+      "complete": true
+    }
+  },
+  "response": {
+    "status": 422,
+    "body": {
+      "type": "https://internal.cict/errors/next_due_required",
+      "title": "Enter the next due date after the effective completion date for a running-hours job.",
+      "status": 422,
+      "code": "next_due_required",
+      "correlationId": "00-00977f3e10121760fd8a47224d50b63b-6fca3edb64f1c1d1-00",
+      "errors": {
+        "cycle.nextDueOn": [
+          "Required, after 2026-11-23."
+        ]
+      }
+    }
+  },
+  "after": {
+    "job": {
+      "id": "01a2069c-7380-71db-b183-c2abf9fb815d",
+      "number": "FAC-00116",
+      "version": "AAAAAAAAhb0=",
+      "discipline": {
+        "code": "electrical",
+        "name": "Electrical"
+      },
+      "type": {
+        "code": "inspection",
+        "name": "Inspection",
+        "icon": "inspection"
+      },
+      "name": "R04 SYN running-hours correction probe",
+      "frequency": {
+        "code": "running-hours",
+        "label": "Running hours (next due entered at completion)"
+      },
+      "quantity": 2,
+      "kind": "recurring",
+      "pic": null,
+      "mode": null,
+      "state": "active",
+      "status": "inProgress",
+      "flags": [],
+      "holdReason": null,
+      "currentCycle": {
+        "id": "01a2069c-7381-7640-95bd-885a2543145c",
+        "version": "AAAAAAAAhbw=",
+        "basis": "rolling",
+        "periodStart": null,
+        "periodEnd": null,
+        "dueOn": null,
+        "dueBasis": "none",
+        "noDueReason": "Running hours: the next due date is entered at completion.",
+        "daysOverdue": null,
+        "dueInDays": null,
+        "completedQuantity": 1,
+        "targetQuantity": 2,
+        "progressQuantity": 1,
+        "progressTargetQuantity": 2,
+        "percent": 50,
+        "sequence": 1,
+        "awaitingConfirmation": false
+      },
+      "lastDoneOn": null,
+      "openingLastDoneOn": null,
+      "canEditLastDoneOn": true,
+      "jobPicture": null,
+      "remarks": null,
+      "origin": "user",
+      "sourceRow": null,
+      "sourceSplitIndex": null,
+      "updatedUtc": "2026-11-23T04:14:06.272Z",
+      "statusChangedUtc": "2026-11-23T04:14:06.272Z",
+      "showOnDashboard": true,
+      "doneAction": null,
+      "nextDueRequired": true,
+      "createdByProfileId": "13dbc4db-3a48-47d2-8a5f-fa8cb35b6a09",
+      "hasProgress": true
+    },
+    "timeline": [
+      {
+        "entry": "update",
+        "id": "01a2069c-73db-741e-88dd-577c5d0d333c",
+        "ordinal": 1,
+        "utc": "2026-11-23T04:14:06.272Z",
+        "who": {
+          "profileId": "13dbc4db-3a48-47d2-8a5f-fa8cb35b6a09",
+          "displayName": "admin (synthetic)"
+        },
+        "kind": "progress",
+        "quantity": 1,
+        "workDate": "2026-11-23",
+        "note": null,
+        "completesCycle": false,
+        "state": "active",
+        "undoneUtc": null,
+        "cycleSequence": 1,
+        "photos": [],
+        "canUndo": true
+      },
+      {
+        "entry": "master",
+        "id": 210,
+        "utc": "2026-11-23T04:14:06.208Z",
+        "who": {
+          "profileId": "13dbc4db-3a48-47d2-8a5f-fa8cb35b6a09",
+          "displayName": "admin (synthetic)"
+        },
+        "action": "fac.job.create",
+        "reason": null,
+        "before": null,
+        "after": {
+          "number": "FAC-00116",
+          "master": {
+            "name": "R04 SYN running-hours correction probe",
+            "disciplineId": "01a2069c-6487-7465-b2dc-548e2eca9339",
+            "typeId": "01a2069c-64a8-7858-8637-248523dc4ff1",
+            "frequencyId": "01a2069c-64e5-75fa-b254-8f8b89691e0b",
+            "quantity": 2,
+            "kind": "recurring",
+            "picProfileId": null,
+            "picName": null,
+            "mode": null,
+            "lastDoneOn": null,
+            "remarks": null
+          },
+          "dueOn": null
+        }
+      }
+    ],
+    "previousCycles": [],
+    "moreCycles": false,
+    "jobPictures": [],
+    "readOnly": false
+  }
+}

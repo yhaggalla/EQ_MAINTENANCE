@@ -1,0 +1,12 @@
+{
+  "phase": "R04",
+  "candidate": "4abd4cf37846fbf8302758b232022ea55431dbd2",
+  "client": "Separate fresh Codex CLI",
+  "threadId": "01a20697-7d81-76f0-b8e7-a9c4860755fb",
+  "requestedModel": "gpt-6.1-sol",
+  "actualModel": "gpt-6.1-sol",
+  "actualEffort": "high",
+  "verification": "turn_context metadata in the CLI rollout; parent verified after completion",
+  "exitCode": 0,
+  "verdict": "PASS"
+}

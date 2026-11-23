@@ -1,0 +1,104 @@
+{
+  "checkedUtc": "2026-11-23T04:31:17.3991406Z",
+  "candidate": "4abd4cf37846fbf8302758b232022ea55431dbd2",
+  "resources": [
+    {
+      "run": "fac-repairs",
+      "database": "EqMaintenanceDisposable_RepeatR04Fac_20261123041316",
+      "driverDropped": true,
+      "driverStorageRemoved": true,
+      "storagePath": "C:\\Users\\yasas\\AppData\\Local\\Temp\\eq-repeat-r04-fac-storage-20261123041316",
+      "storageExists": false
+    },
+    {
+      "run": "guard-repairs",
+      "database": "EqMaintenanceDisposable_RepeatR04Guard_20261123041424",
+      "driverDropped": true,
+      "driverStorageRemoved": true,
+      "storagePath": "C:\\Users\\yasas\\AppData\\Local\\Temp\\eq-repeat-r04-guard-storage-20261123041424",
+      "storageExists": false
+    },
+    {
+      "run": "admin",
+      "database": "EqMaintenanceDisposable_P06Walk_20261123041515",
+      "driverDropped": true,
+      "driverStorageRemoved": null,
+      "storagePath": "F:\\CODEX\\EQ_MAINTENANCE\\tmp\\p06-walk-storage-20261123041515",
+      "storageExists": false
+    },
+    {
+      "run": "eq-work",
+      "database": "EqMaintenanceDisposable_P07Walk_20261123041621",
+      "driverDropped": true,
+      "driverStorageRemoved": null,
+      "storagePath": "F:\\CODEX\\EQ_MAINTENANCE\\tmp\\p07-walk-storage-20261123041621",
+      "storageExists": false
+    },
+    {
+      "run": "manual-status",
+      "database": "EqMaintenanceDisposable_P07BWalk_20261123041733",
+      "driverDropped": true,
+      "driverStorageRemoved": null,
+      "storagePath": "F:\\CODEX\\EQ_MAINTENANCE\\tmp\\p07b-walk-storage-20261123041733",
+      "storageExists": false
+    },
+    {
+      "run": "files-history",
+      "database": "EqMaintenanceDisposable_P08Walk_20261123041851",
+      "driverDropped": true,
+      "driverStorageRemoved": true,
+      "storagePath": "C:\\Users\\yasas\\AppData\\Local\\Temp\\eq-p08-walk-storage-20261123041851",
+      "storageExists": false
+    },
+    {
+      "run": "fac",
+      "database": "EqMaintenanceDisposable_P08BWalk_20261123042014",
+      "driverDropped": true,
+      "driverStorageRemoved": true,
+      "storagePath": "C:\\Users\\yasas\\AppData\\Local\\Temp\\eq-p08b-walk-storage-20261123042014",
+      "storageExists": false
+    },
+    {
+      "run": "dashboards",
+      "database": "EqMaintenanceDisposable_P09Walk_20261123042128",
+      "driverDropped": true,
+      "driverStorageRemoved": true,
+      "storagePath": "C:\\Users\\yasas\\AppData\\Local\\Temp\\eq-p09-walk-storage-20261123042128",
+      "storageExists": false
+    },
+    {
+      "run": "qc-viewer",
+      "database": "EqMaintenanceDisposable_P10Walk_20261123042258",
+      "driverDropped": true,
+      "driverStorageRemoved": true,
+      "storagePath": "C:\\Users\\yasas\\AppData\\Local\\Temp\\eq-p10-walk-storage-20261123042258",
+      "storageExists": false
+    },
+    {
+      "run": "history-race",
+      "database": "EqMaintenanceDisposable_RepeatR04History_20261123042845",
+      "driverDropped": true,
+      "driverStorageRemoved": true,
+      "storagePath": "C:\\Users\\yasas\\AppData\\Local\\Temp\\eq-repeat-r04-history-storage-20261123042845",
+      "storageExists": false
+    }
+  ],
+  "knownBrowserProfiles": [
+    {
+      "path": "C:\\Users\\yasas\\AppData\\Local\\Temp\\eq-p03-chrome-0efDi2",
+      "exists": false
+    }
+  ],
+  "recentHarnessBrowserProfiles": [],
+  "remainingTaskListeners": [],
+  "remainingHostOrBrowserProcesses": [],
+  "allLocalDisposableDatabaseCount": 0,
+  "prototype5312Listeners": [],
+  "prototype5312InitiallyHadNoListener": true,
+  "trackedDiff": [],
+  "finalGitStatus": [
+    "?? docs/evidence/R04/repeat-20261123-61sol-093839/",
+    "?? docs/runs/R04-61sol-20261123-093839.md"
+  ],
+  "cleanupAction": "Read-only confirmation after each driver cleaned only its own database, store and processes. No extra resource was deleted by this check."
+}

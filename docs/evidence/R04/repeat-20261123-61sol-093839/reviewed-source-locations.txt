@@ -1,0 +1,37 @@
+src/eq-web/src/jobs/HistoryPart.tsx:61:    queryKey: [...WORK_KEY, 'history', equipmentId, qs],
+src/eq-web/src/jobs/HistoryPart.tsx:74:  // Out-of-order guard (HIS05): only an answer that echoes the current selection is shown.
+src/Cict.EqMaintenance.Infrastructure/Work/InstallationEngine.cs:193:    /// Voids an event only when it is the latest non-voided event at its position; otherwise 409 later_installation_exists with the
+src/Cict.EqMaintenance.Infrastructure/Work/InstallationEngine.cs:202:            throw new EqProblemException(409, "later_installation_exists", "A later installation is recorded at this position. Correct the later work first; history is never overwritten.")
+src/eq-web/src/fleet/EquipmentPage.tsx:203:              : valid ? <CurrentPanel key={`${selection.scope}:${selection.targetId}:${tab}`}
+src/Cict.EqMaintenance.Infrastructure/Work/HistoryQuery.cs:21:public sealed class HistoryQuery(EqDbContext db, JobWork jobs, StatusWork status)
+src/Cict.EqMaintenance.Infrastructure/Fac/FacWork.cs:351:            nextDue = ValidateCompletion(job, f, cycle, completedOn.Value, nextDueText, "nextDueOn");
+src/Cict.EqMaintenance.Infrastructure/Fac/FacWork.cs:382:    internal static void CheckPeriodDate(FacCycle cycle, DateOnly date, string field)
+src/Cict.EqMaintenance.Infrastructure/Fac/FacWork.cs:393:    internal static DateOnly? ValidateCompletion(FacJob job, FacFrequency? frequency, FacCycle cycle, DateOnly completedOn, string? nextDueText, string field)
+src/Cict.EqMaintenance.Infrastructure/Fac/FacWork.cs:395:        CheckPeriodDate(cycle, completedOn, "cycle.completedOn");
+src/Cict.EqMaintenance.Api/Endpoints/AdminEndpoints.cs:42:            .RequireAuthorization(EqPolicies.AnyFeature(Readers));
+src/Cict.EqMaintenance.Api/Endpoints/AdminEndpoints.cs:44:            .RequireAuthorization(EqPolicies.AnyFeature(Readers));
+src/Cict.EqMaintenance.Api/Endpoints/AdminEndpoints.cs:46:            .RequireAuthorization(EqPolicies.AnyFeature(Readers));
+src/Cict.EqMaintenance.Api/Endpoints/AdminEndpoints.cs:48:            .RequireAuthorization(EqPolicies.AnyFeature(Readers));
+src/Cict.EqMaintenance.Api/Endpoints/AdminEndpoints.cs:50:            .RequireAuthorization(EqPolicies.AnyFeature(EqFeatures.EqFleetView, EqFeatures.AdminAccess));
+src/Cict.EqMaintenance.Api/Endpoints/AdminEndpoints.cs:55:        var admin = api.MapGroup("/admin").RequireAuthorization(EqPolicies.Feature(EqFeatures.AdminAccess));
+src/Cict.EqMaintenance.Api/Endpoints/AdminEndpoints.cs:97:            Command<ModelAssociation>(ctx, "equipment.modelAssociation", id, true, (a, b, c) => s.SetModelAssociationAsync(a, id, b, c), c => Locks.EquipmentAsync(db, id, c)));
+src/Cict.EqMaintenance.Api/Endpoints/AdminEndpoints.cs:116:            Command<ActivateBinding>(ctx, "scene.binding.activate", id, true, (a, b, c) => s.ActivateAsync(a, id, b, c), c => Locks.EquipmentAsync(db, id, c)));
+src/Cict.EqMaintenance.Infrastructure/Admin/SceneBindingAdmin.cs:47:        await CheckModelAsync(equipmentId, versionId, ct);
+src/Cict.EqMaintenance.Infrastructure/Admin/SceneBindingAdmin.cs:158:    private async Task CheckModelAsync(Guid equipmentId, Guid versionId, CancellationToken ct)
+src/Cict.EqMaintenance.Infrastructure/Admin/SceneBindingAdmin.cs:180:        await CheckModelAsync(equipmentId, binding.SceneModelVersionId, ct);
+src/Cict.EqMaintenance.Infrastructure/ReadModels/FleetRead.cs:132:            ? QcWorkbook.Build(positions.Where(p => p.State == PositionStates.Active && activeSubs.ContainsKey(p.SubInstanceId))
+src/Cict.EqMaintenance.Infrastructure/ReadModels/FleetRead.cs:154:    private async Task<(Equipment Equipment, List<PartPosition> Positions, QcWorkbook.Branch Group)> WorkbookScopeAsync(Guid id, string? groupId, CancellationToken ct)
+src/Cict.EqMaintenance.Infrastructure/ReadModels/FleetRead.cs:168:        var tree = QcWorkbook.Build(positions.Where(p => activeSubs.ContainsKey(p.SubInstanceId)).Select(p => (p, activeSubs[p.SubInstanceId])));
+src/Cict.EqMaintenance.Infrastructure/ReadModels/FleetRead.cs:179:        if (scope == "group") (e, positions, group) = await WorkbookScopeAsync(id, groupId, ct);
+src/Cict.EqMaintenance.Infrastructure/Fac/FacAdmin.cs:71:                FacWork.CheckPeriodDate(cycle, d, "updates.workDate");
+src/Cict.EqMaintenance.Infrastructure/Fac/FacAdmin.cs:93:        var latestWorkDate = active.Max(u => (DateOnly?)u.WorkDate);
+src/Cict.EqMaintenance.Infrastructure/Fac/FacAdmin.cs:95:        var staysCompleted = wasCompleted && c?.Reopen != true;
+src/Cict.EqMaintenance.Infrastructure/Fac/FacAdmin.cs:97:        if (suppliedDate is not null && !staysCompleted && !willComplete)
+src/Cict.EqMaintenance.Infrastructure/Fac/FacAdmin.cs:104:            if (total != targetQuantity || latestWorkDate is not { } latestDate)
+src/Cict.EqMaintenance.Infrastructure/Fac/FacAdmin.cs:110:            nextDue = FacWork.ValidateCompletion(job, f, cycle, effectiveDate, c!.NextDueOn, "cycle.nextDueOn");
+src/Cict.EqMaintenance.Infrastructure/Fac/FacAdmin.cs:112:        else if (staysCompleted)
+src/Cict.EqMaintenance.Infrastructure/Fac/FacAdmin.cs:114:            completedOn = suppliedDate ?? (previousWorkDate != latestWorkDate ? latestWorkDate : cycle.CompletedOn);
+src/Cict.EqMaintenance.Infrastructure/Fac/FacAdmin.cs:117:            FacWork.CheckPeriodDate(cycle, effectiveDate, "cycle.completedOn");
+src/Cict.EqMaintenance.Infrastructure/Fac/FacAdmin.cs:123:            foreach (var update in active) FacWork.CheckPeriodDate(cycle, update.WorkDate, "updates.workDate");
+src/Cict.EqMaintenance.Infrastructure/Fac/FacAdmin.cs:166:        else if (staysCompleted && completedOn != cycle.CompletedOn)
+src/Cict.EqMaintenance.Infrastructure/Admin/Support.cs:98:public sealed class CommandRunner(EqDbContext db, IClock clock)

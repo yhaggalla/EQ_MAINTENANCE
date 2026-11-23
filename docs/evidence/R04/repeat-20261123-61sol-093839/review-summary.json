@@ -1,0 +1,594 @@
+{
+  "generatedUtc": "2026-11-23T04:33:39.934Z",
+  "runs": [
+    {
+      "name": "fac-repairs",
+      "command": "node tmp/r04-repeat-20261123-093839/fac.mjs docs/evidence/R04/repeat-20261123-61sol-093839/fac-repairs",
+      "startedUtc": "2026-11-23T04:13:16.674Z",
+      "finishedUtc": "2026-11-23T04:14:24.818Z",
+      "exit": 0,
+      "summary": {
+        "database": "EqMaintenanceDisposable_RepeatR04Fac_20261123041316",
+        "ports": {
+          "portal": 5426,
+          "host": 5427,
+          "cdp": 9386
+        },
+        "dropped": true,
+        "storageRemoved": true
+      },
+      "passed": 8,
+      "failed": [],
+      "total": 8
+    },
+    {
+      "name": "guard-repairs",
+      "command": "node tmp/r04-repeat-20261123-093839/guards.mjs docs/evidence/R04/repeat-20261123-61sol-093839/guard-repairs",
+      "startedUtc": "2026-11-23T04:14:24.825Z",
+      "finishedUtc": "2026-11-23T04:15:15.167Z",
+      "exit": 0,
+      "summary": {
+        "database": "EqMaintenanceDisposable_RepeatR04Guard_20261123041424",
+        "ports": {
+          "portal": 5430,
+          "host": 5431,
+          "cdp": 9390
+        },
+        "dropped": true,
+        "storageRemoved": true
+      },
+      "passed": 6,
+      "failed": [],
+      "total": 6
+    },
+    {
+      "name": "admin",
+      "command": "node tools/p06/admin-walkthrough.mjs docs/evidence/R04/repeat-20261123-61sol-093839/admin",
+      "startedUtc": "2026-11-23T04:15:15.174Z",
+      "finishedUtc": "2026-11-23T04:16:21.386Z",
+      "exit": 0,
+      "summary": {
+        "database": "EqMaintenanceDisposable_P06Walk_20261123041515",
+        "ports": {
+          "portal": 5386,
+          "host": 5387,
+          "cdp": 9346
+        },
+        "importTypes": "applied",
+        "importMechanisms": {
+          "outcome": "applied",
+          "created": 59,
+          "refMain": 16,
+          "refSub": 43,
+          "refActive": 41
+        },
+        "importParameters": "applied",
+        "scene": {
+          "status": "validated",
+          "nodes": 423,
+          "errors": 0
+        },
+        "dropped": true
+      },
+      "passed": 23,
+      "failed": [],
+      "total": 23
+    },
+    {
+      "name": "eq-work",
+      "command": "node tools/p07/work-walkthrough.mjs docs/evidence/R04/repeat-20261123-61sol-093839/eq-work",
+      "startedUtc": "2026-11-23T04:16:21.390Z",
+      "finishedUtc": "2026-11-23T04:17:33.231Z",
+      "exit": 0,
+      "summary": {
+        "database": "EqMaintenanceDisposable_P07Walk_20261123041621",
+        "ports": {
+          "portal": 5386,
+          "host": 5387,
+          "cdp": 9346
+        },
+        "importTypes": "applied",
+        "importMechanisms": {
+          "outcome": "applied",
+          "created": 59,
+          "refMain": 16,
+          "refSub": 43,
+          "refActive": 41
+        },
+        "importParameters": "applied",
+        "scene": {
+          "status": "validated",
+          "nodes": 423,
+          "errors": 0
+        },
+        "fixtures": {
+          "outcome": "applied",
+          "equipment": [
+            "SYN-ES01",
+            "SYN-QC01",
+            "SYN-QC02",
+            "SYN-QC03",
+            "SYN-RTG01"
+          ],
+          "positions": {
+            "SYN-ES01": 0,
+            "SYN-QC01": 388,
+            "SYN-QC02": 388,
+            "SYN-QC03": 0,
+            "SYN-RTG01": 0
+          }
+        },
+        "http": [
+          {
+            "id": "W2",
+            "name": "Same Idempotency-Key twice: 200 then 200 replayed; exactly one more installation event",
+            "status": 200,
+            "code": null,
+            "replayed": "true"
+          },
+          {
+            "id": "W3",
+            "name": "A completion prepared against the replaced item is refused (409 installation_changed); the later installation is not overwritten",
+            "status": 409,
+            "code": "installation_changed",
+            "replayed": null
+          },
+          {
+            "id": "W4",
+            "name": "A line naming a position of another equipment item is refused (422 target_not_in_equipment)",
+            "status": 422,
+            "code": "target_not_in_equipment",
+            "replayed": null
+          },
+          {
+            "id": "W5",
+            "name": "A future completion date is refused (422 date_in_future)",
+            "status": 422,
+            "code": "date_in_future",
+            "replayed": null
+          },
+          {
+            "id": "W6",
+            "name": "Completing and cancelling jobs leaves SYN-QC01 Isolated with the same status event (no job-driven change)",
+            "status": 200,
+            "code": null,
+            "replayed": null
+          },
+          {
+            "id": "W7",
+            "name": "A related job of another equipment item is refused (422 validation_failed relatedJobId)",
+            "status": 422,
+            "code": "validation_failed",
+            "replayed": null
+          },
+          {
+            "id": "W8",
+            "name": "A legacy status value is refused (422 invalid_status)",
+            "status": 422,
+            "code": "invalid_status",
+            "replayed": null
+          },
+          {
+            "id": "W9",
+            "name": "Another EQ Team user sees no Cancel action and the API refuses (403 not_job_creator)",
+            "status": 403,
+            "code": "not_job_creator",
+            "replayed": null
+          },
+          {
+            "id": "W10",
+            "name": "Admin cancels the uncompleted job of another user (200); completed work cannot be cancelled (409 job_completed)",
+            "status": 409,
+            "code": "job_completed",
+            "replayed": null
+          },
+          {
+            "id": "W11",
+            "name": "Voiding the older line while a later installation exists is refused (409 later_installation_exists)",
+            "status": 409,
+            "code": "later_installation_exists",
+            "replayed": null
+          },
+          {
+            "id": "W12",
+            "name": "Management sees the board read-only (no Add special job) and every write is refused (403 forbidden_role)",
+            "status": 403,
+            "code": "forbidden_role",
+            "replayed": null
+          },
+          {
+            "id": "W13",
+            "name": "FAC Team cannot write EQ work (403 forbidden_role)",
+            "status": 403,
+            "code": "forbidden_role",
+            "replayed": null
+          }
+        ],
+        "dropped": true
+      },
+      "passed": 27,
+      "failed": [],
+      "total": 27
+    },
+    {
+      "name": "manual-status",
+      "command": "node tools/p07b/manual-status-walkthrough.mjs docs/evidence/R04/repeat-20261123-61sol-093839/manual-status",
+      "startedUtc": "2026-11-23T04:17:33.235Z",
+      "finishedUtc": "2026-11-23T04:18:50.619Z",
+      "exit": 0,
+      "summary": {
+        "database": "EqMaintenanceDisposable_P07BWalk_20261123041733",
+        "ports": {
+          "portal": 5386,
+          "host": 5387,
+          "cdp": 9346
+        },
+        "importTypes": "applied",
+        "importMechanisms": {
+          "outcome": "applied",
+          "created": 59,
+          "refMain": 16,
+          "refSub": 43,
+          "refActive": 41
+        },
+        "importParameters": "applied",
+        "scene": {
+          "status": "validated",
+          "nodes": 423,
+          "errors": 0
+        },
+        "fixtures": {
+          "outcome": "applied",
+          "equipment": [
+            "SYN-ES01",
+            "SYN-QC01",
+            "SYN-QC02",
+            "SYN-QC03",
+            "SYN-RTG01"
+          ],
+          "positions": {
+            "SYN-ES01": 0,
+            "SYN-QC01": 388,
+            "SYN-QC02": 388,
+            "SYN-QC03": 0,
+            "SYN-RTG01": 0
+          }
+        },
+        "network": {
+          "requests": 132,
+          "origins": [
+            "http://127.0.0.1:5386"
+          ],
+          "externalRequests": 0,
+          "cmmsRequests": 0,
+          "preventiveBlock": "CMMS domains blocked before navigation; attempted requests still counted"
+        },
+        "http": [
+          {
+            "id": "X/cmms/daily-jobs",
+            "name": "Removed API unavailable: /cmms/daily-jobs",
+            "status": 404,
+            "code": "not_found",
+            "replayed": null
+          },
+          {
+            "id": "X/cmms/freshness",
+            "name": "Removed API unavailable: /cmms/freshness",
+            "status": 404,
+            "code": "not_found",
+            "replayed": null
+          },
+          {
+            "id": "X/admin/cmms",
+            "name": "Removed API unavailable: /admin/cmms",
+            "status": 404,
+            "code": "not_found",
+            "replayed": null
+          },
+          {
+            "id": "X/exports/cmms/daily-jobs",
+            "name": "Removed API unavailable: /exports/cmms/daily-jobs",
+            "status": 404,
+            "code": "not_found",
+            "replayed": null
+          },
+          {
+            "id": "X/equipment/01a206a0-31bb-7b45-afb8-8ff45f9bd6ab/status/back-to-automatic",
+            "name": "Removed API unavailable: /equipment/01a206a0-31bb-7b45-afb8-8ff45f9bd6ab/status/back-to-automatic",
+            "status": 404,
+            "code": "not_found",
+            "replayed": null
+          },
+          {
+            "id": "p07b-management",
+            "name": "Read-only role has no status action and API refuses the write",
+            "status": 403,
+            "code": "forbidden_role",
+            "replayed": null
+          },
+          {
+            "id": "p07b-facteam",
+            "name": "Read-only role has no status action and API refuses the write",
+            "status": 403,
+            "code": "forbidden_role",
+            "replayed": null
+          },
+          {
+            "id": "B9",
+            "name": "Only an explicit authorized command restores Ready for OPS",
+            "status": 201,
+            "code": null,
+            "replayed": null
+          }
+        ],
+        "dropped": true
+      },
+      "passed": 30,
+      "failed": [],
+      "total": 30
+    },
+    {
+      "name": "files-history",
+      "command": "node tools/p08/evidence-walkthrough.mjs docs/evidence/R04/repeat-20261123-61sol-093839/files-history",
+      "startedUtc": "2026-11-23T04:18:50.624Z",
+      "finishedUtc": "2026-11-23T04:20:14.434Z",
+      "exit": 0,
+      "summary": {
+        "database": "EqMaintenanceDisposable_P08Walk_20261123041851",
+        "ports": {
+          "portal": 5386,
+          "host": 5387,
+          "cdp": 9346
+        },
+        "importTypes": "applied",
+        "importMechanisms": {
+          "outcome": "applied",
+          "created": 59,
+          "refMain": 16,
+          "refSub": 43,
+          "refActive": 41
+        },
+        "importParameters": "applied",
+        "scene": {
+          "status": "validated",
+          "nodes": 423,
+          "errors": 0
+        },
+        "fixtures": {
+          "outcome": "applied",
+          "equipment": [
+            "SYN-ES01",
+            "SYN-QC01",
+            "SYN-QC02",
+            "SYN-QC03",
+            "SYN-RTG01"
+          ],
+          "positions": {
+            "SYN-ES01": 0,
+            "SYN-QC01": 388,
+            "SYN-QC02": 388,
+            "SYN-QC03": 0,
+            "SYN-RTG01": 0
+          }
+        },
+        "importDrawings": {
+          "outcome": "applied",
+          "counts": {
+            "skippedExcluded": 3,
+            "skippedUnlisted": 6,
+            "created": 47
+          },
+          "links": {
+            "equipmentModel": 47,
+            "equipment": 0,
+            "positionTemplate": 386,
+            "partPosition": 0,
+            "parameterObservation": 311,
+            "sceneNode": 431
+          },
+          "unresolved": 361,
+          "notes": []
+        },
+        "storedSources": 47,
+        "http": [
+          {
+            "id": "W1",
+            "name": "A traversal file name is refused (422 upload_invalid)",
+            "status": 422,
+            "code": "upload_invalid",
+            "replayed": null
+          },
+          {
+            "id": "W2",
+            "name": "PDF bytes labelled as a PNG are refused (415 unsupported_media_type)",
+            "status": 415,
+            "code": "unsupported_media_type",
+            "replayed": null
+          },
+          {
+            "id": "W3",
+            "name": "A 21 MiB file is refused (413 file_too_large)",
+            "status": 413,
+            "code": "file_too_large",
+            "replayed": null
+          },
+          {
+            "id": "W6",
+            "name": "Management sees and downloads the evidence (200) but has no uploader and the API refuses uploads (403 forbidden_role)",
+            "status": 403,
+            "code": "forbidden_role",
+            "replayed": null
+          },
+          {
+            "id": "W7",
+            "name": "FAC Team cannot attach EQ evidence (403)",
+            "status": 403,
+            "code": "forbidden_role",
+            "replayed": null
+          },
+          {
+            "id": "W8",
+            "name": "A part of another equipment item under SYN-QC01 is refused (422 target_not_in_equipment)",
+            "status": 422,
+            "code": "target_not_in_equipment",
+            "replayed": null
+          },
+          {
+            "id": "W10",
+            "name": "Missing content answers 404 file_unavailable without a path; the job and its history still load",
+            "status": 200,
+            "code": null,
+            "replayed": null
+          }
+        ],
+        "dropped": true,
+        "storageRemoved": true
+      },
+      "passed": 28,
+      "failed": [],
+      "total": 28
+    },
+    {
+      "name": "fac",
+      "command": "node tools/p08b/fac-walkthrough.mjs docs/evidence/R04/repeat-20261123-61sol-093839/fac",
+      "startedUtc": "2026-11-23T04:20:14.440Z",
+      "finishedUtc": "2026-11-23T04:21:28.300Z",
+      "exit": 0,
+      "summary": {
+        "database": "EqMaintenanceDisposable_P08BWalk_20261123042014",
+        "ports": {
+          "portal": 5396,
+          "host": 5397,
+          "cdp": 9356
+        },
+        "oneTimeCreated": {
+          "id": "01a206a2-fc61-7068-9758-b25b10d678bb",
+          "number": "FAC-00115",
+          "version": "AAAAAAAAhc0=",
+          "discipline": {
+            "code": "civil",
+            "name": "Civil"
+          },
+          "type": {
+            "code": "inspection",
+            "name": "Inspection",
+            "icon": "inspection"
+          },
+          "name": "Synthetic one-time inspection",
+          "frequency": {
+            "code": "as-required",
+            "label": "As required"
+          },
+          "quantity": 1,
+          "kind": "oneTime",
+          "pic": null,
+          "mode": null,
+          "state": "active",
+          "status": "pending",
+          "flags": [],
+          "holdReason": null,
+          "currentCycle": {
+            "id": "01a206a2-fc62-71da-a9e9-d06baf86d6eb",
+            "version": "AAAAAAAAhc4=",
+            "basis": "rolling",
+            "periodStart": null,
+            "periodEnd": null,
+            "dueOn": null,
+            "dueBasis": "none",
+            "noDueReason": "One-time job: no due date unless an Admin enters one.",
+            "daysOverdue": null,
+            "dueInDays": null,
+            "completedQuantity": 0,
+            "targetQuantity": 1,
+            "progressQuantity": 0,
+            "progressTargetQuantity": 1,
+            "percent": 0,
+            "sequence": 1,
+            "awaitingConfirmation": false
+          },
+          "lastDoneOn": null,
+          "openingLastDoneOn": null,
+          "canEditLastDoneOn": true,
+          "jobPicture": null,
+          "remarks": null,
+          "origin": "user",
+          "sourceRow": null,
+          "sourceSplitIndex": null,
+          "updatedUtc": "2026-11-23T04:21:14.465Z",
+          "statusChangedUtc": "2026-11-23T04:21:14.465Z",
+          "showOnDashboard": true,
+          "doneAction": null,
+          "nextDueRequired": false,
+          "createdByProfileId": "93d99897-4bb7-4164-a9f6-b8d333b762d8",
+          "hasProgress": false
+        },
+        "dropped": true,
+        "storageRemoved": true
+      },
+      "passed": 33,
+      "failed": [],
+      "total": 33
+    },
+    {
+      "name": "dashboards",
+      "command": "node tools/p09/dashboard-walkthrough.mjs docs/evidence/R04/repeat-20261123-61sol-093839/dashboards",
+      "startedUtc": "2026-11-23T04:21:28.305Z",
+      "finishedUtc": "2026-11-23T04:22:58.186Z",
+      "exit": 0,
+      "summary": {
+        "database": "EqMaintenanceDisposable_P09Walk_20261123042128",
+        "ports": {
+          "portal": 5406,
+          "host": 5407,
+          "cdp": 9366
+        },
+        "dropped": true,
+        "storageRemoved": true
+      },
+      "passed": 47,
+      "failed": [],
+      "total": 47
+    },
+    {
+      "name": "qc-viewer",
+      "command": "node tools/p10/viewer-walkthrough.mjs docs/evidence/R04/repeat-20261123-61sol-093839/qc-viewer",
+      "startedUtc": "2026-11-23T04:22:58.199Z",
+      "finishedUtc": "2026-11-23T04:28:30.974Z",
+      "exit": 0,
+      "summary": {
+        "database": "EqMaintenanceDisposable_P10Walk_20261123042258",
+        "ports": {
+          "portal": 5416,
+          "host": 5417
+        },
+        "browser": "Chrome/158.0.8127.36",
+        "dropped": true,
+        "storageRemoved": true
+      },
+      "passed": 71,
+      "failed": [],
+      "total": 71
+    }
+  ],
+  "additionalRuns": [
+    {
+      "name": "history-race",
+      "command": "node tmp/r04-repeat-20261123-093839/history-race.mjs docs/evidence/R04/repeat-20261123-61sol-093839/history-race",
+      "exit": 0,
+      "finishedUtc": "2026-11-23T04:30:03.731Z",
+      "summary": {
+        "database": "EqMaintenanceDisposable_RepeatR04History_20261123042845",
+        "ports": {
+          "portal": 5428,
+          "host": 5429
+        },
+        "browser": "Chrome/158.0.8127.36",
+        "dropped": true,
+        "storageRemoved": true
+      },
+      "passed": 8,
+      "total": 8,
+      "failed": []
+    }
+  ]
+}
