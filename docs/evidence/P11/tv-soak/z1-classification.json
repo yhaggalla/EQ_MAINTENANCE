@@ -1,0 +1,8 @@
+{
+  "check": "Z1 No browser exceptions during the soak",
+  "recordedResult": "FAIL",
+  "classification": "Expected, not an application defect",
+  "evidence": "The five entries are Chrome console messages 'Failed to load resource: the server responded with a status of 401 (Unauthorized)', not exceptions. The test issuer signs 300-second access cookies; over 1,920 s the app performed exactly 5 session refreshes, all 204 (T8). The API client (src/eq-web/src/api/client.ts, P05) is designed to perform one shared Portal refresh after a 401 and retry the request once. No stale warning appeared (T5), every refresh was 200/304 (T6) and every live update reached the board (T7).",
+  "driverNote": "The soak's Z1 filter did not exclude 401 console lines, unlike tools/p09/dashboard-walkthrough.mjs. Not re-run (32 minutes) to change the filter; the raw result is kept.",
+  "date": "2026-11-23"
+}

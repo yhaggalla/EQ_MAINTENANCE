@@ -6,7 +6,7 @@ import { apiUrl } from '../app/paths';
 import { ErrorState, LoadingState } from '../app/states';
 import { Field, Pill, ProblemText, StatusBadge, colombo } from '../admin/common';
 import type { OperationalStatus } from '../admin/types';
-import { WORK_KEY, WorkUnavailable, duration, query, useWork, useWorkCommand, useWorkRights } from './common';
+import { WORK_KEY, WorkUnavailable, duration, query, useWork, useWorkCommand, useWorkRights, usePanelFocus } from './common';
 import type { JobSummary, StatusEvent, StatusSummary } from './types';
 
 interface BoardItem { equipment: { id: string; code: string; name: string | null; type: string }; status: StatusSummary; isolated: boolean }
@@ -104,9 +104,10 @@ function StatusPanel({ item, mode, onClose }: { item: BoardItem; mode: 'update' 
     save.mutate({ status: status || null, reason: reason || null, relatedJobId: relatedJobId || null, expectedCurrentStatusChangeId: item.status.currentChangeId });
   };
   const conflict = save.error instanceof ApiError && save.error.code === 'status_changed';
+  const heading = usePanelFocus<HTMLHeadingElement>();
   return (
     <div className="admin-card work-panel" role="region" aria-label={`${mode === 'history' ? 'Status history' : 'Update status'} of ${item.equipment.code}`}>
-      <div className="work-panel-head"><h2>{mode === 'history' ? 'Status history' : 'Update status'}: {item.equipment.code}</h2><button type="button" className="btn btn-small" onClick={onClose}>Close</button></div>
+      <div className="work-panel-head"><h2 ref={heading} tabIndex={-1}>{mode === 'history' ? 'Status history' : 'Update status'}: {item.equipment.code}</h2><button type="button" className="btn btn-small" onClick={onClose}>Close</button></div>
       {mode === 'history' ? (
         history.isPending ? <LoadingState label="Loading status history" /> : history.isError ? <ErrorState error={history.error} onRetry={() => void history.refetch()} /> : (
           <table className="admin-table compact" data-testid="status-history">

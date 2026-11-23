@@ -1,0 +1,3 @@
+PASS D1 Reference imports into the new disposable database: 16 main / 43 sub / 41 active, scene validated
+PASS H1 Unchanged EQ host started against the disposable database (health ready)
+PASS H2 Synthetic users created through the real provisioning endpoint

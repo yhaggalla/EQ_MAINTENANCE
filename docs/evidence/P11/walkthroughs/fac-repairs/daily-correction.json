@@ -1,0 +1,190 @@
+{
+  "today": "2026-11-23",
+  "yesterday": "2026-11-22",
+  "jobId": "01a206e7-6755-754f-a2d2-c6f35002f509",
+  "cycleBefore": {
+    "id": "01a206e7-6893-7336-96c4-5054b88e432a",
+    "sequence": 1,
+    "basis": "period",
+    "periodStart": "2026-11-23",
+    "periodEnd": "2026-11-23",
+    "dueOn": "2026-11-23",
+    "dueBasis": "period",
+    "periodOrDue": "2026-11-23",
+    "completedOn": "2026-11-23",
+    "completedQuantity": 1,
+    "targetQuantity": 1,
+    "workState": "completed",
+    "onTime": "onTime",
+    "lateDays": null,
+    "openedReason": "periodFirstUpdate",
+    "version": "AAAAAAAAhbg="
+  },
+  "request": {
+    "version": "AAAAAAAAhbg=",
+    "reason": "R04 synthetic date correction",
+    "updates": [
+      {
+        "updateId": "01a206e7-68c3-7e64-9cc3-424531faace1",
+        "workDate": "2026-11-22"
+      }
+    ]
+  },
+  "response": {
+    "status": 422,
+    "body": {
+      "type": "https://internal.cict/errors/date_outside_cycle",
+      "title": "This date must stay within the recorded cycle period.",
+      "status": 422,
+      "code": "date_outside_cycle",
+      "correlationId": "00-462e00f50a01945933c3eb94aef8ca58-2173da5ed8f0a06a-00",
+      "errors": {
+        "updates.workDate": [
+          "Outside the recorded cycle period."
+        ]
+      }
+    }
+  },
+  "after": {
+    "job": {
+      "id": "01a206e7-6755-754f-a2d2-c6f35002f509",
+      "number": "FAC-00115",
+      "version": "AAAAAAAAhbk=",
+      "discipline": {
+        "code": "electrical",
+        "name": "Electrical"
+      },
+      "type": {
+        "code": "inspection",
+        "name": "Inspection",
+        "icon": "inspection"
+      },
+      "name": "R04 SYN daily correction probe",
+      "frequency": {
+        "code": "daily",
+        "label": "Daily"
+      },
+      "quantity": 1,
+      "kind": "recurring",
+      "pic": null,
+      "mode": null,
+      "state": "active",
+      "status": "completed",
+      "flags": [],
+      "holdReason": null,
+      "currentCycle": {
+        "id": "01a206e7-6893-7336-96c4-5054b88e432a",
+        "version": "AAAAAAAAhbg=",
+        "basis": "period",
+        "periodStart": "2026-11-23",
+        "periodEnd": "2026-11-23",
+        "dueOn": "2026-11-23",
+        "dueBasis": "period",
+        "noDueReason": null,
+        "daysOverdue": null,
+        "dueInDays": null,
+        "completedQuantity": 1,
+        "targetQuantity": 1,
+        "progressQuantity": 1,
+        "progressTargetQuantity": 1,
+        "percent": 100,
+        "sequence": 1,
+        "awaitingConfirmation": false
+      },
+      "lastDoneOn": "2026-11-23",
+      "openingLastDoneOn": null,
+      "canEditLastDoneOn": false,
+      "jobPicture": null,
+      "remarks": null,
+      "origin": "user",
+      "sourceRow": null,
+      "sourceSplitIndex": null,
+      "updatedUtc": "2026-11-23T05:35:58.59Z",
+      "statusChangedUtc": "2026-11-23T05:35:58.59Z",
+      "showOnDashboard": true,
+      "doneAction": "doneToday",
+      "nextDueRequired": false,
+      "createdByProfileId": "957d0cf3-4d84-4dc3-9b48-2a913da100f9",
+      "hasProgress": true
+    },
+    "timeline": [
+      {
+        "entry": "update",
+        "id": "01a206e7-68c3-7e64-9cc3-424531faace1",
+        "ordinal": 1,
+        "utc": "2026-11-23T05:35:58.59Z",
+        "who": {
+          "profileId": "957d0cf3-4d84-4dc3-9b48-2a913da100f9",
+          "displayName": "admin (synthetic)"
+        },
+        "kind": "doneToday",
+        "quantity": 1,
+        "workDate": "2026-11-23",
+        "note": null,
+        "completesCycle": true,
+        "state": "active",
+        "undoneUtc": null,
+        "cycleSequence": 1,
+        "photos": [],
+        "canUndo": true
+      },
+      {
+        "entry": "master",
+        "id": 208,
+        "utc": "2026-11-23T05:35:58.293Z",
+        "who": {
+          "profileId": "957d0cf3-4d84-4dc3-9b48-2a913da100f9",
+          "displayName": "admin (synthetic)"
+        },
+        "action": "fac.job.create",
+        "reason": null,
+        "before": null,
+        "after": {
+          "number": "FAC-00115",
+          "master": {
+            "name": "R04 SYN daily correction probe",
+            "disciplineId": "01a206e7-5ebe-7404-8075-682ba7766cf5",
+            "typeId": "01a206e7-5ed6-720f-82f1-ee53bc28f72f",
+            "frequencyId": "01a206e7-5eef-75b8-8053-c01f5d71ede6",
+            "quantity": 1,
+            "kind": "recurring",
+            "picProfileId": null,
+            "picName": null,
+            "mode": null,
+            "lastDoneOn": null,
+            "remarks": null
+          },
+          "dueOn": null
+        }
+      }
+    ],
+    "previousCycles": [],
+    "moreCycles": false,
+    "jobPictures": [],
+    "readOnly": false
+  },
+  "cycles": {
+    "items": [
+      {
+        "id": "01a206e7-6893-7336-96c4-5054b88e432a",
+        "sequence": 1,
+        "basis": "period",
+        "periodStart": "2026-11-23",
+        "periodEnd": "2026-11-23",
+        "dueOn": "2026-11-23",
+        "dueBasis": "period",
+        "periodOrDue": "2026-11-23",
+        "completedOn": "2026-11-23",
+        "completedQuantity": 1,
+        "targetQuantity": 1,
+        "workState": "completed",
+        "onTime": "onTime",
+        "lateDays": null,
+        "openedReason": "periodFirstUpdate",
+        "version": "AAAAAAAAhbg="
+      }
+    ],
+    "nextCursor": null,
+    "total": 1
+  }
+}

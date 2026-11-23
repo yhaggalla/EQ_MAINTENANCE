@@ -1,0 +1,28 @@
+{
+  "generatedUtc": "2026-11-23T06:42:37.332Z",
+  "localdbInstance": "EqP11Probe",
+  "sqlcmdExit": 0,
+  "disposableDatabases": [],
+  "taskPortsListening": [],
+  "port5312Listening": false,
+  "tempStores": [],
+  "repoTmpStores": [],
+  "probeProfilesFromLast12h": [],
+  "protectedSourceChanges": "none",
+  "afterInstanceDeletion": {
+    "localdbInstances": [
+      "MSSQLLocalDB",
+      "ProjectsV13"
+    ],
+    "EqP11Probe": "stopped and deleted (sqllocaldb stop/delete)",
+    "userEqHost5310Ready": 200,
+    "note": "User-owned MSSQLLocalDB and the user environment on 5174/5310 were never stopped or modified; port 5312 was not listening before or after and was not used.",
+    "manualCleanupDuringRun": [
+      "EqMaintenanceDisposable_P11A11y_20261123051008 dropped + its store removed (first audit killed by a 15-minute timeout)",
+      "EqMaintenanceDisposable_P06Walk_20261123052420 dropped + tmp/p06-walk-storage-20261123052420 removed (admin driver native crash)",
+      "own headless-Chrome profiles eq-p03-chrome-30Pjyr, -5RIX2j, -6LCKeV, -7LFmfw, -8x84wO removed",
+      "tmp/p11/publish-release removed"
+    ],
+    "remainingBuildServers": "Idle MSBuild node-reuse processes from the final build exit on their own."
+  }
+}

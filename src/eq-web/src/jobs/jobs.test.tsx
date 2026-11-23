@@ -166,6 +166,19 @@ describe('EQ Jobs: EQ status', () => {
     await waitFor(() => expect(command).toHaveBeenCalled());
     expect(command).toHaveBeenCalledWith('POST', '/equipment/e1/status', { status: 'isolated', reason: 'Gearbox fault', relatedJobId: null, expectedCurrentStatusChangeId: 'c1' }, expect.any(String));
   });
+
+  it('moves focus into a status panel opened from its row and returns it to that row button on Close (P11, D-347)', async () => {
+    const status = { current: 'readyForOps', sinceUtc: '2026-11-20T00:00:00Z', currentChangeId: 'c1', reason: null, relatedJob: null, changedBy: actor, durationSeconds: 90000, source: 'manual' };
+    const items = ['e1', 'e2'].map((id, i) => ({ equipment: { id, code: `SYN-QC0${i + 1}`, name: null, type: 'QC' }, status, isolated: false }));
+    mount('/eq/jobs/status', client({ '/status-board': { items, counts: { active: 2, readyForOps: 2, isolated: 0 }, generatedUtc: '' }, '/jobs': { items: [] }, '/equipment/e2/status-history': { events: [] } }, vi.fn()));
+    const opener = (await screen.findAllByRole('button', { name: 'History' }))[1]!;
+    opener.focus();
+    fireEvent.click(opener);
+    const heading = await screen.findByRole('heading', { name: 'Status history: SYN-QC02' });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+    fireEvent.click(within(screen.getByRole('region', { name: /Status history of SYN-QC02/ })).getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+  });
 });
 
 describe('EQ Jobs: special job record', () => {

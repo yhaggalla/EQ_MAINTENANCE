@@ -1,0 +1,732 @@
+{
+  "generatedUtc": "2026-11-23T05:35:13.017Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P10Walk_20261123053230",
+    "ports": {
+      "portal": 5416,
+      "host": 5417
+    },
+    "browser": "Chrome/158.0.8127.36",
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "promote-scene-assets",
+      "exit": 0
+    },
+    {
+      "command": "promote-scene-assets",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "S1",
+      "name": "Registered J526A v1 promoted to protected storage by checksum; repeat promotion is a no-op",
+      "result": "PASS",
+      "detail": {
+        "version": "01a206e4-7ee8-7edc-b8d6-1d8444197778",
+        "items": [
+          {
+            "role": "asset",
+            "sha256": "42c80699978385c65613530b47c66e60cf32883fdc8f388469534ffa6c76c6cc",
+            "bytes": 4195796
+          },
+          {
+            "role": "manifest",
+            "sha256": "d6ffea7d2652a37a29c9b018f02dd8291f336fcba4bac5c1fab5855e1d7c37ad",
+            "bytes": 628692
+          }
+        ]
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B1",
+      "name": "Admin validate/activate binds SYN-QC01 and SYN-QC02 by exact keys; shared node keys resolve to disjoint equipment-specific positions",
+      "result": "PASS",
+      "detail": {
+        "sharedNodeKeys": 388,
+        "binding_QC01": {
+          "exactKeyProposals": 388,
+          "hotspots": 12,
+          "noVisual": 0
+        },
+        "binding_QC02": {
+          "exactKeyProposals": 388,
+          "hotspots": 12,
+          "noVisual": 0
+        }
+      }
+    },
+    {
+      "id": "V1",
+      "name": "Management opens SYN-QC01: one canvas, model usable from protected same-origin URLs",
+      "result": "PASS",
+      "detail": {
+        "loadMs": 2011,
+        "overallFrame": {
+          "calls": 181,
+          "triangles": 80662,
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "modelRequests": [
+          "/eq-maintenance/api/v1/scene-model-versions/01a206e4-7ee8-7edc-b8d6-1d8444197778/manifest",
+          "/eq-maintenance/api/v1/scene-model-versions/01a206e4-7ee8-7edc-b8d6-1d8444197778/asset"
+        ]
+      }
+    },
+    {
+      "id": "V2",
+      "name": "Status badge outside the geometry, separate legend for paint/selection/open work, no health score or live telemetry wording",
+      "result": "PASS",
+      "detail": {
+        "badge": "SYN-QC01 ✓ Ready for OPS"
+      }
+    },
+    {
+      "id": "V4",
+      "name": "Embedded GLB decal textures (CICT logo, portal markings, ZPMC plate) decode under the host CSP",
+      "result": "PASS",
+      "detail": {
+        "textures": 5,
+        "cspErrors": []
+      }
+    },
+    {
+      "id": "V3",
+      "name": "Management has no add-job action in the crane view",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "P1",
+      "name": "Real pointer pick resolves the hit node to SYN-QC01's own position through the binding",
+      "result": "PASS",
+      "detail": {
+        "node": "structure.backstay.a",
+        "positionId": "01a206e4-a888-76cd-aa93-fd27d1015051",
+        "qc02SameNode": "01a206e4-ac24-764d-b2b5-0864344914f3"
+      }
+    },
+    {
+      "id": "P2",
+      "name": "Breadcrumb shows main -> sub -> part for the picked position",
+      "result": "PASS",
+      "detail": {
+        "crumbs": [
+          "EQ Fleet",
+          "SYN-QC01",
+          " › Boom & Apex",
+          " › Apex",
+          " › Other parts (not in the list)",
+          "Backstay A"
+        ]
+      }
+    },
+    {
+      "id": "P3",
+      "name": "Keyboard tree selection gives the same persisted identity, highlight and panel as the pick",
+      "result": "PASS",
+      "detail": {
+        "keyboardFocus": true,
+        "cameraAfterPick": 121.60186606643012,
+        "cameraAfterTree": 121.60186606643012
+      }
+    },
+    {
+      "id": "G1",
+      "name": "Saved catalogue sub scope highlights its bound positions and hotspots, with no part selected",
+      "result": "PASS",
+      "detail": {
+        "crumbButtons": [
+          "SYN-QC01",
+          "15 Auxiliary system"
+        ],
+        "scope": "sub",
+        "unionKeys": 42,
+        "distance": 314.76424625544877
+      }
+    },
+    {
+      "id": "G2",
+      "name": "Open in Jobs carries the same direct-and-descendant scope and target",
+      "result": "PASS",
+      "detail": {
+        "jobsHref": "/eq-maintenance/eq/jobs/special/history?equipment=01a206e4-a553-7ec1-b2bd-1a29771cfe4b&scope=sub&target=01a206e4-a82a-7620-a6d4-cf6643a6927f"
+      }
+    },
+    {
+      "id": "G3",
+      "name": "Open in Jobs lands on the EQ Jobs scoped history with the same query",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "G4",
+      "name": "Browser back restores the equipment and group selection in the viewer",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "T1",
+      "name": "Overall mode: the opaque machinery-house shell is hit first at a point that shows internals in Technical mode",
+      "result": "PASS",
+      "detail": {
+        "point": {
+          "x": 343.76,
+          "y": 628.559375,
+          "key": "hoist.drive.drum.b",
+          "kind": "position"
+        },
+        "overallHit": {
+          "key": "container.machinery-house",
+          "nodeKind": "container"
+        },
+        "housePositions": 68,
+        "overallSample": "auxiliary.apex.anemometer"
+      }
+    },
+    {
+      "id": "T2",
+      "name": "Clicking the enclosure selects the area only (no maintenance identity) and lists contained positions by their own mechanisms",
+      "result": "PASS",
+      "detail": {
+        "groups": [
+          "01 Hoist (24)",
+          "02 Trolley (10)",
+          "03 Boom (12)",
+          "05 Control Power (10)",
+          "12 HV system (3)",
+          "15 Auxiliary system (8)",
+          "16 Emergency mechanism (1)"
+        ]
+      }
+    },
+    {
+      "id": "T3",
+      "name": "Technical mode: the transparent enclosure is not pickable; the same click selects the internal position behind it",
+      "result": "PASS",
+      "detail": {
+        "techHitAfterToggle": null,
+        "selected": "hoist.drive.drum.b"
+      }
+    },
+    {
+      "id": "T4",
+      "name": "Selected internal part states how its geometry is qualified (drawing-derived / estimated / approximate)",
+      "result": "PASS",
+      "detail": {
+        "repr": "Drum 1 · Approximate location (simplified representation) · Location approximate / simplified representation · Source J526A0300 p.1; J526A3000 p.1"
+      }
+    },
+    {
+      "id": "T5",
+      "name": "Area isolation shows the machinery house in Technical mode with its internal part labels",
+      "result": "PASS",
+      "detail": {
+        "labels": 27,
+        "sample": [
+          "Machinery-house A/C outdoor units (B1-B7)",
+          "Air compressor",
+          "Wire rope re-reeving device (2 driving reels, 5.5 kW)",
+          "Boom hoist motor brake",
+          "Bearing seat and limit switch, boom hoist drum",
+          "Drum coupling, boom hoist (flexible gear, DC10B)"
+        ]
+      }
+    },
+    {
+      "id": "L1",
+      "name": "Labels are decluttered: no two placed labels overlap",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "D1",
+      "name": "Deep link reload reproduces equipment, mode, area and part selection",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "D2",
+      "name": "An internal part opened in Overall mode is not lost: the notice offers Technical mode and the camera did not jump",
+      "result": "PASS",
+      "detail": {
+        "hiddenNotice": "This selection is inside the crane and not visible in Overall mode. Its records remain available. Show in Technical mode",
+        "camera": 174.59082727456249
+      }
+    },
+    {
+      "id": "D3",
+      "name": "Show in Technical mode reveals and focuses the same part",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "D4",
+      "name": "Thin rope bounds are padded: the fit is finite and within the clamp (9-450 m), with the rope on screen",
+      "result": "PASS",
+      "detail": {
+        "ropeKey": "boom.rope.set.main",
+        "distance": 194.7429601187357
+      }
+    },
+    {
+      "id": "D5",
+      "name": "Empty group selection keeps a finite camera and a records-available notice",
+      "result": "PASS",
+      "detail": {
+        "note": "no noVisual positions in this binding; empty sub used"
+      }
+    },
+    {
+      "id": "C1",
+      "name": "A drag during a focus transition cancels it; the camera stays where the user left it (no fighting)",
+      "result": "PASS",
+      "detail": {
+        "midTransition": true,
+        "afterDrag": 188.99920482508938,
+        "settled": 188.99920482508938
+      }
+    },
+    {
+      "id": "C2",
+      "name": "Reduced motion: selection focus is applied instantly (no transition)",
+      "result": "PASS",
+      "detail": {
+        "before": 174.59082727456249,
+        "after": 314.7642462554487
+      }
+    },
+    {
+      "id": "C3",
+      "name": "Reset returns to a finite full-crane view",
+      "result": "PASS",
+      "detail": {
+        "distance": 174.59082727456249
+      }
+    },
+    {
+      "id": "W1",
+      "name": "Open-work overlay shows the open special job on the selected position (separate purple marker, current not history)",
+      "result": "PASS",
+      "detail": {
+        "workLabel": [
+          "1"
+        ]
+      }
+    },
+    {
+      "id": "W2",
+      "name": "EQ Team gets Add special job for the selected part (target prefilled)",
+      "result": "PASS",
+      "detail": {
+        "addHref": "/eq-maintenance/eq/jobs/special?equipment=01a206e4-a553-7ec1-b2bd-1a29771cfe4b&new=1&level=part&main=01a206e4-a803-7f5a-8063-fa3f6e4c365d&sub=01a206e4-a82a-7620-a6d4-cf6643a6927f&part=01a206e4-a888-76cd-aa93-fd27d1015051"
+      }
+    },
+    {
+      "id": "W3",
+      "name": "After a real completion the selected position shows the new installed item; the open-work marker is gone",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W4",
+      "name": "SYN-QC02 at the same visual position has its own identity and none of SYN-QC01's installation",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W5",
+      "name": "Exact-position history (via the API behind Open in Jobs) holds the job on SYN-QC01 only",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W6",
+      "name": "Add special job from a sub selection opens the form with a sub-level target and no part",
+      "result": "PASS",
+      "detail": {
+        "level": "sub",
+        "sub": "01a206e4-a82a-7620-a6d4-cf6643a6927f",
+        "part": null
+      }
+    },
+    {
+      "id": "AM08-DEFAULT-desktop",
+      "name": "Saved Flat and removed tabs open in 3D with a collapsed workbook tree and spare search",
+      "result": "PASS",
+      "detail": {
+        "leafCount": 400,
+        "top": [
+          "m-trolley",
+          "m-mhouse",
+          "m-gantry",
+          "m-boom-apex"
+        ],
+        "unlisted": 0,
+        "refs": 184,
+        "tabs": [
+          "Spare part status",
+          "Projects/Special",
+          "Technical"
+        ],
+        "active": "Spare part status",
+        "collapsed": true
+      }
+    },
+    {
+      "id": "AM08-TREE-desktop",
+      "name": "Workbook mechanism order and filter expose all 400 Excel rows and retain other recorded items",
+      "result": "PASS",
+      "detail": {
+        "all": {
+          "leafCount": 572,
+          "top": [
+            "m-trolley",
+            "m-mhouse",
+            "m-gantry",
+            "m-boom-apex",
+            "m-systems"
+          ],
+          "unlisted": 172,
+          "refs": 184,
+          "tabs": [
+            "Spare part status",
+            "Projects/Special",
+            "Technical"
+          ],
+          "active": "Spare part status",
+          "collapsed": false
+        },
+        "filtered": {
+          "leafCount": 400,
+          "top": [
+            "m-trolley",
+            "m-mhouse",
+            "m-gantry",
+            "m-boom-apex"
+          ],
+          "unlisted": 0,
+          "refs": 184,
+          "tabs": [
+            "Spare part status",
+            "Projects/Special",
+            "Technical"
+          ],
+          "active": "Spare part status",
+          "collapsed": false
+        }
+      }
+    },
+    {
+      "id": "AM09-GROUP-desktop",
+      "name": "Selecting a workbook subassembly updates the URL, breadcrumb, bound highlights and equipment history link",
+      "result": "PASS",
+      "detail": {
+        "selectedKeys": [
+          "trolley.wheel.ls-b.1",
+          "trolley.wheel.ws-b.1",
+          "trolley.wheel.ws-a.1",
+          "trolley.wheel.ls-a.1",
+          "trolley.wheel-bearing.1",
+          "trolley.wheel-bearing.2",
+          "trolley.wheel-bearing.3",
+          "trolley.wheel-bearing.4",
+          "trolley.frame"
+        ],
+        "crumbs": [
+          "SYN-QC01",
+          "Trolley",
+          "Trolley",
+          "Trolley wheel"
+        ],
+        "href": "/eq-maintenance/eq/jobs/special/history?equipment=01a206e4-a553-7ec1-b2bd-1a29771cfe4b",
+        "groupUrl": "s-trolley-trolley-trolley-wheel",
+        "hasWriterAction": false,
+        "fits": true
+      }
+    },
+    {
+      "id": "AM08-SPARE-desktop",
+      "name": "Spare-parts search matches the recorded serial inside the selected group",
+      "result": "PASS",
+      "detail": {
+        "count": 1
+      }
+    },
+    {
+      "id": "AM08-SPECIAL-desktop",
+      "name": "Special search matches one in-group job and never exposes work from another group or crane",
+      "result": "PASS",
+      "detail": {
+        "jobs": "Search projects and special jobs\nEQJ-2026-000002\n\nSynthetic R04 alpha wheel survey\n\npending\n\nPlanned date not recorded"
+      }
+    },
+    {
+      "id": "AM08-TECHNICAL-desktop",
+      "name": "Technical search filters the visible group records to the matching recorded position",
+      "result": "PASS",
+      "detail": {
+        "technical": "Search technical records\nComponent positions\nTrolley wheel 01 · Workbook row 9\nTrolley Wheel Bearing 01 · Workbook row 13\nSpecifications\nSize\n630 x 75 (tread dia 630, flange dia 680, tread width 100 for the 75 rail head) · visually_read_from_drawing\n\nZT2-015022 p.1: 630 x 75 (tread dia 630, flange dia 680, tread width 100 for the 75 rail head) · visually_read_from_drawing\n\nHub\nBore dia 270 J7; hub width 166 +/-0.1; rim 152 +/-0.1 · visually_read_from_drawing\n\nZT2-015022 p.1: Bore dia 270 J7; hub width 166 +/-0.1; rim 152 +/-0.1 · visually_read_from_drawing\n\nMaterial\n42CrMo, 296.5 kg · visually_read_from_drawing\n\nZT2-015022 p.1: 42CrMo, 296.5 kg · visually_read_from_drawing\n\nHardness\nTread HRC 50-56; hardened depth >= 15 mm, >= HRC 35 at 15 mm · visually_read_from_drawing\n\nZT2-015022 p.1: Tread HRC 50-56; hardened depth >= 15 mm, >= HRC 35 at 15 mm · visually_read_from_drawing\n\nInspection\nUT to ASTM A504-C; forging to GB12361-90 / GB12362-90 · visually_read_from_drawing\n\nZT2-015022 p.1: UT to ASTM A504-C; forging to GB12361-90 / GB12362-90 · visually_read_from_drawing\n\nWheels\n4 per trolley, wheel assembly J526A220401 (56.7 kg), dia 320 / tread dia 260, on the A75 trolley rail; 1050 apart on each rail · visually_read_from_drawing\n\nJ526A2200 p.1: 4 per trolley, wheel assembly J526A220401 (56.7 kg), dia 320 / tread dia 260, on the A75 trolley rail; 1050 apart on each rail · visually_read_from_drawing"
+      }
+    },
+    {
+      "id": "AM08-NO-MATCH-desktop",
+      "name": "Each tab reports a scoped empty result and excludes results from other scopes",
+      "result": "PASS",
+      "detail": {
+        "noSpare": true,
+        "noSpecial": true,
+        "noTechnical": true
+      }
+    },
+    {
+      "id": "AM09-PART-desktop",
+      "name": "Group drill-down selects the installed position and routes to exact Jobs history",
+      "result": "PASS",
+      "detail": {
+        "url": "view=flat&part=01a206e4-a88b-7d83-8535-42b4c5fab5e7",
+        "partLink": "/eq-maintenance/eq/jobs/special/history?equipment=01a206e4-a553-7ec1-b2bd-1a29771cfe4b&scope=part&target=01a206e4-a88b-7d83-8535-42b4c5fab5e7",
+        "returnedToSpare": true
+      }
+    },
+    {
+      "id": "AM09-RELOAD-desktop",
+      "name": "A saved workbook-group link reloads to the same group with Excel items only checked",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "HIS06-GROUP-desktop",
+      "name": "Open in Jobs from the workbook group opens the selected equipment history",
+      "result": "PASS",
+      "detail": {
+        "historyParams": "equipment=01a206e4-a553-7ec1-b2bd-1a29771cfe4b"
+      }
+    },
+    {
+      "id": "AM08-DEFAULT-phone",
+      "name": "Saved Flat and removed tabs open in 3D with a collapsed workbook tree and spare search",
+      "result": "PASS",
+      "detail": {
+        "leafCount": 400,
+        "top": [
+          "m-trolley",
+          "m-mhouse",
+          "m-gantry",
+          "m-boom-apex"
+        ],
+        "unlisted": 0,
+        "refs": 184,
+        "tabs": [
+          "Spare part status",
+          "Projects/Special",
+          "Technical"
+        ],
+        "active": "Spare part status",
+        "collapsed": true
+      }
+    },
+    {
+      "id": "AM08-TREE-phone",
+      "name": "Workbook mechanism order and filter expose all 400 Excel rows and retain other recorded items",
+      "result": "PASS",
+      "detail": {
+        "all": {
+          "leafCount": 572,
+          "top": [
+            "m-trolley",
+            "m-mhouse",
+            "m-gantry",
+            "m-boom-apex",
+            "m-systems"
+          ],
+          "unlisted": 172,
+          "refs": 184,
+          "tabs": [
+            "Spare part status",
+            "Projects/Special",
+            "Technical"
+          ],
+          "active": "Spare part status",
+          "collapsed": false
+        },
+        "filtered": {
+          "leafCount": 400,
+          "top": [
+            "m-trolley",
+            "m-mhouse",
+            "m-gantry",
+            "m-boom-apex"
+          ],
+          "unlisted": 0,
+          "refs": 184,
+          "tabs": [
+            "Spare part status",
+            "Projects/Special",
+            "Technical"
+          ],
+          "active": "Spare part status",
+          "collapsed": false
+        }
+      }
+    },
+    {
+      "id": "AM09-GROUP-phone",
+      "name": "Selecting a workbook subassembly updates the URL, breadcrumb, bound highlights and equipment history link",
+      "result": "PASS",
+      "detail": {
+        "selectedKeys": [
+          "trolley.wheel.ls-b.1",
+          "trolley.wheel.ws-b.1",
+          "trolley.wheel.ws-a.1",
+          "trolley.wheel.ls-a.1",
+          "trolley.wheel-bearing.1",
+          "trolley.wheel-bearing.2",
+          "trolley.wheel-bearing.3",
+          "trolley.wheel-bearing.4",
+          "trolley.frame"
+        ],
+        "crumbs": [
+          "SYN-QC01",
+          "Trolley",
+          "Trolley",
+          "Trolley wheel"
+        ],
+        "href": "/eq-maintenance/eq/jobs/special/history?equipment=01a206e4-a553-7ec1-b2bd-1a29771cfe4b",
+        "groupUrl": "s-trolley-trolley-trolley-wheel",
+        "hasWriterAction": false,
+        "fits": true
+      }
+    },
+    {
+      "id": "AM08-SPARE-phone",
+      "name": "Spare-parts search matches the recorded serial inside the selected group",
+      "result": "PASS",
+      "detail": {
+        "count": 1
+      }
+    },
+    {
+      "id": "AM08-SPECIAL-phone",
+      "name": "Special search matches one in-group job and never exposes work from another group or crane",
+      "result": "PASS",
+      "detail": {
+        "jobs": "Search projects and special jobs\nEQJ-2026-000002\n\nSynthetic R04 alpha wheel survey\n\npending\n\nPlanned date not recorded"
+      }
+    },
+    {
+      "id": "AM08-TECHNICAL-phone",
+      "name": "Technical search filters the visible group records to the matching recorded position",
+      "result": "PASS",
+      "detail": {
+        "technical": "Search technical records\nComponent positions\nTrolley wheel 01 · Workbook row 9\nTrolley Wheel Bearing 01 · Workbook row 13\nSpecifications\nSize\n630 x 75 (tread dia 630, flange dia 680, tread width 100 for the 75 rail head) · visually_read_from_drawing\n\nZT2-015022 p.1: 630 x 75 (tread dia 630, flange dia 680, tread width 100 for the 75 rail head) · visually_read_from_drawing\n\nHub\nBore dia 270 J7; hub width 166 +/-0.1; rim 152 +/-0.1 · visually_read_from_drawing\n\nZT2-015022 p.1: Bore dia 270 J7; hub width 166 +/-0.1; rim 152 +/-0.1 · visually_read_from_drawing\n\nMaterial\n42CrMo, 296.5 kg · visually_read_from_drawing\n\nZT2-015022 p.1: 42CrMo, 296.5 kg · visually_read_from_drawing\n\nHardness\nTread HRC 50-56; hardened depth >= 15 mm, >= HRC 35 at 15 mm · visually_read_from_drawing\n\nZT2-015022 p.1: Tread HRC 50-56; hardened depth >= 15 mm, >= HRC 35 at 15 mm · visually_read_from_drawing\n\nInspection\nUT to ASTM A504-C; forging to GB12361-90 / GB12362-90 · visually_read_from_drawing\n\nZT2-015022 p.1: UT to ASTM A504-C; forging to GB12361-90 / GB12362-90 · visually_read_from_drawing\n\nWheels\n4 per trolley, wheel assembly J526A220401 (56.7 kg), dia 320 / tread dia 260, on the A75 trolley rail; 1050 apart on each rail · visually_read_from_drawing\n\nJ526A2200 p.1: 4 per trolley, wheel assembly J526A220401 (56.7 kg), dia 320 / tread dia 260, on the A75 trolley rail; 1050 apart on each rail · visually_read_from_drawing"
+      }
+    },
+    {
+      "id": "AM08-NO-MATCH-phone",
+      "name": "Each tab reports a scoped empty result and excludes results from other scopes",
+      "result": "PASS",
+      "detail": {
+        "noSpare": true,
+        "noSpecial": true,
+        "noTechnical": true
+      }
+    },
+    {
+      "id": "AM09-PART-phone",
+      "name": "Group drill-down selects the installed position and routes to exact Jobs history",
+      "result": "PASS",
+      "detail": {
+        "url": "view=flat&part=01a206e4-a88b-7d83-8535-42b4c5fab5e7",
+        "partLink": "/eq-maintenance/eq/jobs/special/history?equipment=01a206e4-a553-7ec1-b2bd-1a29771cfe4b&scope=part&target=01a206e4-a88b-7d83-8535-42b4c5fab5e7",
+        "returnedToSpare": true
+      }
+    },
+    {
+      "id": "X",
+      "name": "Walkthrough aborted",
+      "result": "FAIL",
+      "detail": {
+        "error": "Error: eval failed: TypeError: Cannot read properties of null (reading 'checked')\n    at <anonymous>:1:49\n    at Object.eval (file:///F:/CODEX/EQ_MAINTENANCE/tools/p03/cdp.mjs:40:159)\n    at async checkWorkbook (file:///F:/CODEX/EQ_MAINTENANCE/tools/p10/workbook-checks.mjs:151:7)\n    at async file:///F:/CODEX/EQ_MAINTENANCE/tools/p10/viewer-walkthrough.mjs:338:3"
+      }
+    }
+  ],
+  "counters": {
+    "binding_QC01": {
+      "exactKeyProposals": 388,
+      "hotspots": 12,
+      "noVisual": 0
+    },
+    "binding_QC02": {
+      "exactKeyProposals": 388,
+      "hotspots": 12,
+      "noVisual": 0
+    },
+    "initialLoadMs": 2011,
+    "overall": {
+      "calls": 181,
+      "triangles": 80662,
+      "geometries": 181,
+      "textures": 5,
+      "programs": 6
+    },
+    "technical": {
+      "calls": 245,
+      "triangles": 96300,
+      "geometries": 247,
+      "textures": 5,
+      "programs": 6
+    }
+  },
+  "narrative": [
+    "AdminCli registered cict-j526a-sts-scene v1 (status validated) and promoted its GLB (4195796 bytes) and manifest into the protected store; a second promotion changed nothing.",
+    "Admin validated and activated bindings for SYN-QC01 and SYN-QC02 against version 1 through the Admin API. 388 node keys are bound on both; every one resolves to a different position ID on each crane.",
+    "Management opened SYN-QC01. The model became usable after 2011 ms (SwiftShader software WebGL, local host). One canvas; the GLB and manifest came only from /eq-maintenance/api/v1/scene-model-versions/... The status badge sits outside the geometry; the legend separates red paint, blue selection and purple open-work numbers.",
+    "A real mouse click on the canvas hit structure.backstay.a; the binding resolved it to SYN-QC01 position 01a206e4-a888-76cd-aa93-fd27d1015051 (SYN-QC02 has 01a206e4-ac24-764d-b2b5-0864344914f3 for the same node). Selecting the same item from the Mechanisms tree with the keyboard (focus + Enter) produced the same URL, highlight and panel.",
+    "Picking policy: at a screen point over the machinery house, Overall mode hits the opaque house shell, so the click selects the area only and the panel lists its positions grouped by their own mechanisms. In Technical mode the shell is transparent and not pickable, and the same click selects hoist.drive.drum.b (SYN-QC01 position 01a206e4-a889-7bdc-a24b-1207beb3a08c). Area isolation shows only the house with decluttered labels.",
+    "EQ Team created a pending replacement job at structure.backstay.a on SYN-QC01; the open-work overlay showed 1 on that label. Completing it through the real API installed \"P10 walkthrough replacement item (synthetic)\" serial P10-WALK-001; after reload the Technical tab showed it and the marker disappeared. SYN-QC02 at the same visual position shows its own position and none of this record; the exact-position history API returns the job for SYN-QC01 only."
+  ]
+}

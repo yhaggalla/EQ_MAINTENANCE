@@ -1,0 +1,89 @@
+== dotnet build (warnings as errors, NuGet audit)
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:17.81
+== dotnet test (domain, application, architecture, API integration + disposable LocalDB)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.SharedAuthCompatibility.Tests\bin\Debug\net8.0\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64)
+skipped Cict.EqMaintenance.SharedAuthCompatibility.Tests.LiveIssuerTokenTests.Real_issuer_tokens_against_the_0_2_1_portal_validator
+  EQ_P05_LIVE_TOKENS is not set (only the P05 local run provides real issuer tokens).
+  from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.SharedAuthCompatibility.Tests\bin\Debug\net8.0\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Architecture.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Domain.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Application.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Domain.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64) passed (3s 086ms)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Application.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64) passed (3s 265ms)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.SharedAuthCompatibility.Tests\bin\Debug\net8.0\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64) passed (8s 452ms)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Architecture.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64) passed (34s 719ms)
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) passed (4m 08s 166ms)
+
+Test run summary: Passed!
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.SharedAuthCompatibility.Tests\bin\Debug\net8.0\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64) passed (8s 452ms)
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Application.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64) passed (3s 265ms)
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Domain.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64) passed (3s 086ms)
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Architecture.Tests\bin\Debug\net10.0\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64) passed (34s 719ms)
+  F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\bin\Debug\net10.0\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) passed (4m 08s 166ms)
+
+  total: 389
+  failed: 0
+  succeeded: 388
+  skipped: 1
+  duration: 4m 10s 368ms
+== web typecheck
+== web lint
+== web unit tests
+
+ RUN  v5.0.3 F:/CODEX/EQ_MAINTENANCE/src/eq-web
+
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+(node:16780) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  11 passed (11)
+      Tests  152 passed (152)
+   Start at  12:10:24
+   Duration  29.32s (environment 71%, import 15%, tests 9%, transform 5%)
+
+== web build into the host wwwroot
+[36mvite v8.3.3 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 114 modules transformed.
+rendering chunks...
+computing gzip size...
+../Cict.EqMaintenance.Api/wwwroot/index.html                   0.57 kB │ gzip:   0.33 kB
+../Cict.EqMaintenance.Api/wwwroot/assets/index-mhLI5v-U.css   29.23 kB │ gzip:   7.00 kB
+../Cict.EqMaintenance.Api/wwwroot/assets/index-CCh7GgFe.js   623.97 kB │ gzip: 171.11 kB
+../Cict.EqMaintenance.Api/wwwroot/assets/QcView-BLQJAKul.js  675.22 kB │ gzip: 172.21 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 3.37s[39m
+== web bundle guard (no prototype, no external references)
+check-bundle: 5 files scanned in F:\CODEX\EQ_MAINTENANCE\src\Cict.EqMaintenance.Api\wwwroot, 0 failure(s)
+
+Step                                                                                  Result Seconds
+----                                                                                  ------ -------
+dotnet build (warnings as errors, NuGet audit)                                        PASS      18.5
+dotnet test (domain, application, architecture, API integration + disposable LocalDB) PASS     252.9
+web typecheck                                                                         PASS      24.2
+web lint                                                                              PASS      31.2
+web unit tests                                                                        PASS      35.7
+web build into the host wwwroot                                                       PASS      11.5
+web bundle guard (no prototype, no external references)                               PASS       0.8
+
+
+VALIDATION PASSED

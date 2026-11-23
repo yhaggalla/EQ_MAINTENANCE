@@ -1,0 +1,65 @@
+http://127.0.0.1:5416/eq-maintenance/eq/equipment/01a206e4-a553-7ec1-b2bd-1a29771cfe4b?grp=s-trolley-trolley-trolley-wheel
+EQ
+EQ & FAC Asset Management
+EQ
+FAC
+Fleet
+Jobs
+Read-only access
+mgmt (synthetic)
+Management
+Portal
+Sign out
+EQ Fleet
+›
+SYN-QC01
+› Trolley
+› Trolley
+› Trolley wheel
+SYN-QC01 Ready for OPS
+
+QC · CICT 12 STS crane drawing family (J526A) · 2 min in current status
+
+Synthetic development fixture
+
+Updated 2026-11-23 11:05 (Colombo) · Refreshing…
+Refresh
+Mechanisms
+Excel items only (400 of 572)
+Find a component
+SYN-QC01 · all equipment
+Trolley
+Trolley
+Trolley sheave
+Trolley wheel
+Trolley wheel 01Major
+Trolley wheel 02Major
+Trolley wheel 03Major
+Trolley wheel 04Major
+Trolley Wheel Bearing 01Major
+Trolley Wheel Bearing 02Major
+Trolley Wheel Bearing 03Major
+Trolley Wheel Bearing 04Major
+Wheel & axle assembly · Workbook reference
+Wheel bearing (spherical aligning) · Workbook reference
+Split pillow block · Workbook reference
+Trolley truck · Workbook reference
+Hoist sheave
+SCR (Spreader Cable Reel)
+Operator Cabin
+Trolley Rail System
+Load Handling
+M House (Machinery House)
+Gantry
+Boom & Apex
+Loading the QC view
+
+The mechanism tree and records are available while the model loads.
+
+Spare part status
+Projects/Special
+Technical
+Loading current selection
+Open in Jobs
+
+Current record updated 2026-11-23 11:04 (Colombo). Work history is available in Jobs.

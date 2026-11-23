@@ -1,0 +1,16 @@
+{
+  "text": "EQ\nEQ & FAC Asset Management\nEQ\nFAC\nFleet\nJobs\nRead-only access\nmgmt (synthetic)\nManagement\nPortal\nSign out\nEQ Fleet\n›\nSYN-QC01\nSYN-QC01 Ready for OPS\n\nQC · CICT 12 STS crane drawing family (J526A) · 0 min in current status\n\nSynthetic development fixture\n\nUpdated 2026-11-23 11:06 (Colombo)\nRefresh\nMechanisms\n3D unavailable\n\nNo verified model binding. Equipment records remain available.\n\nSelect an equipment component from Mechanisms to view its current record.\n\nSpare part status\nProjects/Special\nTechnical\nSearch spare parts\n\nNo major spare parts recorded in this selection.\n\nOpen in Jobs\n\nCurrent record updated 2026-11-23 11:05 (Colombo). Work history is available in Jobs.",
+  "treeDefaultOpen": false,
+  "checkboxes": [
+    {
+      "label": "Excel items only (400 of 572)",
+      "checked": true
+    }
+  ],
+  "panelSearchInputs": 1,
+  "tabs": [
+    "Spare part status",
+    "Projects/Special",
+    "Technical"
+  ]
+}

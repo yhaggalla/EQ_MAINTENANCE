@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import { useOutletContext } from 'react-router';
 import { ApiError } from '../api/errors';
 import type { AdminClient } from '../api/dataSource';
@@ -7,6 +8,21 @@ import { useDataSource } from '../app/DataSourceContext';
 import type { EquipmentItem } from './types';
 
 export const WORK_KEY = ['work'] as const;
+
+/**
+ * P11 (OPS02, D-347): an in-page panel opened from a table row renders above the table, away from its trigger. Move focus to the
+ * panel heading (tabIndex -1) when it opens so keyboard and screen-reader users land in it, and return focus to the opener when it
+ * closes (if that control still exists). Remounting the panel (another row or mode) repeats this.
+ */
+export function usePanelFocus<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+    ref.current?.focus();
+    return () => { if (opener?.isConnected) opener.focus(); };
+  }, []);
+  return ref;
+}
 
 export function useWork(): AdminClient | null {
   return useDataSource().work ?? null;

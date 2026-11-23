@@ -1,5 +1,33 @@
 # Handover
 
+## P11 Acceptance, accessibility and measured performance - 23 November 2026
+
+**Outcome:** COMPLETE locally, builder verification only. Required local behaviour works. 97 permanent cases evidenced: **89 PASS (local case), 6 BLOCKED, 2 NOT RUN, 0 FAIL** ([TEST_REPORT](TEST_REPORT.md), [acceptance matrix](evidence/P11/acceptance-matrix.md), [REPORT](evidence/P11/REPORT.md)). No independent review, target-environment, production or user acceptance. All changes **uncommitted** on `main`, base `cfb8918` (the orchestrator commits). **Next: U2 user checkpoint** (the user walks through the minimum demonstration script in ACCEPTANCE_CHECKLIST.md and records approval in DECISIONS.md section 4), then P12. P12 not started.
+
+**Runtime:** Claude Code CLI, model **`claude-opus-5-5`, effort high** (as stated by the user in the session's first message), started by the orchestrator in a terminal tab; exact prompt `docs/runs/P11-20261123-1016.md`. Pack recommendation for P11: Codex `gpt-6.1-sol` high / Claude Code `claude-opus-5-5` high (matches). No fallback, escalation or subagent.
+
+**Requirements:** ACCEPTANCE_CHECKLIST all 97 cases (SRC, AUTH, ADM, JOB, HIS, VIS, FILE, OPS, ACC, AM, SP, FAC, FDB); S02/S04/S16/S17 measurements; OPS02-OPS05 local parts. Decisions **D-346..D-351**. No schema or backend application change.
+
+**Changes:** web `jobs/common.tsx` (`usePanelFocus`), `jobs/StatusPart.tsx`, `jobs/SparePartsPart.tsx` (panel focus, D-347) + regression test in `jobs/jobs.test.tsx`; test-only `SqlTestServer.cs` and the two SQL fixtures (D-346); optional `EQ_LOCALDB_INSTANCE` in the seven P06-P10 walkthrough drivers; new `tools/p11/` (harness, a11y-audit, perf-profile, tv-soak, roles-sweep, run-suite, release-scan, acceptance-matrix, compose-test-report, cleanup-check); records. Exact list: `docs/evidence/P11/changed-files.txt`.
+
+### Checks run and results
+
+| Check | Result |
+| --- | --- |
+| `EQ_REQUIRE_SQL=1 tools/validate.ps1` baseline / final | PASS / PASS: 388 passed, 1 skipped (optional live-issuer test) of 389; SQL suites real (strict mode); web 151 -> **152**; typecheck, lint, host build, bundle guard |
+| Authenticated browser suite (11 drivers) | **291/291** final: admin 23 (re-run), eq-work 27, manual-status 30 (real host restart), files-history 28, FAC 33, dashboards 47, qc-viewer 71 (re-run), FAC repairs 8, guards 6, two-QC history race 8, role sweep 10 |
+| Accessibility audit | 17/18 on 42 page/viewport combinations (positive control proved detection); fix D-347; known finding D-350 (nested tree controls) |
+| Performance/profile | 18/18: 62 equipment / 1,860 jobs / 120 replacements; interactive reads p95 <= 88 ms; viewer 80,650 tri / 180 calls, 4.0 MiB GLB, 0.87-1.31 s, 60 FPS, 0 idle frames, flat over 40 navigations; missing/corrupt model handled; same-origin only |
+| FAC TV soak | **1,920 s** actual, 9/10: heap 6.31 -> 6.67 MB warm (10.4 KB/min), 60 fps, 0 long frames, 31 refreshes (25 x 304), 6/6 live updates shown; Z1 = 5 expected 401 lines before session refreshes (classified) |
+| Release publish scan | 8/10; P12 findings: `appsettings.Example.json` in output, `FixtureSeeder` in Infrastructure.dll (D-351) |
+| Model rebuild / taxonomy | 26/26, GLB + landmarks byte-identical; taxonomy PASS |
+
+**Open issues (impact):** (1) actual Portal/live consumers and deployed G1 (AUTH01/05/07, OPS04 part) - P12/R05, shared EQ stays disabled; (2) release package and rollback rehearsal (OPS05/06) - P12/R05; (3) office desktop and wall-display PC measurements (OPS03, FDB05 device part); (4) screen-reader/manual WCAG review (OPS02); (5) nested tree controls D-350 - Repair/P13 if wanted before release; (6) P12 packaging D-351; (7) tooling: P10 workbook helper should wait for the Excel checkbox; one native Node crash in the admin driver under concurrency. Full prioritized list: REPORT section 10.
+
+**Environment note (D-346):** the user's `MSSQLLocalDB` was serving their running local Portal/EQ environment (5174/5310) and was unreachable from this session, so SQL ran on a task-owned LocalDB instance `EqP11Probe` (deleted at the end). The user's environment, port 5312, the Portal repository and protected sources were not touched.
+
+**Cleanup:** no disposable database, listener, store or probe profile remains; `EqP11Probe` deleted; user host 5310 still healthy. [cleanup.json](evidence/P11/cleanup.json). No commit, push, deployment, IIS change, package publication or shared/production SQL.
+
 ## R04 independent repeat PASS - 23 November 2026
 
 Fresh separate Codex CLI reviewed `main` at `4abd4cf` and returned **VERDICT: PASS**. All four prior findings were independently closed; no new actionable findings. Actual runtime `gpt-6.1-sol` / `high`, explicitly requested by the user in place of pack R04 `gpt-6-astra` / `xhigh`; parent verified CLI turn-context metadata. [Exact prompt](runs/R04-61sol-20261123-093839.md) · [Full report](evidence/R04/review-20261123-61sol-high.md) · [Runtime](evidence/R04/repeat-20261123-61sol-093839/runtime-profile.json).

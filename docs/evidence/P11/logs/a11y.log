@@ -1,0 +1,61 @@
+PASS S0 Disposable SQL database seeded with synthetic fleet, FAC import and an EQ job
+  mgmt fleet desktop: 0 issues, contrast 0/71
+  mgmt fleet laptop: 0 issues, contrast 0/71, tab 25 steps, no-indicator 0
+  mgmt fleet tablet: 0 issues, contrast 0/71
+  mgmt fleet phone: 0 issues, contrast 0/71, tab 30 steps, no-indicator 0
+  mgmt qc-3d desktop: 0 issues, contrast 0/40
+  mgmt qc-3d laptop: 0 issues, contrast 0/40, tab 27 steps, no-indicator 0
+  mgmt qc-3d tablet: 0 issues, contrast 0/40
+  mgmt qc-3d phone: 0 issues, contrast 0/39, tab 27 steps, no-indicator 0
+  mgmt rtg-record laptop: 0 issues, contrast 0/30, tab 15 steps, no-indicator 0
+  mgmt rtg-record phone: 0 issues, contrast 0/30, tab 15 steps, no-indicator 0
+  mgmt jobs-special laptop: 0 issues, contrast 0/43, tab 30 steps, no-indicator 0
+  mgmt jobs-special phone: 0 issues, contrast 0/43, tab 29 steps, no-indicator 0
+  mgmt jobs-spares laptop: 0 issues, contrast 0/38, tab 18 steps, no-indicator 0
+  mgmt jobs-spares phone: 0 issues, contrast 0/38, tab 19 steps, no-indicator 0
+  mgmt jobs-status laptop: 0 issues, contrast 0/69, tab 18 steps, no-indicator 0
+  mgmt jobs-status phone: 0 issues, contrast 0/69, tab 30 steps, no-indicator 0
+  mgmt fac-dashboard desktop: 0 issues, contrast 0/677
+  mgmt fac-dashboard laptop: 0 issues, contrast 0/677, tab 30 steps, no-indicator 0
+  mgmt fac-dashboard tablet: 0 issues, contrast 0/677
+  mgmt fac-dashboard phone: 0 issues, contrast 0/668, tab 30 steps, no-indicator 0
+  mgmt fac-jobs laptop: 0 issues, contrast 0/637, tab 30 steps, no-indicator 0
+  mgmt fac-jobs phone: 0 issues, contrast 0/637, tab 30 steps, no-indicator 0
+  eq job-detail desktop: 0 issues, contrast 0/44
+  eq job-detail laptop: 0 issues, contrast 0/44, tab 29 steps, no-indicator 0
+  eq job-detail tablet: 0 issues, contrast 0/44
+  eq job-detail phone: 0 issues, contrast 0/44, tab 20 steps, no-indicator 0
+  fac fac-mywork laptop: 0 issues, contrast 0/281, tab 30 steps, no-indicator 0
+  fac fac-mywork phone: 0 issues, contrast 0/281, tab 30 steps, no-indicator 0
+  fac fac-job desktop: 0 issues, contrast 0/50
+  fac fac-job laptop: 0 issues, contrast 0/50, tab 13 steps, no-indicator 0
+  fac fac-job tablet: 0 issues, contrast 0/50
+  fac fac-job phone: 0 issues, contrast 0/50, tab 13 steps, no-indicator 0
+  admin admin-home laptop: 0 issues, contrast 0/73, tab 30 steps, no-indicator 0
+  admin admin-home phone: 0 issues, contrast 0/73, tab 29 steps, no-indicator 0
+  admin admin-access laptop: 0 issues, contrast 0/100, tab 30 steps, no-indicator 0
+  admin admin-access phone: 0 issues, contrast 0/100, tab 30 steps, no-indicator 0
+  admin admin-equipment laptop: 0 issues, contrast 0/73, tab 25 steps, no-indicator 0
+  admin admin-equipment phone: 0 issues, contrast 0/73, tab 25 steps, no-indicator 0
+  admin admin-catalogue laptop: 0 issues, contrast 0/510, tab 30 steps, no-indicator 0
+  admin admin-catalogue phone: 0 issues, contrast 0/510, tab 30 steps, no-indicator 0
+  admin admin-fac-master laptop: 0 issues, contrast 0/23, tab 19 steps, no-indicator 0
+  admin admin-fac-master phone: 0 issues, contrast 0/23, tab 30 steps, no-indicator 0
+PASS K1 Fleet cards expose status as text and icon, not colour alone
+PASS K2 EQ status panel opened by keyboard receives focus, labels every control (legend for the choice), requires an Isolated reason and returns focus on Close
+PASS K3 Mechanisms tree is operable by keyboard alone (summary Enter opens, position Enter selects the same record)
+PASS K7 Tree group controls are exposed to assistive technology as named, non-ignored buttons (Chrome AX tree)
+PASS K4 Reduced motion: no animated equipment card
+PASS K5 Reduced motion: FAC dashboard announces 8-second paging and has a static accessible list
+PASS K6 WebGL disabled: notice, tree and tabs remain keyboard reachable without accessibility errors
+PASS C0 Positive control: planted unlabeled input, unnamed button, missing alt, low contrast and nested interactive are all detected
+PASS A1 Every visible form control has an accessible name
+PASS A2 Every visible button/link/tab has an accessible name
+PASS A3 Images have alt text; no duplicate ids; ARIA references resolve; tabs inside tablists
+FAIL A3b No interactive control nested in another (tree groups put a <button> inside <summary>)
+PASS A4 One h1 and a main landmark on every page; no skipped heading levels
+PASS A5 Text contrast meets 4.5:1 (3:1 large) on solid backgrounds
+PASS A6 No horizontal page overflow at 1920, 1366, tablet and phone widths
+PASS A7 Keyboard Tab reaches controls with a visible focus indicator, in view and without a trap
+PASS Z1 No unexpected browser exceptions
+17/18 PASS; database dropped: true

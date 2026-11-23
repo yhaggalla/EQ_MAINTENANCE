@@ -1,0 +1,23 @@
+{
+  "generatedUtc": "2026-11-23T05:35:38.486Z",
+  "command": "node tools/model-generator/generate.mjs --out tmp/p11/model-rebuild; node tools/model-generator/validate.mjs --dir tmp/p11/model-rebuild --out docs/evidence/P11/model-validation.json",
+  "files": {
+    "scene.glb": {
+      "rebuilt": "42c80699978385c65613530b47c66e60cf32883fdc8f388469534ffa6c76c6cc",
+      "registered": "42c80699978385c65613530b47c66e60cf32883fdc8f388469534ffa6c76c6cc",
+      "identical": true
+    },
+    "landmarks.json": {
+      "rebuilt": "ec827fae9f86d416c203ccd4aa22c620bd4db177458fc25ef7b5d7497f263a16",
+      "registered": "ec827fae9f86d416c203ccd4aa22c620bd4db177458fc25ef7b5d7497f263a16",
+      "identical": true
+    },
+    "manifest.json": {
+      "rebuilt": "7101aa35adefbe8d490422cc6c4ffaede3ee70d3280021b64353a7b50606f0e9",
+      "registered": "d6ffea7d2652a37a29c9b018f02dd8291f336fcba4bac5c1fab5855e1d7c37ad",
+      "identical": false
+    }
+  },
+  "manifestDifference": "Only provenance fields sourceCommit/sourceDirty differ (generator records the commit it ran from); geometry, nodes, bindings, bounds and checksums of scene.glb/landmarks.json are identical.",
+  "validation": "26 PASS / 0 FAIL; status validated; nodes 423, positions 388, hotspots 19, containers 12, decorative 4"
+}

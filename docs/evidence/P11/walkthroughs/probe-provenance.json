@@ -1,0 +1,23 @@
+[
+  {
+    "source": "docs/evidence/R04/repeat-20261123-61sol-093839/drivers/fac.mjs",
+    "sha256": "8babf34d96da8a9db0c368d610130f4404d054c1acd6e8a6fe5906d3993c8003",
+    "copy": "tmp/p11-probes/fac.mjs",
+    "copySha256": "1889bc28ead53595b6090fd4982d139b176b4551d76b7e69bfc0b50924001dd1",
+    "changes": "Only disposable DB/store prefixes and the optional LocalDB instance (D-346) changed."
+  },
+  {
+    "source": "docs/evidence/R04/repeat-20261123-61sol-093839/drivers/guards.mjs",
+    "sha256": "8b4faee10179e8f139527d7c69512414df4dc08305bd2d38173fbe3786f5bffd",
+    "copy": "tmp/p11-probes/guards.mjs",
+    "copySha256": "6c94cbe3723c37ceae5c9f959a3cc1389a7e48c44623f0211526e1d1c6360b6a",
+    "changes": "Only disposable DB/store prefixes and the optional LocalDB instance (D-346) changed."
+  },
+  {
+    "source": "docs/evidence/R04/repeat-20261123-61sol-093839/drivers/history-race.mjs",
+    "sha256": "e7f4073df8705ba12b79c4436ba12ff87ba35107708fd70e8219c56e821e368b",
+    "copy": "tmp/p11-probes/history-race.mjs",
+    "copySha256": "a68ea4af8f65c6619b532a052345266e7d332784c663f2ce60edb07079845bc5",
+    "changes": "Only disposable DB/store prefixes and the optional LocalDB instance (D-346) changed."
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "name": "admin-rerun",
+    "command": "node tools/p06/admin-walkthrough.mjs docs/evidence/P11/walkthroughs/admin-rerun",
+    "startedUtc": "2026-11-23T05:41:14.151Z",
+    "finishedUtc": "2026-11-23T05:42:10.764Z",
+    "exit": 0,
+    "pass": 23,
+    "total": 23,
+    "dropped": true
+  },
+  {
+    "name": "qc-viewer-rerun",
+    "command": "node tools/p10/viewer-walkthrough.mjs docs/evidence/P11/walkthroughs/qc-viewer-rerun",
+    "startedUtc": "2026-11-23T05:42:10.765Z",
+    "finishedUtc": "2026-11-23T05:47:10.181Z",
+    "exit": 0,
+    "pass": 71,
+    "total": 71,
+    "dropped": true
+  }
+]

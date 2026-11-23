@@ -1,0 +1,1238 @@
+{
+  "samples": [
+    {
+      "elapsed": 0,
+      "heapMB": 4.216,
+      "nodes": 7720,
+      "listeners": 407,
+      "documents": 1,
+      "layoutCount": 0,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        8,
+        8,
+        8
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:32 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 35,
+      "heapMB": 4.244,
+      "nodes": 7720,
+      "listeners": 407,
+      "documents": 1,
+      "layoutCount": 1,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        709,
+        709,
+        709
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:32 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 65,
+      "heapMB": 6.139,
+      "nodes": 7720,
+      "listeners": 407,
+      "documents": 1,
+      "layoutCount": 3,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1310,
+        1310,
+        1310
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:33 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 95,
+      "heapMB": 6.144,
+      "nodes": 7720,
+      "listeners": 407,
+      "documents": 1,
+      "layoutCount": 3,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1911,
+        1911,
+        1911
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:33 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 125,
+      "heapMB": 6.249,
+      "nodes": 7720,
+      "listeners": 407,
+      "documents": 1,
+      "layoutCount": 5,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2512,
+        2512,
+        2512
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:34 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 160,
+      "heapMB": 6.256,
+      "nodes": 7720,
+      "listeners": 407,
+      "documents": 1,
+      "layoutCount": 5,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        513,
+        3213,
+        3213
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:34 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 190,
+      "heapMB": 6.296,
+      "nodes": 7720,
+      "listeners": 407,
+      "documents": 1,
+      "layoutCount": 7,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1114,
+        3814,
+        3814
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:35 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 220,
+      "heapMB": 6.295,
+      "nodes": 7720,
+      "listeners": 407,
+      "documents": 1,
+      "layoutCount": 7,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1714,
+        4414,
+        4414
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:35 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 250,
+      "heapMB": 6.287,
+      "nodes": 7720,
+      "listeners": 407,
+      "documents": 1,
+      "layoutCount": 8,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2315,
+        5015,
+        5015
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:36 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 285,
+      "heapMB": 6.287,
+      "nodes": 7720,
+      "listeners": 407,
+      "documents": 1,
+      "layoutCount": 8,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        316,
+        5716,
+        5716
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:36 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 315,
+      "heapMB": 6.305,
+      "nodes": 7720,
+      "listeners": 407,
+      "documents": 1,
+      "layoutCount": 10,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        918,
+        6318,
+        168
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:37 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 346,
+      "heapMB": 6.306,
+      "nodes": 7720,
+      "listeners": 407,
+      "documents": 1,
+      "layoutCount": 10,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1537,
+        6937,
+        787
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:37 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 376,
+      "heapMB": 6.373,
+      "nodes": 7734,
+      "listeners": 409,
+      "documents": 1,
+      "layoutCount": 14,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2139,
+        7539,
+        1389
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:38 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 412,
+      "heapMB": 6.379,
+      "nodes": 7734,
+      "listeners": 409,
+      "documents": 1,
+      "layoutCount": 14,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        140,
+        8240,
+        2090
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:38 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 442,
+      "heapMB": 6.437,
+      "nodes": 7734,
+      "listeners": 409,
+      "documents": 1,
+      "layoutCount": 16,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        741,
+        591,
+        2691
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:39 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 472,
+      "heapMB": 6.436,
+      "nodes": 7734,
+      "listeners": 409,
+      "documents": 1,
+      "layoutCount": 16,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1342,
+        1192,
+        3292
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:39 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 502,
+      "heapMB": 6.462,
+      "nodes": 7734,
+      "listeners": 409,
+      "documents": 1,
+      "layoutCount": 17,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1942,
+        1792,
+        3892
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:40 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 537,
+      "heapMB": 6.462,
+      "nodes": 7734,
+      "listeners": 409,
+      "documents": 1,
+      "layoutCount": 17,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2644,
+        2494,
+        4594
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:40 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 567,
+      "heapMB": 6.472,
+      "nodes": 7734,
+      "listeners": 409,
+      "documents": 1,
+      "layoutCount": 19,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        544,
+        3094,
+        5194
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:41 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 597,
+      "heapMB": 6.469,
+      "nodes": 7734,
+      "listeners": 409,
+      "documents": 1,
+      "layoutCount": 19,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1145,
+        3695,
+        5795
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:41 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 627,
+      "heapMB": 6.475,
+      "nodes": 7734,
+      "listeners": 409,
+      "documents": 1,
+      "layoutCount": 21,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1746,
+        4296,
+        246
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:42 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 662,
+      "heapMB": 6.488,
+      "nodes": 7748,
+      "listeners": 411,
+      "documents": 1,
+      "layoutCount": 24,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        37,
+        4998,
+        948
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:43 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 692,
+      "heapMB": 6.488,
+      "nodes": 7748,
+      "listeners": 411,
+      "documents": 1,
+      "layoutCount": 25,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        638,
+        5599,
+        1549
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:43 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 722,
+      "heapMB": 6.493,
+      "nodes": 7748,
+      "listeners": 411,
+      "documents": 1,
+      "layoutCount": 26,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1239,
+        6200,
+        2150
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:44 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 757,
+      "heapMB": 6.498,
+      "nodes": 7748,
+      "listeners": 411,
+      "documents": 1,
+      "layoutCount": 26,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1940,
+        6901,
+        2851
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:44 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 787,
+      "heapMB": 6.518,
+      "nodes": 7748,
+      "listeners": 411,
+      "documents": 1,
+      "layoutCount": 27,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2541,
+        7502,
+        3452
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:45 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 817,
+      "heapMB": 6.519,
+      "nodes": 7748,
+      "listeners": 411,
+      "documents": 1,
+      "layoutCount": 27,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        441,
+        8102,
+        4052
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:45 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 847,
+      "heapMB": 6.532,
+      "nodes": 7748,
+      "listeners": 411,
+      "documents": 1,
+      "layoutCount": 28,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1043,
+        453,
+        4653
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:46 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 882,
+      "heapMB": 6.532,
+      "nodes": 7748,
+      "listeners": 411,
+      "documents": 1,
+      "layoutCount": 28,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1710,
+        1121,
+        5321
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:46 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 912,
+      "heapMB": 6.523,
+      "nodes": 7748,
+      "listeners": 411,
+      "documents": 1,
+      "layoutCount": 29,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2311,
+        1722,
+        5922
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:47 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 942,
+      "heapMB": 6.524,
+      "nodes": 7748,
+      "listeners": 411,
+      "documents": 1,
+      "layoutCount": 29,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        213,
+        2324,
+        374
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:47 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 972,
+      "heapMB": 6.549,
+      "nodes": 7762,
+      "listeners": 413,
+      "documents": 1,
+      "layoutCount": 33,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        814,
+        2925,
+        975
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:48 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1008,
+      "heapMB": 6.549,
+      "nodes": 7762,
+      "listeners": 413,
+      "documents": 1,
+      "layoutCount": 33,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1515,
+        3626,
+        1676
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:48 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1038,
+      "heapMB": 6.54,
+      "nodes": 7762,
+      "listeners": 413,
+      "documents": 1,
+      "layoutCount": 35,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2116,
+        4227,
+        2277
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:49 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1068,
+      "heapMB": 6.539,
+      "nodes": 7762,
+      "listeners": 413,
+      "documents": 1,
+      "layoutCount": 35,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        17,
+        4828,
+        2878
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:49 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1098,
+      "heapMB": 6.564,
+      "nodes": 7762,
+      "listeners": 413,
+      "documents": 1,
+      "layoutCount": 37,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        618,
+        5429,
+        3479
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:50 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1133,
+      "heapMB": 6.563,
+      "nodes": 7762,
+      "listeners": 413,
+      "documents": 1,
+      "layoutCount": 37,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1319,
+        6130,
+        4180
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:50 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1163,
+      "heapMB": 6.56,
+      "nodes": 7762,
+      "listeners": 413,
+      "documents": 1,
+      "layoutCount": 39,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1920,
+        6731,
+        4781
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:51 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1193,
+      "heapMB": 6.558,
+      "nodes": 7762,
+      "listeners": 413,
+      "documents": 1,
+      "layoutCount": 39,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2520,
+        7331,
+        5381
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:51 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1223,
+      "heapMB": 6.55,
+      "nodes": 7762,
+      "listeners": 413,
+      "documents": 1,
+      "layoutCount": 40,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        421,
+        7932,
+        5982
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:52 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1258,
+      "heapMB": 6.551,
+      "nodes": 7762,
+      "listeners": 413,
+      "documents": 1,
+      "layoutCount": 40,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1125,
+        386,
+        536
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:52 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1288,
+      "heapMB": 6.582,
+      "nodes": 7776,
+      "listeners": 415,
+      "documents": 1,
+      "layoutCount": 44,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1726,
+        986,
+        1136
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:53 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1318,
+      "heapMB": 6.582,
+      "nodes": 7776,
+      "listeners": 415,
+      "documents": 1,
+      "layoutCount": 44,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2326,
+        1587,
+        1737
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:53 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1348,
+      "heapMB": 6.585,
+      "nodes": 7776,
+      "listeners": 415,
+      "documents": 1,
+      "layoutCount": 45,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        227,
+        2188,
+        2338
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:54 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1383,
+      "heapMB": 6.595,
+      "nodes": 7776,
+      "listeners": 415,
+      "documents": 1,
+      "layoutCount": 47,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        929,
+        2890,
+        3040
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:55 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1413,
+      "heapMB": 6.602,
+      "nodes": 7776,
+      "listeners": 415,
+      "documents": 1,
+      "layoutCount": 47,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1532,
+        3493,
+        3643
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:55 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1443,
+      "heapMB": 6.605,
+      "nodes": 7776,
+      "listeners": 415,
+      "documents": 1,
+      "layoutCount": 49,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2133,
+        4094,
+        4244
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:56 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1478,
+      "heapMB": 6.606,
+      "nodes": 7776,
+      "listeners": 415,
+      "documents": 1,
+      "layoutCount": 49,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        134,
+        4795,
+        4945
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:56 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1509,
+      "heapMB": 6.613,
+      "nodes": 7776,
+      "listeners": 415,
+      "documents": 1,
+      "layoutCount": 50,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        735,
+        5396,
+        5546
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:57 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1539,
+      "heapMB": 6.614,
+      "nodes": 7776,
+      "listeners": 415,
+      "documents": 1,
+      "layoutCount": 50,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1339,
+        6000,
+        0
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:57 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1569,
+      "heapMB": 6.632,
+      "nodes": 7790,
+      "listeners": 417,
+      "documents": 1,
+      "layoutCount": 54,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1940,
+        6601,
+        601
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:58 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1604,
+      "heapMB": 6.633,
+      "nodes": 7790,
+      "listeners": 417,
+      "documents": 1,
+      "layoutCount": 54,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2641,
+        7302,
+        1302
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:58 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1634,
+      "heapMB": 6.635,
+      "nodes": 7790,
+      "listeners": 417,
+      "documents": 1,
+      "layoutCount": 55,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        542,
+        7903,
+        1903
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:59 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1664,
+      "heapMB": 6.637,
+      "nodes": 7790,
+      "listeners": 417,
+      "documents": 1,
+      "layoutCount": 55,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1143,
+        253,
+        2503
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 11:59 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1694,
+      "heapMB": 6.625,
+      "nodes": 7790,
+      "listeners": 417,
+      "documents": 1,
+      "layoutCount": 56,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1743,
+        854,
+        3104
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 12:00 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1729,
+      "heapMB": 6.625,
+      "nodes": 7790,
+      "listeners": 417,
+      "documents": 1,
+      "layoutCount": 56,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2444,
+        1555,
+        3805
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 12:00 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1759,
+      "heapMB": 6.641,
+      "nodes": 7790,
+      "listeners": 417,
+      "documents": 1,
+      "layoutCount": 58,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        345,
+        2156,
+        4406
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 12:01 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1789,
+      "heapMB": 6.64,
+      "nodes": 7790,
+      "listeners": 417,
+      "documents": 1,
+      "layoutCount": 58,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        946,
+        2757,
+        5007
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 12:01 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1819,
+      "heapMB": 6.629,
+      "nodes": 7790,
+      "listeners": 417,
+      "documents": 1,
+      "layoutCount": 59,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1547,
+        3358,
+        5608
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 12:02 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1854,
+      "heapMB": 6.63,
+      "nodes": 7790,
+      "listeners": 417,
+      "documents": 1,
+      "layoutCount": 59,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2250,
+        4061,
+        161
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 12:02 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1884,
+      "heapMB": 6.665,
+      "nodes": 7804,
+      "listeners": 419,
+      "documents": 1,
+      "layoutCount": 63,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        468,
+        4663,
+        763
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 12:03 (Colombo)\nRefre"
+    },
+    {
+      "elapsed": 1914,
+      "heapMB": 6.665,
+      "nodes": 7804,
+      "listeners": 419,
+      "documents": 1,
+      "layoutCount": 63,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1069,
+        5265,
+        1365
+      ],
+      "stale": false,
+      "updated": "Updated 2026-11-23 12:03 (Colombo)\nRefre"
+    }
+  ],
+  "frames": [
+    {
+      "elapsed": 0,
+      "fps": 60,
+      "p95": 16.8,
+      "max": 16.8,
+      "long50": 0,
+      "frames": 300
+    },
+    {
+      "elapsed": 125,
+      "fps": 60,
+      "p95": 16.9,
+      "max": 17,
+      "long50": 0,
+      "frames": 300
+    },
+    {
+      "elapsed": 250,
+      "fps": 60,
+      "p95": 16.8,
+      "max": 16.8,
+      "long50": 0,
+      "frames": 300
+    },
+    {
+      "elapsed": 376,
+      "fps": 60,
+      "p95": 16.9,
+      "max": 17.2,
+      "long50": 0,
+      "frames": 300
+    },
+    {
+      "elapsed": 502,
+      "fps": 60,
+      "p95": 16.9,
+      "max": 17,
+      "long50": 0,
+      "frames": 300
+    },
+    {
+      "elapsed": 627,
+      "fps": 60,
+      "p95": 16.9,
+      "max": 17,
+      "long50": 0,
+      "frames": 300
+    },
+    {
+      "elapsed": 722,
+      "fps": 60,
+      "p95": 16.9,
+      "max": 17,
+      "long50": 0,
+      "frames": 300
+    },
+    {
+      "elapsed": 847,
+      "fps": 60,
+      "p95": 16.8,
+      "max": 16.8,
+      "long50": 0,
+      "frames": 300
+    },
+    {
+      "elapsed": 972,
+      "fps": 60,
+      "p95": 16.8,
+      "max": 17,
+      "long50": 0,
+      "frames": 300
+    },
+    {
+      "elapsed": 1098,
+      "fps": 60,
+      "p95": 16.8,
+      "max": 16.9,
+      "long50": 0,
+      "frames": 300
+    },
+    {
+      "elapsed": 1223,
+      "fps": 60,
+      "p95": 16.8,
+      "max": 16.8,
+      "long50": 0,
+      "frames": 300
+    },
+    {
+      "elapsed": 1348,
+      "fps": 60,
+      "p95": 16.8,
+      "max": 16.8,
+      "long50": 0,
+      "frames": 300
+    },
+    {
+      "elapsed": 1443,
+      "fps": 60,
+      "p95": 16.8,
+      "max": 17,
+      "long50": 0,
+      "frames": 300
+    },
+    {
+      "elapsed": 1569,
+      "fps": 60,
+      "p95": 16.8,
+      "max": 16.9,
+      "long50": 0,
+      "frames": 300
+    },
+    {
+      "elapsed": 1694,
+      "fps": 60,
+      "p95": 16.8,
+      "max": 17,
+      "long50": 0,
+      "frames": 300
+    },
+    {
+      "elapsed": 1819,
+      "fps": 60,
+      "p95": 16.8,
+      "max": 16.8,
+      "long50": 0,
+      "frames": 300
+    }
+  ],
+  "changes": [
+    {
+      "elapsed": 315,
+      "jobId": "01a206ff-3d1f-73f3-bd88-462216a7a29e",
+      "before": "Caisson joint Inspection\nInspection · Monthly\n○ Pending\n! Overdue 141 d\n0/3 · 0 %\nNext due 2026-07-05 · PIC unassigned · Mode not set",
+      "status": 201,
+      "shownAt": 376,
+      "after": "Caisson joint Inspection Inspection · Monthly ◐ In progress ! Overdue 141 d 1/3 · 33 % Next due 2026-07-05 · PIC unassigned · Mode not set"
+    },
+    {
+      "elapsed": 627,
+      "jobId": "01a206ff-3b7e-7744-8806-a4f96e910337",
+      "before": "Deisel generators\nService · Annually\n○ Pending\n! Overdue 103 d\n0/3 · 0 %\nNext due 2026-08-12 · Mahesh · In-house",
+      "status": 201,
+      "shownAt": 662,
+      "after": "Deisel generators Service · Annually ◐ In progress ! Overdue 103 d 1/3 · 33 % Next due 2026-08-12 · Mahesh · In-house"
+    },
+    {
+      "elapsed": 912,
+      "jobId": "01a206ff-3d18-77cb-8016-07c4d8744dff",
+      "before": "Bollards facilities\nInspection · Quarterly\n○ Pending\n! Overdue 79 d\n0/60 · 0 %\nNext due 2026-09-05 · PIC unassigned · Mode not set",
+      "status": 201,
+      "shownAt": 972,
+      "after": "Bollards facilities Inspection · Quarterly ◐ In progress ! Overdue 79 d 1/60 · 1 % Next due 2026-09-05 · PIC unassigned · Mode not set"
+    },
+    {
+      "elapsed": 1223,
+      "jobId": "01a206ff-3d26-7b3f-b553-a401379b4fb7",
+      "before": "Fenders facilities\nInspection · Quarterly\n○ Pending\n! Overdue 79 d\n0/85 · 0 %\nNext due 2026-09-05 · PIC unassigned · Mode not set",
+      "status": 201,
+      "shownAt": 1288,
+      "after": "Fenders facilities Inspection · Quarterly ◐ In progress ! Overdue 79 d 1/85 · 1 % Next due 2026-09-05 · PIC unassigned · Mode not set"
+    },
+    {
+      "elapsed": 1509,
+      "jobId": "01a206ff-3b64-724e-b2c8-09c60d5eab36",
+      "before": "Elevator & Dumb waiter maintenance\nInspection · Monthly\n○ Pending\n! Overdue 22 d\n0/3 · 0 %\nNext due 2026-11-01 · Mahesh · Outsource",
+      "status": 201,
+      "shownAt": 1569,
+      "after": "Elevator & Dumb waiter maintenance Inspection · Monthly ◐ In progress ! Overdue 22 d 1/3 · 33 % Next due 2026-11-01 · Mahesh · Outsource"
+    },
+    {
+      "elapsed": 1819,
+      "jobId": "01a206ff-3b67-7112-890d-0b45754d5134",
+      "before": "Elevator & Dumb waiter maintenance\nService · Monthly\n○ Pending\n! Overdue 22 d\n0/3 · 0 %\nNext due 2026-11-01 · Mahesh · Outsource",
+      "status": 201,
+      "shownAt": 1884,
+      "after": "Elevator & Dumb waiter maintenance Service · Monthly ◐ In progress ! Overdue 22 d 1/3 · 33 % Next due 2026-11-01 · Mahesh · Outsource"
+    }
+  ]
+}

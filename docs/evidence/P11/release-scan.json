@@ -1,0 +1,95 @@
+{
+  "generatedUtc": "2026-11-23T05:26:27.879Z",
+  "publishDir": "tmp/p11/publish-release",
+  "files": 89,
+  "bytes": 97779839,
+  "checks": [
+    {
+      "id": "R1",
+      "name": "No test assemblies, xUnit, MVC testing host or AdminCli in the host publish",
+      "result": "PASS",
+      "detail": []
+    },
+    {
+      "id": "R2",
+      "name": "No test authentication handler/header scheme in published assemblies",
+      "result": "PASS",
+      "detail": {
+        "TestHeaderAuthHandler": [],
+        "TestHeaders": []
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Runtime configuration files contain no credentials or concrete connection strings",
+      "result": "PASS",
+      "detail": {
+        "files": [
+          "appsettings.Example.json",
+          "appsettings.json"
+        ],
+        "flagged": []
+      }
+    },
+    {
+      "id": "R3b",
+      "name": "Placeholder/development example configuration is not part of the publish output (finding if present)",
+      "result": "FAIL",
+      "detail": {
+        "present": [
+          "appsettings.Example.json"
+        ],
+        "note": "Placeholders only (no secret); exclude from the P12 release package."
+      }
+    },
+    {
+      "id": "R4",
+      "name": "SPA bundle has no prototype banner/user or SYN-* synthetic fleet data",
+      "result": "PASS",
+      "detail": {
+        "webFiles": 4,
+        "flagged": []
+      }
+    },
+    {
+      "id": "R5",
+      "name": "No external script/style/image/font references in the shell or bundle",
+      "result": "PASS",
+      "detail": {
+        "external": [],
+        "fontFaceFiles": []
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Withdrawn CMMS host absent from published code and configuration",
+      "result": "PASS",
+      "detail": {
+        "assemblies": []
+      }
+    },
+    {
+      "id": "R7",
+      "name": "Published wwwroot has index.html under /eq-maintenance/assets/",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "R8",
+      "name": "Development fixture seeder code is not shipped in the host publish (finding if present; reachable only from AdminCli)",
+      "result": "FAIL",
+      "detail": {
+        "assembliesContainingFixtureSeeder": [
+          "Cict.EqMaintenance.Infrastructure.dll"
+        ],
+        "note": "FixtureSeeder lives in Cict.EqMaintenance.Infrastructure; the host registers no endpoint or service for it. Decide in P12 whether to move it to AdminCli/dev-only assembly."
+      }
+    },
+    {
+      "id": "R9",
+      "name": "Development-only insecure HTTP switch is not enabled by shipped runtime appsettings",
+      "result": "PASS",
+      "detail": {}
+    }
+  ]
+}

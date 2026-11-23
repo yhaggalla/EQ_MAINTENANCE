@@ -1,0 +1,24 @@
+PASS D1 Reference imports into the new disposable database: 16 main / 43 sub / 41 active, scene validated
+PASS H1 Unchanged EQ host started against the disposable database (health ready)
+PASS H2 Synthetic users created through the real provisioning endpoint
+PASS B1 Admin signs in (shared cookie) and the Admin catalogue page loads
+PASS B2 Catalogue shows 16 main / 43 sub (41 active, 2 reserved), main 10 unassigned, 061 Spreader, 062 Headblock, 048/063 reserved
+PASS B3 J526A family listed as a draft model with no equipment associated
+PASS B4 Generate draft templates from the registered P03 scene version: 388 drafts for review
+PASS B5 Review list shows semantic keys with drawing references (J526A sheets) and applicability pending
+PASS B6 Applicability set in the editor for the 24 classified subs; tyre/engine/T4 codes stay non-applicable
+PASS B7 Admin confirms the 388 reviewed templates and activates the model
+PASS B8 Register is disabled until Ready for OPS or Isolated is chosen (no preselected status)
+PASS B9 Two QCs registered with explicit statuses; a case-variant duplicate code is refused (duplicate_code) and shown
+PASS B10 Instantiation preview lists 388 draft positions (additions only)
+PASS B11 Both QCs share the template keys/geometry but have 388 distinct equipment-specific position IDs each
+PASS B12 Major spare part designated on one QC with a 96-month override; the other QC from the same template is unchanged
+PASS B13 Scene binding validated (388 exact-key matches, 0 errors) and activated for this QC only
+PASS B14 Source conflicts shown: gantry speed 46 vs 45.5 m/min (J526A00 / J526A0600) unresolved; note says 63 m is total lift height
+PASS B15 Admin resolves the gantry-speed conflict with a reason; both observations remain listed
+PASS B16 Access matrix offers exactly the 13 toggleable cells; switching EQ Jobs off for Management is saved and audited
+PASS B17 A forged request giving Management an EQ write is refused (422 access_cell_not_toggleable)
+PASS B18 Management sees the Admin route as not available, the API refuses its Admin write (403), and EQ Jobs is gone from its tabs
+PASS B19 EQ Team cannot open or change Admin > Access (403 forbidden_role)
+PASS B20 No unexpected browser console errors (network lines of the deliberately refused 401/403/404/409/422 requests excluded)
+23/23 PASS (database dropped: true)

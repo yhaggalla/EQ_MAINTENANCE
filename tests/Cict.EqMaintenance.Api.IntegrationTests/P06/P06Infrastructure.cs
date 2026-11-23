@@ -20,7 +20,7 @@ namespace Cict.EqMaintenance.Api.IntegrationTests.P06;
 public class P06Database : IAsyncLifetime
 {
     public string Name { get; } = "EqMaintenanceDisposable_P06Test_" + Guid.NewGuid().ToString("N")[..10];
-    public string Connection => $"Server=(localdb)\\MSSQLLocalDB;Database={Name};Integrated Security=true;TrustServerCertificate=true;Connect Timeout=30";
+    public string Connection => SqlTestServer.ConnectionFor(Name);
     public string? SkipReason { get; private set; }
     public static string RepoRoot { get; } = FindRoot();
     public object? MechanismReport { get; private set; }
@@ -76,7 +76,7 @@ public class P06Database : IAsyncLifetime
     public EqDbContext NewContext() =>
         new(new DbContextOptionsBuilder<EqDbContext>().UseSqlServer(Connection, s => s.MigrationsHistoryTable(EqDbContext.MigrationsHistoryTable, EqDbContext.Schema).EnableRetryOnFailure()).Options);
 
-    public void RequireDb() { if (SkipReason is not null) Assert.Skip(SkipReason); }
+    public void RequireDb() => SqlTestServer.Require(SkipReason);
 
     /// <summary>A synthetic bound profile stored in the disposable database (actor columns reference it).</summary>
     public async Task<TestUser> AddUserAsync(params string[] roles)

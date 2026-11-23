@@ -1,0 +1,27 @@
+P11 changed files (uncommitted, base cfb8918). Generated evidence under docs/evidence/P11/ is listed separately.
+
+Application (web)
+  src/eq-web/src/jobs/common.tsx            usePanelFocus hook (D-347)
+  src/eq-web/src/jobs/StatusPart.tsx        status panel heading focus/return (D-347)
+  src/eq-web/src/jobs/SparePartsPart.tsx    spare-part panel heading focus/return (D-347)
+  src/eq-web/src/jobs/jobs.test.tsx         regression test for D-347
+
+Tests (test-only)
+  tests/Cict.EqMaintenance.Api.IntegrationTests/SqlTestServer.cs            new: LocalDB instance override + EQ_REQUIRE_SQL (D-346)
+  tests/Cict.EqMaintenance.Api.IntegrationTests/PersistenceTests.cs         fixture uses SqlTestServer
+  tests/Cict.EqMaintenance.Api.IntegrationTests/P06/P06Infrastructure.cs    fixture uses SqlTestServer
+
+Tools
+  tools/p06/admin-walkthrough.mjs, tools/p07/work-walkthrough.mjs, tools/p07b/manual-status-walkthrough.mjs,
+  tools/p08/evidence-walkthrough.mjs, tools/p08b/fac-walkthrough.mjs, tools/p09/dashboard-walkthrough.mjs,
+  tools/p10/viewer-walkthrough.mjs          optional EQ_LOCALDB_INSTANCE (D-346); nothing else changed
+  tools/p11/ (new)                          harness, a11y-audit, perf-profile, tv-soak, roles-sweep, run-suite, release-scan,
+                                            acceptance-matrix, compose-test-report, cleanup-check
+
+Records
+  docs/TEST_REPORT.md (new), docs/IMPLEMENTATION_STATUS.md, docs/DECISIONS.md (D-346..D-351), docs/HANDOVER.md,
+  CLAUDE.md, AGENTS.md (status lines), docs/evidence/P11/ (new)
+
+Not changed: backend application source, schema/migrations, documents/, Drawings and manuals/, the Portal repository,
+port 5312, the user's running local environment (5174/5310, MSSQLLocalDB).
+Untracked before this run and preserved: docs/runs/P11-20261123-1016.md

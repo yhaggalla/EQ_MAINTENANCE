@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router';
 import { ErrorState, LoadingState } from '../app/states';
 import { apiUrl } from '../app/paths';
 import { Field, Pill, ProblemText, colombo } from '../admin/common';
-import { WORK_KEY, WorkUnavailable, query, useEquipmentList, useWork, useWorkCommand, useWorkRights } from './common';
+import { WORK_KEY, WorkUnavailable, query, useEquipmentList, useWork, useWorkCommand, useWorkRights, usePanelFocus } from './common';
 import type { Selectable, SparePartRow, SpareType } from './types';
 
 const WHY: Record<string, string> = {
@@ -169,9 +169,10 @@ export function RowPanel({ row, mode, onClose }: { row: SparePartRow; mode: 'upd
     else cmd.mutate({ path: 'void-latest', body: { version: v, reason: f.reason || null } });
   };
   const title = `${row.equipment.code} · ${row.position.displayName}`;
+  const heading = usePanelFocus<HTMLHeadingElement>();
   return (
     <div className="admin-card work-panel" role="region" aria-label={mode === 'history' ? `History of ${title}` : `Update ${title}`}>
-      <div className="work-panel-head"><h2>{mode === 'history' ? 'History' : 'Update condition'}: {title}</h2><button type="button" className="btn btn-small" onClick={onClose}>Close</button></div>
+      <div className="work-panel-head"><h2 ref={heading} tabIndex={-1}>{mode === 'history' ? 'History' : 'Update condition'}: {title}</h2><button type="button" className="btn btn-small" onClick={onClose}>Close</button></div>
       {mode === 'history' ? (
         history.isPending ? <LoadingState label="Loading history" /> : history.isError ? <ErrorState error={history.error} onRetry={() => void history.refetch()} /> : (
           <>

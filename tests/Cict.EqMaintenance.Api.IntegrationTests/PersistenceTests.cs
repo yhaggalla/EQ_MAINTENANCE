@@ -17,7 +17,7 @@ namespace Cict.EqMaintenance.Api.IntegrationTests;
 public sealed class DisposableDbFixture : IAsyncLifetime
 {
     public string Name { get; } = "EqMaintenanceDisposable_P04Test_" + Guid.NewGuid().ToString("N")[..10];
-    public string Connection => $"Server=(localdb)\\MSSQLLocalDB;Database={Name};Integrated Security=true;TrustServerCertificate=true;Connect Timeout=30";
+    public string Connection => SqlTestServer.ConnectionFor(Name);
     public string? SkipReason { get; private set; }
     public long ProfilesAfterMigrate { get; private set; } = -1;
 
@@ -45,7 +45,7 @@ public sealed class DisposableDbFixture : IAsyncLifetime
     public EqDbContext NewContext() =>
         new(new DbContextOptionsBuilder<EqDbContext>().UseSqlServer(Connection, s => s.MigrationsHistoryTable(EqDbContext.MigrationsHistoryTable, EqDbContext.Schema)).Options);
 
-    public void RequireDb() { if (SkipReason is not null) Assert.Skip(SkipReason); }
+    public void RequireDb() => SqlTestServer.Require(SkipReason);
 }
 
 public class PersistenceTests(DisposableDbFixture db) : IClassFixture<DisposableDbFixture>
@@ -95,8 +95,8 @@ public class PersistenceTests(DisposableDbFixture db) : IClassFixture<Disposable
     {
         db.RequireDb();
         var name = "EqMaintenanceDisposable_P04NoMarker_" + Guid.NewGuid().ToString("N")[..8];
-        var master = "Server=(localdb)\\MSSQLLocalDB;Database=master;Integrated Security=true;TrustServerCertificate=true";
-        var conn = $"Server=(localdb)\\MSSQLLocalDB;Database={name};Integrated Security=true;TrustServerCertificate=true";
+        var master = $"Server={SqlTestServer.Server};Database=master;Integrated Security=true;TrustServerCertificate=true";
+        var conn = $"Server={SqlTestServer.Server};Database={name};Integrated Security=true;TrustServerCertificate=true";
         await using (var c = new SqlConnection(master))
         {
             await c.OpenAsync();

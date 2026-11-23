@@ -1,0 +1,99 @@
+[
+  {
+    "name": "admin",
+    "command": "node tools/p06/admin-walkthrough.mjs docs/evidence/P11/walkthroughs/admin",
+    "startedUtc": "2026-11-23T05:24:19.923Z",
+    "finishedUtc": "2026-11-23T05:24:44.810Z",
+    "exit": 3221226505
+  },
+  {
+    "name": "eq-work",
+    "command": "node tools/p07/work-walkthrough.mjs docs/evidence/P11/walkthroughs/eq-work",
+    "startedUtc": "2026-11-23T05:24:44.812Z",
+    "finishedUtc": "2026-11-23T05:26:20.479Z",
+    "exit": 0,
+    "pass": 27,
+    "total": 27,
+    "dropped": true
+  },
+  {
+    "name": "manual-status",
+    "command": "node tools/p07b/manual-status-walkthrough.mjs docs/evidence/P11/walkthroughs/manual-status",
+    "startedUtc": "2026-11-23T05:26:20.481Z",
+    "finishedUtc": "2026-11-23T05:27:29.408Z",
+    "exit": 0,
+    "pass": 30,
+    "total": 30,
+    "dropped": true
+  },
+  {
+    "name": "files-history",
+    "command": "node tools/p08/evidence-walkthrough.mjs docs/evidence/P11/walkthroughs/files-history",
+    "startedUtc": "2026-11-23T05:27:29.410Z",
+    "finishedUtc": "2026-11-23T05:29:29.742Z",
+    "exit": 0,
+    "pass": 28,
+    "total": 28,
+    "dropped": true
+  },
+  {
+    "name": "fac",
+    "command": "node tools/p08b/fac-walkthrough.mjs docs/evidence/P11/walkthroughs/fac",
+    "startedUtc": "2026-11-23T05:29:29.743Z",
+    "finishedUtc": "2026-11-23T05:31:04.456Z",
+    "exit": 0,
+    "pass": 33,
+    "total": 33,
+    "dropped": true
+  },
+  {
+    "name": "dashboards",
+    "command": "node tools/p09/dashboard-walkthrough.mjs docs/evidence/P11/walkthroughs/dashboards",
+    "startedUtc": "2026-11-23T05:31:04.457Z",
+    "finishedUtc": "2026-11-23T05:32:30.441Z",
+    "exit": 0,
+    "pass": 47,
+    "total": 47,
+    "dropped": true
+  },
+  {
+    "name": "qc-viewer",
+    "command": "node tools/p10/viewer-walkthrough.mjs docs/evidence/P11/walkthroughs/qc-viewer",
+    "startedUtc": "2026-11-23T05:32:30.442Z",
+    "finishedUtc": "2026-11-23T05:35:13.060Z",
+    "exit": 1,
+    "pass": 52,
+    "total": 53,
+    "dropped": true
+  },
+  {
+    "name": "fac-repairs",
+    "command": "node tmp/p11-probes/fac.mjs docs/evidence/P11/walkthroughs/fac-repairs",
+    "startedUtc": "2026-11-23T05:35:13.061Z",
+    "finishedUtc": "2026-11-23T05:36:39.012Z",
+    "exit": 0,
+    "pass": 8,
+    "total": 8,
+    "dropped": true
+  },
+  {
+    "name": "guard-repairs",
+    "command": "node tmp/p11-probes/guards.mjs docs/evidence/P11/walkthroughs/guard-repairs",
+    "startedUtc": "2026-11-23T05:36:39.013Z",
+    "finishedUtc": "2026-11-23T05:38:32.522Z",
+    "exit": 0,
+    "pass": 6,
+    "total": 6,
+    "dropped": true
+  },
+  {
+    "name": "history-race",
+    "command": "node tmp/p11-probes/history-race.mjs docs/evidence/P11/walkthroughs/history-race",
+    "startedUtc": "2026-11-23T05:38:32.524Z",
+    "finishedUtc": "2026-11-23T05:40:50.803Z",
+    "exit": 0,
+    "pass": 8,
+    "total": 8,
+    "dropped": true
+  }
+]

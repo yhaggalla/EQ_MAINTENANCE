@@ -1,0 +1,387 @@
+{
+  "generatedUtc": "2026-11-23T06:34:09.786Z",
+  "summary": {
+    "soakSeconds": 1920,
+    "database": "EqMaintenanceDisposable_P11Soak_20261123060129",
+    "localdbInstance": "EqP11Probe",
+    "actualSeconds": 1920,
+    "memory": {
+      "first": {
+        "elapsed": 0,
+        "heapMB": 4.216,
+        "nodes": 7720,
+        "listeners": 407,
+        "documents": 1,
+        "layoutCount": 0,
+        "tv": true,
+        "path": "/eq-maintenance/fac/dashboard?tv=1",
+        "lanes": [
+          8,
+          8,
+          8
+        ],
+        "stale": false,
+        "updated": "Updated 2026-11-23 11:32 (Colombo)\nRefre"
+      },
+      "warmFirst": {
+        "elapsed": 315,
+        "heapMB": 6.305,
+        "nodes": 7720,
+        "listeners": 407,
+        "documents": 1,
+        "layoutCount": 10,
+        "tv": true,
+        "path": "/eq-maintenance/fac/dashboard?tv=1",
+        "lanes": [
+          918,
+          6318,
+          168
+        ],
+        "stale": false,
+        "updated": "Updated 2026-11-23 11:37 (Colombo)\nRefre"
+      },
+      "last": {
+        "elapsed": 1914,
+        "heapMB": 6.665,
+        "nodes": 7804,
+        "listeners": 419,
+        "documents": 1,
+        "layoutCount": 63,
+        "tv": true,
+        "path": "/eq-maintenance/fac/dashboard?tv=1",
+        "lanes": [
+          1069,
+          5265,
+          1365
+        ],
+        "stale": false,
+        "updated": "Updated 2026-11-23 12:03 (Colombo)\nRefre"
+      },
+      "heapSlopeKBPerMinAfter5Min": 10.44,
+      "maxHeapMB": 6.665,
+      "maxNodes": 7804,
+      "maxListeners": 419
+    },
+    "smoothness": {
+      "windows": 16,
+      "medianFps": 60,
+      "minFps": 60,
+      "worstP95Ms": 16.9,
+      "totalLongFrames": 0,
+      "totalFrames": 4800
+    },
+    "refresh": {
+      "count": 31,
+      "statuses": {
+        "200": 6,
+        "304": 25
+      },
+      "maxEncodedBytes": 159785,
+      "median200Bytes": 159401,
+      "median304Bytes": 344,
+      "medianMs": 6.5,
+      "maxMs": 313.9
+    },
+    "session": {
+      "authRefreshes": 5,
+      "authRefreshStatuses": [
+        204
+      ]
+    },
+    "changes": [
+      {
+        "elapsed": 315,
+        "jobId": "01a206ff-3d1f-73f3-bd88-462216a7a29e",
+        "before": "Caisson joint Inspection\nInspection · Monthly\n○ Pending\n! Overdue 141 d\n0/3 · 0 %\nNext due 2026-07-05 · PIC unassigned · Mode not set",
+        "status": 201,
+        "shownAt": 376,
+        "after": "Caisson joint Inspection Inspection · Monthly ◐ In progress ! Overdue 141 d 1/3 · 33 % Next due 2026-07-05 · PIC unassigned · Mode not set"
+      },
+      {
+        "elapsed": 627,
+        "jobId": "01a206ff-3b7e-7744-8806-a4f96e910337",
+        "before": "Deisel generators\nService · Annually\n○ Pending\n! Overdue 103 d\n0/3 · 0 %\nNext due 2026-08-12 · Mahesh · In-house",
+        "status": 201,
+        "shownAt": 662,
+        "after": "Deisel generators Service · Annually ◐ In progress ! Overdue 103 d 1/3 · 33 % Next due 2026-08-12 · Mahesh · In-house"
+      },
+      {
+        "elapsed": 912,
+        "jobId": "01a206ff-3d18-77cb-8016-07c4d8744dff",
+        "before": "Bollards facilities\nInspection · Quarterly\n○ Pending\n! Overdue 79 d\n0/60 · 0 %\nNext due 2026-09-05 · PIC unassigned · Mode not set",
+        "status": 201,
+        "shownAt": 972,
+        "after": "Bollards facilities Inspection · Quarterly ◐ In progress ! Overdue 79 d 1/60 · 1 % Next due 2026-09-05 · PIC unassigned · Mode not set"
+      },
+      {
+        "elapsed": 1223,
+        "jobId": "01a206ff-3d26-7b3f-b553-a401379b4fb7",
+        "before": "Fenders facilities\nInspection · Quarterly\n○ Pending\n! Overdue 79 d\n0/85 · 0 %\nNext due 2026-09-05 · PIC unassigned · Mode not set",
+        "status": 201,
+        "shownAt": 1288,
+        "after": "Fenders facilities Inspection · Quarterly ◐ In progress ! Overdue 79 d 1/85 · 1 % Next due 2026-09-05 · PIC unassigned · Mode not set"
+      },
+      {
+        "elapsed": 1509,
+        "jobId": "01a206ff-3b64-724e-b2c8-09c60d5eab36",
+        "before": "Elevator & Dumb waiter maintenance\nInspection · Monthly\n○ Pending\n! Overdue 22 d\n0/3 · 0 %\nNext due 2026-11-01 · Mahesh · Outsource",
+        "status": 201,
+        "shownAt": 1569,
+        "after": "Elevator & Dumb waiter maintenance Inspection · Monthly ◐ In progress ! Overdue 22 d 1/3 · 33 % Next due 2026-11-01 · Mahesh · Outsource"
+      },
+      {
+        "elapsed": 1819,
+        "jobId": "01a206ff-3b67-7112-890d-0b45754d5134",
+        "before": "Elevator & Dumb waiter maintenance\nService · Monthly\n○ Pending\n! Overdue 22 d\n0/3 · 0 %\nNext due 2026-11-01 · Mahesh · Outsource",
+        "status": 201,
+        "shownAt": 1884,
+        "after": "Elevator & Dumb waiter maintenance Service · Monthly ◐ In progress ! Overdue 22 d 1/3 · 33 % Next due 2026-11-01 · Mahesh · Outsource"
+      }
+    ],
+    "dropped": true,
+    "storageRemoved": true,
+    "cli": [
+      {
+        "command": "create-disposable",
+        "exit": 0
+      },
+      {
+        "command": "migrate",
+        "exit": 0
+      },
+      {
+        "command": "import-equipment-types",
+        "exit": 0
+      },
+      {
+        "command": "import-mechanisms",
+        "exit": 0
+      },
+      {
+        "command": "import-parameters",
+        "exit": 0
+      },
+      {
+        "command": "register-scene-version",
+        "exit": 0
+      },
+      {
+        "command": "promote-scene-assets",
+        "exit": 0
+      },
+      {
+        "command": "seed-fixtures",
+        "exit": 0
+      },
+      {
+        "command": "drop",
+        "exit": 0
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "S0",
+      "name": "Synthetic FAC import and active multi-quantity jobs available for live changes",
+      "result": "PASS",
+      "detail": {
+        "candidates": 27
+      }
+    },
+    {
+      "id": "T1",
+      "name": "Signed-in Management TV mode: navigation hidden, enlarged job text",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "T2",
+      "name": "Soak actually ran >= 1800 s in TV mode on the FAC Dashboard (actual 1920 s)",
+      "result": "PASS",
+      "detail": {
+        "actual": 1920
+      }
+    },
+    {
+      "id": "T3",
+      "name": "No memory growth: warm heap bounded (last <= first*1.25+2 MB), slope small, DOM nodes and listeners bounded",
+      "result": "PASS",
+      "detail": {
+        "first": {
+          "elapsed": 0,
+          "heapMB": 4.216,
+          "nodes": 7720,
+          "listeners": 407,
+          "documents": 1,
+          "layoutCount": 0,
+          "tv": true,
+          "path": "/eq-maintenance/fac/dashboard?tv=1",
+          "lanes": [
+            8,
+            8,
+            8
+          ],
+          "stale": false,
+          "updated": "Updated 2026-11-23 11:32 (Colombo)\nRefre"
+        },
+        "warmFirst": {
+          "elapsed": 315,
+          "heapMB": 6.305,
+          "nodes": 7720,
+          "listeners": 407,
+          "documents": 1,
+          "layoutCount": 10,
+          "tv": true,
+          "path": "/eq-maintenance/fac/dashboard?tv=1",
+          "lanes": [
+            918,
+            6318,
+            168
+          ],
+          "stale": false,
+          "updated": "Updated 2026-11-23 11:37 (Colombo)\nRefre"
+        },
+        "last": {
+          "elapsed": 1914,
+          "heapMB": 6.665,
+          "nodes": 7804,
+          "listeners": 419,
+          "documents": 1,
+          "layoutCount": 63,
+          "tv": true,
+          "path": "/eq-maintenance/fac/dashboard?tv=1",
+          "lanes": [
+            1069,
+            5265,
+            1365
+          ],
+          "stale": false,
+          "updated": "Updated 2026-11-23 12:03 (Colombo)\nRefre"
+        },
+        "heapSlopeKBPerMinAfter5Min": 10.44,
+        "maxHeapMB": 6.665,
+        "maxNodes": 7804,
+        "maxListeners": 419
+      }
+    },
+    {
+      "id": "T4",
+      "name": "Animation smoothness: median >= 50 fps, every window >= 30 fps, long frames < 2%",
+      "result": "PASS",
+      "detail": {
+        "windows": 16,
+        "medianFps": 60,
+        "minFps": 60,
+        "worstP95Ms": 16.9,
+        "totalLongFrames": 0,
+        "totalFrames": 4800
+      }
+    },
+    {
+      "id": "T5",
+      "name": "Lanes kept moving throughout (motion not frozen) and no stale warning appeared",
+      "result": "PASS",
+      "detail": {
+        "stale": 0
+      }
+    },
+    {
+      "id": "T6",
+      "name": "Refreshes every ~60 s: all 200/304, unchanged polls revalidate with empty 304 bodies",
+      "result": "PASS",
+      "detail": {
+        "count": 31,
+        "statuses": {
+          "200": 6,
+          "304": 25
+        },
+        "maxEncodedBytes": 159785,
+        "median200Bytes": 159401,
+        "median304Bytes": 344,
+        "medianMs": 6.5,
+        "maxMs": 313.9
+      }
+    },
+    {
+      "id": "T7",
+      "name": "Every live FAC update appeared on the TV board within one refresh cycle (+30 s sample)",
+      "result": "PASS",
+      "detail": [
+        {
+          "elapsed": 315,
+          "jobId": "01a206ff-3d1f-73f3-bd88-462216a7a29e",
+          "before": "Caisson joint Inspection\nInspection · Monthly\n○ Pending\n! Overdue 141 d\n0/3 · 0 %\nNext due 2026-07-05 · PIC unassigned · Mode not set",
+          "status": 201,
+          "shownAt": 376,
+          "after": "Caisson joint Inspection Inspection · Monthly ◐ In progress ! Overdue 141 d 1/3 · 33 % Next due 2026-07-05 · PIC unassigned · Mode not set"
+        },
+        {
+          "elapsed": 627,
+          "jobId": "01a206ff-3b7e-7744-8806-a4f96e910337",
+          "before": "Deisel generators\nService · Annually\n○ Pending\n! Overdue 103 d\n0/3 · 0 %\nNext due 2026-08-12 · Mahesh · In-house",
+          "status": 201,
+          "shownAt": 662,
+          "after": "Deisel generators Service · Annually ◐ In progress ! Overdue 103 d 1/3 · 33 % Next due 2026-08-12 · Mahesh · In-house"
+        },
+        {
+          "elapsed": 912,
+          "jobId": "01a206ff-3d18-77cb-8016-07c4d8744dff",
+          "before": "Bollards facilities\nInspection · Quarterly\n○ Pending\n! Overdue 79 d\n0/60 · 0 %\nNext due 2026-09-05 · PIC unassigned · Mode not set",
+          "status": 201,
+          "shownAt": 972,
+          "after": "Bollards facilities Inspection · Quarterly ◐ In progress ! Overdue 79 d 1/60 · 1 % Next due 2026-09-05 · PIC unassigned · Mode not set"
+        },
+        {
+          "elapsed": 1223,
+          "jobId": "01a206ff-3d26-7b3f-b553-a401379b4fb7",
+          "before": "Fenders facilities\nInspection · Quarterly\n○ Pending\n! Overdue 79 d\n0/85 · 0 %\nNext due 2026-09-05 · PIC unassigned · Mode not set",
+          "status": 201,
+          "shownAt": 1288,
+          "after": "Fenders facilities Inspection · Quarterly ◐ In progress ! Overdue 79 d 1/85 · 1 % Next due 2026-09-05 · PIC unassigned · Mode not set"
+        },
+        {
+          "elapsed": 1509,
+          "jobId": "01a206ff-3b64-724e-b2c8-09c60d5eab36",
+          "before": "Elevator & Dumb waiter maintenance\nInspection · Monthly\n○ Pending\n! Overdue 22 d\n0/3 · 0 %\nNext due 2026-11-01 · Mahesh · Outsource",
+          "status": 201,
+          "shownAt": 1569,
+          "after": "Elevator & Dumb waiter maintenance Inspection · Monthly ◐ In progress ! Overdue 22 d 1/3 · 33 % Next due 2026-11-01 · Mahesh · Outsource"
+        },
+        {
+          "elapsed": 1819,
+          "jobId": "01a206ff-3b67-7112-890d-0b45754d5134",
+          "before": "Elevator & Dumb waiter maintenance\nService · Monthly\n○ Pending\n! Overdue 22 d\n0/3 · 0 %\nNext due 2026-11-01 · Mahesh · Outsource",
+          "status": 201,
+          "shownAt": 1884,
+          "after": "Elevator & Dumb waiter maintenance Service · Monthly ◐ In progress ! Overdue 22 d 1/3 · 33 % Next due 2026-11-01 · Mahesh · Outsource"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "name": "Session stayed signed in through the app refresh flow; no foreign requests",
+      "result": "PASS",
+      "detail": {
+        "authRefreshes": 5,
+        "authRefreshStatuses": [
+          204
+        ],
+        "foreign": []
+      }
+    },
+    {
+      "id": "Z1",
+      "name": "No browser exceptions during the soak",
+      "result": "FAIL",
+      "detail": {
+        "errors": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ]
+      }
+    }
+  ]
+}
