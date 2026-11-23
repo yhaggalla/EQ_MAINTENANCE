@@ -1,0 +1,44 @@
+{
+  "equipmentId": "01a20469-a85c-7624-b33c-eebbf5a8751c",
+  "association": "unassigned",
+  "baseline": "01a20469-d48f-7f72-baf7-579ec77729cc",
+  "draft": "01a20469-d5a4-771a-bfec-016076dd8fb7",
+  "validatedNow": {
+    "status": 422,
+    "body": {
+      "type": "https://internal.cict/errors/model_not_verified",
+      "title": "The equipment has no verified association with this scene's model family.",
+      "status": 422,
+      "code": "model_not_verified",
+      "correlationId": "00-4a7ce14fca4c5549e09d06da50b461cb-64ea85eb13f48706-00"
+    }
+  },
+  "activateStale": {
+    "status": 422,
+    "body": {
+      "type": "https://internal.cict/errors/model_not_verified",
+      "title": "The equipment has no verified association with this scene's model family.",
+      "status": 422,
+      "code": "model_not_verified",
+      "correlationId": "00-723ac4a8167e3de88ecf7e0cab73d01c-e53913615fcd385d-00"
+    }
+  },
+  "scene": {
+    "equipmentId": "01a20469-a85c-7624-b33c-eebbf5a8751c",
+    "available": false,
+    "reason": "noVerifiedModel",
+    "message": "No verified model association. Equipment records remain available."
+  },
+  "bindings": [
+    {
+      "id": "01a20469-d5a4-771a-bfec-016076dd8fb7",
+      "status": "draft",
+      "version": "AAAAAAAAhbY="
+    },
+    {
+      "id": "01a20469-d48f-7f72-baf7-579ec77729cc",
+      "status": "active",
+      "version": "AAAAAAAAhbU="
+    }
+  ]
+}

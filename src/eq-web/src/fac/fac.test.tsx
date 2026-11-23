@@ -20,13 +20,13 @@ const job = {
   updatedUtc: '2026-11-22T04:00:00Z', statusChangedUtc: null, showOnDashboard: true, doneAction: null, nextDueRequired: false, createdByProfileId: ID, hasProgress: true,
 } satisfies FacJob;
 const lists = { disciplines: [job.discipline], types: [job.type], frequencies: [{ code: 'monthly', label: 'Monthly' }], picUsers: [], picNames: [], dueSoonDays: 7 };
-function mount(path: string, features: string[]) {
+function mount(path: string, features: string[], fixture = job as FacJob) {
   const session = { application: { code: 'eq-maintenance', pathBase: '/eq-maintenance', displayName: 'EQ & FAC Asset Management', apiVersion: 'v1' },
     profile: { profileId: ID, userName: 'test', displayName: 'Test', email: null }, roles: ['eq-maintenance:fac-team'],
     access: { policyVersion: 1, features, sections: [{ code: 'fac', tabs: ['jobs'] }], admin: false, noAccess: false, defaultLanding: '/fac/jobs' },
     capabilities: {}, settings: { fleetRefreshSeconds: 60, businessTimeZone: 'Asia/Colombo', sessionRefreshSeconds: 60, facDashboardRefreshSeconds: 60 },
     businessDate: '2026-11-22', serverTimeUtc: '2026-11-22T04:00:00Z' } as Session;
-  let currentJob: FacJob = job;
+  let currentJob: FacJob = fixture;
   const command = vi.fn(async () => { currentJob = { ...currentJob, version: 'v2' }; return {}; });
   const work = { get: vi.fn(async (p: string) => p === '/fac/lists' ? lists : p.startsWith('/fac/jobs?')
     ? { items: [job], nextCursor: null, total: 1, totals: { completed: 1 }, businessDate: '2026-11-22', dueSoonDays: 7 }
@@ -74,4 +74,19 @@ it('keeps one master editor after an Admin version refresh alongside the due-dat
   await waitFor(() => expect(command).toHaveBeenCalled());
   await screen.findByRole('button', { name: 'Edit job details' });
   expect(screen.getAllByRole('button', { name: 'Edit job details' })).toHaveLength(1);
+});
+
+it('sends a next due date for an Admin running-hours completion correction', async () => {
+  const { command } = mount(`/fac/jobs/${ID}`, ['fac.jobs.view', 'fac.work', 'fac.work.admin'], {
+    ...job, frequency: { code: 'running-hours', label: 'Running hours' }, status: 'inProgress', nextDueRequired: true,
+  });
+  fireEvent.click(await screen.findByText('Correct the current cycle'));
+  fireEvent.click(screen.getByLabelText('Complete'));
+  const nextDue = screen.getByLabelText(/^Next due date/) as HTMLInputElement;
+  expect(nextDue.required).toBe(true);
+  fireEvent.change(nextDue, { target: { value: '2026-12-23' } });
+  fireEvent.change(screen.getByLabelText('Reason (required)'), { target: { value: 'Verified completed work' } });
+  fireEvent.submit(screen.getByRole('form', { name: 'Correct cycle' }));
+  await waitFor(() => expect(command).toHaveBeenCalledWith('POST', `/admin/fac/cycles/${ID}/corrections`,
+    expect.objectContaining({ cycle: expect.objectContaining({ complete: true, nextDueOn: '2026-12-23' }) })));
 });

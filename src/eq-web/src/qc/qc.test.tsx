@@ -8,7 +8,7 @@ import { createEqQueryClient } from '../app/App';
 import { DataSourceContext } from '../app/DataSourceContext';
 import { buildRoutes } from '../app/routes';
 import { addJobLink } from '../fleet/EquipmentPage';
-import type { Hierarchy, TreePosition } from '../fleet/types';
+import type { Hierarchy, TreePosition, WorkbookGroup } from '../fleet/types';
 import { SceneVersionMismatch, buildIndex, checkManifest, containerContents, keysForSelection, labelCandidates, representation, resolvePick, workMarkers, type Manifest, type ManifestNode, type SceneBinding } from './sceneIndex';
 
 // Two synthetic QCs share one model version (same node keys) but have their own position/sub IDs (HIS01, B8).
@@ -140,6 +140,66 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('QC view in the equipment page', () => {
+  it('restores the workbook tree and filters each tab inside the selected group', async () => {
+    const fixture = tree(E);
+    const groups: WorkbookGroup[] = [{
+      id: 'm-mhouse', name: 'M House (Machinery House)', groups: [{
+        id: 'g-hoist', name: 'Hoist Drive', groups: [], items: [
+          { key: 'hoist.drive.motor.a', name: 'Workbook Motor A', positionId: `${E}-pa`, excel: true, major: true, tag: null, workbookRow: 8, anchorKey: null },
+          { key: 'hoist.drive.motor.b', name: 'Additional Motor B', positionId: `${E}-pb`, excel: false, major: false, tag: null, workbookRow: null, anchorKey: null },
+        ],
+      }], items: [],
+    }];
+    const calls = vi.fn(async (path: string) => {
+      if (path.endsWith('/hierarchy')) return { ...fixture, workbook: groups };
+      const response = get(path);
+      if (!path.includes('targetId=g-hoist')) return response;
+      return {
+        ...(response as object),
+        rows: [
+          { position: { id: 'a', displayName: 'Spare Alpha' }, serialNumber: 'SER-A', condition: 'original' },
+          { position: { id: 'b', displayName: 'Spare Beta' }, serialNumber: 'SER-B', condition: 'original' },
+        ],
+        jobs: [{ id: 'a', number: 'EQ-01', title: 'Inspect couplings' }, { id: 'b', number: 'EQ-02', title: 'Change oil' }],
+        componentPositions: [{ id: 'a', name: 'Trolley bearing' }, { id: 'b', name: 'Brake motor' }],
+        parameters: [{ code: 'one', label: 'Trolley gauge', value: 30, observations: [] }, { code: 'two', label: 'Hoist speed', value: 50, observations: [] }],
+      };
+    });
+    const { router } = mount(`/eq/equipment/${E}?view=flat&panel=maintenance`, calls, ['eq.fleet.view', 'eq.jobs.view']);
+    await screen.findByLabelText('Search spare parts');
+    const drawer = document.querySelector<HTMLDetailsElement>('.mechanism-drawer')!;
+    expect(drawer.open).toBe(false);
+    drawer.open = true;
+    const filter = await screen.findByLabelText(/Excel items only/) as HTMLInputElement;
+    expect(filter.checked).toBe(true);
+    expect(screen.queryByText('Additional Motor B')).toBeNull();
+    fireEvent.click(filter);
+    expect(screen.getByText('Additional Motor B')).toBeTruthy();
+    fireEvent.click(filter);
+    fireEvent.click(screen.getByText('Hoist Drive'));
+    await screen.findByText('Spare Alpha');
+    expect(router.state.location.search).toContain('grp=g-hoist');
+    expect(screen.getByRole('navigation', { name: 'Selection breadcrumb' }).textContent).toContain('Hoist Drive');
+    expect(screen.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toMatch(new RegExp(`equipment=${E}$`));
+    fireEvent.change(screen.getByLabelText('Search spare parts'), { target: { value: 'ser-a' } });
+    expect(screen.queryByText('Spare Beta')).toBeNull();
+    expect(screen.getByText('Spare Alpha')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Projects/Special' }));
+    fireEvent.change(await screen.findByLabelText('Search projects and special jobs'), { target: { value: 'EQ-02' } });
+    expect(screen.queryByText('Inspect couplings')).toBeNull();
+    expect(screen.getByText('Change oil')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Technical' }));
+    fireEvent.change(await screen.findByLabelText('Search technical records'), { target: { value: 'trolley' } });
+    expect(screen.queryByText('Hoist speed')).toBeNull();
+    expect(screen.queryByText('Brake motor')).toBeNull();
+    expect(screen.getByText('Trolley gauge')).toBeTruthy();
+    expect(screen.getByText('Trolley bearing')).toBeTruthy();
+    fireEvent.click(screen.getByText('Workbook Motor A'));
+    await waitFor(() => expect(router.state.location.search).toContain(`part=${E}-pa`));
+    expect(screen.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toContain(`scope=part&target=${E}-pa`);
+    expect(screen.queryByText('Trolley bearing')).toBeNull();
+  });
+
   it('without WebGL keeps the tree, breadcrumbs, panel and scoped Jobs/Add-job links usable', async () => {
     const calls = vi.fn(async (p: string) => get(p)); const { router } = mount(`/eq/equipment/${E}?part=${E}-pa`, calls);
     await screen.findByText(/WebGL is unavailable/);

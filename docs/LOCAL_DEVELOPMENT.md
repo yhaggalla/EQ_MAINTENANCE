@@ -106,3 +106,5 @@ dotnet run --project src/Cict.EqMaintenance.AdminCli -- promote-scene-assets --s
 
 Without these steps the equipment page shows the honest "3D unavailable" reason and every record remains usable. The walkthrough `node tools/p10/viewer-walkthrough.mjs docs/evidence/P10/browser` performs all steps on its own marked disposable database (ports 5416/5417, Chrome CDP 9376-9378) and drops it at the end.
 
+The viewer walkthrough also exercises the C80 workbook navigation and all three scoped panel searches at desktop and phone widths. It binds two synthetic QCs and creates distinct work on each crane through the authorized API. Pass an evidence directory for the run. Repair-R04's Admin FAC and stale-activation commands and results are in [the repair report](evidence/Repair-R04/REPORT.md).
+

@@ -1,0 +1,38 @@
+EQ main 13a97ea4f33953ea06d49a591615533a1f2a2cbb
+Application, tests, project records and prompts
+AGENTS.md
+CLAUDE.md
+docs/API_CONTRACT.md
+docs/DATA_CONTRACT.md
+docs/DECISIONS.md
+docs/HANDOVER.md
+docs/IMPLEMENTATION_STATUS.md
+docs/LOCAL_DEVELOPMENT.md
+docs/runs/Repair-R04-cli-20261122-230730.md
+docs/runs/Repair-R04-resume-20261123-085552.md
+src/Cict.EqMaintenance.Api/Endpoints/AdminEndpoints.cs
+src/Cict.EqMaintenance.Api/Endpoints/DashboardEndpoints.cs
+src/Cict.EqMaintenance.Infrastructure/Admin/SceneBindingAdmin.cs
+src/Cict.EqMaintenance.Infrastructure/Cict.EqMaintenance.Infrastructure.csproj
+src/Cict.EqMaintenance.Infrastructure/Fac/FacAdmin.cs
+src/Cict.EqMaintenance.Infrastructure/Fac/FacSupport.cs
+src/Cict.EqMaintenance.Infrastructure/Fac/FacWork.cs
+src/Cict.EqMaintenance.Infrastructure/ReadModels/FleetRead.cs
+src/Cict.EqMaintenance.Infrastructure/ReadModels/QcWorkbook.cs
+src/eq-web/src/fac/fac.test.tsx
+src/eq-web/src/fac/FacJobDetailPage.tsx
+src/eq-web/src/fleet/CurrentPanel.tsx
+src/eq-web/src/fleet/EquipmentPage.tsx
+src/eq-web/src/fleet/types.ts
+src/eq-web/src/fleet/workbook.ts
+src/eq-web/src/fleet/WorkbookTree.tsx
+src/eq-web/src/qc/qc.test.tsx
+src/eq-web/src/qc/QcView.tsx
+src/eq-web/src/qc/workbookScene.ts
+src/eq-web/src/styles/app.css
+tests/Cict.EqMaintenance.Api.IntegrationTests/P08B/FacCompletionRegressionTests.cs
+tests/Cict.EqMaintenance.Api.IntegrationTests/P10/SceneViewerTests.cs
+tools/p10/viewer-walkthrough.mjs
+tools/p10/workbook-checks.mjs
+
+Evidence is under docs/evidence/Repair-R04/

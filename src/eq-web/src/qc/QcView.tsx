@@ -5,14 +5,15 @@ import { apiUrl } from '../app/paths';
 import type { AdminClient } from '../api/dataSource';
 import { ApiError, networkError, readProblem } from '../api/errors';
 import { WORK_KEY, useWork } from '../jobs/common';
-import type { TargetLevel } from '../jobs/types';
 import { TypeThumbnail, useReducedMotion } from '../fleet/common';
 import type { EquipmentData, Hierarchy, Selection } from '../fleet/types';
+import { workbookPath } from '../fleet/workbook';
 import { QcViewer, sha256Hex, webglAvailable, type LabelCandidate } from './viewerCore';
 import {
   SceneVersionMismatch, buildIndex, checkManifest, containerContents, keysForSelection, labelCandidates, representation, resolvePick, workMarkers,
   type LabelMode, type Manifest, type SceneBinding, type SceneIndex, type SceneInfo,
 } from './sceneIndex';
+import { workbookGroupKeys, workbookItemNode, workbookLabels } from './workbookScene';
 
 export interface QcViewProps {
   equipment: EquipmentData;
@@ -21,7 +22,8 @@ export interface QcViewProps {
   mode: 'overall' | 'technical';
   area: string | null;
   container: string | null;
-  onSelect: (scope: TargetLevel, targetId: string | null, patch?: Record<string, string | null>) => void;
+  excelOnly: boolean;
+  onSelect: (scope: Selection['scope'], targetId: string | null, patch?: Record<string, string | null>) => void;
   onView: (patch: Record<string, string | null>) => void;
 }
 
@@ -54,7 +56,7 @@ type Phase = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; message:
  * mechanism tree: a pick or a label click calls the same onSelect as a tree button. The viewer is recreated for another equipment
  * item (the component is keyed by equipment) and disposes every GPU resource and listener on unmount.
  */
-export function QcView({ equipment, hierarchy, selection, mode, area, container, onSelect, onView }: QcViewProps) {
+export function QcView({ equipment, hierarchy, selection, mode, area, container, excelOnly, onSelect, onView }: QcViewProps) {
   const work = useWork();
   const reduced = useReducedMotion();
   const scene = useQuery({ queryKey: [...WORK_KEY, 'scene', equipment.id], queryFn: ({ signal }) => work!.get<SceneInfo>(`/equipment/${equipment.id}/scene`, signal), enabled: !!work, retry: false, staleTime: 60_000 });
@@ -122,7 +124,10 @@ export function QcView({ equipment, hierarchy, selection, mode, area, container,
           const { mode: m, onSelect: select, onView: view } = latest.current;
           // A label of internals hidden in Overall reveals them in Technical mode.
           const extra = m === 'overall' && viewerRef.current && !viewerRef.current.boundsOf(c.keys) ? { mode: 'technical' } : undefined;
-          if (c.next.part) select('part', c.next.part, extra); else if (c.next.sub) select('sub', c.next.sub, extra); else if (c.next.main) select('main', c.next.main, extra);
+          if (c.next.part) select('part', c.next.part, extra);
+          else if (c.next.grp) select('group', c.next.grp, extra);
+          else if (c.next.sub) select('sub', c.next.sub, extra);
+          else if (c.next.main) select('main', c.next.main, extra);
           else if (extra) view(extra);
         },
         onContextLost: () => settle({ kind: 'error', message: 'The graphics context was lost. Records remain available; retry the viewer.', retry: true }),
@@ -161,7 +166,15 @@ export function QcView({ equipment, hierarchy, selection, mode, area, container,
   const containers = useMemo(() => (manifestData?.nodes ?? []).filter((n) => n.kind === 'container'), [manifestData]);
   const isoKey = area && containers.some((n) => n.key === 'container.' + area) ? 'container.' + area : null;
   const containerKey = container && containers.some((n) => n.key === 'container.' + container) ? 'container.' + container : null;
-  const keys = useMemo(() => (index ? keysForSelection(index, selection) : []), [index, selection]);
+  const workbook = hierarchy?.workbook;
+  const branch = workbook ? workbookPath(workbook, selection).at(-1) : undefined;
+  const workbookPart = selection.scope === 'part' ? branch?.items.find(item => item.positionId === selection.targetId) : undefined;
+  const keys = useMemo(() => {
+    if (!index) return [];
+    if (selection.scope === 'group' && branch) return workbookGroupKeys(index, branch, excelOnly);
+    const anchor = workbookPart ? workbookItemNode(index, workbookPart) : undefined;
+    return anchor ? [anchor] : keysForSelection(index, selection);
+  }, [index, selection, branch, workbookPart, excelOnly]);
   useEffect(() => {
     const v = viewerRef.current;
     if (phase.kind !== 'ready' || !v?.root || !index) return;
@@ -174,7 +187,12 @@ export function QcView({ equipment, hierarchy, selection, mode, area, container,
     if (sig !== signature.current) {
       signature.current = sig;
       // A newer selection cancels any running transition inside fitKeys/resetView.
-      if (containerKey || keys.length) { if (!v.fitKeys(containerKey ? [containerKey] : keys)) message = 'hidden'; }
+      if (containerKey || keys.length) {
+        if (!v.fitKeys(containerKey ? [containerKey] : keys)) {
+          message = 'hidden';
+          if (selection.scope === 'group' && mode === 'overall' && !isoKey) latest.current.onView({ mode: 'technical' });
+        }
+      }
       else if (selection.targetId) message = 'unbound';
       else if (!isoKey) v.resetView();
     }
@@ -182,8 +200,12 @@ export function QcView({ equipment, hierarchy, selection, mode, area, container,
     // The notice mirrors the imperative Three.js scene (an external system): set it after reading the viewer's bounds.
     setNotice(message === 'hidden' ? (mode === 'overall' ? 'hidden-overall' : 'hidden') : message === 'unbound' ? 'unbound' : '');
     const work = showWork ? workMarkers(index) : new Map<string, number>();
-    v.setLabelCandidates(labelCandidates(index, selection, { mode, labelMode, area: isoKey ? area : null, work, showWork }));
-  }, [phase.kind, index, keys, selection, containerKey, mode, isoKey, area, labelMode, showWork, equipment.id]);
+    const useWorkbook = workbook && !isoKey && !containerKey
+      && (selection.scope === 'equipment' || selection.scope === 'group' || workbookPart);
+    v.setLabelCandidates(useWorkbook
+      ? workbookLabels(index, workbook, selection, excelOnly, labelMode, work)
+      : labelCandidates(index, selection, { mode, labelMode, area: isoKey ? area : null, work, showWork }));
+  }, [phase.kind, index, keys, selection, containerKey, mode, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, excelOnly]);
 
   if (!work) return null;
   if (scene.isError) return <div className="equipment-record-view" role="status"><TypeThumbnail type={equipment.type} /><h2>3D unavailable</h2><p>{describe(scene.error, 'model binding')}</p><button className="btn" onClick={() => void scene.refetch()}>Retry</button></div>;
@@ -241,7 +263,10 @@ export function QcView({ equipment, hierarchy, selection, mode, area, container,
           {contents.length ? contents.map((g) => <details key={g.main.instanceId}><summary>{g.main.code} {g.main.name} ({g.positions.length})</summary><ul>{g.positions.map((p) => <li key={p.id}><button type="button" className="tree-choice" onClick={() => onSelect('part', p.id, { container: null })}>{p.displayName}</button></li>)}</ul></details>) : <p className="small muted">No bound positions inside this area.</p>}
         </div>
       ) : null}
-      {part ? <p className="qc-representation small" data-testid="qc-representation"><strong>{part.position.displayName}</strong> · {representation(partNode).text}</p> : null}
+      {part ? <p className="qc-representation small" data-testid="qc-representation">
+        <strong>{workbookPart?.name ?? part.position.displayName}</strong> · {partNode || !keys.length
+          ? representation(partNode).text : 'Shown at its unit’s location. This position has no separate visual binding.'}
+      </p> : null}
       <div className="vp-bottom">
         <details className="vp-legend"><summary>Legend and model information</summary>
           <ul className="small qc-legend-list">

@@ -1,0 +1,24 @@
+PASS S1 Registered J526A v1 promoted to protected storage by checksum; repeat promotion is a no-op
+PASS H1 Real EQ host ready
+PASS B1 Admin validate/activate binds SYN-QC01 and SYN-QC02 by exact keys; shared node keys resolve to disjoint equipment-specific positions
+PASS AM08-DEFAULT-desktop Saved Flat and removed tabs open in 3D with a collapsed workbook tree and spare search
+PASS AM08-TREE-desktop Workbook mechanism order and filter expose all 400 Excel rows and retain other recorded items
+PASS AM09-GROUP-desktop Selecting a workbook subassembly updates the URL, breadcrumb, bound highlights and equipment history link
+PASS AM08-SPARE-desktop Spare-parts search matches the recorded serial inside the selected group
+PASS AM08-SPECIAL-desktop Special search matches one in-group job and never exposes work from another group or crane
+PASS AM08-TECHNICAL-desktop Technical search filters the visible group records to the matching recorded position
+PASS AM08-NO-MATCH-desktop Each tab reports a scoped empty result and excludes results from other scopes
+PASS AM09-PART-desktop Group drill-down selects the installed position and routes to exact Jobs history
+PASS AM09-RELOAD-desktop A saved workbook-group link reloads to the same group with Excel items only checked
+PASS HIS06-GROUP-desktop Open in Jobs from the workbook group opens the selected equipment history
+PASS AM08-DEFAULT-phone Saved Flat and removed tabs open in 3D with a collapsed workbook tree and spare search
+PASS AM08-TREE-phone Workbook mechanism order and filter expose all 400 Excel rows and retain other recorded items
+PASS AM09-GROUP-phone Selecting a workbook subassembly updates the URL, breadcrumb, bound highlights and equipment history link
+PASS AM08-SPARE-phone Spare-parts search matches the recorded serial inside the selected group
+PASS AM08-SPECIAL-phone Special search matches one in-group job and never exposes work from another group or crane
+PASS AM08-TECHNICAL-phone Technical search filters the visible group records to the matching recorded position
+PASS AM08-NO-MATCH-phone Each tab reports a scoped empty result and excludes results from other scopes
+PASS AM09-PART-phone Group drill-down selects the installed position and routes to exact Jobs history
+PASS AM09-RELOAD-phone A saved workbook-group link reloads to the same group with Excel items only checked
+PASS HIS06-GROUP-phone Open in Jobs from the workbook group opens the selected equipment history
+23/23 PASS; database dropped: true

@@ -434,7 +434,7 @@ All IDs in bodies are verified to belong to the equipment/model in the route (42
 | --- | --- | --- |
 | `GET /admin/scene-models`, `GET /admin/scene-model-versions/{id}` | versions with status and validation report | VIS09 |
 | `POST /admin/equipment/{id}/scene-binding/validate` | `{ sceneModelVersionId, mappings: [{ nodeKey, partPositionId?, subInstanceId?, note }], noVisual: [{ partPositionId, note }] }` -> report per DATA s10.5 (proposed exact matches, orphans, changed, unbound, errors); writes a `draft` binding | VIS05 |
-| `POST /admin/equipment/{id}/scene-binding/activate` | `{ bindingId, version }` -> 409 `binding_orphans_unresolved` while B3/B6 fail; supersedes previous active binding atomically | VIS05 |
+| `POST /admin/equipment/{id}/scene-binding/activate` | `{ bindingId, version }` -> 422 `model_not_verified` if the current verification or family differs, 422 `scene_not_validated` if the version is ineligible, or 409 `binding_orphans_unresolved` while B3/B6 fail. Activation and model-association writes use the same transaction-held equipment lock before replay and validation. A successful activation supersedes the prior active binding atomically. | VIS05 |
 
 Scene versions are registered only by `AdminCli register-scene-version` (no browser upload of model files in stage 1).
 
@@ -447,7 +447,11 @@ Scene versions are registered only by `AdminCli register-scene-version` (no brow
 
 ### 4.16 Crane view current state (V2: S07, U1-C19, HIS06)
 
-The three ordered right-panel tabs (Spare part status first/default, Projects/Special, Technical) of the crane view (DATA s18.1, D-122). All `F:eq.fleet.view`. Common query: `scope=equipment|main|sub|part&targetId=` (targetId required unless `scope=equipment`; 422 `target_not_in_equipment`). Every response starts with the echo `{ equipmentId, scope, targetId, tab }` for the race guard (HIS05). No endpoint here returns installation events, status changes, corrections, job progress, register history or removed daily EQ work; `special` lists completed special jobs as the allowlisted projection only (U1-C23, D-155). Special jobs whose display switch is off (DATA J7) are in no response, count or badge here (U1-C26). U1-C69 / D-218: History on a Spare part status card calls the existing per-position spare-part history route (s4.17, `F:eq.jobs.view`) only when pressed; these current-state responses are unchanged. U1-C70 / D-220: `scope=group&targetId=<group or sub group id>` is accepted for QC equipment of the `CICT-J526A-STS` family and reads the same responses over the group's positions (area-style read filter; job create/edit targets stay equipment / main / sub / part). `GET /equipment-models/{modelCode}/component-hierarchy` returns the reference data of DATA s3.4a (`F:eq.fleet.view`).
+The three ordered right-panel tabs (Spare part status first/default, Projects/Special, Technical) of the crane view (DATA s18.1, D-122) require `eq.fleet.view`. Each response echoes `{ equipmentId, scope, targetId, tab }` for the race guard (HIS05). The common query takes `scope=equipment|main|sub|part|group&targetId=`. Main, sub and part scopes take an equipment-specific GUID. Group scope takes an approved workbook mechanism, major assembly or subassembly ID for a verified `CICT-J526A-STS` QC. Foreign or invalid targets are refused. Group reads use only the selected crane's recorded positions. Special work in a group matches a part target or committed replacement line in that group. Technical group responses include the recorded component positions. The client searches the current tab's returned records.
+
+`GET /equipment/{id}/hierarchy` includes the optional `workbook` tree for this family, built from the C80 reference (DATA s3.4a). Its leaves carry the equipment's existing `positionId` where recorded and a null ID for workbook reference rows. The workbook group remains a display and current-state scope. Its Open in Jobs link uses equipment scope. Job targets and exact-position history continue to use equipment, main, sub or part IDs.
+
+Current-state endpoints exclude installation events, status changes, corrections, job progress, register history and removed daily EQ work. `special` lists completed special jobs via the allowlisted summary (U1-C23, D-155). The display switch excludes hidden special jobs from these responses and counts (U1-C26). History on a spare card uses the existing per-position route only on request (s4.17, `eq.jobs.view`).
 
 | Method and path | Response (after the echo) |
 | --- | --- |
@@ -624,7 +628,7 @@ All `F:admin.access` unless stated; Idempotency-Key on POST; audited.
 | `GET /admin/fac/import/batches` | confirmed batches | FAC01 |
 | `GET/POST/PUT /admin/fac/disciplines`, `/admin/fac/types`, `/admin/fac/frequencies` (+ `/{id}/deactivate|activate`) | list maintenance; codes immutable; frequency interval changes apply to cycles opened afterwards | S24 |
 | `GET /admin/fac/settings`; `PUT /admin/fac/settings` | `{ version, dueSoonDays, dashboardRefreshSeconds, dashboardScrollPixelsPerSecond }` | FAC04, FDB04 |
-| `POST /admin/fac/cycles/{cycleId}/corrections` | `F:fac.work.admin`; `{ version, reason, cycle?: { completedOn?, targetQuantity?, dueOn?, reopen?: boolean, complete?: boolean }, updates?: [{ updateId, quantity?, workDate?, void?: boolean }] }` -> rules DATA s17.10; previous values returned in the correction record | FAC07 |
+| `POST /admin/fac/cycles/{cycleId}/corrections` | `F:fac.work.admin`. Body is `{ version, reason, cycle?: { completedOn?, targetQuantity?, dueOn?, reopen?: boolean, complete?: boolean, nextDueOn? }, updates?: [{ updateId, quantity?, workDate?, void?: boolean }] }`. Dates outside the recorded daily/weekly period return 422 `date_outside_cycle`. Completing a running-hours cycle requires `cycle.nextDueOn` strictly after the latest effective work date. See DATA s17.10 for the correction audit. | FAC07 |
 | `POST /admin/fac/jobs/{jobId}/due-date` | `F:fac.work.admin`; `{ version, dueOn, reason }` (Admin-entered due date for the current cycle) | FAC04 |
 
 ### 4.27 Excel exports (V2: S29)

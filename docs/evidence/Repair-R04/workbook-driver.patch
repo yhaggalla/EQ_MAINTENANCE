@@ -1,0 +1,329 @@
+--- tools\p10\viewer-walkthrough.mjs
++++ tmp\repair-r04\qc-workbook-focused.mjs
+@@ -10,8 +10,8 @@
+ import http from 'node:http';
+ import os from 'node:os';
+ import path from 'node:path';
+-import { launch } from '../p03/cdp.mjs';
+-import { checkWorkbook } from './workbook-checks.mjs';
++import { launch } from '../../tools/p03/cdp.mjs';
++import { checkWorkbook } from '../../tools/p10/workbook-checks.mjs';
+ 
+ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..');
+ const outDir = path.resolve(process.argv[2] ?? path.join(root, 'docs', 'evidence', 'P10', 'browser'));
+@@ -19,12 +19,12 @@
+ const PORTAL_PORT = 5416, HOST_PORT = 5417;
+ const ORIGIN = `http://127.0.0.1:${PORTAL_PORT}`;
+ const run = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14);
+-const DB = `EqMaintenanceDisposable_P10Walk_${run}`;
++const DB = `EqMaintenanceDisposable_RepairR04Workbook_${run}`;
+ const CONNECTION = `Server=(localdb)\\MSSQLLocalDB;Database=${DB};Integrated Security=true;TrustServerCertificate=true;Connect Timeout=30`;
+ const cliDll = path.join(root, 'src', 'Cict.EqMaintenance.AdminCli', 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.AdminCli.dll');
+ const hostDir = path.join(root, 'src', 'Cict.EqMaintenance.Api');
+ const hostDll = path.join(hostDir, 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.Api.dll');
+-const storage = path.join(os.tmpdir(), 'eq-p10-walk-storage-' + run); // outside the repository and the web root
++const storage = path.join(os.tmpdir(), 'eq-repair-r04-workbook-storage-' + run); // outside the repository and the web root
+ const results = []; const log = []; const narrative = []; const counters = {};
+ function check(id, name, ok, detail = {}) { results.push({ id, name, result: ok ? 'PASS' : 'FAIL', detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${id} ${name}`); }
+ function say(text) { narrative.push(text); }
+@@ -159,290 +159,8 @@
+   check('B1', 'Admin validate/activate binds SYN-QC01 and SYN-QC02 by exact keys; shared node keys resolve to disjoint equipment-specific positions', shared.length >= 387 && shared.every((k) => map1[k] !== map2[k]), { sharedNodeKeys: shared.length, ...counters });
+   say(`Admin validated and activated bindings for SYN-QC01 and SYN-QC02 against version 1 through the Admin API. ${shared.length} node keys are bound on both; every one resolves to a different position ID on each crane.`);
+ 
+-  // ------------------------------------------------ Management: model load, overall view, status badge, legend
+-  await h.signIn('mgmt', `/eq/equipment/${qc1}`);
+-  const t0 = Date.now(); b.clearEvents(); await b.send('Network.enable');
+-  await h.go(`/eq/equipment/${qc1}`); const loaded = await h.ready(); const loadMs = Date.now() - t0;
+-  counters.initialLoadMs = loadMs; counters.overall = await h.probe('p.info()');
+-  const reqs = b.events.filter((e) => e.method === 'Network.requestWillBeSent').map((e) => e.params.request.url);
+-  check('V1', 'Management opens SYN-QC01: one canvas, model usable from protected same-origin URLs', loaded && (await h.diag()).canvases === 1 && reqs.some((u) => /\/eq-maintenance\/api\/v1\/scene-model-versions\/[0-9a-f-]+\/asset$/.test(u)) && reqs.every((u) => u.startsWith(ORIGIN) || u.startsWith('data:') || u.startsWith('blob:')), { loadMs, overallFrame: counters.overall, modelRequests: reqs.filter((u) => u.includes('scene-model')).map((u) => u.replace(ORIGIN, '')) });
+-  await h.shot('01-overall-qc01-management');
+-  const legendText = await b.eval("document.querySelector('.vp-legend').textContent");
+-  check('V2', 'Status badge outside the geometry, separate legend for paint/selection/open work, no health score or live telemetry wording', await b.eval("!!document.querySelector('.qc-status-badge .badge')") && /Red: normal CICT crane paint/.test(legendText) && !/health score|live|telemetry|real-time/i.test((await h.text()).replace(/not live equipment state|It is not a health score/g, '')), { badge: await b.eval("document.querySelector('.qc-status-badge').textContent") });
+-  say(`Management opened SYN-QC01. The model became usable after ${loadMs} ms (SwiftShader software WebGL, local host). One canvas; the GLB and manifest came only from /eq-maintenance/api/v1/scene-model-versions/... The status badge sits outside the geometry; the legend separates red paint, blue selection and purple open-work numbers.`);
+-  const cspErrors = b.errors().filter((e) => /Content Security Policy/.test(e));
+-  check('V4', 'Embedded GLB decal textures (CICT logo, portal markings, ZPMC plate) decode under the host CSP', cspErrors.length === 0 && (await h.probe('p.memory()')).textures >= 4, { textures: (await h.probe('p.memory()')).textures, cspErrors: cspErrors.slice(0, 2) });
+-  check('V3', 'Management has no add-job action in the crane view', !(await h.text()).includes('Add special job'));
++  await checkWorkbook({ b, h, check, qc1, qc2, hierarchy: await h.need("GET", "/equipment/" + qc1 + "/hierarchy"), map1 });
+ 
+-  // ------------------------------------------------ pointer pick -> part (real mouse events), tree equivalence by keyboard
+-  const pt = await h.findPoint(`h=>h.nodeKind==='position'&&${JSON.stringify(Object.keys(map1))}.includes(h.key)`);
+-  if (!pt) throw new Error('No visible bound position found on the overall view');
+-  await h.click(pt.x, pt.y); await h.waitFor(`location.search.includes('part=')`);
+-  const pickedId = new URLSearchParams(await h.search()).get('part');
+-  await h.waitFor("document.querySelector('[role=tabpanel] .placeholder, [role=tabpanel] .current-spare, [role=tabpanel] dl')");
+-  check('P1', 'Real pointer pick resolves the hit node to SYN-QC01\'s own position through the binding', pickedId === map1[pt.key] && (await h.probe('p.selected()')).join() === pt.key && await b.eval(`document.querySelector('.equipment-record-view').dataset.targetId===${JSON.stringify(map1[pt.key])}`), { node: pt.key, positionId: pickedId, qc02SameNode: map2[pt.key] });
+-  const crumbs = await b.eval("[...document.querySelectorAll('.breadcrumb > *')].map(e=>e.textContent)");
+-  check('P2', 'Breadcrumb shows main -> sub -> part for the picked position', crumbs.length >= 4, { crumbs });
+-  await h.shot('02-picked-part');
+-  const pickedSelection = await h.probe('p.selected()'); const pickedCamera = await h.probe('p.camera()');
+-  const hierarchy = await h.need('GET', `/equipment/${qc1}/hierarchy`);
+-  const pickedSub = hierarchy.mains.flatMap(m => m.subs).find(s => s.positions.some(p => p.id === pickedId));
+-  // Same selection through the tree, by keyboard only.
+-  await h.go(`/eq/equipment/${qc1}`); await h.ready();
+-  await b.eval("document.querySelector('.mechanism-drawer').open=true");
+-  const selector = `[data-position-id="${pickedId}"]`;
+-  if (!await b.eval(`!!document.querySelector(${JSON.stringify(selector)})`)) await b.click('.workbook-filter input');
+-  const treeBtn = await b.eval(`(()=>{
+-    const t=document.querySelector(${JSON.stringify(selector)}); if(!t)return false;
+-    for(let branch=t.closest('details');branch;branch=branch.parentElement.closest('details'))branch.open=true;
+-    t.focus();return document.activeElement===t;
+-  })()`);
+-  await b.key('Enter'); await h.waitFor(`location.search.includes(${JSON.stringify('part=' + pickedId)})`);
+-  await b.wait(1200);
+-  check('P3', 'Keyboard tree selection gives the same persisted identity, highlight and panel as the pick', treeBtn && new URLSearchParams(await h.search()).get('part') === pickedId && JSON.stringify(await h.probe('p.selected()')) === JSON.stringify(pickedSelection), { keyboardFocus: treeBtn, cameraAfterPick: pickedCamera.distance, cameraAfterTree: (await h.probe('p.camera()')).distance });
+-  say(`A real mouse click on the canvas hit ${pt.key}; the binding resolved it to SYN-QC01 position ${pickedId} (SYN-QC02 has ${map2[pt.key]} for the same node). Selecting the same item from the Mechanisms tree with the keyboard (focus + Enter) produced the same URL, highlight and panel.`);
+-
+-  // ------------------------------------------------ legacy catalogue deep link: scope, union focus and exact history
+-  await h.spa(`/eq/equipment/${qc1}?sub=${pickedSub.instanceId}`);
+-  await h.waitFor(`document.querySelector('.equipment-record-view')?.dataset.targetId===${JSON.stringify(pickedSub.instanceId)}`);
+-  await b.wait(1300);
+-  const crumbButtons = await b.eval("[...document.querySelectorAll('.breadcrumb button')].map(e=>e.textContent)");
+-  const s1 = new URLSearchParams(await h.search());
+-  const subOrMain = s1.get('sub') ? 'sub' : s1.get('main') ? 'main' : 'none';
+-  const unionKeys = await h.probe('p.selected()');
+-  check('G1', 'Saved catalogue sub scope highlights its bound positions and hotspots, with no part selected', subOrMain === 'sub' && !s1.get('part') && pickedSub.positions.filter(p => p.nodeKey).every(p => unionKeys.includes(p.nodeKey)), { crumbButtons, scope: subOrMain, unionKeys: unionKeys.length, distance: (await h.probe('p.camera()')).distance });
+-  await h.shot('03-group-union-focus');
+-  const jobsHref = await b.eval("[...document.querySelectorAll('a')].find(a=>a.textContent==='Open in Jobs')?.getAttribute('href')");
+-  check('G2', 'Open in Jobs carries the same direct-and-descendant scope and target', jobsHref?.includes(`scope=${subOrMain}`) && jobsHref.includes(`target=${s1.get(subOrMain)}`), { jobsHref });
+-  await b.clickText('a', 'Open in Jobs'); await h.waitFor("location.pathname.endsWith('/eq/jobs/special/history')");
+-  check('G3', 'Open in Jobs lands on the EQ Jobs scoped history with the same query', (await b.eval('location.search')).includes(`target=${s1.get(subOrMain)}`));
+-  await h.shot('04-open-in-jobs-scoped-history');
+-  await b.eval('history.back()'); await h.ready();
+-  check('G4', 'Browser back restores the equipment and group selection in the viewer', new URLSearchParams(await h.search()).get(subOrMain) === s1.get(subOrMain) && (await h.probe('p.selected()')).length === unionKeys.length);
+-
+-  // ------------------------------------------------ Technical mode, transparent enclosure picking, containers, isolation
+-  await h.go(`/eq/equipment/${qc1}?mode=technical`); await h.ready(); await b.wait(900);
+-  counters.technical = await h.probe('p.info()');
+-  const housePos = await h.findPoint(`h=>h.nodeKind==='position'&&${JSON.stringify(Object.keys(map1))}.includes(h.key)&&(()=>{return true})()`);
+-  // find a point inside the machinery house footprint: technical pick that is a bound position under container.machinery-house
+-  const manifest = await b.eval("(async()=>{const r=await fetch(document.querySelector('.unified-qc')?'/eq-maintenance/api/v1/scene-model-versions/'+document.querySelector('.unified-qc').dataset.sceneVersion+'/manifest':'');return r.ok?(await r.json()).nodes.map(n=>({key:n.key,kind:n.kind,parentKey:n.parentKey,modes:n.modes})):null})()");
+-  const parent = Object.fromEntries(manifest.map((n) => [n.key, n.parentKey]));
+-  const inHouse = (k) => { for (let p = parent[k]; p; p = parent[p]) if (p === 'container.machinery-house') return true; return false; };
+-  const houseKeys = Object.keys(map1).filter(inHouse);
+-  const techPt = await h.findPoint(`h=>h.nodeKind==='position'&&${JSON.stringify(houseKeys)}.includes(h.key)`);
+-  await h.go(`/eq/equipment/${qc1}`); await h.ready(); await b.wait(900);
+-  const overallHit = techPt ? await h.probe(`p.pick(${techPt.x},${techPt.y})`) : null;
+-  check('T1', 'Overall mode: the opaque machinery-house shell is hit first at a point that shows internals in Technical mode', !!techPt && overallHit?.key === 'container.machinery-house', { point: techPt, overallHit, housePositions: houseKeys.length, overallSample: housePos?.key });
+-  await h.click(techPt.x, techPt.y); await h.waitFor("location.search.includes('container=machinery-house')");
+-  const card = await b.eval("document.querySelector('.qc-container-card')?.innerText ?? ''");
+-  check('T2', 'Clicking the enclosure selects the area only (no maintenance identity) and lists contained positions by their own mechanisms', /not a maintenance position/.test(card) && !(await h.search()).includes('part=') && (await h.probe('p.container()')) === 'container.machinery-house' && (await b.eval("document.querySelectorAll('.qc-container-card details').length")) >= 2, { groups: await b.eval("[...document.querySelectorAll('.qc-container-card summary')].map(s=>s.textContent)") });
+-  await h.shot('05-container-area-selected');
+-  await b.clickText('.unified-qc .seg button', 'Technical'); await b.wait(1200);
+-  const techHit = await h.probe(`p.pick(${techPt.x},${techPt.y})`);
+-  await h.go(`/eq/equipment/${qc1}?mode=technical`); await h.ready(); await b.wait(900);
+-  await h.click(techPt.x, techPt.y); await h.waitFor("location.search.includes('part=')");
+-  check('T3', 'Technical mode: the transparent enclosure is not pickable; the same click selects the internal position behind it', new URLSearchParams(await h.search()).get('part') === map1[techPt.key] && techHit?.nodeKind !== 'container', { techHitAfterToggle: techHit, selected: techPt.key });
+-  await h.shot('06-technical-internal-part');
+-  const repr = await b.eval("document.querySelector('[data-testid=qc-representation]')?.textContent ?? ''");
+-  check('T4', 'Selected internal part states how its geometry is qualified (drawing-derived / estimated / approximate)', /Drawing-derived|Estimated|Approximate|Measured|Simplified/.test(repr), { repr });
+-  await b.eval("(()=>{const s=document.querySelector('select[aria-label=\"Isolate area\"]');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,'machinery-house');s.dispatchEvent(new Event('change',{bubbles:true}))})()");
+-  await h.waitFor("location.search.includes('area=machinery-house')"); await b.wait(1300);
+-  const isoLabels = await h.probe('p.labels()');
+-  check('T5', 'Area isolation shows the machinery house in Technical mode with its internal part labels', (await h.probe('p.isolate()')) === 'container.machinery-house' && (await h.probe('p.mode()')) === 'technical' && isoLabels.length > 3, { labels: isoLabels.length, sample: isoLabels.slice(0, 6).map((l) => l.text) });
+-  await h.shot('07-machinery-house-isolated');
+-  const overlaps = (ls) => ls.some((a, i) => ls.some((c, j) => j > i && a.x < c.x + c.w && a.x + a.w > c.x && a.y < c.y + c.h && a.y + a.h > c.y));
+-  check('L1', 'Labels are decluttered: no two placed labels overlap', !overlaps(isoLabels));
+-  say(`Picking policy: at a screen point over the machinery house, Overall mode hits the opaque house shell, so the click selects the area only and the panel lists its positions grouped by their own mechanisms. In Technical mode the shell is transparent and not pickable, and the same click selects ${techPt.key} (SYN-QC01 position ${map1[techPt.key]}). Area isolation shows only the house with decluttered labels.`);
+-
+-  // ------------------------------------------------ deep-link reload, hidden in Overall, thin bounds, unbound
+-  await h.go(`/eq/equipment/${qc1}?mode=technical&area=machinery-house&part=${map1[techPt.key]}`); await h.ready(); await b.wait(600);
+-  await b.send('Page.reload', { ignoreCache: false }); await h.ready(); await b.wait(900);
+-  check('D1', 'Deep link reload reproduces equipment, mode, area and part selection', (await h.probe('p.isolate()')) === 'container.machinery-house' && (await h.probe('p.selected()')).join() === techPt.key && await b.eval(`document.querySelector('.equipment-record-view').dataset.targetId===${JSON.stringify(map1[techPt.key])}`));
+-  await h.go(`/eq/equipment/${qc1}?part=${map1[techPt.key]}`); await h.ready(); await b.wait(900);
+-  const hiddenNotice = await b.eval("document.querySelector('.qc-notice')?.textContent ?? ''");
+-  check('D2', 'An internal part opened in Overall mode is not lost: the notice offers Technical mode and the camera did not jump', /not visible in Overall mode/.test(hiddenNotice) && Number.isFinite((await h.probe('p.camera()')).distance), { hiddenNotice, camera: (await h.probe('p.camera()')).distance });
+-  await b.clickText('.qc-notice button', 'Show in Technical mode'); await b.wait(1300);
+-  check('D3', 'Show in Technical mode reveals and focuses the same part', (await h.probe('p.mode()')) === 'technical' && (await h.probe('p.selected()')).join() === techPt.key);
+-  const ropeKey = Object.keys(map1).find((k) => /rope/.test(k) && manifest.find((n) => n.key === k)?.modes.includes('overall'));
+-  if (ropeKey) {
+-    await h.go(`/eq/equipment/${qc1}?part=${map1[ropeKey]}`); await h.ready(); await b.wait(1300);
+-    const cam = await h.probe('p.camera()');
+-    check('D4', 'Thin rope bounds are padded: the fit is finite and within the clamp (9-450 m), with the rope on screen', Number.isFinite(cam.distance) && cam.distance >= 8.9 && cam.distance <= 451 && !!(await h.probe(`p.project(${JSON.stringify(ropeKey)})`)), { ropeKey, distance: cam.distance });
+-  } else check('D4', 'Thin rope bounds', false, { reason: 'no rope node found' });
+-  const noVisualId = scene1.noVisualPositionIds[0];
+-  if (noVisualId) {
+-    const before = await h.probe('p.camera()');
+-    await h.go(`/eq/equipment/${qc1}?part=${noVisualId}`); await h.ready(); await b.wait(900);
+-    check('D5', 'A position without a visual binding keeps its records and the camera stays at a finite full view', /no visual binding/.test(await b.eval("document.querySelector('.qc-notice')?.textContent ?? ''")) && Number.isFinite((await h.probe('p.camera()')).distance), { noVisualId, before: before.distance });
+-  } else {
+-    await h.go(`/eq/equipment/${qc1}?sub=${(await h.need('GET', `/equipment/${qc1}/hierarchy`)).mains.flatMap((m) => m.subs).find((s) => s.positions.length === 0)?.instanceId ?? ''}`); await h.ready(); await b.wait(900);
+-    check('D5', 'Empty group selection keeps a finite camera and a records-available notice', Number.isFinite((await h.probe('p.camera()')).distance), { note: 'no noVisual positions in this binding; empty sub used' });
+-  }
+-  await h.shot('08-thin-or-empty-bounds');
+-
+-  // ------------------------------------------------ camera: drag cancels a running transition; reduced motion is instant
+-  await h.go(`/eq/equipment/${qc1}`); await h.ready(); await b.wait(900);
+-  const beforeCancel = (await h.diag()).transitionsCancelled;
+-  await b.eval("document.querySelector('[data-workbook-group=m-trolley] > summary > button').click()");
+-  await b.wait(60); const midTransition = await h.probe('p.transitioning()');
+-  const cr = await b.eval("(()=>{const r=document.querySelector('.qc-canvas').getBoundingClientRect();return {x:r.left+r.width/2,y:Math.min(r.top+r.height/2,innerHeight-40)}})()");
+-  await h.drag(cr.x, cr.y, 160); const afterDrag = await h.probe('p.camera()'); await b.wait(900); const settled = await h.probe('p.camera()');
+-  check('C1', 'A drag during a focus transition cancels it; the camera stays where the user left it (no fighting)', midTransition === true && (await h.diag()).transitionsCancelled > beforeCancel && Math.abs(settled.distance - afterDrag.distance) < 0.01, { midTransition, afterDrag: afterDrag.distance, settled: settled.distance });
+-  await b.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+-  await h.go(`/eq/equipment/${qc1}`); await h.ready(); await b.wait(600);
+-  const camBefore = await h.probe('p.camera()');
+-  const groupSub = (await h.need('GET', `/equipment/${qc1}/hierarchy`)).mains.flatMap((m) => m.subs).find((s) => s.positions.some((p) => p.id === pickedId)).instanceId;
+-  await b.eval(`[...document.querySelectorAll('.mechanism-drawer nav details > summary > button')].find(x=>x.getAttribute('aria-current')!=='true'&&x.closest('details').querySelector('li button'))&&null`);
+-  await h.spa(`/eq/equipment/${qc1}?sub=${groupSub}`); await b.wait(80);
+-  const camAfter = await h.probe('p.camera()');
+-  check('C2', 'Reduced motion: selection focus is applied instantly (no transition)', (await h.probe('p.transitioning()')) === false && (await h.search()).includes('sub=') && Math.abs(camAfter.distance - camBefore.distance) > 0.01, { before: camBefore.distance, after: camAfter.distance });
+-  await b.send('Emulation.setEmulatedMedia', { features: [] });
+-  await b.clickText('.vp-camera-tools button', 'Reset'); await b.wait(900); const reset = await h.probe('p.camera()');
+-  check('C3', 'Reset returns to a finite full-crane view', Number.isFinite(reset.distance) && reset.distance > 60 && reset.distance < 600, { distance: reset.distance });
+-  await h.shot('09-reset-full-crane');
+-
+-  // ------------------------------------------------ open work, real completion changes the installed part (EQ Team)
+-  await h.signIn('eq', `/eq/equipment/${qc1}?part=${pickedId}`); await h.ready();
+-  const job = await h.need('POST', '/jobs', { equipmentId: qc1, target: { level: 'part', partPositionId: pickedId }, kind: 'replacement', title: 'P10 walkthrough synthetic replacement', initialStatus: 'pending' }, 201);
+-  await b.send('Page.reload', {}); await h.ready(); await b.wait(700);
+-  await b.clickText('.unified-qc .check', 'Open work'); await b.clickText('.label-seg button', 'Selection'); await b.wait(700);
+-  const workLabel = await b.eval("[...document.querySelectorAll('.qc-label.sel .qc-work')].map(e=>e.textContent)");
+-  check('W1', 'Open-work overlay shows the open special job on the selected position (separate purple marker, current not history)', workLabel.includes('1'), { workLabel });
+-  await h.shot('10-open-work-overlay');
+-  const addHref = await b.eval("[...document.querySelectorAll('a')].find(a=>a.textContent.startsWith('Add special job for this part'))?.getAttribute('href')");
+-  check('W2', 'EQ Team gets Add special job for the selected part (target prefilled)', addHref?.includes(`part=${pickedId}`) && addHref.includes('level=part'), { addHref });
+-  const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+-  const inst = await h.need('GET', `/equipment/${qc1}/positions/${pickedId}/installations`);
+-  const done = await h.need('POST', `/jobs/${job.id}/complete`, { version: job.version, completedOn: today, completionNote: 'P10 walkthrough completion (synthetic)', lines: [{ partPositionId: pickedId, mode: 'full', expectedCurrentInstallationId: inst.newestOpenInstallationId, removedItemKnown: false, itemDescription: 'P10 walkthrough replacement item (synthetic)', serialNumber: 'P10-WALK-001', quantity: 1, uom: 'ea', replacedOn: today }] });
+-  await b.send('Page.reload', {}); await h.ready(); await b.clickText('button[role=tab]', 'Technical'); await h.waitFor("document.body.innerText.includes('P10-WALK-001')");
+-  check('W3', 'After a real completion the selected position shows the new installed item; the open-work marker is gone', (await h.text()).includes('P10-WALK-001') && done.workStatus === 'completed' && (await b.eval("document.querySelectorAll('.qc-label.sel .qc-work').length")) === 0);
+-  await h.shot('11-installed-after-completion');
+-  const qc2Same = map2[pt.key];
+-  await h.go(`/eq/equipment/${qc2}?part=${qc2Same}&panel=technical`); await h.ready(); await h.waitFor("document.querySelector('[role=tabpanel] h3')");
+-  check('W4', 'SYN-QC02 at the same visual position has its own identity and none of SYN-QC01\'s installation', !(await h.text()).includes('P10-WALK-001') && await b.eval(`document.querySelector('.equipment-record-view').dataset.targetId===${JSON.stringify(qc2Same)}`) && (await h.probe('p.selected()')).join() === pt.key);
+-  await h.shot('12-qc02-same-node-own-record');
+-  const histHref = await b.eval("[...document.querySelectorAll('a')].find(a=>a.textContent==='Open in Jobs')?.getAttribute('href')");
+-  const hist1 = await h.need('GET', `/equipment/${qc1}/history?scope=part&targetId=${pickedId}`); const hist2 = await h.need('GET', `/equipment/${qc2}/history?scope=part&targetId=${qc2Same}`);
+-  check('W5', 'Exact-position history (via the API behind Open in Jobs) holds the job on SYN-QC01 only', JSON.stringify(hist1).includes(job.id) && !JSON.stringify(hist2).includes(job.id) && histHref.includes(qc2Same));
+-  say(`EQ Team created a pending replacement job at ${pt.key} on SYN-QC01; the open-work overlay showed 1 on that label. Completing it through the real API installed "P10 walkthrough replacement item (synthetic)" serial P10-WALK-001; after reload the Technical tab showed it and the marker disappeared. SYN-QC02 at the same visual position shows its own position and none of this record; the exact-position history API returns the job for SYN-QC01 only.`);
+-  // Add-job form opens prefilled with a group target (no invented part).
+-  const subId = (await h.need('GET', `/equipment/${qc1}/hierarchy`)).mains.flatMap((m) => m.subs).find((s) => s.positions.some((p) => p.id === pickedId)).instanceId;
+-  await h.go(`/eq/equipment/${qc1}?sub=${subId}`); await h.ready();
+-  await b.clickText('a', 'Add special job for this sub mechanism'); await h.waitFor("document.querySelector('#create-job-title')");
+-  await h.waitFor(`(()=>{const f=document.querySelector('#create-job-title').closest('form');return [...f.querySelectorAll('label.admin-field')].find(x=>x.querySelector('.admin-label')?.textContent.trim()==='Sub mechanism')?.querySelector('select')?.value===${JSON.stringify(subId)}})()`, 10000);
+-  const formState = await b.eval("(()=>{const f=document.querySelector('#create-job-title').closest('form');const sel=l=>[...f.querySelectorAll('label.admin-field')].find(x=>x.querySelector('.admin-label')?.textContent.trim()===l)?.querySelector('select')?.value;return {level:sel('Target level'),sub:sel('Sub mechanism'),part:sel('Main part')??null}})()");
+-  check('W6', 'Add special job from a sub selection opens the form with a sub-level target and no part', formState.level === 'sub' && formState.sub === subId && formState.part === null, formState);
+-  await h.shot('13-add-job-prefilled-sub');
+-  await checkWorkbook({ b, h, check, qc1, qc2, hierarchy, map1 });
+-
+-  // ------------------------------------------------ stale and out-of-order responses, rapid equipment switching
+-  await h.signIn('mgmt', `/eq/equipment/${qc2}`); await h.ready();
+-  await b.eval(`fetch('/harness/control?delay=${encodeURIComponent('/equipment/' + qc1 + '/current-state')}&ms=2500').then(()=>true)`);
+-  await b.eval(`history.pushState(null,'','/eq-maintenance/eq/equipment/${qc1}?part=${pickedId}&panel=technical');dispatchEvent(new PopStateEvent('popstate'))`);
+-  await b.wait(300);
+-  await b.eval(`history.pushState(null,'','/eq-maintenance/eq/equipment/${qc2}?part=${qc2Same}&panel=technical');dispatchEvent(new PopStateEvent('popstate'))`);
+-  let leaked = false; const endAt = Date.now() + 3500; while (Date.now() < endAt) { if ((await h.text()).includes('P10-WALK-001')) leaked = true; await b.wait(100); }
+-  await b.eval("fetch('/harness/control').then(()=>true)");
+-  check('R1', 'A delayed current-state answer for the previous equipment never appears in the new selection panel', !leaked && await b.eval(`document.querySelector('.equipment-record-view').dataset.equipmentId===${JSON.stringify(qc2)}`));
+-  await b.eval(`fetch('/harness/control?delay=${encodeURIComponent('/scene-model-versions/.*/asset')}&ms=2500').then(()=>true)`);
+-  b.clearEvents();
+-  for (const [e, p] of [[qc1, pickedId], [qc2, qc2Same], [qc1, pickedId], [qc2, qc2Same]]) { await b.eval(`history.pushState(null,'','/eq-maintenance/eq/equipment/${e}?part=${p}');dispatchEvent(new PopStateEvent('popstate'))`); await b.wait(250); }
+-  await b.eval("fetch('/harness/control').then(()=>true)"); await h.ready(); await b.wait(800);
+-  const failed = b.events.filter((e) => e.method === 'Network.loadingFailed').map((e) => e.params.errorText);
+-  const d = await h.diag();
+-  check('R2', 'Rapid equipment switching aborts superseded model loads; one live viewer and canvas remain on the final equipment', d.active === 1 && d.canvases === 1 && failed.filter((t) => /ABORTED|canceled/i.test(t)).length >= 1 && (await h.probe('p.selected()')).join() === pt.key && await b.eval(`document.querySelector('.equipment-record-view').dataset.equipmentId===${JSON.stringify(qc2)}`), { diag: d, aborted: failed.length });
+-  say('Out-of-order responses: a 2.5 s delayed current-state answer for SYN-QC01 arrived after the user had moved to SYN-QC02 and was never shown. With the model asset delayed, four quick equipment switches aborted the superseded downloads; exactly one viewer and one canvas remained, on the last equipment.');
+-
+-  // ------------------------------------------------ repeated navigation resource counts (VIS10)
+-  const cycles = [];
+-  await b.send('HeapProfiler.enable');
+-  await h.go(`/eq/equipment/${qc2}`); await h.ready();
+-  for (let i = 0; i < 60; i++) {
+-    const e = i % 2 ? qc2 : qc1;
+-    await h.spa(`/eq/equipment/${e}`); await h.waitFor(`document.querySelector('.equipment-record-view')?.dataset.equipmentId===${JSON.stringify(e)}`); await h.ready(); await b.wait(400);
+-    await b.send('HeapProfiler.collectGarbage');
+-    const m = await b.send('Performance.getMetrics'); const pm = Object.fromEntries(m.metrics.map((x) => [x.name, x.value]));
+-    cycles.push({ i, equipment: i % 2 ? 'SYN-QC02' : 'SYN-QC01', ...(await h.diag()), memory: await h.probe('p.memory()'), heapMB: +(pm.JSHeapUsedSize / 1048576).toFixed(2), jsListeners: pm.JSEventListeners, nodes: pm.Nodes });
+-  }
+-  counters.navigationCycles = cycles;
+-  // Control: the same in-app navigation between two records without a viewer (RTG/ES), to attribute any listener/heap trend.
+-  const control = [];
+-  const es = id('SYN-ES01');
+-  for (let i = 0; i < 20; i++) {
+-    const e = i % 2 ? es : rtg;
+-    await h.spa(`/eq/equipment/${e}`); await h.waitFor(`document.querySelector('.equipment-record-view')?.dataset.equipmentId===${JSON.stringify(e)}`); await b.wait(400);
+-    await b.send('HeapProfiler.collectGarbage');
+-    const m = await b.send('Performance.getMetrics'); const pm = Object.fromEntries(m.metrics.map((x) => [x.name, x.value]));
+-    control.push({ i, heapMB: +(pm.JSHeapUsedSize / 1048576).toFixed(2), jsListeners: pm.JSEventListeners, nodes: pm.Nodes, canvases: await b.eval("document.querySelectorAll('canvas').length") });
+-  }
+-  counters.controlCyclesWithoutViewer = control;
+-  const first = cycles[1], last = cycles.at(-1);
+-  const mid = cycles[29];
+-  counters.heapSlopeKBPerNav = { first30: +(((mid.heapMB - first.heapMB) * 1024) / 28).toFixed(1), last30: +(((last.heapMB - mid.heapMB) * 1024) / 30).toFixed(1) };
+-  check('M1', 'Sixty in-app equipment navigations: one live viewer and canvas each time, every replaced viewer disposed; per-viewer GPU counts steady; page listeners flat; heap growth levels off', cycles.every((c) => c.active === 1 && c.canvases === 1 && Math.abs(c.memory.geometries - first.memory.geometries) <= 3 && c.memory.textures === first.memory.textures) && last.created - last.disposed === 1 && last.created >= 61 && last.listeners === first.listeners && last.jsListeners <= first.jsListeners + 2 && counters.heapSlopeKBPerNav.last30 < 40, { first, mid, last, slope: counters.heapSlopeKBPerNav });
+-  await h.spa('/eq/fleet'); await h.waitFor("document.querySelector('.equipment-card')"); await b.wait(500);
+-  await b.send('HeapProfiler.collectGarbage'); await b.wait(300); await b.send('HeapProfiler.collectGarbage');
+-  counters.fleetAfterViewers = Object.fromEntries((await b.send('Performance.getMetrics')).metrics.filter((x) => ['JSHeapUsedSize', 'JSEventListeners', 'Nodes'].includes(x.name)).map((x) => [x.name, x.name === 'JSHeapUsedSize' ? +(x.value / 1048576).toFixed(2) : x.value]));
+-  const fleetDiag = await h.diag();
+-  check('M2', 'Fleet page has zero canvases and zero live viewers after leaving the equipment page', fleetDiag.canvases === 0 && fleetDiag.active === 0, { ...fleetDiag, afterGc: counters.fleetAfterViewers });
+-  const c0 = counters.controlCyclesWithoutViewer[1], cN = counters.controlCyclesWithoutViewer.at(-1);
+-  say(`Sixty alternating in-app navigations between SYN-QC01 and SYN-QC02 each ended with exactly one live viewer and one canvas; every replaced viewer was disposed (created ${last.created}, disposed ${last.disposed}); viewer-owned listeners stayed ${last.listeners}; per-viewer GPU geometries (${first.memory.geometries}) and textures (${first.memory.textures}) stayed constant. Page totals after GC: JS listeners ${first.jsListeners} -> ${last.jsListeners}, heap ${first.heapMB} -> ${last.heapMB} MB. Control loop without any viewer (SYN-RTG01/SYN-ES01, 20 navigations): JS listeners ${c0.jsListeners} -> ${cN.jsListeners}, heap ${c0.heapMB} -> ${cN.heapMB} MB. Heap slope ${counters.heapSlopeKBPerNav.first30} KB per navigation over the first 30 and ${counters.heapSlopeKBPerNav.last30} KB over the last 30. Back on Fleet there were no canvases and no live viewer (heap after GC ${counters.fleetAfterViewers.JSHeapUsedSize} MB).`);
+-
+-  // ------------------------------------------------ failures: asset error + retry, context loss + retry, RTG/no-model fallbacks
+-  await b.eval(`fetch('/harness/control?fail=${encodeURIComponent('/scene-model-versions/.*/asset')}').then(()=>true)`);
+-  await h.go(`/eq/equipment/${qc1}?part=${pickedId}`); await h.waitFor("document.querySelector('.unified-qc')?.dataset.qcPhase==='error'");
+-  const errText = await b.eval("document.querySelector('.qc-notice.qc-error')?.textContent ?? ''");
+-  check('F1', 'A failed authenticated model request names the equipment, keeps tree/panel usable and offers Retry', errText.includes('SYN-QC01') && /Retry viewer/.test(errText) && (await b.eval("!!document.querySelector('[role=tabpanel]')")), { errText });
+-  await h.shot('14-model-request-failed');
+-  await b.eval("fetch('/harness/control').then(()=>true)"); await b.clickText('.qc-notice button', 'Retry viewer');
+-  check('F2', 'Retry after the failure loads the model', await h.ready());
+-  await b.eval("document.querySelector('.qc-canvas').getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext()");
+-  await h.waitFor("document.querySelector('.unified-qc')?.dataset.qcPhase==='error'");
+-  check('F3', 'WebGL context loss shows a records-available message with Retry', /graphics context was lost/.test(await b.eval("document.querySelector('.qc-notice')?.textContent ?? ''")));
+-  await h.shot('15-context-lost');
+-  await b.clickText('.qc-notice button', 'Retry viewer');
+-  check('F4', 'Retry after context loss recreates the viewer (one live viewer)', await h.ready() && (await h.diag()).active === 1);
+-  for (const [code, eid] of [['SYN-RTG01', rtg], ['SYN-QC03', qc3]]) {
+-    await h.go(`/eq/equipment/${eid}`); await h.waitFor("document.querySelector('.equipment-record-view')");
+-    check('F5-' + code, `${code}: honest 3D unavailable state, no canvas, no QC model request`, (await h.text()).includes('3D unavailable') && (await b.eval("document.querySelectorAll('canvas').length")) === 0);
+-  }
+-
+-  // ------------------------------------------------ performance counters (OPS03, SwiftShader) and layout sizes
+-  await h.go(`/eq/equipment/${qc1}`); await h.ready(); await b.wait(800);
+-  counters.orbitSwiftShader = await h.probe('p.orbit(10)');
+-  counters.overallInfo = await h.probe('p.info()');
+-  check('O1', 'Ten-second orbit and renderer counts recorded (SwiftShader software rendering; not the office-PC budget)', counters.orbitSwiftShader.frames > 0, { orbit: counters.orbitSwiftShader, overall: counters.overall, technical: counters.technical });
+-  await b.viewport(1366, 768); await h.go(`/eq/equipment/${qc1}?part=${pickedId}`); await h.ready(); await b.wait(700);
+-  check('O2', '1366x768: viewer, tree and panel fit without horizontal overflow', await h.fits()); await h.shot('16-qc-1366');
+-  await b.viewport(900, 1100); await h.go(`/eq/equipment/${qc1}?part=${pickedId}`); await h.ready(); await b.wait(700);
+-  check('O3', 'Tablet: viewer above the panel without overflow', await h.fits()); await h.shot('17-qc-tablet');
+-  await b.viewport(390, 844, true); await h.go(`/eq/equipment/${qc1}?part=${pickedId}`); await h.ready(); await b.wait(700);
+-  check('O4', 'Phone: viewer optional height, records first-class, no overflow', await h.fits()); await h.shot('18-qc-phone');
+-  await b.viewport(1920, 1080);
+-  const errors = b.errors().filter((e) => !/status of (40[1349]|41[35]|422|503) |test_harness_failure|net::ERR_ABORTED|CONTEXT_LOST|context lost/i.test(e));
+-  check('Z1', 'No unexpected browser exceptions in the SwiftShader session', errors.length === 0, { errors: errors.slice(0, 5) });
+-
+-  // ------------------------------------------------ WebGL disabled browser (VIS08)
+-  noGl = await launch({ port: 9377, gpu: 'none' }); await noGl.viewport(1920, 1080);
+-  const n = helpers(noGl);
+-  await n.signIn('mgmt', `/eq/equipment/${qc1}`); await n.waitFor("document.querySelector('.unified-qc')?.dataset.qcPhase==='error'");
+-  const ngText = await noGl.eval("document.querySelector('.qc-notice')?.textContent ?? ''");
+-  await noGl.eval("document.querySelector('.mechanism-drawer').open=true");
+-  await noGl.eval(`(()=>{const t=document.querySelector('.mechanism-drawer [data-position-id]');t.click()})()`);
+-  await n.waitFor("location.search.includes('part=')"); await n.waitFor("document.querySelector('[role=tabpanel] .placeholder, [role=tabpanel] .current-spare')");
+-  check('N1', 'WebGL disabled: no canvas, clear message, tree selection still opens the current record and Open in Jobs', /WebGL is unavailable/.test(ngText) && (await noGl.eval("document.querySelectorAll('canvas').length")) === 0 && (await noGl.eval("[...document.querySelectorAll('a')].some(a=>a.textContent==='Open in Jobs'&&a.href.includes('scope=part'))")), { ngText });
+-  await n.shot('19-webgl-disabled-fallback');
+-
+-  // ------------------------------------------------ hardware GPU attempt for the FPS budget (recorded as found)
+-  try {
+-    gpuBrowser = await launch({ port: 9378, gpu: 'hardware' }); await gpuBrowser.viewport(1920, 1080);
+-    const g = helpers(gpuBrowser); await g.signIn('mgmt', `/eq/equipment/${qc1}`); const t1 = Date.now(); await g.go(`/eq/equipment/${qc1}`);
+-    if (await g.ready()) {
+-      counters.hardware = { loadMs: Date.now() - t1, renderer: await gpuBrowser.eval("(()=>{const c=document.createElement('canvas').getContext('webgl2');const e=c?.getExtension('WEBGL_debug_renderer_info');return e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):c?.getParameter(c.RENDERER)})()"), orbit: await g.probe('p.orbit(10)'), info: await g.probe('p.info()') };
+-      await g.go(`/eq/equipment/${qc1}?mode=technical`); await g.ready(); await gpuBrowser.wait(700); counters.hardware.technicalInfo = await g.probe('p.info()');
+-    } else counters.hardware = { error: 'model did not become ready' };
+-  } catch (e) { counters.hardware = { error: String(e.message).slice(0, 200) }; }
+-  check('O5', 'Hardware-GPU headless attempt recorded as found (renderer string, load time and ten-second orbit when available)', !!counters.hardware, counters.hardware);
+ } catch (e) {
+   if (browser) { try { await browser.screenshot(path.join(outDir, 'failure.png')); fs.writeFileSync(path.join(outDir, 'failure-state.txt'), await browser.eval('location.href+"\\n"+document.body.innerText')); } catch { /* ignore */ } }
+   check('X', 'Walkthrough aborted', false, { error: String(e.stack ?? e.message).slice(0, 1800) });
+@@ -450,7 +168,7 @@
+   for (const br of [browser, noGl, gpuBrowser]) if (br) await br.close();
+   portal.close(); if (host) { host.kill(); await new Promise((r) => setTimeout(r, 1500)); }
+   try { cli('drop'); summary.dropped = true; } catch (e) { summary.dropped = false; summary.dropError = String(e.message).slice(0, 200); }
+-  const resolved = path.resolve(storage); if (!resolved.startsWith(path.resolve(os.tmpdir()) + path.sep) || !path.basename(resolved).startsWith('eq-p10-walk-storage-')) throw new Error('Unsafe cleanup target');
++  const resolved = path.resolve(storage); if (!resolved.startsWith(path.resolve(os.tmpdir()) + path.sep) || !path.basename(resolved).startsWith('eq-repair-r04-workbook-storage-')) throw new Error('Unsafe cleanup target');
+   fs.rmSync(resolved, { recursive: true, force: true }); summary.storageRemoved = !fs.existsSync(storage);
+   fs.writeFileSync(path.join(outDir, 'result.json'), JSON.stringify({ generatedUtc: new Date().toISOString(), summary, cli: log, results, counters, narrative }, null, 2));
+   const failed = results.filter((r) => r.result === 'FAIL').length; console.log(`${results.length - failed}/${results.length} PASS; database dropped: ${summary.dropped}`); process.exit(failed ? 1 : 0);

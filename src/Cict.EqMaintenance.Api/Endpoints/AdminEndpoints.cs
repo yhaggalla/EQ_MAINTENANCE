@@ -7,6 +7,8 @@ using Cict.EqMaintenance.Application.Abstractions;
 using Cict.EqMaintenance.Domain.Access;
 using Cict.EqMaintenance.Domain.Fleet;
 using Cict.EqMaintenance.Infrastructure.Admin;
+using Cict.EqMaintenance.Infrastructure.Persistence;
+using Cict.EqMaintenance.Infrastructure.Work;
 
 namespace Cict.EqMaintenance.Api.Endpoints;
 
@@ -91,7 +93,8 @@ public static class AdminEndpoints
         admin.MapPut("/equipment/{id:guid}", (Guid id, HttpContext ctx, FleetAdmin s) => Command<EditEquipment>(ctx, "equipment.edit", id, false, (a, b, c) => s.EditEquipmentAsync(a, id, b, c)));
         admin.MapPost("/equipment/{id:guid}/retire", (Guid id, HttpContext ctx, FleetAdmin s) => Command<VersionReason>(ctx, "equipment.retire", id, true, (a, b, c) => s.RetireEquipmentAsync(a, id, b, c)));
         admin.MapPost("/equipment/{id:guid}/reactivate", (Guid id, HttpContext ctx, FleetAdmin s) => Command<ReactivateEquipment>(ctx, "equipment.reactivate", id, true, (a, b, c) => s.ReactivateEquipmentAsync(a, id, b, c)));
-        admin.MapPost("/equipment/{id:guid}/model-association", (Guid id, HttpContext ctx, FleetAdmin s) => Command<ModelAssociation>(ctx, "equipment.modelAssociation", id, true, (a, b, c) => s.SetModelAssociationAsync(a, id, b, c)));
+        admin.MapPost("/equipment/{id:guid}/model-association", (Guid id, HttpContext ctx, FleetAdmin s, EqDbContext db) =>
+            Command<ModelAssociation>(ctx, "equipment.modelAssociation", id, true, (a, b, c) => s.SetModelAssociationAsync(a, id, b, c), c => Locks.EquipmentAsync(db, id, c)));
         admin.MapPost("/equipment/{id:guid}/instantiation/preview", (Guid id, HttpContext ctx, FleetAdmin s) => ReadWithBody<Instantiation>(ctx, b => s.PreviewInstantiationAsync(id, b, ctx.RequestAborted)));
         admin.MapPost("/equipment/{id:guid}/instantiation", (Guid id, HttpContext ctx, FleetAdmin s) => Command<Instantiation>(ctx, "equipment.instantiate", id, true, (a, b, c) => s.InstantiateAsync(a, id, b, c)));
         admin.MapPost("/equipment/{id:guid}/positions/confirm", (Guid id, HttpContext ctx, FleetAdmin s) => Command<ConfirmPositions>(ctx, "position.confirm", id, true, (a, b, c) => s.ConfirmPositionsAsync(a, id, b, c)));
@@ -109,7 +112,8 @@ public static class AdminEndpoints
         admin.MapGet("/scene-models", (HttpContext ctx, SceneBindingAdmin s) => Query(ctx, [], () => s.ListSceneVersionsAsync(ctx.RequestAborted)));
         admin.MapGet("/equipment/{id:guid}/scene-binding", (Guid id, HttpContext ctx, SceneBindingAdmin s) => Query(ctx, [], () => s.GetAsync(id, ctx.RequestAborted)));
         admin.MapPost("/equipment/{id:guid}/scene-binding/validate", (Guid id, HttpContext ctx, SceneBindingAdmin s) => Command<ValidateBinding>(ctx, "scene.binding.validate", id, true, (a, b, c) => s.ValidateAsync(a, id, b, c)));
-        admin.MapPost("/equipment/{id:guid}/scene-binding/activate", (Guid id, HttpContext ctx, SceneBindingAdmin s) => Command<ActivateBinding>(ctx, "scene.binding.activate", id, true, (a, b, c) => s.ActivateAsync(a, id, b, c)));
+        admin.MapPost("/equipment/{id:guid}/scene-binding/activate", (Guid id, HttpContext ctx, SceneBindingAdmin s, EqDbContext db) =>
+            Command<ActivateBinding>(ctx, "scene.binding.activate", id, true, (a, b, c) => s.ActivateAsync(a, id, b, c), c => Locks.EquipmentAsync(db, id, c)));
 
         // ---------------------------------------------------------------- parameters (s4.13)
         admin.MapPost("/parameters/values", (HttpContext ctx, ParameterAdmin s) => Command<ResolveParameter>(ctx, "parameter.resolve", null, true, s.ResolveAsync));
@@ -167,7 +171,7 @@ public static class AdminEndpoints
     /// profile resolved by the authorization pipeline, never a body value.
     /// </summary>
     private static async Task<IResult> Command<TBody>(HttpContext ctx, string operation, Guid? target, bool idempotent,
-        Func<ActorContext, TBody, CancellationToken, Task<CommandOutcome>> run) where TBody : class
+        Func<ActorContext, TBody, CancellationToken, Task<CommandOutcome>> run, Func<CancellationToken, Task>? lockAggregate = null) where TBody : class
     {
         try
         {
@@ -178,7 +182,7 @@ public static class AdminEndpoints
             var actor = new ActorContext(profile.ProfileId, profile.PortalSubjectId, ProblemWriter.CorrelationId(ctx), key.Length > 0 ? key : null);
             var runner = ctx.RequestServices.GetRequiredService<CommandRunner>();
             var canonical = ctx.Request.Path + "\n" + JsonSerializer.Serialize(body, OutJson);
-            var reply = await runner.RunAsync(actor, operation, target?.ToString(), canonical, c => run(actor, body, c), ctx.RequestAborted, idempotent);
+            var reply = await runner.RunAsync(actor, operation, target?.ToString(), canonical, c => run(actor, body, c), ctx.RequestAborted, idempotent, lockAggregate);
             if (reply.Replayed) ctx.Response.Headers["Idempotent-Replayed"] = "true";
             return Results.Content(reply.BodyJson, "application/json; charset=utf-8", statusCode: reply.Status);
         }

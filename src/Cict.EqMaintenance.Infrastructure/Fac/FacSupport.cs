@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Cict.EqMaintenance.Application.Abstractions;
 using Cict.EqMaintenance.Application.Access;
 using Cict.EqMaintenance.Domain.Fac;
@@ -34,7 +35,8 @@ public sealed record FacJobPictureBody(string? Version, Guid? PhotoUploadId);
 
 public sealed record FacPhotoRemoveBody(string? Reason);
 
-public sealed record FacCycleCorrection(string? CompletedOn, int? TargetQuantity, string? DueOn, bool? Reopen, bool? Complete);
+public sealed record FacCycleCorrection(string? CompletedOn, int? TargetQuantity, string? DueOn, bool? Reopen, bool? Complete,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? NextDueOn = null);
 
 public sealed record FacUpdateCorrection(Guid UpdateId, int? Quantity, string? WorkDate, bool? Void);
 

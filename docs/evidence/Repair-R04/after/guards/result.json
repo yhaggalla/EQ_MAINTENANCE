@@ -1,0 +1,194 @@
+{
+  "generatedUtc": "2026-11-22T17:59:38.883Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_RepairR04Guard_20261122175853",
+    "ports": {
+      "portal": 5430,
+      "host": 5431,
+      "cdp": 9390
+    },
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Dedicated disposable SQL Server migrated with synthetic EQ fixtures",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_RepairR04Guard_20261122175853"
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "R04-VIS05",
+      "name": "A validated draft cannot become active after its model association is removed",
+      "result": "PASS",
+      "detail": {
+        "equipmentId": "01a20469-a85c-7624-b33c-eebbf5a8751c",
+        "association": "unassigned",
+        "baseline": "01a20469-d48f-7f72-baf7-579ec77729cc",
+        "draft": "01a20469-d5a4-771a-bfec-016076dd8fb7",
+        "validatedNow": {
+          "status": 422,
+          "body": {
+            "type": "https://internal.cict/errors/model_not_verified",
+            "title": "The equipment has no verified association with this scene's model family.",
+            "status": 422,
+            "code": "model_not_verified",
+            "correlationId": "00-4a7ce14fca4c5549e09d06da50b461cb-64ea85eb13f48706-00"
+          }
+        },
+        "activateStale": {
+          "status": 422,
+          "body": {
+            "type": "https://internal.cict/errors/model_not_verified",
+            "title": "The equipment has no verified association with this scene's model family.",
+            "status": 422,
+            "code": "model_not_verified",
+            "correlationId": "00-723ac4a8167e3de88ecf7e0cab73d01c-e53913615fcd385d-00"
+          }
+        },
+        "scene": {
+          "equipmentId": "01a20469-a85c-7624-b33c-eebbf5a8751c",
+          "available": false,
+          "reason": "noVerifiedModel",
+          "message": "No verified model association. Equipment records remain available."
+        },
+        "bindings": [
+          {
+            "id": "01a20469-d5a4-771a-bfec-016076dd8fb7",
+            "status": "draft",
+            "version": "AAAAAAAAhbY="
+          },
+          {
+            "id": "01a20469-d48f-7f72-baf7-579ec77729cc",
+            "status": "active",
+            "version": "AAAAAAAAhbU="
+          }
+        ]
+      }
+    },
+    {
+      "id": "REPAIR-R04-VIS05-PASS",
+      "name": "After restoring the verified family, activation and its retry return the same binding and supersede the baseline once",
+      "result": "PASS",
+      "detail": {
+        "results": [
+          {
+            "status": 200,
+            "body": {
+              "bindingId": "01a20469-d5a4-771a-bfec-016076dd8fb7",
+              "status": "active",
+              "superseded": "01a20469-d48f-7f72-baf7-579ec77729cc"
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "bindingId": "01a20469-d5a4-771a-bfec-016076dd8fb7",
+              "status": "active",
+              "superseded": "01a20469-d48f-7f72-baf7-579ec77729cc"
+            }
+          }
+        ],
+        "activeBinding": "01a20469-d5a4-771a-bfec-016076dd8fb7",
+        "positionBindings": 388
+      }
+    },
+    {
+      "id": "R04-DUE-ORDER",
+      "name": "Running-hours due date must be after the persisted completion date",
+      "result": "PASS",
+      "detail": {
+        "status": 422,
+        "code": "next_due_required",
+        "lastDoneOn": null,
+        "nextDueOn": null
+      }
+    },
+    {
+      "id": "REPAIR-R04-DUE-ORDER-PASS",
+      "name": "A backdated final update keeps the latest persisted work date and a strictly later successor due date",
+      "result": "PASS",
+      "detail": {
+        "completion": {
+          "id": "01a20469-d8d2-74b9-8496-2ba268466e8c",
+          "sequence": 1,
+          "basis": "rolling",
+          "periodStart": null,
+          "periodEnd": null,
+          "dueOn": null,
+          "dueBasis": "none",
+          "periodOrDue": null,
+          "completedOn": "2026-11-22",
+          "completedQuantity": 2,
+          "targetQuantity": 2,
+          "workState": "completed",
+          "onTime": "noDueDate",
+          "lateDays": null,
+          "openedReason": "jobCreated",
+          "version": "AAAAAAAAhcE="
+        },
+        "successor": {
+          "id": "01a20469-dafb-70cb-ae45-a55fd5a3b3ac",
+          "version": "AAAAAAAAhcM=",
+          "basis": "rolling",
+          "periodStart": null,
+          "periodEnd": null,
+          "dueOn": "2026-11-23",
+          "dueBasis": "enteredAtCompletion",
+          "noDueReason": null,
+          "daysOverdue": null,
+          "dueInDays": 1,
+          "completedQuantity": 0,
+          "targetQuantity": 2,
+          "progressQuantity": 0,
+          "progressTargetQuantity": 2,
+          "percent": 0,
+          "sequence": 2,
+          "awaitingConfirmation": false
+        }
+      }
+    }
+  ]
+}

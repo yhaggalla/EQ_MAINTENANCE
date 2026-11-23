@@ -43,15 +43,8 @@ public sealed class SceneBindingAdmin(EqDbContext db, IClock clock)
 
     public async Task<CommandOutcome> ValidateAsync(ActorContext actor, Guid equipmentId, ValidateBinding body, CancellationToken ct)
     {
-        var e = await db.Equipment.SingleOrDefaultAsync(x => x.Id == equipmentId, ct) ?? throw EqProblemException.NotFound();
         if (body.SceneModelVersionId is not { } versionId) throw EqProblemException.Validation("sceneModelVersionId", "Required.");
-        var version = await (from v in db.SceneModelVersions join s in db.SceneModels on v.SceneModelId equals s.Id where v.Id == versionId select new { v, s }).SingleOrDefaultAsync(ct)
-            ?? throw EqProblemException.Validation("sceneModelVersionId", "Unknown scene version.");
-        // B1: only equipment with a verified association to the scene's family can be bound (RTG/ES and unassigned equipment cannot).
-        if (e.ModelAssociationState != ModelAssociationStates.Verified || e.EquipmentModelId != version.s.EquipmentModelId)
-            throw EqProblemException.Unprocessable("model_not_verified", "The equipment has no verified association with this scene's model family.");
-        if (version.v.Status is not (SceneVersionStatuses.Validated or SceneVersionStatuses.Active))
-            throw EqProblemException.Unprocessable("scene_not_validated", "Only a validated scene version can be bound.");
+        await CheckModelAsync(equipmentId, versionId, ct);
 
         var nodes = await db.SceneNodes.AsNoTracking().Where(n => n.SceneModelVersionId == versionId).ToDictionaryAsync(n => n.NodeKey, StringComparer.Ordinal, ct);
         var positions = await db.PartPositions.AsNoTracking().Where(p => p.EquipmentId == equipmentId && p.State == PositionStates.Active).ToListAsync(ct);
@@ -162,12 +155,29 @@ public sealed class SceneBindingAdmin(EqDbContext db, IClock clock)
     private async Task<Guid> SubDefIdAsync(Guid subInstanceId, CancellationToken ct) =>
         await db.SubMechanismInstances.Where(s => s.Id == subInstanceId).Select(s => s.SubDefinitionId).SingleAsync(ct);
 
+    private async Task CheckModelAsync(Guid equipmentId, Guid versionId, CancellationToken ct)
+    {
+        var equipment = await db.Equipment.AsNoTracking().SingleOrDefaultAsync(e => e.Id == equipmentId, ct)
+            ?? throw EqProblemException.NotFound();
+        var version = await (from v in db.SceneModelVersions
+                             join s in db.SceneModels on v.SceneModelId equals s.Id
+                             where v.Id == versionId
+                             select new { v.Status, s.EquipmentModelId }).SingleOrDefaultAsync(ct)
+            ?? throw EqProblemException.Validation("sceneModelVersionId", "Unknown scene version.");
+        if (equipment.ModelAssociationState != ModelAssociationStates.Verified || equipment.EquipmentModelId != version.EquipmentModelId)
+            throw EqProblemException.Unprocessable("model_not_verified", "The equipment has no verified association with this scene's model family.");
+        if (version.Status is not (SceneVersionStatuses.Validated or SceneVersionStatuses.Active))
+            throw EqProblemException.Unprocessable("scene_not_validated", "Only a validated scene version can be bound.");
+    }
+
     public async Task<CommandOutcome> ActivateAsync(ActorContext actor, Guid equipmentId, ActivateBinding body, CancellationToken ct)
     {
         var binding = await db.EquipmentSceneBindings.SingleOrDefaultAsync(b => b.Id == body.BindingId, ct) ?? throw EqProblemException.NotFound();
         if (binding.EquipmentId != equipmentId) throw EqProblemException.Unprocessable("target_not_in_equipment", "The binding belongs to another equipment item.");
         Versions.Check(db, binding, body.Version, b => b.RowVersion, () => new { id = binding.Id, status = binding.Status, version = Versions.Token(binding.RowVersion) });
         if (binding.Status != BindingStatuses.Draft) throw EqProblemException.Conflict("validation_failed", "Only a draft binding can be activated.");
+        // Activation and association changes share the equipment lock in CommandRunner.
+        await CheckModelAsync(equipmentId, binding.SceneModelVersionId, ct);
         using var report = System.Text.Json.JsonDocument.Parse(binding.ValidationReportJson);
         if (!report.RootElement.GetProperty("ok").GetBoolean())
             throw EqProblemException.Conflict("binding_orphans_unresolved", "Resolve every unaccounted position, orphaned node and error, then validate again.");

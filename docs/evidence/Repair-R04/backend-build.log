@@ -1,0 +1,9 @@
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\P10\SceneViewerTests.cs(144,26): error CS0103: The name 'DataOrigins' does not exist in the current context [F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\Cict.EqMaintenance.Api.IntegrationTests.csproj]
+
+Build FAILED.
+
+F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\P10\SceneViewerTests.cs(144,26): error CS0103: The name 'DataOrigins' does not exist in the current context [F:\CODEX\EQ_MAINTENANCE\tests\Cict.EqMaintenance.Api.IntegrationTests\Cict.EqMaintenance.Api.IntegrationTests.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:09.20

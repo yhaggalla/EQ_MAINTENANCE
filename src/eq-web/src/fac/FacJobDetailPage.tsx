@@ -65,7 +65,7 @@ export function FacJobDetailPage({ dashboard = false }: { dashboard?: boolean })
                 <td>{c.completedOn ?? '-'}</td>
                 <td>{c.completedQuantity}/{c.targetQuantity}</td>
                 <td>{ON_TIME[c.onTime]}{c.lateDays ? ` by ${c.lateDays} d` : ''}</td>
-                {rights.admin ? <td><CorrectCycle cycle={c} timeline={timeline} /></td> : null}
+                {rights.admin ? <td><CorrectCycle cycle={c} timeline={timeline} nextDueRequired={job.nextDueRequired} /></td> : null}
               </tr>
             ))}</tbody>
           </table>
@@ -73,7 +73,12 @@ export function FacJobDetailPage({ dashboard = false }: { dashboard?: boolean })
         {moreCycles ? <p className="muted small">Older cycles are kept; the 14 most recent are shown.</p> : null}
         {rights.admin && job.currentCycle.id && job.currentCycle.version ? (
           <details className="admin-subcard"><summary>Correct the current cycle</summary>
-            <CorrectCycle cycle={{ id: job.currentCycle.id, version: job.currentCycle.version, workState: job.currentCycle.basis === 'period' && job.status === 'completed' ? 'completed' : 'open', basis: job.currentCycle.basis, sequence: job.currentCycle.sequence ?? 0 } as FacCycleView} timeline={timeline} open />
+            <CorrectCycle cycle={{
+              id: job.currentCycle.id, version: job.currentCycle.version, basis: job.currentCycle.basis,
+              periodStart: job.currentCycle.periodStart, periodEnd: job.currentCycle.periodEnd,
+              workState: job.currentCycle.basis === 'period' && job.status === 'completed' ? 'completed' : 'open',
+              sequence: job.currentCycle.sequence ?? 0,
+            }} timeline={timeline} nextDueRequired={job.nextDueRequired} open />
           </details>
         ) : null}
       </section>
@@ -236,19 +241,37 @@ function AdminDueDate({ job }: { job: FacJob }) {
 }
 
 /** Admin correction of a cycle (s17.10): quantities, dates, reopen/complete, with a reason; the previous values are kept. */
-function CorrectCycle({ cycle, timeline, open = false }: { cycle: FacCycleView; timeline: FacTimelineEntry[]; open?: boolean }) {
+type CorrectionCycle = Pick<FacCycleView, 'id' | 'version' | 'basis' | 'periodStart' | 'periodEnd' | 'workState' | 'sequence'>;
+
+function CorrectCycle({ cycle, timeline, nextDueRequired, open = false }: {
+  cycle: CorrectionCycle; timeline: FacTimelineEntry[]; nextDueRequired: boolean; open?: boolean;
+}) {
   const [show, setShow] = useState(open);
-  const updates = timeline.filter((t): t is Extract<FacTimelineEntry, { entry: 'update' }> => t.entry === 'update' && t.state === 'active' && (cycle.sequence === undefined || t.cycleSequence === cycle.sequence));
-  const [form, setForm] = useState({ updateId: '', quantity: '', workDate: '', voidUpdate: false, completedOn: '', targetQuantity: '', dueOn: '', reopen: false, complete: false, reason: '' });
+  const updates = timeline.filter((t): t is Extract<FacTimelineEntry, { entry: 'update' }> =>
+    t.entry === 'update' && t.state === 'active' && t.cycleSequence === cycle.sequence);
+  const [form, setForm] = useState({
+    updateId: '', quantity: '', workDate: '', voidUpdate: false, completedOn: '',
+    targetQuantity: '', dueOn: '', nextDueOn: '', reopen: false, complete: false, reason: '',
+  });
   const save = useFacCommand((w, body: object) => w.command('POST', `/admin/fac/cycles/${cycle.id}/corrections`, body), () => setShow(false));
   if (!show) return <button type="button" className="btn btn-small" onClick={() => setShow(true)}>Correct</button>;
   const s = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
+  const takesNextDue = form.complete && nextDueRequired;
+  const periodRange = { min: cycle.periodStart ?? undefined, max: cycle.periodEnd ?? undefined };
   const submit = (e: FormEvent) => {
     e.preventDefault();
     save.mutate({
       version: cycle.version, reason: form.reason,
-      cycle: { completedOn: form.completedOn || null, targetQuantity: form.targetQuantity ? Number(form.targetQuantity) : null, dueOn: form.dueOn || null, reopen: form.reopen || null, complete: form.complete || null },
-      updates: form.updateId ? [{ updateId: form.updateId, quantity: form.quantity ? Number(form.quantity) : null, workDate: form.workDate || null, void: form.voidUpdate || null }] : [],
+      cycle: {
+        completedOn: !form.reopen && form.completedOn || null,
+        targetQuantity: form.targetQuantity ? Number(form.targetQuantity) : null,
+        dueOn: form.dueOn || null, reopen: form.reopen || null, complete: form.complete || null,
+        nextDueOn: takesNextDue ? form.nextDueOn : null,
+      },
+      updates: form.updateId ? [{
+        updateId: form.updateId, quantity: form.quantity ? Number(form.quantity) : null,
+        workDate: form.workDate || null, void: form.voidUpdate || null,
+      }] : [],
     });
   };
   return (
@@ -256,15 +279,22 @@ function CorrectCycle({ cycle, timeline, open = false }: { cycle: FacCycleView; 
       <Field label="Update"><select value={form.updateId} onChange={s('updateId')}><option value="">No update change</option>{updates.map((u) => <option key={u.id} value={u.id}>+{u.quantity} on {u.workDate} ({u.who?.displayName ?? 'import'})</option>)}</select></Field>
       {form.updateId ? <>
         <Field label="New quantity"><input className="narrow" type="number" min={1} value={form.quantity} onChange={s('quantity')} /></Field>
-        <Field label="New work date"><input type="date" value={form.workDate} onChange={s('workDate')} /></Field>
+        <Field label="New work date"><input type="date" value={form.workDate} onChange={s('workDate')} {...periodRange} disabled={form.voidUpdate} /></Field>
         <label className="admin-check"><input type="checkbox" checked={form.voidUpdate} onChange={(e) => setForm({ ...form, voidUpdate: e.target.checked })} /> Void update</label>
       </> : null}
-      {cycle.workState === 'completed' ? <Field label="Completed on"><input type="date" value={form.completedOn} onChange={s('completedOn')} /></Field> : null}
+      {cycle.workState === 'completed' ? (
+        <Field label="Completed on"><input type="date" value={form.completedOn} onChange={s('completedOn')} {...periodRange} disabled={form.reopen} /></Field>
+      ) : null}
       <Field label="Cycle quantity"><input className="narrow" type="number" min={1} value={form.targetQuantity} onChange={s('targetQuantity')} /></Field>
       {cycle.basis !== 'period' ? <Field label="Due date"><input type="date" value={form.dueOn} onChange={s('dueOn')} /></Field> : null}
       {cycle.workState === 'completed'
         ? <label className="admin-check"><input type="checkbox" checked={form.reopen} onChange={(e) => setForm({ ...form, reopen: e.target.checked })} /> Reopen</label>
         : <label className="admin-check"><input type="checkbox" checked={form.complete} onChange={(e) => setForm({ ...form, complete: e.target.checked })} /> Complete</label>}
+      {takesNextDue ? (
+        <Field label="Next due date" hint="Choose a date after the latest work date in this cycle.">
+          <input type="date" value={form.nextDueOn} onChange={s('nextDueOn')} required />
+        </Field>
+      ) : null}
       <Field label="Reason (required)"><input value={form.reason} maxLength={500} onChange={s('reason')} required /></Field>
       <button type="submit" className="btn btn-primary btn-small" disabled={save.isPending || !form.reason.trim()}>Save correction</button>
       <button type="button" className="btn btn-small" onClick={() => setShow(false)}>Cancel</button>

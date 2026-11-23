@@ -341,15 +341,17 @@ public sealed class FacWork(EqDbContext db, IClock clock, FacQuery query, FacPho
         var completes = cycle.CompletedQuantity + qty == cycle.TargetQuantity;
         if (completes && !confirm)
             throw EqProblemException.Conflict("completion_confirmation_required", "This update completes the cycle. Confirm to complete it.", await query.SummaryAsync(job.Id, ct));
+        DateOnly? completedOn = null;
         DateOnly? nextDue = null;
-        var runningHours = completes && job.Kind == FacKinds.Recurring && f?.Kind == FacFrequencyKinds.RunningHours;
-        if (runningHours)
+        if (completes)
         {
-            nextDue = BusinessDate.Optional(nextDueText, "nextDueOn");
-            if (nextDue is null || nextDue <= workDate)
-                throw new EqProblemException(422, "next_due_required", "Enter the next due date (after the completion date) for a running-hours job.") { Errors = new Dictionary<string, string[]> { ["nextDueOn"] = ["Required, after the work date."] } };
+            var latest = await db.FacProgressUpdates.Where(u => u.FacCycleId == cycle.Id && u.State == FacUpdateStates.Active)
+                .MaxAsync(u => (DateOnly?)u.WorkDate, ct);
+            completedOn = latest > workDate ? latest : workDate;
+            nextDue = ValidateCompletion(job, f, cycle, completedOn.Value, nextDueText, "nextDueOn");
         }
-        else if (nextDueText is not null) throw EqProblemException.Validation("nextDueOn", "Only a completing update of a running-hours job takes a next due date.");
+        else if (nextDueText is not null)
+            throw EqProblemException.Validation("nextDueOn", "Only a completing update of a running-hours job takes a next due date.");
 
         var update = new FacProgressUpdate
         {
@@ -365,7 +367,7 @@ public sealed class FacWork(EqDbContext db, IClock clock, FacQuery query, FacPho
         job.UpdatedUtc = now;
         if (beforeQty == 0) job.StatusChangedUtc = now;
         await db.SaveChangesAsync(ct);
-        if (completes) await CompleteCycleAsync(actor, job, f, cycle, nextDue, now, ct);
+        if (completedOn is { } done) await CompleteCycleAsync(actor, job, f, cycle, done, nextDue, now, ct);
         FacData.Audit(db, actor, now, "fac." + kind, job.Id, null, new { cycleId = cycle.Id, completedQuantity = beforeQty },
             new { updateId = update.Id, cycleId = cycle.Id, quantity = qty, workDate = BusinessDate.Text(workDate), completedQuantity = cycle.CompletedQuantity, completes, photos = photoIds.Count, nextDueOn = BusinessDate.Text(nextDue) });
         await db.SaveChangesAsync(ct);
@@ -377,15 +379,41 @@ public sealed class FacWork(EqDbContext db, IClock clock, FacQuery query, FacPho
         });
     }
 
-    /// <summary>C3: completes a cycle (CompletedOn = latest active work date) and opens the next one, or closes a one-time/continuous job.</summary>
-    private async Task CompleteCycleAsync(ActorContext? actor, FacJob job, FacFrequency? f, FacCycle cycle, DateOnly? nextDue, DateTime now, CancellationToken ct)
+    internal static void CheckPeriodDate(FacCycle cycle, DateOnly date, string field)
     {
-        var completedOn = await db.FacProgressUpdates.Where(u => u.FacCycleId == cycle.Id && u.State == FacUpdateStates.Active).MaxAsync(u => (DateOnly?)u.WorkDate, ct)
-            ?? throw new InvalidOperationException("A completed cycle needs an active update.");
+        if (cycle.Basis == FacCycleBases.Period
+            && (cycle.PeriodStart is not { } start || cycle.PeriodEnd is not { } end || date < start || date > end))
+            throw new EqProblemException(422, "date_outside_cycle", "This date must stay within the recorded cycle period.")
+            { Errors = new Dictionary<string, string[]> { [field] = ["Outside the recorded cycle period."] } };
+    }
+
+    internal static bool RequiresNextDue(FacJob job, FacFrequency? frequency) =>
+        job.Kind == FacKinds.Recurring && frequency?.Kind == FacFrequencyKinds.RunningHours;
+
+    internal static DateOnly? ValidateCompletion(FacJob job, FacFrequency? frequency, FacCycle cycle, DateOnly completedOn, string? nextDueText, string field)
+    {
+        CheckPeriodDate(cycle, completedOn, "cycle.completedOn");
+        if (!RequiresNextDue(job, frequency))
+        {
+            if (nextDueText is not null)
+                throw EqProblemException.Validation(field, "Only a completing update of a running-hours job takes a next due date.");
+            return null;
+        }
+
+        var nextDue = BusinessDate.Optional(nextDueText, field);
+        if (nextDue is null || nextDue <= completedOn)
+            throw new EqProblemException(422, "next_due_required", "Enter the next due date after the effective completion date for a running-hours job.")
+            { Errors = new Dictionary<string, string[]> { [field] = [$"Required, after {BusinessDate.Text(completedOn)}."] } };
+        return nextDue;
+    }
+
+    /// <summary>C3: persist a validated completion and open the next cycle, or close a one-time/continuous job.</summary>
+    internal async Task CompleteCycleAsync(ActorContext actor, FacJob job, FacFrequency? f, FacCycle cycle, DateOnly completedOn, DateOnly? nextDue, DateTime now, CancellationToken ct)
+    {
         cycle.WorkState = FacWorkStates.Completed;
         cycle.CompletedOn = completedOn;
         cycle.CompletedUtc = now;
-        cycle.CompletedByProfileId = actor?.ProfileId;
+        cycle.CompletedByProfileId = actor.ProfileId;
         if (job.LastDoneOn is null || completedOn > job.LastDoneOn) job.LastDoneOn = completedOn;
         job.StatusChangedUtc = now;
         await db.SaveChangesAsync(ct); // the open-cycle unique index needs the completion saved before the next cycle exists
@@ -400,8 +428,6 @@ public sealed class FacWork(EqDbContext db, IClock clock, FacQuery query, FacPho
         if (nextDue is { } nd) { next.DueOn = nd; next.DueBasis = FacDueBases.EnteredAtCompletion; }
         db.FacCycles.Add(next);
     }
-
-    public Task CompleteForCorrectionAsync(ActorContext actor, FacJob job, FacFrequency? f, FacCycle cycle, DateTime now, CancellationToken ct) => CompleteCycleAsync(actor, job, f, cycle, null, now, ct);
 
     // ================================================================ same-day undo (s17.6, FAC07)
     public async Task<CommandOutcome> UndoAsync(ActorContext actor, Guid updateId, FacUndoBody body, CancellationToken ct)

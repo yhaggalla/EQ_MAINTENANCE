@@ -60,6 +60,11 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
 
     private async Task<Equipment> EquipmentAsync(Guid id, CancellationToken ct) => await db.Equipment.AsNoTracking().SingleOrDefaultAsync(e => e.Id == id, ct) ?? throw EqProblemException.NotFound("Unknown equipment.");
 
+    private Task<string?> VerifiedModelCodeAsync(Equipment equipment, CancellationToken ct) =>
+        equipment.ModelAssociationState == ModelAssociationStates.Verified
+            ? db.EquipmentModels.Where(m => m.Id == equipment.EquipmentModelId).Select(m => (string?)m.Code).SingleOrDefaultAsync(ct)
+            : Task.FromResult<string?>(null);
+
     public async Task<object> DetailAsync(Guid id, CancellationToken ct)
     {
         var e = await EquipmentAsync(id, ct);
@@ -100,6 +105,7 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
             "equipment" => q,
             "main" => q.Where(j => j.MainInstanceId == target || lines.Any(l => l.JobId == j.Id)),
             "sub" => q.Where(j => j.SubInstanceId == target || lines.Any(l => l.JobId == j.Id)),
+            "group" => q.Where(j => (j.PartPositionId.HasValue && ids.Contains(j.PartPositionId.Value)) || lines.Any(l => l.JobId == j.Id)),
             _ => q.Where(j => j.PartPositionId == target || lines.Any(l => l.JobId == j.Id)),
         };
     }
@@ -120,7 +126,13 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
         var binding = e.ModelAssociationState == ModelAssociationStates.Verified ? await db.EquipmentSceneBindings.AsNoTracking().SingleOrDefaultAsync(b => b.EquipmentId == id && b.Status == BindingStatuses.Active, ct) : null;
         var entries = binding is null ? [] : await db.SceneBindingEntries.AsNoTracking().Where(b => b.BindingId == binding.Id).ToListAsync(ct);
         var installations = await db.Installations.AsNoTracking().Where(i => i.EquipmentId == id && i.State == "open").ToListAsync(ct);
-        return new { equipmentId = id, mains = mains.Where(m => inactive || m.State == InstanceStates.Active).OrderBy(m => md[m.MainDefinitionId].Code).Select(m => new
+        var activeSubs = subs.Where(s => s.State == InstanceStates.Active && mains.Any(m => m.Id == s.MainInstanceId && m.State == InstanceStates.Active))
+            .ToDictionary(s => s.Id, s => sd[s.SubDefinitionId].Code);
+        var workbook = QcWorkbook.Applies(type, await VerifiedModelCodeAsync(e, ct)) && activeSubs.Count > 0
+            ? QcWorkbook.Build(positions.Where(p => p.State == PositionStates.Active && activeSubs.ContainsKey(p.SubInstanceId))
+                .Select(p => (p, activeSubs[p.SubInstanceId])))
+            : null;
+        return new { equipmentId = id, workbook, mains = mains.Where(m => inactive || m.State == InstanceStates.Active).OrderBy(m => md[m.MainDefinitionId].Code).Select(m => new
         {
             instanceId = m.Id, code = md[m.MainDefinitionId].Code, name = md[m.MainDefinitionId].Name, state = m.State, definitionActive = md[m.MainDefinitionId].IsActive,
             openJobCount = Count("main", m.Id, positions.Where(p => p.MainInstanceId == m.Id)),
@@ -139,25 +151,69 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
         }) };
     }
 
-    public async Task<object> CurrentAsync(Guid id, string scope, Guid? target, string tab, bool jobsView, CancellationToken ct)
+    private async Task<(Equipment Equipment, List<PartPosition> Positions, QcWorkbook.Branch Group)> WorkbookScopeAsync(Guid id, string? groupId, CancellationToken ct)
     {
-        var (e, positions) = await ScopeAsync(id, scope, target, ct);
+        var e = await EquipmentAsync(id, ct);
         var type = await db.EquipmentTypes.Where(t => t.Id == e.EquipmentTypeId).Select(t => t.Code).SingleAsync(ct);
-        var rows = await spares.RowsForPositionsAsync(positions.Where(p => p.State == PositionStates.Active).Select(p => p.Id).ToList(), ct);
-        var jobs = await ScopedJobs(e, type, scope, target, positions).ToListAsync(ct);
+        var mismatch = EqProblemException.Unprocessable("target_not_in_equipment", "Select a workbook group of this equipment.");
+        if (groupId is null || !QcWorkbook.Applies(type, await VerifiedModelCodeAsync(e, ct))) throw mismatch;
+        var activeSubs = await (from s in db.SubMechanismInstances
+                                join m in db.MainMechanismInstances on s.MainInstanceId equals m.Id
+                                join d in db.SubMechanismDefinitions on s.SubDefinitionId equals d.Id
+                                where s.EquipmentId == id && s.State == InstanceStates.Active && m.State == InstanceStates.Active
+                                select new { s.Id, d.Code }).ToDictionaryAsync(s => s.Id, s => s.Code, ct);
+        if (activeSubs.Count == 0) throw mismatch;
+        var positions = await db.PartPositions.AsNoTracking()
+            .Where(p => p.EquipmentId == id && p.State == PositionStates.Active).ToListAsync(ct);
+        var tree = QcWorkbook.Build(positions.Where(p => activeSubs.ContainsKey(p.SubInstanceId)).Select(p => (p, activeSubs[p.SubInstanceId])));
+        var group = QcWorkbook.Find(tree, groupId) ?? throw mismatch;
+        var groupIds = group.Descendants().Select(p => p.PositionId).ToHashSet();
+        return (e, positions.Where(p => groupIds.Contains(p.Id)).ToList(), group);
+    }
+
+    public async Task<object> CurrentAsync(Guid id, string scope, Guid? target, string? groupId, string tab, bool jobsView, CancellationToken ct)
+    {
+        QcWorkbook.Branch? group = null;
+        Equipment e;
+        List<PartPosition> positions;
+        if (scope == "group") (e, positions, group) = await WorkbookScopeAsync(id, groupId, ct);
+        else (e, positions) = await ScopeAsync(id, scope, target, ct);
+        var type = await db.EquipmentTypes.Where(t => t.Id == e.EquipmentTypeId).Select(t => t.Code).SingleAsync(ct);
         object body;
-        if (tab == "summary") body = new { status = await status.SummaryAsync(e, ct), badges = new { specialOpen = jobs.Count(j => !j.IsCancelled && j.WorkStatus != WorkStatuses.Completed), sparePartsOverdue = rows.Count(r => r.Flag == "overdue"), sparePartsDueSoon = rows.Count(r => r.Flag == "dueSoon") } };
-        else if (tab == "spare-parts") body = new { rows = rows.Select(r => CurrentSpare(r.View)), notMajorSparePart = scope == "part" && !positions[0].IsMajorSparePart };
+        if (tab is "summary" or "spare-parts")
+        {
+            var rows = await spares.RowsForPositionsAsync(positions.Where(p => p.State == PositionStates.Active).Select(p => p.Id).ToList(), ct);
+            if (tab == "spare-parts")
+                body = new { rows = rows.Select(r => CurrentSpare(r.View)), notMajorSparePart = scope == "part" && !positions[0].IsMajorSparePart };
+            else
+            {
+                var open = await ScopedJobs(e, type, scope, target, positions).CountAsync(j => !j.IsCancelled && j.WorkStatus != WorkStatuses.Completed, ct);
+                body = new { status = await status.SummaryAsync(e, ct), badges = new { specialOpen = open, sparePartsOverdue = rows.Count(r => r.Flag == "overdue"), sparePartsDueSoon = rows.Count(r => r.Flag == "dueSoon") } };
+            }
+        }
         else if (tab == "special")
         {
+            var jobs = await ScopedJobs(e, type, scope, target, positions).ToListAsync(ct);
             var completed = jobs.Where(j => !j.IsCancelled && j.WorkStatus == WorkStatuses.Completed).OrderByDescending(j => j.CompletedOn).ThenByDescending(j => j.Number).ToList();
             var chosen = jobs.Where(j => !j.IsCancelled && j.WorkStatus != WorkStatuses.Completed).Concat(completed.Take(50));
-            body = new { jobs = chosen.OrderByDescending(j => j.CompletedOn ?? BusinessDate.Of(j.CreatedUtc)).ThenByDescending(j => j.Number).Select(j => new
+            body = new
             {
-                id = j.Id, number = j.Number, equipment = new { id = e.Id, code = e.Code, type }, equipmentTypeCode = j.EquipmentTypeCode,
-                target = new { level = j.TargetLevel, mainInstanceId = j.MainInstanceId, subInstanceId = j.SubInstanceId, partPositionId = j.PartPositionId },
-                kind = j.Kind, title = j.Title, workStatus = j.WorkStatus, plannedOn = j.PlannedOn, completedOn = j.CompletedOn, listedOn = j.CompletedOn ?? BusinessDate.Of(j.CreatedUtc),
-            }), moreCompleted = completed.Count > 50, counts = new { pending = jobs.Count(j => !j.IsCancelled && j.WorkStatus == "pending"), current = jobs.Count(j => !j.IsCancelled && j.WorkStatus == "current"), completed = completed.Count, cancelled = jobs.Count(j => j.IsCancelled) }, openInJobs = jobsView ? new { equipment = id, scope, target } : null };
+                jobs = chosen.OrderByDescending(j => j.CompletedOn ?? BusinessDate.Of(j.CreatedUtc)).ThenByDescending(j => j.Number).Select(j => new
+                {
+                    id = j.Id, number = j.Number, equipment = new { id = e.Id, code = e.Code, type }, equipmentTypeCode = j.EquipmentTypeCode,
+                    target = new { level = j.TargetLevel, mainInstanceId = j.MainInstanceId, subInstanceId = j.SubInstanceId, partPositionId = j.PartPositionId },
+                    kind = j.Kind, title = j.Title, workStatus = j.WorkStatus, plannedOn = j.PlannedOn, completedOn = j.CompletedOn,
+                    listedOn = j.CompletedOn ?? BusinessDate.Of(j.CreatedUtc),
+                }),
+                moreCompleted = completed.Count > 50,
+                counts = new
+                {
+                    pending = jobs.Count(j => !j.IsCancelled && j.WorkStatus == "pending"),
+                    current = jobs.Count(j => !j.IsCancelled && j.WorkStatus == "current"),
+                    completed = completed.Count, cancelled = jobs.Count(j => j.IsCancelled),
+                },
+                openInJobs = jobsView ? new { equipment = id, scope = group is null ? scope : "equipment", target } : null,
+            };
         }
         else if (tab == "technical")
         {
@@ -178,11 +234,25 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
                 return new { code = d.Code, label = d.Label, value = val is not null ? (object?)val.NumericValue ?? val.TextValue : (object?)chosen?.NumericValue ?? chosen?.TextValue, unit = val?.Unit ?? chosen?.Unit ?? d.Unit, condition = val?.Condition ?? chosen?.Condition ?? d.Condition, verification = val?.Basis ?? (conflict ? "conflictingSources" : chosen?.Verification), sourceNote = val?.SourceNote, observations = obs.Select(o => new { value = (object?)o.NumericValue ?? o.TextValue, unit = o.Unit, condition = o.Condition, verification = o.Verification, drawingNumber = o.DrawingNumber, pdfPage = o.PdfPage }) };
             }).ToList();
             var current = p is null ? null : await db.Installations.AsNoTracking().Where(i => i.PartPositionId == p.Id && i.State == "open").Select(i => new { id = i.Id, itemDescription = i.ItemDescription, manufacturer = i.Manufacturer, modelOrPartNumber = i.ModelOrPartNumber, serialNumber = i.SerialNumber, quantity = i.RemainingQuantity, uom = i.Uom }).ToListAsync(ct);
-            body = new { identity = new { equipmentId = id, code = e.Code, scope, targetId = target, displayName = p?.DisplayName, semanticKey = p?.SemanticKey }, attributes = scope == "equipment" ? new { commissionedOn = e.CommissionedOn, serialNumber = e.SerialNumber, manufacturer = e.Manufacturer } : null, currentInstallations = current, parameters, sourceReferences = await documents.EquipmentDocumentsAsync(id, p?.Id, ct), sceneUnavailableReason = type != "QC" ? "3D unavailable in stage 1" : model is null ? "No verified model" : null };
+            var componentPositions = group?.Descendants().Where(l => l.PositionId.HasValue)
+                .Select(l => new { id = l.PositionId, l.Name, semanticKey = l.Key, l.WorkbookRow });
+            body = new
+            {
+                identity = new { equipmentId = id, code = e.Code, scope, targetId = (object?)groupId ?? target, displayName = group?.Name ?? p?.DisplayName, semanticKey = p?.SemanticKey },
+                attributes = scope == "equipment" ? new { commissionedOn = e.CommissionedOn, serialNumber = e.SerialNumber, manufacturer = e.Manufacturer } : null,
+                currentInstallations = current,
+                componentPositions,
+                parameters,
+                sourceReferences = await documents.EquipmentDocumentsAsync(id, p?.Id, ct),
+                sceneUnavailableReason = type != "QC" ? "3D unavailable in stage 1" : model is null ? "No verified model" : null,
+            };
         }
         else throw EqProblemException.NotFound();
         var result = JsonSerializer.SerializeToElement(body, Json).EnumerateObject().ToDictionary(p => p.Name, p => (object?)p.Value.Clone());
-        result["equipmentId"] = id; result["scope"] = scope; result["targetId"] = target; result["tab"] = tab;
+        result["equipmentId"] = id;
+        result["scope"] = scope;
+        result["targetId"] = (object?)groupId ?? target;
+        result["tab"] = tab;
         return result;
     }
 

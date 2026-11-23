@@ -1,5 +1,15 @@
 # Handover
 
+## Repair-R04 completed locally - 23 November 2026
+
+All four R04 findings have builder verification. FAC corrections enforce the recorded daily or weekly period and retain prior values. Both running-hours completion paths use the latest work date and require a later due date. Scene activation rechecks its verified family under the equipment lock. The QC page restores the approved workbook tree and scoped search in all three current-state tabs. The group view links to equipment history and the part view links to its exact position history. [Report](evidence/Repair-R04/REPORT.md) · [Acceptance matrix](evidence/Repair-R04/acceptance-matrix.md)
+
+The separate Codex CLI run on 22 November stopped at a usage limit. The 23 November continuation finished the same repair. Both runner profiles were `gpt-6.2-sol` with `xhigh` effort, the user’s 6.2 substitution and inherited R04 repair effort. [Original prompt](runs/Repair-R04-cli-20261122-230730.md) · [Continuation](runs/Repair-R04-resume-20261123-085552.md)
+
+The full backend run passed 387 tests with one optional live-token skip. The final affected FAC SQL suite passed 24/24 after preserving explicit dates on interval corrections. Full web validation passed with 151 tests. The local authenticated FAC/guard probes passed 8/8 and 6/6. All 51 existing viewer checks passed, and the focused workbook run passed 23/23 with desktop and phone screenshots. [Evidence](evidence/Repair-R04/)
+
+Decisions D-342–D-345 apply on branch `main`, base `13a97ea`, with the working tree left uncommitted. **Next is the independent read-only R04 repeat, after parent verification.** P11 requires a PASS from that repeat. U1 approval and local R03 PASS remain recorded, and deployed G1 stays at P12/R05 under D-269.
+
 ## R04 independent workflow, data and access review - 22 November 2026
 
 **Outcome** is NEEDS FIXES against `cebf1f7`. The independent CLI reviewed P06-P10 and found two High FAC date-integrity defects and two Medium QC binding/workflow defects. The full report includes reproduction evidence, source locations and acceptance coverage. [Review report](evidence/R04/review-20261122-2239-62sol.md).

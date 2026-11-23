@@ -11,6 +11,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { launch } from '../p03/cdp.mjs';
+import { checkWorkbook } from './workbook-checks.mjs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..');
 const outDir = path.resolve(process.argv[2] ?? path.join(root, 'docs', 'evidence', 'P10', 'browser'));
@@ -184,23 +185,32 @@ try {
   check('P2', 'Breadcrumb shows main -> sub -> part for the picked position', crumbs.length >= 4, { crumbs });
   await h.shot('02-picked-part');
   const pickedSelection = await h.probe('p.selected()'); const pickedCamera = await h.probe('p.camera()');
+  const hierarchy = await h.need('GET', `/equipment/${qc1}/hierarchy`);
+  const pickedSub = hierarchy.mains.flatMap(m => m.subs).find(s => s.positions.some(p => p.id === pickedId));
   // Same selection through the tree, by keyboard only.
   await h.go(`/eq/equipment/${qc1}`); await h.ready();
   await b.eval("document.querySelector('.mechanism-drawer').open=true");
-  const treeBtn = await b.eval(`(()=>{const btns=[...document.querySelectorAll('.mechanism-drawer nav li button')];const t=btns.find(x=>x.closest('li')&&x.textContent.trim().startsWith(${JSON.stringify((await h.need('GET', `/equipment/${qc1}/hierarchy`)).mains.flatMap((m) => m.subs.flatMap((s) => s.positions)).find((p) => p.id === pickedId).displayName)}));if(!t)return false;t.closest('details').open=true;t.closest('details').parentElement.closest('details').open=true;t.focus();return document.activeElement===t})()`);
+  const selector = `[data-position-id="${pickedId}"]`;
+  if (!await b.eval(`!!document.querySelector(${JSON.stringify(selector)})`)) await b.click('.workbook-filter input');
+  const treeBtn = await b.eval(`(()=>{
+    const t=document.querySelector(${JSON.stringify(selector)}); if(!t)return false;
+    for(let branch=t.closest('details');branch;branch=branch.parentElement.closest('details'))branch.open=true;
+    t.focus();return document.activeElement===t;
+  })()`);
   await b.key('Enter'); await h.waitFor(`location.search.includes(${JSON.stringify('part=' + pickedId)})`);
   await b.wait(1200);
   check('P3', 'Keyboard tree selection gives the same persisted identity, highlight and panel as the pick', treeBtn && new URLSearchParams(await h.search()).get('part') === pickedId && JSON.stringify(await h.probe('p.selected()')) === JSON.stringify(pickedSelection), { keyboardFocus: treeBtn, cameraAfterPick: pickedCamera.distance, cameraAfterTree: (await h.probe('p.camera()')).distance });
   say(`A real mouse click on the canvas hit ${pt.key}; the binding resolved it to SYN-QC01 position ${pickedId} (SYN-QC02 has ${map2[pt.key]} for the same node). Selecting the same item from the Mechanisms tree with the keyboard (focus + Enter) produced the same URL, highlight and panel.`);
 
-  // ------------------------------------------------ sub / main union focus, breadcrumb, Open in Jobs
-  const crumbButtons = await b.eval("[...document.querySelectorAll('.breadcrumb button')].map(e=>e.textContent)");
-  await b.eval("(()=>{const bs=[...document.querySelectorAll('.breadcrumb button')];bs[bs.length-1]?.click()})()"); // crumbs: equipment, main, sub -> the sub
+  // ------------------------------------------------ legacy catalogue deep link: scope, union focus and exact history
+  await h.spa(`/eq/equipment/${qc1}?sub=${pickedSub.instanceId}`);
+  await h.waitFor(`document.querySelector('.equipment-record-view')?.dataset.targetId===${JSON.stringify(pickedSub.instanceId)}`);
   await b.wait(1300);
+  const crumbButtons = await b.eval("[...document.querySelectorAll('.breadcrumb button')].map(e=>e.textContent)");
   const s1 = new URLSearchParams(await h.search());
   const subOrMain = s1.get('sub') ? 'sub' : s1.get('main') ? 'main' : 'none';
   const unionKeys = await h.probe('p.selected()');
-  check('G1', 'Breadcrumb narrows to a group selection; the highlight is the union of its bound positions; no part is kept', subOrMain !== 'none' && !s1.get('part') && unionKeys.length >= 1, { crumbButtons, scope: subOrMain, unionKeys: unionKeys.length, distance: (await h.probe('p.camera()')).distance });
+  check('G1', 'Saved catalogue sub scope highlights its bound positions and hotspots, with no part selected', subOrMain === 'sub' && !s1.get('part') && pickedSub.positions.filter(p => p.nodeKey).every(p => unionKeys.includes(p.nodeKey)), { crumbButtons, scope: subOrMain, unionKeys: unionKeys.length, distance: (await h.probe('p.camera()')).distance });
   await h.shot('03-group-union-focus');
   const jobsHref = await b.eval("[...document.querySelectorAll('a')].find(a=>a.textContent==='Open in Jobs')?.getAttribute('href')");
   check('G2', 'Open in Jobs carries the same direct-and-descendant scope and target', jobsHref?.includes(`scope=${subOrMain}`) && jobsHref.includes(`target=${s1.get(subOrMain)}`), { jobsHref });
@@ -273,7 +283,7 @@ try {
   // ------------------------------------------------ camera: drag cancels a running transition; reduced motion is instant
   await h.go(`/eq/equipment/${qc1}`); await h.ready(); await b.wait(900);
   const beforeCancel = (await h.diag()).transitionsCancelled;
-  await b.eval(`(()=>{const bs=[...document.querySelectorAll('.mechanism-drawer nav details > summary > button')];bs[1]?.click()})()`);
+  await b.eval("document.querySelector('[data-workbook-group=m-trolley] > summary > button').click()");
   await b.wait(60); const midTransition = await h.probe('p.transitioning()');
   const cr = await b.eval("(()=>{const r=document.querySelector('.qc-canvas').getBoundingClientRect();return {x:r.left+r.width/2,y:Math.min(r.top+r.height/2,innerHeight-40)}})()");
   await h.drag(cr.x, cr.y, 160); const afterDrag = await h.probe('p.camera()'); await b.wait(900); const settled = await h.probe('p.camera()');
@@ -323,6 +333,7 @@ try {
   const formState = await b.eval("(()=>{const f=document.querySelector('#create-job-title').closest('form');const sel=l=>[...f.querySelectorAll('label.admin-field')].find(x=>x.querySelector('.admin-label')?.textContent.trim()===l)?.querySelector('select')?.value;return {level:sel('Target level'),sub:sel('Sub mechanism'),part:sel('Main part')??null}})()");
   check('W6', 'Add special job from a sub selection opens the form with a sub-level target and no part', formState.level === 'sub' && formState.sub === subId && formState.part === null, formState);
   await h.shot('13-add-job-prefilled-sub');
+  await checkWorkbook({ b, h, check, qc1, qc2, hierarchy, map1 });
 
   // ------------------------------------------------ stale and out-of-order responses, rapid equipment switching
   await h.signIn('mgmt', `/eq/equipment/${qc2}`); await h.ready();
@@ -417,7 +428,7 @@ try {
   await n.signIn('mgmt', `/eq/equipment/${qc1}`); await n.waitFor("document.querySelector('.unified-qc')?.dataset.qcPhase==='error'");
   const ngText = await noGl.eval("document.querySelector('.qc-notice')?.textContent ?? ''");
   await noGl.eval("document.querySelector('.mechanism-drawer').open=true");
-  await noGl.eval(`(()=>{const t=[...document.querySelectorAll('.mechanism-drawer nav li button')][0];t.closest('details').open=true;t.click()})()`);
+  await noGl.eval(`(()=>{const t=document.querySelector('.mechanism-drawer [data-position-id]');t.click()})()`);
   await n.waitFor("location.search.includes('part=')"); await n.waitFor("document.querySelector('[role=tabpanel] .placeholder, [role=tabpanel] .current-spare')");
   check('N1', 'WebGL disabled: no canvas, clear message, tree selection still opens the current record and Open in Jobs', /WebGL is unavailable/.test(ngText) && (await noGl.eval("document.querySelectorAll('canvas').length")) === 0 && (await noGl.eval("[...document.querySelectorAll('a')].some(a=>a.textContent==='Open in Jobs'&&a.href.includes('scope=part'))")), { ngText });
   await n.shot('19-webgl-disabled-fallback');

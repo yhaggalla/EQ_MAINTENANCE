@@ -5,11 +5,15 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Cict.EqMaintenance.Application.Abstractions;
 using Cict.EqMaintenance.Domain.Access;
+using Cict.EqMaintenance.Domain.Common;
+using Cict.EqMaintenance.Domain.Fleet;
 using Cict.EqMaintenance.Infrastructure.Files;
 using Cict.EqMaintenance.Infrastructure.Imports;
 using Cict.EqMaintenance.Infrastructure.Storage;
 using Cict.EqMaintenance.Api.IntegrationTests.P07;
 using Cict.EqMaintenance.Api.IntegrationTests.P08;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 using HttpApi = Cict.EqMaintenance.Api.IntegrationTests.P06.Api;
@@ -101,6 +105,144 @@ public sealed class SceneViewerTests(P10Database db) : IClassFixture<P10Database
         var admin = await db.AddUserAsync(EqRoles.Admin);
         var host = db.Host(realAccessMatrix);
         return (host, new HttpApi(host.CreateClient(), admin));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_stale_draft_cannot_supersede_the_active_binding_after_the_association_is_removed_or_changed(bool changeFamily)
+    {
+        var (host, admin) = await StartAsync();
+        using var hostScope = host;
+        var versionId = await SceneTest.VersionIdAsync(admin);
+        var family = await admin.FamilyAsync();
+        var equipment = await admin.CreateEquipmentAsync(changeFamily ? "SYN-R04-CHANGE" : "SYN-R04-REMOVE");
+        await admin.AssociateAndInstantiateAsync(equipment, family);
+        var equipmentId = equipment.GetProperty("id").GetGuid();
+        var scene = $"{A}/equipment/{equipmentId}/scene";
+        var path = $"{A}/admin/equipment/{equipmentId}";
+        await SceneTest.BindAsync(admin, equipmentId.ToString(), versionId);
+        var baseline = await admin.Ok(admin.Get(scene));
+        var baselineId = baseline.GetProperty("bindingId").GetGuid();
+        var draft = await admin.Ok(admin.Post($"{path}/scene-binding/validate", new { sceneModelVersionId = versionId }));
+        Assert.True(draft.GetProperty("report").GetProperty("ok").GetBoolean());
+        var draftId = draft.GetProperty("bindingId").GetGuid();
+        var body = new { bindingId = draftId, version = draft.GetProperty("version").GetString() };
+        var before = await admin.Ok(admin.Get(path));
+        var version = before.GetProperty("version").GetString();
+        var key = Guid.NewGuid();
+        var activate = $"{path}/scene-binding/activate";
+        Guid? alternate = null;
+
+        if (changeFamily)
+        {
+            await using var ctx = db.NewContext();
+            var equipmentType = await ctx.Equipment.Where(e => e.Id == equipmentId).Select(e => e.EquipmentTypeId).SingleAsync();
+            alternate = Guid.NewGuid();
+            ctx.EquipmentModels.Add(new EquipmentModel
+            {
+                Id = alternate.Value, EquipmentTypeId = equipmentType, Code = "SYN-R04-ALT", Name = "Synthetic alternate family",
+                Origin = DataOrigins.Admin, Status = ModelStatuses.Active,
+            });
+            await ctx.SaveChangesAsync();
+            await admin.Ok(admin.Post($"{path}/model-association", new { equipmentModelId = alternate, note = "Fixture family change", version }));
+        }
+        else
+        {
+            // Hold the association writer's row lock while activation starts. The activation must read the committed association.
+            await using var con = new SqlConnection(db.Connection);
+            await con.OpenAsync();
+            using var tx = con.BeginTransaction();
+            using var cmd = con.CreateCommand();
+            cmd.Transaction = tx;
+            cmd.CommandText = "UPDATE eq.Equipment SET EquipmentModelId = NULL, ModelAssociationState = 'unassigned' WHERE Id = @id";
+            cmd.Parameters.AddWithValue("@id", equipmentId);
+            Assert.Equal(1, await cmd.ExecuteNonQueryAsync());
+            var waiting = admin.Post(activate, body, key);
+            await Task.Delay(150);
+            Assert.False(waiting.IsCompleted);
+            await tx.CommitAsync();
+            var released = await waiting;
+            Assert.Equal((HttpStatusCode.UnprocessableEntity, "model_not_verified"), (released.Status, HttpApi.Code(released.Body)));
+        }
+
+        var refused = await admin.Post(activate, body, key);
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "model_not_verified"), (refused.Status, HttpApi.Code(refused.Body)));
+        var bindings = await admin.Ok(admin.Get($"{path}/scene-binding"));
+        Assert.Contains(bindings.EnumerateArray(), b => b.GetProperty("id").GetGuid() == baselineId && b.GetProperty("status").GetString() == "active");
+        Assert.Contains(bindings.EnumerateArray(), b => b.GetProperty("id").GetGuid() == draftId && b.GetProperty("status").GetString() == "draft"
+            && b.GetProperty("version").GetString() == body.version);
+        Assert.Equal(0, await db.ScalarAsync($"SELECT COUNT(*) FROM eq.AuditEntry WHERE Action = 'scene.binding.activate' AND EntityId = '{draftId}'"));
+
+        var current = await admin.Ok(admin.Get(path));
+        await admin.Ok(admin.Post($"{path}/model-association", new
+        {
+            equipmentModelId = family.GetProperty("id").GetGuid(), note = "Restore reviewed fixture family",
+            version = current.GetProperty("version").GetString(),
+        }));
+        var results = await Task.WhenAll(admin.Post(activate, body, key), admin.Post(activate, body, key));
+        Assert.All(results, r => Assert.Equal(HttpStatusCode.OK, r.Status));
+        Assert.Single(results, r => r.Raw.Headers.Contains("Idempotent-Replayed"));
+        Assert.Equal(baselineId, results[0].Body.GetProperty("superseded").GetGuid());
+        Assert.Equal(SceneTest.Entries(baseline), SceneTest.Entries(await admin.Ok(admin.Get(scene))));
+    }
+
+    [Fact]
+    public async Task Workbook_groups_read_current_records_at_this_equipment_positions_only()
+    {
+        var (host, admin) = await StartAsync();
+        using var hostScope = host;
+        var management = await db.AddUserAsync(EqRoles.Management);
+        var team = await db.AddUserAsync(EqRoles.EqTeam);
+        var writer = new Work(db, host, new HttpApi(host.CreateClient(), team));
+        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
+        var qc2 = await db.EquipmentIdAsync("SYN-QC02");
+        var rtg = await db.EquipmentIdAsync("SYN-RTG01");
+        const string groupId = "s-trolley-trolley-trolley-wheel";
+        const string key = "trolley.wheel.ls-b.1";
+        static IEnumerable<JsonElement> Leaves(JsonElement branch) =>
+            branch.GetProperty("items").EnumerateArray().Concat(branch.GetProperty("groups").EnumerateArray().SelectMany(Leaves));
+        async Task<JsonElement[]> ReadWorkbook(Guid equipment) =>
+            (await admin.Ok(admin.Get($"{A}/equipment/{equipment}/hierarchy", management))).GetProperty("workbook").EnumerateArray().ToArray();
+        var book1 = await ReadWorkbook(qc1);
+        var book2 = await ReadWorkbook(qc2);
+        Assert.Equal(new[] { "m-trolley", "m-mhouse", "m-gantry", "m-boom-apex", "m-systems" },
+            book1.Select(g => g.GetProperty("id").GetString()));
+        var items = book1.SelectMany(Leaves).ToArray();
+        Assert.Equal(400, items.Count(p => p.GetProperty("excel").GetBoolean()));
+        Assert.Equal(118, items.Count(p => p.GetProperty("major").GetBoolean()));
+        Assert.Contains(items, p => p.GetProperty("excel").GetBoolean() && p.GetProperty("positionId").ValueKind == JsonValueKind.Null);
+        var p1 = items.Single(p => p.GetProperty("key").GetString() == key).GetProperty("positionId").GetGuid();
+        var p2 = book2.SelectMany(Leaves).Single(p => p.GetProperty("key").GetString() == key).GetProperty("positionId").GetGuid();
+        Assert.NotEqual(p1, p2);
+
+        var inGroup = await writer.CreateJobAsync(qc1, target: new { level = "part", partPositionId = p1 }, title: "Synthetic workbook wheel work");
+        var other = await writer.CreateJobAsync(qc2, target: new { level = "part", partPositionId = p2 }, title: "Synthetic other crane wheel work");
+        var outside = await writer.CreateJobAsync(qc1, title: "Synthetic other scope work");
+        foreach (var tab in new[] { "spare-parts", "special", "technical" })
+        {
+            var current = await admin.Ok(admin.Get($"{A}/equipment/{qc1}/current-state/{tab}?scope=group&targetId={groupId}", management));
+            Assert.Equal(qc1, current.GetProperty("equipmentId").GetGuid());
+            Assert.Equal("group", current.GetProperty("scope").GetString());
+            Assert.Equal(groupId, current.GetProperty("targetId").GetString());
+            Assert.DoesNotContain("installationEvents", current.GetRawText(), StringComparison.Ordinal);
+            if (tab == "special")
+            {
+                var ids = current.GetProperty("jobs").EnumerateArray().Select(p => p.GetProperty("id").GetGuid()).ToArray();
+                Assert.Contains(inGroup.GetProperty("id").GetGuid(), ids);
+                Assert.DoesNotContain(other.GetProperty("id").GetGuid(), ids);
+                Assert.DoesNotContain(outside.GetProperty("id").GetGuid(), ids);
+            }
+            if (tab == "technical")
+            {
+                var ids = current.GetProperty("componentPositions").EnumerateArray().Select(p => p.GetProperty("id").GetGuid()).ToArray();
+                Assert.Contains(p1, ids);
+                Assert.DoesNotContain(p2, ids);
+            }
+        }
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await admin.Get($"{A}/equipment/{rtg}/current-state/technical?scope=group&targetId={groupId}", management)).Status);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await admin.Get($"{A}/equipment/{qc1}/current-state/technical?scope=group&targetId={p2}", management)).Status);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await SceneTest.RawAsync(host.CreateClient(), $"{A}/equipment/{qc1}/current-state/technical?scope=group&targetId={groupId}", null)).StatusCode);
     }
 
     [Fact]

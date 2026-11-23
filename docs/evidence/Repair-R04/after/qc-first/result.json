@@ -1,0 +1,2197 @@
+{
+  "generatedUtc": "2026-11-23T03:36:30.849Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P10Walk_20261123033040",
+    "ports": {
+      "portal": 5416,
+      "host": 5417
+    },
+    "browser": "Chrome/158.0.8127.36",
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "promote-scene-assets",
+      "exit": 0
+    },
+    {
+      "command": "promote-scene-assets",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "S1",
+      "name": "Registered J526A v1 promoted to protected storage by checksum; repeat promotion is a no-op",
+      "result": "PASS",
+      "detail": {
+        "version": "01a20675-2902-7a02-9bf1-2b4d8283829a",
+        "items": [
+          {
+            "role": "asset",
+            "sha256": "42c80699978385c65613530b47c66e60cf32883fdc8f388469534ffa6c76c6cc",
+            "bytes": 4195796
+          },
+          {
+            "role": "manifest",
+            "sha256": "d6ffea7d2652a37a29c9b018f02dd8291f336fcba4bac5c1fab5855e1d7c37ad",
+            "bytes": 628692
+          }
+        ]
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B1",
+      "name": "Admin validate/activate binds SYN-QC01 and SYN-QC02 by exact keys; shared node keys resolve to disjoint equipment-specific positions",
+      "result": "PASS",
+      "detail": {
+        "sharedNodeKeys": 388,
+        "binding_QC01": {
+          "exactKeyProposals": 388,
+          "hotspots": 12,
+          "noVisual": 0
+        },
+        "binding_QC02": {
+          "exactKeyProposals": 388,
+          "hotspots": 12,
+          "noVisual": 0
+        }
+      }
+    },
+    {
+      "id": "V1",
+      "name": "Management opens SYN-QC01: one canvas, model usable from protected same-origin URLs",
+      "result": "PASS",
+      "detail": {
+        "loadMs": 1767,
+        "overallFrame": {
+          "calls": 181,
+          "triangles": 80662,
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "modelRequests": [
+          "/eq-maintenance/api/v1/scene-model-versions/01a20675-2902-7a02-9bf1-2b4d8283829a/manifest",
+          "/eq-maintenance/api/v1/scene-model-versions/01a20675-2902-7a02-9bf1-2b4d8283829a/asset"
+        ]
+      }
+    },
+    {
+      "id": "V2",
+      "name": "Status badge outside the geometry, separate legend for paint/selection/open work, no health score or live telemetry wording",
+      "result": "PASS",
+      "detail": {
+        "badge": "SYN-QC01 ✓ Ready for OPS"
+      }
+    },
+    {
+      "id": "V4",
+      "name": "Embedded GLB decal textures (CICT logo, portal markings, ZPMC plate) decode under the host CSP",
+      "result": "PASS",
+      "detail": {
+        "textures": 5,
+        "cspErrors": []
+      }
+    },
+    {
+      "id": "V3",
+      "name": "Management has no add-job action in the crane view",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "P1",
+      "name": "Real pointer pick resolves the hit node to SYN-QC01's own position through the binding",
+      "result": "PASS",
+      "detail": {
+        "node": "structure.backstay.a",
+        "positionId": "01a20675-6f3a-77b0-b4dd-44d24d3c2467",
+        "qc02SameNode": "01a20675-718d-7e4b-844f-9d4bcca29536"
+      }
+    },
+    {
+      "id": "P2",
+      "name": "Breadcrumb shows main -> sub -> part for the picked position",
+      "result": "PASS",
+      "detail": {
+        "crumbs": [
+          "EQ Fleet",
+          "SYN-QC01",
+          " › Boom & Apex",
+          " › Apex",
+          " › Other parts (not in the list)",
+          "Backstay A"
+        ]
+      }
+    },
+    {
+      "id": "P3",
+      "name": "Keyboard tree selection gives the same persisted identity, highlight and panel as the pick",
+      "result": "PASS",
+      "detail": {
+        "keyboardFocus": true,
+        "cameraAfterPick": 121.60186606643012,
+        "cameraAfterTree": 121.60186606643012
+      }
+    },
+    {
+      "id": "G1",
+      "name": "Saved catalogue sub scope highlights its bound positions and hotspots, with no part selected",
+      "result": "PASS",
+      "detail": {
+        "crumbButtons": [
+          "SYN-QC01",
+          "15 Auxiliary system"
+        ],
+        "scope": "sub",
+        "unionKeys": 42,
+        "distance": 314.76424625544877
+      }
+    },
+    {
+      "id": "G2",
+      "name": "Open in Jobs carries the same direct-and-descendant scope and target",
+      "result": "PASS",
+      "detail": {
+        "jobsHref": "/eq-maintenance/eq/jobs/special/history?equipment=01a20675-6ccb-774c-a931-07553ee34744&scope=sub&target=01a20675-6ee2-7aae-b8d8-c0f3571a9a51"
+      }
+    },
+    {
+      "id": "G3",
+      "name": "Open in Jobs lands on the EQ Jobs scoped history with the same query",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "G4",
+      "name": "Browser back restores the equipment and group selection in the viewer",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "T1",
+      "name": "Overall mode: the opaque machinery-house shell is hit first at a point that shows internals in Technical mode",
+      "result": "PASS",
+      "detail": {
+        "point": {
+          "x": 343.76,
+          "y": 628.559375,
+          "key": "hoist.drive.drum.b",
+          "kind": "position"
+        },
+        "overallHit": {
+          "key": "container.machinery-house",
+          "nodeKind": "container"
+        },
+        "housePositions": 68,
+        "overallSample": "auxiliary.apex.anemometer"
+      }
+    },
+    {
+      "id": "T2",
+      "name": "Clicking the enclosure selects the area only (no maintenance identity) and lists contained positions by their own mechanisms",
+      "result": "PASS",
+      "detail": {
+        "groups": [
+          "01 Hoist (24)",
+          "02 Trolley (10)",
+          "03 Boom (12)",
+          "05 Control Power (10)",
+          "12 HV system (3)",
+          "15 Auxiliary system (8)",
+          "16 Emergency mechanism (1)"
+        ]
+      }
+    },
+    {
+      "id": "T3",
+      "name": "Technical mode: the transparent enclosure is not pickable; the same click selects the internal position behind it",
+      "result": "PASS",
+      "detail": {
+        "techHitAfterToggle": null,
+        "selected": "hoist.drive.drum.b"
+      }
+    },
+    {
+      "id": "T4",
+      "name": "Selected internal part states how its geometry is qualified (drawing-derived / estimated / approximate)",
+      "result": "PASS",
+      "detail": {
+        "repr": "Drum 1 · Approximate location (simplified representation) · Location approximate / simplified representation · Source J526A0300 p.1; J526A3000 p.1"
+      }
+    },
+    {
+      "id": "T5",
+      "name": "Area isolation shows the machinery house in Technical mode with its internal part labels",
+      "result": "PASS",
+      "detail": {
+        "labels": 27,
+        "sample": [
+          "Machinery-house A/C outdoor units (B1-B7)",
+          "Air compressor",
+          "Wire rope re-reeving device (2 driving reels, 5.5 kW)",
+          "Boom hoist motor brake",
+          "Bearing seat and limit switch, boom hoist drum",
+          "Drum coupling, boom hoist (flexible gear, DC10B)"
+        ]
+      }
+    },
+    {
+      "id": "L1",
+      "name": "Labels are decluttered: no two placed labels overlap",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "D1",
+      "name": "Deep link reload reproduces equipment, mode, area and part selection",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "D2",
+      "name": "An internal part opened in Overall mode is not lost: the notice offers Technical mode and the camera did not jump",
+      "result": "PASS",
+      "detail": {
+        "hiddenNotice": "This selection is inside the crane and not visible in Overall mode. Its records remain available. Show in Technical mode",
+        "camera": 174.59082727456249
+      }
+    },
+    {
+      "id": "D3",
+      "name": "Show in Technical mode reveals and focuses the same part",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "D4",
+      "name": "Thin rope bounds are padded: the fit is finite and within the clamp (9-450 m), with the rope on screen",
+      "result": "PASS",
+      "detail": {
+        "ropeKey": "boom.rope.set.main",
+        "distance": 194.7429601187357
+      }
+    },
+    {
+      "id": "D5",
+      "name": "Empty group selection keeps a finite camera and a records-available notice",
+      "result": "PASS",
+      "detail": {
+        "note": "no noVisual positions in this binding; empty sub used"
+      }
+    },
+    {
+      "id": "C1",
+      "name": "A drag during a focus transition cancels it; the camera stays where the user left it (no fighting)",
+      "result": "PASS",
+      "detail": {
+        "midTransition": true,
+        "afterDrag": 174.5908272745625,
+        "settled": 174.5908272745625
+      }
+    },
+    {
+      "id": "C2",
+      "name": "Reduced motion: selection focus is applied instantly (no transition)",
+      "result": "PASS",
+      "detail": {
+        "before": 174.59082727456249,
+        "after": 314.7642462554487
+      }
+    },
+    {
+      "id": "C3",
+      "name": "Reset returns to a finite full-crane view",
+      "result": "PASS",
+      "detail": {
+        "distance": 174.59082727456249
+      }
+    },
+    {
+      "id": "W1",
+      "name": "Open-work overlay shows the open special job on the selected position (separate purple marker, current not history)",
+      "result": "PASS",
+      "detail": {
+        "workLabel": [
+          "1"
+        ]
+      }
+    },
+    {
+      "id": "W2",
+      "name": "EQ Team gets Add special job for the selected part (target prefilled)",
+      "result": "PASS",
+      "detail": {
+        "addHref": "/eq-maintenance/eq/jobs/special?equipment=01a20675-6ccb-774c-a931-07553ee34744&new=1&level=part&main=01a20675-6ec4-7a23-bdec-aa8ebadff5f3&sub=01a20675-6ee2-7aae-b8d8-c0f3571a9a51&part=01a20675-6f3a-77b0-b4dd-44d24d3c2467"
+      }
+    },
+    {
+      "id": "W3",
+      "name": "After a real completion the selected position shows the new installed item; the open-work marker is gone",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W4",
+      "name": "SYN-QC02 at the same visual position has its own identity and none of SYN-QC01's installation",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W5",
+      "name": "Exact-position history (via the API behind Open in Jobs) holds the job on SYN-QC01 only",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W6",
+      "name": "Add special job from a sub selection opens the form with a sub-level target and no part",
+      "result": "PASS",
+      "detail": {
+        "level": "sub",
+        "sub": "01a20675-6ee2-7aae-b8d8-c0f3571a9a51",
+        "part": null
+      }
+    },
+    {
+      "id": "AM08-DEFAULT-desktop",
+      "name": "Saved Flat and removed tabs open in 3D with a collapsed workbook tree and spare search",
+      "result": "PASS",
+      "detail": {
+        "leafCount": 400,
+        "top": [
+          "m-trolley",
+          "m-mhouse",
+          "m-gantry",
+          "m-boom-apex"
+        ],
+        "unlisted": 0,
+        "refs": 184,
+        "tabs": [
+          "Spare part status",
+          "Projects/Special",
+          "Technical"
+        ],
+        "active": "Spare part status",
+        "collapsed": true
+      }
+    },
+    {
+      "id": "AM08-TREE-desktop",
+      "name": "Workbook mechanism order and filter expose all 400 Excel rows and retain other recorded items",
+      "result": "PASS",
+      "detail": {
+        "all": {
+          "leafCount": 572,
+          "top": [
+            "m-trolley",
+            "m-mhouse",
+            "m-gantry",
+            "m-boom-apex",
+            "m-systems"
+          ],
+          "unlisted": 172,
+          "refs": 184,
+          "tabs": [
+            "Spare part status",
+            "Projects/Special",
+            "Technical"
+          ],
+          "active": "Spare part status",
+          "collapsed": false
+        },
+        "filtered": {
+          "leafCount": 400,
+          "top": [
+            "m-trolley",
+            "m-mhouse",
+            "m-gantry",
+            "m-boom-apex"
+          ],
+          "unlisted": 0,
+          "refs": 184,
+          "tabs": [
+            "Spare part status",
+            "Projects/Special",
+            "Technical"
+          ],
+          "active": "Spare part status",
+          "collapsed": false
+        }
+      }
+    },
+    {
+      "id": "AM09-GROUP-desktop",
+      "name": "Selecting a workbook subassembly updates the URL, breadcrumb, bound highlights and equipment history link",
+      "result": "FAIL",
+      "detail": {
+        "selectedKeys": [],
+        "crumbs": "EQ Fleet\n›\nSYN-QC01\n› Trolley\n› Trolley\n› Trolley wheel",
+        "href": "/eq-maintenance/eq/jobs/special/history?equipment=01a20675-6ccb-774c-a931-07553ee34744"
+      }
+    },
+    {
+      "id": "AM08-SPARE-desktop",
+      "name": "Spare-parts search matches the recorded serial inside the selected group",
+      "result": "PASS",
+      "detail": {
+        "count": 1
+      }
+    },
+    {
+      "id": "AM08-SPECIAL-desktop",
+      "name": "Special search matches one in-group job and never exposes work from another group or crane",
+      "result": "PASS",
+      "detail": {
+        "jobs": "Search projects and special jobs\nEQJ-2026-000002\n\nSynthetic R04 alpha wheel survey\n\npending\n\nPlanned date not recorded"
+      }
+    },
+    {
+      "id": "AM08-TECHNICAL-desktop",
+      "name": "Technical search filters the visible group records to the matching recorded position",
+      "result": "PASS",
+      "detail": {
+        "technical": "Search technical records\nComponent positions\nTrolley wheel 01 · Workbook row 9\nTrolley Wheel Bearing 01 · Workbook row 13\nSpecifications\nSize\n630 x 75 (tread dia 630, flange dia 680, tread width 100 for the 75 rail head) · visually_read_from_drawing\n\nZT2-015022 p.1: 630 x 75 (tread dia 630, flange dia 680, tread width 100 for the 75 rail head) · visually_read_from_drawing\n\nHub\nBore dia 270 J7; hub width 166 +/-0.1; rim 152 +/-0.1 · visually_read_from_drawing\n\nZT2-015022 p.1: Bore dia 270 J7; hub width 166 +/-0.1; rim 152 +/-0.1 · visually_read_from_drawing\n\nMaterial\n42CrMo, 296.5 kg · visually_read_from_drawing\n\nZT2-015022 p.1: 42CrMo, 296.5 kg · visually_read_from_drawing\n\nHardness\nTread HRC 50-56; hardened depth >= 15 mm, >= HRC 35 at 15 mm · visually_read_from_drawing\n\nZT2-015022 p.1: Tread HRC 50-56; hardened depth >= 15 mm, >= HRC 35 at 15 mm · visually_read_from_drawing\n\nInspection\nUT to ASTM A504-C; forging to GB12361-90 / GB12362-90 · visually_read_from_drawing\n\nZT2-015022 p.1: UT to ASTM A504-C; forging to GB12361-90 / GB12362-90 · visually_read_from_drawing\n\nWheels\n4 per trolley, wheel assembly J526A220401 (56.7 kg), dia 320 / tread dia 260, on the A75 trolley rail; 1050 apart on each rail · visually_read_from_drawing\n\nJ526A2200 p.1: 4 per trolley, wheel assembly J526A220401 (56.7 kg), dia 320 / tread dia 260, on the A75 trolley rail; 1050 apart on each rail · visually_read_from_drawing"
+      }
+    },
+    {
+      "id": "AM08-NO-MATCH-desktop",
+      "name": "Each tab reports a scoped empty result and excludes results from other scopes",
+      "result": "PASS",
+      "detail": {
+        "noSpare": true,
+        "noSpecial": true,
+        "noTechnical": true
+      }
+    },
+    {
+      "id": "AM09-PART-desktop",
+      "name": "Group drill-down selects the installed position and routes to exact Jobs history",
+      "result": "PASS",
+      "detail": {
+        "url": "view=flat&part=01a20675-6f3b-7b2c-8bbc-608e6de91d3f",
+        "partLink": "/eq-maintenance/eq/jobs/special/history?equipment=01a20675-6ccb-774c-a931-07553ee34744&scope=part&target=01a20675-6f3b-7b2c-8bbc-608e6de91d3f",
+        "returnedToSpare": true
+      }
+    },
+    {
+      "id": "AM09-RELOAD-desktop",
+      "name": "A saved workbook-group link reloads to the same group with Excel items only checked",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "AM08-DEFAULT-phone",
+      "name": "Saved Flat and removed tabs open in 3D with a collapsed workbook tree and spare search",
+      "result": "PASS",
+      "detail": {
+        "leafCount": 400,
+        "top": [
+          "m-trolley",
+          "m-mhouse",
+          "m-gantry",
+          "m-boom-apex"
+        ],
+        "unlisted": 0,
+        "refs": 184,
+        "tabs": [
+          "Spare part status",
+          "Projects/Special",
+          "Technical"
+        ],
+        "active": "Spare part status",
+        "collapsed": true
+      }
+    },
+    {
+      "id": "AM08-TREE-phone",
+      "name": "Workbook mechanism order and filter expose all 400 Excel rows and retain other recorded items",
+      "result": "PASS",
+      "detail": {
+        "all": {
+          "leafCount": 572,
+          "top": [
+            "m-trolley",
+            "m-mhouse",
+            "m-gantry",
+            "m-boom-apex",
+            "m-systems"
+          ],
+          "unlisted": 172,
+          "refs": 184,
+          "tabs": [
+            "Spare part status",
+            "Projects/Special",
+            "Technical"
+          ],
+          "active": "Spare part status",
+          "collapsed": false
+        },
+        "filtered": {
+          "leafCount": 400,
+          "top": [
+            "m-trolley",
+            "m-mhouse",
+            "m-gantry",
+            "m-boom-apex"
+          ],
+          "unlisted": 0,
+          "refs": 184,
+          "tabs": [
+            "Spare part status",
+            "Projects/Special",
+            "Technical"
+          ],
+          "active": "Spare part status",
+          "collapsed": false
+        }
+      }
+    },
+    {
+      "id": "AM09-GROUP-phone",
+      "name": "Selecting a workbook subassembly updates the URL, breadcrumb, bound highlights and equipment history link",
+      "result": "FAIL",
+      "detail": {
+        "selectedKeys": [
+          "trolley.wheel.ls-b.1",
+          "trolley.wheel.ws-b.1",
+          "trolley.wheel.ws-a.1",
+          "trolley.wheel.ls-a.1",
+          "trolley.wheel-bearing.1",
+          "trolley.wheel-bearing.2",
+          "trolley.wheel-bearing.3",
+          "trolley.wheel-bearing.4",
+          "trolley.frame"
+        ],
+        "crumbs": "EQ Fleet\n›\nSYN-QC01\n› Trolley\n› Trolley\n› Trolley wheel",
+        "href": "/eq-maintenance/eq/jobs/special/history?equipment=01a20675-6ccb-774c-a931-07553ee34744"
+      }
+    },
+    {
+      "id": "AM08-SPARE-phone",
+      "name": "Spare-parts search matches the recorded serial inside the selected group",
+      "result": "PASS",
+      "detail": {
+        "count": 1
+      }
+    },
+    {
+      "id": "AM08-SPECIAL-phone",
+      "name": "Special search matches one in-group job and never exposes work from another group or crane",
+      "result": "PASS",
+      "detail": {
+        "jobs": "Search projects and special jobs\nEQJ-2026-000002\n\nSynthetic R04 alpha wheel survey\n\npending\n\nPlanned date not recorded"
+      }
+    },
+    {
+      "id": "AM08-TECHNICAL-phone",
+      "name": "Technical search filters the visible group records to the matching recorded position",
+      "result": "PASS",
+      "detail": {
+        "technical": "Search technical records\nComponent positions\nTrolley wheel 01 · Workbook row 9\nTrolley Wheel Bearing 01 · Workbook row 13\nSpecifications\nSize\n630 x 75 (tread dia 630, flange dia 680, tread width 100 for the 75 rail head) · visually_read_from_drawing\n\nZT2-015022 p.1: 630 x 75 (tread dia 630, flange dia 680, tread width 100 for the 75 rail head) · visually_read_from_drawing\n\nHub\nBore dia 270 J7; hub width 166 +/-0.1; rim 152 +/-0.1 · visually_read_from_drawing\n\nZT2-015022 p.1: Bore dia 270 J7; hub width 166 +/-0.1; rim 152 +/-0.1 · visually_read_from_drawing\n\nMaterial\n42CrMo, 296.5 kg · visually_read_from_drawing\n\nZT2-015022 p.1: 42CrMo, 296.5 kg · visually_read_from_drawing\n\nHardness\nTread HRC 50-56; hardened depth >= 15 mm, >= HRC 35 at 15 mm · visually_read_from_drawing\n\nZT2-015022 p.1: Tread HRC 50-56; hardened depth >= 15 mm, >= HRC 35 at 15 mm · visually_read_from_drawing\n\nInspection\nUT to ASTM A504-C; forging to GB12361-90 / GB12362-90 · visually_read_from_drawing\n\nZT2-015022 p.1: UT to ASTM A504-C; forging to GB12361-90 / GB12362-90 · visually_read_from_drawing\n\nWheels\n4 per trolley, wheel assembly J526A220401 (56.7 kg), dia 320 / tread dia 260, on the A75 trolley rail; 1050 apart on each rail · visually_read_from_drawing\n\nJ526A2200 p.1: 4 per trolley, wheel assembly J526A220401 (56.7 kg), dia 320 / tread dia 260, on the A75 trolley rail; 1050 apart on each rail · visually_read_from_drawing"
+      }
+    },
+    {
+      "id": "AM08-NO-MATCH-phone",
+      "name": "Each tab reports a scoped empty result and excludes results from other scopes",
+      "result": "PASS",
+      "detail": {
+        "noSpare": true,
+        "noSpecial": true,
+        "noTechnical": true
+      }
+    },
+    {
+      "id": "AM09-PART-phone",
+      "name": "Group drill-down selects the installed position and routes to exact Jobs history",
+      "result": "PASS",
+      "detail": {
+        "url": "view=flat&part=01a20675-6f3b-7b2c-8bbc-608e6de91d3f",
+        "partLink": "/eq-maintenance/eq/jobs/special/history?equipment=01a20675-6ccb-774c-a931-07553ee34744&scope=part&target=01a20675-6f3b-7b2c-8bbc-608e6de91d3f",
+        "returnedToSpare": true
+      }
+    },
+    {
+      "id": "AM09-RELOAD-phone",
+      "name": "A saved workbook-group link reloads to the same group with Excel items only checked",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "R1",
+      "name": "A delayed current-state answer for the previous equipment never appears in the new selection panel",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "R2",
+      "name": "Rapid equipment switching aborts superseded model loads; one live viewer and canvas remain on the final equipment",
+      "result": "PASS",
+      "detail": {
+        "diag": {
+          "created": 6,
+          "disposed": 5,
+          "active": 1,
+          "listeners": 6,
+          "transitionsCancelled": 2,
+          "canvases": 1
+        },
+        "aborted": 4
+      }
+    },
+    {
+      "id": "M1",
+      "name": "Sixty in-app equipment navigations: one live viewer and canvas each time, every replaced viewer disposed; per-viewer GPU counts steady; page listeners flat; heap growth levels off",
+      "result": "PASS",
+      "detail": {
+        "first": {
+          "i": 1,
+          "equipment": "SYN-QC02",
+          "created": 3,
+          "disposed": 2,
+          "active": 1,
+          "listeners": 6,
+          "transitionsCancelled": 2,
+          "canvases": 1,
+          "memory": {
+            "geometries": 181,
+            "textures": 5,
+            "programs": 6
+          },
+          "heapMB": 8.57,
+          "jsListeners": 578,
+          "nodes": 3424
+        },
+        "mid": {
+          "i": 29,
+          "equipment": "SYN-QC02",
+          "created": 31,
+          "disposed": 30,
+          "active": 1,
+          "listeners": 6,
+          "transitionsCancelled": 3,
+          "canvases": 1,
+          "memory": {
+            "geometries": 180,
+            "textures": 5,
+            "programs": 6
+          },
+          "heapMB": 10.71,
+          "jsListeners": 578,
+          "nodes": 3367
+        },
+        "last": {
+          "i": 59,
+          "equipment": "SYN-QC02",
+          "created": 61,
+          "disposed": 60,
+          "active": 1,
+          "listeners": 6,
+          "transitionsCancelled": 13,
+          "canvases": 1,
+          "memory": {
+            "geometries": 181,
+            "textures": 5,
+            "programs": 6
+          },
+          "heapMB": 11.65,
+          "jsListeners": 578,
+          "nodes": 3397
+        },
+        "slope": {
+          "first30": 78.3,
+          "last30": 32.1
+        }
+      }
+    },
+    {
+      "id": "M2",
+      "name": "Fleet page has zero canvases and zero live viewers after leaving the equipment page",
+      "result": "PASS",
+      "detail": {
+        "created": 61,
+        "disposed": 61,
+        "active": 0,
+        "listeners": 0,
+        "transitionsCancelled": 14,
+        "canvases": 0,
+        "afterGc": {
+          "JSEventListeners": 175,
+          "Nodes": 444,
+          "JSHeapUsedSize": 8.42
+        }
+      }
+    },
+    {
+      "id": "F1",
+      "name": "A failed authenticated model request names the equipment, keeps tree/panel usable and offers Retry",
+      "result": "PASS",
+      "detail": {
+        "errText": "SYN-QC01: The model file could not be loaded (test_harness_failure).Retry viewer"
+      }
+    },
+    {
+      "id": "F2",
+      "name": "Retry after the failure loads the model",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F3",
+      "name": "WebGL context loss shows a records-available message with Retry",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F4",
+      "name": "Retry after context loss recreates the viewer (one live viewer)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F5-SYN-RTG01",
+      "name": "SYN-RTG01: honest 3D unavailable state, no canvas, no QC model request",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F5-SYN-QC03",
+      "name": "SYN-QC03: honest 3D unavailable state, no canvas, no QC model request",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "O1",
+      "name": "Ten-second orbit and renderer counts recorded (SwiftShader software rendering; not the office-PC budget)",
+      "result": "PASS",
+      "detail": {
+        "orbit": {
+          "frames": 107,
+          "seconds": 10.017299999999999,
+          "fps": 10.681520968724108
+        },
+        "overall": {
+          "calls": 181,
+          "triangles": 80662,
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "technical": {
+          "calls": 245,
+          "triangles": 96300,
+          "geometries": 247,
+          "textures": 5,
+          "programs": 6
+        }
+      }
+    },
+    {
+      "id": "O2",
+      "name": "1366x768: viewer, tree and panel fit without horizontal overflow",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "O3",
+      "name": "Tablet: viewer above the panel without overflow",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "O4",
+      "name": "Phone: viewer optional height, records first-class, no overflow",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "Z1",
+      "name": "No unexpected browser exceptions in the SwiftShader session",
+      "result": "PASS",
+      "detail": {
+        "errors": []
+      }
+    },
+    {
+      "id": "N1",
+      "name": "WebGL disabled: no canvas, clear message, tree selection still opens the current record and Open in Jobs",
+      "result": "PASS",
+      "detail": {
+        "ngText": "WebGL is unavailable in this browser. Use the mechanism tree and the information tabs; every record and permitted action remains available."
+      }
+    },
+    {
+      "id": "O5",
+      "name": "Hardware-GPU headless attempt recorded as found (renderer string, load time and ten-second orbit when available)",
+      "result": "PASS",
+      "detail": {
+        "loadMs": 2066,
+        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E9B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "orbit": {
+          "frames": 639,
+          "seconds": 10.004799999999953,
+          "fps": 63.86934271549686
+        },
+        "info": {
+          "calls": 180,
+          "triangles": 80650,
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "technicalInfo": {
+          "calls": 245,
+          "triangles": 96300,
+          "geometries": 247,
+          "textures": 5,
+          "programs": 6
+        }
+      }
+    }
+  ],
+  "counters": {
+    "binding_QC01": {
+      "exactKeyProposals": 388,
+      "hotspots": 12,
+      "noVisual": 0
+    },
+    "binding_QC02": {
+      "exactKeyProposals": 388,
+      "hotspots": 12,
+      "noVisual": 0
+    },
+    "initialLoadMs": 1767,
+    "overall": {
+      "calls": 181,
+      "triangles": 80662,
+      "geometries": 181,
+      "textures": 5,
+      "programs": 6
+    },
+    "technical": {
+      "calls": 245,
+      "triangles": 96300,
+      "geometries": 247,
+      "textures": 5,
+      "programs": 6
+    },
+    "navigationCycles": [
+      {
+        "i": 0,
+        "equipment": "SYN-QC01",
+        "created": 2,
+        "disposed": 1,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 1,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 7.92,
+        "jsListeners": 580,
+        "nodes": 3415
+      },
+      {
+        "i": 1,
+        "equipment": "SYN-QC02",
+        "created": 3,
+        "disposed": 2,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 2,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 8.57,
+        "jsListeners": 578,
+        "nodes": 3424
+      },
+      {
+        "i": 2,
+        "equipment": "SYN-QC01",
+        "created": 4,
+        "disposed": 3,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 2,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 8.75,
+        "jsListeners": 580,
+        "nodes": 3433
+      },
+      {
+        "i": 3,
+        "equipment": "SYN-QC02",
+        "created": 5,
+        "disposed": 4,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 2,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 8.77,
+        "jsListeners": 578,
+        "nodes": 3331
+      },
+      {
+        "i": 4,
+        "equipment": "SYN-QC01",
+        "created": 6,
+        "disposed": 5,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 9.01,
+        "jsListeners": 580,
+        "nodes": 3435
+      },
+      {
+        "i": 5,
+        "equipment": "SYN-QC02",
+        "created": 7,
+        "disposed": 6,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 9.04,
+        "jsListeners": 578,
+        "nodes": 3343
+      },
+      {
+        "i": 6,
+        "equipment": "SYN-QC01",
+        "created": 8,
+        "disposed": 7,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 9.13,
+        "jsListeners": 580,
+        "nodes": 3437
+      },
+      {
+        "i": 7,
+        "equipment": "SYN-QC02",
+        "created": 9,
+        "disposed": 8,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 9.46,
+        "jsListeners": 578,
+        "nodes": 3346
+      },
+      {
+        "i": 8,
+        "equipment": "SYN-QC01",
+        "created": 10,
+        "disposed": 9,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 9.66,
+        "jsListeners": 580,
+        "nodes": 3438
+      },
+      {
+        "i": 9,
+        "equipment": "SYN-QC02",
+        "created": 11,
+        "disposed": 10,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 9.74,
+        "jsListeners": 578,
+        "nodes": 3347
+      },
+      {
+        "i": 10,
+        "equipment": "SYN-QC01",
+        "created": 12,
+        "disposed": 11,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 9.81,
+        "jsListeners": 580,
+        "nodes": 3440
+      },
+      {
+        "i": 11,
+        "equipment": "SYN-QC02",
+        "created": 13,
+        "disposed": 12,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 9.82,
+        "jsListeners": 578,
+        "nodes": 3350
+      },
+      {
+        "i": 12,
+        "equipment": "SYN-QC01",
+        "created": 14,
+        "disposed": 13,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 9.88,
+        "jsListeners": 580,
+        "nodes": 3442
+      },
+      {
+        "i": 13,
+        "equipment": "SYN-QC02",
+        "created": 15,
+        "disposed": 14,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 9.94,
+        "jsListeners": 578,
+        "nodes": 3356
+      },
+      {
+        "i": 14,
+        "equipment": "SYN-QC01",
+        "created": 16,
+        "disposed": 15,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10,
+        "jsListeners": 580,
+        "nodes": 3434
+      },
+      {
+        "i": 15,
+        "equipment": "SYN-QC02",
+        "created": 17,
+        "disposed": 16,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.02,
+        "jsListeners": 578,
+        "nodes": 3353
+      },
+      {
+        "i": 16,
+        "equipment": "SYN-QC01",
+        "created": 18,
+        "disposed": 17,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.12,
+        "jsListeners": 580,
+        "nodes": 3446
+      },
+      {
+        "i": 17,
+        "equipment": "SYN-QC02",
+        "created": 19,
+        "disposed": 18,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.16,
+        "jsListeners": 578,
+        "nodes": 3356
+      },
+      {
+        "i": 18,
+        "equipment": "SYN-QC01",
+        "created": 20,
+        "disposed": 19,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.21,
+        "jsListeners": 580,
+        "nodes": 3438
+      },
+      {
+        "i": 19,
+        "equipment": "SYN-QC02",
+        "created": 21,
+        "disposed": 20,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.21,
+        "jsListeners": 578,
+        "nodes": 3357
+      },
+      {
+        "i": 20,
+        "equipment": "SYN-QC01",
+        "created": 22,
+        "disposed": 21,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.29,
+        "jsListeners": 580,
+        "nodes": 3450
+      },
+      {
+        "i": 21,
+        "equipment": "SYN-QC02",
+        "created": 23,
+        "disposed": 22,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.35,
+        "jsListeners": 578,
+        "nodes": 3360
+      },
+      {
+        "i": 22,
+        "equipment": "SYN-QC01",
+        "created": 24,
+        "disposed": 23,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.42,
+        "jsListeners": 580,
+        "nodes": 3548
+      },
+      {
+        "i": 23,
+        "equipment": "SYN-QC02",
+        "created": 25,
+        "disposed": 24,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.43,
+        "jsListeners": 578,
+        "nodes": 3351
+      },
+      {
+        "i": 24,
+        "equipment": "SYN-QC01",
+        "created": 26,
+        "disposed": 25,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.8,
+        "jsListeners": 580,
+        "nodes": 3475
+      },
+      {
+        "i": 25,
+        "equipment": "SYN-QC02",
+        "created": 27,
+        "disposed": 26,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.62,
+        "jsListeners": 578,
+        "nodes": 3374
+      },
+      {
+        "i": 26,
+        "equipment": "SYN-QC01",
+        "created": 28,
+        "disposed": 27,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.59,
+        "jsListeners": 580,
+        "nodes": 3446
+      },
+      {
+        "i": 27,
+        "equipment": "SYN-QC02",
+        "created": 29,
+        "disposed": 28,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.67,
+        "jsListeners": 578,
+        "nodes": 3370
+      },
+      {
+        "i": 28,
+        "equipment": "SYN-QC01",
+        "created": 30,
+        "disposed": 29,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.7,
+        "jsListeners": 580,
+        "nodes": 3459
+      },
+      {
+        "i": 29,
+        "equipment": "SYN-QC02",
+        "created": 31,
+        "disposed": 30,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 180,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.71,
+        "jsListeners": 578,
+        "nodes": 3367
+      },
+      {
+        "i": 30,
+        "equipment": "SYN-QC01",
+        "created": 32,
+        "disposed": 31,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 3,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.76,
+        "jsListeners": 580,
+        "nodes": 3546
+      },
+      {
+        "i": 31,
+        "equipment": "SYN-QC02",
+        "created": 33,
+        "disposed": 32,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 4,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.73,
+        "jsListeners": 578,
+        "nodes": 3370
+      },
+      {
+        "i": 32,
+        "equipment": "SYN-QC01",
+        "created": 34,
+        "disposed": 33,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 5,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.88,
+        "jsListeners": 580,
+        "nodes": 3464
+      },
+      {
+        "i": 33,
+        "equipment": "SYN-QC02",
+        "created": 35,
+        "disposed": 34,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 5,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.34,
+        "jsListeners": 578,
+        "nodes": 3371
+      },
+      {
+        "i": 34,
+        "equipment": "SYN-QC01",
+        "created": 36,
+        "disposed": 35,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 5,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.64,
+        "jsListeners": 580,
+        "nodes": 3472
+      },
+      {
+        "i": 35,
+        "equipment": "SYN-QC02",
+        "created": 37,
+        "disposed": 36,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 6,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.62,
+        "jsListeners": 578,
+        "nodes": 3377
+      },
+      {
+        "i": 36,
+        "equipment": "SYN-QC01",
+        "created": 38,
+        "disposed": 37,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 7,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.71,
+        "jsListeners": 580,
+        "nodes": 3551
+      },
+      {
+        "i": 37,
+        "equipment": "SYN-QC02",
+        "created": 39,
+        "disposed": 38,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 7,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.77,
+        "jsListeners": 578,
+        "nodes": 3460
+      },
+      {
+        "i": 38,
+        "equipment": "SYN-QC01",
+        "created": 40,
+        "disposed": 39,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 7,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.83,
+        "jsListeners": 580,
+        "nodes": 3554
+      },
+      {
+        "i": 39,
+        "equipment": "SYN-QC02",
+        "created": 41,
+        "disposed": 40,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 8,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.82,
+        "jsListeners": 578,
+        "nodes": 3377
+      },
+      {
+        "i": 40,
+        "equipment": "SYN-QC01",
+        "created": 42,
+        "disposed": 41,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 8,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.88,
+        "jsListeners": 580,
+        "nodes": 3470
+      },
+      {
+        "i": 41,
+        "equipment": "SYN-QC02",
+        "created": 43,
+        "disposed": 42,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 8,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 10.99,
+        "jsListeners": 578,
+        "nodes": 3388
+      },
+      {
+        "i": 42,
+        "equipment": "SYN-QC01",
+        "created": 44,
+        "disposed": 43,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 8,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.04,
+        "jsListeners": 580,
+        "nodes": 3472
+      },
+      {
+        "i": 43,
+        "equipment": "SYN-QC02",
+        "created": 45,
+        "disposed": 44,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 8,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.07,
+        "jsListeners": 578,
+        "nodes": 3466
+      },
+      {
+        "i": 44,
+        "equipment": "SYN-QC01",
+        "created": 46,
+        "disposed": 45,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 8,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.17,
+        "jsListeners": 580,
+        "nodes": 3478
+      },
+      {
+        "i": 45,
+        "equipment": "SYN-QC02",
+        "created": 47,
+        "disposed": 46,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 9,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.13,
+        "jsListeners": 578,
+        "nodes": 3468
+      },
+      {
+        "i": 46,
+        "equipment": "SYN-QC01",
+        "created": 48,
+        "disposed": 47,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 9,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.37,
+        "jsListeners": 580,
+        "nodes": 3477
+      },
+      {
+        "i": 47,
+        "equipment": "SYN-QC02",
+        "created": 49,
+        "disposed": 48,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 10,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.22,
+        "jsListeners": 578,
+        "nodes": 3385
+      },
+      {
+        "i": 48,
+        "equipment": "SYN-QC01",
+        "created": 50,
+        "disposed": 49,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 10,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.36,
+        "jsListeners": 580,
+        "nodes": 3479
+      },
+      {
+        "i": 49,
+        "equipment": "SYN-QC02",
+        "created": 51,
+        "disposed": 50,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 11,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.27,
+        "jsListeners": 578,
+        "nodes": 3387
+      },
+      {
+        "i": 50,
+        "equipment": "SYN-QC01",
+        "created": 52,
+        "disposed": 51,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 11,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.74,
+        "jsListeners": 580,
+        "nodes": 3481
+      },
+      {
+        "i": 51,
+        "equipment": "SYN-QC02",
+        "created": 53,
+        "disposed": 52,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 12,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.39,
+        "jsListeners": 578,
+        "nodes": 3474
+      },
+      {
+        "i": 52,
+        "equipment": "SYN-QC01",
+        "created": 54,
+        "disposed": 53,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 12,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.44,
+        "jsListeners": 580,
+        "nodes": 3483
+      },
+      {
+        "i": 53,
+        "equipment": "SYN-QC02",
+        "created": 55,
+        "disposed": 54,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 13,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.46,
+        "jsListeners": 578,
+        "nodes": 3391
+      },
+      {
+        "i": 54,
+        "equipment": "SYN-QC01",
+        "created": 56,
+        "disposed": 55,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 13,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.53,
+        "jsListeners": 580,
+        "nodes": 3484
+      },
+      {
+        "i": 55,
+        "equipment": "SYN-QC02",
+        "created": 57,
+        "disposed": 56,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 13,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.53,
+        "jsListeners": 578,
+        "nodes": 3393
+      },
+      {
+        "i": 56,
+        "equipment": "SYN-QC01",
+        "created": 58,
+        "disposed": 57,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 13,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.57,
+        "jsListeners": 580,
+        "nodes": 3571
+      },
+      {
+        "i": 57,
+        "equipment": "SYN-QC02",
+        "created": 59,
+        "disposed": 58,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 13,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.56,
+        "jsListeners": 578,
+        "nodes": 3395
+      },
+      {
+        "i": 58,
+        "equipment": "SYN-QC01",
+        "created": 60,
+        "disposed": 59,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 13,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.64,
+        "jsListeners": 580,
+        "nodes": 3488
+      },
+      {
+        "i": 59,
+        "equipment": "SYN-QC02",
+        "created": 61,
+        "disposed": 60,
+        "active": 1,
+        "listeners": 6,
+        "transitionsCancelled": 13,
+        "canvases": 1,
+        "memory": {
+          "geometries": 181,
+          "textures": 5,
+          "programs": 6
+        },
+        "heapMB": 11.65,
+        "jsListeners": 578,
+        "nodes": 3397
+      }
+    ],
+    "controlCyclesWithoutViewer": [
+      {
+        "i": 0,
+        "heapMB": 8.4,
+        "jsListeners": 166,
+        "nodes": 211,
+        "canvases": 0
+      },
+      {
+        "i": 1,
+        "heapMB": 8.43,
+        "jsListeners": 166,
+        "nodes": 212,
+        "canvases": 0
+      },
+      {
+        "i": 2,
+        "heapMB": 8.44,
+        "jsListeners": 166,
+        "nodes": 211,
+        "canvases": 0
+      },
+      {
+        "i": 3,
+        "heapMB": 8.45,
+        "jsListeners": 166,
+        "nodes": 212,
+        "canvases": 0
+      },
+      {
+        "i": 4,
+        "heapMB": 8.45,
+        "jsListeners": 166,
+        "nodes": 211,
+        "canvases": 0
+      },
+      {
+        "i": 5,
+        "heapMB": 8.45,
+        "jsListeners": 166,
+        "nodes": 212,
+        "canvases": 0
+      },
+      {
+        "i": 6,
+        "heapMB": 8.45,
+        "jsListeners": 166,
+        "nodes": 211,
+        "canvases": 0
+      },
+      {
+        "i": 7,
+        "heapMB": 8.45,
+        "jsListeners": 166,
+        "nodes": 212,
+        "canvases": 0
+      },
+      {
+        "i": 8,
+        "heapMB": 8.45,
+        "jsListeners": 166,
+        "nodes": 211,
+        "canvases": 0
+      },
+      {
+        "i": 9,
+        "heapMB": 8.47,
+        "jsListeners": 166,
+        "nodes": 212,
+        "canvases": 0
+      },
+      {
+        "i": 10,
+        "heapMB": 8.47,
+        "jsListeners": 166,
+        "nodes": 211,
+        "canvases": 0
+      },
+      {
+        "i": 11,
+        "heapMB": 8.47,
+        "jsListeners": 166,
+        "nodes": 212,
+        "canvases": 0
+      },
+      {
+        "i": 12,
+        "heapMB": 8.47,
+        "jsListeners": 166,
+        "nodes": 211,
+        "canvases": 0
+      },
+      {
+        "i": 13,
+        "heapMB": 8.47,
+        "jsListeners": 166,
+        "nodes": 212,
+        "canvases": 0
+      },
+      {
+        "i": 14,
+        "heapMB": 8.47,
+        "jsListeners": 166,
+        "nodes": 211,
+        "canvases": 0
+      },
+      {
+        "i": 15,
+        "heapMB": 8.47,
+        "jsListeners": 166,
+        "nodes": 212,
+        "canvases": 0
+      },
+      {
+        "i": 16,
+        "heapMB": 8.47,
+        "jsListeners": 166,
+        "nodes": 211,
+        "canvases": 0
+      },
+      {
+        "i": 17,
+        "heapMB": 8.47,
+        "jsListeners": 166,
+        "nodes": 212,
+        "canvases": 0
+      },
+      {
+        "i": 18,
+        "heapMB": 8.47,
+        "jsListeners": 166,
+        "nodes": 211,
+        "canvases": 0
+      },
+      {
+        "i": 19,
+        "heapMB": 8.47,
+        "jsListeners": 166,
+        "nodes": 212,
+        "canvases": 0
+      }
+    ],
+    "heapSlopeKBPerNav": {
+      "first30": 78.3,
+      "last30": 32.1
+    },
+    "fleetAfterViewers": {
+      "JSEventListeners": 175,
+      "Nodes": 444,
+      "JSHeapUsedSize": 8.42
+    },
+    "orbitSwiftShader": {
+      "frames": 107,
+      "seconds": 10.017299999999999,
+      "fps": 10.681520968724108
+    },
+    "overallInfo": {
+      "calls": 180,
+      "triangles": 80650,
+      "geometries": 181,
+      "textures": 5,
+      "programs": 6
+    },
+    "hardware": {
+      "loadMs": 2066,
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E9B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "orbit": {
+        "frames": 639,
+        "seconds": 10.004799999999953,
+        "fps": 63.86934271549686
+      },
+      "info": {
+        "calls": 180,
+        "triangles": 80650,
+        "geometries": 181,
+        "textures": 5,
+        "programs": 6
+      },
+      "technicalInfo": {
+        "calls": 245,
+        "triangles": 96300,
+        "geometries": 247,
+        "textures": 5,
+        "programs": 6
+      }
+    }
+  },
+  "narrative": [
+    "AdminCli registered cict-j526a-sts-scene v1 (status validated) and promoted its GLB (4195796 bytes) and manifest into the protected store; a second promotion changed nothing.",
+    "Admin validated and activated bindings for SYN-QC01 and SYN-QC02 against version 1 through the Admin API. 388 node keys are bound on both; every one resolves to a different position ID on each crane.",
+    "Management opened SYN-QC01. The model became usable after 1767 ms (SwiftShader software WebGL, local host). One canvas; the GLB and manifest came only from /eq-maintenance/api/v1/scene-model-versions/... The status badge sits outside the geometry; the legend separates red paint, blue selection and purple open-work numbers.",
+    "A real mouse click on the canvas hit structure.backstay.a; the binding resolved it to SYN-QC01 position 01a20675-6f3a-77b0-b4dd-44d24d3c2467 (SYN-QC02 has 01a20675-718d-7e4b-844f-9d4bcca29536 for the same node). Selecting the same item from the Mechanisms tree with the keyboard (focus + Enter) produced the same URL, highlight and panel.",
+    "Picking policy: at a screen point over the machinery house, Overall mode hits the opaque house shell, so the click selects the area only and the panel lists its positions grouped by their own mechanisms. In Technical mode the shell is transparent and not pickable, and the same click selects hoist.drive.drum.b (SYN-QC01 position 01a20675-6f3b-7f48-bbc3-6f3b6b5f97d3). Area isolation shows only the house with decluttered labels.",
+    "EQ Team created a pending replacement job at structure.backstay.a on SYN-QC01; the open-work overlay showed 1 on that label. Completing it through the real API installed \"P10 walkthrough replacement item (synthetic)\" serial P10-WALK-001; after reload the Technical tab showed it and the marker disappeared. SYN-QC02 at the same visual position shows its own position and none of this record; the exact-position history API returns the job for SYN-QC01 only.",
+    "Out-of-order responses: a 2.5 s delayed current-state answer for SYN-QC01 arrived after the user had moved to SYN-QC02 and was never shown. With the model asset delayed, four quick equipment switches aborted the superseded downloads; exactly one viewer and one canvas remained, on the last equipment.",
+    "Sixty alternating in-app navigations between SYN-QC01 and SYN-QC02 each ended with exactly one live viewer and one canvas; every replaced viewer was disposed (created 61, disposed 60); viewer-owned listeners stayed 6; per-viewer GPU geometries (181) and textures (5) stayed constant. Page totals after GC: JS listeners 578 -> 578, heap 8.57 -> 11.65 MB. Control loop without any viewer (SYN-RTG01/SYN-ES01, 20 navigations): JS listeners 166 -> 166, heap 8.43 -> 8.47 MB. Heap slope 78.3 KB per navigation over the first 30 and 32.1 KB over the last 30. Back on Fleet there were no canvases and no live viewer (heap after GC 8.42 MB)."
+  ]
+}

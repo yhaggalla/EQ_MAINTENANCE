@@ -40,10 +40,13 @@ public sealed class FacAdmin(EqDbContext db, IClock clock, FacQuery query, FacWo
         var wasCompleted = cycle.WorkState == FacWorkStates.Completed;
         var c = body.Cycle;
         if (c?.Reopen == true && c.Complete == true) throw EqProblemException.Validation("cycle", "Reopen and complete cannot be combined.");
+        if (c?.NextDueOn is not null && c.Complete != true)
+            throw EqProblemException.Validation("cycle.nextDueOn", "Enter a next due date when completing a running-hours cycle.");
         if ((body.Updates?.Length ?? 0) == 0 && c is null) throw EqProblemException.Validation("cycle", "Nothing to correct.");
 
         // 1. update items (quantity, work date, void); prior values kept in the correction items.
         var updates = await db.FacProgressUpdates.Where(u => u.FacCycleId == cycle.Id).ToListAsync(ct);
+        var previousWorkDate = updates.Where(u => u.State == FacUpdateStates.Active).Max(u => (DateOnly?)u.WorkDate);
         if ((body.Updates ?? []).GroupBy(u => u.UpdateId).Any(g => g.Count() > 1))
             throw EqProblemException.Validation("updates", "Correct each update only once.");
         foreach (var uc in body.Updates ?? [])
@@ -65,6 +68,7 @@ public sealed class FacAdmin(EqDbContext db, IClock clock, FacQuery query, FacWo
             if (uc.WorkDate is not null)
             {
                 var d = BusinessDate.Work(uc.WorkDate, "workDate", today);
+                FacWork.CheckPeriodDate(cycle, d, "updates.workDate");
                 items.Add(new Item("update", u.Id, "workDate", BusinessDate.Text(u.WorkDate), BusinessDate.Text(d)));
                 u.WorkDate = d; u.FacCorrectionId = correction.Id;
             }
@@ -84,6 +88,39 @@ public sealed class FacAdmin(EqDbContext db, IClock clock, FacQuery query, FacWo
         if (total > targetQuantity)
             throw new EqProblemException(422, "quantity_exceeds_remaining", $"The corrected updates total {total}, above the cycle quantity {targetQuantity}.");
         if (total != cycle.CompletedQuantity) items.Add(new Item("cycle", cycle.Id, "completedQuantity", cycle.CompletedQuantity, total));
+
+        // Validate the resulting dates before saving a cycle, audit row or successor.
+        var latestWorkDate = active.Max(u => (DateOnly?)u.WorkDate);
+        var willComplete = c?.Complete == true;
+        var staysCompleted = wasCompleted && c?.Reopen != true;
+        var suppliedDate = c?.CompletedOn is { } text ? BusinessDate.Work(text, "cycle.completedOn", today) : (DateOnly?)null;
+        if (suppliedDate is not null && !staysCompleted && !willComplete)
+            throw EqProblemException.Validation("cycle.completedOn", "Only a completed cycle has a completion date.");
+        DateOnly? completedOn = null;
+        DateOnly? nextDue = null;
+        if (willComplete)
+        {
+            if (wasCompleted) throw EqProblemException.Validation("cycle.complete", "The cycle is already completed.");
+            if (total != targetQuantity || latestWorkDate is not { } latestDate)
+                throw EqProblemException.Validation("cycle.complete", "Only a cycle whose quantity equals its target can be completed.");
+            if (FacWork.RequiresNextDue(job, f) && suppliedDate is not null && suppliedDate != latestDate)
+                throw EqProblemException.Validation("cycle.completedOn", "Correct the work dates to change the effective completion date.");
+            var effectiveDate = suppliedDate ?? latestDate;
+            completedOn = effectiveDate;
+            nextDue = FacWork.ValidateCompletion(job, f, cycle, effectiveDate, c!.NextDueOn, "cycle.nextDueOn");
+        }
+        else if (staysCompleted)
+        {
+            completedOn = suppliedDate ?? (previousWorkDate != latestWorkDate ? latestWorkDate : cycle.CompletedOn);
+            if (completedOn is not { } effectiveDate)
+                throw EqProblemException.Validation("cycle.completedOn", "A completed cycle requires a completion date.");
+            FacWork.CheckPeriodDate(cycle, effectiveDate, "cycle.completedOn");
+            if (completedOn != cycle.CompletedOn && FacWork.RequiresNextDue(job, f)
+                && (await FollowingAsync(job, cycle, ct))?.DueOn is { } existingDue && existingDue <= effectiveDate)
+                throw EqProblemException.Validation("cycle.completedOn", "The completion date must be before the following running-hours cycle's due date.");
+        }
+        if (cycle.Basis == FacCycleBases.Period)
+            foreach (var update in active) FacWork.CheckPeriodDate(cycle, update.WorkDate, "updates.workDate");
 
         // 3. reopen / complete
         FacCycle? following = null;
@@ -116,31 +153,20 @@ public sealed class FacAdmin(EqDbContext db, IClock clock, FacQuery query, FacWo
         cycle.TargetQuantity = targetQuantity;
         cycle.CompletedQuantity = total;
 
-        if (c?.Complete == true)
+        if (willComplete)
         {
-            if (wasCompleted) throw EqProblemException.Validation("cycle.complete", "The cycle is already completed.");
-            if (total != cycle.TargetQuantity || active.Count == 0) throw EqProblemException.Validation("cycle.complete", "Only a cycle whose quantity equals its target can be completed.");
             items.Add(new Item("cycle", cycle.Id, "workState", cycle.WorkState, FacWorkStates.Completed));
+            items.Add(new Item("cycle", cycle.Id, "completedOn", null, BusinessDate.Text(completedOn)));
+            if (nextDue is not null) items.Add(new Item("cycle", cycle.Id, "nextDueOn", null, BusinessDate.Text(nextDue)));
             await db.SaveChangesAsync(ct);
-            await work.CompleteForCorrectionAsync(actor, job, f, cycle, now, ct);
+            await work.CompleteCycleAsync(actor, job, f, cycle, completedOn!.Value, nextDue, now, ct);
         }
 
-        // 4. completion date (completed cycles only) and due date
-        if (c?.CompletedOn is not null)
+        // 4. correct dates of existing cycles
+        else if (staysCompleted && completedOn != cycle.CompletedOn)
         {
-            if (cycle.WorkState != FacWorkStates.Completed) throw EqProblemException.Validation("cycle.completedOn", "Only a completed cycle has a completion date.");
-            var d = BusinessDate.Work(c.CompletedOn, "cycle.completedOn", today);
-            items.Add(new Item("cycle", cycle.Id, "completedOn", BusinessDate.Text(cycle.CompletedOn), BusinessDate.Text(d)));
-            cycle.CompletedOn = d;
-        }
-        else if (cycle.WorkState == FacWorkStates.Completed && active.Count > 0)
-        {
-            var completedOn = active.Max(u => u.WorkDate);
-            if (completedOn != cycle.CompletedOn)
-            {
-                items.Add(new Item("cycle", cycle.Id, "completedOn", BusinessDate.Text(cycle.CompletedOn), BusinessDate.Text(completedOn)));
-                cycle.CompletedOn = completedOn;
-            }
+            items.Add(new Item("cycle", cycle.Id, "completedOn", BusinessDate.Text(cycle.CompletedOn), BusinessDate.Text(completedOn)));
+            cycle.CompletedOn = completedOn;
         }
         if (c?.DueOn is not null)
         {
@@ -150,6 +176,8 @@ public sealed class FacAdmin(EqDbContext db, IClock clock, FacQuery query, FacWo
             cycle.DueOn = d; cycle.DueBasis = FacDueBases.AdminEntered;
         }
         if (items.Count == 0) throw EqProblemException.Validation("cycle", "Nothing changes.");
+        // Correction forms use the cycle version, including edits that only change a progress row.
+        db.Entry(cycle).Property(x => x.CompletedQuantity).IsModified = true;
         await db.SaveChangesAsync(ct);
 
         // 5. LastDoneOn follows the latest completed cycle; the following open cycle's due date is recomputed from it (s17.10).

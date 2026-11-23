@@ -1,0 +1,42 @@
+{
+  "Head": "13a97ea4f33953ea06d49a591615533a1f2a2cbb",
+  "TrackedDifferences": [],
+  "UntrackedInProtectedPaths": [],
+  "FileHashes": [
+    {
+      "Path": "documents/SOW.docx",
+      "Sha256": "9ed51eaafd25c9d917f3d8da273926d0aa94a021b0d91338b6127ebaae204fef",
+      "GitBlobMatchesHead": true
+    },
+    {
+      "Path": "documents/SOW_V2.docx",
+      "Sha256": "4a43850ed2445ddeeec1a047c848d89f519fc65fad99bcca66186df88a7edbb8",
+      "GitBlobMatchesHead": true
+    },
+    {
+      "Path": "documents/Facility- Dashboard.xlsx",
+      "Sha256": "a7ee8c710cd4ed379d594b659b096f0aefe07c8e6fafcafed63c3b06bea5e6d0",
+      "GitBlobMatchesHead": true
+    },
+    {
+      "Path": "documents/QC Major Components Update 20_11_2026.xlsx",
+      "Sha256": "35249228a6f329ed450230c443674234a380482b125a1a19344bd165537c584a",
+      "GitBlobMatchesHead": true
+    },
+    {
+      "Path": "assets/reference/qc-component-hierarchy.json",
+      "Sha256": "7e24b4f1509c3d3c8529e824b11caaa8d186c019f2fd2548f9e59771cded9b25",
+      "GitBlobMatchesHead": true
+    },
+    {
+      "Path": "artifacts/models/cict-j526a-sts-scene/1/manifest.json",
+      "Sha256": "d6ffea7d2652a37a29c9b018f02dd8291f336fcba4bac5c1fab5855e1d7c37ad",
+      "GitBlobMatchesHead": true
+    },
+    {
+      "Path": "artifacts/models/cict-j526a-sts-scene/1/scene.glb",
+      "Sha256": "42c80699978385c65613530b47c66e60cf32883fdc8f388469534ffa6c76c6cc",
+      "GitBlobMatchesHead": true
+    }
+  ]
+}

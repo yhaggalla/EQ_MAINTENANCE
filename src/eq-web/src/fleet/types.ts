@@ -6,14 +6,17 @@ export interface EquipmentData extends Omit<FleetItem, 'openJobs' | 'overduePart
 export interface TreePosition { id: string; semanticKey: string; displayName: string; kind: string; state: string; visual: string; nodeKey: string | null; openJobCount: number; current: { summary: string; unknown: boolean } }
 export interface TreeSub { instanceId: string; code: string; name: string; openJobCount: number; positions: TreePosition[] }
 export interface TreeMain { instanceId: string; code: string; name: string; openJobCount: number; subs: TreeSub[] }
-export interface Hierarchy { equipmentId: string; mains: TreeMain[] }
-export interface Selection { scope: TargetLevel; targetId: string | null }
+export interface WorkbookItem { key: string; name: string; positionId: string | null; excel: boolean; major: boolean; tag: string | null; workbookRow: number | null; anchorKey: string | null }
+export interface WorkbookGroup { id: string; name: string; groups: WorkbookGroup[]; items: WorkbookItem[] }
+export interface Hierarchy { equipmentId: string; mains: TreeMain[]; workbook?: WorkbookGroup[] | null }
+export interface Selection { scope: TargetLevel | 'group'; targetId: string | null }
 export interface CurrentState extends Selection {
   equipmentId: string; tab: string; rows?: SparePartRow[]; notMajorSparePart?: boolean;
   jobs?: Array<{ id: string; number: string; title: string; kind: string; workStatus: string; plannedOn: string | null; completedOn: string | null }>;
   moreCompleted?: boolean;
   attributes?: { commissionedOn: string | null; manufacturer: string | null; serialNumber: string | null } | null;
   currentInstallations?: Array<{ id: string; itemDescription: string; manufacturer: string | null; modelOrPartNumber: string | null; serialNumber: string | null; quantity: number; uom: string }> | null;
+  componentPositions?: Array<{ id: string; name: string; semanticKey: string; workbookRow: number | null }> | null;
   parameters?: Array<{ code: string; label: string; value: string | number | null; unit: string | null; condition: string | null; verification: string | null; sourceNote: string | null; observations: Array<{ value: string | number | null; unit: string | null; condition: string | null; verification: string; drawingNumber: string | null; pdfPage: number | null }> }>;
-  sourceReferences?: { available: boolean; reason: string | null; family: Array<{ id: string; title: string; fileName: string }>; position: Array<{ id: string; title: string; fileName: string; pages: number[] }> };
+  sourceReferences?: { available: boolean; reason: string | null; family: import('../files/FileViews').DrawingItem[]; position: import('../files/FileViews').DrawingItem[] };
 }

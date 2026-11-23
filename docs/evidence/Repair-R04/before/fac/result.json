@@ -1,0 +1,242 @@
+{
+  "generatedUtc": "2026-11-22T17:39:53.657Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_R04Probe_20261122173850",
+    "ports": {
+      "portal": 5426,
+      "host": 5427,
+      "cdp": 9386
+    },
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Dedicated disposable SQL Server migrated with synthetic EQ fixtures",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_R04Probe_20261122173850"
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "R04-DATE",
+      "name": "A correction cannot leave yesterday work completing today daily cycle",
+      "result": "FAIL",
+      "detail": {
+        "status": 200,
+        "jobStatus": "completed",
+        "currentCycle": {
+          "id": "01a20457-8fbe-78e6-8cdf-f21fba5c12dd",
+          "version": "AAAAAAAAhbo=",
+          "basis": "period",
+          "periodStart": "2026-11-22",
+          "periodEnd": "2026-11-22",
+          "dueOn": "2026-11-22",
+          "dueBasis": "period",
+          "noDueReason": null,
+          "daysOverdue": null,
+          "dueInDays": null,
+          "completedQuantity": 1,
+          "targetQuantity": 1,
+          "progressQuantity": 1,
+          "progressTargetQuantity": 1,
+          "percent": 100,
+          "sequence": 1,
+          "awaitingConfirmation": false
+        },
+        "correctedCycle": {
+          "id": "01a20457-8fbe-78e6-8cdf-f21fba5c12dd",
+          "sequence": 1,
+          "basis": "period",
+          "periodStart": "2026-11-22",
+          "periodEnd": "2026-11-22",
+          "dueOn": "2026-11-22",
+          "dueBasis": "period",
+          "periodOrDue": "2026-11-22",
+          "completedOn": "2026-11-21",
+          "completedQuantity": 1,
+          "targetQuantity": 1,
+          "workState": "completed",
+          "onTime": "onTime",
+          "lateDays": null,
+          "openedReason": "periodFirstUpdate",
+          "version": "AAAAAAAAhbo="
+        }
+      }
+    },
+    {
+      "id": "R04-DUE",
+      "name": "Admin correction completion preserves running-hours next-due requirement",
+      "result": "FAIL",
+      "detail": {
+        "normalStatus": 422,
+        "normalCode": "next_due_required",
+        "correctionStatus": 200,
+        "nextCycle": {
+          "id": "01a20457-9629-75ff-9fef-85ae6836844c",
+          "version": "AAAAAAAAhcM=",
+          "basis": "rolling",
+          "periodStart": null,
+          "periodEnd": null,
+          "dueOn": null,
+          "dueBasis": "none",
+          "noDueReason": "Running hours: the next due date is entered at completion.",
+          "daysOverdue": null,
+          "dueInDays": null,
+          "completedQuantity": 2,
+          "targetQuantity": 2,
+          "progressQuantity": 0,
+          "progressTargetQuantity": 2,
+          "percent": 100,
+          "sequence": 2,
+          "awaitingConfirmation": false
+        }
+      }
+    },
+    {
+      "id": "R04-AM08",
+      "name": "Approved workbook control and scoped current-panel search exist",
+      "result": "FAIL",
+      "detail": {
+        "text": "EQ\nEQ & FAC Asset Management\nEQ\nFAC\nFleet\nJobs\nRead-only access\nmgmt (synthetic)\nManagement\nPortal\nSign out\nEQ Fleet\n›\nSYN-QC01\nSYN-QC01 Ready for OPS\n\nQC · CICT 12 STS crane drawing family (J526A) · 0 min in current status\n\nSynthetic development fixture\n\nUpdated 2026-11-22 23:09 (Colombo)\nRefresh\nMechanisms\n3D unavailable\n\nNo verified model binding. Equipment records remain available.\n\nSelect an equipment component from Mechanisms to view its current record.\n\nSpare part status\nProjects/Special\nTechnical\nSpare part status\n\nNo major spare parts recorded in this selection.\n\nOpen in Jobs\n\nCurrent record updated 2026-11-22 23:09 (Colombo). Work history is available in Jobs.",
+        "treeDefaultOpen": false,
+        "checkboxes": [],
+        "panelSearchInputs": 0,
+        "tabs": [
+          "Spare part status",
+          "Projects/Special",
+          "Technical"
+        ]
+      }
+    },
+    {
+      "id": "R04-RESTART",
+      "name": "Correction result is persisted across fresh host startup",
+      "result": "PASS",
+      "detail": {
+        "job": {
+          "id": "01a20457-9598-7025-837f-19c90e082d0f",
+          "number": "FAC-00116",
+          "version": "AAAAAAAAhcQ=",
+          "discipline": {
+            "code": "electrical",
+            "name": "Electrical"
+          },
+          "type": {
+            "code": "inspection",
+            "name": "Inspection",
+            "icon": "inspection"
+          },
+          "name": "R04 SYN running-hours correction probe",
+          "frequency": {
+            "code": "running-hours",
+            "label": "Running hours (next due entered at completion)"
+          },
+          "quantity": 2,
+          "kind": "recurring",
+          "pic": null,
+          "mode": null,
+          "state": "active",
+          "status": "completed",
+          "flags": [],
+          "holdReason": null,
+          "currentCycle": {
+            "id": "01a20457-9629-75ff-9fef-85ae6836844c",
+            "version": "AAAAAAAAhcM=",
+            "basis": "rolling",
+            "periodStart": null,
+            "periodEnd": null,
+            "dueOn": null,
+            "dueBasis": "none",
+            "noDueReason": "Running hours: the next due date is entered at completion.",
+            "daysOverdue": null,
+            "dueInDays": null,
+            "completedQuantity": 2,
+            "targetQuantity": 2,
+            "progressQuantity": 0,
+            "progressTargetQuantity": 2,
+            "percent": 100,
+            "sequence": 2,
+            "awaitingConfirmation": false
+          },
+          "lastDoneOn": "2026-11-22",
+          "openingLastDoneOn": null,
+          "canEditLastDoneOn": false,
+          "jobPicture": null,
+          "remarks": null,
+          "origin": "user",
+          "sourceRow": null,
+          "sourceSplitIndex": null,
+          "updatedUtc": "2026-11-22T17:39:38.648Z",
+          "statusChangedUtc": "2026-11-22T17:39:38.648Z",
+          "showOnDashboard": true,
+          "doneAction": null,
+          "nextDueRequired": true,
+          "createdByProfileId": "d484dbaa-06a0-4a17-9260-884ddfc5cb50",
+          "hasProgress": true
+        },
+        "previousCycles": [
+          {
+            "id": "01a20457-9598-7a5f-afe7-d99210b880ff",
+            "sequence": 1,
+            "basis": "rolling",
+            "periodStart": null,
+            "periodEnd": null,
+            "dueOn": null,
+            "dueBasis": "none",
+            "periodOrDue": null,
+            "completedOn": "2026-11-22",
+            "completedQuantity": 2,
+            "targetQuantity": 2,
+            "workState": "completed",
+            "onTime": "noDueDate",
+            "lateDays": null,
+            "openedReason": "jobCreated",
+            "version": "AAAAAAAAhcE="
+          }
+        ]
+      }
+    }
+  ]
+}

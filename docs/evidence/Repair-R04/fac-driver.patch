@@ -1,0 +1,81 @@
+--- tmp/r04/probe.mjs
++++ tmp/repair-r04/fac.mjs
+@@ -18,12 +18,12 @@
+ const PORTAL_PORT = 5426, HOST_PORT = 5427, CDP_PORT = 9386;
+ const ORIGIN = `http://127.0.0.1:${PORTAL_PORT}`;
+ const run = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14);
+-const DB = `EqMaintenanceDisposable_R04Probe_${run}`;
++const DB = `EqMaintenanceDisposable_RepairR04Fac_${run}`;
+ const CONNECTION = `Server=(localdb)\\MSSQLLocalDB;Database=${DB};Integrated Security=true;TrustServerCertificate=true;Connect Timeout=30`;
+ const cliDll = path.join(root, 'src', 'Cict.EqMaintenance.AdminCli', 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.AdminCli.dll');
+ const hostDir = path.join(root, 'src', 'Cict.EqMaintenance.Api');
+ const hostDll = path.join(hostDir, 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.Api.dll');
+-const storage = path.join(os.tmpdir(), 'eq-r04-probe-storage-' + run); // outside the repository and the web root
++const storage = path.join(os.tmpdir(), 'eq-repair-r04-fac-storage-' + run); // outside the repository and the web root
+ const results = [];
+ const log = [];
+ function check(id, name, ok, detail = {}) { results.push({ id, name, result: ok ? 'PASS' : 'FAIL', detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${id} ${name}`); }
+@@ -164,7 +164,7 @@
+   const cyclesAfter=need(await api('GET',`/fac/jobs/${dj.id}/cycles`),200);
+   const dailyEvidence={today,yesterday,jobId:dj.id,cycleBefore:cycle,request:correctionBody,response:correction,after:dailyAfter,cycles:cyclesAfter};
+   fs.writeFileSync(path.join(outDir,'daily-correction.json'),JSON.stringify(dailyEvidence,null,2));
+-  check('R04-DATE','A correction cannot leave yesterday work completing today daily cycle',correction.status>=400,{status:correction.status,jobStatus:dailyAfter.job.status,currentCycle:dailyAfter.job.currentCycle,correctedCycle:cyclesAfter.items.find(x=>x.id===cycle.id)});
++  check('R04-DATE','A correction cannot leave yesterday work completing today daily cycle',correction.status===422&&correction.body?.code==='date_outside_cycle'&&cyclesAfter.items.find(x=>x.id===cycle.id)?.completedOn===today&&!dailyAfter.timeline.some(x=>x.entry==='correction'),{status:correction.status,jobStatus:dailyAfter.job.status,currentCycle:dailyAfter.job.currentCycle,correctedCycle:cyclesAfter.items.find(x=>x.id===cycle.id)});
+   await go('/fac/jobs/'+dj.id);await shot('daily-date-after-correction');
+ 
+   const runningJob=await create('R04 SYN running-hours correction probe',running,2);
+@@ -178,14 +178,35 @@
+   const adminComplete=await api('POST',`/admin/fac/cycles/${cc.id}/corrections`,runningBody);
+   const runningAfter=need(await api('GET',`/fac/jobs/${rj.id}`),200);
+   fs.writeFileSync(path.join(outDir,'running-hours-correction.json'),JSON.stringify({jobId:rj.id,normalNoDue,request:runningBody,response:adminComplete,after:runningAfter},null,2));
+-  check('R04-DUE','Admin correction completion preserves running-hours next-due requirement',adminComplete.status>=400,{normalStatus:normalNoDue.status,normalCode:normalNoDue.body?.code,correctionStatus:adminComplete.status,nextCycle:runningAfter.job.currentCycle});
+-  await go('/fac/jobs/'+rj.id);await shot('running-hours-after-correction');
++  check('R04-DUE','Admin correction completion preserves running-hours next-due requirement',adminComplete.status===422&&adminComplete.body?.code==='next_due_required'&&normalNoDue.status===422&&runningAfter.job.currentCycle.progressQuantity===1&&!runningAfter.previousCycles.length&&!runningAfter.timeline.some(x=>x.entry==='correction'),{normalStatus:normalNoDue.status,normalCode:normalNoDue.body?.code,correctionStatus:adminComplete.status,nextCycle:runningAfter.job.currentCycle});
++  await go('/fac/jobs/'+rj.id);
++  await b.clickText('summary','Correct the current cycle');
++  await set('Update',partial.update.id,'document.querySelector(".fac-correct")');
++  await set('New quantity','2','document.querySelector(".fac-correct")');
++  await b.clickText('.fac-correct label.admin-check','Complete');
++  await waitFor("document.querySelector('.fac-correct input[required][type=date]')");
++  await set('Reason (required)','Verified running-hours work','document.querySelector(".fac-correct")');
++  const tomorrow=new Date(Date.parse(today+'T12:00:00Z')+86400000).toISOString().slice(0,10);
++  await set('Next due date',today,'document.querySelector(".fac-correct")');
++  await b.clickText('button','Save correction');
++  const rejected=await waitFor("document.body.innerText.includes('after the effective completion date')");
++  check('REPAIR-R04-DUE-UI-REJECT','The Admin form displays the server refusal for a due date on the effective completion date',rejected);
++  await set('Next due date',tomorrow,'document.querySelector(".fac-correct")');
++  await shot('running-hours-admin-next-due');
++  await b.clickText('button','Save correction');
++  await waitFor("document.body.innerText.includes('Admin correction of cycle')");
++  const successful=need(await api('GET','/fac/jobs/'+rj.id),200);
++  check('REPAIR-R04-DUE-UI-PASS','Admin form saves the audited correction and due date on its successor',
++    successful.previousCycles[0]?.completedOn===today&&successful.job.currentCycle.dueOn===tomorrow&&successful.job.currentCycle.dueBasis==='enteredAtCompletion'
++    &&successful.timeline.some(x=>x.entry==='correction'&&x.items.some(i=>i.field==='nextDueOn'&&i.after===tomorrow)),{completion:successful.previousCycles[0],successor:successful.job.currentCycle});
++  fs.writeFileSync(path.join(outDir,'running-hours-valid-correction.json'),JSON.stringify(successful,null,2));
++  await shot('running-hours-after-correction');
+ 
+   // Exact current UI inventory for AM08, without substituting synthetic component history.
+   const fleet=need(await api('GET','/fleet'),200);
+   const qc=fleet.groups.flatMap(x=>x.items).find(x=>x.code==='SYN-QC01');
+   await signIn('mgmt','/eq/equipment/'+qc.id);
+-  await waitFor("document.querySelector('.current-panel')");
++  await waitFor("document.querySelector('.current-panel input[type=search]') && document.querySelector('.workbook-filter input')");
+   const inventory=await b.eval(`(()=>({text:document.body.innerText,treeDefaultOpen:document.querySelector('.mechanism-drawer')?.open,checkboxes:[...document.querySelectorAll('input[type=checkbox]')].map(x=>({label:x.closest('label')?.textContent,checked:x.checked})),panelSearchInputs:document.querySelectorAll('.current-panel input[type=search]').length,tabs:[...document.querySelectorAll('.current-tabs button')].map(x=>x.textContent)}))()`);
+   fs.writeFileSync(path.join(outDir,'equipment-ui-inventory.json'),JSON.stringify(inventory,null,2));
+   check('R04-AM08','Approved workbook control and scoped current-panel search exist',inventory.checkboxes.some(x=>/Excel items only/i.test(x.label??'')&&x.checked)&&inventory.panelSearchInputs>0,inventory);
+@@ -197,13 +218,13 @@
+   await signIn('admin','/fac/jobs/'+rj.id);
+   const persisted=need(await api('GET',`/fac/jobs/${rj.id}`),200);
+   fs.writeFileSync(path.join(outDir,'after-host-restart.json'),JSON.stringify(persisted,null,2));
+-  check('R04-RESTART','Correction result is persisted across fresh host startup',persisted.job.id===rj.id&&persisted.previousCycles.length>0,{job:persisted.job,previousCycles:persisted.previousCycles});
++  check('R04-RESTART','Correction result is persisted across fresh host startup',persisted.job.id===rj.id&&persisted.previousCycles[0]?.completedOn===today&&persisted.job.currentCycle.dueOn===tomorrow,{job:persisted.job,previousCycles:persisted.previousCycles});
+ 
+ } catch(e){if(browser){await browser.screenshot(path.join(outDir,'failure.png'),{fullPage:true});fs.writeFileSync(path.join(outDir,'failure-state.txt'),await browser.eval('document.body.innerText'));}check('X','Walkthrough aborted',false,{error:String(e.message).slice(0,1800)});}
+ finally {
+  if(browser)await browser.close();portal.close();if(host){host.kill();await new Promise(r=>setTimeout(r,1500));}
+  try{cli('drop');summary.dropped=true;}catch(e){summary.dropped=false;summary.dropError=String(e.message).slice(0,200);}
+- const resolved=path.resolve(storage);if(!resolved.startsWith(path.resolve(os.tmpdir())+path.sep)||!path.basename(resolved).startsWith('eq-r04-probe-storage-'))throw new Error('Unsafe cleanup target');
++ const resolved=path.resolve(storage);if(!resolved.startsWith(path.resolve(os.tmpdir())+path.sep)||!path.basename(resolved).startsWith('eq-repair-r04-fac-storage-'))throw new Error('Unsafe cleanup target');
+  fs.rmSync(resolved,{recursive:true,force:true});summary.storageRemoved=!fs.existsSync(storage);
+  fs.writeFileSync(path.join(outDir,'result.json'),JSON.stringify({generatedUtc:new Date().toISOString(),summary,cli:log,results},null,2));
+  const failed=results.filter(r=>r.result==='FAIL').length;console.log(`${results.length-failed}/${results.length} PASS; database dropped: ${summary.dropped}`);process.exit(failed?1:0);

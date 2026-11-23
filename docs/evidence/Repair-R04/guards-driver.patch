@@ -1,0 +1,59 @@
+--- tmp/r04/resume-guards.mjs
++++ tmp/repair-r04/guards.mjs
+@@ -18,12 +18,12 @@
+ const PORTAL_PORT = 5430, HOST_PORT = 5431, CDP_PORT = 9390;
+ const ORIGIN = `http://127.0.0.1:${PORTAL_PORT}`;
+ const run = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14);
+-const DB = `EqMaintenanceDisposable_R04Guard_${run}`;
++const DB = `EqMaintenanceDisposable_RepairR04Guard_${run}`;
+ const CONNECTION = `Server=(localdb)\\MSSQLLocalDB;Database=${DB};Integrated Security=true;TrustServerCertificate=true;Connect Timeout=30`;
+ const cliDll = path.join(root, 'src', 'Cict.EqMaintenance.AdminCli', 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.AdminCli.dll');
+ const hostDir = path.join(root, 'src', 'Cict.EqMaintenance.Api');
+ const hostDll = path.join(hostDir, 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.Api.dll');
+-const storage = path.join(os.tmpdir(), 'eq-r04-guard-storage-' + run); // outside the repository and the web root
++const storage = path.join(os.tmpdir(), 'eq-repair-r04-guard-storage-' + run); // outside the repository and the web root
+ const results = [];
+ const log = [];
+ function check(id, name, ok, detail = {}) { results.push({ id, name, result: ok ? 'PASS' : 'FAIL', detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${id} ${name}`); }
+@@ -170,7 +170,17 @@
+   const bindings=need(await api('GET',`/admin/equipment/${qc.id}/scene-binding`),200);
+   const bindingEvidence={equipmentId:qc.id,association:unassigned.modelAssociation,baseline:active.bindingId,draft:draft.bindingId,validatedNow,activateStale,scene,bindings:bindings.map(x=>({id:x.id,status:x.status,version:x.version}))};
+   fs.writeFileSync(path.join(outDir,'stale-model-binding.json'),JSON.stringify(bindingEvidence,null,2));
+-  check('R04-VIS05','A validated draft cannot become active after its model association is removed',activateStale.status>=400,bindingEvidence);
++  check('R04-VIS05','A validated draft cannot become active after its model association is removed',activateStale.status===422&&activateStale.body?.code==='model_not_verified'&&bindings.some(x=>x.id===active.bindingId&&x.status==='active')&&bindings.some(x=>x.id===draft.bindingId&&x.status==='draft'&&x.version===draft.version),bindingEvidence);
++
++  need(await api('POST',`/admin/equipment/${qc.id}/model-association`,
++    {equipmentModelId:v1.equipmentModelId,note:'Restore original reviewed synthetic family',version:unassigned.version}),200);
++  const activateKey=crypto.randomUUID();
++  const replies=await Promise.all([1,2].map(()=>api('POST',`/admin/equipment/${qc.id}/scene-binding/activate`,
++    {bindingId:draft.bindingId,version:draft.version},activateKey)));
++  const restored=need(await api('GET',`/equipment/${qc.id}/scene`),200);
++  check('REPAIR-R04-VIS05-PASS','After restoring the verified family, activation and its retry return the same binding and supersede the baseline once',
++    replies.every(r=>r.status===200&&r.body.bindingId===draft.bindingId&&r.body.superseded===active.bindingId)&&restored.bindingId===draft.bindingId,
++    {results:replies,activeBinding:restored.bindingId,positionBindings:restored.entries.filter(x=>x.partPositionId).length});
+ 
+   // Running-hours due date must be after the actual cycle completion date even when updates are not entered in date order.
+   const runningJob=await create('R04 SYN running-hours date-order probe',running,2);
+@@ -183,13 +193,19 @@
+   const response=await api('POST',`/fac/jobs/${rj.id}/progress`,request);
+   const after=need(await api('GET',`/fac/jobs/${rj.id}`),200);
+   fs.writeFileSync(path.join(outDir,'running-hours-effective-completion.json'),JSON.stringify({today,yesterday,firstUpdate:partial.update,request,response,after},null,2));
+-  check('R04-DUE-ORDER','Running-hours due date must be after the persisted completion date',response.status>=400||after.job.currentCycle.dueOn>after.previousCycles[0]?.completedOn,{status:response.status,code:response.body?.code,lastDoneOn:after.job.lastDoneOn,nextDueOn:after.job.currentCycle.dueOn,completedOn:after.previousCycles[0]?.completedOn});
+-
++  check('R04-DUE-ORDER','Running-hours due date must be after the persisted completion date',response.status===422&&response.body?.code==='next_due_required'&&!after.previousCycles.length&&after.job.currentCycle.progressQuantity===1,{status:response.status,code:response.body?.code,lastDoneOn:after.job.lastDoneOn,nextDueOn:after.job.currentCycle.dueOn,completedOn:after.previousCycles[0]?.completedOn});
++
++  const tomorrow=new Date(Date.parse(today+'T12:00:00Z')+86400000).toISOString().slice(0,10);
++  const good=need(await api('POST',`/fac/jobs/${rj.id}/progress`,{...request,nextDueOn:tomorrow}),201);
++  const persisted=need(await api('GET',`/fac/jobs/${rj.id}`),200);
++  check('REPAIR-R04-DUE-ORDER-PASS','A backdated final update keeps the latest persisted work date and a strictly later successor due date',
++    persisted.previousCycles[0]?.completedOn===today&&good.job.currentCycle.dueOn===tomorrow&&good.job.currentCycle.dueBasis==='enteredAtCompletion',
++    {completion:persisted.previousCycles[0],successor:good.job.currentCycle});
+ } catch(e){if(browser){await browser.screenshot(path.join(outDir,'failure.png'),{fullPage:true});fs.writeFileSync(path.join(outDir,'failure-state.txt'),await browser.eval('document.body.innerText'));}check('X','Walkthrough aborted',false,{error:String(e.message).slice(0,1800)});}
+ finally {
+  if(browser)await browser.close();portal.close();if(host){host.kill();await new Promise(r=>setTimeout(r,1500));}
+  try{cli('drop');summary.dropped=true;}catch(e){summary.dropped=false;summary.dropError=String(e.message).slice(0,200);}
+- const resolved=path.resolve(storage);if(!resolved.startsWith(path.resolve(os.tmpdir())+path.sep)||!path.basename(resolved).startsWith('eq-r04-guard-storage-'))throw new Error('Unsafe cleanup target');
++ const resolved=path.resolve(storage);if(!resolved.startsWith(path.resolve(os.tmpdir())+path.sep)||!path.basename(resolved).startsWith('eq-repair-r04-guard-storage-'))throw new Error('Unsafe cleanup target');
+  fs.rmSync(resolved,{recursive:true,force:true});summary.storageRemoved=!fs.existsSync(storage);
+  fs.writeFileSync(path.join(outDir,'result.json'),JSON.stringify({generatedUtc:new Date().toISOString(),summary,cli:log,results},null,2));
+  const failed=results.filter(r=>r.result==='FAIL').length;console.log(`${results.length-failed}/${results.length} PASS; database dropped: ${summary.dropped}`);process.exit(failed?1:0);

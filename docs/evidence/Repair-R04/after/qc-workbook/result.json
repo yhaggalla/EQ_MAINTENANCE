@@ -1,0 +1,423 @@
+{
+  "generatedUtc": "2026-11-23T03:43:31.753Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_RepairR04Workbook_20261123034209",
+    "ports": {
+      "portal": 5416,
+      "host": 5417
+    },
+    "browser": "Chrome/158.0.8127.36",
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "promote-scene-assets",
+      "exit": 0
+    },
+    {
+      "command": "promote-scene-assets",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "S1",
+      "name": "Registered J526A v1 promoted to protected storage by checksum; repeat promotion is a no-op",
+      "result": "PASS",
+      "detail": {
+        "version": "01a2067f-9e19-7eb4-882a-daf714ec7119",
+        "items": [
+          {
+            "role": "asset",
+            "sha256": "42c80699978385c65613530b47c66e60cf32883fdc8f388469534ffa6c76c6cc",
+            "bytes": 4195796
+          },
+          {
+            "role": "manifest",
+            "sha256": "d6ffea7d2652a37a29c9b018f02dd8291f336fcba4bac5c1fab5855e1d7c37ad",
+            "bytes": 628692
+          }
+        ]
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B1",
+      "name": "Admin validate/activate binds SYN-QC01 and SYN-QC02 by exact keys; shared node keys resolve to disjoint equipment-specific positions",
+      "result": "PASS",
+      "detail": {
+        "sharedNodeKeys": 388,
+        "binding_QC01": {
+          "exactKeyProposals": 388,
+          "hotspots": 12,
+          "noVisual": 0
+        },
+        "binding_QC02": {
+          "exactKeyProposals": 388,
+          "hotspots": 12,
+          "noVisual": 0
+        }
+      }
+    },
+    {
+      "id": "AM08-DEFAULT-desktop",
+      "name": "Saved Flat and removed tabs open in 3D with a collapsed workbook tree and spare search",
+      "result": "PASS",
+      "detail": {
+        "leafCount": 400,
+        "top": [
+          "m-trolley",
+          "m-mhouse",
+          "m-gantry",
+          "m-boom-apex"
+        ],
+        "unlisted": 0,
+        "refs": 184,
+        "tabs": [
+          "Spare part status",
+          "Projects/Special",
+          "Technical"
+        ],
+        "active": "Spare part status",
+        "collapsed": true
+      }
+    },
+    {
+      "id": "AM08-TREE-desktop",
+      "name": "Workbook mechanism order and filter expose all 400 Excel rows and retain other recorded items",
+      "result": "PASS",
+      "detail": {
+        "all": {
+          "leafCount": 572,
+          "top": [
+            "m-trolley",
+            "m-mhouse",
+            "m-gantry",
+            "m-boom-apex",
+            "m-systems"
+          ],
+          "unlisted": 172,
+          "refs": 184,
+          "tabs": [
+            "Spare part status",
+            "Projects/Special",
+            "Technical"
+          ],
+          "active": "Spare part status",
+          "collapsed": false
+        },
+        "filtered": {
+          "leafCount": 400,
+          "top": [
+            "m-trolley",
+            "m-mhouse",
+            "m-gantry",
+            "m-boom-apex"
+          ],
+          "unlisted": 0,
+          "refs": 184,
+          "tabs": [
+            "Spare part status",
+            "Projects/Special",
+            "Technical"
+          ],
+          "active": "Spare part status",
+          "collapsed": false
+        }
+      }
+    },
+    {
+      "id": "AM09-GROUP-desktop",
+      "name": "Selecting a workbook subassembly updates the URL, breadcrumb, bound highlights and equipment history link",
+      "result": "PASS",
+      "detail": {
+        "selectedKeys": [
+          "trolley.wheel.ls-b.1",
+          "trolley.wheel.ws-b.1",
+          "trolley.wheel.ws-a.1",
+          "trolley.wheel.ls-a.1",
+          "trolley.wheel-bearing.1",
+          "trolley.wheel-bearing.2",
+          "trolley.wheel-bearing.3",
+          "trolley.wheel-bearing.4",
+          "trolley.frame"
+        ],
+        "crumbs": [
+          "SYN-QC01",
+          "Trolley",
+          "Trolley",
+          "Trolley wheel"
+        ],
+        "href": "/eq-maintenance/eq/jobs/special/history?equipment=01a2067f-d528-702c-8db2-2d76153bbca0",
+        "groupUrl": "s-trolley-trolley-trolley-wheel",
+        "hasWriterAction": false,
+        "fits": true
+      }
+    },
+    {
+      "id": "AM08-SPARE-desktop",
+      "name": "Spare-parts search matches the recorded serial inside the selected group",
+      "result": "PASS",
+      "detail": {
+        "count": 1
+      }
+    },
+    {
+      "id": "AM08-SPECIAL-desktop",
+      "name": "Special search matches one in-group job and never exposes work from another group or crane",
+      "result": "PASS",
+      "detail": {
+        "jobs": "Search projects and special jobs\nEQJ-2026-000001\n\nSynthetic R04 alpha wheel survey\n\npending\n\nPlanned date not recorded"
+      }
+    },
+    {
+      "id": "AM08-TECHNICAL-desktop",
+      "name": "Technical search filters the visible group records to the matching recorded position",
+      "result": "PASS",
+      "detail": {
+        "technical": "Search technical records\nComponent positions\nTrolley wheel 01 · Workbook row 9\nTrolley Wheel Bearing 01 · Workbook row 13\nSpecifications\nSize\n630 x 75 (tread dia 630, flange dia 680, tread width 100 for the 75 rail head) · visually_read_from_drawing\n\nZT2-015022 p.1: 630 x 75 (tread dia 630, flange dia 680, tread width 100 for the 75 rail head) · visually_read_from_drawing\n\nHub\nBore dia 270 J7; hub width 166 +/-0.1; rim 152 +/-0.1 · visually_read_from_drawing\n\nZT2-015022 p.1: Bore dia 270 J7; hub width 166 +/-0.1; rim 152 +/-0.1 · visually_read_from_drawing\n\nMaterial\n42CrMo, 296.5 kg · visually_read_from_drawing\n\nZT2-015022 p.1: 42CrMo, 296.5 kg · visually_read_from_drawing\n\nHardness\nTread HRC 50-56; hardened depth >= 15 mm, >= HRC 35 at 15 mm · visually_read_from_drawing\n\nZT2-015022 p.1: Tread HRC 50-56; hardened depth >= 15 mm, >= HRC 35 at 15 mm · visually_read_from_drawing\n\nInspection\nUT to ASTM A504-C; forging to GB12361-90 / GB12362-90 · visually_read_from_drawing\n\nZT2-015022 p.1: UT to ASTM A504-C; forging to GB12361-90 / GB12362-90 · visually_read_from_drawing\n\nWheels\n4 per trolley, wheel assembly J526A220401 (56.7 kg), dia 320 / tread dia 260, on the A75 trolley rail; 1050 apart on each rail · visually_read_from_drawing\n\nJ526A2200 p.1: 4 per trolley, wheel assembly J526A220401 (56.7 kg), dia 320 / tread dia 260, on the A75 trolley rail; 1050 apart on each rail · visually_read_from_drawing"
+      }
+    },
+    {
+      "id": "AM08-NO-MATCH-desktop",
+      "name": "Each tab reports a scoped empty result and excludes results from other scopes",
+      "result": "PASS",
+      "detail": {
+        "noSpare": true,
+        "noSpecial": true,
+        "noTechnical": true
+      }
+    },
+    {
+      "id": "AM09-PART-desktop",
+      "name": "Group drill-down selects the installed position and routes to exact Jobs history",
+      "result": "PASS",
+      "detail": {
+        "url": "view=flat&part=01a2067f-d711-70a7-ad04-dc30e31a6bfe",
+        "partLink": "/eq-maintenance/eq/jobs/special/history?equipment=01a2067f-d528-702c-8db2-2d76153bbca0&scope=part&target=01a2067f-d711-70a7-ad04-dc30e31a6bfe",
+        "returnedToSpare": true
+      }
+    },
+    {
+      "id": "AM09-RELOAD-desktop",
+      "name": "A saved workbook-group link reloads to the same group with Excel items only checked",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "HIS06-GROUP-desktop",
+      "name": "Open in Jobs from the workbook group opens the selected equipment history",
+      "result": "PASS",
+      "detail": {
+        "historyParams": "equipment=01a2067f-d528-702c-8db2-2d76153bbca0"
+      }
+    },
+    {
+      "id": "AM08-DEFAULT-phone",
+      "name": "Saved Flat and removed tabs open in 3D with a collapsed workbook tree and spare search",
+      "result": "PASS",
+      "detail": {
+        "leafCount": 400,
+        "top": [
+          "m-trolley",
+          "m-mhouse",
+          "m-gantry",
+          "m-boom-apex"
+        ],
+        "unlisted": 0,
+        "refs": 184,
+        "tabs": [
+          "Spare part status",
+          "Projects/Special",
+          "Technical"
+        ],
+        "active": "Spare part status",
+        "collapsed": true
+      }
+    },
+    {
+      "id": "AM08-TREE-phone",
+      "name": "Workbook mechanism order and filter expose all 400 Excel rows and retain other recorded items",
+      "result": "PASS",
+      "detail": {
+        "all": {
+          "leafCount": 572,
+          "top": [
+            "m-trolley",
+            "m-mhouse",
+            "m-gantry",
+            "m-boom-apex",
+            "m-systems"
+          ],
+          "unlisted": 172,
+          "refs": 184,
+          "tabs": [
+            "Spare part status",
+            "Projects/Special",
+            "Technical"
+          ],
+          "active": "Spare part status",
+          "collapsed": false
+        },
+        "filtered": {
+          "leafCount": 400,
+          "top": [
+            "m-trolley",
+            "m-mhouse",
+            "m-gantry",
+            "m-boom-apex"
+          ],
+          "unlisted": 0,
+          "refs": 184,
+          "tabs": [
+            "Spare part status",
+            "Projects/Special",
+            "Technical"
+          ],
+          "active": "Spare part status",
+          "collapsed": false
+        }
+      }
+    },
+    {
+      "id": "AM09-GROUP-phone",
+      "name": "Selecting a workbook subassembly updates the URL, breadcrumb, bound highlights and equipment history link",
+      "result": "PASS",
+      "detail": {
+        "selectedKeys": [
+          "trolley.wheel.ls-b.1",
+          "trolley.wheel.ws-b.1",
+          "trolley.wheel.ws-a.1",
+          "trolley.wheel.ls-a.1",
+          "trolley.wheel-bearing.1",
+          "trolley.wheel-bearing.2",
+          "trolley.wheel-bearing.3",
+          "trolley.wheel-bearing.4",
+          "trolley.frame"
+        ],
+        "crumbs": [
+          "SYN-QC01",
+          "Trolley",
+          "Trolley",
+          "Trolley wheel"
+        ],
+        "href": "/eq-maintenance/eq/jobs/special/history?equipment=01a2067f-d528-702c-8db2-2d76153bbca0",
+        "groupUrl": "s-trolley-trolley-trolley-wheel",
+        "hasWriterAction": false,
+        "fits": true
+      }
+    },
+    {
+      "id": "AM08-SPARE-phone",
+      "name": "Spare-parts search matches the recorded serial inside the selected group",
+      "result": "PASS",
+      "detail": {
+        "count": 1
+      }
+    },
+    {
+      "id": "AM08-SPECIAL-phone",
+      "name": "Special search matches one in-group job and never exposes work from another group or crane",
+      "result": "PASS",
+      "detail": {
+        "jobs": "Search projects and special jobs\nEQJ-2026-000001\n\nSynthetic R04 alpha wheel survey\n\npending\n\nPlanned date not recorded"
+      }
+    },
+    {
+      "id": "AM08-TECHNICAL-phone",
+      "name": "Technical search filters the visible group records to the matching recorded position",
+      "result": "PASS",
+      "detail": {
+        "technical": "Search technical records\nComponent positions\nTrolley wheel 01 · Workbook row 9\nTrolley Wheel Bearing 01 · Workbook row 13\nSpecifications\nSize\n630 x 75 (tread dia 630, flange dia 680, tread width 100 for the 75 rail head) · visually_read_from_drawing\n\nZT2-015022 p.1: 630 x 75 (tread dia 630, flange dia 680, tread width 100 for the 75 rail head) · visually_read_from_drawing\n\nHub\nBore dia 270 J7; hub width 166 +/-0.1; rim 152 +/-0.1 · visually_read_from_drawing\n\nZT2-015022 p.1: Bore dia 270 J7; hub width 166 +/-0.1; rim 152 +/-0.1 · visually_read_from_drawing\n\nMaterial\n42CrMo, 296.5 kg · visually_read_from_drawing\n\nZT2-015022 p.1: 42CrMo, 296.5 kg · visually_read_from_drawing\n\nHardness\nTread HRC 50-56; hardened depth >= 15 mm, >= HRC 35 at 15 mm · visually_read_from_drawing\n\nZT2-015022 p.1: Tread HRC 50-56; hardened depth >= 15 mm, >= HRC 35 at 15 mm · visually_read_from_drawing\n\nInspection\nUT to ASTM A504-C; forging to GB12361-90 / GB12362-90 · visually_read_from_drawing\n\nZT2-015022 p.1: UT to ASTM A504-C; forging to GB12361-90 / GB12362-90 · visually_read_from_drawing\n\nWheels\n4 per trolley, wheel assembly J526A220401 (56.7 kg), dia 320 / tread dia 260, on the A75 trolley rail; 1050 apart on each rail · visually_read_from_drawing\n\nJ526A2200 p.1: 4 per trolley, wheel assembly J526A220401 (56.7 kg), dia 320 / tread dia 260, on the A75 trolley rail; 1050 apart on each rail · visually_read_from_drawing"
+      }
+    },
+    {
+      "id": "AM08-NO-MATCH-phone",
+      "name": "Each tab reports a scoped empty result and excludes results from other scopes",
+      "result": "PASS",
+      "detail": {
+        "noSpare": true,
+        "noSpecial": true,
+        "noTechnical": true
+      }
+    },
+    {
+      "id": "AM09-PART-phone",
+      "name": "Group drill-down selects the installed position and routes to exact Jobs history",
+      "result": "PASS",
+      "detail": {
+        "url": "view=flat&part=01a2067f-d711-70a7-ad04-dc30e31a6bfe",
+        "partLink": "/eq-maintenance/eq/jobs/special/history?equipment=01a2067f-d528-702c-8db2-2d76153bbca0&scope=part&target=01a2067f-d711-70a7-ad04-dc30e31a6bfe",
+        "returnedToSpare": true
+      }
+    },
+    {
+      "id": "AM09-RELOAD-phone",
+      "name": "A saved workbook-group link reloads to the same group with Excel items only checked",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "HIS06-GROUP-phone",
+      "name": "Open in Jobs from the workbook group opens the selected equipment history",
+      "result": "PASS",
+      "detail": {
+        "historyParams": "equipment=01a2067f-d528-702c-8db2-2d76153bbca0"
+      }
+    }
+  ],
+  "counters": {
+    "binding_QC01": {
+      "exactKeyProposals": 388,
+      "hotspots": 12,
+      "noVisual": 0
+    },
+    "binding_QC02": {
+      "exactKeyProposals": 388,
+      "hotspots": 12,
+      "noVisual": 0
+    }
+  },
+  "narrative": [
+    "AdminCli registered cict-j526a-sts-scene v1 (status validated) and promoted its GLB (4195796 bytes) and manifest into the protected store; a second promotion changed nothing.",
+    "Admin validated and activated bindings for SYN-QC01 and SYN-QC02 against version 1 through the Admin API. 388 node keys are bound on both; every one resolves to a different position ID on each crane."
+  ]
+}

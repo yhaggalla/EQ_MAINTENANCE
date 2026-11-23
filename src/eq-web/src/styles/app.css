@@ -61,6 +61,10 @@
 .mechanism-drawer ul { margin: 0; list-style: none; padding-left: 1rem; }
 .tree-choice { font: inherit; padding: .4rem; border: 0; background: none; color: var(--navy-800); text-align: left; cursor: pointer; border-radius: .3rem; }
 .tree-choice[aria-current='true'] { background: #e3eef7; font-weight: 700; }
+.workbook-filter { margin-block: .6rem; }
+.tree-workbook-reference { display: inline-block; padding: .4rem; }
+.technical-fact { display: contents; }
+.technical-components { padding-inline-start: 1.2rem; }
 .equipment-record-view { min-height: 470px; background: #e7eef4; border: 1px solid var(--border); border-radius: .75rem; padding: 2rem; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; }
 .equipment-record-view > .type-thumbnail { width: min(100%, 330px); height: 200px; opacity: .8; }
 .equipment-record-view h2 { font-size: 1.1rem; }

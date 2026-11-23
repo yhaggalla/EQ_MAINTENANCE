@@ -23,7 +23,9 @@ public static class DashboardEndpoints
         fleet.MapGet("/equipment/{id:guid}/current-state/{tab}", (Guid id, string tab, HttpContext c, FleetRead s, EqRequestContext eq) => WorkEndpoints.Query(c, ["scope", "targetId"], async () =>
         {
             var resolved = await eq.ResolveAsync(c.User, c.RequestAborted);
-            return await s.CurrentAsync(id, WorkEndpoints.Str(c, "scope") ?? "equipment", WorkEndpoints.GuidParam(c, "targetId"), tab, resolved.Features.Contains(EqFeatures.EqJobsView), c.RequestAborted);
+            var scope = WorkEndpoints.Str(c, "scope") ?? "equipment";
+            return await s.CurrentAsync(id, scope, scope == "group" ? null : WorkEndpoints.GuidParam(c, "targetId"),
+                scope == "group" ? WorkEndpoints.Str(c, "targetId") : null, tab, resolved.Features.Contains(EqFeatures.EqJobsView), c.RequestAborted);
         }));
         // P10 (API_CONTRACT s4.11): viewer binding and the protected model asset/manifest under the same eq.fleet.view policy.
         fleet.MapGet("/equipment/{id:guid}/scene", (Guid id, HttpContext c, Cict.EqMaintenance.Infrastructure.Files.SceneRead s) => WorkEndpoints.Query(c, [], () => s.EquipmentSceneAsync(id, c.RequestAborted)));

@@ -13,5 +13,6 @@
   <ItemGroup>
     <!-- P08B: the normalised facility job list is bundled read-only for the Admin import (DATA_CONTRACT s12, s17.9; checksum recorded per batch). -->
     <EmbeddedResource Include="..\..\documents\prompt-pack\reference\fac-job-list.json" LogicalName="Cict.EqMaintenance.FacJobList.json" />
+    <EmbeddedResource Include="..\..\assets\reference\qc-component-hierarchy.json" LogicalName="Cict.EqMaintenance.QcWorkbook.json" />
   </ItemGroup>
 </Project>
