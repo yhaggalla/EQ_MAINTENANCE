@@ -1,0 +1,194 @@
+{
+  "generatedUtc": "2026-11-23T21:26:42.024Z",
+  "webroot": "F:/CODEX/EQ_MAINTENANCE/tmp/repair-u2b/out/webroot-baseline",
+  "summary": {
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "results": [
+    {
+      "id": "B1",
+      "name": "A TV-mode switch keeps the row at each lane's top edge (row height changes)",
+      "result": "FAIL",
+      "detail": {
+        "rowH0": 112,
+        "rowH1": 153.59375,
+        "t0": [
+          {
+            "id": "01a20a4d-61f6-7eff-9ab6-9b963cd45cdc",
+            "fraction": 0.741
+          },
+          {
+            "id": "01a20a4d-6239-72cd-9d28-89a6c3e03661",
+            "fraction": 0.741
+          },
+          {
+            "id": "01a20a4d-63bd-775c-bcb9-98c86f4fc265",
+            "fraction": 0.741
+          }
+        ],
+        "t1": [
+          {
+            "id": "01a20a4d-61f6-7eff-9ab6-9b963cd45cdc",
+            "fraction": 0.54
+          },
+          {
+            "id": "01a20a4d-6239-72cd-9d28-89a6c3e03661",
+            "fraction": 0.54
+          },
+          {
+            "id": "01a20a4d-63bd-775c-bcb9-98c86f4fc265",
+            "fraction": 0.54
+          }
+        ]
+      }
+    },
+    {
+      "id": "B2",
+      "name": "A refresh with changed data keeps the row at each lane's top edge",
+      "result": "PASS",
+      "detail": {
+        "changed": [
+          {
+            "id": "01a20a4d-63bd-775c-bcb9-98c86f4fc265",
+            "status": 201
+          },
+          {
+            "id": "01a20a4d-61f6-7eff-9ab6-9b963cd45cdc",
+            "status": 201
+          },
+          {
+            "id": "01a20a4d-63b6-79d6-a9af-55120ede7623",
+            "status": 201
+          }
+        ],
+        "before": [
+          {
+            "id": "01a20a4d-61f6-7eff-9ab6-9b963cd45cdc",
+            "fraction": 0.54
+          },
+          {
+            "id": "01a20a4d-6239-72cd-9d28-89a6c3e03661",
+            "fraction": 0.54
+          },
+          {
+            "id": "01a20a4d-63bd-775c-bcb9-98c86f4fc265",
+            "fraction": 0.54
+          }
+        ],
+        "after": [
+          {
+            "id": "01a20a4d-61f6-7eff-9ab6-9b963cd45cdc",
+            "fraction": 0.54
+          },
+          {
+            "id": "01a20a4d-6239-72cd-9d28-89a6c3e03661",
+            "fraction": 0.54
+          },
+          {
+            "id": "01a20a4d-63bd-775c-bcb9-98c86f4fc265",
+            "fraction": 0.54
+          }
+        ],
+        "rows": 114
+      }
+    },
+    {
+      "id": "B3",
+      "name": "A short filtered lane shows each job once (no visible loop copy) and does not move",
+      "result": "FAIL",
+      "detail": {
+        "search": "Caisson joint Inspection",
+        "short": [
+          {
+            "rows": 0,
+            "fits": true,
+            "flag": false,
+            "copyShown": false,
+            "visibleIds": []
+          },
+          {
+            "rows": 0,
+            "fits": true,
+            "flag": false,
+            "copyShown": false,
+            "visibleIds": []
+          },
+          {
+            "rows": 1,
+            "fits": true,
+            "flag": false,
+            "copyShown": true,
+            "visibleIds": [
+              "01a20a4d-63bd-775c-bcb9-98c86f4fc265",
+              "01a20a4d-63bd-775c-bcb9-98c86f4fc265"
+            ]
+          }
+        ],
+        "s0": [
+          0,
+          0,
+          0
+        ],
+        "s1": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "B4",
+      "name": "Reduced motion: the wheel moves the hovered lane by one whole page and back",
+      "result": "FAIL",
+      "detail": {
+        "viewH": 392,
+        "r0": [
+          0,
+          0,
+          0
+        ],
+        "r1": [
+          0,
+          120,
+          0
+        ],
+        "r2": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "B5",
+      "name": "Hover pauses the lanes and leaving resumes them",
+      "result": "PASS",
+      "detail": {
+        "p0": [
+          36,
+          36,
+          36
+        ],
+        "p1": [
+          36,
+          36,
+          36
+        ],
+        "p2": [
+          67,
+          67,
+          67
+        ]
+      }
+    },
+    {
+      "id": "Z1",
+      "name": "No browser exceptions",
+      "result": "PASS",
+      "detail": {
+        "errors": []
+      }
+    }
+  ]
+}

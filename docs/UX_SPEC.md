@@ -527,3 +527,10 @@ Registered from the cleaned tree; see D-237..D-240. **EQ Fleet:** active cards s
 - FAC status chips use the prototype icons (Overdue: octagon with a cross; In progress: clock; Due soon: flag). The FAC Dashboard TV mode button uses the FAC gold accent.
 - The crane panel keeps one search term per selection and tab, as the prototype does; switching tab shows that tab's own search.
 - Below 1280 px the crane panel is a "Details" drawer, as in the prototype: the Details button beside the Mechanisms toggle opens it; Close details, the scrim or Escape close it and return focus to the button.
+
+## 63 Repair-U2b FAC Dashboard lane motion (24 November 2026)
+
+- The discipline lanes move as in the approved prototype: each lane's track (the list plus an inert, hidden-from-assistive-technology copy for the seamless loop) slides upward with a compositor-only transform at the Admin speed, in normal and TV mode. The look, row order, speed and controls are unchanged.
+- The loop copy is shown only when a lane has more rows than its visible height; a short (for example filtered) lane shows each job once and does not move.
+- Wheel scrolling follows section 38 (D-188): the hovered lane moves independently, also while paused; at the top or bottom of the lane the wheel scrolls the page; Ctrl/Meta-wheel is left to the browser; reduced motion moves by whole pages. In the loop seam the wheel continues through the loop.
+- Keyboard focus on a lane row brings that row fully into the lane's visible window and pauses that lane, as before. Static view scrolls natively; phones keep the combined static list; a refresh or a TV switch keeps the row at the top edge in place.

@@ -679,7 +679,7 @@ export class QcViewer {
     this.opts.onFrame?.(this.lastInfo);
   }
 
-  /** Release GPU resources, listeners, observers and the canvas. Everything here is owned by this instance; nothing is shared. */
+  /** Release GPU resources, listeners, observers and the canvas. Everything here is owned by this instance, except three.js's shared DFG LUT, which is released only by unsubscribing this renderer (Repair-U2b). */
   dispose() {
     if (this.disposed) return;
     this.disposed = true; this.cancelTransition(); cancelAnimationFrame(this.raf);
@@ -695,15 +695,35 @@ export class QcViewer {
       const mesh = o as THREE.Mesh;
       for (const m of [mesh.material, ud(o)._baseMat].flat()) if (m) { const mm = m as THREE.Material; mats.add(mm); const u = mm.userData as Ud; if (u._hi) mats.add(u._hi as THREE.Material); if (u._ghost) mats.add(u._ghost as THREE.Material); }
     });
+    const shared = sharedRendererTextures(this.renderer, mats); // before the materials (and their renderer properties) are released
     disposeObject(this.scene, mats);
     for (const t of this.ownedTextures) t.dispose();
     this.ownedTextures.clear();
     this.renderer.dispose(); this.renderer.forceContextLoss();
+    // Repair-U2b (VIS10/N2): three.js keeps one module-level DFG LUT texture for all renderers. Each renderer that uploads it subscribes a
+    // 'dispose' listener that renderer.dispose() never removes, so every disposed viewer (its WebGL state and context wrapper) stayed
+    // reachable from that texture, one per QC visit. Dispatching 'dispose' makes each subscribed renderer drop its copy and unsubscribe;
+    // a live renderer re-uploads the 16x16 table on its next frame. The texture object and its data stay in three.js.
+    for (const t of shared) t.dispose();
     this.renderer.domElement.remove(); this.labelLayer.remove();
     this.root = null; this.context = null; this.meshes = []; this.objByKey.clear(); this.carriers.clear(); this.shells.clear();
     diag.disposed++; diag.active--;
     if (diag.active === 0) diag.probe = null;
   }
+}
+
+/**
+ * Textures that three.js shares between renderers and binds through material uniforms (the PBR `dfgLUT` lookup table), found through
+ * this renderer's material properties. They are not owned by any viewer, so they are released only by unsubscribing (see dispose()).
+ */
+export function sharedRendererTextures(renderer: Pick<THREE.WebGLRenderer, 'properties'>, materials: Iterable<THREE.Material>): Set<THREE.Texture> {
+  const found = new Set<THREE.Texture>();
+  for (const m of materials) {
+    const uniforms = (renderer.properties.get(m) as { uniforms?: Record<string, { value?: unknown } | undefined> } | undefined)?.uniforms;
+    const value = uniforms?.dfgLUT?.value as THREE.Texture | null | undefined;
+    if (value?.isTexture) found.add(value);
+  }
+  return found;
 }
 
 /** Dispose geometries, materials (including the given extra set) and every texture slot they reference. */

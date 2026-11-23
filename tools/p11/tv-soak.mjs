@@ -1,4 +1,6 @@
 // Repair-U2: U1 lanes render ol.lane-list plus an inert ol.lane-list.lane-duplicate copy (was .lane-copy).
+// Repair-U2b (D-366): the T5 lane position is the viewport scroll offset plus the .lane-track translateY (lanes now move the track with a
+// compositor-only transform); T4's frame window, thresholds, cadence, GPU mode and viewport are unchanged.
 // P11 FAC Dashboard TV soak (FDB04, FDB05; AM03 motion; OPS01 freshness). Real EQ host, dedicated disposable LocalDB database,
 // signed-in synthetic Management user (no anonymous URL), 1920x1080 TV mode, hardware-GPU headless Chrome on this machine.
 // For P11_SOAK_SECONDS (default 1920 s, minimum 1800 s) it records, every 30 s after a forced GC: JS heap, DOM nodes, JS listeners,
@@ -41,7 +43,7 @@ try {
     const elapsed = Math.round((Date.now() - started) / 1000);
     await b.send('HeapProfiler.collectGarbage');
     const pm = Object.fromEntries((await b.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
-    const page = await b.eval("({tv:document.body.classList.contains('dashboard-tv'),path:location.pathname+location.search,lanes:[...document.querySelectorAll('.lane-viewport')].map(e=>Math.round(e.scrollTop)),stale:document.body.innerText.includes('Stale'),updated:document.querySelector('.freshness')?.innerText?.slice(0,40)??null})");
+    const page = await b.eval("({tv:document.body.classList.contains('dashboard-tv'),path:location.pathname+location.search,lanes:[...document.querySelectorAll('.lane-viewport')].map(e=>{const t=e.querySelector('.lane-track');const m=t?new DOMMatrixReadOnly(getComputedStyle(t).transform):null;return Math.round(e.scrollTop-(m?m.m42:0))}),stale:document.body.innerText.includes('Stale'),updated:document.querySelector('.freshness')?.innerText?.slice(0,40)??null})");
     samples.push({ elapsed, heapMB: +(pm.JSHeapUsedSize / 2 ** 20).toFixed(3), nodes: pm.Nodes, listeners: pm.JSEventListeners, documents: pm.Documents, layoutCount: pm.LayoutCount, ...page });
     if (elapsed >= nextFrame) { frames.push({ elapsed, ...(await b.eval(FRAME_WINDOW)) }); nextFrame += 120; }
     if (elapsed >= nextChange && changeIdx < jobs.length) {

@@ -11,16 +11,22 @@ import { root } from './harness.mjs';
 // marked "P11, not rerun"; the validation log must exist in the selected folder.
 const EV_NAME = /^[A-Za-z0-9-]{1,40}$/.test(process.env.EQ_MATRIX_DIR ?? '') ? process.env.EQ_MATRIX_DIR : 'P11';
 const ev = path.join(root, 'docs', 'evidence', EV_NAME);
-const p11Dir = path.join(root, 'docs', 'evidence', 'P11');
-const where = (rel) => fs.existsSync(path.join(ev, rel)) ? { dir: ev, prefix: '', fallback: false } : EV_NAME !== 'P11' && fs.existsSync(path.join(p11Dir, rel)) ? { dir: p11Dir, prefix: '../P11/', fallback: true } : { dir: ev, prefix: '', fallback: false };
+// Repair-U2b: EQ_MATRIX_FALLBACK is an ordered, comma-separated list of evidence folders read for a result file not rerun in EQ_MATRIX_DIR
+// (default "P11", the Repair-U2 behaviour). The first folder that has the file is used and the case is marked "<folder>, not rerun".
+const FALLBACK = (process.env.EQ_MATRIX_FALLBACK ?? 'P11').split(',').map((n) => n.trim()).filter((n) => /^[A-Za-z0-9-]{1,40}$/.test(n) && n !== EV_NAME);
+const dirs = [{ name: EV_NAME, dir: ev, prefix: '' }, ...FALLBACK.map((n) => ({ name: n, dir: path.join(root, 'docs', 'evidence', n), prefix: `../${n}/` }))];
+const where = (rel) => { const d = dirs.find((x) => fs.existsSync(path.join(x.dir, rel))) ?? dirs[0]; return { ...d, fallback: d.name !== EV_NAME }; };
 const load = (rel) => { try { return JSON.parse(fs.readFileSync(path.join(where(rel).dir, rel), 'utf8')); } catch { return null; } };
-const rerunOf = (name) => fs.existsSync(path.join(ev, 'walkthroughs', `${name}-rerun`, 'result.json')) || (!fs.existsSync(path.join(ev, 'walkthroughs', name, 'result.json')) && fs.existsSync(path.join(p11Dir, 'walkthroughs', `${name}-rerun`, 'result.json')));
-const walk = (name) => load(`walkthroughs/${rerunOf(name) ? name + '-rerun' : name}/result.json`);
+// A walkthrough comes from the first folder that has it; within that folder a "-rerun" result wins over the first attempt.
+const walkRel = (name) => { for (const d of dirs) for (const n of [`${name}-rerun`, name]) if (fs.existsSync(path.join(d.dir, 'walkthroughs', n, 'result.json'))) return `walkthroughs/${n}/result.json`; return `walkthroughs/${name}/result.json`; };
+const rerunOf = (name) => walkRel(name).includes(`${name}-rerun/`);
+const walk = (name) => load(walkRel(name));
 const p11 = { a11y: load('a11y/result.json'), perf: load('perf/result.json'), soak: load('tv-soak/result.json'), release: load('release-scan.json') };
 const validation = fs.existsSync(path.join(ev, 'logs', 'validate-final.log')) ? fs.readFileSync(path.join(ev, 'logs', 'validate-final.log'), 'utf8') : '';
 const validated = /VALIDATION PASSED/.test(validation);
-const DATE = '2026-11-23';
-const ENV = `Debug EQ host on loopback; task-owned LocalDB instance ${EV_NAME === 'P11' ? 'EqP11Probe' : 'EqU2RepairCodex'}, marked disposable DB per run; synthetic data; test issuer stand-in`;
+const DATE = /^\d{4}-\d{2}-\d{2}$/.test(process.env.EQ_MATRIX_DATE ?? '') ? process.env.EQ_MATRIX_DATE : '2026-11-23';
+const LOCALDB_NAME = /^[A-Za-z0-9_.-]{1,64}$/.test(process.env.EQ_MATRIX_LOCALDB ?? '') ? process.env.EQ_MATRIX_LOCALDB : EV_NAME === 'P11' ? 'EqP11Probe' : 'EqU2RepairCodex';
+const ENV = `Debug EQ host on loopback; task-owned LocalDB instance ${LOCALDB_NAME}, marked disposable DB per run; synthetic data; test issuer stand-in`;
 
 function summarize(src) {
   // src: 'walk:<name>' (all checks) | 'walk:<name>#ID,ID' | 'p11:<key>#ID,ID' | 'sql' | 'web'
@@ -28,13 +34,13 @@ function summarize(src) {
   if (src === 'web') return { ok: validated, text: 'web tests', link: '[validate-final.log](logs/validate-final.log)' };
   const [kind, rest] = src.split(':'); const [name, ids] = rest.split('#');
   const data = kind === 'walk' ? walk(name) : p11[name];
-  const file = kind === 'walk' ? `walkthroughs/${rerunOf(name) ? name + '-rerun' : name}/result.json` : { a11y: 'a11y/result.json', perf: 'perf/result.json', soak: 'tv-soak/result.json', release: 'release-scan.json' }[name];
+  const file = kind === 'walk' ? walkRel(name) : { a11y: 'a11y/result.json', perf: 'perf/result.json', soak: 'tv-soak/result.json', release: 'release-scan.json' }[name];
   const loc = where(file);
   if (!data) return { ok: false, text: `${name}: missing`, link: file };
   const rows = data.results ?? data.checks ?? [];
   const pick = ids ? rows.filter((r) => ids.split(',').some((id) => r.id === id || r.id.startsWith(id + '-'))) : rows;
   const pass = pick.filter((r) => r.result === 'PASS').length;
-  return { ok: pick.length > 0 && pass === pick.length, text: `${name}${kind === 'walk' && rerunOf(name) ? ' (rerun)' : ''}${ids ? ' ' + ids : ''} ${pass}/${pick.length}${loc.fallback ? ' (P11, not rerun)' : ''}`, link: `[${loc.prefix}${file}](${loc.prefix}${file})` };
+  return { ok: pick.length > 0 && pass === pick.length, text: `${name}${kind === 'walk' && rerunOf(name) ? ' (rerun)' : ''}${ids ? ' ' + ids : ''} ${pass}/${pick.length}${loc.fallback ? ` (${loc.name}, not rerun)` : ''}`, link: `[${loc.prefix}${file}](${loc.prefix}${file})` };
 }
 
 // [id, requirement, method, sources[], fixed status or null, remaining issue]
@@ -138,11 +144,16 @@ const CASES = [
   ['FDB06', 'S16/S27', 'Phone combined list and protected proof thumbnails', ['walk:dashboards#R2', 'walk:fac'], null, ''],
 ];
 
-// Repair-U2 findings for cases whose rerun failed (used only with EQ_MATRIX_DIR; see docs/evidence/Repair-U2/REPORT.md).
-const FAIL_NOTES = {
+// Findings for cases whose rerun failed, per evidence folder (used only with EQ_MATRIX_DIR; see that folder's REPORT.md).
+const FAIL_NOTES_BY_DIR = { 'Repair-U2b': {}, 'Repair-U2': {
   VIS10: 'Repair-U2: perf N2 borderline - back on Fleet the heap equals (not below) the first in-route sample (8.55 MB); 0 canvases, 0 live viewers, 0 listeners; N1 flat over 40 navigations. Open for the reviewer (REPORT open question 4).',
   FDB05: 'Repair-U2: soak T4 smoothness regression on the restyled FAC TV lanes - median 47.6 fps, minimum window 38 fps (P11 60 fps); memory, motion, refresh, live updates and session pass. Open (REPORT open question 5).',
-};
+} };
+const FAIL_NOTES = FAIL_NOTES_BY_DIR[EV_NAME] ?? {};
+// Static remaining-issue text replaced for a folder whose rerun no longer has the P11 limitation it describes.
+const ISSUE_NOTES = ({ 'Repair-U2b': {
+  FDB05: 'Development laptop, headless Chrome; the wall-display PC was not used (OPS03 hardware). Soak Z1 passed: no browser exceptions (the 401 lines before each session refresh are excluded by the driver filter).',
+} })[EV_NAME] ?? {};
 const lines = [];
 const counts = {};
 for (const [id, req, method, sources, fixed, issue] of CASES) {
@@ -154,7 +165,7 @@ for (const [id, req, method, sources, fixed, issue] of CASES) {
   const actual = parts.length ? parts.map((p) => p.text).join('; ') : 'Not executed in P11';
   const links = [...new Set(parts.map((p) => p.link))].join(', ') || '-';
   const finding = status === 'FAIL' && EV_NAME !== 'P11' ? FAIL_NOTES[id] : null; // Repair-U2: explain a failing local case
-  lines.push(`| ${id} (${req}) | ${status} | ${method} | ${ENV.split(';')[1].trim()} | ${links} | ${actual} | ${DATE} | ${finding ?? (issue || (status === 'PASS' ? 'None for the evaluated local case.' : ''))} |`);
+  lines.push(`| ${id} (${req}) | ${status} | ${method} | ${ENV.split(';')[1].trim()} | ${links} | ${actual} | ${DATE} | ${finding ?? ((ISSUE_NOTES[id] ?? issue) || (status === 'PASS' ? 'None for the evaluated local case.' : ''))} |`);
 }
 const header = `# ${EV_NAME} acceptance evidence table
 
@@ -168,8 +179,10 @@ Environment: ${ENV}. SQL/API tests = full \`tools/validate.ps1\` run with \`EQ_R
 |---|---|---|---|---|---|---|---|
 `;
 const headerOut = EV_NAME === 'P11' ? header : header
-  .replace('working tree on `main` above `cfb8918` (P11 changes uncommitted)', 'Repair-U2 working tree on `main` above `f99602f` (uncommitted)')
-  .replace('Generated by `node tools/p11/acceptance-matrix.mjs` from the result files below;', `Generated by \`EQ_MATRIX_DIR=${EV_NAME} node tools/p11/acceptance-matrix.mjs\` from the result files below (a file not rerun in ${EV_NAME} is read from docs/evidence/P11 and marked "P11, not rerun");`)
+  .replace('working tree on `main` above `cfb8918` (P11 changes uncommitted)', { 'Repair-U2': 'Repair-U2 working tree on `main` above `f99602f` (uncommitted)', 'Repair-U2b': 'Repair-U2b working tree on `main` above `fda093c` (uncommitted)' }[EV_NAME] ?? `${EV_NAME} working tree (uncommitted)`)
+  .replace('Generated by `node tools/p11/acceptance-matrix.mjs` from the result files below;', FALLBACK.join() === 'P11'
+    ? `Generated by \`EQ_MATRIX_DIR=${EV_NAME} node tools/p11/acceptance-matrix.mjs\` from the result files below (a file not rerun in ${EV_NAME} is read from docs/evidence/P11 and marked "P11, not rerun");`
+    : `Generated by \`EQ_MATRIX_DIR=${EV_NAME} EQ_MATRIX_FALLBACK=${FALLBACK.join(',')} node tools/p11/acceptance-matrix.mjs\` from the result files below (a file not rerun in ${EV_NAME} is read from the first of ${FALLBACK.map((n) => `docs/evidence/${n}`).join(', ')} that has it and marked "<folder>, not rerun");`)
   .replace('full `tools/validate.ps1` run', 'full isolated `tools/repair-u2/validate-isolated.mjs` run')
   .replace('PASS means every referenced P11 check passed', 'PASS means every referenced check passed');
 fs.writeFileSync(path.join(ev, 'acceptance-matrix.md'), headerOut + lines.join('\n') + '\n');

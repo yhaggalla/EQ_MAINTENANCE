@@ -1,0 +1,1238 @@
+{
+  "samples": [
+    {
+      "elapsed": 0,
+      "heapMB": 4.986,
+      "nodes": 9968,
+      "listeners": 529,
+      "documents": 1,
+      "layoutCount": 0,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        9,
+        9,
+        9
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 35,
+      "heapMB": 5.002,
+      "nodes": 9968,
+      "listeners": 529,
+      "documents": 1,
+      "layoutCount": 0,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        710,
+        710,
+        710
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 65,
+      "heapMB": 7.189,
+      "nodes": 9968,
+      "listeners": 529,
+      "documents": 1,
+      "layoutCount": 2,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1312,
+        1312,
+        1312
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 95,
+      "heapMB": 7.189,
+      "nodes": 9968,
+      "listeners": 529,
+      "documents": 1,
+      "layoutCount": 2,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1913,
+        1913,
+        1913
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 125,
+      "heapMB": 7.332,
+      "nodes": 9968,
+      "listeners": 529,
+      "documents": 1,
+      "layoutCount": 4,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2508,
+        2508,
+        2508
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 160,
+      "heapMB": 7.328,
+      "nodes": 9968,
+      "listeners": 529,
+      "documents": 1,
+      "layoutCount": 4,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        445,
+        3210,
+        3210
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 190,
+      "heapMB": 7.406,
+      "nodes": 9968,
+      "listeners": 529,
+      "documents": 1,
+      "layoutCount": 6,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1046,
+        3811,
+        3811
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 221,
+      "heapMB": 7.407,
+      "nodes": 9968,
+      "listeners": 529,
+      "documents": 1,
+      "layoutCount": 6,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1648,
+        4412,
+        4412
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 251,
+      "heapMB": 7.443,
+      "nodes": 9968,
+      "listeners": 529,
+      "documents": 1,
+      "layoutCount": 8,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2249,
+        5013,
+        5013
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 286,
+      "heapMB": 7.38,
+      "nodes": 9968,
+      "listeners": 529,
+      "documents": 1,
+      "layoutCount": 8,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        185,
+        5714,
+        5714
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 316,
+      "heapMB": 7.423,
+      "nodes": 9968,
+      "listeners": 529,
+      "documents": 1,
+      "layoutCount": 10,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        786,
+        6316,
+        18
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 346,
+      "heapMB": 7.423,
+      "nodes": 9968,
+      "listeners": 529,
+      "documents": 1,
+      "layoutCount": 10,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1399,
+        6928,
+        631
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 376,
+      "heapMB": 7.502,
+      "nodes": 10002,
+      "listeners": 531,
+      "documents": 1,
+      "layoutCount": 12,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2000,
+        7530,
+        1232
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 411,
+      "heapMB": 7.503,
+      "nodes": 10002,
+      "listeners": 531,
+      "documents": 1,
+      "layoutCount": 12,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2701,
+        8231,
+        1933
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 442,
+      "heapMB": 7.521,
+      "nodes": 10002,
+      "listeners": 531,
+      "documents": 1,
+      "layoutCount": 14,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        538,
+        384,
+        2534
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 472,
+      "heapMB": 7.522,
+      "nodes": 10002,
+      "listeners": 531,
+      "documents": 1,
+      "layoutCount": 14,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1139,
+        985,
+        3136
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 502,
+      "heapMB": 7.576,
+      "nodes": 10002,
+      "listeners": 531,
+      "documents": 1,
+      "layoutCount": 16,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1741,
+        1587,
+        3737
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 537,
+      "heapMB": 7.576,
+      "nodes": 10002,
+      "listeners": 531,
+      "documents": 1,
+      "layoutCount": 16,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2442,
+        2288,
+        4438
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 567,
+      "heapMB": 7.578,
+      "nodes": 10002,
+      "listeners": 531,
+      "documents": 1,
+      "layoutCount": 18,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        279,
+        2890,
+        5040
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 597,
+      "heapMB": 7.578,
+      "nodes": 10002,
+      "listeners": 531,
+      "documents": 1,
+      "layoutCount": 18,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        880,
+        3491,
+        5641
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 627,
+      "heapMB": 7.577,
+      "nodes": 10002,
+      "listeners": 531,
+      "documents": 1,
+      "layoutCount": 20,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1481,
+        4092,
+        6242
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 662,
+      "heapMB": 7.568,
+      "nodes": 10036,
+      "listeners": 533,
+      "documents": 1,
+      "layoutCount": 22,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2183,
+        4794,
+        647
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 692,
+      "heapMB": 7.568,
+      "nodes": 10036,
+      "listeners": 533,
+      "documents": 1,
+      "layoutCount": 22,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        20,
+        5396,
+        1249
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 722,
+      "heapMB": 7.575,
+      "nodes": 10036,
+      "listeners": 533,
+      "documents": 1,
+      "layoutCount": 24,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        621,
+        5997,
+        1850
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 757,
+      "heapMB": 7.575,
+      "nodes": 10036,
+      "listeners": 533,
+      "documents": 1,
+      "layoutCount": 24,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1323,
+        6699,
+        2552
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 787,
+      "heapMB": 7.609,
+      "nodes": 10036,
+      "listeners": 533,
+      "documents": 1,
+      "layoutCount": 26,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1925,
+        7301,
+        3154
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 817,
+      "heapMB": 7.609,
+      "nodes": 10036,
+      "listeners": 533,
+      "documents": 1,
+      "layoutCount": 26,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2526,
+        7902,
+        3755
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 847,
+      "heapMB": 7.608,
+      "nodes": 10036,
+      "listeners": 533,
+      "documents": 1,
+      "layoutCount": 28,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        362,
+        55,
+        4356
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 883,
+      "heapMB": 7.609,
+      "nodes": 10036,
+      "listeners": 533,
+      "documents": 1,
+      "layoutCount": 28,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1064,
+        757,
+        5057
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 913,
+      "heapMB": 7.612,
+      "nodes": 10036,
+      "listeners": 533,
+      "documents": 1,
+      "layoutCount": 30,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1665,
+        1358,
+        5658
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 943,
+      "heapMB": 7.61,
+      "nodes": 10036,
+      "listeners": 533,
+      "documents": 1,
+      "layoutCount": 30,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2267,
+        1959,
+        6260
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 973,
+      "heapMB": 7.648,
+      "nodes": 10070,
+      "listeners": 535,
+      "documents": 1,
+      "layoutCount": 32,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        103,
+        2561,
+        564
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1008,
+      "heapMB": 7.648,
+      "nodes": 10070,
+      "listeners": 535,
+      "documents": 1,
+      "layoutCount": 32,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        797,
+        3254,
+        1258
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1038,
+      "heapMB": 7.649,
+      "nodes": 10070,
+      "listeners": 535,
+      "documents": 1,
+      "layoutCount": 34,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1398,
+        3856,
+        1859
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1068,
+      "heapMB": 7.649,
+      "nodes": 10070,
+      "listeners": 535,
+      "documents": 1,
+      "layoutCount": 34,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2000,
+        4457,
+        2461
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1098,
+      "heapMB": 7.66,
+      "nodes": 10070,
+      "listeners": 535,
+      "documents": 1,
+      "layoutCount": 36,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2601,
+        5059,
+        3062
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1133,
+      "heapMB": 7.66,
+      "nodes": 10070,
+      "listeners": 535,
+      "documents": 1,
+      "layoutCount": 36,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        538,
+        5760,
+        3763
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1163,
+      "heapMB": 7.662,
+      "nodes": 10070,
+      "listeners": 535,
+      "documents": 1,
+      "layoutCount": 38,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1139,
+        6361,
+        4365
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1193,
+      "heapMB": 7.662,
+      "nodes": 10070,
+      "listeners": 535,
+      "documents": 1,
+      "layoutCount": 38,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1740,
+        6963,
+        4966
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1223,
+      "heapMB": 7.658,
+      "nodes": 10070,
+      "listeners": 535,
+      "documents": 1,
+      "layoutCount": 40,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2342,
+        7564,
+        5567
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1258,
+      "heapMB": 7.658,
+      "nodes": 10070,
+      "listeners": 535,
+      "documents": 1,
+      "layoutCount": 40,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        279,
+        8266,
+        6270
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1288,
+      "heapMB": 7.679,
+      "nodes": 10104,
+      "listeners": 537,
+      "documents": 1,
+      "layoutCount": 42,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        881,
+        420,
+        574
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1318,
+      "heapMB": 7.679,
+      "nodes": 10104,
+      "listeners": 537,
+      "documents": 1,
+      "layoutCount": 42,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1482,
+        1021,
+        1175
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1349,
+      "heapMB": 7.681,
+      "nodes": 10104,
+      "listeners": 537,
+      "documents": 1,
+      "layoutCount": 44,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2083,
+        1622,
+        1776
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1384,
+      "heapMB": 7.686,
+      "nodes": 10104,
+      "listeners": 537,
+      "documents": 1,
+      "layoutCount": 46,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        19,
+        2323,
+        2477
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1414,
+      "heapMB": 7.686,
+      "nodes": 10104,
+      "listeners": 537,
+      "documents": 1,
+      "layoutCount": 46,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        620,
+        2924,
+        3078
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1444,
+      "heapMB": 7.704,
+      "nodes": 10104,
+      "listeners": 537,
+      "documents": 1,
+      "layoutCount": 48,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1222,
+        3526,
+        3679
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1479,
+      "heapMB": 7.704,
+      "nodes": 10104,
+      "listeners": 537,
+      "documents": 1,
+      "layoutCount": 48,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1923,
+        4227,
+        4380
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1509,
+      "heapMB": 7.703,
+      "nodes": 10104,
+      "listeners": 537,
+      "documents": 1,
+      "layoutCount": 50,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2524,
+        4828,
+        4982
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1539,
+      "heapMB": 7.699,
+      "nodes": 10104,
+      "listeners": 537,
+      "documents": 1,
+      "layoutCount": 50,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        361,
+        5430,
+        5583
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1569,
+      "heapMB": 7.74,
+      "nodes": 10138,
+      "listeners": 539,
+      "documents": 1,
+      "layoutCount": 52,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        957,
+        6025,
+        6179
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1604,
+      "heapMB": 7.742,
+      "nodes": 10138,
+      "listeners": 539,
+      "documents": 1,
+      "layoutCount": 52,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1658,
+        6727,
+        583
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1634,
+      "heapMB": 7.75,
+      "nodes": 10138,
+      "listeners": 539,
+      "documents": 1,
+      "layoutCount": 54,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2259,
+        7327,
+        1183
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1664,
+      "heapMB": 7.75,
+      "nodes": 10138,
+      "listeners": 539,
+      "documents": 1,
+      "layoutCount": 54,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        96,
+        7929,
+        1786
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1694,
+      "heapMB": 7.753,
+      "nodes": 10138,
+      "listeners": 539,
+      "documents": 1,
+      "layoutCount": 56,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        698,
+        84,
+        2388
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1729,
+      "heapMB": 7.753,
+      "nodes": 10138,
+      "listeners": 539,
+      "documents": 1,
+      "layoutCount": 56,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1395,
+        781,
+        3085
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1760,
+      "heapMB": 7.756,
+      "nodes": 10138,
+      "listeners": 539,
+      "documents": 1,
+      "layoutCount": 58,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1996,
+        1382,
+        3686
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1790,
+      "heapMB": 7.756,
+      "nodes": 10138,
+      "listeners": 539,
+      "documents": 1,
+      "layoutCount": 58,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2598,
+        1983,
+        4287
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1820,
+      "heapMB": 7.765,
+      "nodes": 10138,
+      "listeners": 539,
+      "documents": 1,
+      "layoutCount": 60,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        434,
+        2585,
+        4889
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1855,
+      "heapMB": 7.761,
+      "nodes": 10138,
+      "listeners": 539,
+      "documents": 1,
+      "layoutCount": 60,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1136,
+        3287,
+        5591
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1885,
+      "heapMB": 7.802,
+      "nodes": 10172,
+      "listeners": 541,
+      "documents": 1,
+      "layoutCount": 62,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        1738,
+        3888,
+        6192
+      ],
+      "stale": false,
+      "updated": null
+    },
+    {
+      "elapsed": 1915,
+      "heapMB": 7.802,
+      "nodes": 10172,
+      "listeners": 541,
+      "documents": 1,
+      "layoutCount": 62,
+      "tv": true,
+      "path": "/eq-maintenance/fac/dashboard?tv=1",
+      "lanes": [
+        2339,
+        4489,
+        496
+      ],
+      "stale": false,
+      "updated": null
+    }
+  ],
+  "frames": [
+    {
+      "elapsed": 0,
+      "fps": 56.6,
+      "p95": 18.3,
+      "max": 18.7,
+      "long50": 0,
+      "frames": 283
+    },
+    {
+      "elapsed": 125,
+      "fps": 56.8,
+      "p95": 18.3,
+      "max": 19.3,
+      "long50": 0,
+      "frames": 284
+    },
+    {
+      "elapsed": 251,
+      "fps": 57,
+      "p95": 18.1,
+      "max": 19,
+      "long50": 0,
+      "frames": 285
+    },
+    {
+      "elapsed": 376,
+      "fps": 57.1,
+      "p95": 18.1,
+      "max": 19.1,
+      "long50": 0,
+      "frames": 285
+    },
+    {
+      "elapsed": 502,
+      "fps": 57.1,
+      "p95": 18,
+      "max": 18.2,
+      "long50": 0,
+      "frames": 286
+    },
+    {
+      "elapsed": 627,
+      "fps": 57.1,
+      "p95": 18.1,
+      "max": 18.7,
+      "long50": 0,
+      "frames": 285
+    },
+    {
+      "elapsed": 722,
+      "fps": 57.1,
+      "p95": 18,
+      "max": 18.5,
+      "long50": 0,
+      "frames": 286
+    },
+    {
+      "elapsed": 847,
+      "fps": 57.1,
+      "p95": 18.2,
+      "max": 18.7,
+      "long50": 0,
+      "frames": 286
+    },
+    {
+      "elapsed": 973,
+      "fps": 52.1,
+      "p95": 18.1,
+      "max": 456.4,
+      "long50": 1,
+      "frames": 260
+    },
+    {
+      "elapsed": 1098,
+      "fps": 57,
+      "p95": 18.2,
+      "max": 18.5,
+      "long50": 0,
+      "frames": 286
+    },
+    {
+      "elapsed": 1223,
+      "fps": 56.9,
+      "p95": 18.2,
+      "max": 18.5,
+      "long50": 0,
+      "frames": 285
+    },
+    {
+      "elapsed": 1349,
+      "fps": 57.1,
+      "p95": 18.1,
+      "max": 18.5,
+      "long50": 0,
+      "frames": 285
+    },
+    {
+      "elapsed": 1444,
+      "fps": 57,
+      "p95": 18.1,
+      "max": 18.9,
+      "long50": 0,
+      "frames": 285
+    },
+    {
+      "elapsed": 1569,
+      "fps": 57.2,
+      "p95": 18.1,
+      "max": 18.4,
+      "long50": 0,
+      "frames": 286
+    },
+    {
+      "elapsed": 1694,
+      "fps": 53,
+      "p95": 18.2,
+      "max": 368.9,
+      "long50": 1,
+      "frames": 266
+    },
+    {
+      "elapsed": 1820,
+      "fps": 57.1,
+      "p95": 18,
+      "max": 18.4,
+      "long50": 0,
+      "frames": 286
+    }
+  ],
+  "changes": [
+    {
+      "elapsed": 316,
+      "jobId": "01a20a5a-7abc-75c8-a986-255741d1d7ed",
+      "before": "Caisson joint Inspection\nInspection · Monthly · Unassigned\nOverdue\nOverdue 142 d\n0/3 · 0 %",
+      "status": 201,
+      "shownAt": 376,
+      "after": "Caisson joint Inspection Inspection · Monthly · Unassigned Overdue Overdue 142 d 1/3 · 33 %"
+    },
+    {
+      "elapsed": 627,
+      "jobId": "01a20a5a-7937-722b-9763-141841218deb",
+      "before": "Deisel generators\nService · Annually · Mahesh · In-house\nOverdue\nOverdue 104 d\n0/3 · 0 %",
+      "status": 201,
+      "shownAt": 662,
+      "after": "Deisel generators Service · Annually · Mahesh · In-house Overdue Overdue 104 d 1/3 · 33 %"
+    },
+    {
+      "elapsed": 913,
+      "jobId": "01a20a5a-7ab7-7b24-93b8-d339defb0dc4",
+      "before": "Bollards facilities\nInspection · Quarterly · Unassigned\nOverdue\nOverdue 80 d\n0/60 · 0 %",
+      "status": 201,
+      "shownAt": 973,
+      "after": "Bollards facilities Inspection · Quarterly · Unassigned Overdue Overdue 80 d 1/60 · 1 %"
+    },
+    {
+      "elapsed": 1223,
+      "jobId": "01a20a5a-7ac2-7495-af01-bc3b4f965d6c",
+      "before": "Fenders facilities\nInspection · Quarterly · Unassigned\nOverdue\nOverdue 80 d\n0/85 · 0 %",
+      "status": 201,
+      "shownAt": 1288,
+      "after": "Fenders facilities Inspection · Quarterly · Unassigned Overdue Overdue 80 d 1/85 · 1 %"
+    },
+    {
+      "elapsed": 1509,
+      "jobId": "01a20a5a-7919-7581-9aa2-b0e91ca66b4f",
+      "before": "Elevator & Dumb waiter maintenance\nInspection · Monthly · Mahesh · Outsource\nOverdue\nOverdue 23 d\n0/3 · 0 %",
+      "status": 201,
+      "shownAt": 1569,
+      "after": "Elevator & Dumb waiter maintenance Inspection · Monthly · Mahesh · Outsource Overdue Overdue 23 d 1/3 · 33 %"
+    },
+    {
+      "elapsed": 1820,
+      "jobId": "01a20a5a-791d-7d8d-a1da-502309a49b7a",
+      "before": "Elevator & Dumb waiter maintenance\nService · Monthly · Mahesh · Outsource\nOverdue\nOverdue 23 d\n0/3 · 0 %",
+      "status": 201,
+      "shownAt": 1885,
+      "after": "Elevator & Dumb waiter maintenance Service · Monthly · Mahesh · Outsource Overdue Overdue 23 d 1/3 · 33 %"
+    }
+  ]
+}

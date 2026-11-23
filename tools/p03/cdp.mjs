@@ -27,6 +27,8 @@ export async function launch({ port = 9341, gpu = 'swiftshader' } = {}) {
   const ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
   let id = 0; const pending = new Map(); const events = [];
+  // Repair-U2b: when the browser goes away, fail pending calls instead of leaving them unresolved for ever.
+  ws.onclose = () => { for (const { rej } of pending.values()) rej(new Error('CDP connection closed')); pending.clear(); };
   ws.onmessage = (m) => {
     const d = JSON.parse(m.data);
     if (d.id && pending.has(d.id)) { const { res, rej } = pending.get(d.id); pending.delete(d.id); d.error ? rej(new Error(d.error.message)) : res(d.result); }
@@ -66,7 +68,8 @@ export async function launch({ port = 9341, gpu = 'swiftshader' } = {}) {
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, Buffer.from(r.data, 'base64'));
     },
-    async close() { try { await send('Browser.close'); } catch { /* ignore */ } try { ws.close(); } catch { /* ignore */ } proc.kill(); await new Promise((r) => setTimeout(r, 400)); try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* ignore */ } },
+    // Repair-U2b: Chrome may exit on Browser.close without replying; wait at most 3 s so a driver's cleanup (database drop, result file) runs.
+    async close() { try { await Promise.race([send('Browser.close'), new Promise((r) => setTimeout(r, 3000))]); } catch { /* ignore */ } try { ws.close(); } catch { /* ignore */ } proc.kill(); await new Promise((r) => setTimeout(r, 400)); try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* ignore */ } },
   };
   return api;
 }

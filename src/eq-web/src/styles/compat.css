@@ -27,10 +27,12 @@ input[type='date']:focus-within { outline: 2px solid var(--navy-900); box-shadow
 .admin-problem > div { display: grid; gap: .2rem; }
 .admin-problem ul { margin: .2rem 0 0; padding-left: 1.1rem; }
 
-/* FAC Dashboard (U1-C38/C44): the working app scrolls lanes with scrollTop (manual wheel scrolling while hovering), and the live
-   ticker slides with a CSS animation that Pause, hover/focus, Static view and reduced motion stop. */
+/* FAC Dashboard (U1-C38/C44, Repair-U2b): lanes move their .lane-track with a compositor-only translateY (prototype track; manual
+   wheel movement while hovering, D-188); the loop copy shows only when the lane overflows its view (data-fits). Static view scrolls
+   natively. The live ticker slides with a CSS animation that Pause, hover/focus, Static view and reduced motion stop. */
 .fac-dash .lane-view.lane-viewport { scrollbar-width: none; overscroll-behavior: contain; }
 .fac-dash .lane-view.lane-viewport::-webkit-scrollbar { display: none; }
+.fac-dash .lane-viewport[data-fits] .lane-duplicate { display: none; }
 .fac-dash .lane-view.lane-static { overflow: auto; scrollbar-width: thin; }
 .fac-dash .lane-list, .fac-dash .combined-list { list-style: none; margin: 0; padding: 0; }
 .fac-dash .lane-empty { list-style: none; padding: 1rem; color: var(--ink-muted); }

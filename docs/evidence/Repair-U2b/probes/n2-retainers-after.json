@@ -1,0 +1,63 @@
+{
+  "generatedUtc": "2026-11-23T21:35:37.714Z",
+  "webroot": "F:/CODEX/EQ_MAINTENANCE/tmp/repair-u2b/out/webroot-c3",
+  "navigations": 10,
+  "diag": {
+    "created": 10,
+    "disposed": 10,
+    "active": 0,
+    "listeners": 0,
+    "probe": false
+  },
+  "counts": {
+    "setLocked": 0,
+    "canvasOrContext": [
+      "closure:WebGL2RenderingContext",
+      "closure:HTMLCanvasElement",
+      "object:HTMLCanvasElement (internal cache) / http://127.0.0.1:5387",
+      "object:HTMLCanvasElement (prototype) / http://127.0.0.1:5387",
+      "object:WebGL2RenderingContext (internal cache) / http://127.0.0.1:5387",
+      "object:WebGL2RenderingContext (prototype) / http://127.0.0.1:5387",
+      "code:system / SharedFunctionInfo / HTMLCanvasElement",
+      "code:system / SharedFunctionInfo / WebGL2RenderingContext",
+      "object:WebGL2RenderingContext",
+      "object:HTMLCanvasElement"
+    ]
+  },
+  "paths": {
+    "setLocked": [],
+    "canvas": [
+      [
+        "synthetic: --element:1-->",
+        "synthetic:(GC roots) --element:10-->",
+        "synthetic:(Global handles) --internal:7 / blink::ScriptStateProtectingContext::context_-->",
+        "native:system / NativeContext / http://127.0.0.1:5387 --internal:fast_template_instantiations_cache-->",
+        "array: --internal:959-->",
+        "closure:WebGL2RenderingContext"
+      ],
+      [
+        "synthetic: --element:1-->",
+        "synthetic:(GC roots) --element:10-->",
+        "synthetic:(Global handles) --internal:7 / blink::ScriptStateProtectingContext::context_-->",
+        "native:system / NativeContext / http://127.0.0.1:5387 --internal:fast_template_instantiations_cache-->",
+        "array: --internal:720-->",
+        "closure:HTMLCanvasElement"
+      ],
+      [
+        "synthetic: --element:1-->",
+        "synthetic:(GC roots) --element:10-->",
+        "synthetic:(Global handles) --internal:7 / blink::ScriptStateProtectingContext::context_-->",
+        "native:system / NativeContext / http://127.0.0.1:5387 --internal:fast_template_instantiations_cache-->",
+        "array: --internal:733-->",
+        "object:HTMLCanvasElement (internal cache) / http://127.0.0.1:5387"
+      ]
+    ]
+  },
+  "heapNodes": 215017,
+  "dispatchers": [],
+  "errors": [],
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

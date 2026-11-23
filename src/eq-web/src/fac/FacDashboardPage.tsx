@@ -172,39 +172,139 @@ function Row({ row: r, disc, copy }: { row: DashboardRow; disc?: boolean; copy?:
   );
 }
 
+/** Lane geometry measured after each commit and resize (never per frame): row ids and tops in the list, loop period, visible height. */
+export type LaneGeometry = { ids: string[]; tops: number[]; period: number; view: number };
+export type LaneMotion = LaneGeometry & { offset: number; pageElapsed: number };
+
+export function measureLane(view: HTMLElement, list: HTMLElement | null, copy: HTMLElement | null): LaneGeometry {
+  if (!list) return { ids: [], tops: [], period: 0, view: view.clientHeight };
+  const top = list.getBoundingClientRect().top;
+  const rows = [...list.children].filter((n): n is HTMLElement => n instanceof HTMLElement && !!n.dataset.job);
+  const copyTop = copy && copy.offsetParent ? copy.getBoundingClientRect().top : null;
+  return { ids: rows.map(n => n.dataset.job!), tops: rows.map(n => n.getBoundingClientRect().top - top), period: copyTop !== null && copyTop > top ? copyTop - top : list.getBoundingClientRect().height, view: view.clientHeight };
+}
+
+/** Row i's height including the spacing to the next row (the last row ends at the loop period). */
+const rowSpan = (g: LaneGeometry, i: number) => (g.tops[i + 1] ?? g.period) - g.tops[i]!;
+
 /**
- * Moving lane list: smooth upward scroll at the configured speed with a duplicated copy for a seamless loop; reduced motion turns it
- * into page flips; hover, focus, Pause, Static view and phones stop it. The mouse wheel scrolls the lane manually while hovering (U1-C44).
+ * The row at the top edge of the visible window and the fraction of it above the edge, so a refresh keeps the same row in place and a
+ * TV switch (taller rows) keeps it proportionally.
+ */
+export function laneAnchor(g: LaneGeometry, offset: number): { id: string; fraction: number } | null {
+  let i = -1; for (let k = 0; k < g.tops.length && g.tops[k]! <= offset; k++) i = k;
+  if (i < 0) return null; const span = rowSpan(g, i);
+  return { id: g.ids[i]!, fraction: span > 0 ? Math.min(1, (offset - g.tops[i]!) / span) : 0 };
+}
+
+/** The offset that puts the anchored row back at the top edge, or null when that row is no longer listed. */
+export function anchoredOffset(g: LaneGeometry, anchor: { id: string; fraction: number }): number | null {
+  const i = g.ids.indexOf(anchor.id); return i < 0 ? null : g.tops[i]! + anchor.fraction * rowSpan(g, i);
+}
+
+/** Keeps the offset inside one loop period (moving lanes) or at 0 when the lane fits its view. */
+export function normaliseOffset(offset: number, g: LaneGeometry): number {
+  if (!(g.period > g.view) || !Number.isFinite(offset)) return 0;
+  const wrapped = offset % g.period; return wrapped < 0 ? wrapped + g.period : wrapped;
+}
+
+/**
+ * D-188 manual wheel movement of one lane in its own coordinates. Returns the new offset, or null when the wheel is not for the lane
+ * (Ctrl/Meta zoom, horizontal, Static view, nothing to scroll, or a lane boundary) so the page scrolls instead. Pixel/line/page units are
+ * normalised; reduced motion steps whole pages; in the loop seam (end of the list followed by the start of its copy) the wheel continues
+ * through the loop instead of jumping back.
+ */
+export function wheelOffset(m: LaneMotion, e: { deltaX: number; deltaY: number; deltaMode: number; ctrlKey: boolean; metaKey: boolean }, reduced: boolean): number | null {
+  if (e.ctrlKey || e.metaKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !(m.period > m.view)) return null;
+  const max = m.period - m.view; let next: number;
+  if (reduced) {
+    const page = Math.floor(m.offset / m.view + 1e-6);
+    next = e.deltaY > 0 ? (page + 1) * m.view : Math.max(0, (Math.ceil(m.offset / m.view - 1e-6) - 1) * m.view);
+    if (next >= m.period) return null;
+  } else {
+    const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? m.view : 1);
+    if (m.offset > max) { next = m.offset + delta; if (next >= m.period) next -= m.period; if (next < 0) next = 0; }
+    else next = Math.max(0, Math.min(max, m.offset + delta));
+  }
+  return Math.abs(next - m.offset) < 0.01 ? null : next;
+}
+
+/**
+ * Moving lane list, ported from the U1 prototype's `.lane-track` (Repair-U2b, FDB05): the track (the list plus an inert copy for a
+ * seamless loop) moves with a compositor-only `translateY` at the configured speed. The lane viewport itself does not scroll while the
+ * board moves, so a frame repaints nothing and reads no layout (the earlier per-frame `scrollTop` repainted and re-layerized each lane).
+ * Reduced motion turns it into page flips; hover, keyboard focus, Pause, motion=off and phones stop it; the mouse wheel moves the hovered
+ * lane (D-188, also while paused); keyboard focus brings the focused row into view. Static view keeps native scrolling (no copy, no
+ * transform). A refresh or resize keeps the row at the top edge in place.
  */
 function MovingLane({ rows, paused, reduced, staticView, speed, name, pageSeconds }: { rows: DashboardRow[]; paused: boolean; reduced: boolean; staticView: boolean; speed: number; name: string; pageSeconds: number }) {
-  const ref = useRef<HTMLDivElement>(null); const state = useRef({ paused, reduced, staticView, speed, pageSeconds }); const anchor = useRef<{ id: string; offset: number } | null>(null); const [hover, setHover] = useState(false);
+  const view = useRef<HTMLDivElement>(null); const track = useRef<HTMLDivElement>(null); const list = useRef<HTMLOListElement>(null); const copy = useRef<HTMLOListElement>(null);
+  const [hover, setHover] = useState(false);
+  const state = useRef({ paused, reduced, staticView, speed, pageSeconds });
+  const motion = useRef<LaneMotion>({ ids: [], tops: [], period: 0, view: 0, offset: 0, pageElapsed: 0 });
+  const wasStatic = useRef(staticView);
   useLayoutEffect(() => { state.current = { paused: paused || hover, reduced, staticView, speed, pageSeconds }; });
+
+  /** Writes the offset to the track (compositor only) and shows the loop copy only when the lane overflows its view. */
+  const paint = useRef(() => {
+    const el = view.current, tr = track.current, m = motion.current; if (!el || !tr) return;
+    if (state.current.staticView) { tr.style.transform = ''; return; }
+    tr.style.transform = m.offset ? `translateY(${(-m.offset).toFixed(2)}px)` : '';
+    const fits = !(m.period > m.view); if ((el.dataset.fits === '1') !== fits) { if (fits) el.dataset.fits = '1'; else delete el.dataset.fits; }
+  });
+  /** Re-measures after a commit or resize and keeps the anchored row at the same place. */
+  const remeasure = useRef(() => {
+    const el = view.current; if (!el) return; const m = motion.current;
+    const anchor = state.current.staticView ? null : laneAnchor(m, m.offset);
+    Object.assign(m, measureLane(el, list.current, copy.current));
+    const kept = anchor ? anchoredOffset(m, anchor) : null; if (kept !== null) m.offset = kept;
+    m.offset = normaliseOffset(m.offset, m); paint.current();
+  });
+
   useLayoutEffect(() => {
-    const element = ref.current;
-    if (element && anchor.current && !staticView) { const node = [...element.querySelectorAll<HTMLElement>('[data-job]')].find(n => n.dataset.job === anchor.current!.id); if (node) element.scrollTop = node.offsetTop - element.offsetTop + anchor.current.offset; }
+    const el = view.current; if (!el) return; const m = motion.current;
+    if (staticView && !wasStatic.current) { el.scrollTop = m.offset; paint.current(); }
+    else if (!staticView && wasStatic.current) { m.offset = el.scrollTop; el.scrollTop = 0; }
+    wasStatic.current = staticView;
+    if (!staticView) remeasure.current(); else Object.assign(m, measureLane(el, list.current, copy.current));
   }, [rows, staticView]);
+
   useEffect(() => {
-    let frame = 0, before = 0, pageElapsed = 0, position = 0, lastApplied = -1;
+    const el = view.current; if (!el) return;
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => remeasure.current()) : null;
+    ro?.observe(el); if (list.current) ro?.observe(list.current);
+    // Native non-passive listener: a wheel the lane uses must not also scroll the page (D-188); at a boundary the page scrolls.
+    const wheel = (e: WheelEvent) => { const s = state.current; if (s.staticView) return; const next = wheelOffset(motion.current, e, s.reduced); if (next === null) return; e.preventDefault(); motion.current.offset = next; motion.current.pageElapsed = 0; paint.current(); };
+    // The browser may scroll the viewport itself (focus, find in page); fold that into the track offset so nothing jumps.
+    const scroll = () => { const s = state.current; if (s.staticView || !el.scrollTop) return; const m = motion.current; m.offset = normaliseOffset(m.offset + el.scrollTop, m); el.scrollTop = 0; paint.current(); };
+    el.addEventListener('wheel', wheel, { passive: false }); el.addEventListener('scroll', scroll);
+    let frame = 0, before = 0;
     function tick(now: number) {
-      const el = ref.current; const delta = before ? Math.min(now - before, 100) : 0; before = now;
-      if (el && !state.current.paused && !state.current.staticView && !document.hidden) {
-        if (Math.abs(el.scrollTop - lastApplied) > 1) position = el.scrollTop;
-        const half = el.querySelector('.lane-list')?.getBoundingClientRect().height ?? 0;
-        if (state.current.reduced) { pageElapsed += delta; if (pageElapsed >= state.current.pageSeconds * 1000) { el.scrollTop = el.scrollTop + el.clientHeight >= half ? 0 : el.scrollTop + el.clientHeight; pageElapsed = 0; } }
-        else if (half > el.clientHeight) { position += state.current.speed * delta / 1000; if (position >= half) position -= half; el.scrollTop = position; }
-        lastApplied = el.scrollTop;
-      }
-      if (el) { const node = [...el.querySelectorAll<HTMLElement>('[data-job]')].find(n => n.offsetTop - el.offsetTop + n.offsetHeight > el.scrollTop); if (node) anchor.current = { id: node.dataset.job!, offset: el.scrollTop - (node.offsetTop - el.offsetTop) }; }
       frame = requestAnimationFrame(tick);
+      const delta = before ? Math.min(now - before, 100) : 0; before = now;
+      const s = state.current, m = motion.current;
+      if (s.paused || s.staticView || document.hidden || !(m.period > m.view)) return;
+      if (s.reduced) { m.pageElapsed += delta; if (m.pageElapsed >= s.pageSeconds * 1000) { m.pageElapsed = 0; m.offset = m.offset + m.view >= m.period ? 0 : m.offset + m.view; paint.current(); } }
+      else { m.offset += s.speed * delta / 1000; if (m.offset >= m.period) m.offset -= m.period; paint.current(); }
     }
-    frame = requestAnimationFrame(tick); return () => cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(frame); ro?.disconnect(); el.removeEventListener('wheel', wheel); el.removeEventListener('scroll', scroll); };
   }, []);
-  const wheel = (e: React.WheelEvent<HTMLDivElement>) => { const el = ref.current; if (!el || staticView) return; const half = el.querySelector('.lane-list')?.getBoundingClientRect().height ?? 0; let next = el.scrollTop + e.deltaY; if (half > 0) { if (next < 0) next += half; if (next >= half) next -= half; } el.scrollTop = next; };
+
+  /** Keyboard focus on a row brings it fully into the visible window (the transformed track cannot be scrolled to by the browser). */
+  const focusRow = (target: EventTarget) => {
+    const li = target instanceof Element ? target.closest<HTMLElement>('[data-job]') : null; if (!li || !list.current?.contains(li) || state.current.staticView) return;
+    const m = motion.current; const i = m.ids.indexOf(li.dataset.job ?? ''); if (i < 0) return;
+    const top = m.tops[i]!, bottom = top + rowSpan(m, i);
+    if (top < m.offset) m.offset = top; else if (bottom > m.offset + m.view) m.offset = Math.max(0, Math.min(top, bottom - m.view));
+    else return;
+    paint.current();
+  };
   return (
-    <div ref={ref} className={`lane-view lane-viewport${staticView ? ' lane-static' : ''}`} tabIndex={0} aria-label={`${name} jobs (scrollable)`} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={() => setHover(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHover(false); }} onWheel={wheel}>
-      <div className="lane-track">
-        <ol className="lane-list" aria-label={`${name} jobs in dashboard order`}>{rows.length ? rows.map(r => <Row key={r.job.id} row={r} />) : <li className="lane-empty">No shown jobs match these filters.</li>}</ol>
-        {!staticView && rows.length ? <ol className="lane-list dup lane-duplicate" aria-hidden="true" role="presentation" inert>{rows.map(r => <Row key={r.job.id} row={r} copy />)}</ol> : null}
+    <div ref={view} className={`lane-view lane-viewport${staticView ? ' lane-static' : ''}`} tabIndex={0} aria-label={`${name} jobs (scrollable)`} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={(e) => { setHover(true); focusRow(e.target); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHover(false); }}>
+      <div ref={track} className="lane-track">
+        <ol ref={list} className="lane-list" aria-label={`${name} jobs in dashboard order`}>{rows.length ? rows.map(r => <Row key={r.job.id} row={r} />) : <li className="lane-empty">No shown jobs match these filters.</li>}</ol>
+        {!staticView && rows.length ? <ol ref={copy} className="lane-list dup lane-duplicate" aria-hidden="true" role="presentation" inert>{rows.map(r => <Row key={r.job.id} row={r} copy />)}</ol> : null}
       </div>
     </div>
   );

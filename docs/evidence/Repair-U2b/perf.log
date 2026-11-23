@@ -1,0 +1,19 @@
+PASS D1 Representative synthetic data set created through the real API
+PASS A1 All profiled reads return 200 on the representative data set
+PASS A2 Interactive read models p95 <= 300 ms on local loopback (bottleneck screen)
+PASS A3 Unchanged FAC Dashboard refresh revalidates with 304 and an empty body
+PASS V0 Fleet has zero canvases and no live viewer
+PASS B1 Triangles <= 150,000 and draw calls <= 200 in the normal (Overall) QC scene
+PASS B2 Overview GLB asset <= 8 MiB
+PASS B3 Usable model within 5 s from a cold cache (local host)
+PASS B4 Ten-second orbit >= 30 FPS on this machine
+PASS B5 Demand rendering: no frames while idle for 5 s
+PASS O1 Every request during cold QC loads stayed on the app origin (no CDN, font, decoder or texture host)
+PASS O2 No external font faces; shell CSP restricts resources to self
+PASS N1 40 in-app QC navigations: one live viewer, replaced viewers disposed, GPU/listener counts flat
+PASS N2 Back on Fleet: zero canvases and zero live viewers; heap released below the first in-route sample
+PASS M-missing Model missing (404): actionable error naming the equipment, tree/tabs usable, Retry recovers
+PASS M-corrupt Model corrupt: checksum mismatch detected before parsing, honest message without Retry, tree/tabs usable, reload after repair recovers
+PASS O3 Whole profiling browser session made no request outside the app origin
+PASS Z1 No unexpected browser exceptions (expected model-failure diagnostics excluded)
+18/18 PASS; database dropped: true

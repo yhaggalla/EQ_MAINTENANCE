@@ -1,0 +1,738 @@
+{
+  "label": "baseline-fda093c",
+  "generatedUtc": "2026-11-23T21:06:23.765Z",
+  "webroot": "F:/CODEX/EQ_MAINTENANCE/tmp/repair-u2b/out/webroot-baseline",
+  "windows": {
+    "tv": [
+      {
+        "fps": 45.6,
+        "p95": 18.2,
+        "max": 354.4,
+        "long50": 3,
+        "frames": 228,
+        "lanesBefore": [
+          56,
+          56,
+          56
+        ],
+        "lanesAfter": [
+          142,
+          142,
+          142
+        ]
+      },
+      {
+        "fps": 42.3,
+        "p95": 18.5,
+        "max": 354.6,
+        "long50": 4,
+        "frames": 211,
+        "lanesBefore": [
+          162,
+          162,
+          162
+        ],
+        "lanesAfter": [
+          244,
+          244,
+          244
+        ]
+      },
+      {
+        "fps": 50,
+        "p95": 18.3,
+        "max": 335,
+        "long50": 2,
+        "frames": 250,
+        "lanesBefore": [
+          264,
+          264,
+          264
+        ],
+        "lanesAfter": [
+          355,
+          355,
+          355
+        ]
+      },
+      {
+        "fps": 46,
+        "p95": 18.5,
+        "max": 337.2,
+        "long50": 3,
+        "frames": 230,
+        "lanesBefore": [
+          370,
+          370,
+          370
+        ],
+        "lanesAfter": [
+          457,
+          457,
+          457
+        ]
+      },
+      {
+        "fps": 45.2,
+        "p95": 18.4,
+        "max": 371.6,
+        "long50": 3,
+        "frames": 226,
+        "lanesBefore": [
+          472,
+          472,
+          472
+        ],
+        "lanesAfter": [
+          558,
+          558,
+          558
+        ]
+      },
+      {
+        "fps": 41.7,
+        "p95": 18.5,
+        "max": 357.3,
+        "long50": 4,
+        "frames": 209,
+        "lanesBefore": [
+          578,
+          578,
+          578
+        ],
+        "lanesAfter": [
+          659,
+          659,
+          659
+        ]
+      }
+    ],
+    "tv-trace": {
+      "events": 183960,
+      "selected": {
+        "Paint": {
+          "count": 164,
+          "ms": 25.1,
+          "maxMs": 0.5
+        },
+        "PrePaint": {
+          "count": 308,
+          "ms": 25.1,
+          "maxMs": 0.2
+        },
+        "Layerize": {
+          "count": 226,
+          "ms": 75.3,
+          "maxMs": 1.5
+        },
+        "UpdateLayoutTree": {
+          "count": 226,
+          "ms": 16.4,
+          "maxMs": 0.1
+        },
+        "Commit": {
+          "count": 226,
+          "ms": 21.5,
+          "maxMs": 0.2
+        },
+        "ProxyMain::BeginMainFrame": {
+          "count": 226,
+          "ms": 534.7,
+          "maxMs": 4.5
+        },
+        "TileManager::AssignGpuMemoryToTiles": {
+          "count": 226,
+          "ms": 0.7,
+          "maxMs": 0
+        },
+        "ScrollLayer": {
+          "count": 246,
+          "ms": 5.5,
+          "maxMs": 0.1
+        },
+        "FunctionCall": {
+          "count": 1170,
+          "ms": 310.6,
+          "maxMs": 0.8
+        },
+        "FireAnimationFrame": {
+          "count": 678,
+          "ms": 315.2,
+          "maxMs": 0.8
+        },
+        "HitTest": {
+          "count": 87,
+          "ms": 6.5,
+          "maxMs": 0.1
+        }
+      },
+      "top": [
+        {
+          "name": "RunTask",
+          "count": 6713,
+          "ms": 6844.1,
+          "maxMs": 358.6
+        },
+        {
+          "name": "WaitForVSync Sleep",
+          "count": 282,
+          "ms": 4970.1,
+          "maxMs": 18.7
+        },
+        {
+          "name": "Graphics.Pipeline",
+          "count": 1922,
+          "ms": 1214.5,
+          "maxMs": 358.3
+        },
+        {
+          "name": "Scheduler::RunTask",
+          "count": 82,
+          "ms": 1119.1,
+          "maxMs": 358.6
+        },
+        {
+          "name": "SkiaOutputSurfaceImplOnGpu::SwapBuffers",
+          "count": 82,
+          "ms": 1089.3,
+          "maxMs": 358.3
+        },
+        {
+          "name": "SkiaOutputDevice->ScheduleOverlays()",
+          "count": 82,
+          "ms": 1084,
+          "maxMs": 358.2
+        },
+        {
+          "name": "DXGISwapChainImageBacking::Present",
+          "count": 82,
+          "ms": 1082.8,
+          "maxMs": 358.2
+        },
+        {
+          "name": "ProxyMain::BeginMainFrame",
+          "count": 226,
+          "ms": 534.7,
+          "maxMs": 4.5
+        },
+        {
+          "name": "WebFrameWidgetImpl::BeginMainFrame",
+          "count": 226,
+          "ms": 355.3,
+          "maxMs": 2.2
+        },
+        {
+          "name": "Blink.Animate.UpdateTime",
+          "count": 226,
+          "ms": 340.4,
+          "maxMs": 2
+        },
+        {
+          "name": "PageAnimator::serviceScriptedAnimations",
+          "count": 226,
+          "ms": 339.3,
+          "maxMs": 2
+        },
+        {
+          "name": "AsyncTask Run",
+          "count": 1170,
+          "ms": 324.3,
+          "maxMs": 0.8
+        },
+        {
+          "name": "FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+          "count": 226,
+          "ms": 316.3,
+          "maxMs": 2
+        },
+        {
+          "name": "FireAnimationFrame",
+          "count": 678,
+          "ms": 315.2,
+          "maxMs": 0.8
+        },
+        {
+          "name": "FunctionCall",
+          "count": 1170,
+          "ms": 310.6,
+          "maxMs": 0.8
+        },
+        {
+          "name": "Document::UpdateStyleAndLayout",
+          "count": 35256,
+          "ms": 199.1,
+          "maxMs": 0.1
+        },
+        {
+          "name": "WebFrameWidgetImpl::UpdateLifecycle",
+          "count": 226,
+          "ms": 148.7,
+          "maxMs": 2.4
+        },
+        {
+          "name": "Blink.ForcedStyleAndLayout.UpdateTime",
+          "count": 35256,
+          "ms": 126.3,
+          "maxMs": 0.1
+        },
+        {
+          "name": "LocalFrameView::RunPaintLifecyclePhase",
+          "count": 226,
+          "ms": 117.3,
+          "maxMs": 2.1
+        },
+        {
+          "name": "LocalFrameView::pushPaintArtifactToCompositor",
+          "count": 226,
+          "ms": 76.4,
+          "maxMs": 1.5
+        },
+        {
+          "name": "Blink.CompositingCommit.UpdateTime",
+          "count": 226,
+          "ms": 75.8,
+          "maxMs": 1.5
+        },
+        {
+          "name": "Layerize",
+          "count": 226,
+          "ms": 75.3,
+          "maxMs": 1.5
+        },
+        {
+          "name": "PaintArtifactCompositor::Update",
+          "count": 82,
+          "ms": 74.7,
+          "maxMs": 1.5
+        },
+        {
+          "name": "LocalFrameView::UpdateStyleAndLayout",
+          "count": 35421,
+          "ms": 58.8,
+          "maxMs": 0.1
+        },
+        {
+          "name": "ProxyImpl::ScheduledActionDraw",
+          "count": 226,
+          "ms": 41.3,
+          "maxMs": 0.3
+        }
+      ]
+    },
+    "tv-paused": [
+      {
+        "fps": 56.5,
+        "p95": 18.2,
+        "max": 18.8,
+        "long50": 0,
+        "frames": 283,
+        "lanesBefore": [
+          796,
+          796,
+          796
+        ],
+        "lanesAfter": [
+          796,
+          796,
+          796
+        ]
+      },
+      {
+        "fps": 56.3,
+        "p95": 18.3,
+        "max": 20,
+        "long50": 0,
+        "frames": 282,
+        "lanesBefore": [
+          796,
+          796,
+          796
+        ],
+        "lanesAfter": [
+          796,
+          796,
+          796
+        ]
+      }
+    ],
+    "tv-paused-trace": {
+      "events": 159842,
+      "selected": {
+        "Paint": {
+          "count": 4,
+          "ms": 1.3,
+          "maxMs": 0.4
+        },
+        "RasterTask": {
+          "count": 2,
+          "ms": 0.8,
+          "maxMs": 0.7
+        },
+        "GPUTask": {
+          "count": 14,
+          "ms": 21.5,
+          "maxMs": 20.3
+        },
+        "PrePaint": {
+          "count": 285,
+          "ms": 4.9,
+          "maxMs": 0.1
+        },
+        "Layerize": {
+          "count": 283,
+          "ms": 0.7,
+          "maxMs": 0.1
+        },
+        "Layout": {
+          "count": 2,
+          "ms": 1.8,
+          "maxMs": 1.1
+        },
+        "UpdateLayoutTree": {
+          "count": 2,
+          "ms": 0.1,
+          "maxMs": 0.1
+        },
+        "Commit": {
+          "count": 283,
+          "ms": 24.2,
+          "maxMs": 0.2
+        },
+        "ProxyMain::BeginMainFrame": {
+          "count": 283,
+          "ms": 393.2,
+          "maxMs": 3.5
+        },
+        "TileManager::AssignGpuMemoryToTiles": {
+          "count": 3,
+          "ms": 0.1,
+          "maxMs": 0
+        },
+        "FunctionCall": {
+          "count": 858,
+          "ms": 351,
+          "maxMs": 24.4
+        },
+        "FireAnimationFrame": {
+          "count": 849,
+          "ms": 321.9,
+          "maxMs": 1.7
+        },
+        "HitTest": {
+          "count": 7,
+          "ms": 0.1,
+          "maxMs": 0.1
+        }
+      },
+      "top": [
+        {
+          "name": "RunTask",
+          "count": 2783,
+          "ms": 5564.6,
+          "maxMs": 24.5
+        },
+        {
+          "name": "WaitForVSync Sleep",
+          "count": 282,
+          "ms": 4961.8,
+          "maxMs": 18.7
+        },
+        {
+          "name": "ProxyMain::BeginMainFrame",
+          "count": 283,
+          "ms": 393.2,
+          "maxMs": 3.5
+        },
+        {
+          "name": "AsyncTask Run",
+          "count": 852,
+          "ms": 360.6,
+          "maxMs": 24.5
+        },
+        {
+          "name": "FunctionCall",
+          "count": 858,
+          "ms": 351,
+          "maxMs": 24.4
+        },
+        {
+          "name": "WebFrameWidgetImpl::BeginMainFrame",
+          "count": 283,
+          "ms": 337,
+          "maxMs": 2.4
+        },
+        {
+          "name": "Blink.Animate.UpdateTime",
+          "count": 283,
+          "ms": 334,
+          "maxMs": 2.4
+        },
+        {
+          "name": "PageAnimator::serviceScriptedAnimations",
+          "count": 283,
+          "ms": 332.5,
+          "maxMs": 2.4
+        },
+        {
+          "name": "FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+          "count": 283,
+          "ms": 323.3,
+          "maxMs": 2.4
+        },
+        {
+          "name": "FireAnimationFrame",
+          "count": 849,
+          "ms": 321.9,
+          "maxMs": 1.7
+        },
+        {
+          "name": "Document::UpdateStyleAndLayout",
+          "count": 39903,
+          "ms": 201.1,
+          "maxMs": 1.2
+        },
+        {
+          "name": "Blink.ForcedStyleAndLayout.UpdateTime",
+          "count": 39903,
+          "ms": 121,
+          "maxMs": 1.2
+        },
+        {
+          "name": "LocalFrameView::UpdateStyleAndLayout",
+          "count": 39963,
+          "ms": 47.1,
+          "maxMs": 1.2
+        },
+        {
+          "name": "Graphics.Pipeline",
+          "count": 1146,
+          "ms": 43.4,
+          "maxMs": 0.8
+        },
+        {
+          "name": "TimerBase::run",
+          "count": 14,
+          "ms": 41.8,
+          "maxMs": 24.5
+        },
+        {
+          "name": "TimerFire",
+          "count": 3,
+          "ms": 41.7,
+          "maxMs": 24.5
+        },
+        {
+          "name": "V8.GC_MC_BACKGROUND_MARKING",
+          "count": 16,
+          "ms": 37.5,
+          "maxMs": 6.4
+        },
+        {
+          "name": "ExternalBeginFrameSource::OnBeginFrame",
+          "count": 566,
+          "ms": 32.2,
+          "maxMs": 0.5
+        },
+        {
+          "name": "Commit",
+          "count": 283,
+          "ms": 24.2,
+          "maxMs": 0.2
+        },
+        {
+          "name": "WebFrameWidgetImpl::UpdateLifecycle",
+          "count": 283,
+          "ms": 23.7,
+          "maxMs": 1
+        },
+        {
+          "name": "Scheduler::RunTask",
+          "count": 19,
+          "ms": 23.2,
+          "maxMs": 20.3
+        },
+        {
+          "name": "GPUTask",
+          "count": 14,
+          "ms": 21.5,
+          "maxMs": 20.3
+        },
+        {
+          "name": "GpuChannel::ExecuteDeferredRequest",
+          "count": 9,
+          "ms": 21.5,
+          "maxMs": 20.3
+        },
+        {
+          "name": "RendererRasterWorker",
+          "count": 8,
+          "ms": 21.3,
+          "maxMs": 20.3
+        },
+        {
+          "name": "CommandBuffer::Flush",
+          "count": 4,
+          "ms": 21.1,
+          "maxMs": 20.3
+        }
+      ]
+    },
+    "normal-1920": [
+      {
+        "fps": 45.1,
+        "p95": 18.4,
+        "max": 351.1,
+        "long50": 3,
+        "frames": 217,
+        "lanesBefore": [
+          56,
+          56,
+          56
+        ],
+        "lanesAfter": [
+          140,
+          140,
+          140
+        ]
+      },
+      {
+        "fps": 38.3,
+        "p95": 18.7,
+        "max": 372.3,
+        "long50": 5,
+        "frames": 197,
+        "lanesBefore": [
+          155,
+          155,
+          155
+        ],
+        "lanesAfter": [
+          233,
+          233,
+          233
+        ]
+      },
+      {
+        "fps": 46,
+        "p95": 18.2,
+        "max": 338.5,
+        "long50": 3,
+        "frames": 230,
+        "lanesBefore": [
+          247,
+          247,
+          247
+        ],
+        "lanesAfter": [
+          335,
+          335,
+          335
+        ]
+      }
+    ],
+    "normal-1440": [
+      {
+        "fps": 42.1,
+        "p95": 18.5,
+        "max": 373.7,
+        "long50": 4,
+        "frames": 220,
+        "lanesBefore": [
+          59,
+          59,
+          59
+        ],
+        "lanesAfter": [
+          144,
+          144,
+          144
+        ]
+      },
+      {
+        "fps": 49.4,
+        "p95": 18.5,
+        "max": 355.7,
+        "long50": 2,
+        "frames": 255,
+        "lanesBefore": [
+          158,
+          158,
+          158
+        ],
+        "lanesAfter": [
+          254,
+          254,
+          254
+        ]
+      },
+      {
+        "fps": 42.2,
+        "p95": 18.4,
+        "max": 351.5,
+        "long50": 4,
+        "frames": 211,
+        "lanesBefore": [
+          268,
+          268,
+          268
+        ],
+        "lanesAfter": [
+          351,
+          351,
+          351
+        ]
+      }
+    ]
+  },
+  "browser": "Chrome/158.0.8127.36",
+  "tvLayout": {
+    "rows": [
+      18,
+      55,
+      41
+    ],
+    "viewH": [
+      578,
+      578,
+      578
+    ],
+    "rowH": 153.59375,
+    "trackWillChange": "transform",
+    "overflowY": "hidden"
+  },
+  "summary": {
+    "tv": {
+      "medianFps": 45.6,
+      "minFps": 41.7,
+      "long50": 19,
+      "frames": 1354,
+      "moved": true
+    },
+    "tv-paused": {
+      "medianFps": 56.5,
+      "minFps": 56.3,
+      "long50": 0,
+      "frames": 565,
+      "moved": false
+    },
+    "normal-1920": {
+      "medianFps": 45.1,
+      "minFps": 38.3,
+      "long50": 11,
+      "frames": 644,
+      "moved": true
+    },
+    "normal-1440": {
+      "medianFps": 42.2,
+      "minFps": 42.1,
+      "long50": 10,
+      "frames": 686,
+      "moved": true
+    }
+  },
+  "errors": [],
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

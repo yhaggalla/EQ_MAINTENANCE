@@ -1,0 +1,515 @@
+{
+  "generatedUtc": "2026-11-23T21:21:18.115Z",
+  "webroot": "F:/CODEX/EQ_MAINTENANCE/tmp/repair-u2b/out/webroot-c1",
+  "waitSeconds": 330,
+  "fleetSize": 62,
+  "F0": [
+    {
+      "heapMB": 2.418,
+      "nodes": 9123,
+      "jsListeners": 234,
+      "documents": 1,
+      "canvases": 0
+    },
+    {
+      "heapMB": 2.418,
+      "nodes": 9123,
+      "jsListeners": 234,
+      "documents": 1,
+      "canvases": 0
+    },
+    {
+      "heapMB": 2.418,
+      "nodes": 9123,
+      "jsListeners": 234,
+      "documents": 1,
+      "canvases": 0
+    }
+  ],
+  "snapshotF0": {
+    "totalMB": 16.87,
+    "nodeCount": 273888,
+    "detachedDomObjects": 0,
+    "watch": {
+      "object:WebGLRenderer": 0,
+      "object:Scene": 0,
+      "object:Mesh": 0,
+      "object:BufferGeometry": 0,
+      "object:OrbitControls": 0,
+      "object:QueryObserver": 0,
+      "object:Query": 0,
+      "object:ResizeObserver": 0,
+      "object:HTMLCanvasElement": 0,
+      "object:WebGL2RenderingContext": 0
+    }
+  },
+  "inRoute": [
+    {
+      "i": 4,
+      "heapMB": 8.609,
+      "nodes": 397,
+      "jsListeners": 204,
+      "created": 5,
+      "disposed": 4,
+      "active": 1,
+      "listeners": 6
+    },
+    {
+      "i": 9,
+      "heapMB": 9.463,
+      "nodes": 405,
+      "jsListeners": 204,
+      "created": 10,
+      "disposed": 9,
+      "active": 1,
+      "listeners": 6
+    },
+    {
+      "i": 14,
+      "heapMB": 9.74,
+      "nodes": 407,
+      "jsListeners": 204,
+      "created": 15,
+      "disposed": 14,
+      "active": 1,
+      "listeners": 6
+    },
+    {
+      "i": 19,
+      "heapMB": 9.779,
+      "nodes": 415,
+      "jsListeners": 204,
+      "created": 20,
+      "disposed": 19,
+      "active": 1,
+      "listeners": 6
+    },
+    {
+      "i": 24,
+      "heapMB": 10.075,
+      "nodes": 417,
+      "jsListeners": 204,
+      "created": 25,
+      "disposed": 24,
+      "active": 1,
+      "listeners": 6
+    },
+    {
+      "i": 29,
+      "heapMB": 10.37,
+      "nodes": 425,
+      "jsListeners": 204,
+      "created": 30,
+      "disposed": 29,
+      "active": 1,
+      "listeners": 6
+    },
+    {
+      "i": 34,
+      "heapMB": 10.629,
+      "nodes": 427,
+      "jsListeners": 204,
+      "created": 35,
+      "disposed": 34,
+      "active": 1,
+      "listeners": 6
+    },
+    {
+      "i": 39,
+      "heapMB": 10.869,
+      "nodes": 435,
+      "jsListeners": 204,
+      "created": 40,
+      "disposed": 39,
+      "active": 1,
+      "listeners": 6
+    }
+  ],
+  "F1": [
+    {
+      "heapMB": 8.895,
+      "nodes": 9163,
+      "jsListeners": 234,
+      "documents": 1,
+      "canvases": 0,
+      "created": 40,
+      "disposed": 40,
+      "active": 0,
+      "listeners": 0
+    },
+    {
+      "heapMB": 8.895,
+      "nodes": 9163,
+      "jsListeners": 234,
+      "documents": 1,
+      "canvases": 0,
+      "created": 40,
+      "disposed": 40,
+      "active": 0,
+      "listeners": 0
+    },
+    {
+      "heapMB": 8.895,
+      "nodes": 9163,
+      "jsListeners": 234,
+      "documents": 1,
+      "canvases": 0,
+      "created": 40,
+      "disposed": 40,
+      "active": 0,
+      "listeners": 0
+    }
+  ],
+  "snapshotF1": {
+    "totalMB": 25.321,
+    "nodeCount": 385194,
+    "detachedDomObjects": 0,
+    "watch": {
+      "object:WebGLRenderer": 0,
+      "object:Scene": 0,
+      "object:Mesh": 0,
+      "object:BufferGeometry": 0,
+      "object:OrbitControls": 0,
+      "object:QueryObserver": 0,
+      "object:Query": 0,
+      "object:ResizeObserver": 0,
+      "object:HTMLCanvasElement": 1,
+      "object:WebGL2RenderingContext": 1
+    }
+  },
+  "diffF0toF1": [
+    {
+      "key": "array:(object elements)",
+      "dCount": 3540,
+      "dKB": 612.7
+    },
+    {
+      "key": "object:Object",
+      "dCount": 14797,
+      "dKB": 450.4
+    },
+    {
+      "key": "array:",
+      "dCount": 507,
+      "dKB": 180.2
+    },
+    {
+      "key": "object:ji",
+      "dCount": 1385,
+      "dKB": 140.7
+    },
+    {
+      "key": "object:Array",
+      "dCount": 4096,
+      "dKB": 64
+    },
+    {
+      "key": "array:(object properties)",
+      "dCount": 53,
+      "dKB": 27.2
+    },
+    {
+      "key": "object:e",
+      "dCount": 578,
+      "dKB": 12.8
+    },
+    {
+      "key": "closure:",
+      "dCount": 353,
+      "dKB": 9.7
+    },
+    {
+      "key": "object:system / Context / scope @166819",
+      "dCount": 40,
+      "dKB": 8.6
+    },
+    {
+      "key": "object:system / Context / scope @166679",
+      "dCount": 40,
+      "dKB": 7.3
+    },
+    {
+      "key": "closure:reset",
+      "dCount": 124,
+      "dKB": 3.9
+    },
+    {
+      "key": "object:WeakMap",
+      "dCount": 243,
+      "dKB": 3.8
+    },
+    {
+      "key": "closure:n",
+      "dCount": 120,
+      "dKB": 3.8
+    },
+    {
+      "key": "closure:setMask",
+      "dCount": 120,
+      "dKB": 3.8
+    },
+    {
+      "key": "closure:setLocked",
+      "dCount": 120,
+      "dKB": 3.8
+    },
+    {
+      "key": "closure:setClear",
+      "dCount": 120,
+      "dKB": 3.8
+    },
+    {
+      "key": "closure:O",
+      "dCount": 108,
+      "dKB": 3.4
+    },
+    {
+      "key": "object:system / Context / scope @167595",
+      "dCount": 1,
+      "dKB": 2.7
+    },
+    {
+      "key": "closure:native_bind",
+      "dCount": 113,
+      "dKB": 2.6
+    },
+    {
+      "key": "closure:a",
+      "dCount": 83,
+      "dKB": 2.6
+    },
+    {
+      "key": "closure:be",
+      "dCount": 80,
+      "dKB": 2.5
+    },
+    {
+      "key": "closure:ye",
+      "dCount": 80,
+      "dKB": 2.5
+    },
+    {
+      "key": "closure:F",
+      "dCount": 80,
+      "dKB": 2.5
+    },
+    {
+      "key": "closure:ge",
+      "dCount": 80,
+      "dKB": 2.5
+    },
+    {
+      "key": "closure:r",
+      "dCount": 80,
+      "dKB": 2.5
+    }
+  ],
+  "F2": [
+    {
+      "heapMB": 8.824,
+      "nodes": 9163,
+      "jsListeners": 234,
+      "documents": 1,
+      "canvases": 0,
+      "created": 40,
+      "disposed": 40,
+      "active": 0,
+      "listeners": 0
+    },
+    {
+      "heapMB": 8.824,
+      "nodes": 9163,
+      "jsListeners": 234,
+      "documents": 1,
+      "canvases": 0,
+      "created": 40,
+      "disposed": 40,
+      "active": 0,
+      "listeners": 0
+    },
+    {
+      "heapMB": 8.824,
+      "nodes": 9163,
+      "jsListeners": 234,
+      "documents": 1,
+      "canvases": 0,
+      "created": 40,
+      "disposed": 40,
+      "active": 0,
+      "listeners": 0
+    }
+  ],
+  "snapshotF2": {
+    "totalMB": 25.379,
+    "nodeCount": 378488,
+    "detachedDomObjects": 0,
+    "watch": {
+      "object:WebGLRenderer": 0,
+      "object:Scene": 0,
+      "object:Mesh": 0,
+      "object:BufferGeometry": 0,
+      "object:OrbitControls": 0,
+      "object:QueryObserver": 0,
+      "object:Query": 0,
+      "object:ResizeObserver": 0,
+      "object:HTMLCanvasElement": 1,
+      "object:WebGL2RenderingContext": 1
+    }
+  },
+  "diffF0toF2": [
+    {
+      "key": "array:(object elements)",
+      "dCount": 3362,
+      "dKB": 604
+    },
+    {
+      "key": "object:Object",
+      "dCount": 12486,
+      "dKB": 369.3
+    },
+    {
+      "key": "array:",
+      "dCount": 489,
+      "dKB": 150.5
+    },
+    {
+      "key": "object:ji",
+      "dCount": 1382,
+      "dKB": 140.4
+    },
+    {
+      "key": "object:Array",
+      "dCount": 3792,
+      "dKB": 59.3
+    },
+    {
+      "key": "array:(object properties)",
+      "dCount": 53,
+      "dKB": 27.2
+    },
+    {
+      "key": "object:e",
+      "dCount": 578,
+      "dKB": 12.8
+    },
+    {
+      "key": "closure:",
+      "dCount": 346,
+      "dKB": 9.6
+    },
+    {
+      "key": "object:system / Context / scope @166819",
+      "dCount": 40,
+      "dKB": 8.6
+    },
+    {
+      "key": "object:system / Context / scope @166679",
+      "dCount": 40,
+      "dKB": 7.3
+    },
+    {
+      "key": "closure:reset",
+      "dCount": 124,
+      "dKB": 3.9
+    },
+    {
+      "key": "object:WeakMap",
+      "dCount": 243,
+      "dKB": 3.8
+    },
+    {
+      "key": "closure:n",
+      "dCount": 120,
+      "dKB": 3.8
+    },
+    {
+      "key": "closure:setMask",
+      "dCount": 120,
+      "dKB": 3.8
+    },
+    {
+      "key": "closure:setLocked",
+      "dCount": 120,
+      "dKB": 3.8
+    },
+    {
+      "key": "closure:setClear",
+      "dCount": 120,
+      "dKB": 3.8
+    },
+    {
+      "key": "object:system / Context / scope @40315",
+      "dCount": 137,
+      "dKB": 3.7
+    },
+    {
+      "key": "closure:O",
+      "dCount": 109,
+      "dKB": 3.4
+    },
+    {
+      "key": "object:system / Context / scope @167595",
+      "dCount": 1,
+      "dKB": 2.7
+    },
+    {
+      "key": "closure:a",
+      "dCount": 83,
+      "dKB": 2.6
+    },
+    {
+      "key": "closure:be",
+      "dCount": 80,
+      "dKB": 2.5
+    },
+    {
+      "key": "closure:ye",
+      "dCount": 80,
+      "dKB": 2.5
+    },
+    {
+      "key": "closure:F",
+      "dCount": 80,
+      "dKB": 2.5
+    },
+    {
+      "key": "closure:ge",
+      "dCount": 80,
+      "dKB": 2.5
+    },
+    {
+      "key": "closure:r",
+      "dCount": 80,
+      "dKB": 2.5
+    }
+  ],
+  "summary": {
+    "fleetBeforeMB": 2.418,
+    "firstInRouteMB": 8.609,
+    "lastInRouteMB": 10.869,
+    "fleetAfterMB": 8.895,
+    "fleetAfterQueryGcMB": 8.824,
+    "n2AsDefined": {
+      "fleetAfterMB": 8.895,
+      "firstInRouteMB": 8.609,
+      "below": false
+    },
+    "viewerAfter": {
+      "canvases": 0,
+      "active": 0,
+      "listeners": 0,
+      "created": 40,
+      "disposed": 40
+    },
+    "detached": [
+      0,
+      0,
+      0
+    ]
+  },
+  "errors": [],
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}
