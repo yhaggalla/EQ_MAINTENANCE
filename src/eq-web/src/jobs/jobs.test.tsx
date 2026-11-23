@@ -57,6 +57,11 @@ const job = (over: object) => ({
   description: null, completion: null, cancellation: null, lines: [], progress: [], corrections: [], members: null, ...over,
 });
 
+/** Row "Update" buttons of the EQ status board (accessible name "Update status of <code>"); found by their text for speed in jsdom. */
+async function statusButtons(): Promise<HTMLButtonElement[]> {
+  return (await screen.findAllByText(/^status of SYN-QC0\d$/)).map((span) => span.closest('button') as HTMLButtonElement);
+}
+
 function client(routes: Record<string, unknown>, command = vi.fn(async () => ({}))): AdminClient {
   return {
     get: vi.fn(async (path: string) => {
@@ -73,7 +78,7 @@ describe('EQ Jobs: Spare parts condition', () => {
     const data = { rows: [row({}), row({ position: { ...row({}).position, id: 'p2', displayName: 'Brake B' }, condition: 'replaced', replacedOn: '2016-01-01', nextPredictedReplacement: '2026-01-01', predictionUnavailableReason: null, flag: 'overdue' })], counts: { total: 2, overdue: 1, dueSoon: 0, notRecorded: 0 }, dueSoonDays: 90, businessDate: '2026-11-22' };
     mount('/eq/jobs/spare-parts', client({ '/spare-parts': data, '/equipment': { items: [] } }));
     const table = await screen.findByTestId('spare-parts-table');
-    expect(within(table).getByText('No prediction (commissioning date unknown)')).toBeTruthy();
+    expect(within(table).getByTitle('No prediction (commissioning date unknown)')).toBeTruthy(); // U1 compact register: the reason is the cell tooltip, the cell shows a dash
     expect(within(table).getByText('Overdue')).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Update condition' })).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Add spare part' })).toBeTruthy();
@@ -86,18 +91,20 @@ describe('EQ Jobs: Spare parts condition', () => {
   });
 });
 
-describe('EQ Jobs: Projects / Special', () => {
+describe('EQ Jobs: Special/Projects', () => {
   it('lists Pending, Current and Completed columns and keeps cancelled jobs out unless Include cancelled', async () => {
     const items = [job({}), job({ id: 'j2', number: 'EQJ-2026-000002', workStatus: 'current' }), job({ id: 'j3', number: 'EQJ-2026-000003', workStatus: 'completed', completedOn: '2026-11-20' }), job({ id: 'j4', number: 'EQJ-2026-000004', isCancelled: true })];
     const work = client({ '/jobs/board-counts': { pending: 1, current: 1, completed: 1, cancelled: 1 }, '/jobs': { items, total: 4 }, '/equipment': { items: [] } });
     mount('/eq/jobs/special', work);
     const board = await screen.findByTestId('job-board');
-    expect(within(within(board).getByLabelText('Pending jobs')).getByText('EQJ-2026-000001')).toBeTruthy();
-    expect(within(within(board).getByLabelText('Current jobs')).getByText('EQJ-2026-000002')).toBeTruthy();
-    expect(within(within(board).getByLabelText('Completed jobs')).getByText('EQJ-2026-000003')).toBeTruthy();
-    expect(within(board).queryByText('EQJ-2026-000004')).toBeNull(); // the cancelled marker is not a fourth work column
-    fireEvent.click(screen.getByLabelText('Include cancelled'));
-    expect(await screen.findByLabelText('Cancelled jobs')).toBeTruthy();
+    const column = (name: string) => within(board).getByRole('region', { name });
+    expect(within(column('Pending')).getByRole('article', { name: /EQJ-2026-000001/ })).toBeTruthy();
+    expect(within(column('Current')).getByRole('article', { name: /EQJ-2026-000002/ })).toBeTruthy();
+    expect(within(column('Completed')).getByRole('article', { name: /EQJ-2026-000003/ })).toBeTruthy();
+    expect(within(board).queryByRole('article', { name: /EQJ-2026-000004/ })).toBeNull(); // the cancelled marker is not a fourth work column
+    fireEvent.click(screen.getByRole('button', { name: /^Cancelled/ })); // U1-C79: the Cancelled tile lists them below the board
+    expect(await screen.findByRole('region', { name: 'Cancelled' })).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: 'Cancelled' })).getByRole('article', { name: /EQJ-2026-000004/ })).toBeTruthy();
     await waitFor(() => expect((work.get as ReturnType<typeof vi.fn>).mock.calls.some(([p]) => String(p).includes('includeCancelled=true'))).toBe(true));
   });
 });
@@ -108,14 +115,14 @@ describe('EQ Jobs: EQ status', () => {
     const status = { current: 'readyForOps', sinceUtc: '2026-11-20T00:00:00Z', currentChangeId: 'c1', reason: null, relatedJob: null, changedBy: actor, durationSeconds: 90000, source: 'manual' };
     const items = ['01', '02'].map((n) => ({ equipment: { id: `e${n}`, code: `SYN-QC${n}`, name: null, type: 'QC' }, status, isolated: false }));
     mount('/eq/jobs/status', client({ '/status-board': { items, counts: { active: 2, readyForOps: 2, isolated: 0 }, generatedUtc: '' }, '/jobs': { items: [] } }, command));
-    const buttons = await screen.findAllByRole('button', { name: 'Update status' });
+    const buttons = await statusButtons();
     fireEvent.click(buttons[0]!);
-    fireEvent.click(screen.getByRole('radio', { name: 'Isolated' }));
+    fireEvent.click(screen.getByRole('radio', { name: /Isolated/ }));
     fireEvent.change(screen.getByLabelText('Reason for Isolated (required)'), { target: { value: 'QC01 fault' } });
     fireEvent.click(buttons[1]!);
-    expect((screen.getByRole('radio', { name: 'Isolated' }) as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByRole('radio', { name: /Isolated/ }) as HTMLInputElement).checked).toBe(false);
     expect((screen.getByLabelText('Reason (optional)') as HTMLInputElement).value).toBe('');
-    fireEvent.click(screen.getByRole('radio', { name: 'Isolated' }));
+    fireEvent.click(screen.getByRole('radio', { name: /Isolated/ }));
     fireEvent.change(screen.getByLabelText('Reason for Isolated (required)'), { target: { value: 'QC02 fault' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save status' }));
     await waitFor(() => expect(command).toHaveBeenCalledTimes(1));
@@ -138,13 +145,13 @@ describe('EQ Jobs: EQ status', () => {
     const command = vi.fn(async () => { throw new ApiError(409, 'status_changed', 'Reload'); });
     const work = client({ '/status-board': data, '/jobs': { items: [] } }, command);
     mount('/eq/jobs/status', work);
-    fireEvent.click(await screen.findByRole('button', { name: 'Update status' }));
-    fireEvent.click(screen.getByRole('radio', { name: 'Isolated' }));
+    fireEvent.click((await statusButtons())[0]!);
+    fireEvent.click(screen.getByRole('radio', { name: /Isolated/ }));
     fireEvent.change(screen.getByLabelText('Reason for Isolated (required)'), { target: { value: 'Fault' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save status' }));
     await screen.findByText(/Someone changed the status meanwhile/);
     const before = (work.get as ReturnType<typeof vi.fn>).mock.calls.filter(([p]) => p === '/status-board').length;
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect((work.get as ReturnType<typeof vi.fn>).mock.calls.filter(([p]) => p === '/status-board').length).toBeGreaterThan(before));
   });
 
@@ -152,8 +159,8 @@ describe('EQ Jobs: EQ status', () => {
     const command = vi.fn(async () => ({}));
     const status = { current: 'readyForOps', sinceUtc: '2026-11-20T00:00:00Z', currentChangeId: 'c1', reason: null, relatedJob: null, changedBy: actor, durationSeconds: 90000, source: 'manual' };
     mount('/eq/jobs/status', client({ '/status-board': { items: [{ equipment: { id: 'e1', code: 'SYN-QC01', name: null, type: 'QC' }, status, isolated: false }], counts: { active: 1, readyForOps: 1, isolated: 0 }, generatedUtc: '' }, '/jobs': { items: [] } }, command));
-    fireEvent.click(await screen.findByRole('button', { name: 'Update status' }));
-    const form = screen.getByRole('region', { name: /Update status of SYN-QC01/ });
+    fireEvent.click((await statusButtons())[0]!);
+    const form = screen.getByRole('dialog', { name: 'Update status - SYN-QC01' });
     const radios = within(form).getAllByRole('radio') as HTMLInputElement[];
     expect(radios).toHaveLength(1); // only the other status can be chosen
     expect(radios[0]!.checked).toBe(false);
@@ -167,16 +174,16 @@ describe('EQ Jobs: EQ status', () => {
     expect(command).toHaveBeenCalledWith('POST', '/equipment/e1/status', { status: 'isolated', reason: 'Gearbox fault', relatedJobId: null, expectedCurrentStatusChangeId: 'c1' }, expect.any(String));
   });
 
-  it('moves focus into a status panel opened from its row and returns it to that row button on Close (P11, D-347)', async () => {
+  it('moves focus into the status dialog opened from its row and returns it to that row button on Cancel (P11 D-347, U1 dialog)', async () => {
     const status = { current: 'readyForOps', sinceUtc: '2026-11-20T00:00:00Z', currentChangeId: 'c1', reason: null, relatedJob: null, changedBy: actor, durationSeconds: 90000, source: 'manual' };
     const items = ['e1', 'e2'].map((id, i) => ({ equipment: { id, code: `SYN-QC0${i + 1}`, name: null, type: 'QC' }, status, isolated: false }));
-    mount('/eq/jobs/status', client({ '/status-board': { items, counts: { active: 2, readyForOps: 2, isolated: 0 }, generatedUtc: '' }, '/jobs': { items: [] }, '/equipment/e2/status-history': { events: [] } }, vi.fn()));
-    const opener = (await screen.findAllByRole('button', { name: 'History' }))[1]!;
+    mount('/eq/jobs/status', client({ '/status-board': { items, counts: { active: 2, readyForOps: 2, isolated: 0 }, generatedUtc: '' }, '/jobs': { items: [] } }, vi.fn()));
+    const opener = (await statusButtons())[1]!;
     opener.focus();
     fireEvent.click(opener);
-    const heading = await screen.findByRole('heading', { name: 'Status history: SYN-QC02' });
-    await waitFor(() => expect(document.activeElement).toBe(heading));
-    fireEvent.click(within(screen.getByRole('region', { name: /Status history of SYN-QC02/ })).getByRole('button', { name: 'Close' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Update status - SYN-QC02' });
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(document.activeElement).toBe(opener));
   });
 });
@@ -187,11 +194,11 @@ describe('EQ Jobs: special job record', () => {
     const selectable = { equipmentId: 'e1', code: 'SYN-QC01', lifecycle: 'active', mains: [{ instanceId: 'm1', code: '01', name: 'Main hoist', subs: [{ instanceId: 's1', code: '011', name: 'Drive', positions: [{ id: 'p1', semanticKey: 'hoist.motor.a', displayName: 'Hoist motor A', kind: 'serialized', uom: 'ea', nominalQuantity: 1, isMajorSparePart: true }] }] }] };
     const state = { position: selectable.mains[0]!.subs[0]!.positions[0], current: [{ id: 'inst-1', state: 'open', itemDescription: 'Old motor', manufacturer: null, modelOrPartNumber: null, serialNumber: null, installedQuantity: 1, remainingQuantity: 1, uom: 'ea', installedOn: '2020-01-01', closedOn: null, installedByJob: null }], newestOpenInstallationId: 'inst-1', knownInstalledQuantity: 1, latestEventDate: '2020-01-01', emptyState: null };
     mount('/eq/jobs/special/j1', client({ '/jobs/j1': job({}), '/catalog/selectable': selectable, '/equipment/e1/positions/p1/installations': state }, command));
-    expect(await screen.findByRole('button', { name: 'Cancel job' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Reopen (Admin)' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Complete' }));
-    const form = screen.getByRole('form', { name: 'Complete job' });
-    fireEvent.change(within(form).getByLabelText('Completion note (required)'), { target: { value: 'Motor replaced' } });
+    expect((await screen.findByRole('button', { name: 'Cancel...' })).getAttribute('aria-disabled')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Reopen \(Admin\)/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Complete...' })); // U1-C50: the progress dialog at 100 % completes the job
+    const form = await screen.findByRole('dialog', { name: /Complete job/ });
+    fireEvent.change(await within(form).findByLabelText('Completion note *'), { target: { value: 'Motor replaced' } });
     await within(form).findByRole('option', { name: /Hoist motor A/ });
     fireEvent.change(within(form).getByLabelText('Main-part position'), { target: { value: 'p1' } });
     await within(form).findByText(/Currently installed: Old motor/);
@@ -209,6 +216,6 @@ describe('EQ Jobs: special job record', () => {
     cleanup();
     mount('/eq/jobs/special/j1', client({ '/jobs/j1': job({ createdBy: { profileId: 'someone-else', displayName: 'Other' } }) }));
     await screen.findByRole('heading', { name: /EQJ-2026-000001/ });
-    expect(screen.queryByRole('button', { name: 'Cancel job' })).toBeNull(); // EQ Team cancels only its own jobs (the server enforces it too)
+    expect(screen.getByRole('button', { name: 'Cancel...' }).getAttribute('aria-disabled')).toBe('true'); // EQ Team cancels only its own jobs (the server enforces it too)
   });
 });

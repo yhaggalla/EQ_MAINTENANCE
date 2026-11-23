@@ -1,30 +1,50 @@
 import { useState, type FormEvent } from 'react';
-import { NavLink, Outlet, useOutletContext } from 'react-router';
+import { Navigate, NavLink, Outlet, useOutletContext } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
 import { AdminUnavailable, Field, Pill, ProblemText, ReasonAction, colombo, useAdmin, useCommand } from './common';
+import { Icon } from '../ui/u1';
 import type { AccessChange, AccessMatrix, AuditItem, Catalogue, EqSettings, MainDefinition, SparePartType, SubDefinition } from './types';
 
 /** Admin section frame: EQ settings, FAC settings (P08B), Access and audit (DATA_CONTRACT s14.1). */
+const ADMIN_NAV: Array<[string, Array<[string, string, string]>]> = [
+  ['EQ settings', [['/admin/eq/equipment', 'Equipment', 'list'], ['/admin/eq/models', 'Models and applicability', 'cube'], ['/admin/eq/catalogue', 'Mechanism catalogue', 'tree'], ['/admin/eq/positions', 'Main-part positions', 'wrench'], ['/admin/eq/parameters', 'Specifications', 'file'], ['/admin/eq/scene-bindings', 'Model bindings', 'gear'], ['/admin/eq/spare-parts', 'Spare parts', 'cube']]],
+  ['FAC settings', [['/admin/fac/master-list', 'Master job list', 'list'], ['/admin/fac/import', 'Import preview', 'download'], ['/admin/fac/lists', 'Lists', 'sliders'], ['/admin/fac/settings', 'Settings', 'gear']]],
+  ['Access', [['/admin/access', 'Access matrix', 'lock'], ['/admin/eq/audit', 'Audit', 'history']]],
+];
+
+/**
+ * Admin frame in the U1-approved layout (U2-C01): page head, side section navigation grouped EQ settings / FAC settings / Access, then
+ * the section. Main-part positions and model bindings retain their equipment scope.
+ */
 export function AdminLayout() {
   const session = useOutletContext();
   return (
-    <div className="admin-shell">
-      <nav className="admin-subnav" aria-label="Admin">
-        <NavLink to="/admin/eq/equipment">Equipment</NavLink>
-        <NavLink to="/admin/eq/models">Types and models</NavLink>
-        <NavLink to="/admin/eq/catalogue">Mechanism catalogue</NavLink>
-        <NavLink to="/admin/eq/spare-parts">Spare parts and settings</NavLink>
-        <NavLink to="/admin/fac/master-list">FAC master list</NavLink>
-        <NavLink to="/admin/fac/import">FAC import</NavLink>
-        <NavLink to="/admin/fac/lists">FAC lists</NavLink>
-        <NavLink to="/admin/fac/settings">FAC settings</NavLink>
-        <NavLink to="/admin/access">Access</NavLink>
-        <NavLink to="/admin/eq/audit">Audit</NavLink>
-      </nav>
-      <Outlet context={session} />
+    <div className="page admin-shell">
+      <div className="page-head"><div><p className="eyebrow">EQ &amp; FAC Asset Management Admin</p><p className="admin-title">Administration</p><p>Manage EQ, FAC and feature access here. User accounts and roles are managed in ENG Portal.</p></div></div>
+      <div className="admin-layout">
+        <nav className="panel subnav admin-subnav" aria-label="Admin sections">
+          {ADMIN_NAV.flatMap(([label, list]) => [
+            <h2 key={label} className="subnav-h">{label}</h2>,
+            ...list.map(([to, text, icon]) => <NavLink key={to} to={to}><Icon name={icon} />{text}</NavLink>),
+          ])}
+        </nav>
+        <div className="stack" style={{ minWidth: 0 }}><Outlet context={session} /></div>
+      </div>
     </div>
   );
+}
+
+/** Admin > Specifications: the source parameters of the model family (one family today; a choice when several have parameters). */
+export function SpecificationsRedirect() {
+  const admin = useAdmin();
+  const models = useQuery({ queryKey: ['admin', 'models', 'for-specifications'], queryFn: ({ signal }) => admin!.get<Array<{ id: string; code: string; name: string }> | { items: Array<{ id: string; code: string; name: string }> }>('/equipment-models', signal), enabled: !!admin });
+  if (!admin) return <AdminUnavailable />;
+  if (models.isPending) return <LoadingState label="Loading model families" />;
+  if (models.isError) return <ErrorState error={models.error} onRetry={() => void models.refetch()} />;
+  const list = Array.isArray(models.data) ? models.data : models.data.items;
+  const first = list.find((m) => /J526A/i.test(m.code)) ?? list[0];
+  return first ? <Navigate to={`/admin/eq/models/${first.id}/parameters`} replace /> : <p className="placeholder">No model family is registered yet.</p>;
 }
 
 const CATALOG_KEY = ['admin', 'catalogue'] as const;

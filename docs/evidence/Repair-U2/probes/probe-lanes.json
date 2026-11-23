@@ -1,0 +1,78 @@
+{
+ "computed": {
+  "overflowY": "hidden",
+  "willChange": "auto"
+ },
+ "current-1": {
+  "fps": 40.9,
+  "p95": 18.3,
+  "max": 352.5,
+  "long50": 4,
+  "frames": 194,
+  "scroll": [
+   151,
+   151,
+   151
+  ]
+ },
+ "overflowAuto-1": {
+  "fps": 41.7,
+  "p95": 18.4,
+  "max": 368.6,
+  "long50": 4,
+  "frames": 213,
+  "scroll": [
+   258,
+   258,
+   258
+  ]
+ },
+ "willChangeScroll-1": {
+  "fps": 45.9,
+  "p95": 18.4,
+  "max": 350.7,
+  "long50": 3,
+  "frames": 230,
+  "scroll": [
+   370,
+   370,
+   370
+  ]
+ },
+ "current-2": {
+  "fps": 42.4,
+  "p95": 18.2,
+  "max": 353.4,
+  "long50": 4,
+  "frames": 212,
+  "scroll": [
+   476,
+   476,
+   476
+  ]
+ },
+ "overflowAuto-2": {
+  "fps": 42.4,
+  "p95": 18.5,
+  "max": 352,
+  "long50": 4,
+  "frames": 212,
+  "scroll": [
+   583,
+   583,
+   583
+  ]
+ },
+ "willChangeScroll-2": {
+  "fps": 42.1,
+  "p95": 18.8,
+  "max": 352.8,
+  "long50": 4,
+  "frames": 211,
+  "scroll": [
+   689,
+   689,
+   689
+  ]
+ }
+}

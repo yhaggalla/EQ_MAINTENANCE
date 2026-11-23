@@ -54,7 +54,8 @@ it('preserves opening last-done on a master edit after completion', async () => 
   fireEvent.click(await screen.findByRole('button', { name: 'Edit job details' }));
   const opening = screen.getByLabelText(/^Opening last done date/) as HTMLInputElement;
   expect(opening.value).toBe('2026-10-01'); expect(opening.disabled).toBe(true);
-  fireEvent.submit(screen.getByRole('form', { name: 'Edit FAC job' }));
+  // U2-C01: the edit form is the approved dialog; Save changes sends the same body.
+  fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
   await waitFor(() => expect(command).toHaveBeenCalledWith('PUT', `/fac/jobs/${ID}`, expect.objectContaining({ lastDoneOn: '2026-10-01' })));
 });
 
@@ -70,7 +71,7 @@ it('hides writers from a reader and keeps filter/search values in the URL and ex
 it('keeps one master editor after an Admin version refresh alongside the due-date editor', async () => {
   const { command } = mount(`/fac/jobs/${ID}`, ['fac.jobs.view', 'fac.work', 'fac.masterList.manage', 'fac.work.admin']);
   fireEvent.click(await screen.findByRole('button', { name: 'Edit job details' }));
-  fireEvent.submit(screen.getByRole('form', { name: 'Edit FAC job' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
   await waitFor(() => expect(command).toHaveBeenCalled());
   await screen.findByRole('button', { name: 'Edit job details' });
   expect(screen.getAllByRole('button', { name: 'Edit job details' })).toHaveLength(1);

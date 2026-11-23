@@ -1,0 +1,31 @@
+Repair-U2 isolated validation 2026-11-23T16:51:37.818Z | LocalDB instance EqU2RepairCodex | outputs C:\Users\yasas\AppData\Local\Temp\EqRepairU2-Codex-20261123\final
+PASS dotnet build (isolated artifacts, warnings as errors) (exit 0, 31.4 s)
+    0 Warning(s)
+    0 Error(s)
+PASS test Domain.Tests (exit 0, 0.9 s)
+    Cict.EqMaintenance.Domain.Tests  Total: 58, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0.363s
+PASS test Application.Tests (exit 0, 0.8 s)
+    Cict.EqMaintenance.Application.Tests  Total: 35, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0.293s
+PASS test SharedAuthCompatibility.Tests (exit 0, 4.4 s)
+    Cict.EqMaintenance.SharedAuthCompatibility.Tests  Total: 15, Errors: 0, Failed: 0, Skipped: 1, Not Run: 0, Time: 3.711s
+PASS test Architecture.Tests (exit 0, 2.6 s)
+    Cict.EqMaintenance.Architecture.Tests  Total: 10, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 2.223s
+PASS test Api.IntegrationTests (exit 0, 85.1 s)
+    at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+    Error Number:1205,State:49,Class:13
+    at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+    at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+    Error Number:1205,State:49,Class:13
+    Cict.EqMaintenance.Api.IntegrationTests  Total: 273, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 84.390s
+PASS web typecheck (exit 0, 21 s)
+PASS web lint (exit 0, 20.2 s)
+PASS web unit tests (exit 0, 54.6 s)
+    [33m[2m✓[22m[39m keeps the last good Fleet rows visibly stale after a failed refresh[33m 812[2mms[22m[39m
+    [33m[2m✓[22m[39m shows a retryable error with the correlation reference, without server internals[33m 1056[2mms[22m[39m
+    [2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+    [2m      Tests [22m [1m[32m156 passed[39m[22m[90m (156)[39m
+    [2m   Duration [22m 36.61s[2m (environment 54%, tests 33%, transform 8%, import 5%)[22m
+PASS web build (isolated outDir) (exit 0, 7 s)
+PASS bundle guard (exit 0, 0.3 s)
+    check-bundle: 5 files scanned in C:\Users\yasas\AppData\Local\Temp\EqRepairU2-Codex-20261123\final\webroot, 0 failure(s)
+VALIDATION PASSED

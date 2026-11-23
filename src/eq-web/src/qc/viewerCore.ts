@@ -189,6 +189,7 @@ export class QcViewer {
     this.root = gltf.scene;
     this.scene.add(this.root);
     this.index();
+    this.addContext();
     this.setMode('overall');
     this.resetView(true);
   }
@@ -254,9 +255,50 @@ export class QcViewer {
     this.requestRender();
   }
 
+  /**
+   * U1-C33/C34 (D-173), ported in Repair-U2: decorative yard and sea display context. Rail/yard level 0 m, sea surface -5 m, quay edge
+   * at +5.3 m from the waterside rail (existing drawing context); horizontal extents illustrative. Not pickable (outside this.meshes),
+   * excluded from fitting (craneBox) and hidden while an area is isolated. Static shader ripples: no texture download or animation.
+   */
+  context: THREE.Group | null = null;
+  private addContext() {
+    const quay = this.objByKey.get('gantry.quay.reference'); if (quay) quay.visible = false;
+    const group = new THREE.Group(); group.name = 'display-context'; this.context = group; this.scene.add(group);
+    const box = (name: string, size: [number, number, number], xyz: [number, number, number], material: THREE.Material | THREE.Material[]) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material); mesh.name = name; mesh.position.set(...xyz); group.add(mesh);
+    };
+    box('Yard', [1005.3, 1000, 2000], [-497.35, -500, 0], new THREE.MeshStandardMaterial({ color: '#c3c5c0', roughness: 0.9 }));
+    box('Quay coping', [0.65, 0.16, 2000], [4.975, -0.08, 0], new THREE.MeshStandardMaterial({ color: '#8b9497', roughness: 0.9 }));
+    const water = new THREE.ShaderMaterial({
+      uniforms: { deep: { value: new THREE.Color('#397e98') }, light: { value: new THREE.Color('#6aa1b3') }, foam: { value: new THREE.Color('#bdd1cf') } },
+      vertexShader: `varying vec2 waterXZ;
+        void main() { vec4 world = modelMatrix * vec4(position, 1.0); waterXZ = world.xz;
+          gl_Position = projectionMatrix * viewMatrix * world; }`,
+      fragmentShader: `uniform vec3 deep; uniform vec3 light; uniform vec3 foam; varying vec2 waterXZ;
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0)), f.x), f.y); }
+        void main() {
+          vec2 p = waterXZ;
+          float swell = noise(p * 0.13);
+          float ripple = pow(0.5 + 0.5 * sin(p.x * 2.6 + p.y * 1.1 + noise(p * 0.4) * 6.0), 14.0);
+          float shimmer = ripple * noise(p * vec2(0.8, 0.25));
+          float edge = exp(-max(0.0, p.x - 5.3) * 1.3) * noise(vec2(p.y * 1.7, 0.0));
+          vec3 color = mix(deep, light, 0.15 + swell * 0.12 + shimmer * 0.12);
+          gl_FragColor = vec4(mix(color, foam, edge * 0.4), 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    });
+    const depth = new THREE.MeshStandardMaterial({ color: '#39748b', roughness: 1 });
+    box('Sea', [1000, 1000, 2000], [505.3, -505, 0], [depth, depth, water, depth, depth, depth]);
+    group.visible = !this.isolate;
+  }
+
   /** Isolate one container (for example the machinery house) for inspection of its internals. null = show all. */
   setIsolate(containerKey: string | null) {
     this.isolate = containerKey;
+    if (this.context) this.context.visible = !containerKey;
     this.setMode(this.mode);
     if (containerKey) this.fitKeys([containerKey]);
   }
@@ -658,7 +700,7 @@ export class QcViewer {
     this.ownedTextures.clear();
     this.renderer.dispose(); this.renderer.forceContextLoss();
     this.renderer.domElement.remove(); this.labelLayer.remove();
-    this.root = null; this.meshes = []; this.objByKey.clear(); this.carriers.clear(); this.shells.clear();
+    this.root = null; this.context = null; this.meshes = []; this.objByKey.clear(); this.carriers.clear(); this.shells.clear();
     diag.disposed++; diag.active--;
     if (diag.active === 0) diag.probe = null;
   }

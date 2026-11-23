@@ -27,8 +27,8 @@ export interface TabDef {
 export const TABS: TabDef[] = [
   { section: 'eq', key: 'fleet', label: 'Fleet', to: '/eq/fleet', feature: Feature.EqFleetView },
   { section: 'eq', key: 'jobs', label: 'Jobs', to: '/eq/jobs', feature: Feature.EqJobsView },
-  { section: 'fac', key: 'dashboard', label: 'Dashboard', to: '/fac/dashboard', feature: Feature.FacDashboardView },
-  { section: 'fac', key: 'jobs', label: 'Jobs', to: '/fac/jobs', feature: Feature.FacJobsView },
+  { section: 'fac', key: 'dashboard', label: 'FAC Dashboard', to: '/fac/dashboard', feature: Feature.FacDashboardView },
+  { section: 'fac', key: 'jobs', label: 'FAC Jobs', to: '/fac/jobs', feature: Feature.FacJobsView },
 ];
 
 export function permittedTabs(session: Session, section: 'eq' | 'fac'): TabDef[] {
@@ -36,11 +36,12 @@ export function permittedTabs(session: Session, section: 'eq' | 'fac'): TabDef[]
   return TABS.filter((t) => t.section === section && allowed.includes(t.key));
 }
 
-/** EQ Jobs parts in the revision-7 order: Spare parts condition first/default, Projects/Special, EQ status. */
+/** EQ Jobs tabs in the U1-approved order: Spare parts condition first/default, Special/Projects, EQ status, Technical data (U2-C02). */
 export const EQ_JOBS_PARTS = [
-  { to: '/eq/jobs/spare-parts', label: 'Spare parts condition' },
-  { to: '/eq/jobs/special', label: 'Projects / Special' },
-  { to: '/eq/jobs/status', label: 'EQ status' },
+  { to: '/eq/jobs/spare-parts', label: 'Spare parts condition', tip: 'Major spare parts per equipment: condition, fitted date and the predicted replacement date.' },
+  { to: '/eq/jobs/special', label: 'Special/Projects', tip: 'Projects and special work entered manually for equipment, a mechanism or a part.' },
+  { to: '/eq/jobs/status', label: 'EQ status', tip: 'Manual Ready for OPS / Isolated status of every active equipment, with its history.' },
+  { to: '/eq/jobs/technical', label: 'Technical data', tip: 'Model and component specifications, source observations and recorded values.' },
 ] as const;
 
 /**

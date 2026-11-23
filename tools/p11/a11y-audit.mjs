@@ -88,7 +88,7 @@ const VIEWPORTS = { desktop: [1920, 1080, false], laptop: [1366, 768, false], ta
 let env;
 const summary = {};
 try {
-  env = await startEnv({ tag: 'A11y', portalPort: 5416, hostPort: 5417 });
+  env = await startEnv({ tag: 'A11y', portalPort: 5440, hostPort: 5441 });
   summary.database = env.DB; summary.localdbInstance = env.LOCALDB;
   const seed = await seedStandard(env);
   const qc = seed.byCode['SYN-QC01'], rtg = seed.byCode['SYN-RTG01'];
@@ -116,6 +116,7 @@ try {
     ['mgmt', 'jobs-special', '/eq/jobs/special', "document.querySelector('main h1')"],
     ['mgmt', 'jobs-spares', '/eq/jobs/spare-parts', "document.querySelector('main h1')"],
     ['mgmt', 'jobs-status', '/eq/jobs/status', "document.querySelector('main h1')"],
+    ['mgmt', 'jobs-technical', '/eq/jobs/technical', "document.querySelector('main h1')"],
     ['mgmt', 'fac-dashboard', '/fac/dashboard', "document.querySelector('.dashboard-job')"],
     ['mgmt', 'fac-jobs', '/fac/jobs?view=all', "document.querySelector('main h1')"],
     ['eq', 'job-detail', `/eq/jobs/special/${eqJob.id}`, "document.querySelector('main h1')"],
@@ -125,6 +126,8 @@ try {
     ['admin', 'admin-access', '/admin/access', "document.querySelector('main h1')"],
     ['admin', 'admin-equipment', '/admin/eq/equipment', "document.querySelector('main h1')"],
     ['admin', 'admin-catalogue', '/admin/eq/catalogue', "document.querySelector('main h1')"],
+    ['admin', 'admin-positions', '/admin/eq/positions', "document.querySelector('main h1')"],
+    ['admin', 'admin-bindings', '/admin/eq/scene-bindings', "document.querySelector('main h1')"],
     ['admin', 'admin-fac-master', '/admin/fac/master-list', "document.querySelector('main h1')"],
   ];
   let signedAs = null;
@@ -136,43 +139,44 @@ try {
   // ---------------------------------------------- focused behaviour checks
   await b.viewport(1366, 768); await h.signIn('eq', '/eq/fleet'); await h.waitFor("document.querySelector('.equipment-card')");
   check('K1', 'Fleet cards expose status as text and icon, not colour alone', await b.eval("[...document.querySelectorAll('.equipment-card')].every(c=>/Ready for OPS|Isolated|Retired/.test(c.innerText))"));
-  // EQ status panel: opened by keyboard from its table row; focus must land in the panel; controls labelled; Isolated needs a reason.
-  await h.go('/eq/jobs/status'); await h.waitFor("[...document.querySelectorAll('button')].some(x=>x.textContent==='Update status')");
-  await b.eval("[...document.querySelectorAll('tr')].find(r=>r.innerText.includes('Ready for OPS')&&[...r.querySelectorAll('button')].some(x=>x.textContent==='Update status')).querySelector('button:last-child').focus()"); await b.key('Enter');
-  await h.waitFor("document.querySelector('.work-panel form')");
-  const formProbe = await b.eval(`(()=>{const p=document.querySelector('.work-panel');const f=p.querySelector('form');const unlabeled=[...f.querySelectorAll('input:not([type=hidden]),select,textarea')].filter(e=>!(e.labels&&e.labels.length)&&!e.getAttribute('aria-label')&&!e.getAttribute('aria-labelledby')).length;return {controls:f.querySelectorAll('input,select,textarea').length,unlabeled,focusInPanel:p.contains(document.activeElement),focused:document.activeElement.tagName+':'+document.activeElement.textContent.slice(0,40),legend:!!f.querySelector('fieldset legend')}})()`);
-  await b.eval("[...document.querySelectorAll('.work-panel input[type=radio]')].find(r=>r.value==='isolated')?.click()"); await b.wait(150);
-  const iso = await b.eval("({label:[...document.querySelectorAll('.work-panel .admin-label')].map(x=>x.textContent).join('|'),saveDisabled:[...document.querySelectorAll('.work-panel button[type=submit]')][0]?.disabled})");
+  // The status dialog uses the same manual choice and reason validation from the table.
+  await h.go('/eq/jobs/status'); await h.waitFor("document.querySelector('.status-board tbody button')");
+  const opener = await b.eval("(()=>{const b=[...document.querySelectorAll('.status-board tbody tr')].find(r=>r.innerText.includes('Ready for OPS')).querySelector('button');b.focus();return b.textContent.trim()})()"); await b.key('Enter');
+  await h.waitFor("document.querySelector('dialog[open]')");
+  const formProbe = await b.eval(`(()=>{const p=document.querySelector('dialog[open]');const controls=[...p.querySelectorAll('input:not([type=hidden]),select,textarea')];return {controls:controls.length,unlabeled:controls.filter(e=>!e.labels?.length&&!e.getAttribute('aria-label')&&!e.getAttribute('aria-labelledby')).length,focusInPanel:p.contains(document.activeElement),legend:!!p.querySelector('fieldset legend')}})()`);
+  await b.click('dialog[open] input[value=isolated]');
+  const iso = await b.eval("({label:document.querySelector('dialog[open] textarea')?.labels[0]?.textContent,saveDisabled:[...document.querySelectorAll('dialog[open] button')].find(b=>b.textContent==='Save status')?.disabled})");
   await b.screenshot(path.join(outDir, 'k2-status-panel-focus.png'));
-  await b.eval("[...document.querySelectorAll('.work-panel button')].find(x=>x.textContent==='Close').focus()"); await b.key('Enter'); await b.wait(300);
-  const back = await b.eval("document.activeElement?.textContent ?? ''");
-  check('K2', 'EQ status panel opened by keyboard receives focus, labels every control (legend for the choice), requires an Isolated reason and returns focus on Close', formProbe.unlabeled === 0 && formProbe.focusInPanel && formProbe.legend && /required/.test(iso.label) && iso.saveDisabled === true && back === 'Update status', { formProbe, iso, focusAfterClose: back });
-  // Mechanisms tree keyboard alternative (no 3D picking needed): open drawer, Tab into a position button and press Enter.
+  await b.key('Escape'); await b.wait(300);
+  const back = await b.eval("document.activeElement?.textContent.trim() ?? ''");
+  check('K2', 'EQ status dialog opened by keyboard receives focus, names every control, requires an Isolated reason and returns focus on Escape', formProbe.controls > 1 && formProbe.unlabeled === 0 && formProbe.focusInPanel && formProbe.legend && /required/.test(iso.label) && iso.saveDisabled === true && back === opener, { formProbe, iso, focusAfterClose: back });
+  // Mechanisms tree keyboard alternative: expand the drawer and branches, then select a part with Enter.
   await h.signIn('mgmt', `/eq/equipment/${qc.id}`); await h.waitFor("document.querySelector('.unified-qc')?.dataset.qcPhase==='ready'", 30000);
-  await b.eval("document.querySelector('.mechanism-drawer > summary').focus()"); await b.key('Enter'); await b.wait(300);
-  const drawerOpen = await b.eval("document.querySelector('.mechanism-drawer').open");
-  // Keyboard: focus the first group's button and press Enter (selects the group and expands it), then the first visible part button.
+  await b.eval("document.querySelector('.mechanism-toggle').focus()"); await b.key('Enter'); await b.wait(300);
+  const drawerOpen = await b.eval("!document.querySelector('.mechanism-drawer').hidden");
+  await b.eval("document.querySelector('.mechanism-drawer [role=treeitem][tabindex=\"0\"]').focus()");
+  await b.key('ArrowRight');
   const groupPath = [];
   for (let depth = 0; depth < 5; depth++) {
-    if (await b.eval("[...document.querySelectorAll('.mechanism-drawer [data-position-id]')].some(e=>e.checkVisibility())")) break;
-    const g = await b.eval("(()=>{const t=[...document.querySelectorAll('.mechanism-drawer [data-workbook-group] > summary .tree-choice')].find(e=>e.checkVisibility()&&e.getAttribute('aria-current')!=='true'&&!e.closest('details').open);if(!t)return null;t.focus();return document.activeElement===t?t.textContent:null})()");
-    if (!g) break; groupPath.push(g); await b.key('Enter'); await b.wait(600);
+    const g = await b.eval("document.activeElement?.getAttribute('aria-expanded')==='false' && document.activeElement.getAttribute('aria-label')");
+    if (!g) break;
+    groupPath.push(g); await b.key('ArrowRight'); await b.key('ArrowRight');
   }
-  const posFocused = await b.eval("(()=>{const t=[...document.querySelectorAll('.mechanism-drawer [data-position-id]')].find(e=>e.checkVisibility());if(!t)return null;t.focus();return document.activeElement===t?t.dataset.positionId:null})()");
+  const posFocused = await b.eval("document.activeElement?.dataset?.positionId ?? null");
   if (posFocused) { await b.key('Enter'); await h.waitFor("location.search.includes('part=')"); }
-  check('K3', 'Mechanisms tree is operable by keyboard alone (summary Enter opens, position Enter selects the same record)', drawerOpen && !!posFocused && await b.eval(`location.search.includes(${JSON.stringify('part=' + posFocused)})`), { drawerOpen, groupPath, posFocused });
+  check('K3', 'Mechanisms tree is operable by keyboard (Arrow keys expand and navigate, Enter selects the same record)', drawerOpen && !!posFocused && await b.eval(`location.search.includes(${JSON.stringify('part=' + posFocused)})`), { drawerOpen, groupPath, posFocused });
   await b.screenshot(path.join(outDir, 'k3-keyboard-tree-selection.png'));
   const docN = await b.send('DOM.getDocument', { depth: -1 });
-  const qn = await b.send('DOM.querySelector', { nodeId: docN.root.nodeId, selector: '.mechanism-drawer [data-workbook-group] > summary .tree-choice' });
+  const qn = await b.send('DOM.querySelector', { nodeId: docN.root.nodeId, selector: '.mechanism-drawer [data-workbook-group]' });
   const axn = qn.nodeId ? (await b.send('Accessibility.getPartialAXTree', { nodeId: qn.nodeId, fetchRelatives: true })).nodes.slice(0, 3).map((x) => ({ role: x.role?.value, name: x.name?.value, ignored: x.ignored })) : [];
   const treeAudit = await b.eval(AUDIT); // the drawer is open here, so the tree itself is audited
-  check('K7', 'Tree group controls are exposed to assistive technology as named, non-ignored buttons (Chrome AX tree)', axn[0]?.role === 'button' && !axn[0]?.ignored && !!axn[0]?.name, { ax: axn });
+  check('K7', 'Tree groups are exposed to assistive technology as named tree items (Chrome AX tree)', axn[0]?.role === 'treeitem' && !axn[0]?.ignored && !!axn[0]?.name, { ax: axn });
   // Reduced motion: FAC dashboard pages instead of scrolling; isolated pulse stops; viewer jumps instead of animating.
   await b.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await h.go('/eq/fleet'); await h.waitFor("document.querySelector('.equipment-card')");
   check('K4', 'Reduced motion: no animated equipment card', await b.eval("[...document.querySelectorAll('.equipment-card')].every(e=>getComputedStyle(e).animationName==='none')"));
   await h.go('/fac/dashboard'); await h.waitFor("document.querySelector('.dashboard-job')");
-  check('K5', 'Reduced motion: FAC dashboard announces 8-second paging and has a static accessible list', await b.eval("document.body.innerText.includes('pages change every 8 seconds')&&[...document.querySelectorAll('button')].some(x=>/Static accessible list/.test(x.textContent))"));
+  check('K5', 'Reduced motion: FAC dashboard announces 8-second paging and has a static accessible list', await b.eval("document.body.innerText.includes('pages change every 8 seconds')&&[...document.querySelectorAll('button')].some(x=>/Static view/.test(x.textContent))"));
   await b.send('Emulation.setEmulatedMedia', { features: [] });
   // 3D fallback with WebGL disabled (record-first page remains operable).
   const ng = await env.browser({ port: 9401, gpu: 'none' }); const n = env.helpers(ng);
@@ -198,7 +202,7 @@ try {
   check('A3', 'Images have alt text; no duplicate ids; ARIA references resolve; tabs inside tablists', !all.some((i) => ['img-alt', 'duplicate-id', 'aria-ref-missing', 'tab-outside-tablist'].includes(i.rule)), all.filter((i) => ['img-alt', 'duplicate-id', 'aria-ref-missing', 'tab-outside-tablist'].includes(i.rule)).slice(0, 10));
   const nested = [...all, ...treeAudit.issues.map((i) => ({ page: 'mgmt/qc-3d/open-mechanisms-drawer', ...i }))].filter((i) => i.rule === 'nested-interactive');
   summary.openDrawerIssues = treeAudit.issues.reduce((m, i) => { m[i.rule] = (m[i.rule] || 0) + 1; return m; }, {});
-  check('A3b', 'No interactive control nested in another (tree groups put a <button> inside <summary>)', nested.length === 0, { count: nested.length, pages: [...new Set(nested.map((i) => i.page))], sample: nested.slice(0, 4), axNote: 'Chrome exposes the inner control as role button (not ignored) inside a DisclosureTriangle; keyboard path verified by K3.' });
+  check('A3b', 'No interactive control nested in another', nested.length === 0, { count: nested.length, pages: [...new Set(nested.map((i) => i.page))], sample: nested.slice(0, 4) });
   check('A4', 'One h1 and a main landmark on every page; no skipped heading levels', !all.some((i) => ['h1-count', 'main-landmark', 'heading-skip'].includes(i.rule)), all.filter((i) => ['h1-count', 'main-landmark', 'heading-skip'].includes(i.rule)).slice(0, 10));
   check('A5', 'Text contrast meets 4.5:1 (3:1 large) on solid backgrounds', !all.some((i) => i.rule === 'contrast'), all.filter((i) => i.rule === 'contrast').slice(0, 15));
   check('A6', 'No horizontal page overflow at 1920, 1366, tablet and phone widths', !all.some((i) => i.rule === 'reflow-horizontal-overflow'), all.filter((i) => i.rule === 'reflow-horizontal-overflow'));

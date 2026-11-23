@@ -1,0 +1,128 @@
+{
+  "origin": "(task-owned harness)",
+  "mode": "new",
+  "results": [
+    {
+      "user": "admin",
+      "path": "/eq-maintenance/eq/jobs/special",
+      "addOffered": true,
+      "readOnlyMark": false,
+      "typeType": "ok",
+      "typeEq": "ok",
+      "typeKind": true,
+      "typeSubmit": true,
+      "typeError": null,
+      "typeAfter": "/eq-maintenance/eq/jobs/special/01a209f2-c2c5-7154-ae70-beb91176e470",
+      "typeCreated": [
+        {
+          "number": "EQJ-2026-000005",
+          "equipment": null,
+          "type": "QC",
+          "kind": "project"
+        }
+      ],
+      "oneType": "ok",
+      "oneEq": "ok",
+      "oneKind": true,
+      "oneSubmit": true,
+      "oneError": null,
+      "oneAfter": "/eq-maintenance/eq/jobs/special/01a209f2-de12-7658-bba7-f7983dcebe79",
+      "oneCreated": [
+        {
+          "number": "EQJ-2026-000006",
+          "equipment": "SYN-QC01",
+          "type": null,
+          "kind": "project"
+        }
+      ]
+    },
+    {
+      "user": "eq",
+      "path": "/eq-maintenance/eq/jobs/special",
+      "addOffered": true,
+      "readOnlyMark": false,
+      "typeType": "ok",
+      "typeEq": "ok",
+      "typeKind": true,
+      "typeSubmit": true,
+      "typeError": null,
+      "typeAfter": "/eq-maintenance/eq/jobs/special/01a209f3-0604-76ff-be9e-30f8f9250d3c",
+      "typeCreated": [
+        {
+          "number": "EQJ-2026-000007",
+          "equipment": null,
+          "type": "QC",
+          "kind": "project"
+        }
+      ],
+      "oneType": "ok",
+      "oneEq": "ok",
+      "oneKind": true,
+      "oneSubmit": true,
+      "oneError": null,
+      "oneAfter": "/eq-maintenance/eq/jobs/special/01a209f3-211f-75b5-ba8f-2f2042795e6d",
+      "oneCreated": [
+        {
+          "number": "EQJ-2026-000008",
+          "equipment": "SYN-QC01",
+          "type": null,
+          "kind": "project"
+        }
+      ]
+    },
+    {
+      "user": "mgmt",
+      "path": "/eq-maintenance/eq/jobs/special",
+      "addOffered": false,
+      "readOnlyMark": true,
+      "directPost": {
+        "status": 403,
+        "code": "forbidden_role"
+      }
+    },
+    {
+      "user": "fac",
+      "path": "/eq-maintenance/eq/jobs/special",
+      "addOffered": false,
+      "readOnlyMark": true,
+      "directPost": {
+        "status": 403,
+        "code": "forbidden_role"
+      }
+    },
+    {
+      "user": "eqfac",
+      "path": "/eq-maintenance/eq/jobs/special",
+      "addOffered": true,
+      "readOnlyMark": false,
+      "typeType": "ok",
+      "typeEq": "ok",
+      "typeKind": true,
+      "typeSubmit": true,
+      "typeError": null,
+      "typeAfter": "/eq-maintenance/eq/jobs/special/01a209f3-61f8-7cfb-80d7-302b443e87a6",
+      "typeCreated": [
+        {
+          "number": "EQJ-2026-000009",
+          "equipment": null,
+          "type": "QC",
+          "kind": "project"
+        }
+      ],
+      "oneType": "ok",
+      "oneEq": "ok",
+      "oneKind": true,
+      "oneSubmit": true,
+      "oneError": null,
+      "oneAfter": "/eq-maintenance/eq/jobs/special/01a209f3-7d3c-7657-8fff-3459ec391e20",
+      "oneCreated": [
+        {
+          "number": "EQJ-2026-000010",
+          "equipment": "SYN-QC01",
+          "type": null,
+          "kind": "project"
+        }
+      ]
+    }
+  ]
+}

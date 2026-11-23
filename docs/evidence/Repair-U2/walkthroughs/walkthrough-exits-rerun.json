@@ -1,0 +1,22 @@
+[
+  {
+    "name": "dashboards-rerun",
+    "command": "node tools/p09/dashboard-walkthrough.mjs docs/evidence/Repair-U2/walkthroughs/dashboards-rerun",
+    "startedUtc": "2026-11-23T19:48:16.919Z",
+    "finishedUtc": "2026-11-23T19:49:32.310Z",
+    "exit": 0,
+    "pass": 48,
+    "total": 48,
+    "dropped": true
+  },
+  {
+    "name": "qc-viewer-rerun",
+    "command": "node tools/p10/viewer-walkthrough.mjs docs/evidence/Repair-U2/walkthroughs/qc-viewer-rerun",
+    "startedUtc": "2026-11-23T19:49:32.311Z",
+    "finishedUtc": "2026-11-23T19:54:46.928Z",
+    "exit": 0,
+    "pass": 72,
+    "total": 72,
+    "dropped": true
+  }
+]

@@ -24,9 +24,11 @@ const DB = `EqMaintenanceDisposable_P07BWalk_${run}`;
 // P11 (D-346): optional task-owned LocalDB instance; default unchanged; still guarded by the disposable name/marker checks.
 const LOCALDB = /^[A-Za-z0-9_.-]{1,64}$/.test(process.env.EQ_LOCALDB_INSTANCE ?? '') ? process.env.EQ_LOCALDB_INSTANCE : 'MSSQLLocalDB';
 const CONNECTION = `Server=(localdb)\\${LOCALDB};Database=${DB};Integrated Security=true;TrustServerCertificate=true;Connect Timeout=30`;
-const cliDll = path.join(root, 'src', 'Cict.EqMaintenance.AdminCli', 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.AdminCli.dll');
+// Repair-U2: EQ_ARTIFACTS selects an isolated `dotnet build --artifacts-path` output (ASPNETCORE_WEBROOT passes through process.env).
+const ARTIFACTS = process.env.EQ_ARTIFACTS ? path.resolve(process.env.EQ_ARTIFACTS) : null;
+const cliDll = ARTIFACTS ? path.join(ARTIFACTS, 'bin', 'Cict.EqMaintenance.AdminCli', 'debug', 'Cict.EqMaintenance.AdminCli.dll') : path.join(root, 'src', 'Cict.EqMaintenance.AdminCli', 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.AdminCli.dll');
 const hostDir = path.join(root, 'src', 'Cict.EqMaintenance.Api');
-const hostDll = path.join(hostDir, 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.Api.dll');
+const hostDll = ARTIFACTS ? path.join(ARTIFACTS, 'bin', 'Cict.EqMaintenance.Api', 'debug', 'Cict.EqMaintenance.Api.dll') : path.join(hostDir, 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.Api.dll');
 const storage = path.join(root, 'tmp', 'p07b-walk-storage-' + run);
 const results = [];
 const log = [];
@@ -133,9 +135,9 @@ try {
 
   // 2-3. mini Portal and host
   await new Promise((r) => portal.listen(PORTAL_PORT, '127.0.0.1', r));
-  const startHost = () => spawn('dotnet', [hostDll], {
+  const startHost = () => spawn('dotnet', [hostDll, ...(process.env.EQ_WEBROOT ? ['--webroot', process.env.EQ_WEBROOT] : [])], {
     cwd: hostDir, stdio: ['ignore', 'pipe', 'pipe'],
-    env: { ...process.env, ASPNETCORE_ENVIRONMENT: 'Development', ASPNETCORE_URLS: `http://127.0.0.1:${HOST_PORT}`, ConnectionStrings__EqMaintenance: CONNECTION,
+    env: { ...process.env, ...(process.env.EQ_WEBROOT ? { ASPNETCORE_STATICWEBASSETS: path.join(process.env.EQ_WEBROOT, 'no-static-web-assets.json') } : {}), ASPNETCORE_ENVIRONMENT: 'Development', ASPNETCORE_URLS: `http://127.0.0.1:${HOST_PORT}`, ConnectionStrings__EqMaintenance: CONNECTION,
       EqStorage__RootPath: storage, EqHost__CanonicalOrigin: ORIGIN, SharedAuth__Issuer: ORIGIN + '/auth', SharedAuth__JwksAddress: ORIGIN + '/auth/.well-known/jwks.json',
       SharedAuth__AccessCookieName: 'CictEng.Access.Dev', SharedAuth__AllowInsecureHttpForDevelopment: 'true', EqProvisioning__Enabled: 'true', EqProvisioning__Credential: CREDENTIAL },
   });
@@ -168,7 +170,7 @@ try {
   await signIn('p07b-eqteam', '/eq/jobs/status');
   check('B1', 'Authenticated status board loads with exactly the retained Jobs tabs',
     await waitFor(`document.querySelector('[data-testid=status-board]')`) &&
-    (await b.eval(`[...document.querySelectorAll('nav[aria-label="EQ Jobs"] a')].map(a=>a.textContent).join('|')`)) === 'Spare parts condition|Projects / Special|EQ status');
+    (await b.eval(`[...document.querySelectorAll('nav[aria-label="EQ Jobs parts"] a')].map(a=>a.textContent).join('|')`)) === 'Spare parts condition|Special/Projects|EQ status|Technical data');
   const equipment = (await api('GET', '/equipment')).body.items;
   const qc1 = equipment.find(e => e.code === 'SYN-QC01'), qc2 = equipment.find(e => e.code === 'SYN-QC02');
   const history = async id => (await api('GET', `/equipment/${id}/status-history`)).body;
@@ -177,16 +179,17 @@ try {
   check('B2', 'Manual form has no preselected status', !(await b.eval(`!!document.querySelector('input[name="new-status"]:checked')`)));
   await b.click('input[name="new-status"][value=isolated]');
   await setLabelled('Reason for Isolated (required)', 'Do not carry this QC01 reason into QC02');
+  await b.clickText('dialog[open] button', 'Cancel');
   await b.clickIn('tr', 'SYN-QC02', 'Update status');
-  check('B3', 'Switching equipment clears the status choice and reason', await b.eval(`!document.querySelector('input[name="new-status"]:checked') && document.querySelector('.work-panel input:not([type=radio])').value === ''`));
-  await b.clickText('.work-panel button', 'Close');
+  check('B3', 'Switching equipment clears the status choice and reason', await b.eval(`!document.querySelector('input[name="new-status"]:checked') && document.querySelector('dialog[open] textarea').value === ''`));
+  await b.clickText('dialog[open] button', 'Cancel');
   await b.clickIn('tr', 'SYN-QC01', 'Update status');
   await b.click('input[name="new-status"][value=isolated]');
-  check('B4', 'Isolated cannot be saved without a reason', await b.eval(`document.querySelector('.work-panel button[type=submit]').disabled`));
+  check('B4', 'Isolated cannot be saved without a reason', await b.eval(`document.querySelector('dialog[open] .dlg-foot button.primary').disabled`));
   await setLabelled('Reason for Isolated (required)', 'P07B synthetic inspection isolation');
   await shot('01-manual-isolated-form');
-  await b.clickText('.work-panel button[type=submit]', 'Save status');
-  await waitFor(`!document.querySelector('.work-panel')`);
+  await b.clickText('dialog[open] .dlg-foot button.primary', 'Save status');
+  await waitFor(`!document.querySelector('dialog[open]')`);
   const isolated = await history(qc1.id);
   check('B5', 'Explicit Isolated change persists with bound actor, UTC instant, reason and one new event',
     isolated.status.current === 'isolated' && isolated.status.changedBy.profileId === users['p07b-eqteam'].binding &&
@@ -194,7 +197,7 @@ try {
   await b.send('Page.reload', { ignoreCache: true });
   check('B6', 'Reload retains manual Isolated and Long term isolated EQ category', await waitFor(`document.querySelector('[data-testid=status-board]')`) &&
     (await history(qc1.id)).status.currentChangeId === isolated.status.currentChangeId && (await text()).includes('Long term isolated EQ'));
-  await b.clickIn('tr', 'SYN-QC01', 'History');
+  await b.clickText('summary', 'Status history');
   await waitFor(`document.querySelector('[data-testid=status-history]')`);
   await shot('02-status-history');
 
@@ -224,7 +227,7 @@ try {
     await waitFor(`document.querySelector('[data-testid=status-board]')`);
     const denied = await api('POST', `/equipment/${qc1.id}/status`, { status: 'readyForOps', expectedCurrentStatusChangeId: isolated.status.currentChangeId });
     w(role, 'Read-only role has no status action and API refuses the write', denied,
-      denied.status === 403 && !(await b.eval(`[...document.querySelectorAll('button')].some(e=>e.textContent==='Update status')`)));
+      denied.status === 403 && !(await b.eval(`[...document.querySelectorAll('button')].some(e=>e.textContent.startsWith('Update status'))`)));
   }
   await shot('04-fac-role-read-only');
   await signIn('p07b-admin', '/eq/jobs/status');

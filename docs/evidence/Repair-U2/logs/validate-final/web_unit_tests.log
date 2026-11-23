@@ -1,0 +1,56 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.0.3 [39m[90mF:/CODEX/EQ_MAINTENANCE/src/eq-web[39m
+
+ [32m✓[39m src/api/portalSession.auth05.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m src/api/client.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m src/api/portalSession.test.ts [2m([22m[2m35 tests[22m[2m)[22m[32m 78[2mms[22m[39m
+ [32m✓[39m src/app/paths.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/admin/admin.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 829[2mms[22m[39m
+   [32m✓[39m Admin equipment registration [2m(1)[22m
+     [33m[2m✓[22m[39m has no preselected status and sends the explicit choice with the Isolated reason[33m 533[2mms[22m[39m
+ [32m✓[39m src/jobs/evidence.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1036[2mms[22m[39m
+   [32m✓[39m Work evidence on the job record [2m(2)[22m
+     [33m[2m✓[22m[39m lists evidence with protected view/download links and uploads multipart with one idempotency key[33m 568[2mms[22m[39m
+ [32m✓[39m src/jobs/repairU2.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1142[2mms[22m[39m
+   [32m✓[39m EQ Jobs > Technical data (U2-C02) [2m(2)[22m
+     [33m[2m✓[22m[39m EQ Team records a value with reason and source against the current value; conflicts stay an Admin decision[33m 476[2mms[22m[39m
+ [32m✓[39m src/fac/fac.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1167[2mms[22m[39m
+   [33m[2m✓[22m[39m uses next-cycle progress for the update form and asks before completion[33m 520[2mms[22m[39m
+ [32m✓[39m src/qc/qc.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 1698[2mms[22m[39m
+   [32m✓[39m QC view in the equipment page [2m(5)[22m
+     [33m[2m✓[22m[39m restores the workbook tree and filters each tab inside the selected group[33m 982[2mms[22m[39m
+     [33m[2m✓[22m[39m without WebGL keeps the tree, breadcrumbs, panel and scoped Jobs/Add-job links usable[33m 365[2mms[22m[39m
+ [32m✓[39m src/jobs/jobs.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1839[2mms[22m[39m
+   [32m✓[39m EQ Jobs: Spare parts condition [2m(1)[22m
+     [33m[2m✓[22m[39m shows register rows with honest prediction states and offers writer actions only to writers[33m 609[2mms[22m[39m
+   [32m✓[39m EQ Jobs: EQ status [2m(4)[22m
+     [33m[2m✓[22m[39m clears an unsaved choice when switching equipment and reuses only identical retry payloads[33m 365[2mms[22m[39m
+ [32m✓[39m src/fleet/readViews.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 2199[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps the last good Fleet rows visibly stale after a failed refresh[33m 688[2mms[22m[39m
+ [32m✓[39m src/app/shell.test.tsx [2m([22m[2m39 tests[22m[2m)[22m[33m 4591[2mms[22m[39m
+   [32m✓[39m shell [2m(24)[22m
+     [33m[2m✓[22m[39m shows a retryable error with the correlation reference, without server internals[33m 1048[2mms[22m[39m
+   [32m✓[39m Portal access recovery [2m(7)[22m
+     [33m[2m✓[22m[39m retries automatically only once when EQ keeps refusing a ready account, then offers a manual retry[33m 672[2mms[22m[39m
+   [32m✓[39m 3D dependency set [2m(1)[22m
+     [33m[2m✓[22m[39m resolves three, @react-three/fiber and @react-three/drei at the pinned compatible versions[33m 453[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[32m157 passed[39m[22m[90m (157)[39m
+[2m   Start at [22m 01:16:01
+[2m   Duration [22m 8.41s[2m (environment 42%, tests 30%, transform 14%, import 13%)[22m
+
+
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+(node:16340) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { STATUS_LABEL } from '../admin/common';
 import { apiUrl } from '../app/paths';
 import type { AdminClient } from '../api/dataSource';
 import { ApiError, networkError, readProblem } from '../api/errors';
@@ -81,7 +80,23 @@ export function QcView({ equipment, hierarchy, selection, mode, area, container,
   const [attempt, setAttempt] = useState(0);
   const [notice, setNotice] = useState('');
   const [labelMode, setLabelMode] = useState<LabelMode>('key');
-  const [showWork, setShowWork] = useState(false);
+  const [showWork, setShowWork] = useState(true); // U1 prototype default (EQ.eqUI.showWork: true)
+  // U1-C84 (D-234): Full screen / Exit full screen. The viewer panel fills the window (CSS) and the browser goes full screen where
+  // allowed; the state survives selection and label changes; Esc, the button or leaving the page returns to normal.
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    document.body.classList.toggle('qc-full', full);
+    try {
+      if (full && !document.fullscreenElement) void document.documentElement.requestFullscreen?.().catch(() => undefined);
+      if (!full && document.fullscreenElement) void document.exitFullscreen?.().catch(() => undefined);
+    } catch { /* fullscreen is optional; the in-page full view still applies */ }
+    if (!full) return;
+    const key = (ev: KeyboardEvent) => { if (ev.key === 'Escape' && !document.querySelector('dialog[open]')) setFull(false); };
+    const left = () => { if (!document.fullscreenElement) setFull(false); };
+    window.addEventListener('keydown', key); document.addEventListener('fullscreenchange', left);
+    return () => { window.removeEventListener('keydown', key); document.removeEventListener('fullscreenchange', left); };
+  }, [full]);
+  useEffect(() => () => { document.body.classList.remove('qc-full'); try { if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => undefined); } catch { /* ignore */ } }, []);
   const [missingGeometry, setMissingGeometry] = useState<string[]>([]);
   const signature = useRef<string | null>(null);
   // Latest handlers for the long-lived viewer callbacks (never a stale selection or index).
@@ -223,7 +238,7 @@ export function QcView({ equipment, hierarchy, selection, mode, area, container,
   const issueCount = (issues?.missingNodes.length ?? 0) + (issues?.foreignTargets.length ?? 0) + missingGeometry.length;
 
   return (
-    <section className={`unified-qc${webgl ? '' : ' no-webgl'}`} aria-label={`QC interactive view for ${equipment.code}`} data-qc-phase={shownPhase.kind} data-scene-version={b.sceneModelVersionId} data-model-version={b.version}>
+    <section className={`panel unified-qc${webgl ? '' : ' no-webgl'}${full ? ' is-full' : ''}`} aria-label={`QC interactive view for ${equipment.code}`} data-qc-phase={shownPhase.kind} data-scene-version={b.sceneModelVersionId} data-model-version={b.version}>
       {webgl ? <div className="vp-bar">
         <div className="seg" role="group" aria-label="Display mode">
           <button type="button" aria-pressed={mode === 'overall'} onClick={() => onView({ mode: null, area: null, container: null })}>Overall</button>
@@ -237,23 +252,23 @@ export function QcView({ equipment, hierarchy, selection, mode, area, container,
         </label>
       </div> : null}
       <div className="unified-qc-stage" ref={hostRef}>
-        <div className="qc-status-badge" aria-hidden="true"><span>{equipment.code}</span> <span className={`badge badge-${equipment.status.current}`}>{equipment.status.current === 'isolated' ? '⛔ ' : '✓ '}{STATUS_LABEL[equipment.status.current]}</span></div>
         {shownPhase.kind === 'loading' ? <p className="qc-notice" role="status">Loading the crane model for {equipment.code}… The tree and records remain available.</p> : null}
         {shownPhase.kind === 'error' ? <p className="qc-notice qc-error" role="alert">{shownPhase.message}{shownPhase.retry ? <button type="button" className="btn btn-small" onClick={() => { void manifest.refetch(); setAttempt((n) => n + 1); }}>Retry viewer</button> : null}</p> : null}
         {shownPhase.kind === 'ready' && notice ? <p className="qc-notice" role="status">{notice === 'hidden-overall' ? <>This selection is inside the crane and not visible in Overall mode. Its records remain available. <button type="button" className="btn btn-small" onClick={() => onView({ mode: 'technical' })}>Show in Technical mode</button></> : notice === 'hidden' ? 'This selection has no visible representation in this view (hidden or outside the isolated area). Its records remain available; use the tree.' : notice === 'unbound' ? 'This selection has no visual binding in this model. Its records remain available through the tree and the panel.' : notice}</p> : null}
       </div>
       {webgl ? <div className="vp-tools">
         <div className="vp-display-tools">
-          <label className="check"><input type="checkbox" checked={showWork} onChange={(e) => setShowWork(e.target.checked)} /> Open work</label>
-          <div className="seg label-seg" role="group" aria-label="Labels">
+          <label className="check" title="Show open-work markers"><input type="checkbox" aria-label="Open-work markers" checked={showWork} onChange={(e) => setShowWork(e.target.checked)} /> Open work</label>
+          <div className="seg label-seg" role="group" aria-label="Labels"><span className="label-seg-title" aria-hidden="true">Labels</span>
             {([['key', 'Key parts'], ['selection', 'Selection'], ['selected', 'Selected only']] as const).map(([m, t]) => <button key={m} type="button" aria-pressed={labelMode === m} onClick={() => setLabelMode(m)}>{t}</button>)}
           </div>
         </div>
         <div className="vp-camera-tools" role="group" aria-label="Camera controls">
           <button type="button" title="Fit selection" onClick={() => { const v = viewerRef.current; if (!v?.root) return; const k = containerKey ? [containerKey] : keys; if (!k.length || !v.fitKeys(k)) v.resetView(); }}>Fit</button>
-          <button type="button" aria-label="Zoom out" onClick={() => viewerRef.current?.zoom(0.8)}>−</button>
-          <button type="button" aria-label="Zoom in" onClick={() => viewerRef.current?.zoom(1.25)}>+</button>
+          <button type="button" data-fk="zoom-out" aria-label="Zoom out" title="Zoom out" onClick={() => viewerRef.current?.zoom(0.8)}>−</button>
+          <button type="button" data-fk="zoom-in" aria-label="Zoom in" title="Zoom in" onClick={() => viewerRef.current?.zoom(1.25)}>+</button>
           <button type="button" title="Reset view" onClick={() => { signature.current = null; viewerRef.current?.resetView(); }}>Reset</button>
+          <button type="button" data-fk="fullscreen" aria-pressed={full} title={full ? 'Return the 3D model to the normal view (Esc)' : 'Show the 3D model in full screen'} onClick={() => setFull(!full)}>{full ? 'Exit full screen' : 'Full screen'}</button>
         </div>
       </div> : null}
       {containerKey ? (
@@ -270,7 +285,7 @@ export function QcView({ equipment, hierarchy, selection, mode, area, container,
       <div className="vp-bottom">
         <details className="vp-legend"><summary>Legend and model information</summary>
           <ul className="small qc-legend-list">
-            <li><span className="swatch swatch-paint" aria-hidden="true" /> Red: normal CICT crane paint. It is not a status; the status badge above the model shows Ready for OPS or Isolated.</li>
+            <li><span className="swatch swatch-paint" aria-hidden="true" /> Red: normal CICT crane paint. It is not a status; the status badge in the equipment header shows Ready for OPS or Isolated.</li>
             <li><span className="swatch swatch-sel" aria-hidden="true" /> Blue tint and outline: current selection. Purple outline: a selected area.</li>
             <li><span className="swatch swatch-work" aria-hidden="true" /> Purple number (Open work): open special jobs recorded for that position or mechanism now. It is not a health score and not history.</li>
             <li>Approx. / Est.: approximate location or estimated, simplified geometry. Technical: inside the crane, opens in Technical mode.</li>

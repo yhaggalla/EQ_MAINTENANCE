@@ -1,0 +1,17 @@
+[36mvite v8.3.3 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 128 modules transformed.
+rendering chunks...
+computing gzip size...
+C:/Users/yasas/AppData/Local/Temp/EqRepairU2-Codex-20261123/final/webroot/index.html                   0.57 kB │ gzip:   0.33 kB
+C:/Users/yasas/AppData/Local/Temp/EqRepairU2-Codex-20261123/final/webroot/assets/index-kTscHk5b.css  132.48 kB │ gzip:  26.39 kB
+C:/Users/yasas/AppData/Local/Temp/EqRepairU2-Codex-20261123/final/webroot/assets/QcView-ChcFdGUV.js  678.10 kB │ gzip: 173.34 kB
+C:/Users/yasas/AppData/Local/Temp/EqRepairU2-Codex-20261123/final/webroot/assets/index-Dho_Eo64.js   721.06 kB │ gzip: 198.62 kB
+
+[32m✓ built in 1.14s[39m
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m

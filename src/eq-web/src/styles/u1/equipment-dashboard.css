@@ -1,0 +1,384 @@
+/* U1-C52: approved equipment mockup. Dashboard tokens stay local to the equipment workspace. */
+body:has(.equipment-page) { background: var(--pa-page); }
+.equipment-page {
+  --ink: var(--pa-ink); --ink-muted: var(--pa-muted); --border: var(--pa-line);
+  --border-strong: var(--pa-line-strong); --surface-subtle: #f7f8f4;
+  color: var(--pa-ink); padding: 16px 18px 20px;
+}
+.equipment-page :is(h1,h2,h3) { color: var(--pa-ink); }
+.equipment-page .panel { border-color: var(--pa-line); border-radius: var(--pa-radius); box-shadow: var(--pa-shadow); }
+.equipment-page :is(button,.btn,input,select) { border-color: var(--pa-line-strong); border-radius: 9px; color: var(--pa-ink); }
+.equipment-page :is(button,.btn):hover:not(:disabled):not([aria-disabled="true"]) { background: #f7f7f3; border-color: #acb4a7; }
+.equipment-page :is(button,.btn).primary { background: var(--pa-ink); color: #fff; border-color: var(--pa-ink); }
+.equipment-page :is(button,.btn).primary:hover { background: #34424e; }
+.equipment-page :is(button,a,input,select):focus-visible { outline: 2px solid #795800; outline-offset: 2px; box-shadow: none; }
+.equipment-page .eq-head.eq-summary { padding: 14px 17px; margin-bottom: 14px; gap: 7px 18px; }
+.equipment-page .eq-summary h1 { gap: 10px; font-size: 22px; font-weight: 750; letter-spacing: -.025em; }
+.equipment-page .eq-type-name { padding-left: 10px; border-left: 1px solid var(--pa-line-strong); font-size: 13px; font-weight: 500; color: var(--pa-muted); letter-spacing: 0; }
+.equipment-page .eq-summary .badge { border: 0; border-radius: 6px; padding: 3px 8px; font-size: 12px; }
+.equipment-page .eq-summary .facts { gap: 5px 16px; font-size: 11.5px; line-height: 1.5; }
+.equipment-page .eq-summary .facts a { color: var(--pa-ink-2); text-decoration: none; }
+.equipment-page .eq-summary .facts a:hover { text-decoration: underline; }
+.equipment-page .eq-summary .actions { gap: 8px; }
+.equipment-page .eq-summary .actions :is(button,.btn) { min-height: 36px; padding: 5px 11px; font-size: 12px; font-weight: 650; }
+.equipment-page .eq-status-source { font-weight: 600; }
+.equipment-page .detail-grid {
+  --details-width: 400px;
+  --expanded-tree-width: 228px;
+  grid-template-columns: minmax(0,1fr) var(--details-width);
+  gap: 14px;
+}
+.equipment-page .equipment-workspace { grid-template-columns: var(--tree-width, max-content) minmax(0,1fr) var(--details-width); }
+.equipment-page .equipment-workspace.tree-expanded { --tree-width: var(--expanded-tree-width); }
+.equipment-page .mechanism-controls button { white-space: nowrap; }
+.equipment-page .mechanism-toggle { width: 36px; min-height: 36px; padding: 0; justify-content: center; }
+.equipment-page .mechanism-toggle .icon { width: 18px; height: 18px; }
+.equipment-page .tree-panel .tp-head { padding: 15px 13px 11px; border: 0; }
+.equipment-page .tp-head h2 { font-size: 15px; }
+.equipment-page .tp-head input { height: 35px; min-height: 35px; padding: 6px 10px; font-size: 12px; }
+.equipment-page [role="tree"] { padding: 0 7px 10px; }
+.equipment-page .ti { min-height: 35px; gap: 7px; padding: 6px; font-size: 12.5px; border: 0; border-radius: 7px; color: var(--pa-ink); }
+.equipment-page .ti:hover { background: #f5f6f1; }
+.equipment-page [role="treeitem"][aria-selected="true"] > .ti { background: #fff6d6; color: var(--pa-ink); border: 0; font-weight: 700; }
+.equipment-page .ti .code { min-width: 19px; font-family: inherit; font-size: 10.5px; color: #697568; }
+.equipment-page .ti .twist { width: 12px; flex-basis: 12px; color: #747f73; }
+.equipment-page .ti .jobs { font-size: 10px; border-radius: 4px; padding: 2px 5px; background: #fff0b3; color: #755300; }
+.equipment-page [role="group"] > li > .ti { padding-left: 12px; }
+.equipment-page [role="group"] [role="group"] > li > .ti { padding-left: 23px; }
+.equipment-page [role="group"] [role="group"] [role="group"] > li > .ti { padding-left: 34px; }
+
+/* Viewer: modes/area above the canvas; actual camera and display controls below it. */
+.equipment-page .unified-qc .vp-bar { padding: 10px 12px; gap: 14px; min-height: 55px; background: #fff; overflow: visible; }
+.equipment-page .unified-qc .seg { border: 1px solid var(--pa-line); border-radius: 9px; padding: 3px; gap: 0; background: var(--pa-tile); }
+.equipment-page .unified-qc .seg button { min-height: 30px; min-width: 0; padding: 4px 12px; font-size: 12px; border: 0; border-radius: 6px; background: transparent; color: var(--pa-ink); }
+.equipment-page .unified-qc .seg button[aria-pressed="true"] { background: white; color: var(--pa-ink); box-shadow: 0 1px 3px rgb(27 39 51 / 10%); }
+.equipment-page .unified-qc .qc-area { margin-left: auto; min-width: 0; flex: 0 1 205px; font-size: 12px; font-weight: 500; color: var(--pa-muted); }
+.equipment-page .unified-qc .qc-area select { min-height: 34px; max-width: none; width: 145px; padding: 5px 7px; font-size: 12px; }
+.equipment-page .unified-qc .vp-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; border-top: 1px solid var(--pa-line); padding: 5px 12px; min-height: 46px; }
+.equipment-page .unified-qc .vp-tools button { min-height: 32px; border: 0; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--pa-ink-2); }
+.equipment-page .unified-qc .vp-tools button[aria-pressed="true"] { background: transparent; color: var(--pa-ink-2); }
+.equipment-page .vp-display-tools,.equipment-page .vp-camera-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.equipment-page .vp-display-tools { gap: 12px; }
+.equipment-page .vp-display-tools .check { min-height: 32px; margin: 0; font-size: 12px; font-weight: 500; gap: 6px; white-space: nowrap; }
+.equipment-page .vp-display-tools input { accent-color: #9a7417; }
+.equipment-page .unified-qc .vp-tools [data-fk^="zoom-"] { font-size: 19px; min-width: 30px; padding-inline: 4px; }
+.equipment-page .vp-bottom { border-top: 1px solid #eff0eb; display: flex; justify-content: space-between; align-items: start; gap: 8px; padding: 10px 13px; font-size: 10.5px; color: var(--pa-muted); }
+.equipment-page .vp-bottom .vp-legend { flex: 1; min-width: 0; border: 0; background: white; font-size: 11px; }
+.equipment-page .vp-bottom .vp-legend summary { min-height: 18px; padding: 0; font-weight: 500; color: var(--pa-muted); }
+.equipment-page .vp-bottom .vp-legend .panel-pad { padding: 10px 0 0; }
+.equipment-page .vp-camera-hint { padding-top: 1px; font-size: 10.5px; text-align: right; }
+.equipment-page .qc-label { border-color: #cbd2ce; border-radius: 5px; padding: 3px 6px; color: var(--pa-ink); font-size: 11px; font-weight: 550; }
+/* U1-C66: the selected part's label is a filled, larger chip drawn above the others so it is easy to find */
+.equipment-page .qc-label.sel { z-index: 3; background: var(--sel); border-color: var(--sel); color: #fff; font-size: 13px; font-weight: 700; padding: 4px 9px; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--sel-glow), 0 3px 10px rgba(0,0,0,.35); }
+.equipment-page .qc-label.sel .qc-badge { background: rgba(255,255,255,.22); color: #fff; }
+.equipment-page .qc-label.sel .qc-arrow { color: var(--sel-glow); }
+.equipment-page .qc-leaders line.sel { stroke: var(--sel); stroke-width: 2.5; }
+
+/* Current-state panel: one compact header, then independent neutral cards. */
+.equipment-page .side-panel { background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+.equipment-page .side-panel .sp-head { background: white; padding: 0; border: 1px solid var(--pa-line); border-radius: var(--pa-radius); box-shadow: var(--pa-shadow); }
+.equipment-page .scope-context { padding: 12px 13px 8px; }
+.equipment-page .scope-context h2 { font-size: 15px; overflow-wrap: anywhere; }
+.equipment-page .scope-context .eyebrow { font-size: 10px; color: var(--pa-muted); margin-bottom: 3px; }
+.equipment-page .tabs.four { padding: 0 7px; margin: 0; border-bottom: 1px solid var(--pa-line); }
+.equipment-page .tabs.four button { min-height: 55px; padding: 8px 3px; font-size: 12px; font-weight: 550; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: white; color: var(--pa-ink); }
+.equipment-page .tabs.four button[aria-selected="true"] { color: var(--pa-ink); border-bottom-color: var(--gold-500); font-weight: 750; }
+.equipment-page .tabs .tab-n { position: static; background: #eff0eb; color: var(--pa-ink-2); font-size: 10px; border-radius: 4px; padding: 1px 4px; }
+.equipment-page .side-panel .panel-search { display: flex; gap: 6px; align-items: center; margin: 0; padding: 11px 12px 7px; min-height: 46px; }
+.equipment-page .panel-search-field { position: relative; min-width: 0; flex: 1; }
+.equipment-page .panel-search-field > .icon { position: absolute; top: 50%; left: 10px; transform: translateY(-50%); width: 14px; color: #727d70; pointer-events: none; }
+.equipment-page .side-panel .panel-search input { display: block; height: 34px; min-height: 34px; width: 100%; padding: 6px 9px 6px 31px; font-size: 12px; border-radius: 8px; }
+.equipment-page .panel-search input::-webkit-search-cancel-button { appearance: none; }
+.equipment-page .panel-search-count { flex: none; font-size: 10px; color: var(--pa-muted); }
+.equipment-page .panel-search-clear { flex: none; min-width: 30px; min-height: 32px; padding: 4px; border: 0; background: transparent; }
+.equipment-page .panel-search [hidden],.equipment-page .sp-body [hidden] { display: none !important; }
+.equipment-page .side-panel .sp-body { margin-top: 10px; padding: 0; gap: 9px; }
+.equipment-page .side-panel:not([data-tab="special"]) .sp-body { padding: 13px; background: white; border: 1px solid var(--pa-line); border-radius: var(--pa-radius); }
+.equipment-page .side-panel .tl > li { border: 1px solid var(--pa-line); border-radius: 12px; box-shadow: 0 1px 2px rgb(27 39 51 / 4%); }
+.equipment-page .current-special { gap: 10px; }
+.equipment-page .special-filters { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 40px; padding: 0 12px 7px; }
+.equipment-page .special-filters :is(button,a,span) { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; font-size: 11.5px; font-weight: 550; line-height: 1.3; }
+.equipment-page .special-filters :is(button,a) { border: 0; padding: 3px 5px; border-radius: 5px; background: transparent; text-decoration: none; color: var(--pa-muted); }
+.equipment-page .special-filters [aria-pressed="true"] { background: var(--pa-tile); color: var(--pa-ink); font-weight: 700; }
+.equipment-page .special-filters b { font-size: 10.5px; font-weight: 750; }
+.equipment-page .special-filters a:hover { background: var(--pa-tile); text-decoration: underline; }
+.equipment-page .current-job-list { gap: 9px; }
+.equipment-page .tl > .eq-current-card { padding: 12px 13px; gap: 6px; background: #fff; border: 1px solid var(--pa-line); border-radius: 12px; box-shadow: 0 1px 2px rgb(27 39 51 / 4%); }
+.equipment-page .current-job-head { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+.equipment-page .current-job-title { font-size: 14px; font-weight: 700; line-height: 1.3; color: var(--pa-ink); text-decoration: none; letter-spacing: -.008em; overflow-wrap: anywhere; min-width: 0; }
+.equipment-page a.current-job-title:hover { text-decoration: underline; text-underline-offset: 3px; }
+.equipment-page .current-job-status { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none; border-radius: 5px; padding: 2px 5px; font-size: 10px; line-height: 1.4; font-weight: 650; }
+.equipment-page .current-job-status .icon { width: 12px; height: 12px; }
+.equipment-page .current-job-status.completed { background: var(--pa-ready-soft); color: #267748; }
+.equipment-page .current-job-status.open { background: #fff3cc; color: #765600; }
+.equipment-page .current-job-meta { margin: 0; color: #596756; font-size: 11.5px; line-height: 1.4; }
+.equipment-page .current-job-kind { font-weight: 600; }
+.equipment-page .current-job-date,.equipment-page .current-matching { margin: 0; color: #596756; font-size: 11px; line-height: 1.4; }
+.equipment-page .current-job-date,.equipment-page .current-matching li { display: flex; align-items: start; gap: 6px; }
+.equipment-page .current-matching { padding: 0; list-style: none; display: grid; gap: 4px; }
+.equipment-page :is(.current-job-date,.current-matching) .icon { width: 12px; height: 14px; flex: none; }
+.equipment-page .special-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 3px 4px; font-size: 11.5px; color: var(--pa-muted); }
+.equipment-page .special-footer a { display: inline-flex; align-items: center; gap: 5px; font-weight: 650; color: var(--pa-ink-2); text-decoration: none; }
+.equipment-page .special-footer a:hover { text-decoration: underline; }
+.equipment-page .special-footer .icon { width: 13px; height: 13px; }
+.equipment-page .panel-search-empty { padding: 12px; margin: 0; background: white; border: 1px solid var(--pa-line); border-radius: 9px; }
+@media(min-width:1280px) { .equipment-page .scope-context.whole-equipment { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media(min-width:1280px) {
+  .equipment-page .mechanism-rail { position: sticky; top: 4.3rem; }
+  .equipment-page .mechanism-rail .tree-panel { position: static; margin-top: 8px; max-height: calc(100vh - 5rem - 44px); }
+}
+@media(min-width:1280px) and (max-width:1450px) {
+  .equipment-page .detail-grid { --details-width: 360px; --expanded-tree-width: 205px; }
+  .equipment-page .unified-qc .vp-bar { gap: 8px; padding: 9px; }
+  .equipment-page .unified-qc .seg button { padding-inline: 9px; }
+  .equipment-page .unified-qc .qc-area { flex-basis: 170px; }
+}
+@media(max-width:1279px) {
+  .equipment-page .detail-grid { grid-template-columns: minmax(0,1fr); }
+  .equipment-page .mechanism-controls button, .equipment-page [data-fk="close-tree"] { min-height: 44px; }
+  .equipment-page .mechanism-toggle { min-width: 44px; }
+  .equipment-page [data-fk="close-tree"] { min-width: 44px; }
+  .equipment-page .side-panel { width: min(410px,94vw); background: var(--pa-page); padding: 10px; }
+  .equipment-page .tree-panel { width: min(380px,94vw); border-radius: 0; }
+  .equipment-page .scope-context .drawer-btns { min-height: 44px; min-width: 44px; }
+  .equipment-page .tabs.four button { min-height: 48px; }
+  .equipment-page .side-panel .panel-search input,.equipment-page .panel-search-clear { min-height: 44px; height: 44px; }
+  .equipment-page .panel-search-clear { min-width: 44px; }
+  .equipment-page .special-filters :is(button,a,span) { min-height: 44px; }
+  .equipment-page .special-filters button { min-width: 44px; }
+  .equipment-page a.current-job-title { min-height: 44px; display: flex; align-items: center; }
+  .equipment-page .vp-bottom .vp-legend summary { min-height: 44px; padding-block: 12px; }
+  .equipment-page .ti { min-height: 44px; }
+  .equipment-page .unified-qc .seg button,.equipment-page .unified-qc .vp-tools button,.equipment-page .unified-qc .vp-tools .check { min-height: 44px; }
+  .equipment-page .unified-qc .vp-tools [data-fk^="zoom-"] { min-width: 44px; }
+  .equipment-page .special-footer a { min-height: 44px; }
+}
+@media(max-width:700px) {
+  .equipment-page { padding: 12px; }
+  .equipment-page .eq-head.eq-summary { padding: 12px; gap: 9px; }
+  .equipment-page .eq-summary h1 { font-size: 20px; gap: 8px; }
+  .equipment-page .eq-type-name { font-size: 11px; }
+  .equipment-page .eq-summary .actions { gap: 7px; }
+  .equipment-page .eq-summary .actions :is(button,.btn) { min-height: 44px; font-size: 12px; }
+  .equipment-page .unified-qc .vp-bar { flex-wrap: wrap; gap: 8px; padding: 9px; }
+  .equipment-page .unified-qc .qc-area { flex: 1 1 100%; margin: 0; }
+  .equipment-page .unified-qc .qc-area select { min-height: 44px; width: 100%; }
+  .equipment-page .unified-qc-stage { height: 360px; }
+  .equipment-page .unified-qc .vp-tools { padding: 8px; }
+  .equipment-page .vp-camera-tools { margin-left: auto; }
+  .equipment-page .vp-camera-hint { display: none; }
+  .equipment-page .special-filters { padding-inline: 7px; gap: 2px; }
+  .equipment-page .special-filters :is(button,a,span) { font-size: 11px; gap: 3px; }
+  .equipment-page .current-job-title { font-size: 14px; }
+  .equipment-page .current-job-head { gap: 7px; }
+}
+
+/* U1-C65: drawing / manual component data in the Technical tab */
+.spec-group .kv { grid-template-columns: minmax(6.5rem, 36%) 1fr; }
+.spec-group .kv dt { overflow-wrap: anywhere; }
+.spec-src { display: block; font-size: .74rem; color: var(--ink-muted); }
+.spec-group .kv dd .spec-src { margin-top: .1rem; }
+
+/* U1-C66: three label modes in the viewer tool bar */
+.equipment-page .label-seg { align-items: center; }
+.equipment-page .label-seg .label-seg-title { padding: 0 8px; font-size: 12px; font-weight: 600; color: var(--ink-muted); border-right: 1px solid var(--border-strong); align-self: stretch; display: flex; align-items: center; }
+.equipment-page .label-seg > button { min-height: 32px; padding: 2px 9px; font-size: 12px; white-space: nowrap; }
+@media (max-width: 760px) { .equipment-page .label-seg > button { min-height: 44px; } }
+
+/* U1-C69: spare-part replacement history, a floating panel over the model stage; the model stays visible and usable beside it.
+   Plain rows and dividers, no coloured edge strips. */
+.sp-history-stage { position: relative; }
+.sp-history-host { position: relative; min-height: 380px; }
+.sp-history { position: absolute; top: 12px; right: 12px; max-height: calc(100% - 24px); z-index: 6; width: min(360px, calc(100% - 24px)); display: flex; flex-direction: column; overflow: hidden; background: #fff; color: var(--pa-ink); font-size: 12.5px; line-height: 1.4; border: 1px solid var(--pa-line); border-radius: 12px; box-shadow: 0 12px 32px rgb(27 39 51 / 18%), 0 2px 6px rgb(27 39 51 / 8%); }
+.sp-history-head { display: flex; align-items: start; gap: 8px; padding: 12px 8px 10px 14px; border-bottom: 1px solid var(--pa-line); }
+.sp-history-titles { flex: 1; min-width: 0; }
+.sp-history-head h2 { margin: 0; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.sp-history-head h2:focus { outline: none; }
+.sp-history-sub { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 11.5px; color: var(--pa-muted); }
+.sp-history .sp-history-close { flex: none; width: 30px; height: 30px; min-height: 30px; min-width: 30px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--pa-muted); }
+.sp-history .sp-history-close:hover:not(:disabled):not([aria-disabled="true"]) { background: #f1f2ee; color: var(--pa-ink); }
+.sp-history-close .icon { width: 16px; height: 16px; }
+.sp-history-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 14px; }
+.sp-history-sec { padding: 10px 0; overflow-wrap: anywhere; }
+.sp-history-sec h3 { margin: 0 0 4px; font-size: 12px; font-weight: 650; }
+.sp-specs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; margin: 0; }
+.sp-specs dt { color: var(--pa-muted); }
+.sp-specs dd { margin: 0; }
+.sp-inst, .sp-log { list-style: none; margin: 0; padding: 0; }
+.sp-inst > li, .sp-log > li { display: grid; gap: 2px; padding: 9px 0; border-top: 1px solid var(--pa-line); }
+.sp-inst > li:first-child, .sp-log > li:first-child { border-top: 0; }
+.sp-inst p, .sp-log p { margin: 0; }
+.sp-log-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; }
+.sp-meta { font-size: 11px; color: var(--pa-muted); }
+.sp-k { display: inline-block; min-width: 3.6em; color: var(--pa-muted); }
+.hist-row .sp-log { max-width: 70rem; }
+.side-panel .spare-actions { gap: 6px; }
+/* U1-C69: summary chips are filter toggles (crane panel and EQ Jobs > Spare parts condition) */
+.spare-flags { gap: 6px; }
+button.tag.spare-flag { --chip-bg: #e8eef3; --chip-fg: #2c4458; display: inline-flex; align-items: center; min-height: 26px; padding: 2px 9px; border: 1px solid transparent; border-radius: 6px; background: var(--chip-bg) !important; color: var(--chip-fg) !important; font-size: .72rem; font-weight: 750; letter-spacing: .02em; line-height: 1.3; cursor: pointer; }
+button.tag.spare-flag.red { --chip-bg: var(--danger-bg); --chip-fg: var(--danger); }
+button.tag.spare-flag.gold { --chip-bg: var(--gold-100); --chip-fg: #5d4100; }
+button.tag.spare-flag[aria-pressed="true"] { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+button.tag.spare-flag:hover:not(:disabled) { border-color: currentColor !important; }
+button.tag.spare-flag:disabled { cursor: default; opacity: .7; }
+@media (max-width: 700px) {
+  .sp-history { top: 8px; right: 8px; left: 8px; width: auto; max-height: calc(100% - 16px); }
+  .sp-history .sp-history-close { width: 44px; height: 44px; min-height: 44px; }
+  button.tag.spare-flag { min-height: 44px; padding-inline: 12px; }
+}
+
+/* U1-C70: QC tree follows the component workbook; parts not in the workbook are muted, and a tick shows workbook items only */
+.equipment-page .ti .ti-extra { color: var(--pa-muted); }
+.equipment-page [role="treeitem"][aria-selected="true"] > .ti .ti-extra { color: var(--pa-ink); }
+/* U1-C80: list badges in the QC tree and the assembly tab */
+.ti-badge { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 3px; font-size: 10px; font-weight: 650; line-height: 15px; vertical-align: 1px; white-space: nowrap; }
+.ti-badge.major { background: #fff1b8; color: #5d4100; }
+.ti-badge.oil { background: #e3eef8; color: #24496b; }
+.equipment-page .tree-excel-only { display: flex; align-items: center; gap: 7px; margin: 9px 1px 0; font-size: 12px; font-weight: 600; color: var(--pa-ink); }
+.equipment-page .tree-excel-only input { width: 16px; height: 16px; margin: 0; }
+.equipment-page .tree-excel-only .tree-count { margin-left: auto; font-size: 10.5px; font-weight: 500; color: var(--pa-muted); }
+@media (max-width: 700px) { .equipment-page .tree-excel-only { min-height: 44px; } }
+
+/* U1-C78: flat current-state panel. One white panel, plain tabs with a navy underline, rows separated by thin lines,
+   status shown as a small dot and a word. No shadows, no coloured side strips, no filled chips. */
+.equipment-page .side-panel { --sp-line: #e3e5e1; --sp-muted: #5c6770; --sp-hover: #f6f7f5; --sp-press: #eceee9; --sp-ok: #2f7d4f; --sp-warn: #a46700; --sp-bad: #b42332; --sp-navy: var(--navy-700); }
+.equipment-page .side-panel .sp-head { border-color: var(--sp-line); border-radius: 8px 8px 0 0; box-shadow: none; }
+.equipment-page .side-panel .sp-body, .equipment-page .side-panel:not([data-tab="special"]) .sp-body { margin-top: 0; padding: 4px 14px 14px; background: #fff; border: 1px solid var(--sp-line); border-top: 0; border-radius: 0 0 8px 8px; }
+.equipment-page .side-panel .tabs.three { margin: 0; padding: 0 8px; gap: 0; border-bottom: 1px solid var(--sp-line); }
+.equipment-page .side-panel .tabs.three button { min-height: 44px; margin-bottom: -1px; padding: 8px 6px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--sp-muted); font-size: 13px; font-weight: 500; }
+.equipment-page .side-panel .tabs.three button:hover { color: var(--pa-ink); }
+.equipment-page .side-panel .tabs.three button[aria-selected="true"] { color: var(--pa-ink); font-weight: 600; border-bottom-color: var(--sp-navy); }
+.equipment-page .side-panel .panel-search input { border-radius: 6px; }
+
+/* filters inside the tabs: plain text toggles (counts kept) */
+.equipment-page .side-panel .special-filters { justify-content: flex-start; gap: 2px; }
+.equipment-page .side-panel .special-filters :is(button,a,span) { font-size: 12px; font-weight: 500; }
+.equipment-page .side-panel .special-filters > :last-child { margin-left: auto; }
+.equipment-page .side-panel .special-filters [aria-pressed="true"] { background: var(--sp-press); font-weight: 600; }
+.equipment-page .side-panel .spare-flags { gap: 2px; padding: 8px 10px 0; }
+.equipment-page .side-panel button.tag.spare-flag { --chip-bg: transparent; --chip-fg: var(--sp-muted); min-height: 28px; padding: 3px 8px; border: 0; border-radius: 4px; box-shadow: none; font-size: 12px; font-weight: 500; letter-spacing: 0; }
+.equipment-page .side-panel button.tag.spare-flag.red { --chip-fg: var(--sp-bad); }
+.equipment-page .side-panel button.tag.spare-flag.gold { --chip-fg: var(--sp-warn); }
+.equipment-page .side-panel button.tag.spare-flag:hover:not(:disabled) { --chip-bg: var(--sp-hover); }
+.equipment-page .side-panel button.tag.spare-flag[aria-pressed="true"] { --chip-bg: var(--sp-press); font-weight: 600; box-shadow: none; }
+.equipment-page .side-panel button.tag.spare-flag:disabled { opacity: .55; }
+
+/* spare part lines */
+.sp-lines { list-style: none; margin: 0; padding: 0; }
+.sp-lines > .sp-row { border-bottom: 1px solid var(--sp-line, #e3e5e1); }
+.sp-lines > .sp-row:last-child { border-bottom: 0; }
+.sp-line { display: grid; grid-template-columns: minmax(0, 1fr) auto 14px; align-items: center; gap: 10px; width: 100%; min-height: 42px; margin: 0; padding: 9px 4px; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sp-line:hover { background: var(--sp-hover, #f6f7f5); }
+.sp-line:focus-visible { outline: 2px solid var(--navy-700); outline-offset: -2px; }
+.sp-line-name { min-width: 0; color: var(--pa-ink, #1b2733); font-size: 13px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.sp-state { display: inline-flex; align-items: center; gap: 6px; color: var(--pa-ink-2, #34424e); font-size: 12px; white-space: nowrap; }
+.sp-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.sp-state.overdue { color: var(--sp-bad, #b42332); font-weight: 600; }
+.sp-state.due-soon { color: var(--sp-warn, #a46700); font-weight: 600; }
+.sp-state.ok .sp-dot { background: var(--sp-ok, #2f7d4f); }
+.sp-state.none { color: var(--sp-muted, #5c6770); }
+.sp-state.none .sp-dot { background: transparent; box-shadow: inset 0 0 0 1.5px #98a1a8; }
+.sp-chev { width: 14px; height: 14px; color: #8a949b; transition: transform .15s ease; }
+.sp-row.is-open .sp-chev { transform: rotate(90deg); }
+.sp-row.is-open > .sp-line { background: none; }
+.sp-detail { display: grid; gap: 8px; padding: 0 4px 12px; }
+.sp-detail[hidden] { display: none; }
+.sp-detail-meta { margin: 0; color: var(--sp-muted, #5c6770); font-size: 12px; }
+.sp-detail .kv { grid-template-columns: minmax(7rem, 42%) minmax(0, 1fr); gap: 4px 12px; font-size: 12.5px; }
+.sp-detail .kv dt { color: var(--sp-muted, #5c6770); font-weight: 400; }
+.sp-remarks { margin: 0; font-size: 12.5px; }
+.sp-detail .spare-actions { gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .sp-chev { transition: none; } }
+@media (max-width: 700px) { .sp-line { min-height: 48px; } }
+
+/* Projects/Special: job rows instead of cards; status is a dot and a word */
+.equipment-page .side-panel .current-job-list { gap: 0; }
+.equipment-page .side-panel .tl > .eq-current-card { gap: 3px; padding: 11px 2px; border: 0; border-bottom: 1px solid var(--sp-line); border-radius: 0; background: none; box-shadow: none; }
+.equipment-page .side-panel .tl > .eq-current-card:last-child { border-bottom: 0; }
+.equipment-page .side-panel .current-job-title { font-size: 13px; font-weight: 600; }
+.equipment-page .side-panel .current-job-status { gap: 6px; padding: 0; border-radius: 0; background: none; color: var(--pa-ink-2); font-size: 12px; font-weight: 500; }
+.equipment-page .side-panel .current-job-status.open .sp-dot { background: var(--sp-warn); }
+.equipment-page .side-panel .current-job-status.current .sp-dot { background: var(--sp-navy); }
+.equipment-page .side-panel .current-job-status.completed .sp-dot { background: var(--sp-ok); }
+.equipment-page .side-panel .current-job-meta, .equipment-page .side-panel .current-job-date, .equipment-page .side-panel .current-matching { color: var(--sp-muted); font-size: 12px; }
+.equipment-page .side-panel .special-footer { padding: 8px 2px 0; border-top: 1px solid var(--sp-line); }
+
+/* Technical and other lists: divider rows, quiet labels */
+.equipment-page .side-panel .tl > li:not(.eq-current-card) { padding: 9px 2px; border: 0; border-bottom: 1px solid var(--sp-line); border-radius: 0; background: none; box-shadow: none; }
+.equipment-page .side-panel .sp-body .kv dt { font-weight: 400; color: var(--sp-muted); }
+.equipment-page .side-panel .sp-body .tag { align-self: flex-start; width: auto; padding: 0; border: 0; border-radius: 0; background: none; color: var(--sp-muted); font-size: 11.5px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.equipment-page .side-panel .sp-body .tag.red { color: var(--sp-bad); font-weight: 600; }
+.equipment-page .side-panel .sp-body .tag.gold { color: var(--sp-warn); }
+.equipment-page .side-panel[data-tab="technical"] .sp-body { font-size: 13px; }
+.equipment-page .side-panel[data-tab="technical"] .sp-body strong { font-size: 13px; font-weight: 600; }
+.equipment-page .side-panel[data-tab="technical"] .sp-body h3 { font-size: 13px; font-weight: 600; color: var(--pa-ink); }
+
+/* Spare part status: a quiet summary and one shaded group for parts needing attention. */
+.equipment-page .side-panel[data-tab="spareParts"] { --sp-warn: #805000; }
+.equipment-page .side-panel .sp-head [data-flag="all"].spare-flag { margin-inline-end: auto; }
+.equipment-page .side-panel .sp-head [data-flag="all"].spare-flag[aria-pressed="true"]:not(:hover) { --chip-bg: transparent; --chip-fg: var(--pa-ink); }
+.equipment-page .side-panel[data-tab="spareParts"] .sp-head { border-bottom: 0; padding-bottom: 0; }
+.equipment-page .side-panel[data-tab="spareParts"] .panel-search { padding: 7px 14px 9px; }
+.equipment-page .side-panel[data-tab="spareParts"] .panel-search input { height: 38px; font-size: 13px; }
+.equipment-page .side-panel .sp-lines .sp-line { min-height: 44px; padding-inline: 10px; }
+.equipment-page .side-panel .sp-lines .sp-detail { padding-inline: 10px; }
+.equipment-page .side-panel .sp-line-label { min-width: 0; display: grid; gap: 2px; }
+.equipment-page .side-panel .sp-line-path { color: var(--sp-muted); font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
+.equipment-page .side-panel .sp-lines .sp-line-name { font-weight: 500; }
+.equipment-page .side-panel .sp-lines .sp-attention { --sp-line: #e9e0d6; --sp-hover: #f3ece3; background: #faf7f3; }
+.equipment-page .side-panel .sp-attention .sp-line-name { font-weight: 650; }
+.equipment-page .side-panel .sp-attention > .sp-line { border-radius: inherit; }
+.equipment-page .side-panel .sp-lines > :nth-child(1 of .sp-attention:not([hidden])) { border-radius: 7px 7px 0 0; }
+.equipment-page .side-panel .sp-lines > :nth-last-child(1 of .sp-attention:not([hidden])) { border-bottom: 0; border-end-start-radius: 7px; border-end-end-radius: 7px; margin-bottom: 4px; }
+.equipment-page .side-panel .sp-lines .sp-line:hover:not(:disabled) { background: var(--sp-hover); }
+.equipment-page .side-panel .sp-state.ok { color: #276345; }
+.equipment-page .side-panel .spare-footer { justify-content: space-between; margin-inline: -14px; padding: 10px 14px 0; border-top: 1px solid var(--sp-line); }
+.equipment-page .side-panel .spare-footer :is(.btn, button) { min-height: 36px; }
+.equipment-page .side-panel .spare-footer .primary { margin-inline-start: auto; background: var(--sp-navy); border-color: var(--sp-navy); }
+.equipment-page .side-panel .spare-footer .primary:hover { background: var(--navy-800); border-color: var(--navy-800); }
+@media (max-width: 700px) {
+  .equipment-page .side-panel .sp-head button.spare-flag, .equipment-page .side-panel .spare-footer :is(.btn, button) { min-height: 44px; }
+}
+
+/* U1-C78: replacement history over the model uses the same type scale and flat style as the panel lines.
+   A light shadow stays only to lift it off the 3D view. */
+.sp-history { border-color: #e3e5e1; border-radius: 8px; font-size: 12.5px; box-shadow: 0 6px 18px rgb(27 39 51 / 12%); }
+.sp-history-head { padding: 11px 8px 10px 14px; border-bottom-color: #e3e5e1; }
+.sp-history-head h2 { font-size: 13px; font-weight: 600; color: var(--pa-ink); }
+.sp-history-sub { margin-top: 3px; gap: 3px 10px; font-size: 12px; color: #5c6770; }
+.sp-history .sp-history-close { border-radius: 4px; }
+.sp-history .sp-history-close:hover:not(:disabled):not([aria-disabled="true"]) { background: #f6f7f5; }
+.sp-history-sec { padding: 8px 0 10px; }
+.sp-history-sec h3 { margin: 0 0 2px; font-size: 12px; font-weight: 500; color: #5c6770; }
+.sp-inst > li { gap: 4px; padding: 10px 0; border-top-color: #e3e5e1; }
+.sp-inst > li > strong { font-size: 13px; font-weight: 600; }
+.sp-inst p { color: var(--pa-ink-2); }
+.sp-history .sp-specs { grid-template-columns: minmax(7rem, 42%) minmax(0, 1fr); gap: 4px 12px; font-size: 12.5px; }
+.sp-history .sp-specs dt { color: #5c6770; font-weight: 400; }
+.sp-history .sp-meta { font-size: 12px; color: #5c6770; }
+.sp-history .sp-meta a { color: var(--navy-700); text-underline-offset: 2px; }
+/* action buttons inside an open line: quieter than the page buttons */
+.sp-detail .spare-actions .btn-sm { min-height: 30px; padding: 4px 10px; border-color: #d6d9d3; border-radius: 6px; background: #fff; box-shadow: none; color: var(--pa-ink); font-size: 12.5px; font-weight: 500; }
+.sp-detail .spare-actions .btn-sm:hover { background: #f6f7f5; }
+.sp-detail .spare-actions .btn-sm .icon { width: 14px; height: 14px; }
+@media (max-width: 700px) { .sp-detail .spare-actions .btn-sm { min-height: 44px; } }
+
+/* U1-C78 follow-up: compact equipment header. One row: code, type, status, reason (one line, full text on hover), buttons right.
+   Flat like the right panel: thin border, no shadow. */
+.equipment-page .eq-head.eq-summary { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "identity facts actions"; gap: 4px 14px; padding: 8px 10px 8px 14px; margin-bottom: 10px; border-color: #e3e5e1; border-radius: 8px; box-shadow: none; }
+.equipment-page .eq-summary h1 { gap: 8px; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.equipment-page .eq-type-name { padding-left: 8px; font-size: 12.5px; }
+.equipment-page .eq-summary .badge { padding: 2px 7px; font-size: 11.5px; }
+.equipment-page .eq-summary .facts { display: block; padding-left: 12px; border-left: 1px solid #e3e5e1; font-size: 12px; color: #5c6770; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.equipment-page .eq-summary .facts > span { display: inline; }
+.equipment-page .eq-summary .actions { gap: 6px; }
+.equipment-page .eq-summary .actions :is(button,.btn) { min-height: 32px; padding: 4px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 500; }
+.equipment-page .eq-summary .actions .icon { width: 14px; height: 14px; }
+@media (max-width: 900px) {
+  .equipment-page .eq-head.eq-summary { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "identity actions" "facts facts"; }
+  .equipment-page .eq-summary .facts { padding-left: 0; border-left: 0; white-space: normal; }
+}
+@media (max-width: 600px) {
+  .equipment-page .eq-head.eq-summary { grid-template-columns: minmax(0, 1fr); grid-template-areas: "identity" "facts" "actions"; padding: 10px 12px; }
+  .equipment-page .eq-summary .actions :is(button,.btn) { min-height: 44px; }
+}

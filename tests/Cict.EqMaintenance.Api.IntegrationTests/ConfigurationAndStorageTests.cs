@@ -55,7 +55,7 @@ public class StartupValidationTests
     [Fact]
     public void Storage_root_inside_the_application_content_root_is_refused()
     {
-        var inside = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Cict.EqMaintenance.Api", "files");
+        var inside = Path.Combine(P06.P06Database.RepoRoot, "src", "Cict.EqMaintenance.Api", "files"); // same folder as before, independent of the build output location (Repair-U2)
         var m = Message(() => new EqFactory { StorageRoot = Path.GetFullPath(inside) });
         Assert.Contains("outside the application content root and web root", m);
     }

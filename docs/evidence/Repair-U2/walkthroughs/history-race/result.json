@@ -1,0 +1,152 @@
+{
+  "generatedUtc": "2026-11-23T17:07:58.105Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P11R04History_20261123170708",
+    "ports": {
+      "portal": 5428,
+      "host": 5429
+    },
+    "browser": "Chrome/158.0.8127.36",
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "promote-scene-assets",
+      "exit": 0
+    },
+    {
+      "command": "promote-scene-assets",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "S1",
+      "name": "Registered J526A v1 promoted to protected storage by checksum; repeat promotion is a no-op",
+      "result": "PASS",
+      "detail": {
+        "version": "01a20960-72aa-716a-a750-784a7d449ce1",
+        "items": [
+          {
+            "role": "asset",
+            "sha256": "42c80699978385c65613530b47c66e60cf32883fdc8f388469534ffa6c76c6cc",
+            "bytes": 4195796
+          },
+          {
+            "role": "manifest",
+            "sha256": "d6ffea7d2652a37a29c9b018f02dd8291f336fcba4bac5c1fab5855e1d7c37ad",
+            "bytes": 628692
+          }
+        ]
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B1",
+      "name": "Admin validate/activate binds SYN-QC01 and SYN-QC02 by exact keys; shared node keys resolve to disjoint equipment-specific positions",
+      "result": "PASS",
+      "detail": {
+        "sharedNodeKeys": 388,
+        "binding_QC01": {
+          "exactKeyProposals": 388,
+          "hotspots": 12,
+          "noVisual": 0
+        },
+        "binding_QC02": {
+          "exactKeyProposals": 388,
+          "hotspots": 12,
+          "noVisual": 0
+        }
+      }
+    },
+    {
+      "id": "R04-ISO",
+      "name": "Both replacements leave each crane status event unchanged",
+      "result": "PASS",
+      "detail": {
+        "first": "isolated",
+        "second": "isolated"
+      }
+    },
+    {
+      "id": "R04-HIS01",
+      "name": "Same geometry shows a different installed item on each QC with the same selected node key",
+      "result": "PASS",
+      "detail": {
+        "key": "hoist.drive.motor.a",
+        "firstPosition": "01a20960-965a-7de2-b698-8eacbdb340b9",
+        "secondPosition": "01a20960-992f-7dc0-8db3-cdc7bc0ab214",
+        "firstSelected": [
+          "hoist.drive.motor.a"
+        ],
+        "secondSelected": [
+          "hoist.drive.motor.a"
+        ],
+        "firstSerial": true,
+        "secondSerial": true
+      }
+    },
+    {
+      "id": "X",
+      "name": "Walkthrough aborted",
+      "result": "FAIL",
+      "detail": {
+        "error": "TypeError: Cannot read properties of undefined (reading 'includes')\n    at file:///F:/CODEX/EQ_MAINTENANCE/tmp/p11-probes/history-race.mjs:202:145"
+      }
+    }
+  ],
+  "counters": {
+    "binding_QC01": {
+      "exactKeyProposals": 388,
+      "hotspots": 12,
+      "noVisual": 0
+    },
+    "binding_QC02": {
+      "exactKeyProposals": 388,
+      "hotspots": 12,
+      "noVisual": 0
+    }
+  },
+  "narrative": [
+    "AdminCli registered cict-j526a-sts-scene v1 (status validated) and promoted its GLB (4195796 bytes) and manifest into the protected store; a second promotion changed nothing.",
+    "Admin validated and activated bindings for SYN-QC01 and SYN-QC02 against version 1 through the Admin API. 388 node keys are bound on both; every one resolves to a different position ID on each crane."
+  ]
+}

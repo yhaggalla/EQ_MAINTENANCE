@@ -1,0 +1,64 @@
+/* Repair-U2 (U2-C01): adapter between the U1-approved prototype stylesheets (styles/u1) and working-app elements:
+   Portal controls, sign-out alert,
+   loading/permission states and a few React form helpers. Same tokens; no new visual language. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+code { font-family: var(--mono); font-size: .9em; }
+
+/* Portal return link and sign-out (P05; production only, no prototype equivalent) */
+.portal-controls { display: inline-flex; align-items: center; gap: .35rem; }
+.topbar .portal-link { min-height: 2.1rem; padding: .25rem .6rem; font-size: .8rem; }
+.topbar .portal-signout { background: transparent; color: #fff; border-color: rgb(255 255 255 / 45%); min-height: 2.1rem; }
+.topbar .portal-signout:hover:not(:disabled) { background: rgb(255 255 255 / 12%); border-color: #fff; }
+.signout-alert { margin: .5rem clamp(.75rem, 2vw, 1.5rem) 0; align-items: center; flex-wrap: wrap; }
+@media (max-width: 767px) { .topbar-right { flex-wrap: wrap; margin-left: 0; } .topbar .role-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; } }
+
+/* Older React helpers mapped onto the prototype button language */
+.btn-primary { background: var(--navy-800); border-color: var(--navy-800); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--navy-700); border-color: var(--navy-700); }
+.btn-small { min-height: 2.1rem; padding: .25rem .6rem; font-size: .82rem; }
+.link-button { border: 0; background: none; padding: 0; min-height: 0; color: var(--navy-700); text-decoration: underline; font-weight: 650; font-size: inherit; }
+.state, .placeholder { margin-inline: auto; }
+main > .state { padding: 0 clamp(.75rem, 2vw, 1.5rem); }
+
+/* Field helper of the working app: a <label> wrapping its control, laid out like the prototype's .field */
+label.field { display: grid; align-content: start; font-size: 1rem; font-weight: 400; color: var(--ink); margin: 0; min-width: 0; }
+label.field > .label { margin-bottom: .25rem; }
+input[type='date']:focus-within { outline: 2px solid var(--navy-900); box-shadow: 0 0 0 4px var(--focus); }
+.admin-problem > div { display: grid; gap: .2rem; }
+.admin-problem ul { margin: .2rem 0 0; padding-left: 1.1rem; }
+
+/* FAC Dashboard (U1-C38/C44): the working app scrolls lanes with scrollTop (manual wheel scrolling while hovering), and the live
+   ticker slides with a CSS animation that Pause, hover/focus, Static view and reduced motion stop. */
+.fac-dash .lane-view.lane-viewport { scrollbar-width: none; overscroll-behavior: contain; }
+.fac-dash .lane-view.lane-viewport::-webkit-scrollbar { display: none; }
+.fac-dash .lane-view.lane-static { overflow: auto; scrollbar-width: thin; }
+.fac-dash .lane-list, .fac-dash .combined-list { list-style: none; margin: 0; padding: 0; }
+.fac-dash .lane-empty { list-style: none; padding: 1rem; color: var(--ink-muted); }
+.fac-dash .tick-track { animation: ticker-slide 80s linear infinite; }
+.fac-dash .ticker:hover .tick-track, .fac-dash .ticker:focus-within .tick-track, .fac-dash.motion-paused .tick-track, .fac-dash.static-mode .tick-track { animation-play-state: paused; }
+.fac-dash .proof-fig .icon.flip { transform: scaleX(-1); }
+@media (prefers-reduced-motion: reduce) { .fac-dash .tick-track { animation: none; } .fac-dash .tick-view { overflow-x: auto; } }
+.btn-danger, .danger-btn { color: var(--danger); border-color: #d99aa1; }
+
+/* Admin and other working-app forms, mapped onto the prototype's panels, tables and fields (U2-C01). */
+.admin-shell .admin-title { margin: 0; font-size: 1.55rem; font-weight: 800; letter-spacing: -.02em; color: var(--navy-900); line-height: 1.2; }
+.admin-page { display: grid; gap: .75rem; min-width: 0; }
+.admin-page h1 { font-size: 1.12rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.admin-page h2 { font-size: 1.02rem; margin: 0; }
+.admin-page h3 { font-size: .92rem; margin: 0; }
+.admin-card, .admin-subcard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); padding: 1rem; display: grid; gap: .6rem; min-width: 0; }
+.admin-subcard { background: var(--surface-subtle); box-shadow: none; }
+.admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .75rem 1rem; }
+.admin-toolbar, .admin-actions, .admin-inline-form { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem .75rem; }
+.admin-status-choice { display: grid; gap: .35rem; }
+.admin-check { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; font-size: .88rem; margin: 0 .6rem 0 0; }
+.admin-table { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.admin-table.compact :is(th, td) { padding: .35rem .5rem; }
+.admin-table .row-conflict td { background: var(--warn-bg); }
+.admin-row-actions { display: flex; flex-wrap: wrap; gap: .3rem; }
+.admin-note { padding: .6rem .8rem; border: 1px solid #e0b84a; border-left-width: .3rem; border-radius: var(--radius-sm); background: var(--warn-bg); color: #5d4100; font-size: .88rem; }
+.reason-inline { display: inline-flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.reason-inline input { width: auto; min-width: 12rem; }
+.narrow { width: 6.5rem; }
+@media (max-width: 760px) { .admin-table { display: block; overflow-x: auto; } }
+.mechanism-drawer[hidden] { display: none; }

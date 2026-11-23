@@ -1,0 +1,76 @@
+http://127.0.0.1:5416/eq-maintenance/eq/equipment/01a2095e-13ed-7589-9a18-5f013a562b65?sub=01a2095e-159f-72c7-8771-fedee28461c2&panel=special
+Skip to content
+CICT
+EQ & FAC Asset Management
+ENGINEERING PORTAL APPLICATION
+EQ
+FAC
+Fleet
+Jobs
+eq (synthetic) · EQ Team
+Portal
+Sign out
+SYN-QC01
+Quay crane
+Ready for OPS
+Synthetic development fixture
+Fleet
+Update status
+Add special job
+SYN-QC01
+15 Auxiliary system
+151 Auxiliary equipment
+Overall
+Technical
+Area
+Whole crane
+Portal frame
+Fixed rear girder
+Back-reach area (girder tail)
+Boom and forestays
+Trolley rails and catenary trolleys
+A-frame (mast) and backstays
+Machinery house
+Electrical room
+Trolley and operator cabin
+Headblock and spreader
+Gantry bogies, drives and cable reel
+Stairs and elevator (landside leg B)
+151 Auxiliary equipment
+01 Hoist
+02 Trolley
+03 Boom
+04 Gantry
+06 Spreader
+14 Cabin
+Open work
+Labels
+Key parts
+Selection
+Selected only
+Fit
+−
++
+Reset
+Full screen
+Legend and model information
+Drag to rotate · right-drag to pan · scroll to zoom · the tree gives the same selection by keyboard
+
+SUBMECHANISM
+
+151 Auxiliary equipment
+Spare part status
+Projects/Special
+Technical
+All
+0
+Open
+0
+Completed
+0
+No special jobs
+0 special jobs
+View in Jobs
+Add special job here
+
+Current record updated 23 Nov 2026 22:34 (Asia/Colombo). Work history is available in Jobs.

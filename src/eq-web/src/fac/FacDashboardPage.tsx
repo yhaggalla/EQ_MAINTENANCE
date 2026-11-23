@@ -1,22 +1,35 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Field, Pill, colombo } from '../admin/common';
+import { apiUrl } from '../app/paths';
 import { ErrorState, LoadingState } from '../app/states';
 import { useWork, useWorkSession } from '../jobs/common';
-import { Freshness, useReducedMotion } from '../fleet/common';
-import { FAC_KEY, MODE_LABEL, Progress, StatusTag, photoSrc, useFacLists } from './common';
+import { useReducedMotion } from '../fleet/common';
+import { Icon, fmtDate, fmtTime } from '../ui/u1';
+import { FAC_KEY, MODE_LABEL, photoSrc, useFacLists, useFacRights } from './common';
 import type { DashboardData, DashboardRow } from './dashboardTypes';
 
 const GROUPS: Record<string, string> = { overdue: 'Overdue', onHold: 'On hold', inProgress: 'In progress', dueSoon: 'Due soon', pending: 'Pending', completedRecently: 'Completed recently', upToDate: 'Done, up to date' };
 const GROUP_ORDER = Object.keys(GROUPS);
+const GROUP_CLASS: Record<string, string> = { overdue: 'g-overdue', onHold: 'g-hold', inProgress: 'g-prog', dueSoon: 'g-soon', pending: 'g-pend', completedRecently: 'g-done', upToDate: 'g-done' };
+const STATUS_NAME: Record<string, string> = { pending: 'Pending', inProgress: 'In progress', onHold: 'On hold', completed: 'Completed' };
+// U1 prototype views-fac.js status icons
+const STATUS_ICON: Record<string, string> = { overdue: 'octagon-x', completed: 'check-circle', inProgress: 'clock', onHold: 'hold', pending: 'dashed', dueSoon: 'flag', upToDate: 'check-circle' };
+const LANES: Array<[string, string]> = [['electrical', 'Electrical'], ['mechanical', 'Mechanical'], ['civil', 'Civil']];
+const FILTERS = ['discipline', 'type', 'mode', 'pic', 'focus', 'q'];
 function usePhone() { const [phone, setPhone] = useState(() => window.matchMedia?.('(max-width: 680px)').matches ?? false); useEffect(() => { const mq = window.matchMedia?.('(max-width: 680px)'); if (!mq) return; const change = () => setPhone(mq.matches); mq.addEventListener('change', change); return () => mq.removeEventListener('change', change); }, []); return phone; }
 
+/**
+ * FAC Dashboard in the U1-approved layout (U1-C24/C38/C44/C45/C55..C58/C88; U2-C01): compact head with the refresh time and tools (filters
+ * behind the filter icon, Pause, Static view, Export, Refresh, TV mode), seven KPI cards without a Completed card, three discipline lanes
+ * with completion rings and moving lists, the live ticker, and Latest proof / Completion trend / Due in the next 8 weeks cards.
+ */
 export function FacDashboardPage() {
-  const work = useWork(); const session = useWorkSession(); const lists = useFacLists(); const [params, setParams] = useSearchParams(); const reduced = useReducedMotion(); const phone = usePhone();
-  const [paused, setPaused] = useState(false); const [interacting, setInteracting] = useState(false);
+  const work = useWork(); const session = useWorkSession(); const lists = useFacLists(); const rights = useFacRights(); const [params, setParams] = useSearchParams(); const reduced = useReducedMotion(); const phone = usePhone();
+  const [paused, setPaused] = useState(false); const [interacting, setInteracting] = useState(false); const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterToggle = useRef<HTMLButtonElement>(null);
   const tv = params.get('tv') === '1', staticView = params.get('display') === 'static', off = params.get('motion') === 'off';
-  const filters = new URLSearchParams(); for (const k of ['discipline', 'type', 'mode', 'pic', 'focus', 'q']) if (params.get(k)) filters.set(k, params.get(k)!);
+  const filters = new URLSearchParams(); for (const k of FILTERS) if (params.get(k)) filters.set(k, params.get(k)!);
   const data = useQuery({ queryKey: [...FAC_KEY, 'dashboard', filters.toString()], queryFn: ({ signal }) => work!.get<DashboardData>(`/fac/dashboard${filters.size ? `?${filters}` : ''}`, signal), enabled: !!work, retry: false, placeholderData: keepPreviousData, refetchInterval: (query) => (query.state.data?.settings.refreshSeconds ?? session.settings.facDashboardRefreshSeconds ?? 60) * 1000 });
   useEffect(() => { if (tv) document.body.classList.add('dashboard-tv'); return () => document.body.classList.remove('dashboard-tv'); }, [tv]);
   useEffect(() => { if (!tv) return; const key = (ev: KeyboardEvent) => { if (ev.key === 'Escape' && !document.querySelector('dialog[open]')) void toggleTv(); }; window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key); });
@@ -26,26 +39,146 @@ export function FacDashboardPage() {
   if (!work) return <section className="page"><h1>FAC Dashboard</h1><p className="placeholder">FAC Dashboard needs the EQ host and its database.</p></section>;
   if (!data.data) return data.isError ? <ErrorState error={data.error} onRetry={() => void data.refetch()} /> : <LoadingState label="Loading FAC Dashboard" />;
   const d = data.data;
-  const cards = [['Active jobs', d.kpis.totalActive, ''], ['In progress', d.kpis.inProgress, 'inProgress'], ['On hold', d.kpis.onHold, 'onHold'], ['Overdue', d.kpis.overdue, 'overdue'], [`Due in ${d.settings.dueSoonDays} days`, d.kpis.dueSoon, 'dueSoon'], ['On time · 30 days', d.kpis.onTimePercent30d === null ? '—' : `${d.kpis.onTimePercent30d}%`, 'ratio'], ["Today's checks", `${d.kpis.todaysChecks.done}/${d.kpis.todaysChecks.total}`, 'checks']] as const;
+  const focus = params.get('focus') ?? '';
+  const activeFilters = filters.size;
+  const k = d.kpis;
+  type Tile = { id: string; label: string; value: string | number; cap: string; focus?: string; cls?: string; mark: string };
+  const tiles: Tile[] = [
+    { id: 'active', label: 'Active jobs', value: k.totalActive, cap: 'Master list', mark: 'board' },
+    { id: 'inProgress', label: 'In progress', value: k.inProgress, cap: 'Current cycle', focus: 'inProgress', mark: 'wrench' },
+    { id: 'onHold', label: 'On hold', value: k.onHold, cap: 'Paused work', focus: 'onHold', cls: 'hold', mark: 'hold' },
+    { id: 'overdue', label: 'Overdue', value: k.overdue, cap: 'Past due date', focus: 'overdue', cls: 'bad', mark: 'alert' },
+    { id: 'dueSoon', label: `Due in ${d.settings.dueSoonDays} d`, value: k.dueSoon, cap: 'Excludes daily / weekly checks', focus: 'dueSoon', cls: 'soon', mark: 'clock' },
+    { id: 'ontime', label: 'On time, 30 d', value: k.onTimePercent30d === null ? '—' : `${k.onTimePercent30d} %`, cap: k.onTimePercent30d === null ? 'No completed cycles' : `${k.onTimeBasis.onTime} of ${k.onTimeBasis.total} cycles`, mark: 'chart' },
+    { id: 'checks', label: "Today's checks", value: `${k.todaysChecks.done} of ${k.todaysChecks.total}`, cap: 'Daily jobs completed', mark: 'inspect' },
+  ];
   const combined = d.lanes.flatMap(l => l.rows).sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || (b.job.currentCycle.daysOverdue ?? 0) - (a.job.currentCycle.daysOverdue ?? 0) || (a.due.dueOn ?? '9999').localeCompare(b.due.dueOn ?? '9999') || a.job.name.localeCompare(b.job.name));
-  return <section className={`page fac-dashboard ${stopped ? 'motion-paused' : ''} ${staticView ? 'dashboard-static' : ''}`} aria-labelledby="page-title">
-    <div className="view-heading"><div><h1 id="page-title">FAC Dashboard</h1><p className="muted small">Facility maintenance · {d.businessDate} · {session.roles.includes('eq-maintenance:management') ? 'Management · read-only' : 'Current facility work'}</p></div><div className="admin-actions"><button className="btn" aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? 'Resume' : 'Pause'}</button><button className="btn" aria-pressed={staticView} onClick={() => change('display', staticView ? '' : 'static')}>{staticView ? 'Moving board' : 'Static accessible list'}</button><button className="btn" aria-pressed={tv} onClick={() => void toggleTv()}>{tv ? 'Exit TV mode' : 'TV mode'}</button></div></div>
-    <div className="kpi-strip fac-kpis">{cards.map(([label, value, focus]) => <button key={label} className={`kpi ${params.get('focus') === focus ? 'selected' : ''}`} disabled={focus === 'ratio' || focus === 'checks'} onClick={() => change('focus', focus)}><span>{label}</span><strong>{value}</strong>{focus === 'ratio' ? <small>{d.kpis.onTimeBasis.onTime}/{d.kpis.onTimeBasis.total} eligible rolling cycles</small> : null}</button>)}</div>
-    <div className="admin-toolbar dashboard-filters"><Field label="Discipline"><select value={params.get('discipline') ?? ''} onChange={e => change('discipline', e.target.value)}><option value="">All disciplines</option>{lists.data?.disciplines.map(v => <option key={v.code} value={v.code}>{v.name}</option>)}</select></Field><Field label="Inspection / Service"><select value={params.get('type') ?? ''} onChange={e => change('type', e.target.value)}><option value="">All types</option>{lists.data?.types.map(v => <option key={v.code} value={v.code}>{v.name}</option>)}</select></Field><Field label="In-house / Outsource"><select value={params.get('mode') ?? ''} onChange={e => change('mode', e.target.value)}><option value="">All modes</option><option value="inHouse">In-house</option><option value="outsource">Outsource</option><option value="none">Not set</option></select></Field><Field label="PIC"><select value={params.get('pic') ?? ''} onChange={e => change('pic', e.target.value)}><option value="">All PICs</option><option value="none">Unassigned</option>{lists.data?.picUsers.map(p => <option key={p.profileId} value={p.profileId}>{p.displayName}</option>)}{lists.data?.picNames.map(p => <option key={p.token} value={p.token}>{p.name}</option>)}</select></Field><Field label="Search jobs"><input type="search" value={params.get('q') ?? ''} onChange={e => change('q', e.target.value)} /></Field>{params.get('focus') ? <button className="btn" onClick={() => change('focus', '')}>Clear {GROUPS[params.get('focus')!] ?? params.get('focus')} filter</button> : null}</div>
-    <Freshness updated={data.dataUpdatedAt} stale={data.isError} fetching={data.isFetching} refresh={() => void data.refetch()} />
-    {reduced && !staticView && !phone && !off ? <p className="small muted">Reduced motion: pages change every 8 seconds. Pause stops page changes.</p> : null}
-    <div className="dashboard-motion" onMouseEnter={() => setInteracting(true)} onMouseLeave={() => setInteracting(false)} onFocusCapture={() => setInteracting(true)} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget)) setInteracting(false); }}>
-      {phone ? <section aria-label="All facility jobs" className="dashboard-combined">{combined.length ? combined.map(r => <DashboardJob key={r.job.id} row={r} changed={false} />) : <p className="placeholder">No shown jobs match these filters.</p>}</section> : <div className="discipline-lanes">{d.lanes.map(l => <section key={l.discipline.code} className={`discipline-lane lane-${l.discipline.code}`} aria-label={`${l.discipline.name} maintenance`}><header><h2>{l.discipline.name}</h2><span className="completion-ring" role="img" aria-label={`${l.counts.completed} of ${l.counts.active} completed, ${l.completionPercent ?? 'no'} percent`} style={{ background: `conic-gradient(var(--lane-color) ${(l.completionPercent ?? 0) * 3.6}deg, #e4ebf0 0)` }}><span>{l.completionPercent === null ? '—' : `${l.completionPercent}%`}</span></span><small>{l.counts.active} active</small></header><MovingLane rows={l.rows} paused={stopped} reduced={reduced} staticView={staticView} speed={d.settings.scrollPixelsPerSecond} /></section>)}</div>}
+  const exportQs = new URLSearchParams(); for (const key of ['discipline', 'type', 'mode', 'pic', 'q']) if (params.get(key)) exportQs.set(key, params.get(key)!);
+
+  return <section className={`fac-dash fac-restyled fac-dashboard${tv ? ' tv' : ''}${staticView ? ' static-mode dashboard-static' : ''}${stopped ? ' motion-paused' : ''}`} data-motion={reduced ? 'flip' : 'scroll'} aria-labelledby="page-title">
+    <a className="skip-dash" href="#dash-static" onClick={(e) => { e.preventDefault(); const det = document.getElementById('dash-static') as HTMLDetailsElement | null; if (det) { det.open = true; det.querySelector('summary')?.focus(); } }}>Skip the moving lists to the static list</a>
+    <header className="dash-head">
+      <div className="dash-title"><h1 id="page-title" className="sr-only">FAC Dashboard</h1>
+        <p className={`updated${data.isError ? ' stale' : ''}`} role="status">Updated {data.dataUpdatedAt ? fmtTime(data.dataUpdatedAt).slice(0, 5) : '—'} Asia/Colombo · refreshes every {d.settings.refreshSeconds} s{data.isError ? ' · Stale — refresh failed. Last good values are shown.' : data.isFetching ? ' · Refreshing…' : ''}</p></div>
+      <div className="dash-tools">
+        {!tv ? <button ref={filterToggle} type="button" className="btn-sm dash-filter-toggle" aria-controls="fac-dash-filters" aria-expanded={filtersOpen} aria-label={`${filtersOpen ? 'Hide' : 'Show'} dashboard filters${activeFilters ? `, ${activeFilters} active` : ''}`} title={`${filtersOpen ? 'Hide' : 'Show'} filters`} onClick={() => setFiltersOpen(!filtersOpen)}><Icon name="filter" />{activeFilters ? <span className="dash-filter-count" aria-hidden="true">{activeFilters}</span> : null}</button> : null}
+        <button type="button" className="btn-sm" aria-pressed={paused} aria-label={paused ? 'Resume the moving lists' : 'Pause the moving lists'} onClick={() => setPaused(!paused)}><Icon name={paused ? 'play' : 'pause'} />{paused ? 'Resume' : 'Pause'}</button>
+        <button type="button" className="btn-sm" aria-pressed={staticView} onClick={() => change('display', staticView ? '' : 'static')}><Icon name="list" />{staticView ? 'Moving board' : 'Static view'}</button>
+        {rights.export && !tv ? <a className="btn btn-sm" href={apiUrl(`/exports/fac-jobs.xlsx${exportQs.size ? `?${exportQs}` : ''}`)} download title="Exports the FAC Jobs list with the dashboard filters"><Icon name="download" />Export</a> : null}
+        <button type="button" className="btn-sm" onClick={() => void data.refetch()}><Icon name="refresh" />Refresh</button>
+        <button type="button" data-fk="dash-tv" className={`btn-sm${tv ? ' primary' : ' tv-btn'}`} onClick={() => void toggleTv()}><Icon name={tv ? 'x' : 'tv'} />{tv ? 'Exit TV mode' : 'TV mode'}</button>
+      </div>
+    </header>
+    <section className="kpis fac-kpis kpi-strip" aria-label="Key figures">
+      {tiles.map((t) => {
+        const inner = <><span className="k-l">{t.label}</span><span className="k-n">{t.value}</span><span className="k-c">{t.cap}</span><span className="k-mark" aria-hidden="true"><Icon name={t.mark} /></span></>;
+        return t.focus
+          ? <button key={t.id} type="button" className={`kpi k-${t.cls ?? ''}`} data-kpi={t.id} aria-pressed={focus === t.focus} aria-label={`${t.label}: ${t.value}${focus === t.focus ? ', filter on' : ', show only these in the lists'}`} onClick={() => change('focus', focus === t.focus ? '' : t.focus!)}>{inner}</button>
+          : <div key={t.id} className={`kpi k-${t.cls ?? ''} static`} data-kpi={t.id} role="group" aria-label={`${t.label}: ${t.value}, ${t.cap}`}>{inner}</div>;
+      })}
+    </section>
+    <form id="fac-dash-filters" hidden={!filtersOpen || tv} className="dash-filters dashboard-filters" role="search" aria-label="Dashboard filters" onSubmit={(e) => e.preventDefault()} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setFiltersOpen(false); filterToggle.current?.focus(); } }}>
+      <Sel id="df-d" label="Discipline" value={params.get('discipline') ?? ''} any="All disciplines" options={(lists.data?.disciplines ?? []).map((v) => [v.code, v.name])} onChange={(v) => change('discipline', v)} />
+      <Sel id="df-t" label="Type" value={params.get('type') ?? ''} any="All types" options={(lists.data?.types ?? []).map((v) => [v.code, v.name])} onChange={(v) => change('type', v)} />
+      <Sel id="df-m" label="In-house / Outsource" value={params.get('mode') ?? ''} any="All" options={[['inHouse', 'In-house'], ['outsource', 'Outsource']]} onChange={(v) => change('mode', v)} />
+      <Sel id="df-p" label="PIC" value={params.get('pic') ?? ''} any="Everyone" options={[['me', `Me (${session.profile.displayName})`], ...(lists.data?.picUsers ?? []).map((u) => [u.profileId, u.displayName] as [string, string]), ...(lists.data?.picNames ?? []).map((n) => [n.token, n.name] as [string, string]), ['unassigned', 'Unassigned']]} onChange={(v) => change('pic', v)} />
+      <div className="field dash-search"><label htmlFor="df-search">Search jobs</label><input id="df-search" type="search" value={params.get('q') ?? ''} placeholder="e.g. fire*pump" onChange={(e) => change('q', e.target.value)} /></div>
+      {focus ? <span className="tag gold">Showing: {GROUPS[focus] ?? focus}</span> : null}
+      <button type="button" className="btn-sm" onClick={() => { const next = new URLSearchParams(params); FILTERS.forEach(key => next.delete(key)); setParams(next); }}>Clear filters</button>
+    </form>
+    {reduced && !staticView && !phone && !off ? <p className="small muted" style={{ margin: 0 }}>Reduced motion: pages change every {d.settings.reducedMotionPageSeconds} seconds. Pause stops page changes.</p> : null}
+    <div className="dashboard-motion" style={{ display: 'contents' }} onMouseEnter={() => setInteracting(true)} onMouseLeave={() => setInteracting(false)}>
+      {phone ? (
+        <section className="combined dashboard-combined" aria-label="All jobs in dashboard order" style={{ display: 'block' }}><h2>Jobs</h2>
+          <ol className="combined-list" role="list">{combined.length ? combined.map((r) => <Row key={r.job.id} row={r} disc />) : <li className="lane-empty">No shown jobs match these filters.</li>}</ol>
+        </section>
+      ) : (
+        <section className="lanes discipline-lanes" aria-label="Job lanes by discipline">
+          {d.lanes.map((l) => {
+            const pct = l.completionPercent ?? 0;
+            return (
+              <section key={l.discipline.code} className={`lane d-${l.discipline.code} discipline-lane lane-${l.discipline.code}`} aria-labelledby={`lane-h-${l.discipline.code}`} data-lane={l.discipline.code}>
+                <header><span className="ring-host"><Ring pct={pct} label={`${l.counts.completed} of ${l.counts.active} completed, ${pct} percent`} /></span><div className="lane-title"><h2 id={`lane-h-${l.discipline.code}`}>{l.discipline.name}</h2><span className="lane-count">{l.rows.length} shown · {l.counts.active} active jobs</span></div></header>
+                <MovingLane rows={l.rows} paused={stopped} reduced={reduced} staticView={staticView} speed={d.settings.scrollPixelsPerSecond} name={l.discipline.name} pageSeconds={d.settings.reducedMotionPageSeconds} />
+              </section>
+            );
+          })}
+        </section>
+      )}
       <Ticker items={d.ticker} stopped={stopped || reduced} />
-      <div className="dashboard-bottom"><ProofCarousel proof={d.latestProof} paused={stopped || reduced} /><LoadChart title="Due load · next 8 weeks" weeks={d.dueLoad.weeks} /><LoadChart title="Completion trend · 4 weeks" weeks={d.completionTrend.weeks} /></div>
+      <div className="dash-bottom dashboard-bottom">
+        <ProofCarousel proof={d.latestProof} paused={stopped || reduced} />
+        <WeekChart kind="trend" title="Completion trend · 4 weeks" tip="Completed scheduled-job cycles across the last four calendar weeks, including this week to date. Daily and weekly checks are excluded." weeks={d.completionTrend.weeks} label="Completed scheduled-job cycles per week, last four weeks including this week to date" />
+        <WeekChart kind="load" title="Due in the next 8 weeks" weeks={d.dueLoad.weeks} label="Jobs due per week for the next 8 weeks" />
+      </div>
     </div>
-    <p className="small muted">Due load excludes Daily / Weekly checks and overdue work. Completion trend counts scheduled cycles once; the current week is through today. Shown jobs and population filters apply throughout.</p>
+    <details className="static-alt" id="dash-static">
+      <summary>View all jobs as a table</summary>
+      <div className="static-body"><div className="table-wrap"><table>
+        <caption>All dashboard jobs, in dashboard order, by discipline</caption>
+        <thead><tr>{['Discipline', 'Job', 'Frequency', 'PIC', 'Progress', 'Status', 'Due'].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
+        <tbody>{d.lanes.flatMap((l) => l.rows.map((r) => (
+          <tr key={r.job.id}><td>{l.discipline.name}</td><th scope="row"><Link to={`/fac/dashboard/jobs/${r.job.id}`}>{r.job.name}</Link></th><td>{r.job.frequency?.label ?? 'Not set'}</td><td>{r.job.pic?.name ?? 'Unassigned'}</td>
+            <td>{r.progress.completed}/{r.progress.target} ({r.progress.percent} %)</td><td>{r.job.flags.includes('overdue') ? 'Overdue' : r.group === 'upToDate' ? 'Done, up to date' : STATUS_NAME[r.job.status]}</td><td>{dueLabel(r)}</td></tr>
+        )))}</tbody>
+      </table></div></div>
+    </details>
   </section>;
 }
 
-function MovingLane({ rows, paused, reduced, staticView, speed }: { rows: DashboardRow[]; paused: boolean; reduced: boolean; staticView: boolean; speed: number }) {
-  const ref = useRef<HTMLDivElement>(null); const state = useRef({ paused, reduced, staticView, speed }); const anchor = useRef<{ id: string; offset: number } | null>(null);
-  useLayoutEffect(() => { state.current = { paused, reduced, staticView, speed }; });
+function Sel({ id, label, value, any, options, onChange }: { id: string; label: string; value: string; any: string; options: Array<[string, string]>; onChange: (v: string) => void }) {
+  return <div className="field"><label htmlFor={id}>{label}</label><select id={id} value={value} onChange={(e) => onChange(e.target.value)}><option value="">{any}</option>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>;
+}
+
+function Ring({ pct, label }: { pct: number; label: string }) {
+  const r = 15.5, c = 2 * Math.PI * r;
+  return <svg className="ring completion-ring" viewBox="0 0 40 40" role="img" aria-label={label}><circle cx="20" cy="20" r={r} fill="none" strokeWidth="5" className="ring-bg" /><circle cx="20" cy="20" r={r} fill="none" strokeWidth="5" className="ring-fg" strokeDasharray={`${(c * pct / 100).toFixed(1)} ${c.toFixed(1)}`} transform="rotate(-90 20 20)" /><text x="20" y="24" textAnchor="middle" className="ring-t">{pct}%</text></svg>;
+}
+
+/** The server sends a due code (overdueDays, dueToday, dueThisWeek, dueInDays, none) and the days; the text is presentation. */
+function dueLabel(r: DashboardRow): string {
+  if (r.job.flags.includes('overdue') || r.due.label === 'overdueDays') return `Overdue ${r.due.days ?? r.job.currentCycle.daysOverdue ?? 0} d`;
+  if (r.group === 'upToDate' || r.group === 'completedRecently') return r.due.dueOn ? `Next due ${fmtDate(r.due.dueOn).replace(/ \d{4}$/, '')}` : 'Up to date';
+  if (r.due.label === 'dueToday') return 'Due today';
+  if (r.due.label === 'dueThisWeek') return 'Due this week';
+  if (r.due.label === 'dueInDays') return r.due.days !== null && r.due.days <= 13 ? `Due in ${r.due.days} d` : r.due.dueOn ? `Due ${fmtDate(r.due.dueOn).replace(/ \d{4}$/, '')}` : 'Due';
+  return 'No due date';
+}
+function dueKind(r: DashboardRow): string {
+  if (r.job.flags.includes('overdue')) return 'overdue';
+  if (r.job.flags.includes('dueSoon')) return 'soon';
+  return r.due.dueOn ? 'ok' : 'none';
+}
+
+/** One lane row (prototype .frow): thumbnail or type icon, name and meta, status pill and due, progress or hold reason. */
+function Row({ row: r, disc, copy }: { row: DashboardRow; disc?: boolean; copy?: boolean }) {
+  const element = useRef<HTMLLIElement>(null); const previous = useRef(r.job.status);
+  useEffect(() => { if (previous.current !== r.job.status && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) element.current?.animate?.([{ background: '#fff0bc' }, { background: '#fff' }], { duration: 2000 }); previous.current = r.job.status; }, [r.job.status]);
+  const overdue = r.job.flags.includes('overdue');
+  const pillKey = overdue ? 'overdue' : r.job.status;
+  const meta = [r.job.type.name, r.job.frequency?.label ?? 'Frequency not set', r.job.pic?.name ?? 'Unassigned', r.job.mode ? MODE_LABEL[r.job.mode] : null].filter(Boolean).join(' · ');
+  const complete = r.progress.target > 0 && r.progress.completed >= r.progress.target;
+  const label = `${r.job.name}. ${meta}. ${overdue ? 'Overdue' : r.group === 'upToDate' ? 'Done, up to date' : STATUS_NAME[r.job.status]}, ${r.progress.completed} of ${r.progress.target} done, ${r.progress.percent} percent. ${dueLabel(r)}${r.job.holdReason ? `. On hold: ${r.job.holdReason}` : ''}.`;
+  return (
+    <li ref={element} className={`frow dashboard-job ${GROUP_CLASS[r.group] ?? ''}`} data-job={r.job.id} data-group={r.group}>
+      <Link className="row-link" to={`/fac/dashboard/jobs/${r.job.id}`} aria-label={label} tabIndex={copy ? -1 : 0}>
+        <span className="thumb">{r.job.jobPicture ? <img src={photoSrc(r.job.jobPicture.thumbUrl)} alt="" loading="lazy" /> : <Icon name={r.job.type.code === 'inspection' ? 'inspect' : 'service'} />}</span>
+        <span className="main"><span className="name" title={r.job.name}>{r.job.name}</span><span className="meta" title={meta}>{meta}{disc ? <span className={`disc d-${r.job.discipline.code}`}>{r.job.discipline.name}</span> : null}</span></span>
+        <span className="side"><span className={`pill st-${pillKey}`}><Icon name={STATUS_ICON[pillKey] ?? 'dashed'} />{overdue ? 'Overdue' : r.group === 'upToDate' ? 'Done · up to date' : STATUS_NAME[r.job.status]}</span><span className={`due due-${dueKind(r)}`}>{dueLabel(r)}</span></span>
+        <span className="row-progress">{r.job.holdReason && r.job.status === 'onHold' ? <span className="hold-reason" title={r.job.holdReason}>On hold: {r.job.holdReason}</span>
+          : <span className={`prog${complete ? ' is-complete' : ''}`}><span className="bar" aria-hidden="true"><i style={{ width: `${Math.min(100, r.progress.percent)}%` }} /></span><span className="qty">{r.progress.completed}/{r.progress.target} · {r.progress.percent} %</span></span>}</span>
+      </Link>
+    </li>
+  );
+}
+
+/**
+ * Moving lane list: smooth upward scroll at the configured speed with a duplicated copy for a seamless loop; reduced motion turns it
+ * into page flips; hover, focus, Pause, Static view and phones stop it. The mouse wheel scrolls the lane manually while hovering (U1-C44).
+ */
+function MovingLane({ rows, paused, reduced, staticView, speed, name, pageSeconds }: { rows: DashboardRow[]; paused: boolean; reduced: boolean; staticView: boolean; speed: number; name: string; pageSeconds: number }) {
+  const ref = useRef<HTMLDivElement>(null); const state = useRef({ paused, reduced, staticView, speed, pageSeconds }); const anchor = useRef<{ id: string; offset: number } | null>(null); const [hover, setHover] = useState(false);
+  useLayoutEffect(() => { state.current = { paused: paused || hover, reduced, staticView, speed, pageSeconds }; });
   useLayoutEffect(() => {
     const element = ref.current;
     if (element && anchor.current && !staticView) { const node = [...element.querySelectorAll<HTMLElement>('[data-job]')].find(n => n.dataset.job === anchor.current!.id); if (node) element.scrollTop = node.offsetTop - element.offsetTop + anchor.current.offset; }
@@ -56,8 +189,8 @@ function MovingLane({ rows, paused, reduced, staticView, speed }: { rows: Dashbo
       const el = ref.current; const delta = before ? Math.min(now - before, 100) : 0; before = now;
       if (el && !state.current.paused && !state.current.staticView && !document.hidden) {
         if (Math.abs(el.scrollTop - lastApplied) > 1) position = el.scrollTop;
-        const half = el.firstElementChild?.getBoundingClientRect().height ?? 0;
-        if (state.current.reduced) { pageElapsed += delta; if (pageElapsed >= 8000) { el.scrollTop = el.scrollTop + el.clientHeight >= half ? 0 : el.scrollTop + el.clientHeight; pageElapsed = 0; } }
+        const half = el.querySelector('.lane-list')?.getBoundingClientRect().height ?? 0;
+        if (state.current.reduced) { pageElapsed += delta; if (pageElapsed >= state.current.pageSeconds * 1000) { el.scrollTop = el.scrollTop + el.clientHeight >= half ? 0 : el.scrollTop + el.clientHeight; pageElapsed = 0; } }
         else if (half > el.clientHeight) { position += state.current.speed * delta / 1000; if (position >= half) position -= half; el.scrollTop = position; }
         lastApplied = el.scrollTop;
       }
@@ -66,13 +199,17 @@ function MovingLane({ rows, paused, reduced, staticView, speed }: { rows: Dashbo
     }
     frame = requestAnimationFrame(tick); return () => cancelAnimationFrame(frame);
   }, []);
-  return <div ref={ref} className={`lane-viewport ${staticView ? 'lane-static' : ''}`} tabIndex={0} aria-label="Scrollable job list"><div className="lane-copy">{rows.length ? rows.map(r => <DashboardJob key={r.job.id} row={r} changed={false} />) : <p className="lane-empty">No shown jobs match these filters.</p>}</div>{!staticView ? <div className="lane-copy lane-duplicate" aria-hidden="true" inert>{rows.map(r => <DashboardJob key={r.job.id} row={r} changed={false} />)}</div> : null}</div>;
+  const wheel = (e: React.WheelEvent<HTMLDivElement>) => { const el = ref.current; if (!el || staticView) return; const half = el.querySelector('.lane-list')?.getBoundingClientRect().height ?? 0; let next = el.scrollTop + e.deltaY; if (half > 0) { if (next < 0) next += half; if (next >= half) next -= half; } el.scrollTop = next; };
+  return (
+    <div ref={ref} className={`lane-view lane-viewport${staticView ? ' lane-static' : ''}`} tabIndex={0} aria-label={`${name} jobs (scrollable)`} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={() => setHover(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHover(false); }} onWheel={wheel}>
+      <div className="lane-track">
+        <ol className="lane-list" aria-label={`${name} jobs in dashboard order`}>{rows.length ? rows.map(r => <Row key={r.job.id} row={r} />) : <li className="lane-empty">No shown jobs match these filters.</li>}</ol>
+        {!staticView && rows.length ? <ol className="lane-list dup lane-duplicate" aria-hidden="true" role="presentation" inert>{rows.map(r => <Row key={r.job.id} row={r} copy />)}</ol> : null}
+      </div>
+    </div>
+  );
 }
-function DashboardJob({ row: r, changed }: { row: DashboardRow; changed: boolean }) {
-  const element = useRef<HTMLElement>(null); const previous = useRef(r.job.status);
-  useEffect(() => { if (previous.current !== r.job.status && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) element.current?.animate?.([{ background: '#fff0bc' }, { background: '#fff' }], { duration: 2000 }); previous.current = r.job.status; }, [r.job.status]);
-  return <article ref={element} className={`dashboard-job ${changed ? 'status-changed' : ''}`} data-job={r.job.id} data-group={r.group}><div className="dashboard-job-top"><Link to={`/fac/dashboard/jobs/${r.job.id}`}>{r.job.name}</Link>{r.job.jobPicture ? <img src={photoSrc(r.job.jobPicture.thumbUrl)} alt="" loading="lazy" width="44" height="44" /> : null}</div><div className="small muted">{r.job.type.name} · {r.job.frequency?.label ?? 'Frequency not set'}</div><StatusTag job={r.job} />{r.group === 'upToDate' ? <Pill tone="ok">Done, up to date</Pill> : null}<Progress job={r.job} /><div className="small">{r.due.dueOn ? `Next due ${r.due.dueOn}${r.due.label === 'dueInDays' && r.due.days !== null ? ` · Due in ${r.due.days} d` : ''}` : 'No due date'} · {r.job.pic?.name ?? 'PIC unassigned'} · {r.job.mode ? MODE_LABEL[r.job.mode] : 'Mode not set'}</div></article>;
-}
+
 const TICKER_KIND: Record<string, string> = { completed: 'completed', progress: '', hold: 'put on hold', release: 'released from hold' };
 /** Live ticker (SOW V2 5.5 item 3): time, who, +quantity, job and completion; entries new since the previous refresh are highlighted briefly. */
 function Ticker({ items, stopped }: { items: DashboardData['ticker']; stopped: boolean }) {
@@ -84,15 +221,83 @@ function Ticker({ items, stopped }: { items: DashboardData['ticker']; stopped: b
     const show = window.setTimeout(() => setFresh(added), 0); const clear = window.setTimeout(() => setFresh(new Set()), 4000);
     return () => { clearTimeout(show); clearTimeout(clear); };
   }, [items]);
-  return <section className="dashboard-ticker" aria-label="Latest facility updates"><h2>Latest updates</h2>{!items.length ? <p className="small muted">No updates in the last 7 days.</p> : <div className="ticker-window"><div className="ticker-track" style={{ animation: stopped ? 'none' : undefined }}>{[0, 1].map(copy => <div key={copy} className="ticker-copy" aria-hidden={copy === 1} inert={copy === 1}>{items.map((t, i) => <Link key={`${t.utc}:${i}`} to={`/fac/dashboard/jobs/${t.job.id}`} className={`ticker-item ${fresh.has(key(t)) ? 'ticker-new' : ''}`}>{colombo(t.utc).slice(11, 16)} · {t.who}{t.quantity !== null ? ` +${t.quantity}` : ''} · {t.job.name}{TICKER_KIND[t.kind] ? ` · ${TICKER_KIND[t.kind]}` : TICKER_KIND[t.kind] === undefined ? ` · ${t.kind}` : ''}</Link>)}</div>)}</div></div>}</section>;
+  const item = (t: DashboardData['ticker'][number], i: number, copy: boolean) => (
+    <li key={`${t.utc}:${i}`} className={`tick${fresh.has(key(t)) ? ' glow ticker-new' : ''}`}>
+      <Link className="tick-link ticker-item" to={`/fac/dashboard/jobs/${t.job.id}`} tabIndex={copy ? -1 : 0}>
+        <span className="tk-t">{fmtTime(t.utc).slice(0, 5)}</span><span className="tk-w">{t.who}</span>
+        <span className={`tk-q${t.kind === 'completed' ? ' done' : ''}`}>{t.quantity !== null ? `+${t.quantity}` : ''}{TICKER_KIND[t.kind] ? ` · ${TICKER_KIND[t.kind]}` : ''}</span>
+        <span className="tk-j">{t.job.name}</span>
+        <span className="sr-only">{fmtTime(t.utc).slice(0, 5)} · {t.who}{t.quantity !== null ? ` +${t.quantity}` : ''} · {t.job.name}{TICKER_KIND[t.kind] ? ` · ${TICKER_KIND[t.kind]}` : ''}</span>
+      </Link>
+    </li>
+  );
+  return (
+    <section className="ticker dashboard-ticker" aria-label="Live ticker: latest progress updates">
+      <span className="live-badge"><Icon name="sync" />Latest updates</span>
+      {!items.length ? <p className="small" style={{ margin: 0 }}>No updates in the last 7 days.</p> : (
+        <div className="tick-view ticker-window"><div className="tick-track ticker-track" style={{ animation: stopped ? 'none' : undefined }}>
+          <ol className="tick-list ticker-copy" aria-label="Latest progress updates">{items.map((t, i) => item(t, i, false))}</ol>
+          <ol className="tick-list dup ticker-copy" aria-hidden="true" role="presentation" inert>{items.map((t, i) => item(t, i, true))}</ol>
+        </div></div>
+      )}
+    </section>
+  );
 }
+
 function ProofCarousel({ proof, paused }: { proof: DashboardData['latestProof']; paused: boolean }) {
-  const [index, setIndex] = useState(0);
-  useEffect(() => { if (paused || proof.length < 2) return; const timer = window.setInterval(() => setIndex(i => (i + 1) % proof.length), 8000); return () => clearInterval(timer); }, [paused, proof.length]);
+  const [index, setIndex] = useState(0); const [stop, setStop] = useState(false);
+  useEffect(() => { if (paused || stop || proof.length < 2) return; const timer = window.setInterval(() => setIndex(i => (i + 1) % proof.length), 8000); return () => clearInterval(timer); }, [paused, stop, proof.length]);
   const p = proof.length ? proof[index % proof.length] : null;
-  return <section className="proof-carousel"><h2>Latest proof</h2>{p ? <><Link to={`/fac/dashboard/jobs/${p.job.id}`}><img src={photoSrc(p.thumbUrl)} alt={`Completion proof for ${p.job.name}`} width="320" height="160" /></Link><p className="small"><strong>{p.job.name}</strong><br />{p.workDate} · {p.who}</p><div className="admin-actions"><button className="btn btn-small" onClick={() => setIndex(i => (i + proof.length - 1) % proof.length)}>Previous proof</button><span className="small">{index % proof.length + 1}/{proof.length}</span><button className="btn btn-small" onClick={() => setIndex(i => (i + 1) % proof.length)}>Next proof</button></div></> : <p className="muted small">No permitted completion photos yet.</p>}</section>;
+  return (
+    <section className="proof proof-carousel" aria-roledescription="carousel" aria-label="Latest proof: newest completion photos">
+      <h2>Latest proof</h2>
+      <figure className="proof-fig">
+        {p ? <img className="proof-img" src={photoSrc(p.thumbUrl)} alt={`Completion photo for ${p.job.name}`} /> : <div className="proof-img" />}
+        <div className="proof-ctl">
+          <button type="button" className="btn-sm" aria-label="Previous photo" disabled={proof.length < 2} onClick={() => setIndex(i => (i + proof.length - 1) % proof.length)}><Icon name="arrow-r" className="flip" /></button>
+          <button type="button" className="btn-sm" aria-pressed={stop} aria-label={stop ? 'Resume the photo rotation' : 'Pause the photo rotation'} onClick={() => setStop(!stop)}><Icon name={stop ? 'play' : 'pause'} /></button>
+          <button type="button" className="btn-sm" aria-label="Next photo" disabled={proof.length < 2} onClick={() => setIndex(i => (i + 1) % proof.length)}><Icon name="arrow-r" /></button>
+          <span className="proof-n small muted" aria-live="off">{p ? `Photo ${index % proof.length + 1} of ${proof.length}` : ''}</span>
+        </div>
+        <figcaption className="proof-cap">{p ? <><Link to={`/fac/dashboard/jobs/${p.job.id}`}>{p.job.name}</Link> · {fmtDate(p.workDate)} · {p.who}</> : 'No completion photos yet.'}</figcaption>
+      </figure>
+    </section>
+  );
 }
-function LoadChart({ title, weeks }: { title: string; weeks: DashboardData['dueLoad']['weeks'] }) {
-  const max = Math.max(1, ...weeks.map(w => Object.values(w.byDiscipline).reduce((a, b) => a + b, 0)));
-  return <section className="load-chart"><h2>{title}</h2><div className="week-bars" role="img" aria-label={`${title}: ${weeks.map(w => `${w.weekStart}: ${Object.entries(w.byDiscipline).map(([c, n]) => `${c} ${n}`).join(', ')}`).join('; ')}`}>{weeks.map(w => <div className="week-bar" key={w.weekStart}><span className="small">{Object.values(w.byDiscipline).reduce((a, b) => a + b, 0)}</span><div className="week-stack">{Object.entries(w.byDiscipline).map(([c, n]) => <span key={c} className={`load-${c}`} style={{ height: `${n / max * 100}%` }} title={`${c}: ${n}`} />)}</div><small>{w.weekStart.slice(5)}</small></div>)}</div><p className="chart-legend small"><span className="load-electrical">Electrical</span> <span className="load-mechanical">Mechanical</span> <span className="load-civil">Civil</span></p><details><summary className="small">Data table</summary><table className="admin-table compact"><thead><tr><th>Week</th>{Object.keys(weeks[0]?.byDiscipline ?? {}).map(c => <th key={c}>{c}</th>)}</tr></thead><tbody>{weeks.map(w => <tr key={w.weekStart}><th>{w.weekStart}</th>{Object.entries(w.byDiscipline).map(([c, n]) => <td key={c}>{n}</td>)}</tr>)}</tbody></table></details></section>;
+
+/** Stacked weekly bar chart drawn in measured CSS pixels so it fills the card without stretching text (U1-C57). */
+function WeekChart({ kind, title, tip, weeks, label }: { kind: 'load' | 'trend'; title: string; tip?: string; weeks: Array<{ weekStart: string; byDiscipline: Record<string, number> }>; label: string }) {
+  const svg = useRef<SVGSVGElement>(null); const [size, setSize] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    const el = svg.current; if (!el) return;
+    const measure = () => setSize((s) => (s.w === Math.floor(el.clientWidth) && s.h === Math.floor(el.clientHeight) ? s : { w: Math.floor(el.clientWidth), h: Math.floor(el.clientHeight) }));
+    measure(); const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null; ro?.observe(el); return () => ro?.disconnect();
+  }, []);
+  const total = (w: { byDiscipline: Record<string, number> }) => LANES.reduce((a, [d]) => a + (w.byDiscipline[d] ?? 0), 0);
+  const W = size.w, H = size.h; const bars: ReactNode[] = [];
+  if (W > 0 && H > 0 && weeks.length) {
+    const slot = W / weeks.length, bw = Math.min(72, slot * 0.65), base = H - 18, plotH = Math.max(1, H - 36);
+    const max = Math.max(1, ...weeks.map(total));
+    weeks.forEach((w, i) => {
+      const cx = slot * (i + 0.5); let y = base;
+      LANES.forEach(([d, name]) => {
+        const n = w.byDiscipline[d] ?? 0; if (!n) return;
+        const ht = n / max * plotH; y -= ht;
+        bars.push(<rect key={`${i}-${d}`} x={cx - bw / 2} y={y} width={bw} height={ht} className={`lb d-${d} load-${d}`} data-d={d}><title>{fmtDate(w.weekStart)} · {name}: {n}</title></rect>);
+        if (ht >= 14) bars.push(<text key={`${i}-${d}-t`} x={cx} y={y + ht / 2 + 3.5} textAnchor="middle" className="lb-t">{name[0]}{n}</text>);
+      });
+      bars.push(<text key={`${i}-tot`} x={cx} y={base - total(w) / max * plotH - 4} className="lb-total">{total(w)}</text>, <text key={`${i}-wk`} x={cx} y={H - 3} textAnchor="middle" className="lb-wk">{fmtDate(w.weekStart).replace(/ \d{4}$/, '')}</text>);
+    });
+  }
+  return (
+    <section className={`${kind} load-chart-card`} aria-labelledby={`${kind}-h`}>
+      <h2 id={`${kind}-h`} title={tip}>{title}</h2>
+      <div className={`${kind}-chart load-chart`}>
+        <svg ref={svg} className={`${kind}-svg weekly-chart week-bars`} viewBox={`0 0 ${Math.max(1, W)} ${Math.max(1, H)}`} role="img" aria-label={`${label}, ${weeks.reduce((s, w) => s + total(w), 0)} in total, stacked by discipline`}>{bars}</svg>
+        <div className="load-legend">{LANES.map(([c, name]) => <span key={c}><i className={`sw-d d-${c}`} />{name[0]} {name}</span>)}</div>
+        <div className="sr-only"><table><caption>{label}</caption><thead><tr>{['Week starting', 'Electrical', 'Mechanical', 'Civil'].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
+          <tbody>{weeks.map((w) => <tr key={w.weekStart}><th scope="row">{w.weekStart}</th>{LANES.map(([d]) => <td key={d}>{w.byDiscipline[d] ?? 0}</td>)}</tr>)}</tbody></table></div>
+      </div>
+    </section>
+  );
 }

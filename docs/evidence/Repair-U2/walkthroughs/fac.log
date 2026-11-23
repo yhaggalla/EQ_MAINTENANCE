@@ -1,0 +1,8 @@
+PASS D1 Dedicated disposable SQL Server migrated with synthetic EQ fixtures
+PASS H1 Real EQ host ready
+PASS I1 Admin UI previews every supplied row, all seven source issues and source checksum
+PASS I2 Preview writes no jobs
+PASS I3 Admin confirmation persists 114 jobs with blank/split/hold opening rules
+PASS I4 Safe repeat creates no duplicate or opening-history reset
+FAIL X Walkthrough aborted
+6/7 PASS; database dropped: true

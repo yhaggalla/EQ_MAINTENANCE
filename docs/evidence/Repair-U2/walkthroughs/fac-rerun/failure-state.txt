@@ -1,0 +1,100 @@
+Skip to content
+CICT
+EQ & FAC Asset Management
+ENGINEERING PORTAL APPLICATION
+EQ
+FAC
+FAC Dashboard
+FAC Jobs
+fac (synthetic) · FAC Team
+Portal
+Sign out
+FAC Jobs
+Filters (2 on)
+Discipline
+All
+Electrical
+Mechanical
+Civil
+Type
+All
+Inspection
+Service
+In-house / Outsource
+All
+In-house
+Outsource
+Not set
+PIC
+Everyone
+Unassigned
+fac (synthetic)
+Mahesh
+Frequency
+Any
+Not set
+Daily
+Weekly
+Monthly
+Quarterly
+Tri-annually
+Bi-annually
+Annually
+Once in 2 years
+Once in 3 years
+Once in 5 years
+Running hours (next due entered at completion)
+As required
+Kind
+Any
+Recurring
+One-time
+Continuous
+Status
+Any
+Pending
+In progress
+On hold
+Completed
+Flag
+Any
+Overdue
+Due soon
+State
+Active
+Closed
+Deactivated
+All
+Search
+Clear filters
+My work
+Board
+List
+
+2 job(s) match.
+
+Export to Excel
+Add one-time job
+FAC jobs
+JOB	DISCIPLINE	TYPE	FREQUENCY	PROGRESS	DUE	STATUS	PIC	SHOW	ACTIONS
+Source revised weighbridge
+FAC-00002
+	Electrical	Inspection	Monthly	
+0/3 · 0 %
+	Overdue 9 d	
+Overdue	Mahesh	
+Show
+	
+Update progress
+Hold
+
+Weighbridge government stamping
+FAC-00003
+	Electrical	Service	Annually	
+0/3 · 0 %
+	Due in 289 d	
+Pending	Mahesh	
+Show
+	
+Update progress
+Hold

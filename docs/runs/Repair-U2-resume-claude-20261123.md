@@ -1,0 +1,5 @@
+Runner: Claude Code CLI continuation after the user's requested pause on 23 November 2026.
+
+Read docs/evidence/Repair-U2/PROGRESS.md FIRST, including the latest Codex pause checkpoint. Then read docs/runs/Repair-U2-20261123-1437.md and carry out its remaining instructions exactly. Preserve all uncommitted source/test/tool/document edits. Continue only Repair-U2, using isolated outputs and dedicated disposable resources. The latest checkpoint lists interrupted checks, accessibility A7, invalid project reproduction, retained stopped task LocalDB instance and scratch paths. Do not claim prior partial/failing runs passed.
+
+Never touch the user's Portal preview ports 5174/5180/5310, prototype port 5312, EqMaintenanceDisposable_Local, its storage, repository API bin/obj/wwwroot or Portal source. Protected authorities and U1 prototype remain read-only. No external network, commit, push or deployment. Record actual Claude model/effort and prior runtime switch. Finish parity audit, validation and handover; keep U2 NOT APPROVED. Independent parity review follows; do not start it or P12 yourself.

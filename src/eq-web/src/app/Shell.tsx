@@ -4,7 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { ApiError } from '../api/errors';
 import type { Session } from '../api/types';
 import { useDataSource } from './DataSourceContext';
-import { APP_NAME, EQ_JOBS_PARTS, Feature, hasFeature, permittedTabs, resolveLanding, tabRootForPath, writeLastRoute } from './features';
+import { APP_NAME, hasFeature, permittedTabs, resolveLanding, tabRootForPath, writeLastRoute } from './features';
+import { Icon } from '../ui/u1';
 import { PORTAL_HOME } from './paths';
 import { clearPortalRedirectGuard, portalNavigation, redirectToPortalSignIn } from './portalNav';
 import { useSession } from './session';
@@ -24,53 +25,57 @@ function currentSection(pathname: string): 'eq' | 'fac' | 'admin' | null {
   return null;
 }
 
+/** True when the current section offers no writes to this user (prototype rule, UX_SPEC s1: persistent "Read-only access" chip). */
+function readOnlyHere(session: Session, section: 'eq' | 'fac' | 'admin' | null): boolean {
+  if (section === 'fac') return !hasFeature(session, 'fac.work');
+  if (section === 'eq') return !hasFeature(session, 'eq.work');
+  return false;
+}
+
+const TAB_ICON: Record<string, string> = { fleet: 'home', jobs: 'list', dashboard: 'board' };
+
+/** Top bar in the U1-approved layout (U2-C01): CICT mark, EQ | FAC switch, section tabs, Admin, role chip and Portal controls. */
 function TopBar({ session }: { session: Session }) {
   const { pathname } = useLocation();
   const section = currentSection(pathname);
   const eqTabs = permittedTabs(session, 'eq');
   const facTabs = permittedTabs(session, 'fac');
   const bothSections = eqTabs.length > 0 && facTabs.length > 0;
-  const tabs = section === 'fac' ? facTabs : section === 'eq' ? eqTabs : [];
-  const readOnly = session.roles.length > 0 && session.roles.every((r) => r === 'eq-maintenance:management');
+  const shownSection = section === 'fac' || (section !== 'eq' && eqTabs.length === 0) ? 'fac' : 'eq';
+  // U1 prototype: Admin keeps the EQ section highlighted with its tabs (Fleet, Jobs, Admin).
+  const tabs = shownSection === 'fac' ? facTabs : eqTabs;
   const signOut = usePortalSignOut();
+  const roles = session.roles.map((r) => ROLE_LABEL[r] ?? r).join(' + ');
 
   return (
-    <header className="topbar">
-      <div className="topbar-row">
-        <Link to="/" className="brand" aria-label={`${APP_NAME} home`}>
-          <span className="brand-mark" aria-hidden="true">EQ</span>
-          <span className="brand-name">{APP_NAME}</span>
+    <>
+      <header className="topbar">
+        <Link to="/" className="portal-logo" aria-label={APP_NAME}>
+          <span className="logo-mark">CICT</span>
+          <span className="logo-copy"><strong>{APP_NAME}</strong><small>Engineering Portal application</small></span>
         </Link>
         {bothSections ? (
-          <nav className="section-switch" aria-label="Section">
-            <NavLink to={eqTabs[0]!.to} className={() => (section === 'eq' ? 'active' : '')} aria-current={section === 'eq' ? 'page' : undefined}>EQ</NavLink>
-            <NavLink to={facTabs[0]!.to} className={() => (section === 'fac' ? 'active' : '')} aria-current={section === 'fac' ? 'page' : undefined}>FAC</NavLink>
-          </nav>
+          <div className="section-switch" role="group" aria-label="Section">
+            <Link className="sec-link" to={eqTabs[0]!.to} aria-current={section === 'eq' || (section === 'admin' && shownSection === 'eq') ? 'true' : undefined}>EQ</Link>
+            <Link className="sec-link" to={facTabs[0]!.to} aria-current={section === 'fac' ? 'true' : undefined}>FAC</Link>
+          </div>
         ) : null}
-        <nav className="tabs" aria-label={section === 'fac' ? 'FAC tabs' : 'EQ tabs'}>
+        <nav className="topnav" aria-label="Main">
           {tabs.map((t) => (
-            <NavLink key={t.to} to={t.to} className={({ isActive }) => (isActive ? 'tab active' : 'tab')}>{t.label}</NavLink>
+            <NavLink key={t.to} to={t.to} className="nav-link"><Icon name={TAB_ICON[t.key] ?? 'list'} />{t.label}</NavLink>
           ))}
           {session.access.admin ? (
-            <NavLink to="/admin/eq/equipment" className={({ isActive }) => (isActive ? 'tab active' : 'tab')}>Admin</NavLink>
+            <NavLink to="/admin/eq/equipment" className={() => 'nav-link'} aria-current={section === 'admin' ? 'page' : undefined}><Icon name="gear" />Admin</NavLink>
           ) : null}
         </nav>
-        <div className="user-chip">
-          {readOnly ? <span className="chip chip-readonly">Read-only access</span> : null}
-          <span className="user-name">{session.profile.displayName}</span>
-          <span className="user-roles">{session.roles.map((r) => ROLE_LABEL[r] ?? r).join(', ')}</span>
+        <div className="topbar-right">
+          {readOnlyHere(session, section) ? <span className="role-chip readonly-chip" title="Your role can view this section but not change it"><Icon name="lock" />Read-only access</span> : null}
+          <span className="role-chip" title={`Portal role assignment: ${roles}`}><Icon name="user" />{session.profile.displayName} · {roles}</span>
           <PortalControls signOut={signOut} />
         </div>
-      </div>
+      </header>
       {signOut.state === 'failed' ? <SignOutFailedAlert onRetry={() => void signOut.run()} /> : null}
-      {section === 'eq' && pathname.startsWith('/eq/jobs') && hasFeature(session, Feature.EqJobsView) ? (
-        <nav className="subtabs" aria-label="EQ Jobs">
-          {EQ_JOBS_PARTS.map((p) => (
-            <NavLink key={p.to} to={p.to} className={({ isActive }) => (isActive ? 'subtab active' : 'subtab')}>{p.label}</NavLink>
-          ))}
-        </nav>
-      ) : null}
-    </header>
+    </>
   );
 }
 
@@ -105,8 +110,8 @@ function PortalControls({ signOut }: { signOut: ReturnType<typeof usePortalSignO
   const busy = signOut.state === 'busy';
   return (
     <span className="portal-controls">
-      <a className="portal-link" href={PORTAL_HOME}>Portal</a>
-      <button type="button" className="btn btn-small" onClick={() => void signOut.run()} disabled={busy} aria-busy={busy}>
+      <a className="nav-link portal-link" href={PORTAL_HOME}><Icon name="ext" />Portal</a>
+      <button type="button" className="btn-sm portal-signout" onClick={() => void signOut.run()} disabled={busy} aria-busy={busy}>
         {busy ? 'Signing out...' : 'Sign out'}
       </button>
     </span>
@@ -115,9 +120,10 @@ function PortalControls({ signOut }: { signOut: ReturnType<typeof usePortalSignO
 
 function SignOutFailedAlert({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="signout-alert" role="alert">
+    <div className="notice error signout-alert" role="alert">
+      <Icon name="alert" />
       <span>Sign-out could not be confirmed, so your Portal session may still be active on this device. Try again before you leave it.</span>
-      <button type="button" className="btn btn-small" onClick={onRetry}>Try sign-out again</button>
+      <button type="button" className="btn-sm" onClick={onRetry}>Try sign-out again</button>
     </div>
   );
 }
@@ -206,15 +212,35 @@ export function ShellLayout({ banner }: { banner?: ReactNode }) {
   } else if (session.access.noAccess) body = <NoAccessState />;
   else body = <Outlet context={session} />;
 
+  usePageMarks(location.pathname, location.search, !!session && !session.access.noAccess);
+
   return (
     <div className="app">
+      <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
       {banner}
       {session && !session.access.noAccess ? <TopBar session={session} /> : (
-        <header className="topbar"><div className="topbar-row"><span className="brand"><span className="brand-mark" aria-hidden="true">EQ</span><span className="brand-name">{APP_NAME}</span></span></div></header>
+        <header className="topbar"><span className="portal-logo"><span className="logo-mark">CICT</span><span className="logo-copy"><strong>{APP_NAME}</strong><small>Engineering Portal application</small></span></span></header>
       )}
-      <main className="content" id="main" tabIndex={-1}>{body}</main>
+      <main id="main" tabIndex={-1}>{body}</main>
     </div>
   );
+}
+
+/**
+ * Body marks used by the approved stylesheets (prototype app.js): data-page scopes the Fleet / EQ Jobs / FAC Dashboard page styles,
+ * data-section the section, and body.tv hides the shell in the read-only TV views.
+ */
+function usePageMarks(pathname: string, search: string, ready: boolean) {
+  useEffect(() => {
+    const p = pathname.toLowerCase();
+    const tv = new URLSearchParams(search).get('tv') === '1';
+    const eqFleet = p === '/eq/fleet';
+    const page = !ready ? '' : eqFleet ? 'eq-fleet' : p.startsWith('/eq/jobs') ? 'eq-jobs' : p === '/fac/dashboard' ? 'fac-dashboard' : p.startsWith('/eq/equipment') ? 'eq-equipment' : '';
+    document.body.dataset.page = page;
+    document.body.dataset.section = p.startsWith('/fac') ? 'fac' : p.startsWith('/admin') ? 'admin' : 'eq';
+    document.body.classList.toggle('tv', ready && tv && (eqFleet || p === '/fac/dashboard'));
+    return () => { document.body.classList.remove('tv'); };
+  }, [pathname, search, ready]);
 }
 
 /** Route gate: shows the tab-not-available state without a session feature. The API enforces the same rule independently. */

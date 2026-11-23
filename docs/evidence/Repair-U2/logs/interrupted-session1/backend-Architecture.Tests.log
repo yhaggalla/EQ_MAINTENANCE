@@ -1,0 +1,14 @@
+xUnit.net v3 In-Process Runner v4.0.2+0c7aa4991f (64-bit .NET 10.0.15)
+  Discovering: Cict.EqMaintenance.Architecture.Tests
+  Discovered:  Cict.EqMaintenance.Architecture.Tests
+  Starting:    Cict.EqMaintenance.Architecture.Tests
+    Cict.EqMaintenance.Architecture.Tests.ArchitectureTests.Source_contains_no_cmms_integration [FAIL]
+      Assert.Empty() Failure: Collection was not empty
+      Collection: ["src\\eq-web\\src\\styles\\u1\\eq-fleet.css", "src\\eq-web\\src\\styles\\u1\\v2.css"]
+      Stack Trace:
+        tests\Cict.EqMaintenance.Architecture.Tests\ArchitectureTests.cs(90,0): at Cict.EqMaintenance.Architecture.Tests.ArchitectureTests.Source_contains_no_cmms_integration()
+           at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+           at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Finished:    Cict.EqMaintenance.Architecture.Tests (ID = '3afd4d071226c7e5def11f4fa3a67ed3801f59bcb37368be3da582ccd9bf4920')
+=== TEST EXECUTION SUMMARY ===
+   Cict.EqMaintenance.Architecture.Tests  Total: 10, Errors: 0, Failed: 1, Skipped: 0, Not Run: 0, Time: 5.082s

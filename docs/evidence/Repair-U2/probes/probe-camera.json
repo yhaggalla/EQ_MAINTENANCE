@@ -1,0 +1,129 @@
+[
+ {
+  "el": "check Open work",
+  "border": "0px none",
+  "bg": "rgba(0, 0, 0, 0)",
+  "shadow": "none",
+  "checked": true,
+  "rules": [
+   "* {box-sizing: border-box;}"
+  ]
+ },
+ {
+  "el": "label-seg-title Labels",
+  "border": "0px none",
+  "bg": "rgba(0, 0, 0, 0)",
+  "shadow": "none",
+  "rules": [
+   "* {box-sizing: border-box;}",
+   ".equipment-page .label-seg .label-seg-title {color: var(--ink-muted); border-right: 1px solid var(--border-strong); align-self: stretch; align-items: center; padding}"
+  ]
+ },
+ {
+  "el": " Key parts",
+  "border": "0px none",
+  "bg": "rgba(0, 0, 0, 0)",
+  "shadow": "rgba(27, 39, 51, 0.1) 0px 1px 3px 0px",
+  "rules": [
+   "* {box-sizing: border-box;}",
+   "button, .btn {border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); min-height: 2.5rem;}",
+   ".seg > button, .seg > label {border: 0px; border-radius: 0px; min-height: 2.3rem; margin: 0px;}",
+   ".seg > button[aria-pressed=\"true\"], .seg > button[aria-checked=\"true\"], .seg > button[aria-selected=\"true\"] {background: var(--navy-800); color: rgb(255, 255, 255);}",
+   ".equipment-page :is(button, .btn, input, select) {border-color: var(--pa-line-strong); color: var(--pa-ink); border-radius: 9px;}",
+   ".equipment-page .unified-qc .seg button {min-width: 0px; min-height: 30px; color: var(--pa-ink); background: 0px 0px; border: 0px; border-radius: 6px; padding: 4}",
+   ".equipment-page .unified-qc .seg button[aria-pressed=\"true\"] {color: var(--pa-ink); background: rgb(255, 255, 255); box-shadow: rgba(27, 39, 51, 0.1) 0px 1px 3px;}",
+   ".equipment-page .unified-qc .vp-tools button {min-height: 32px; color: var(--pa-ink-2); border: 0px; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weigh}",
+   ".equipment-page .unified-qc .vp-tools button[aria-pressed=\"true\"] {color: var(--pa-ink-2); background: 0px 0px;}"
+  ]
+ },
+ {
+  "el": " Selection",
+  "border": "0px none",
+  "bg": "rgba(0, 0, 0, 0)",
+  "shadow": "none",
+  "rules": [
+   "* {box-sizing: border-box;}",
+   "button, .btn {border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); min-height: 2.5rem;}",
+   ".seg > button, .seg > label {border: 0px; border-radius: 0px; min-height: 2.3rem; margin: 0px;}",
+   ".seg > button + button {border-left: 1px solid var(--border-strong);}",
+   ".equipment-page :is(button, .btn, input, select) {border-color: var(--pa-line-strong); color: var(--pa-ink); border-radius: 9px;}",
+   ".equipment-page .unified-qc .seg button {min-width: 0px; min-height: 30px; color: var(--pa-ink); background: 0px 0px; border: 0px; border-radius: 6px; padding: 4}",
+   ".equipment-page .unified-qc .vp-tools button {min-height: 32px; color: var(--pa-ink-2); border: 0px; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weigh}"
+  ]
+ },
+ {
+  "el": " Selected only",
+  "border": "0px none",
+  "bg": "rgba(0, 0, 0, 0)",
+  "shadow": "none",
+  "rules": [
+   "* {box-sizing: border-box;}",
+   "button, .btn {border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); min-height: 2.5rem;}",
+   ".seg > button, .seg > label {border: 0px; border-radius: 0px; min-height: 2.3rem; margin: 0px;}",
+   ".seg > button + button {border-left: 1px solid var(--border-strong);}",
+   ".equipment-page :is(button, .btn, input, select) {border-color: var(--pa-line-strong); color: var(--pa-ink); border-radius: 9px;}",
+   ".equipment-page .unified-qc .seg button {min-width: 0px; min-height: 30px; color: var(--pa-ink); background: 0px 0px; border: 0px; border-radius: 6px; padding: 4}",
+   ".equipment-page .unified-qc .vp-tools button {min-height: 32px; color: var(--pa-ink-2); border: 0px; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weigh}"
+  ]
+ },
+ {
+  "el": " Fit",
+  "border": "0px none",
+  "bg": "rgb(255, 255, 255)",
+  "shadow": "none",
+  "rules": [
+   "* {box-sizing: border-box;}",
+   "button, .btn {border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); min-height: 2.5rem;}",
+   ".equipment-page :is(button, .btn, input, select) {border-color: var(--pa-line-strong); color: var(--pa-ink); border-radius: 9px;}",
+   ".equipment-page .unified-qc .vp-tools button {min-height: 32px; color: var(--pa-ink-2); border: 0px; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weigh}"
+  ]
+ },
+ {
+  "el": " −",
+  "border": "0px none",
+  "bg": "rgb(255, 255, 255)",
+  "shadow": "none",
+  "rules": [
+   "* {box-sizing: border-box;}",
+   "button, .btn {border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); min-height: 2.5rem;}",
+   ".equipment-page :is(button, .btn, input, select) {border-color: var(--pa-line-strong); color: var(--pa-ink); border-radius: 9px;}",
+   ".equipment-page .unified-qc .vp-tools button {min-height: 32px; color: var(--pa-ink-2); border: 0px; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weigh}"
+  ]
+ },
+ {
+  "el": " +",
+  "border": "0px none",
+  "bg": "rgb(255, 255, 255)",
+  "shadow": "none",
+  "rules": [
+   "* {box-sizing: border-box;}",
+   "button, .btn {border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); min-height: 2.5rem;}",
+   ".equipment-page :is(button, .btn, input, select) {border-color: var(--pa-line-strong); color: var(--pa-ink); border-radius: 9px;}",
+   ".equipment-page .unified-qc .vp-tools button {min-height: 32px; color: var(--pa-ink-2); border: 0px; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weigh}"
+  ]
+ },
+ {
+  "el": " Reset",
+  "border": "0px none",
+  "bg": "rgb(255, 255, 255)",
+  "shadow": "none",
+  "rules": [
+   "* {box-sizing: border-box;}",
+   "button, .btn {border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); min-height: 2.5rem;}",
+   ".equipment-page :is(button, .btn, input, select) {border-color: var(--pa-line-strong); color: var(--pa-ink); border-radius: 9px;}",
+   ".equipment-page .unified-qc .vp-tools button {min-height: 32px; color: var(--pa-ink-2); border: 0px; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weigh}"
+  ]
+ },
+ {
+  "el": " Full screen",
+  "border": "0px none",
+  "bg": "rgb(255, 255, 255)",
+  "shadow": "none",
+  "rules": [
+   "* {box-sizing: border-box;}",
+   "button, .btn {border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); min-height: 2.5rem;}",
+   ".equipment-page :is(button, .btn, input, select) {border-color: var(--pa-line-strong); color: var(--pa-ink); border-radius: 9px;}",
+   ".equipment-page .unified-qc .vp-tools button {min-height: 32px; color: var(--pa-ink-2); border: 0px; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weigh}"
+  ]
+ }
+]

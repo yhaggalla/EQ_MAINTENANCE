@@ -1,0 +1,138 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router';
+import { ApiError } from '../api/errors';
+import { ErrorState, LoadingState } from '../app/states';
+import { Field, ProblemText } from '../admin/common';
+import { Dialog, Icon, Notice, fmtInstant, plural } from '../ui/u1';
+import { WORK_KEY, WorkUnavailable, useWork, useWorkCommand, useWorkRights, useWorkSession } from './common';
+import { JobsFrame } from './JobsFrame';
+
+interface ValueView { id: string; value: string | number | null; unit: string | null; basis: string; reason: string; sourceNote: string | null; by: { profileId: string; displayName: string }; utc: string; supersededUtc: string | null }
+interface Observation { id: string; value: string | number | null; unit: string | null; condition: string | null; drawingNumber: string | null; pdfPage: number | null; verification: string; sources: Array<{ documentNumber: string; pdfPage: number | null; locator: string | null }> }
+export interface TechItem {
+  code: string; label: string; unit: string | null; use: string; dataType: string; origin: string; condition: string | null; mechanismCode: string | null; conflict: boolean;
+  effective: { value: string | number | null; unit: string | null; basis: string }; observations: Observation[]; current: ValueView | null; history: ValueView[];
+}
+interface TechData { models: Array<{ id: string; code: string; name: string }>; model: { id: string; code: string; name: string } | null; note?: string; groups: Array<{ code: string; title: string; parameterCodes: string[] }>; items: TechItem[] }
+
+const BASIS: Record<string, string> = { recordedValue: 'Recorded value', adminEntered: 'Admin value', resolvedConflict: 'Admin decision', equipmentOverride: 'Equipment override' };
+const unitOf = (u: string | null) => (u ? ` ${u}` : '');
+const refText = (o: Observation) => {
+  const first = o.sources[0];
+  const main = o.drawingNumber ? `${o.drawingNumber}${o.pdfPage ? ` p${o.pdfPage}` : ''}` : first ? `${first.documentNumber}${first.pdfPage ? ` p${first.pdfPage}` : ''}` : 'Source';
+  const more = o.sources.slice(o.drawingNumber ? 0 : 1).filter((s) => s.documentNumber !== o.drawingNumber).map((s) => `${s.documentNumber}${s.pdfPage ? ` p${s.pdfPage}` : ''}${s.locator ? ` (${s.locator})` : ''}`);
+  return [main, ...more].join('; ');
+};
+
+/**
+ * EQ Jobs > Technical data (U2-C02; U1-approved 2026-11-21 addition, D-245; D-353): the model family's specification register with
+ * source observations. Admin and EQ Team record a value with a reason and an optional source; the original observations stay
+ * beside it and earlier values keep their actor and time. Parameters with differing source observations are an Admin decision
+ * (D-217) and definitions stay in Admin (D-152). Management and other readers see the same table without actions.
+ */
+export function TechnicalPart() {
+  const work = useWork();
+  const rights = useWorkRights();
+  const session = useWorkSession();
+  const isAdmin = session.access.features.includes('admin.access');
+  const [params, setParams] = useSearchParams();
+  const model = params.get('model') ?? '';
+  const [show, setShow] = useState('all');
+  const [search, setSearch] = useState('');
+  const [editing, setEditing] = useState<TechItem | null>(null);
+  const data = useQuery({ queryKey: [...WORK_KEY, 'technical-data', model], queryFn: ({ signal }) => work!.get<TechData>(`/eq/technical-data${model ? `?model=${model}` : ''}`, signal), enabled: !!work });
+  const d = data.data;
+  const group = d?.groups.find((g) => `group:${g.code}` === show);
+  const terms = search.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const shown = (d?.items ?? []).filter((p) => show === 'all' ? true : show === 'reference' ? p.origin !== 'componentReference' && p.origin !== 'admin'
+    : show === 'admin' ? p.origin === 'admin' : show === 'conflicts' ? p.conflict && !p.current : show === 'recorded' ? !!p.current : group ? group.parameterCodes.includes(p.code) : true)
+    .filter((p) => { const text = [p.label, p.code, p.condition, p.unit, p.effective.value].join(' ').toLowerCase(); return terms.every((t) => text.includes(t)); });
+  const write = rights.write;
+  const cols = write ? 6 : 5;
+
+  return (
+    <JobsFrame part="technical">
+      {!work ? <WorkUnavailable /> : data.isPending ? <LoadingState label="Loading technical data" /> : data.isError ? <ErrorState error={data.error} onRetry={() => void data.refetch()} /> : !d!.model ? (
+        <div className="panel empty"><Icon name="info" /><p>No model family has technical data yet. An Admin imports the reference specifications.</p></div>
+      ) : (
+        <div className="stack technical-data">
+          <div className="row between"><h2>Technical data</h2>{d!.models.length > 1 ? (
+            <div className="field"><label htmlFor="tech-model">Model family</label><select id="tech-model" value={d!.model.id} onChange={(e) => { const p = new URLSearchParams(params); p.set('model', e.target.value); setParams(p); }}>{d!.models.map((m) => <option key={m.id} value={m.id}>{m.code} · {m.name}</option>)}</select></div>
+          ) : null}</div>
+          <Notice tone="info"><p>These specifications apply to the {d!.model.code} model family. Recorded values appear alongside the source observations and earlier values stay in history.</p></Notice>
+          <div className="row">
+            <div className="field"><label htmlFor="tech-show">Show</label>
+              <select id="tech-show" value={show} onChange={(e) => setShow(e.target.value)}>
+                <option value="reference">Major and family parameters</option>
+                <option value="conflicts">Unresolved source conflicts</option>
+                <option value="recorded">Parameters with a recorded value</option>
+                <option value="admin">Admin-entered specifications</option>
+                <option value="all">All parameters ({d!.items.length})</option>
+                {d!.groups.length ? <optgroup label="Component groups">{d!.groups.map((g) => <option key={g.code} value={`group:${g.code}`}>{g.title}</option>)}</optgroup> : null}
+              </select>
+            </div>
+            <div className="field"><label htmlFor="tech-search">Search</label><input id="tech-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="off" /></div>
+            <span className="small muted" role="status">{plural(shown.length, 'parameter')}</span>
+          </div>
+          {shown.length === 0 ? <div className="panel empty"><p>No technical data matches.</p></div> : (
+            <div className="panel table-wrap">
+              <table data-testid="technical-data">
+                <caption className="sr-only">Source parameters of {d!.model.code}</caption>
+                <thead><tr>{['Parameter', 'Observations', 'Condition', 'Use', 'State', ...(write ? ['Action'] : [])].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
+                <tbody>
+                  {shown.flatMap((p) => {
+                    const res = p.current;
+                    const rows = [
+                      <tr key={p.code} data-param={p.code}>
+                        <th scope="row">{p.label}{p.origin === 'admin' ? <div><span className="tag gold">Admin-entered</span></div> : null}</th>
+                        <td>{p.origin === 'admin' && p.observations.length === 0 ? <span className="small muted">No drawing observation</span> : p.observations.map((o) => <div key={o.id}>{o.value}{unitOf(o.unit ?? p.unit)} <span className="small muted">{refText(o)}</span></div>)}</td>
+                        <td className="small">{p.condition ?? ''}</td>
+                        <td>{p.use}{p.mechanismCode ? ` · main ${p.mechanismCode}` : ''}</td>
+                        <td>
+                          {p.conflict && !res ? <span className="tag red">Unresolved conflict</span> : res ? <span className="tag green">{BASIS[res.basis] ?? res.basis}: {res.value}{unitOf(p.unit)}</span> : <span className="tag">Source value</span>}
+                          {res?.sourceNote ? <div className="small muted">Source: {res.sourceNote}</div> : null}
+                          {res ? <div className="small muted">{res.by.displayName} · {fmtInstant(res.utc)}<div>{res.reason}</div></div> : null}
+                        </td>
+                        {write ? <td>{p.conflict ? (isAdmin ? <span className="small muted">Decide in Admin &gt; Specifications</span> : <span className="small muted">Admin decision</span>)
+                          : <button type="button" className="btn-sm" onClick={() => setEditing(p)}>Adjust value<span className="sr-only"> of {p.label}</span></button>}</td> : null}
+                      </tr>,
+                    ];
+                    if (p.history.length) rows.push(
+                      <tr key={`${p.code}-h`} className="hist-row" data-param-hist={p.code}><td colSpan={cols}>
+                        <details><summary>Earlier values and edits ({p.history.length})</summary>
+                          <ul className="tl">{p.history.map((x) => <li key={x.id} className="status"><span className="small"><s>{x.value}{unitOf(x.unit ?? p.unit)}</s> {BASIS[x.basis] ?? x.basis} {fmtInstant(x.utc)} by {x.by.displayName}{x.reason ? ` (${x.reason})` : ''}{x.sourceNote ? `, source ${x.sourceNote}` : ''}{x.supersededUtc ? `; superseded ${fmtInstant(x.supersededUtc)}` : ''}</span></li>)}</ul>
+                        </details>
+                      </td></tr>,
+                    );
+                    return rows;
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {editing ? <ValueDialog item={editing} modelId={d!.model.id} modelCode={d!.model.code} onClose={() => setEditing(null)} /> : null}
+        </div>
+      )}
+    </JobsFrame>
+  );
+}
+
+function ValueDialog({ item: p, modelId, modelCode, onClose }: { item: TechItem; modelId: string; modelCode: string; onClose: () => void }) {
+  const [f, setF] = useState({ value: String(p.effective.value ?? ''), source: '', reason: '' });
+  const save = useWorkCommand((w, body: object) => w.command('POST', '/eq/technical-data/values', body), onClose);
+  const numeric = p.dataType === 'number' || p.observations.some((o) => typeof o.value === 'number');
+  const conflict = save.error instanceof ApiError && save.error.status === 409;
+  const submit = () => save.mutate({ modelId, parameterCode: p.code, value: f.value, sourceNote: f.source || null, reason: f.reason, expectedCurrentValueId: p.current?.id ?? null });
+  return (
+    <Dialog title={`${p.current ? 'Change value' : 'Set value'} - ${p.label}`} onClose={onClose} labelledBy="tech-value-title"
+      foot={<><button type="button" onClick={onClose}>Cancel</button><button type="button" className="primary" disabled={save.isPending || !f.value.trim() || !f.reason.trim()} onClick={submit}>{save.isPending ? 'Working...' : 'Record value'}</button></>}>
+      <Notice tone="info"><p>{p.observations.length ? `Drawing observation: ${p.observations.map((o) => `${o.value}${unitOf(o.unit ?? p.unit)} (${refText(o)})`).join('; ')}. It stays visible beside the recorded value. ` : ''}{p.current ? `Current value ${p.current.value}${unitOf(p.unit)} is kept as an earlier value. ` : ''}The value applies to the {modelCode} model scope.</p></Notice>
+      <Field label={`Value${p.unit ? ` (${p.unit})` : ''} *`} hint={numeric ? 'Enter a number in the stated unit.' : undefined}><input value={f.value} maxLength={100} inputMode={numeric ? 'decimal' : undefined} onChange={(e) => setF({ ...f, value: e.target.value })} /></Field>
+      <Field label="Source (optional)" hint="Drawing number and page, manual, measurement or another reference."><input value={f.source} maxLength={300} onChange={(e) => setF({ ...f, source: e.target.value })} /></Field>
+      <Field label="Reason / technical decision reference *"><textarea rows={2} value={f.reason} maxLength={500} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>
+      <ProblemText error={save.error} />
+      {conflict ? <p className="small">Close this dialog to load the latest value, then decide again.</p> : null}
+    </Dialog>
+  );
+}

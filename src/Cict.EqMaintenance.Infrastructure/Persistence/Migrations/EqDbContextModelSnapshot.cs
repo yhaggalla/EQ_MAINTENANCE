@@ -2621,7 +2621,7 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
 
                     b.ToTable("ParameterValue", "eq", t =>
                         {
-                            t.HasCheckConstraint("CK_ParameterValue_Basis", "[Basis] IN ('resolvedConflict', 'adminEntered', 'equipmentOverride')");
+                            t.HasCheckConstraint("CK_ParameterValue_Basis", "[Basis] IN ('resolvedConflict', 'adminEntered', 'equipmentOverride', 'recordedValue')");
 
                             t.HasCheckConstraint("CK_ParameterValue_Scope", "[ScopeType] IN ('equipmentModel', 'equipment')");
 

@@ -1,16 +1,19 @@
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Field, Pill, STATUS_LABEL, colombo } from '../admin/common';
 import { ErrorState, LoadingState } from '../app/states';
 import { WORK_KEY, WorkUnavailable, duration, query, useWork, useWorkSession } from '../jobs/common';
 import { historyLink } from '../jobs/HistoryPart';
-import type { TargetLevel } from '../jobs/types';
-import { Freshness, TypeThumbnail } from './common';
+import { JobFormDialog, type Target } from '../jobs/JobDialogs';
+import { RowPanel } from '../jobs/SparePartsPart';
+import { StatusDialog } from '../jobs/StatusPart';
+import type { SparePartRow, TargetLevel } from '../jobs/types';
+import { Icon, Notice, StatusBadge, fmtInstant } from '../ui/u1';
+import { TypeThumbnail } from './common';
 import { CurrentPanel } from './CurrentPanel';
 import type { CurrentState, EquipmentData, Hierarchy, Selection, TreeMain, TreePosition, TreeSub } from './types';
-import { WorkbookFilter, WorkbookTree } from './WorkbookTree';
-import { matchesSearch, workbookItems, workbookPath } from './workbook';
+import { MechanismTree, WorkbookFilter } from './WorkbookTree';
+import { workbookItems, workbookPath } from './workbook';
 
 // Fleet and other pages never download the QC viewer or start WebGL (VIS10).
 const QcView = lazy(() => import('../qc/QcView').then(m => ({ default: m.QcView })));
@@ -60,6 +63,25 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const session = useWorkSession();
   const [search, setSearch] = useState('');
   const [excelOnly, setExcelOnly] = useState(true);
+  // U1-C89: the Mechanisms panel starts collapsed behind its toggle; U1-C39: one compact search below the tabs.
+  const [treeOpen, setTreeOpen] = useState(false);
+  const treeToggle = useRef<HTMLButtonElement>(null);
+  function closeMechanisms() {
+    setTreeOpen(false);
+    treeToggle.current?.focus();
+  }
+  // U1 prototype (views-equipment.js): below 1280 px the crane panel is a "Details" drawer opened from the rail and closed by its
+  // Close details button, the scrim or Escape (the U1 stylesheet hides .side-panel:not(.open) there; on wider screens nothing changes).
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsToggle = useRef<HTMLButtonElement>(null);
+  function closeDetails() {
+    setDetailsOpen(false);
+    detailsToggle.current?.focus();
+  }
+  // U1 prototype (views-equipment.js panelSearch): one remembered search per selection and tab, so switching tab shows that tab's own term.
+  const [terms, setTerms] = useState<Record<string, string>>({});
+  const [dialog, setDialog] = useState<'status' | 'job' | 'jobHere' | null>(null);
+  const [spareHistory, setSpareHistory] = useState<SparePartRow | null>(null);
   const [panel, panelLabel] = panelTabs.find(([value]) => value === params.get('panel')) ?? panelTabs[0];
   const tab = panel === 'spareParts' ? 'spare-parts' : panel;
   const interval = (session.settings.fleetRefreshSeconds ?? 60) * 1000;
@@ -74,6 +96,9 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
     enabled: !!work, retry: false, refetchInterval: interval,
   });
   const selection = selectionFromUrl(params, tree.data);
+  const searchKey = `${selection.scope}|${selection.targetId ?? ''}|${tab}`;
+  const term = terms[searchKey] ?? '';
+  const setTerm = (value: string) => setTerms((all) => ({ ...all, [searchKey]: value }));
   const scopeQuery = query({ scope: selection.scope, targetId: selection.targetId });
   const current = useQuery({
     queryKey: [...WORK_KEY, 'current', equipmentId, selection.scope, selection.targetId, tab],
@@ -117,125 +142,121 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const jobScope = selection.scope === 'group' ? 'equipment' : selection.scope;
   const hasViewer = e.type === 'QC' && e.scene.available;
   const selectPart = (id: string) => select('part', id);
+  const managementOnly = session.roles.length > 0 && session.roles.every((r) => r === 'eq-maintenance:management');
+  const scopeTitle = selection.scope === 'equipment' ? e.code : (partName ?? group?.name ?? (selection.scope === 'sub' ? `${path?.s?.code ?? ''} ${path?.s?.name ?? ''}` : `${path?.m.code ?? ''} ${path?.m.name ?? ''}`).trim()) || e.code;
+  const eyebrow = selection.scope === 'part' ? 'Part position' : selection.scope === 'group' ? 'Assembly' : selection.scope === 'sub' ? 'Submechanism' : selection.scope === 'main' ? 'Main mechanism' : params.get('container') ? 'Physical area' : 'Equipment';
+  const historyRow = spareHistory && (data?.rows ?? []).find((r) => r.position.id === spareHistory.position.id) ? spareHistory : null;
+  const statusItem = { equipment: { id: e.id, code: e.code, name: e.name, type: e.type }, status: { ...e.status, relatedJob: null, changedBy: null, source: 'manual' as const }, isolated: e.status.current === 'isolated' };
+  const addJobPrefill: Target | null = path && jobScope !== 'equipment' ? { level: jobScope, main: path.m.instanceId, sub: jobScope !== 'main' ? path.s?.instanceId ?? '' : '', part: jobScope === 'part' ? path.p?.id ?? '' : '' } : null;
+  const searchLabel = panel === 'spareParts' ? 'Search spare parts' : panel === 'technical' ? 'Search technical data' : 'Search projects/special';
+
+  const viewer = hasViewer ? (
+    <Suspense fallback={<p className="small muted" role="status">Loading the QC view… The tree and records remain available.</p>}>
+      <QcView equipment={e} hierarchy={tree.data} selection={selection} mode={viewMode} excelOnly={excelOnly}
+        area={params.get('area')} container={params.get('container')} onSelect={select} onView={setView} />
+    </Suspense>
+  ) : (
+    <div className="panel viewport record-view">
+      <div className="vp-msg"><div>
+        <TypeThumbnail type={e.type} />
+        <h2>3D unavailable</h2><p>{e.scene.reason}</p>
+        <p className="small muted">Select a component under Mechanisms to view its current record.</p>
+        {path || group ? <div className="nonwork"><strong>{partName ?? group?.name ?? path?.s?.name ?? path?.m.name}</strong>
+          {path?.p ? <span className="small">{path.p.current.summary || 'Installed item unknown'} · {path.p.visual === 'bound' ? 'Verified visual binding' : 'No visual binding'}</span> : null}</div> : null}
+      </div></div>
+    </div>
+  );
 
   return (
     <section className="page equipment-page" aria-labelledby="page-title">
-      <nav className="small breadcrumb" aria-label="Selection breadcrumb">
-        <Link to="/eq/fleet">EQ Fleet</Link> › {selection.scope === 'equipment'
-          ? <span aria-current="location">{e.code}</span>
-          : <button type="button" className="link-button" onClick={() => select('equipment', null)}>{e.code}</button>}
-        {groupPath.length ? groupPath.map(item => (
-          <span key={item.id}> › {selection.scope === 'group' && item.id === selection.targetId
-            ? <span aria-current="location">{item.name}</span>
-            : <button type="button" className="link-button" onClick={() => select('group', item.id)}>{item.name}</button>}
-          </span>
-        )) : path ? (
-          <>
-            {' › '}{selection.scope === 'main' ? <span aria-current="location">{path.m.code} {path.m.name}</span>
-              : <button type="button" className="link-button" onClick={() => select('main', path.m.instanceId)}>{path.m.code} {path.m.name}</button>}
-            {path.s ? <>
-              {' › '}{selection.scope === 'sub' ? <span aria-current="location">{path.s.code} {path.s.name}</span>
-                : <button type="button" className="link-button" onClick={() => select('sub', path.s!.instanceId)}>{path.s.code} {path.s.name}</button>}
-            </> : null}
-          </>
-        ) : null}
-        {partName ? <> › <span aria-current="location">{partName}</span></> : null}
-      </nav>
-      <div className="view-heading">
-        <div>
-          <h1 id="page-title">
-            {e.code} <span className={`badge badge-${e.status.current}`}>{STATUS_LABEL[e.status.current]}</span>{' '}
-            {e.lifecycle === 'retired' ? <Pill tone="muted">Retired</Pill> : null}
-          </h1>
-          <p className="small muted">{e.type} · {e.model?.name ?? 'Model not verified'} · {duration(e.status.durationSeconds)} in current status</p>
+      <header className="panel eq-head eq-summary">
+        <div className="eq-identity"><h1 id="page-title">{e.code}<span className="eq-type-name">{e.type === 'QC' ? 'Quay crane' : e.type === 'RTG' ? 'Rubber-tyred gantry crane' : e.type === 'ES' ? 'Empty container stacker' : e.type}</span><StatusBadge status={e.status.current} />{e.lifecycle === 'retired' ? <span className="tag">Retired</span> : null}</h1></div>
+        {/* U1-C78 follow-up: status-since, model association and open-job count are not in the header; the reason stays (time in status is in its tooltip). */}
+        {e.status.reason || e.dataOrigin === 'developmentFixture' ? <div className="facts" title={`${e.status.reason ? `Reason: ${e.status.reason} · ` : ''}${duration(e.status.durationSeconds)} in current status since ${fmtInstant(e.status.sinceUtc)} · ${e.model?.name ?? 'Model not verified'}`}>
+          {e.status.reason ? <span>Reason: {e.status.reason}</span> : null}
+          {e.dataOrigin === 'developmentFixture' ? <span className="tag syn">Synthetic development fixture</span> : null}
+        </div> : null}
+        <div className="actions">
+          <Link className="btn" to="/eq/fleet"><Icon name="home" />Fleet</Link>
+          {writer && canJobs ? <>
+            <button type="button" onClick={() => setDialog('status')}><Icon name="refresh" />Update status</button>
+            <button type="button" className="primary" onClick={() => setDialog('job')}><Icon name="plus" />Add special job</button>
+          </> : <span className="tag gold">{canWrite ? 'Retired: no new jobs or status changes' : 'Read-only'}</span>}
         </div>
-        {writer && canJobs ? <Link className="btn" to={`/eq/jobs/status?equipment=${e.id}`}>Update status</Link> : null}
-      </div>
-      {e.dataOrigin === 'developmentFixture' ? <p className="admin-note">Synthetic development fixture</p> : null}
-      <Freshness updated={detail.dataUpdatedAt} stale={detail.isError || current.isError || tree.isError}
-        fetching={detail.isFetching || current.isFetching}
-        refresh={() => { void detail.refetch(); void tree.refetch(); void current.refetch(); }} />
-      <div className="equipment-layout">
-        <details className="mechanism-drawer">
-          <summary>Mechanisms</summary>
-          {workbook ? <WorkbookFilter groups={workbook} excelOnly={excelOnly} onChange={setExcelOnly} /> : null}
-          <Field label="Find a component">
-            <input type="search" value={search} onChange={event => setSearch(event.target.value)} />
-          </Field>
-          <nav aria-label="Equipment mechanism tree">
-            <button type="button" className="tree-choice" aria-current={selection.scope === 'equipment' ? 'true' : undefined}
-              onClick={() => select('equipment', null)}>{e.code} · all equipment</button>
-            {tree.isError ? <ErrorState error={tree.error} onRetry={() => void tree.refetch()} />
-              : workbook ? <WorkbookTree groups={workbook} path={groupPath} selection={selection}
-                excelOnly={excelOnly} search={search} onSelect={select} />
-              : <CatalogueTree mains={tree.data?.mains ?? []} path={path} selection={selection} search={search} onSelect={select} />}
-          </nav>
-          {tree.data?.mains.length === 0 ? <p className="muted">No equipment-specific mechanisms recorded.</p> : null}
-        </details>
-        <div className={`equipment-record-view${hasViewer ? ' has-viewer' : ''}`} data-equipment-id={e.id}
-          data-scope={selection.scope} data-target-id={selection.targetId ?? ''} data-scene-version={e.scene.versionId ?? ''}>
-          {hasViewer ? (
-            <Suspense fallback={<p className="small muted" role="status">Loading the QC view… The tree and records remain available.</p>}>
-              <QcView equipment={e} hierarchy={tree.data} selection={selection} mode={viewMode} excelOnly={excelOnly}
-                area={params.get('area')} container={params.get('container')} onSelect={select} onView={setView} />
-            </Suspense>
-          ) : (
-            <>
-              <TypeThumbnail type={e.type} />
-              <h2>3D unavailable</h2><p>{e.scene.reason}</p>
-              <p className="small muted">Select an equipment component from Mechanisms to view its current record.</p>
-              {path || group ? <div className="admin-card">
-                <strong>{partName ?? group?.name ?? path?.s?.name ?? path?.m.name}</strong>
-                {path?.p ? <p className="small">{path.p.current.summary || 'Installed item unknown'} · {path.p.visual === 'bound' ? 'Verified visual binding' : 'No visual binding'}</p> : null}
-              </div> : null}
-            </>
-          )}
+      </header>
+      {selection.scope !== 'equipment' ? (
+        <div className="toolbar">
+          <nav aria-label="Selection breadcrumb"><ol className="breadcrumb">
+            <li><button type="button" className="link-btn" onClick={() => select('equipment', null)}>{e.code}</button></li>
+            {groupPath.length ? groupPath.map(item => <li key={item.id}>{selection.scope === 'group' && item.id === selection.targetId ? <span aria-current="page">{item.name}</span> : <button type="button" className="link-btn" onClick={() => select('group', item.id)}>{item.name}</button>}</li>)
+              : path ? <>
+                <li>{selection.scope === 'main' ? <span aria-current="page">{path.m.code} {path.m.name}</span> : <button type="button" className="link-btn" onClick={() => select('main', path.m.instanceId)}>{path.m.code} {path.m.name}</button>}</li>
+                {path.s ? <li>{selection.scope === 'sub' ? <span aria-current="page">{path.s.code} {path.s.name}</span> : <button type="button" className="link-btn" onClick={() => select('sub', path.s!.instanceId)}>{path.s.code} {path.s.name}</button>}</li> : null}
+              </> : null}
+            {partName ? <li><span aria-current="page">{partName}</span></li> : null}
+          </ol></nav>
         </div>
-        <aside className="current-panel" aria-label="Current equipment state">
-          <div className="current-tabs" role="tablist" aria-label="Current state tabs">
-            {panelTabs.map(([value, label]) => (
-              <button key={value} type="button" role="tab" aria-selected={panel === value} aria-controls="current-state"
-                className={panel === value ? 'selected' : ''} onClick={() => setView({ panel: value })}>{label}</button>
-            ))}
+      ) : null}
+      {detail.isError || current.isError || tree.isError ? <Notice tone="warn" role="status" icon="wifi-off"><p><strong>Showing the last good data. </strong>The latest refresh failed; status and work lists may be out of date. <button type="button" className="btn-sm" onClick={() => { void detail.refetch(); void tree.refetch(); void current.refetch(); }}>Try again</button></p></Notice> : null}
+      <div className={`detail-grid equipment-workspace equipment-layout${treeOpen ? ' tree-expanded' : ''}`}>
+        <div className="mechanism-rail">
+          <div className="row between mechanism-controls">
+            <button ref={treeToggle} type="button" className="mechanism-toggle" title="Mechanisms" aria-label="Mechanisms" aria-controls="equipment-mechanisms" aria-expanded={treeOpen} onClick={() => setTreeOpen(!treeOpen)}><Icon name={treeOpen ? 'list-collapse' : 'list-expand'} /></button>
+            <button ref={detailsToggle} type="button" className="btn-sm drawer-btns" aria-controls="equipment-details" aria-expanded={detailsOpen} onClick={() => setDetailsOpen(true)}><Icon name="panel" />Details</button>
           </div>
-          <div id="current-state" role="tabpanel" aria-label={panelLabel}>
+          <aside id="equipment-mechanisms" className="panel tree-panel mechanism-drawer open" hidden={!treeOpen} aria-label="Mechanisms"
+            onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) closeMechanisms(); }}>
+            <div className="tp-head">
+              <div className="row between"><h2>Mechanisms</h2><button type="button" className="btn-sm" aria-label="Collapse mechanisms" onClick={closeMechanisms}><Icon name="x" /></button></div>
+              <div className="field" style={{ marginTop: '.4rem' }}><label htmlFor="tf" className="sr-only">Filter mechanisms</label><input id="tf" type="search" placeholder="Filter mechanisms" value={search} autoComplete="off" onChange={event => setSearch(event.target.value)} /></div>
+              {workbook ? <WorkbookFilter groups={workbook} excelOnly={excelOnly} onChange={setExcelOnly} /> : null}
+            </div>
+            {tree.isError ? <ErrorState error={tree.error} onRetry={() => void tree.refetch()} />
+              : <MechanismTree equipmentCode={e.code} hierarchy={tree.data} selection={selection} excelOnly={excelOnly} search={search} onSelect={select} />}
+            {tree.data?.mains.length === 0 ? <p className="panel-pad small muted">No mechanism instances: this equipment has no verified model association or instantiated template.</p> : null}
+          </aside>
+        </div>
+        <div className={`stack equipment-record-view${hasViewer ? ' has-viewer' : ''}`} data-equipment-id={e.id} data-scope={selection.scope} data-target-id={selection.targetId ?? ''} data-scene-version={e.scene.versionId ?? ''}>
+          <div className={historyRow ? 'sp-history-stage' : undefined}>
+            {viewer}
+            {historyRow ? <RowPanel row={historyRow} mode="history" onClose={() => setSpareHistory(null)} /> : null}
+          </div>
+        </div>
+        <div className={`scrim${detailsOpen || treeOpen ? ' on' : ''}`} aria-hidden="true" onClick={() => { if (detailsOpen) closeDetails(); else closeMechanisms(); }} />
+        <aside id="equipment-details" className={`panel side-panel current-panel${detailsOpen ? ' open' : ''}`} aria-label="Current state of the selection" data-tab={panel}
+          onKeyDown={event => { if (event.key === 'Escape' && detailsOpen && !event.defaultPrevented) closeDetails(); }}>
+          <div className="sp-head">
+            <div className={`scope-context row between${selection.scope === 'equipment' ? ' whole-equipment' : ''}`}><div><p className="eyebrow">{eyebrow}</p><h2>{scopeTitle}</h2></div>
+              <button type="button" className="btn-sm drawer-btns" aria-label="Close details" onClick={closeDetails}><Icon name="x" /></button></div>
+            <div className="tabs three current-tabs" role="tablist" aria-label="Current state of the selection">
+              {panelTabs.map(([value, label]) => (
+                <button key={value} type="button" role="tab" id={`tab-${value}`} aria-selected={panel === value} aria-controls="current-state" tabIndex={panel === value ? 0 : -1}
+                  onKeyDown={(ev) => { const i = panelTabs.findIndex(([v]) => v === value); const j = ev.key === 'ArrowRight' ? (i + 1) % panelTabs.length : ev.key === 'ArrowLeft' ? (i + panelTabs.length - 1) % panelTabs.length : ev.key === 'Home' ? 0 : ev.key === 'End' ? panelTabs.length - 1 : -1; if (j >= 0) { ev.preventDefault(); setView({ panel: panelTabs[j]![0] }); setTimeout(() => document.getElementById(`tab-${panelTabs[j]![0]}`)?.focus(), 0); } }}
+                  onClick={() => setView({ panel: value })}><span className="lbl-long">{label}</span></button>
+              ))}
+            </div>
+            <div className="panel-search">
+              <div className="panel-search-field"><Icon name="search" /><input type="search" id="panel-search" aria-label={searchLabel} placeholder={`${searchLabel}…`} autoComplete="off" value={term}
+                onChange={(ev) => setTerm(ev.target.value)} onKeyDown={(ev) => { if (ev.key === 'Escape' && term) { ev.preventDefault(); ev.stopPropagation(); setTerm(''); } }} /></div>
+              {term ? <button type="button" className="panel-search-clear" aria-label={`Clear ${panelLabel} search`} onClick={() => setTerm('')}><Icon name="x" /></button> : null}
+            </div>
+          </div>
+          <div className="sp-body" id="current-state" role="tabpanel" aria-labelledby={`tab-${panel}`}>
             {current.isError && !valid ? <ErrorState error={current.error} onRetry={() => void current.refetch()} />
-              : valid ? <CurrentPanel key={`${selection.scope}:${selection.targetId}:${tab}`}
-                data={data} canJobs={canJobs} canWrite={writer} onPart={selectPart} />
+              : valid ? <CurrentPanel key={`${selection.scope}:${selection.targetId}:${tab}`} data={data} term={term} canJobs={canJobs} canWrite={writer} managementOnly={managementOnly} today={session.businessDate}
+                jobsLink={() => historyLink(equipmentId, jobScope, selection.targetId)}
+                onPart={selectPart} onAddJob={writer && canJobs && jobScope !== 'equipment' ? () => setDialog('jobHere') : null}
+                onHistory={(row) => setSpareHistory(spareHistory?.position.id === row.position.id ? null : row)} historyOpen={historyRow?.position.id ?? null} />
               : <LoadingState label="Loading current selection" />}
           </div>
-          {canJobs ? <Link className="btn" to={historyLink(equipmentId, jobScope, selection.targetId)}>Open in Jobs</Link> : null}
-          {canJobs && writer ? (
-            <Link className="btn" to={addJobLink(equipmentId, jobScope, path)}>
-              {jobScope === 'equipment' ? 'Add special job' : `Add special job for this ${jobScope === 'part' ? 'part' : jobScope === 'sub' ? 'sub mechanism' : 'main mechanism'}`}
-            </Link>
-          ) : null}
         </aside>
       </div>
-      <p className="small muted">Current record updated {colombo(e.lastActivityUtc)}. Work history is available in Jobs.</p>
+      <p className="small muted">Current record updated {fmtInstant(e.lastActivityUtc)} (Asia/Colombo). Work history is available in Jobs.</p>
+      {dialog === 'status' ? <StatusDialog item={statusItem} onClose={() => { setDialog(null); void detail.refetch(); }} /> : null}
+      {dialog === 'job' ? <JobFormDialog equipmentId={e.id} onClose={() => setDialog(null)} /> : null}
+      {dialog === 'jobHere' ? <JobFormDialog equipmentId={e.id} prefill={addJobPrefill} onClose={() => setDialog(null)} /> : null}
     </section>
   );
-}
-
-function CatalogueTree({ mains, path, selection, search, onSelect }: {
-  mains: TreeMain[]; path: ComponentPath | undefined; selection: Selection; search: string; onSelect: Select;
-}) {
-  return mains.map(m => (
-    <details key={m.instanceId} open={!!search || path?.m.instanceId === m.instanceId}>
-      <summary><button type="button" className="tree-choice" aria-current={selection.targetId === m.instanceId ? 'true' : undefined}
-        onClick={() => onSelect('main', m.instanceId)}>{m.code} {m.name} <small>({m.openJobCount})</small></button></summary>
-      {m.subs.map(s => (
-        <details key={s.instanceId} open={!!search || path?.s?.instanceId === s.instanceId}>
-          <summary><button type="button" className="tree-choice" aria-current={selection.targetId === s.instanceId ? 'true' : undefined}
-            onClick={() => onSelect('sub', s.instanceId)}>{s.code} {s.name} <small>({s.openJobCount})</small></button></summary>
-          <ul>{s.positions.filter(p => matchesSearch(search, p.displayName, p.semanticKey, m.name, s.name)).map(p => (
-            <li key={p.id}><button type="button" className="tree-choice" aria-current={selection.targetId === p.id ? 'true' : undefined}
-              onClick={() => onSelect('part', p.id)}>{p.displayName} <small>({p.openJobCount})</small></button></li>
-          ))}</ul>
-        </details>
-      ))}
-    </details>
-  ));
 }
 
 /** Keep job creation on equipment, main/sub instances or an exact persisted part. */

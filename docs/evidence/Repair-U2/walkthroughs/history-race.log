@@ -1,0 +1,7 @@
+PASS S1 Registered J526A v1 promoted to protected storage by checksum; repeat promotion is a no-op
+PASS H1 Real EQ host ready
+PASS B1 Admin validate/activate binds SYN-QC01 and SYN-QC02 by exact keys; shared node keys resolve to disjoint equipment-specific positions
+PASS R04-ISO Both replacements leave each crane status event unchanged
+PASS R04-HIS01 Same geometry shows a different installed item on each QC with the same selected node key
+FAIL X Walkthrough aborted
+5/6 PASS; database dropped: true

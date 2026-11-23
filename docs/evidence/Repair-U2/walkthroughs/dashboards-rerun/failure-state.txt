@@ -1,0 +1,92 @@
+Skip to content
+CICT
+EQ & FAC Asset Management
+ENGINEERING PORTAL APPLICATION
+EQ
+FAC
+Fleet
+Jobs
+eq (synthetic) · EQ Team
+Portal
+Sign out
+EQ Fleet
+ Refreshed 22:48:59 Asia/Colombo
+Stale — refresh failed. Last good values are shown.
+Synthetic development fixtures
+Refresh
+Pause
+TV mode
+5
+QC
+3
+RTG
+1
+ES
+1
+Active equipment
+60 %
+Ready for OPS
+3
+QC
+2
+RTG
+1
+ES
+0
+Ready for OPS
+2
+QC
+1
+RTG
+0
+ES
+1
+Long term isolated EQ
+1
+QC
+1
+RTG
+0
+ES
+0
+Spare parts overdue
+Equipment type
+All types
+QC
+RTG
+ES
+Search equipment
+Include retired
+Layout
+Cards
+Table
+Quay cranes (QC)
+3
+2
+1
+SYN-QC01
+Ready for OPS
+For 0 min · 3 open
+Overdue 1
+SYN-QC02
+Isolated
+For 0 min · 0 open
+SYN-QC03
+Ready for OPS
+For 0 min · 0 open
+Rubber-tyred gantry cranes (RTG)
+1
+1
+0
+3D not available in stage 1
+SYN-RTG01
+Ready for OPS
+For 0 min · 0 open
+ES equipment
+1
+0
+1
+3D not available in stage 1
+SYN-ES01
+Isolated
+For 0 min · 0 open

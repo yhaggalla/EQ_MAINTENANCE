@@ -1,0 +1,95 @@
+{
+  "generatedUtc": "2026-11-23T17:03:43.748Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P08BWalk_20261123170254",
+    "ports": {
+      "portal": 5396,
+      "host": 5397,
+      "cdp": 9356
+    },
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Dedicated disposable SQL Server migrated with synthetic EQ fixtures",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_P08BWalk_20261123170254"
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I1",
+      "name": "Admin UI previews every supplied row, all seven source issues and source checksum",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I2",
+      "name": "Preview writes no jobs",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I3",
+      "name": "Admin confirmation persists 114 jobs with blank/split/hold opening rules",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I4",
+      "name": "Safe repeat creates no duplicate or opening-history reset",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "X",
+      "name": "Walkthrough aborted",
+      "result": "FAIL",
+      "detail": {
+        "error": "Master edit failed"
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+// Repair-U2: shell selectors follow the U1 top bar (div.section-switch, nav.topnav tabs without Admin, .readonly-chip).
 // P11 consolidated role sweep (ACC01, AUTH02, AUTH03, AM01, FAC11): the four roles and a dual EQ Team + FAC Team user sign in through
 // the shared cookie, land, and the shell is recorded (title, section switch, tabs, read-only chip, Admin entry). Then the same write
 // requests are sent as each role with real CSRF/Origin; the server's status codes form the write matrix. Synthetic data only.
@@ -19,9 +20,9 @@ try {
   for (const role of ['admin', 'mgmt', 'eq', 'fac', 'eqfac']) {
     await h.signIn(role, '/'); await h.waitFor("document.querySelector('main h1')", 20000); await b.wait(500);
     shells[role] = await b.eval(`({landing:location.pathname.replace('/eq-maintenance',''),title:document.title,brand:document.querySelector('.brand')?.innerText.trim(),
-      sections:[...document.querySelectorAll('nav.section-switch a')].map(a=>a.textContent.trim()),tabs:[...document.querySelectorAll('nav.tabs a')].map(a=>a.textContent.trim()),
-      readOnly:!!document.querySelector('.chip-readonly'),adminLink:[...document.querySelectorAll('a')].some(a=>/\\/admin(\\/|$)/.test(new URL(a.href).pathname.replace('/eq-maintenance','')))})`);
-    if (shells[role].sections.includes('FAC')) { await b.clickText('nav.section-switch a', 'FAC'); await b.wait(700); shells[role].facTabs = await b.eval("[...document.querySelectorAll('nav.tabs a')].map(a=>a.textContent.trim())"); }
+      sections:[...document.querySelectorAll('.section-switch a')].map(a=>a.textContent.trim()),tabs:[...document.querySelectorAll('nav.topnav a.nav-link:not([href*=admin])')].map(a=>a.textContent.trim()),
+      readOnly:!!document.querySelector('.readonly-chip'),adminLink:[...document.querySelectorAll('a')].some(a=>/\\/admin(\\/|$)/.test(new URL(a.href).pathname.replace('/eq-maintenance','')))})`);
+    if (shells[role].sections.includes('FAC')) { await b.clickText('.section-switch a', 'FAC'); await b.wait(700); shells[role].facTabs = await b.eval("[...document.querySelectorAll('nav.topnav a.nav-link:not([href*=admin])')].map(a=>a.textContent.trim())"); }
     await b.screenshot(path.join(outDir, `shell-${role}.png`));
   }
   check('R1', 'Every role sees the app title EQ & FAC Asset Management', Object.values(shells).every((s) => /EQ & FAC Asset Management/.test(s.title + ' ' + s.brand)), shells);
@@ -35,7 +36,7 @@ try {
   const access = await env.need('admin', 'GET', '/admin/access');
   const off = await env.api('admin', 'PUT', '/admin/access', { version: access.version, changes: [{ roleCode: 'eq-maintenance:eq-team', featureKey: 'fac.dashboard.view', isOn: false }, { roleCode: 'eq-maintenance:eq-team', featureKey: 'fac.jobs.view', isOn: false }], reason: 'Synthetic P11 single-section check' });
   await h.signIn('eq', '/'); await h.waitFor("document.querySelector('main h1')", 20000); await b.wait(500);
-  const single = await b.eval("({sections:[...document.querySelectorAll('nav.section-switch a')].length,tabs:[...document.querySelectorAll('nav.tabs a')].map(a=>a.textContent.trim())})");
+  const single = await b.eval("({sections:[...document.querySelectorAll('.section-switch a')].length,tabs:[...document.querySelectorAll('nav.topnav a.nav-link:not([href*=admin])')].map(a=>a.textContent.trim())})");
   const facDenied = (await env.api('eq', 'GET', '/fac/dashboard')).status;
   await b.screenshot(path.join(outDir, 'shell-eq-single-section.png'));
   const a2 = await env.need('admin', 'GET', '/admin/access');

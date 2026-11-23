@@ -1,0 +1,67 @@
+Skip to content
+CICT
+EQ & FAC Asset Management
+ENGINEERING PORTAL APPLICATION
+EQ
+FAC
+FAC Dashboard
+FAC Jobs
+Admin
+admin (synthetic) · Admin
+Portal
+Sign out
+FAC Jobs
+FAC-00002
+
+ELECTRICAL · INSPECTION
+
+Admin revised weighbridge
+Overdue
+Overdue 9 d
+Frequency: Monthly
+PIC: Mahesh
+Show
+Quick edit
+Update progress
+Hold
+Details
+0/3 · 0 %
+Number
+FAC-00002 (sheet row 3)
+Discipline / type
+Electrical · Inspection
+Frequency
+Monthly · Recurring
+Quantity
+3
+PIC
+Mahesh
+In-house / Outsource
+Outsource
+Last done
+14 Oct 2026
+Next due
+14 Nov 2026
+Remarks
+—
+Shown on dashboard
+Yes
+Job picture
+
+No job picture.
+
+📷
+Add picture
+0/1 · JPG or PNG, up to 10 MB each
+Edit job details
+Deactivate job
+Jobs are never deleted; a deactivated job keeps its cycles, timeline and photos.
+Admin: set the due date of the current cycle
+Timeline
+2026-11-23 22:33 (Colombo) · admin (synthetic) · Job details edited
+2026-11-23 22:33 (Colombo) · admin (synthetic) · Imported from the facility sheet
+Previous cycles
+
+No previous cycles.
+
+Correct the current cycle

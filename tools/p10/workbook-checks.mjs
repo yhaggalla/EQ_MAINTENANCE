@@ -33,53 +33,53 @@ export async function checkWorkbook({ b, h, check, qc1, qc2, hierarchy, map1 }) 
     await h.need('POST', '/jobs', { equipmentId, target: { level: 'part', partPositionId: positionId }, kind: 'replacement', title, initialStatus: 'pending' }, 201);
   }
 
-  const checked = () => b.eval("document.querySelector('.workbook-filter input').checked");
+  // Repair-U2 (D-360, D-357): the U1 Mechanisms rail (div#equipment-mechanisms toggled by the Mechanisms button) holds a role=tree whose
+  // groups fold until opened, the filter is ".tree-excel-only", and Management has no crane-panel Jobs links, so the link checks run as
+  // EQ Team. Every assertion of the R04 module is kept.
+  const checked = () => b.eval("document.querySelector('.tree-excel-only input').checked");
   const click = selector => b.eval(`document.querySelector(${JSON.stringify(selector)}).click()`);
-  const counts = () => b.eval(`({
-    leafCount: document.querySelectorAll('[data-workbook-item]').length,
-    top: [...document.querySelectorAll('${drawer} nav > [data-workbook-group]')].map(e => e.dataset.workbookGroup),
-    unlisted: document.querySelectorAll('[data-excel=false]').length,
-    refs: document.querySelectorAll('.tree-workbook-reference').length,
-    tabs: [...document.querySelectorAll('.current-tabs button')].map(t => t.textContent),
-    active: document.querySelector('.current-tabs button[aria-selected=true]').textContent,
-    collapsed: !document.querySelector('${drawer}').open,
-  })`);
+  const expandAll = async () => { for (let i = 0; i < 40; i++) { const n = await b.eval(`(() => { const t = [...document.querySelectorAll('${drawer} [role=treeitem][aria-expanded=false] > .ti > .twist')]; t.forEach(x => x.click()); return t.length; })()`); if (!n) return; await b.wait(60); } };
+  const counts = async () => { await expandAll(); return b.eval(`({
+    leafCount: document.querySelectorAll('${drawer} [data-workbook-item]').length,
+    top: [...document.querySelectorAll('${drawer} .mech-tree > li > ul > [data-workbook-group]')].map(e => e.dataset.workbookGroup),
+    unlisted: document.querySelectorAll('${drawer} [data-excel=false]').length,
+    refs: document.querySelectorAll('${drawer} [role=treeitem][aria-disabled=true]').length,
+    tabs: [...document.querySelectorAll('.current-tabs button')].map(t => t.textContent.trim()),
+    active: document.querySelector('.current-tabs button[aria-selected=true]').textContent.trim(),
+    collapsed: !!document.querySelector('${drawer}').hidden,
+  })`); };
   const search = term => b.eval(`(() => {
-    const input = document.querySelector('#current-state input[type=search]');
+    const input = document.querySelector('#current-state input[type=search], .current-panel input[type=search]');
     if (!input) throw new Error('No search on the current tab');
     input.scrollIntoView({block:'center'});
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input, ${JSON.stringify(term)});
     input.dispatchEvent(new Event('input',{bubbles:true}));
   })()`);
-  const link = () => b.eval("[...document.querySelectorAll('.current-panel a')].find(a=>a.textContent==='Open in Jobs')?.getAttribute('href')");
+  const jobsLinks = () => b.eval("[...document.querySelectorAll('.current-panel a')].filter(a=>/^(Open( equipment)?|View) in Jobs$/.test(a.textContent.trim())).map(a=>a.getAttribute('href'))");
   const panelText = () => b.eval("document.querySelector('#current-state').innerText");
-  const showTree = () => b.eval(`document.querySelector('${drawer}').open=true`);
+  const showTree = () => b.eval(`(() => { if (document.querySelector('${drawer}').hidden) document.querySelector('.mechanism-toggle').click(); })()`);
 
   for (const [device, width, height] of [['desktop', 1920, 1080], ['phone', 390, 844]]) {
     await b.viewport(width, height, device === 'phone');
     await h.signIn('mgmt', `/eq/equipment/${qc1}?view=flat&panel=maintenance`);
-    if (!await h.ready() || !await h.waitFor("document.querySelector('.workbook-filter input') && document.querySelector('#current-state input')"))
+    if (!await h.ready() || !await h.waitFor("document.querySelector('.tree-excel-only input') && document.querySelector('.current-panel input[type=search]')"))
       throw new Error(`Workbook controls did not load at ${device} width`);
     const initialTree = await counts();
     check(`AM08-DEFAULT-${device}`, 'Saved Flat and removed tabs open in 3D with a collapsed workbook tree and spare search', initialTree.collapsed
       && initialTree.active === 'Spare part status' && initialTree.tabs.join('|') === 'Spare part status|Projects/Special|Technical'
       && await checked() && (await h.diag()).canvases === 1, initialTree);
     await showTree();
-    await click('.workbook-filter input');
+    await click('.tree-excel-only input');
     await h.waitFor("document.querySelector('[data-workbook-group=m-systems]')");
     const all = await counts();
-    await click('.workbook-filter input');
+    await click('.tree-excel-only input');
     await h.waitFor("!document.querySelector('[data-workbook-group=m-systems]')");
     const filtered = await counts();
     check(`AM08-TREE-${device}`, 'Workbook mechanism order and filter expose all 400 Excel rows and retain other recorded items', all.top.at(-1) === 'm-systems'
       && all.unlisted > 0 && filtered.leafCount === 400 && filtered.refs > 0 && filtered.unlisted === 0
       && filtered.top.join() === 'm-trolley,m-mhouse,m-gantry,m-boom-apex', { all, filtered });
 
-    await b.eval(`(() => {
-      const branch = document.querySelector(${JSON.stringify(scopeSelector)});
-      for(let d=branch?.parentElement.closest('details');d;d=d.parentElement.closest('details')) d.open=true;
-      branch.querySelector(':scope > summary > button').focus();
-    })()`);
+    await b.eval(`document.querySelector(${JSON.stringify(drawer + ' ' + scopeSelector)}).focus()`);
     await b.key('Enter');
     await h.waitFor(`location.search.includes('grp=${group}') && document.querySelector('#current-state .current-spare')`);
     const highlighted = await h.waitFor(`(() => {
@@ -87,34 +87,38 @@ export async function checkWorkbook({ b, h, check, qc1, qc2, hierarchy, map1 }) 
       return selected.includes(${JSON.stringify(a.key)}) && selected.includes(${JSON.stringify(c.key)});
     })()`);
     const selectedKeys = await h.probe('p.selected()');
-    const crumbs = await b.eval("[...document.querySelectorAll('.breadcrumb button, .breadcrumb [aria-current=location]')].map(e=>e.textContent.trim())");
-    const groupHref = await link();
+    const crumbs = await b.eval("[...document.querySelectorAll('.breadcrumb button, .breadcrumb [aria-current=page]')].map(e=>e.textContent.trim())");
+    const mgmtLinks = await jobsLinks();
     const groupUrl = new URLSearchParams(await h.search()).get('grp');
     const fits = await h.fits();
     const hasWriterAction = (await h.text()).includes('Add special job');
-    check(`AM09-GROUP-${device}`, 'Selecting a workbook subassembly updates the URL, breadcrumb, bound highlights and equipment history link',
+    check(`AM09-GROUP-${device}`, 'Selecting a workbook subassembly updates the URL, breadcrumb and bound highlights; Management has no Jobs link or writer action (D-357)',
       groupUrl === group && crumbs.join('|') === 'SYN-QC01|Trolley|Trolley|Trolley wheel'
-      && highlighted && groupHref.endsWith(`equipment=${qc1}`)
-      && !hasWriterAction && fits, { selectedKeys, crumbs, href: groupHref, groupUrl, hasWriterAction, fits });
-    await b.eval("document.querySelector('.mechanism-drawer nav').scrollTop=0; window.scrollTo(0,0)");
+      && highlighted && mgmtLinks.length === 0
+      && !hasWriterAction && fits, { selectedKeys, crumbs, mgmtLinks, groupUrl, hasWriterAction, fits });
+    await b.eval("document.querySelector('.mechanism-drawer .mech-tree')?.scrollTo?.(0,0); window.scrollTo(0,0)");
     await h.shot(`r04-${device}-group`);
+    // On a phone the Mechanisms overlay covers the page; close it (Collapse mechanisms) before working in the panel, as a user would.
+    if (device === 'phone') await b.eval("document.querySelector('.mechanism-drawer:not([hidden]) button[aria-label=\"Collapse mechanisms\"]')?.click()");
+    // Below 1280 px the crane panel is the U1 "Details" drawer: open it before working in the panel.
+    if (device === 'phone') { await b.eval("document.querySelector('button.drawer-btns[aria-controls=equipment-details]')?.click()"); await h.waitFor("document.querySelector('.side-panel.open')"); }
 
     await search('R04-WHEEL-ALPHA');
     const spare = await b.eval("[...document.querySelectorAll('#current-state .current-spare')].map(r=>r.textContent)");
     check(`AM08-SPARE-${device}`, 'Spare-parts search matches the recorded serial inside the selected group',
       spare.length === 1 && spare[0].includes('R04-WHEEL-ALPHA') && !spare[0].includes('R04-WHEEL-BETA'), { count: spare.length });
-    await b.eval("document.querySelector('.current-spare').open=true");
+    await b.eval("(()=>{const l=document.querySelector('.current-spare .sp-line');if(l&&l.getAttribute('aria-expanded')!=='true')l.click();})()");
     await h.shot(`r04-${device}-spare-search`);
     await search('R04 missing serial');
     const noSpare = (await panelText()).includes('No matches in this selection.');
 
     await b.clickText('button[role=tab]', 'Projects/Special');
-    await h.waitFor("document.querySelector('#current-state article')");
+    await h.waitFor("document.querySelector('#current-state').innerText.includes('beta wheel survey')");
     const beforeJobs = await panelText();
     await search('alpha wheel');
     const jobs = await panelText();
     check(`AM08-SPECIAL-${device}`, 'Special search matches one in-group job and never exposes work from another group or crane',
-      beforeJobs.includes('beta wheel survey') && jobs.includes('alpha wheel survey') && !/beta wheel|outside-group|other-crane/.test(jobs), { jobs });
+      beforeJobs.includes('beta wheel survey') && jobs.includes('alpha wheel survey') && !/beta wheel|outside-group|other-crane/.test(jobs), { jobs, beforeJobs: beforeJobs.slice(0, 300), panelHtml: await b.eval("document.querySelector('#current-state')?.outerHTML.length ?? null") });
     await h.shot(`r04-${device}-special-search`);
     await search('outside-group survey');
     const noSpecial = (await panelText()).includes('No matches in this selection.');
@@ -133,28 +137,36 @@ export async function checkWorkbook({ b, h, check, qc1, qc2, hierarchy, map1 }) 
     await search(a.name);
 
     await b.clickText('.technical-components button', a.name);
-    await h.waitFor(`new URL(location.href).searchParams.get('part') === ${JSON.stringify(a.positionId)} && document.querySelector('#current-state input')`);
+    await h.waitFor(`new URL(location.href).searchParams.get('part') === ${JSON.stringify(a.positionId)} && document.querySelector('#current-state input, .current-panel input[type=search]')`);
     const partPath = new URLSearchParams(await h.search());
-    const partLink = await link();
     const returnedToSpare = (await counts()).active === 'Spare part status';
     await b.clickText('button[role=tab]', 'Technical');
     await h.waitFor("document.querySelector('#current-state').innerText.includes('R04-WHEEL-ALPHA')");
+    const partPanelOpen = device !== 'phone' || await b.eval("!!document.querySelector('.side-panel.open') || (document.querySelector('button.drawer-btns[aria-controls=equipment-details]')?.click(), true)");
+    const partSelected = partPanelOpen && partPath.get('part') === a.positionId && !partPath.has('grp') && (await h.probe('p.selected()')).join() === a.key && (await panelText()).includes('R04-WHEEL-ALPHA');
+    // The exact-history link for the part, read as EQ Team on the Spare part status tab (Management has none, D-357).
+    await h.signIn('eq', `/eq/equipment/${qc1}?part=${a.positionId}&panel=spare-parts`); await h.ready();
+    await h.waitFor("[...document.querySelectorAll('.current-panel a')].some(a=>a.textContent.trim()==='Open in Jobs')");
+    const partLink = (await jobsLinks())[0] ?? '';
     check(`AM09-PART-${device}`, 'Group drill-down selects the installed position and routes to exact Jobs history',
-      partPath.get('part') === a.positionId && !partPath.has('grp') && (await h.probe('p.selected()')).join() === a.key
-      && partLink.includes(`scope=part&target=${a.positionId}`) && returnedToSpare && (await panelText()).includes('R04-WHEEL-ALPHA'),
+      partSelected && partLink.includes(`scope=part&target=${a.positionId}`) && returnedToSpare,
       { url: partPath.toString(), partLink, returnedToSpare });
-    await h.go(groupPath);
+    await h.signIn('mgmt', groupPath);
     await h.waitFor(`document.querySelector('.equipment-record-view')?.dataset.targetId===${JSON.stringify(group)}`);
     await showTree();
     const saved = await counts();
     check(`AM09-RELOAD-${device}`, 'A saved workbook-group link reloads to the same group with Excel items only checked',
       await checked() && saved.leafCount === 400 && new URLSearchParams(await h.search()).get('grp') === group);
-    await b.clickText('.current-panel a', 'Open in Jobs');
+    // Group history link as EQ Team (Management has none): "Open equipment in Jobs" opens the selected equipment's history.
+    await h.signIn('eq', groupPath); await h.ready();
+    await h.waitFor("[...document.querySelectorAll('.current-panel a')].some(a=>a.textContent.trim()==='Open equipment in Jobs')");
+    const groupHref = (await jobsLinks())[0] ?? '';
+    await b.eval("[...document.querySelectorAll('.current-panel a')].find(a=>a.textContent.trim()==='Open equipment in Jobs').click()");
     const landed = await h.waitFor("location.pathname.endsWith('/eq/jobs/special/history') && document.querySelector('h1')?.textContent==='Scoped history'");
     const historyParams = new URLSearchParams(await h.search());
     check(`HIS06-GROUP-${device}`, 'Open in Jobs from the workbook group opens the selected equipment history',
-      landed && historyParams.get('equipment') === qc1 && !historyParams.has('scope') && !historyParams.has('target'),
-      { historyParams: historyParams.toString() });
+      landed && groupHref.endsWith(`equipment=${qc1}`) && historyParams.get('equipment') === qc1 && !historyParams.has('scope') && !historyParams.has('target'),
+      { historyParams: historyParams.toString(), groupHref });
   }
   await b.viewport(1920, 1080);
 }

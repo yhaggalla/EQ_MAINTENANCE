@@ -1,0 +1,137 @@
+{
+  "generatedUtc": "2026-11-23T17:04:24.507Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P09Walk_20261123170343",
+    "ports": {
+      "portal": 5406,
+      "host": 5407,
+      "cdp": 9366
+    },
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Dedicated disposable SQL Server migrated with reference records only",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_P09Walk_20261123170343"
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "E1",
+      "name": "Empty real equipment register renders dash ratio and no invented ready records",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "E2",
+      "name": "Empty FAC Dashboard has no Completed KPI and retains all disciplines from real lists",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F1",
+      "name": "Five Fleet KPIs reconcile with actual SQL fixture without open-job multiplication",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F2",
+      "name": "Only active isolated cards use 2.5 second background pulse",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F3",
+      "name": "Management writer actions absent",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F4",
+      "name": "Overdue KPI filters equipment and matching tag",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F5",
+      "name": "Fleet filter survives page reload",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F6",
+      "name": "1366x768 Fleet has no horizontal overflow",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "F7",
+      "name": "Pause stops isolated pulse",
+      "result": "FAIL",
+      "detail": {}
+    },
+    {
+      "id": "Q1",
+      "name": "Deep link resolves real part identity, Technical panel and scoped Jobs link",
+      "result": "FAIL",
+      "detail": {}
+    },
+    {
+      "id": "Q2",
+      "name": "Mechanisms starts collapsed and no history endpoint is loaded by current tabs",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "X",
+      "name": "Walkthrough aborted",
+      "result": "FAIL",
+      "detail": {
+        "error": "click: no element .current-spare summary"
+      }
+    }
+  ]
+}

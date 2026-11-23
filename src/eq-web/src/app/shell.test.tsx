@@ -94,12 +94,13 @@ describe('shell', () => {
     expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();
   });
 
-  it('opens EQ Jobs on Spare parts condition first, then Projects / Special, then EQ status', async () => {
+  it('opens EQ Jobs on Spare parts condition first, then Special/Projects, EQ status and Technical data (U1-C69, U2-C02)', async () => {
     const router = mount('/eq/jobs', async () => MGMT);
     await screen.findByRole('heading', { name: 'Spare parts condition' });
     expect(router.state.location.pathname).toBe('/eq/jobs/spare-parts');
-    const subtabs = screen.getByRole('navigation', { name: 'EQ Jobs' }).querySelectorAll('a');
-    expect([...subtabs].map((a) => a.textContent)).toEqual(['Spare parts condition', 'Projects / Special', 'EQ status']);
+    const subtabs = screen.getByRole('navigation', { name: 'EQ Jobs parts' }).querySelectorAll('a');
+    expect([...subtabs].map((a) => a.textContent)).toEqual(['Spare parts condition', 'Special/Projects', 'EQ status', 'Technical data']);
+    expect(subtabs[0]!.getAttribute('aria-current')).toBe('page');
   });
 
   it('hides the section switch when only one section is permitted', async () => {

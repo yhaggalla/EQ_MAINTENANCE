@@ -23,9 +23,11 @@ const DB = `EqMaintenanceDisposable_P10Walk_${run}`;
 // P11 (D-346): optional task-owned LocalDB instance; default unchanged; still guarded by the disposable name/marker checks.
 const LOCALDB = /^[A-Za-z0-9_.-]{1,64}$/.test(process.env.EQ_LOCALDB_INSTANCE ?? '') ? process.env.EQ_LOCALDB_INSTANCE : 'MSSQLLocalDB';
 const CONNECTION = `Server=(localdb)\\${LOCALDB};Database=${DB};Integrated Security=true;TrustServerCertificate=true;Connect Timeout=30`;
-const cliDll = path.join(root, 'src', 'Cict.EqMaintenance.AdminCli', 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.AdminCli.dll');
+// Repair-U2: EQ_ARTIFACTS selects an isolated `dotnet build --artifacts-path` output (ASPNETCORE_WEBROOT passes through process.env).
+const ARTIFACTS = process.env.EQ_ARTIFACTS ? path.resolve(process.env.EQ_ARTIFACTS) : null;
+const cliDll = ARTIFACTS ? path.join(ARTIFACTS, 'bin', 'Cict.EqMaintenance.AdminCli', 'debug', 'Cict.EqMaintenance.AdminCli.dll') : path.join(root, 'src', 'Cict.EqMaintenance.AdminCli', 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.AdminCli.dll');
 const hostDir = path.join(root, 'src', 'Cict.EqMaintenance.Api');
-const hostDll = path.join(hostDir, 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.Api.dll');
+const hostDll = ARTIFACTS ? path.join(ARTIFACTS, 'bin', 'Cict.EqMaintenance.Api', 'debug', 'Cict.EqMaintenance.Api.dll') : path.join(hostDir, 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.Api.dll');
 const storage = path.join(os.tmpdir(), 'eq-p10-walk-storage-' + run); // outside the repository and the web root
 const results = []; const log = []; const narrative = []; const counters = {};
 function check(id, name, ok, detail = {}) { results.push({ id, name, result: ok ? 'PASS' : 'FAIL', detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${id} ${name}`); }
@@ -112,7 +114,7 @@ function helpers(b) {
   const text = () => b.eval('document.body.innerText');
   const fits = () => b.eval('document.documentElement.scrollWidth<=innerWidth+1');
   /** Scan the canvas for a screen point whose real ray pick resolves to a node accepted by the filter. */
-  const findPoint = async (filterSrc) => b.eval(`(()=>{const p=globalThis.__EQ_QC_DIAG__?.probe;const c=document.querySelector('.qc-canvas');if(!p||!c)return null;const r=c.getBoundingClientRect();const ok=${filterSrc};for(let gy=0.12;gy<0.9;gy+=0.04)for(let gx=0.06;gx<0.95;gx+=0.03){const x=r.left+gx*r.width,y=r.top+gy*r.height;if(y>innerHeight-8||y<4)continue;const h=p.pick(x,y);if(h&&ok(h))return {x,y,key:h.key,kind:h.nodeKind};}return null})()`);
+  const findPoint = async (filterSrc) => b.eval(`(()=>{const p=globalThis.__EQ_QC_DIAG__?.probe;const c=document.querySelector('.qc-canvas');if(!p||!c)return null;const r=c.getBoundingClientRect();const ok=${filterSrc};for(let gy=0.12;gy<0.9;gy+=0.04)for(let gx=0.06;gx<0.95;gx+=0.03){const x=r.left+gx*r.width,y=r.top+gy*r.height;if(y>innerHeight-8||y<4)continue;const h=p.pick(x,y);if(h&&ok(h,x,y))return {x,y,key:h.key,kind:h.nodeKind};}return null})()`);
   return { waitFor, shot, signIn, go, spa, api, need, ready, probe, diag, click, drag, search, text, fits, findPoint };
 }
 
@@ -128,7 +130,7 @@ try {
   check('S1', 'Registered J526A v1 promoted to protected storage by checksum; repeat promotion is a no-op', registered.status === 'validated' && promoted.items.length === 2 && promoted.items.every((i) => i.outcome === 'created') && promotedAgain.outcome === 'noChange', { version: registered.versionId, items: promoted.items.map((i) => ({ role: i.role, sha256: i.sha256, bytes: i.bytes })) });
   say(`AdminCli registered cict-j526a-sts-scene v1 (status ${registered.status}) and promoted its GLB (${promoted.items[0].bytes} bytes) and manifest into the protected store; a second promotion changed nothing.`);
   await new Promise((resolve) => portal.listen(PORTAL_PORT, '127.0.0.1', resolve));
-  host = spawn('dotnet', [hostDll], { cwd: hostDir, env: { ...process.env, ASPNETCORE_ENVIRONMENT: 'Development', ASPNETCORE_URLS: `http://127.0.0.1:${HOST_PORT}`, ConnectionStrings__EqMaintenance: CONNECTION, EqStorage__RootPath: storage, EqHost__CanonicalOrigin: ORIGIN,
+  host = spawn('dotnet', [hostDll, ...(process.env.EQ_WEBROOT ? ['--webroot', process.env.EQ_WEBROOT] : [])], { cwd: hostDir, env: { ...process.env, ...(process.env.EQ_WEBROOT ? { ASPNETCORE_STATICWEBASSETS: path.join(process.env.EQ_WEBROOT, 'no-static-web-assets.json') } : {}), ASPNETCORE_ENVIRONMENT: 'Development', ASPNETCORE_URLS: `http://127.0.0.1:${HOST_PORT}`, ConnectionStrings__EqMaintenance: CONNECTION, EqStorage__RootPath: storage, EqHost__CanonicalOrigin: ORIGIN,
     SharedAuth__Issuer: ORIGIN + '/auth', SharedAuth__JwksAddress: ORIGIN + '/auth/.well-known/jwks.json', SharedAuth__AccessCookieName: 'CictEng.Access.Dev', SharedAuth__AllowInsecureHttpForDevelopment: 'true', EqProvisioning__Enabled: 'true', EqProvisioning__Credential: CREDENTIAL }, stdio: ['ignore', 'ignore', 'ignore'] });
   let up = false; for (let i = 0; i < 80 && !up; i++) { try { up = (await fetch(`http://127.0.0.1:${HOST_PORT}/eq-maintenance/health/ready`)).status === 200; } catch { /* starting */ } if (!up) await new Promise((r) => setTimeout(r, 500)); }
   check('H1', 'Real EQ host ready', up);
@@ -170,7 +172,7 @@ try {
   check('V1', 'Management opens SYN-QC01: one canvas, model usable from protected same-origin URLs', loaded && (await h.diag()).canvases === 1 && reqs.some((u) => /\/eq-maintenance\/api\/v1\/scene-model-versions\/[0-9a-f-]+\/asset$/.test(u)) && reqs.every((u) => u.startsWith(ORIGIN) || u.startsWith('data:') || u.startsWith('blob:')), { loadMs, overallFrame: counters.overall, modelRequests: reqs.filter((u) => u.includes('scene-model')).map((u) => u.replace(ORIGIN, '')) });
   await h.shot('01-overall-qc01-management');
   const legendText = await b.eval("document.querySelector('.vp-legend').textContent");
-  check('V2', 'Status badge outside the geometry, separate legend for paint/selection/open work, no health score or live telemetry wording', await b.eval("!!document.querySelector('.qc-status-badge .badge')") && /Red: normal CICT crane paint/.test(legendText) && !/health score|live|telemetry|real-time/i.test((await h.text()).replace(/not live equipment state|It is not a health score/g, '')), { badge: await b.eval("document.querySelector('.qc-status-badge').textContent") });
+  check('V2', 'Status badge outside the geometry, separate legend for paint/selection/open work, no health score or live telemetry wording', await b.eval("!!document.querySelector('.eq-summary .badge') && !document.querySelector('.unified-qc-stage .badge')") && /Red: normal CICT crane paint/.test(legendText) && !/health score|live|telemetry|real-time/i.test((await h.text()).replace(/not live equipment state|It is not a health score/g, '')), { badge: await b.eval("document.querySelector('.eq-summary .badge')?.textContent") });
   say(`Management opened SYN-QC01. The model became usable after ${loadMs} ms (SwiftShader software WebGL, local host). One canvas; the GLB and manifest came only from /eq-maintenance/api/v1/scene-model-versions/... The status badge sits outside the geometry; the legend separates red paint, blue selection and purple open-work numbers.`);
   const cspErrors = b.errors().filter((e) => /Content Security Policy/.test(e));
   check('V4', 'Embedded GLB decal textures (CICT logo, portal markings, ZPMC plate) decode under the host CSP', cspErrors.length === 0 && (await h.probe('p.memory()')).textures >= 4, { textures: (await h.probe('p.memory()')).textures, cspErrors: cspErrors.slice(0, 2) });
@@ -181,7 +183,7 @@ try {
   if (!pt) throw new Error('No visible bound position found on the overall view');
   await h.click(pt.x, pt.y); await h.waitFor(`location.search.includes('part=')`);
   const pickedId = new URLSearchParams(await h.search()).get('part');
-  await h.waitFor("document.querySelector('[role=tabpanel] .placeholder, [role=tabpanel] .current-spare, [role=tabpanel] dl')");
+  await h.waitFor("document.querySelector('[role=tabpanel] .placeholder, [role=tabpanel] .current-spare, [role=tabpanel] .nonwork, [role=tabpanel] dl')");
   check('P1', 'Real pointer pick resolves the hit node to SYN-QC01\'s own position through the binding', pickedId === map1[pt.key] && (await h.probe('p.selected()')).join() === pt.key && await b.eval(`document.querySelector('.equipment-record-view').dataset.targetId===${JSON.stringify(map1[pt.key])}`), { node: pt.key, positionId: pickedId, qc02SameNode: map2[pt.key] });
   const crumbs = await b.eval("[...document.querySelectorAll('.breadcrumb > *')].map(e=>e.textContent)");
   check('P2', 'Breadcrumb shows main -> sub -> part for the picked position', crumbs.length >= 4, { crumbs });
@@ -191,12 +193,12 @@ try {
   const pickedSub = hierarchy.mains.flatMap(m => m.subs).find(s => s.positions.some(p => p.id === pickedId));
   // Same selection through the tree, by keyboard only.
   await h.go(`/eq/equipment/${qc1}`); await h.ready();
-  await b.eval("document.querySelector('.mechanism-drawer').open=true");
+  await b.click('.mechanism-toggle');
+  await b.setValue('#tf', pickedSub.positions.find(p => p.id === pickedId).displayName);
   const selector = `[data-position-id="${pickedId}"]`;
-  if (!await b.eval(`!!document.querySelector(${JSON.stringify(selector)})`)) await b.click('.workbook-filter input');
+  if (!await b.eval(`!!document.querySelector(${JSON.stringify(selector)})`)) await b.click('.tree-excel-only input');
   const treeBtn = await b.eval(`(()=>{
     const t=document.querySelector(${JSON.stringify(selector)}); if(!t)return false;
-    for(let branch=t.closest('details');branch;branch=branch.parentElement.closest('details'))branch.open=true;
     t.focus();return document.activeElement===t;
   })()`);
   await b.key('Enter'); await h.waitFor(`location.search.includes(${JSON.stringify('part=' + pickedId)})`);
@@ -214,9 +216,12 @@ try {
   const unionKeys = await h.probe('p.selected()');
   check('G1', 'Saved catalogue sub scope highlights its bound positions and hotspots, with no part selected', subOrMain === 'sub' && !s1.get('part') && pickedSub.positions.filter(p => p.nodeKey).every(p => unionKeys.includes(p.nodeKey)), { crumbButtons, scope: subOrMain, unionKeys: unionKeys.length, distance: (await h.probe('p.camera()')).distance });
   await h.shot('03-group-union-focus');
-  const jobsHref = await b.eval("[...document.querySelectorAll('a')].find(a=>a.textContent==='Open in Jobs')?.getAttribute('href')");
+  check('G2-management', 'Management sees no Open in Jobs / View in Jobs link in the crane panel', !await b.eval("[...document.querySelectorAll('.current-panel a')].some(a=>/(Open|View) in Jobs/.test(a.textContent))"));
+  await h.signIn('eq', `/eq/equipment/${qc1}?sub=${s1.get(subOrMain)}&panel=special`); await h.ready();
+  // Repair-U2: the U1 Projects/Special tab labels its scoped-history link "View in Jobs" (prototype panel-tabs.js).
+  const jobsHref = await b.eval("[...document.querySelectorAll('a')].find(a=>/^(Open|View) in Jobs$/.test(a.textContent.trim()))?.getAttribute('href')");
   check('G2', 'Open in Jobs carries the same direct-and-descendant scope and target', jobsHref?.includes(`scope=${subOrMain}`) && jobsHref.includes(`target=${s1.get(subOrMain)}`), { jobsHref });
-  await b.clickText('a', 'Open in Jobs'); await h.waitFor("location.pathname.endsWith('/eq/jobs/special/history')");
+  await b.eval("[...document.querySelectorAll('a')].find(a=>/^(Open|View) in Jobs$/.test(a.textContent.trim())).click()"); await h.waitFor("location.pathname.endsWith('/eq/jobs/special/history')");
   check('G3', 'Open in Jobs lands on the EQ Jobs scoped history with the same query', (await b.eval('location.search')).includes(`target=${s1.get(subOrMain)}`));
   await h.shot('04-open-in-jobs-scoped-history');
   await b.eval('history.back()'); await h.ready();
@@ -231,7 +236,9 @@ try {
   const parent = Object.fromEntries(manifest.map((n) => [n.key, n.parentKey]));
   const inHouse = (k) => { for (let p = parent[k]; p; p = parent[p]) if (p === 'container.machinery-house') return true; return false; };
   const houseKeys = Object.keys(map1).filter(inHouse);
-  const techPt = await h.findPoint(`h=>h.nodeKind==='position'&&${JSON.stringify(houseKeys)}.includes(h.key)`);
+  // Repair-U2: viewer labels are clickable (onLabel selects their group) and the U1 layout places them differently, so the test point must
+  // not lie under a label; otherwise the click selects the label's workbook group instead of the picked position.
+  const techPt = await h.findPoint(`(h,x,y)=>h.nodeKind==='position'&&${JSON.stringify(houseKeys)}.includes(h.key)&&!p.labels().some(l=>x>=l.x-6&&x<=l.x+l.w+6&&y>=l.y-6&&y<=l.y+l.h+6)`);
   await h.go(`/eq/equipment/${qc1}`); await h.ready(); await b.wait(900);
   const overallHit = techPt ? await h.probe(`p.pick(${techPt.x},${techPt.y})`) : null;
   check('T1', 'Overall mode: the opaque machinery-house shell is hit first at a point that shows internals in Technical mode', !!techPt && overallHit?.key === 'container.machinery-house', { point: techPt, overallHit, housePositions: houseKeys.length, overallSample: housePos?.key });
@@ -285,7 +292,7 @@ try {
   // ------------------------------------------------ camera: drag cancels a running transition; reduced motion is instant
   await h.go(`/eq/equipment/${qc1}`); await h.ready(); await b.wait(900);
   const beforeCancel = (await h.diag()).transitionsCancelled;
-  await b.eval("document.querySelector('[data-workbook-group=m-trolley] > summary > button').click()");
+  await b.eval("document.querySelector('[data-workbook-group=m-trolley] > .ti').click()");
   await b.wait(60); const midTransition = await h.probe('p.transitioning()');
   const cr = await b.eval("(()=>{const r=document.querySelector('.qc-canvas').getBoundingClientRect();return {x:r.left+r.width/2,y:Math.min(r.top+r.height/2,innerHeight-40)}})()");
   await h.drag(cr.x, cr.y, 160); const afterDrag = await h.probe('p.camera()'); await b.wait(900); const settled = await h.probe('p.camera()');
@@ -294,7 +301,6 @@ try {
   await h.go(`/eq/equipment/${qc1}`); await h.ready(); await b.wait(600);
   const camBefore = await h.probe('p.camera()');
   const groupSub = (await h.need('GET', `/equipment/${qc1}/hierarchy`)).mains.flatMap((m) => m.subs).find((s) => s.positions.some((p) => p.id === pickedId)).instanceId;
-  await b.eval(`[...document.querySelectorAll('.mechanism-drawer nav details > summary > button')].find(x=>x.getAttribute('aria-current')!=='true'&&x.closest('details').querySelector('li button'))&&null`);
   await h.spa(`/eq/equipment/${qc1}?sub=${groupSub}`); await b.wait(80);
   const camAfter = await h.probe('p.camera()');
   check('C2', 'Reduced motion: selection focus is applied instantly (no transition)', (await h.probe('p.transitioning()')) === false && (await h.search()).includes('sub=') && Math.abs(camAfter.distance - camBefore.distance) > 0.01, { before: camBefore.distance, after: camAfter.distance });
@@ -307,12 +313,18 @@ try {
   await h.signIn('eq', `/eq/equipment/${qc1}?part=${pickedId}`); await h.ready();
   const job = await h.need('POST', '/jobs', { equipmentId: qc1, target: { level: 'part', partPositionId: pickedId }, kind: 'replacement', title: 'P10 walkthrough synthetic replacement', initialStatus: 'pending' }, 201);
   await b.send('Page.reload', {}); await h.ready(); await b.wait(700);
-  await b.clickText('.unified-qc .check', 'Open work'); await b.clickText('.label-seg button', 'Selection'); await b.wait(700);
+  // Repair-U2: Open work is on by default (U1 prototype); make sure it is on instead of toggling it.
+  if (!await b.eval("!!document.querySelector('.unified-qc .check input')?.checked")) await b.clickText('.unified-qc .check', 'Open work');
+  await b.clickText('.label-seg button', 'Selection'); await b.wait(700);
   const workLabel = await b.eval("[...document.querySelectorAll('.qc-label.sel .qc-work')].map(e=>e.textContent)");
   check('W1', 'Open-work overlay shows the open special job on the selected position (separate purple marker, current not history)', workLabel.includes('1'), { workLabel });
   await h.shot('10-open-work-overlay');
-  const addHref = await b.eval("[...document.querySelectorAll('a')].find(a=>a.textContent.startsWith('Add special job for this part'))?.getAttribute('href')");
-  check('W2', 'EQ Team gets Add special job for the selected part (target prefilled)', addHref?.includes(`part=${pickedId}`) && addHref.includes('level=part'), { addHref });
+  await b.clickText('[role=tab]', 'Projects/Special');
+  await h.waitFor("[...document.querySelectorAll('.current-panel button')].some(x=>x.textContent.includes('Add special job'))"); // Repair-U2: U1 "Add special job here" renders with the tab
+  await b.clickText('.current-panel button', 'Add special job');
+  await h.waitFor(`[...document.querySelectorAll('dialog[open] select')].some(s=>s.value===${JSON.stringify(pickedId)})`);
+  check('W2', 'EQ Team gets Add special job for the selected part (target prefilled)', await b.eval(`[...document.querySelectorAll('dialog[open] select')].some(s=>s.value===${JSON.stringify(pickedId)})&&document.querySelector('dialog[open] [name=jf-level]:checked')?.value==='part'`));
+  await b.key('Escape');
   const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
   const inst = await h.need('GET', `/equipment/${qc1}/positions/${pickedId}/installations`);
   const done = await h.need('POST', `/jobs/${job.id}/complete`, { version: job.version, completedOn: today, completionNote: 'P10 walkthrough completion (synthetic)', lines: [{ partPositionId: pickedId, mode: 'full', expectedCurrentInstallationId: inst.newestOpenInstallationId, removedItemKnown: false, itemDescription: 'P10 walkthrough replacement item (synthetic)', serialNumber: 'P10-WALK-001', quantity: 1, uom: 'ea', replacedOn: today }] });
@@ -323,18 +335,22 @@ try {
   await h.go(`/eq/equipment/${qc2}?part=${qc2Same}&panel=technical`); await h.ready(); await h.waitFor("document.querySelector('[role=tabpanel] h3')");
   check('W4', 'SYN-QC02 at the same visual position has its own identity and none of SYN-QC01\'s installation', !(await h.text()).includes('P10-WALK-001') && await b.eval(`document.querySelector('.equipment-record-view').dataset.targetId===${JSON.stringify(qc2Same)}`) && (await h.probe('p.selected()')).join() === pt.key);
   await h.shot('12-qc02-same-node-own-record');
-  const histHref = await b.eval("[...document.querySelectorAll('a')].find(a=>a.textContent==='Open in Jobs')?.getAttribute('href')");
+  // Repair-U2: the U1 Technical tab carries no Jobs link; the scoped "Open in Jobs" sits on the Spare part status tab (prototype panel-tabs.js).
+  await b.clickText('[role=tab]', 'Spare part status'); await h.waitFor("[...document.querySelectorAll('a')].some(a=>a.textContent.trim()==='Open in Jobs')");
+  const histHref = await b.eval("[...document.querySelectorAll('a')].find(a=>a.textContent.trim()==='Open in Jobs')?.getAttribute('href')");
   const hist1 = await h.need('GET', `/equipment/${qc1}/history?scope=part&targetId=${pickedId}`); const hist2 = await h.need('GET', `/equipment/${qc2}/history?scope=part&targetId=${qc2Same}`);
   check('W5', 'Exact-position history (via the API behind Open in Jobs) holds the job on SYN-QC01 only', JSON.stringify(hist1).includes(job.id) && !JSON.stringify(hist2).includes(job.id) && histHref.includes(qc2Same));
   say(`EQ Team created a pending replacement job at ${pt.key} on SYN-QC01; the open-work overlay showed 1 on that label. Completing it through the real API installed "P10 walkthrough replacement item (synthetic)" serial P10-WALK-001; after reload the Technical tab showed it and the marker disappeared. SYN-QC02 at the same visual position shows its own position and none of this record; the exact-position history API returns the job for SYN-QC01 only.`);
   // Add-job form opens prefilled with a group target (no invented part).
   const subId = (await h.need('GET', `/equipment/${qc1}/hierarchy`)).mains.flatMap((m) => m.subs).find((s) => s.positions.some((p) => p.id === pickedId)).instanceId;
   await h.go(`/eq/equipment/${qc1}?sub=${subId}`); await h.ready();
-  await b.clickText('a', 'Add special job for this sub mechanism'); await h.waitFor("document.querySelector('#create-job-title')");
-  await h.waitFor(`(()=>{const f=document.querySelector('#create-job-title').closest('form');return [...f.querySelectorAll('label.admin-field')].find(x=>x.querySelector('.admin-label')?.textContent.trim()==='Sub mechanism')?.querySelector('select')?.value===${JSON.stringify(subId)}})()`, 10000);
-  const formState = await b.eval("(()=>{const f=document.querySelector('#create-job-title').closest('form');const sel=l=>[...f.querySelectorAll('label.admin-field')].find(x=>x.querySelector('.admin-label')?.textContent.trim()===l)?.querySelector('select')?.value;return {level:sel('Target level'),sub:sel('Sub mechanism'),part:sel('Main part')??null}})()");
+  await b.clickText('[role=tab]', 'Projects/Special');
+  await h.waitFor("[...document.querySelectorAll('.current-panel button')].some(x=>x.textContent.includes('Add special job'))"); // Repair-U2: U1 "Add special job here" renders with the tab
+  await b.clickText('.current-panel button', 'Add special job');
+  await h.waitFor(`[...document.querySelectorAll('dialog[open] select')].some(s=>s.value===${JSON.stringify(subId)})`);
+  const formState = await b.eval("(()=>{const f=document.querySelector('dialog[open]');const sel=l=>[...f.querySelectorAll('label.admin-field')].find(x=>x.querySelector('.admin-label')?.textContent.trim()===l)?.querySelector('select')?.value;return {level:f.querySelector('[name=jf-level]:checked')?.value,sub:sel('Submechanism'),part:sel('Part position')??null}})()");
   check('W6', 'Add special job from a sub selection opens the form with a sub-level target and no part', formState.level === 'sub' && formState.sub === subId && formState.part === null, formState);
-  await h.shot('13-add-job-prefilled-sub');
+  await h.shot('13-add-job-prefilled-sub'); await b.key('Escape');
   await checkWorkbook({ b, h, check, qc1, qc2, hierarchy, map1 });
 
   // ------------------------------------------------ stale and out-of-order responses, rapid equipment switching
@@ -429,10 +445,15 @@ try {
   const n = helpers(noGl);
   await n.signIn('mgmt', `/eq/equipment/${qc1}`); await n.waitFor("document.querySelector('.unified-qc')?.dataset.qcPhase==='error'");
   const ngText = await noGl.eval("document.querySelector('.qc-notice')?.textContent ?? ''");
-  await noGl.eval("document.querySelector('.mechanism-drawer').open=true");
-  await noGl.eval(`(()=>{const t=document.querySelector('.mechanism-drawer [data-position-id]');t.click()})()`);
-  await n.waitFor("location.search.includes('part=')"); await n.waitFor("document.querySelector('[role=tabpanel] .placeholder, [role=tabpanel] .current-spare')");
-  check('N1', 'WebGL disabled: no canvas, clear message, tree selection still opens the current record and Open in Jobs', /WebGL is unavailable/.test(ngText) && (await noGl.eval("document.querySelectorAll('canvas').length")) === 0 && (await noGl.eval("[...document.querySelectorAll('a')].some(a=>a.textContent==='Open in Jobs'&&a.href.includes('scope=part'))")), { ngText });
+  await noGl.click('.mechanism-toggle');
+  await noGl.setValue('#tf', pickedSub.positions.find(p => p.id === pickedId).displayName);
+  // Repair-U2: the U1 tree folds groups until opened; open them (twist) until a position row is rendered.
+  for (let i = 0; i < 8 && !await noGl.eval("!!document.querySelector('.mechanism-drawer [data-position-id]')"); i++) await noGl.eval("document.querySelector('.mechanism-drawer [role=treeitem][aria-expanded=false] > .ti > .twist')?.click()");
+  if (!await noGl.eval("document.querySelector('.mechanism-drawer [data-position-id]')")) await noGl.click('.tree-excel-only input');
+  await noGl.click('.mechanism-drawer [data-position-id] > .ti');
+  await n.waitFor("location.search.includes('part=')"); await n.waitFor("document.querySelector('[role=tabpanel] .placeholder, [role=tabpanel] .current-spare, [role=tabpanel] .nonwork')");
+  // Repair-U2: this browser signs in as Management, which has no crane-panel Jobs links (U1-C78 follow-up, D-357).
+  check('N1', 'WebGL disabled: no canvas, clear message, tree selection still opens the current record; Management gets no crane-panel Jobs link', /WebGL is unavailable/.test(ngText) && (await noGl.eval("document.querySelectorAll('canvas').length")) === 0 && (await noGl.eval("location.search.includes('part=') && !!document.querySelector('#current-state .current-spare, #current-state .nonwork')")) && !(await noGl.eval("[...document.querySelectorAll('.current-panel a')].some(a=>/^(Open|View) in Jobs$/.test(a.textContent.trim()))")), { ngText });
   await n.shot('19-webgl-disabled-fallback');
 
   // ------------------------------------------------ hardware GPU attempt for the FPS budget (recorded as found)

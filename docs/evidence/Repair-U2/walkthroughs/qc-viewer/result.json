@@ -1,0 +1,237 @@
+{
+  "generatedUtc": "2026-11-23T17:05:35.607Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P10Walk_20261123170424",
+    "ports": {
+      "portal": 5416,
+      "host": 5417
+    },
+    "browser": "Chrome/158.0.8127.36",
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "promote-scene-assets",
+      "exit": 0
+    },
+    {
+      "command": "promote-scene-assets",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "S1",
+      "name": "Registered J526A v1 promoted to protected storage by checksum; repeat promotion is a no-op",
+      "result": "PASS",
+      "detail": {
+        "version": "01a2095d-f221-7751-a64d-69e794752e81",
+        "items": [
+          {
+            "role": "asset",
+            "sha256": "42c80699978385c65613530b47c66e60cf32883fdc8f388469534ffa6c76c6cc",
+            "bytes": 4195796
+          },
+          {
+            "role": "manifest",
+            "sha256": "d6ffea7d2652a37a29c9b018f02dd8291f336fcba4bac5c1fab5855e1d7c37ad",
+            "bytes": 628692
+          }
+        ]
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B1",
+      "name": "Admin validate/activate binds SYN-QC01 and SYN-QC02 by exact keys; shared node keys resolve to disjoint equipment-specific positions",
+      "result": "PASS",
+      "detail": {
+        "sharedNodeKeys": 388,
+        "binding_QC01": {
+          "exactKeyProposals": 388,
+          "hotspots": 12,
+          "noVisual": 0
+        },
+        "binding_QC02": {
+          "exactKeyProposals": 388,
+          "hotspots": 12,
+          "noVisual": 0
+        }
+      }
+    },
+    {
+      "id": "V1",
+      "name": "Management opens SYN-QC01: one canvas, model usable from protected same-origin URLs",
+      "result": "PASS",
+      "detail": {
+        "loadMs": 1658,
+        "overallFrame": {
+          "calls": 189,
+          "triangles": 80698,
+          "geometries": 184,
+          "textures": 5,
+          "programs": 7
+        },
+        "modelRequests": [
+          "/eq-maintenance/api/v1/scene-model-versions/01a2095d-f221-7751-a64d-69e794752e81/manifest",
+          "/eq-maintenance/api/v1/scene-model-versions/01a2095d-f221-7751-a64d-69e794752e81/asset"
+        ]
+      }
+    },
+    {
+      "id": "V2",
+      "name": "Status badge outside the geometry, separate legend for paint/selection/open work, no health score or live telemetry wording",
+      "result": "PASS",
+      "detail": {
+        "badge": "Ready for OPS"
+      }
+    },
+    {
+      "id": "V4",
+      "name": "Embedded GLB decal textures (CICT logo, portal markings, ZPMC plate) decode under the host CSP",
+      "result": "PASS",
+      "detail": {
+        "textures": 5,
+        "cspErrors": []
+      }
+    },
+    {
+      "id": "V3",
+      "name": "Management has no add-job action in the crane view",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "P1",
+      "name": "Real pointer pick resolves the hit node to SYN-QC01's own position through the binding",
+      "result": "PASS",
+      "detail": {
+        "node": "structure.a-frame.head",
+        "positionId": "01a2095e-15f1-74f9-97f6-06d0bbae6399",
+        "qc02SameNode": "01a2095e-1917-7369-9f51-4b32e926e9dd"
+      }
+    },
+    {
+      "id": "P2",
+      "name": "Breadcrumb shows main -> sub -> part for the picked position",
+      "result": "PASS",
+      "detail": {
+        "crumbs": [
+          "SYN-QC01",
+          "Boom & Apex",
+          "Apex",
+          "Other parts (not in the list)",
+          "A-frame head, apex platform and sheave guard frame"
+        ]
+      }
+    },
+    {
+      "id": "P3",
+      "name": "Keyboard tree selection gives the same persisted identity, highlight and panel as the pick",
+      "result": "PASS",
+      "detail": {
+        "keyboardFocus": true,
+        "cameraAfterPick": 28.01683982864171,
+        "cameraAfterTree": 28.01683982864171
+      }
+    },
+    {
+      "id": "G1",
+      "name": "Saved catalogue sub scope highlights its bound positions and hotspots, with no part selected",
+      "result": "PASS",
+      "detail": {
+        "crumbButtons": [
+          "SYN-QC01",
+          "15 Auxiliary system"
+        ],
+        "scope": "sub",
+        "unionKeys": 42,
+        "distance": 314.7642462554488
+      }
+    },
+    {
+      "id": "G2-management",
+      "name": "Management sees no Open in Jobs link in the crane panel",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "G2",
+      "name": "Open in Jobs carries the same direct-and-descendant scope and target",
+      "result": "FAIL",
+      "detail": {}
+    },
+    {
+      "id": "X",
+      "name": "Walkthrough aborted",
+      "result": "FAIL",
+      "detail": {
+        "error": "Error: clickText: no element a Open in Jobs\n    at Object.clickText (file:///F:/CODEX/EQ_MAINTENANCE/tools/p03/cdp.mjs:46:292)\n    at async file:///F:/CODEX/EQ_MAINTENANCE/tools/p10/viewer-walkthrough.mjs:223:3"
+      }
+    }
+  ],
+  "counters": {
+    "binding_QC01": {
+      "exactKeyProposals": 388,
+      "hotspots": 12,
+      "noVisual": 0
+    },
+    "binding_QC02": {
+      "exactKeyProposals": 388,
+      "hotspots": 12,
+      "noVisual": 0
+    },
+    "initialLoadMs": 1658,
+    "overall": {
+      "calls": 189,
+      "triangles": 80698,
+      "geometries": 184,
+      "textures": 5,
+      "programs": 7
+    }
+  },
+  "narrative": [
+    "AdminCli registered cict-j526a-sts-scene v1 (status validated) and promoted its GLB (4195796 bytes) and manifest into the protected store; a second promotion changed nothing.",
+    "Admin validated and activated bindings for SYN-QC01 and SYN-QC02 against version 1 through the Admin API. 388 node keys are bound on both; every one resolves to a different position ID on each crane.",
+    "Management opened SYN-QC01. The model became usable after 1658 ms (SwiftShader software WebGL, local host). One canvas; the GLB and manifest came only from /eq-maintenance/api/v1/scene-model-versions/... The status badge sits outside the geometry; the legend separates red paint, blue selection and purple open-work numbers.",
+    "A real mouse click on the canvas hit structure.a-frame.head; the binding resolved it to SYN-QC01 position 01a2095e-15f1-74f9-97f6-06d0bbae6399 (SYN-QC02 has 01a2095e-1917-7369-9f51-4b32e926e9dd for the same node). Selecting the same item from the Mechanisms tree with the keyboard (focus + Enter) produced the same URL, highlight and panel."
+  ]
+}

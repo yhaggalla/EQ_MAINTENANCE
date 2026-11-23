@@ -656,7 +656,7 @@ public sealed partial class EqDbContext
             e.ToTable("ParameterValue", t =>
             {
                 t.HasCheckConstraint("CK_ParameterValue_Scope", $"[ScopeType] IN {In("equipmentModel", "equipment")}");
-                t.HasCheckConstraint("CK_ParameterValue_Basis", $"[Basis] IN {In("resolvedConflict", "adminEntered", "equipmentOverride")}");
+                t.HasCheckConstraint("CK_ParameterValue_Basis", $"[Basis] IN {In("resolvedConflict", "adminEntered", "equipmentOverride", "recordedValue")}");
                 t.HasCheckConstraint("CK_ParameterValue_Value", "([NumericValue] IS NULL AND [TextValue] IS NOT NULL) OR ([NumericValue] IS NOT NULL AND [TextValue] IS NULL)");
             });
             e.HasKey(x => x.Id);

@@ -4,8 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
 import { Field, Pill, ProblemText, ReasonAction, colombo } from '../admin/common';
 import { useWork } from '../jobs/common';
-import { FAC_KEY, FacUnavailable, KIND_LABEL, MODE_LABEL, photoSrc, useFacCommand, useFacLists, useFacRights } from './common';
-import { FacCard } from './FacJobsPage';
+import { FAC_KEY, FacUnavailable, KIND_LABEL, MODE_LABEL, dueText, photoSrc, useFacCommand, useFacRights } from './common';
+import { EditFacJobDialog, FacBar, FacPill, FacShow, dueKind, useFacActions } from './FacJobsPage';
+import { Icon, fmtDate } from '../ui/u1';
 import { PhotoPicker } from './UpdateForm';
 import type { FacCycleView, FacDetail, FacJob, FacPhotoView, FacTimelineEntry } from './types';
 
@@ -23,37 +24,42 @@ export function FacJobDetailPage({ dashboard = false }: { dashboard?: boolean })
   const { job, timeline, previousCycles, moreCycles } = detail.data;
   const canEdit = rights.master || (rights.oneTime && job.kind === 'oneTime' && job.createdByProfileId === rights.profileId && !job.hasProgress);
   return (
-    <section className="page work-page fac-page" aria-labelledby="page-title">
-      <p className="small"><Link to={dashboard ? '/fac/dashboard' : '/fac/jobs'}>{dashboard ? 'FAC Dashboard' : 'FAC Jobs'}</Link> › {job.number}</p>
-      <h1 id="page-title">{job.name}</h1>
-      {detail.data.readOnly ? <p><Pill tone="muted">Read-only</Pill></p> : null}
-      <div className="fac-detail-grid">
-        <div>
-          <FacCard job={job} />
-          <dl className="work-facts">
+    <section className="page facjob-page work-page fac-page" aria-labelledby="page-title">
+      <nav aria-label="Breadcrumb"><ol className="breadcrumb" style={{ marginBottom: '.6rem' }}><li><Link to={dashboard ? '/fac/dashboard' : '/fac/jobs'}>{dashboard ? 'FAC Dashboard' : 'FAC Jobs'}</Link></li><li><span aria-current="page">{job.number}</span></li></ol></nav>
+      {dashboard ? <p className="small muted">Read-only job detail opened from the FAC Dashboard. {rights.jobsView ? 'Updates are made in FAC Jobs.' : 'The FAC Jobs tab is not available for your role.'}</p> : null}
+      <header className="panel eq-head">
+        <div><p className="eyebrow">{job.discipline.name} · {job.type.name}</p>
+          <h1 id="page-title">{job.name} <FacPill job={job} />{job.flags.includes('dueSoon') && !job.flags.includes('overdue') ? <span className="pill st-dueSoon"><Icon name="flag" />Due soon</span> : null}{job.state !== 'active' ? <span className="tag">{job.state}</span> : null}</h1></div>
+        <div className="facts"><span><span className={`due due-${dueKind(job)}`}>{job.state === 'active' ? dueText(job) : '—'}</span></span><span>Frequency: {job.frequency?.label ?? 'Not set'}</span><span>PIC: {job.pic?.name ?? 'Unassigned'}</span></div>
+        {!dashboard ? <div className="actions">{rights.work ? <FacShow job={job} /> : null}<DetailActions job={job} />{detail.data.readOnly ? <span className="tag gold">Read-only</span> : null}</div> : null}
+      </header>
+      <div className="grid-2 fac-detail-grid" style={{ alignItems: 'start', marginTop: '.7rem' }}>
+        <section className="panel panel-pad stack">
+          <h2>Details</h2>
+          <div className="fc-prog"><FacBar job={job} />{job.holdReason ? <div className="hold-reason">On hold: {job.holdReason}</div> : null}</div>
+          <dl className="kv work-facts">
             <dt>Number</dt><dd>{job.number}{job.sourceRow ? ` (sheet row ${job.sourceRow}${job.sourceSplitIndex !== null ? `, part ${job.sourceSplitIndex + 1}` : ''})` : ''}</dd>
             <dt>Discipline / type</dt><dd>{job.discipline.name} · {job.type.name}</dd>
             <dt>Frequency</dt><dd>{job.frequency?.label ?? 'Not set'} · {KIND_LABEL[job.kind]}</dd>
             <dt>Quantity</dt><dd>{job.quantity}</dd>
             <dt>PIC</dt><dd>{job.pic?.name ?? 'Unassigned'}</dd>
             <dt>In-house / Outsource</dt><dd>{job.mode ? MODE_LABEL[job.mode] : 'Not set'}</dd>
-            <dt>Last done</dt><dd>{job.lastDoneOn ?? 'Not recorded'}</dd>
-            <dt>Next due</dt><dd>{job.currentCycle.dueOn ?? job.currentCycle.noDueReason ?? '-'}</dd>
-            <dt>Remarks</dt><dd>{job.remarks ?? '-'}</dd>
+            <dt>Last done</dt><dd>{job.lastDoneOn ? fmtDate(job.lastDoneOn) : 'Not recorded'}</dd>
+            <dt>Next due</dt><dd>{job.currentCycle.dueOn ? fmtDate(job.currentCycle.dueOn) : job.currentCycle.noDueReason ?? '—'}</dd>
+            <dt>Remarks</dt><dd>{job.remarks ?? '—'}</dd>
             <dt>Shown on dashboard</dt><dd>{job.showOnDashboard ? 'Yes' : 'No'}</dd>
           </dl>
-        </div>
-        <JobPicture job={job} pictures={detail.data.jobPictures} />
+        </section>
+        <section className="panel panel-pad stack"><JobPicture job={job} pictures={detail.data.jobPictures} /></section>
       </div>
-      {rights.work ? <DisplaySwitch job={job} /> : null}
       {canEdit ? <EditFacJob key={`edit-${job.version}`} job={job} /> : null}
       {rights.master ? <ActiveSwitch job={job} /> : null}
       {rights.admin && job.state === 'active' && job.currentCycle.basis === 'rolling' ? <AdminDueDate key={`due-${job.version}`} job={job} /> : null}
-      <section className="admin-card" aria-labelledby="timeline-title">
+      <section className="panel panel-pad stack" aria-labelledby="timeline-title" style={{ marginTop: '.7rem' }}>
         <h2 id="timeline-title">Timeline</h2>
         {timeline.length === 0 ? <p className="muted">No updates yet.</p> : <ol className="fac-timeline">{timeline.map((t) => <TimelineItem key={`${t.entry}-${t.id}`} t={t} />)}</ol>}
       </section>
-      <section className="admin-card" aria-labelledby="cycles-title">
+      <section className="panel panel-pad stack" aria-labelledby="cycles-title" style={{ marginTop: '.7rem' }}>
         <h2 id="cycles-title">Previous cycles</h2>
         {previousCycles.length === 0 ? <p className="muted">No previous cycles.</p> : (
           <table className="admin-table compact">
@@ -84,6 +90,11 @@ export function FacJobDetailPage({ dashboard = false }: { dashboard?: boolean })
       </section>
     </section>
   );
+}
+
+function DetailActions({ job }: { job: FacJob }) {
+  const act = useFacActions(job);
+  return <>{act.buttons}<ProblemText error={act.error} />{act.dialogs}</>;
 }
 
 function TimelineItem({ t }: { t: FacTimelineEntry }) {
@@ -162,16 +173,6 @@ function JobPicture({ job, pictures }: { job: FacJob; pictures: FacPhotoView[] }
   );
 }
 
-function DisplaySwitch({ job }: { job: FacJob }) {
-  const save = useFacCommand((w, show: boolean) => w.command('PUT', `/fac/jobs/${job.id}/display`, { version: job.version, showOnDashboard: show, reason: null }));
-  return (
-    <div className="admin-actions">
-      <label className="admin-check"><input type="checkbox" checked={job.showOnDashboard} disabled={save.isPending} onChange={(e) => save.mutate(e.target.checked)} /> Show on dashboard</label>
-      <ProblemText error={save.error} />
-    </div>
-  );
-}
-
 function ActiveSwitch({ job }: { job: FacJob }) {
   const toggle = useFacCommand((w, reason: string) => w.command('POST', `/fac/jobs/${job.id}/${job.state === 'deactivated' ? 'reactivate' : 'deactivate'}`, { version: job.version, reason }));
   return (
@@ -184,44 +185,8 @@ function ActiveSwitch({ job }: { job: FacJob }) {
 }
 
 function EditFacJob({ job }: { job: FacJob }) {
-  const rights = useFacRights();
-  const lists = useFacLists();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({
-    disciplineCode: job.discipline.code, typeCode: job.type.code, name: job.name, frequencyCode: job.frequency?.code ?? '', quantity: String(job.quantity), kind: job.kind,
-    pic: job.pic?.profileId ?? (job.pic ? 'typed' : ''), picName: job.pic && !job.pic.profileId ? job.pic.name : '', mode: job.mode ?? '', lastDoneOn: job.openingLastDoneOn ?? '', remarks: job.remarks ?? '',
-  });
-  const save = useFacCommand((w, body: object) => w.command('PUT', `/fac/jobs/${job.id}`, body), () => setOpen(false));
-  if (!open) return <div className="admin-actions"><button type="button" className="btn" onClick={() => setOpen(true)}>Edit job details</button></div>;
-  const s = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    save.mutate({
-      version: job.version, disciplineCode: form.disciplineCode, typeCode: form.typeCode, name: form.name, frequencyCode: form.frequencyCode || null, quantity: Number(form.quantity) || 1,
-      kind: form.kind, picProfileId: form.pic && form.pic !== 'typed' ? form.pic : null, picName: form.pic === 'typed' ? form.picName || null : null, mode: form.mode || null,
-      lastDoneOn: form.lastDoneOn || null, remarks: form.remarks || null,
-    });
-  };
-  return (
-    <form className="admin-card" onSubmit={submit} aria-label="Edit FAC job">
-      <h2>Edit job details</h2>
-      <div className="admin-grid">
-        <Field label="Discipline"><select value={form.disciplineCode} onChange={s('disciplineCode')}>{(lists.data?.disciplines ?? []).map((d) => <option key={d.code} value={d.code}>{d.name}</option>)}</select></Field>
-        <Field label="Type"><select value={form.typeCode} onChange={s('typeCode')}>{(lists.data?.types ?? []).map((t) => <option key={t.code} value={t.code}>{t.name}</option>)}</select></Field>
-        <Field label="Job name"><input value={form.name} maxLength={200} onChange={s('name')} required /></Field>
-        <Field label="Frequency" hint="Applies to cycles opened afterwards"><select value={form.frequencyCode} onChange={s('frequencyCode')}><option value="">Not set</option>{(lists.data?.frequencies ?? []).map((x) => <option key={x.code} value={x.code}>{x.label}</option>)}</select></Field>
-        <Field label="Quantity"><input type="number" min={1} value={form.quantity} onChange={s('quantity')} /></Field>
-        <Field label="Job kind" hint="Changes only before any progress"><select value={form.kind} onChange={s('kind')} disabled={!rights.master || job.hasProgress}><option value="recurring">Recurring</option><option value="oneTime">One time</option><option value="continuous">Continuous</option></select></Field>
-        <Field label="PIC"><select value={form.pic} onChange={s('pic')}><option value="">None</option>{(lists.data?.picUsers ?? []).map((u) => <option key={u.profileId} value={u.profileId}>{u.displayName}</option>)}<option value="typed">Typed name…</option></select></Field>
-        {form.pic === 'typed' ? <Field label="PIC name"><input value={form.picName} maxLength={200} onChange={s('picName')} /></Field> : null}
-        <Field label="In-house / Outsource"><select value={form.mode} onChange={s('mode')}><option value="">Not set</option><option value="inHouse">In-house</option><option value="outsource">Outsource</option></select></Field>
-        <Field label="Opening last done date" hint="Editable until the first completion in the app"><input type="date" value={form.lastDoneOn} max={rights.today} onChange={s('lastDoneOn')} disabled={!job.canEditLastDoneOn} /></Field>
-        <Field label="Remarks"><textarea value={form.remarks} maxLength={4000} rows={2} onChange={s('remarks')} /></Field>
-      </div>
-      <div className="admin-actions"><button type="submit" className="btn btn-primary" disabled={save.isPending}>Save</button><button type="button" className="btn" onClick={() => setOpen(false)}>Cancel</button></div>
-      <ProblemText error={save.error} />
-    </form>
-  );
+  return <div className="admin-actions"><button type="button" className="btn-sm" onClick={() => setOpen(true)}><Icon name="edit" />Edit job details</button>{open ? <EditFacJobDialog job={job} onClose={() => setOpen(false)} /> : null}</div>;
 }
 
 function AdminDueDate({ job }: { job: FacJob }) {

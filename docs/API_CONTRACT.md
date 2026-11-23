@@ -771,3 +771,14 @@ Section 4.11 is implemented (D-333..D-341):
 - `GET /equipment/{equipmentId}/scene` (`F:eq.fleet.view`): unavailable shape `{ equipmentId, available: false, reason: 'notAvailableStage1' | 'noVerifiedModel' | 'noActiveBinding' | 'modelMismatch', message }`; available shape `{ equipmentId, available: true, bindingId, bindingActivatedUtc, sceneModelVersionId, modelCode, version, revision, versionStatus, assetUrl, manifestUrl, assetSha256, assetBytes, manifestSha256, entries: [{ nodeKey, partPositionId, subInstanceId, source }], noVisualPositionIds, issues: { assetsPromoted, unboundActivePositionIds, inactiveBoundPositionIds, newerVersion: { id, version } | null } }`. Unknown equipment 404.
 - `GET /scene-model-versions/{versionId}/asset` and `/manifest` (`F:eq.fleet.view`): bytes from protected storage only; `Cache-Control: private, no-cache`, strong ETag `"<sha256>"`, `Vary: Cookie`, 304 on `If-None-Match`, `Content-Disposition: inline`. Unknown or draft version 404 `not_found`; not promoted, missing or damaged stored file 404 `file_unavailable` (no path).
 - The SPA document CSP is `connect-src 'self' blob:` (D-336).
+
+## Repair-U2 EQ Jobs Technical data (23 November 2026)
+
+### 4.13a Model-family specification register
+
+| Endpoint | Feature | Result |
+| --- | --- | --- |
+| `GET /api/v1/eq/technical-data[?model=<uuid>]` | `eq.jobs.view` | 200 with available model families, selected model, component groups and parameter items. Items contain effective value, original observations and sources, current recorded/decided value and previous values with actor, reason, source and timestamps. |
+| `POST /api/v1/eq/technical-data/values` | `eq.jobs.view` and `eq.work` | 201 `{ id, parameterCode, superseded, item }`: the new value ID, the parameter code, the ID of the value it superseded (null for the first) and the refreshed parameter item. Standard command Origin/CSRF, `Idempotency-Key` and audit (`parameter.record`) behaviour applies. |
+
+The POST body carries `modelId`, `parameterCode`, `value` (a string in the defined unit, max 100 characters), `reason`, optional `sourceNote` (max 300), and `expectedCurrentValueId` (null for the first recorded value). A changed current value returns 409 `version_conflict`. Differing source observations return 409 `source_conflict`; the Admin Specifications workflow owns formal decisions. An out-of-family parameter returns 422 `parameter_not_in_model`; an unknown parameter code 404 `not_found`; an unknown model family or invalid fields (missing value/reason, non-numeric value for a numeric definition, over-long text) 422 `validation_failed` with field errors. Management and FAC Team (no `eq.work`) receive 403. A writer's successful change preserves all original observations and prior values.

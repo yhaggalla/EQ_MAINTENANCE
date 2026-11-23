@@ -1,0 +1,9 @@
+xUnit.net v3 In-Process Runner v4.0.2+0c7aa4991f (64-bit .NET 8.0.34)
+  Discovering: Cict.EqMaintenance.SharedAuthCompatibility.Tests
+  Discovered:  Cict.EqMaintenance.SharedAuthCompatibility.Tests
+  Starting:    Cict.EqMaintenance.SharedAuthCompatibility.Tests
+    Cict.EqMaintenance.SharedAuthCompatibility.Tests.LiveIssuerTokenTests.Real_issuer_tokens_against_the_0_2_1_portal_validator [SKIP]
+      EQ_P05_LIVE_TOKENS is not set (only the P05 local run provides real issuer tokens).
+  Finished:    Cict.EqMaintenance.SharedAuthCompatibility.Tests (ID = 'b1640cf6741bde2c24359fa7f4ef98cec816044718827cce7165d9c140cfe8aa')
+=== TEST EXECUTION SUMMARY ===
+   Cict.EqMaintenance.SharedAuthCompatibility.Tests  Total: 15, Errors: 0, Failed: 0, Skipped: 1, Not Run: 0, Time: 3.013s

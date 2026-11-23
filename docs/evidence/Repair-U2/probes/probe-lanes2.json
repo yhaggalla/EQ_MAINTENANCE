@@ -1,0 +1,67 @@
+{
+ "asIs": {
+  "fps": 44.7,
+  "max": 370.5,
+  "long50": 3,
+  "TaskDuration": "230ms",
+  "ScriptDuration": "63ms",
+  "LayoutDuration": "0ms",
+  "RecalcStyleDuration": "11ms",
+  "LayoutCount": 0,
+  "RecalcStyleCount": 216,
+  "Nodes": 0,
+  "JSHeapUsedSize": 432412
+ },
+ "listLayer": {
+  "fps": 41.6,
+  "max": 354.6,
+  "long50": 4,
+  "TaskDuration": "220ms",
+  "ScriptDuration": "60ms",
+  "LayoutDuration": "0ms",
+  "RecalcStyleDuration": "11ms",
+  "LayoutCount": 0,
+  "RecalcStyleCount": 209,
+  "Nodes": 0,
+  "JSHeapUsedSize": 395428
+ },
+ "listLayerScroll": {
+  "fps": 48.8,
+  "max": 369.1,
+  "long50": 2,
+  "TaskDuration": "276ms",
+  "ScriptDuration": "73ms",
+  "LayoutDuration": "0ms",
+  "RecalcStyleDuration": "13ms",
+  "LayoutCount": 0,
+  "RecalcStyleCount": 233,
+  "Nodes": -1001,
+  "JSHeapUsedSize": -2098384
+ },
+ "listLayerContain": {
+  "fps": 42.3,
+  "max": 335.7,
+  "long50": 4,
+  "TaskDuration": "221ms",
+  "ScriptDuration": "61ms",
+  "LayoutDuration": "0ms",
+  "RecalcStyleDuration": "11ms",
+  "LayoutCount": 0,
+  "RecalcStyleCount": 203,
+  "Nodes": -1,
+  "JSHeapUsedSize": -9032
+ },
+ "asIsAgain": {
+  "fps": 45.6,
+  "max": 352.1,
+  "long50": 3,
+  "TaskDuration": "249ms",
+  "ScriptDuration": "69ms",
+  "LayoutDuration": "0ms",
+  "RecalcStyleDuration": "12ms",
+  "LayoutCount": 0,
+  "RecalcStyleCount": 229,
+  "Nodes": -1,
+  "JSHeapUsedSize": 48360
+ }
+}

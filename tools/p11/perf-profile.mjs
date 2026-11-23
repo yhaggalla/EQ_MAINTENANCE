@@ -113,7 +113,8 @@ try {
   const h = env.helpers(b);
   const probe = (expr) => b.eval(`(()=>{const p=globalThis.__EQ_QC_DIAG__?.probe;return p?(${expr}):null})()`);
   const diag = () => b.eval('(()=>{const d=globalThis.__EQ_QC_DIAG__;return d?{created:d.created,disposed:d.disposed,active:d.active,frames:d.frames,listeners:d.listeners}:null})()');
-  const ready = () => h.waitFor("document.querySelector('.unified-qc')?.dataset.qcPhase==='ready'", 60000);
+  // Repair-U2: with an equipment id, also require that equipment's record, so the previous route's still-mounted "ready" viewer is not sampled.
+  const ready = (id) => h.waitFor(`document.querySelector('.unified-qc')?.dataset.qcPhase==='ready'${id ? ` && document.querySelector('.equipment-record-view')?.dataset.equipmentId===${JSON.stringify(id)}` : ''}`, 60000);
   await h.signIn('mgmt', '/eq/fleet'); await h.waitFor("document.querySelector('.equipment-card')");
   check('V0', 'Fleet has zero canvases and no live viewer', await b.eval("document.querySelectorAll('canvas').length===0") && ((await diag())?.active ?? 0) === 0);
   metrics.viewer = { browser: b.browser, renderer: await b.eval("(()=>{const c=document.createElement('canvas').getContext('webgl2');const e=c?.getExtension('WEBGL_debug_renderer_info');return e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):c?.getParameter(c.RENDERER)})()"), viewport: '1920x1080 DPR 1', mode: 'headless=new, ANGLE D3D11' };
@@ -150,7 +151,7 @@ try {
   for (let i = 0; i < 40; i++) {
     const target = i % 2 ? qc2.id : qc1.id;
     await b.eval(`(()=>{history.pushState({},'',${JSON.stringify('/eq-maintenance/eq/equipment/' + target)});dispatchEvent(new PopStateEvent('popstate'))})()`);
-    await ready(); await b.wait(150);
+    await ready(target); await b.wait(150);
     if (i % 5 === 4) { await b.send('HeapProfiler.collectGarbage'); const pm = Object.fromEntries((await b.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value])); cycles.push({ i, ...(await diag()), memory: await probe('p.memory()'), heapMB: +(pm.JSHeapUsedSize / 2 ** 20).toFixed(2), jsListeners: pm.JSEventListeners, nodes: pm.Nodes }); }
   }
   const c0 = cycles[0], cN = cycles.at(-1);

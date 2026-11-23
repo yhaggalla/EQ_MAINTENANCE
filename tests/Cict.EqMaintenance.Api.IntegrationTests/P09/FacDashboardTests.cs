@@ -48,9 +48,12 @@ public sealed class FacDashboardTests(P08BDatabase db) : IClassFixture<P08BDatab
         await f.CreateJobAsync("monthly", name: "P09 etag job"); Assert.Equal(HttpStatusCode.OK, (await Conditional()).StatusCode);
         var newResponse = await f.Api.Get(A + "/fac/dashboard?q=P09%20etag"); etag = newResponse.Raw.Headers.ETag!.ToString();
         db.SetColombo(2026, 11, 23); Assert.Equal(HttpStatusCode.OK, (await Conditional()).StatusCode); db.SetColombo(2026, 11, 22);
-        var access = await f.Api.Ok(f.Api.Get(A + "/admin/access"));
-        await f.Api.Ok(f.Api.Put(A + "/admin/access", new { version = access.GetProperty("version").GetInt64(), changes = new[] { new { roleCode = EqRoles.EqTeam, featureKey = EqFeatures.ExportExcel, isOn = false } }, reason = "P09 ETag access version" }));
-        Assert.Equal(HttpStatusCode.OK, (await Conditional()).StatusCode);
+        try
+        {
+            await SetAccessAsync(f, EqRoles.EqTeam, false, EqFeatures.ExportExcel);
+            Assert.Equal(HttpStatusCode.OK, (await Conditional()).StatusCode);
+        }
+        finally { await SetAccessAsync(f, EqRoles.EqTeam, true, EqFeatures.ExportExcel); }
     }
 
     [Fact]
@@ -93,18 +96,29 @@ public sealed class FacDashboardTests(P08BDatabase db) : IClassFixture<P08BDatab
     {
         var f = await Start(); using var factory = f.Factory;
         var job = await f.CreateJobAsync("monthly", name: "P09 access shown");
-        async Task Set(string role, string feature, bool on) { var m = await f.Api.Ok(f.Api.Get(A + "/admin/access")); await f.Api.Ok(f.Api.Put(A + "/admin/access", new { version = m.GetProperty("version").GetInt64(), changes = new[] { new { roleCode = role, featureKey = feature, isOn = on } }, reason = "P09 authorization test" })); }
-        await Set(EqRoles.Management, EqFeatures.FacJobsView, false);
-        Assert.Equal(HttpStatusCode.OK, (await f.Api.Get($"{A}/fac/jobs/{Fac.Id(job)}", f.Management)).Status);
-        job = await f.JobAsync(Fac.Id(job)); await f.Api.Ok(f.Api.Put($"{A}/fac/jobs/{Fac.Id(job)}/display", new { version = Fac.Version(job), showOnDashboard = false }));
-        Assert.Equal(HttpStatusCode.NotFound, (await f.Api.Get($"{A}/fac/jobs/{Fac.Id(job)}", f.Management)).Status);
-        await Set(EqRoles.Management, EqFeatures.FacDashboardView, false);
-        Assert.Equal(HttpStatusCode.Forbidden, (await f.Api.Get(A + "/fac/dashboard", f.Management)).Status);
-        Assert.Equal(HttpStatusCode.Forbidden, (await f.Api.Get(A + "/fac/photos/11111111-1111-4111-8111-111111111111/content?variant=thumb", f.Management)).Status);
-        await Set(EqRoles.Management, EqFeatures.EqFleetView, false);
-        foreach (var route in new[] { "/fleet", "/equipment/11111111-1111-4111-8111-111111111111", "/equipment/11111111-1111-4111-8111-111111111111/hierarchy", "/equipment/11111111-1111-4111-8111-111111111111/current-state/technical" }) Assert.Equal(HttpStatusCode.Forbidden, (await f.Api.Get(A + route, f.Management)).Status);
-        // Other roles' granted views and server-side write ceilings remain independent.
-        Assert.Equal(HttpStatusCode.OK, (await f.Api.Get(A + "/fac/dashboard", f.EqTeam)).Status);
-        Assert.Equal(HttpStatusCode.Forbidden, (await f.Api.Post(A + "/fac/jobs/11111111-1111-4111-8111-111111111111/hold", new { reason = "No permission" }, asUser: f.Management)).Status);
+        try
+        {
+            await SetAccessAsync(f, EqRoles.Management, false, EqFeatures.FacJobsView);
+            Assert.Equal(HttpStatusCode.OK, (await f.Api.Get($"{A}/fac/jobs/{Fac.Id(job)}", f.Management)).Status);
+            job = await f.JobAsync(Fac.Id(job)); await f.Api.Ok(f.Api.Put($"{A}/fac/jobs/{Fac.Id(job)}/display", new { version = Fac.Version(job), showOnDashboard = false }));
+            Assert.Equal(HttpStatusCode.NotFound, (await f.Api.Get($"{A}/fac/jobs/{Fac.Id(job)}", f.Management)).Status);
+            await SetAccessAsync(f, EqRoles.Management, false, EqFeatures.FacDashboardView);
+            Assert.Equal(HttpStatusCode.Forbidden, (await f.Api.Get(A + "/fac/dashboard", f.Management)).Status);
+            Assert.Equal(HttpStatusCode.Forbidden, (await f.Api.Get(A + "/fac/photos/11111111-1111-4111-8111-111111111111/content?variant=thumb", f.Management)).Status);
+            await SetAccessAsync(f, EqRoles.Management, false, EqFeatures.EqFleetView);
+            foreach (var route in new[] { "/fleet", "/equipment/11111111-1111-4111-8111-111111111111", "/equipment/11111111-1111-4111-8111-111111111111/hierarchy", "/equipment/11111111-1111-4111-8111-111111111111/current-state/technical" }) Assert.Equal(HttpStatusCode.Forbidden, (await f.Api.Get(A + route, f.Management)).Status);
+            // Other roles' granted views and server-side write ceilings remain independent.
+            Assert.Equal(HttpStatusCode.OK, (await f.Api.Get(A + "/fac/dashboard", f.EqTeam)).Status);
+            Assert.Equal(HttpStatusCode.Forbidden, (await f.Api.Post(A + "/fac/jobs/11111111-1111-4111-8111-111111111111/hold", new { reason = "No permission" }, asUser: f.Management)).Status);
+        }
+        finally { await SetAccessAsync(f, EqRoles.Management, true, EqFeatures.FacJobsView, EqFeatures.FacDashboardView, EqFeatures.EqFleetView); }
+    }
+
+    // This class shares a disposable database, so role-wide changes must not leak into another case.
+    private static async Task SetAccessAsync(Fac f, string role, bool enabled, params string[] features)
+    {
+        var access = await f.Api.Ok(f.Api.Get(A + "/admin/access"));
+        var changes = features.Select(feature => new { roleCode = role, featureKey = feature, isOn = enabled }).ToArray();
+        await f.Api.Ok(f.Api.Put(A + "/admin/access", new { version = access.GetProperty("version").GetInt64(), changes, reason = "P09 test access fixture" }));
     }
 }

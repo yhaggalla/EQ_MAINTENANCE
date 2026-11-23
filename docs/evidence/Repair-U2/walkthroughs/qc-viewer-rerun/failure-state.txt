@@ -1,0 +1,69 @@
+http://127.0.0.1:5416/eq-maintenance/eq/equipment/01a209bb-a87f-72be-b62e-83c42dd6b772?view=flat&panel=maintenance
+Skip to content
+CICT
+EQ & FAC Asset Management
+ENGINEERING PORTAL APPLICATION
+EQ
+FAC
+Fleet
+Jobs
+Read-only access
+mgmt (synthetic) · Management
+Portal
+Sign out
+SYN-QC01
+Quay crane
+Ready for OPS
+Synthetic development fixture
+Fleet
+Read-only
+Overall
+Technical
+Area
+Whole crane
+Portal frame
+Fixed rear girder
+Back-reach area (girder tail)
+Boom and forestays
+Trolley rails and catenary trolleys
+A-frame (mast) and backstays
+Machinery house
+Electrical room
+Trolley and operator cabin
+Headblock and spreader
+Gantry bogies, drives and cable reel
+Stairs and elevator (landside leg B)
+Trolley
+M House (Machinery House)
+Gantry
+Boom & Apex
+Open work
+Labels
+Key parts
+Selection
+Selected only
+Fit
+−
++
+Reset
+Full screen
+Legend and model information
+Drag to rotate · right-drag to pan · scroll to zoom · the tree gives the same selection by keyboard
+
+EQUIPMENT
+
+SYN-QC01
+Spare part status
+Projects/Special
+Technical
+2 registered
+0 overdue
+0 due soon
+Trolley wheel WS-B
+02 / 021
+No due date
+Trolley wheel LS-B
+02 / 021
+No due date
+
+Current record updated 24 Nov 2026 00:18 (Asia/Colombo). Work history is available in Jobs.

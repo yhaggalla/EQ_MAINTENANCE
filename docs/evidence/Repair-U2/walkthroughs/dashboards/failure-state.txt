@@ -1,0 +1,66 @@
+Skip to content
+CICT
+EQ & FAC Asset Management
+ENGINEERING PORTAL APPLICATION
+EQ
+FAC
+Fleet
+Jobs
+Read-only access
+mgmt (synthetic) · Management
+Portal
+Sign out
+SYN-QC01
+Quay crane
+Ready for OPS
+Synthetic development fixture
+Fleet
+Read-only
+SYN-QC01
+M House (Machinery House)
+Hoist Drive
+Drum
+Encoder (drum end)
+3D unavailable
+
+No verified model binding. Equipment records remain available.
+
+Select a component under Mechanisms to view its current record.
+
+Encoder (drum end)
+Synthetic P09 motor · No visual binding
+
+PART POSITION
+
+Encoder (drum end)
+Spare part status
+Projects/Special
+Technical
+1 registered
+1 overdue
+0 due soon
+Encoder, main hoist drum end
+01 / 011
+Overdue
+
+Synthetic P09 motor · 01 / 011
+
+Condition
+Replaced
+Item
+Synthetic P09 motor
+Brand
+Synthetic brand
+Model / part no.
+TEST-09
+Serial
+TEST-SERIAL-09
+Replaced
+01 Jan 2020
+Expected life
+12 months (part type default)
+Next predicted replacement
+01 Jan 2021 (2152 d ago)
+History
+
+Current record updated 23 Nov 2026 22:34 (Asia/Colombo). Work history is available in Jobs.

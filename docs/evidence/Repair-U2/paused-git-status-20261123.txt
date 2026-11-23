@@ -1,0 +1,66 @@
+ M docs/API_CONTRACT.md
+ M docs/DATA_CONTRACT.md
+ M docs/DECISIONS.md
+ M docs/UX_SPEC.md
+ M src/Cict.EqMaintenance.Api/Endpoints/WorkEndpoints.cs
+ M src/Cict.EqMaintenance.Api/Program.cs
+ M src/Cict.EqMaintenance.Domain/Parameters/ParameterEntities.cs
+ M src/Cict.EqMaintenance.Infrastructure/Persistence/EqDbContext.Domain.cs
+ M src/Cict.EqMaintenance.Infrastructure/Persistence/Migrations/EqDbContextModelSnapshot.cs
+ M src/eq-web/src/admin/EquipmentPages.tsx
+ M src/eq-web/src/admin/OtherPages.tsx
+ M src/eq-web/src/admin/common.tsx
+ M src/eq-web/src/app/Shell.tsx
+ M src/eq-web/src/app/features.ts
+ M src/eq-web/src/app/routes.tsx
+ M src/eq-web/src/app/shell.test.tsx
+ M src/eq-web/src/fac/FacDashboardPage.tsx
+ M src/eq-web/src/fac/FacJobDetailPage.tsx
+ M src/eq-web/src/fac/FacJobsPage.tsx
+ M src/eq-web/src/fac/fac.test.tsx
+ M src/eq-web/src/fleet/CurrentPanel.tsx
+ M src/eq-web/src/fleet/EquipmentPage.tsx
+ M src/eq-web/src/fleet/FleetPage.tsx
+ M src/eq-web/src/fleet/WorkbookTree.tsx
+ M src/eq-web/src/fleet/common.tsx
+ M src/eq-web/src/fleet/readViews.test.tsx
+ M src/eq-web/src/jobs/JobDetailPage.tsx
+ M src/eq-web/src/jobs/SparePartsPart.tsx
+ M src/eq-web/src/jobs/SpecialJobsPart.tsx
+ M src/eq-web/src/jobs/StatusPart.tsx
+ M src/eq-web/src/jobs/jobs.test.tsx
+ M src/eq-web/src/main.tsx
+ M src/eq-web/src/qc/QcView.tsx
+ M src/eq-web/src/qc/qc.test.tsx
+ M src/eq-web/src/qc/viewerCore.ts
+ M src/eq-web/src/styles/app.css
+ M tests/Cict.EqMaintenance.Api.IntegrationTests/ConfigurationAndStorageTests.cs
+ M tests/Cict.EqMaintenance.Api.IntegrationTests/P06/P06Infrastructure.cs
+ M tests/Cict.EqMaintenance.Api.IntegrationTests/P09/FacDashboardTests.cs
+ M tests/Cict.EqMaintenance.Architecture.Tests/ArchitectureTests.cs
+ M tools/p03/cdp.mjs
+ M tools/p06/admin-walkthrough.mjs
+ M tools/p07/work-walkthrough.mjs
+ M tools/p07b/manual-status-walkthrough.mjs
+ M tools/p08/evidence-walkthrough.mjs
+ M tools/p08b/fac-walkthrough.mjs
+ M tools/p09/dashboard-walkthrough.mjs
+ M tools/p10/viewer-walkthrough.mjs
+ M tools/p11/a11y-audit.mjs
+ M tools/p11/harness.mjs
+ M tools/p11/run-suite.mjs
+?? docs/evidence/Repair-U2/
+?? docs/runs/Repair-U2-20261123-1437.md
+?? docs/runs/Repair-U2-resume-codex-20261123.md
+?? src/Cict.EqMaintenance.Infrastructure/Persistence/Migrations/20261123101518_TechnicalDataRecordedValues.Designer.cs
+?? src/Cict.EqMaintenance.Infrastructure/Persistence/Migrations/20261123101518_TechnicalDataRecordedValues.cs
+?? src/Cict.EqMaintenance.Infrastructure/Work/TechnicalDataWork.cs
+?? src/eq-web/src/jobs/JobDialogs.tsx
+?? src/eq-web/src/jobs/JobsFrame.tsx
+?? src/eq-web/src/jobs/TechnicalPart.tsx
+?? src/eq-web/src/jobs/repairU2.test.tsx
+?? src/eq-web/src/styles/compat.css
+?? src/eq-web/src/styles/u1/
+?? src/eq-web/src/ui/
+?? tests/Cict.EqMaintenance.Api.IntegrationTests/RepairU2/
+?? tools/repair-u2/

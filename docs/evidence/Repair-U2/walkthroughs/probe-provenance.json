@@ -1,0 +1,23 @@
+[
+  {
+    "source": "docs/evidence/R04/repeat-20261123-61sol-093839/drivers/fac.mjs",
+    "sha256": "8babf34d96da8a9db0c368d610130f4404d054c1acd6e8a6fe5906d3993c8003",
+    "copy": "tmp/p11-probes/fac.mjs",
+    "copySha256": "0d44f0235cd336ec9e83a799342bb594b1beaa83ee4bbd5d9e85f0ef6744703c",
+    "changes": "Disposable DB/store prefixes and optional LocalDB instance, host/CLI and webroot paths."
+  },
+  {
+    "source": "docs/evidence/R04/repeat-20261123-61sol-093839/drivers/guards.mjs",
+    "sha256": "8b4faee10179e8f139527d7c69512414df4dc08305bd2d38173fbe3786f5bffd",
+    "copy": "tmp/p11-probes/guards.mjs",
+    "copySha256": "d9b4ffb2cc352d0cb4d39e5c85b59289d03005f7b32e05af8e14469f1d4d0c3f",
+    "changes": "Disposable DB/store prefixes and optional LocalDB instance, host/CLI and webroot paths."
+  },
+  {
+    "source": "docs/evidence/R04/repeat-20261123-61sol-093839/drivers/history-race.mjs",
+    "sha256": "e7f4073df8705ba12b79c4436ba12ff87ba35107708fd70e8219c56e821e368b",
+    "copy": "tmp/p11-probes/history-race.mjs",
+    "copySha256": "0f24f9a979e6afe5f916f0be4b6df3d15f16afa8f93af775406e038fd2ae366d",
+    "changes": "Disposable DB/store prefixes and optional LocalDB instance, host/CLI and webroot paths; Repair-U2 U1-C78 adaptation: per-QC Open in Jobs links read as EQ Team on the Spare part status tab (Management has none, D-357)."
+  }
+]

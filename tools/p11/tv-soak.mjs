@@ -1,3 +1,4 @@
+// Repair-U2: U1 lanes render ol.lane-list plus an inert ol.lane-list.lane-duplicate copy (was .lane-copy).
 // P11 FAC Dashboard TV soak (FDB04, FDB05; AM03 motion; OPS01 freshness). Real EQ host, dedicated disposable LocalDB database,
 // signed-in synthetic Management user (no anonymous URL), 1920x1080 TV mode, hardware-GPU headless Chrome on this machine.
 // For P11_SOAK_SECONDS (default 1920 s, minimum 1800 s) it records, every 30 s after a forced GC: JS heap, DOM nodes, JS listeners,
@@ -45,14 +46,14 @@ try {
     if (elapsed >= nextFrame) { frames.push({ elapsed, ...(await b.eval(FRAME_WINDOW)) }); nextFrame += 120; }
     if (elapsed >= nextChange && changeIdx < jobs.length) {
       const j = (await env.need('mgmt', 'GET', `/fac/jobs/${jobs[changeIdx].id}`)); const c = j.currentCycle ?? j.cycle ?? jobs[changeIdx].currentCycle;
-      const id = jobs[changeIdx].id; const before = await b.eval(`document.querySelector('.lane-copy:not(.lane-duplicate) .dashboard-job[data-job="${id}"]')?.innerText ?? null`);
+      const id = jobs[changeIdx].id; const before = await b.eval(`document.querySelector('.lane-list:not(.lane-duplicate) .dashboard-job[data-job="${id}"]')?.innerText ?? null`);
       const r = await env.api('fac', 'POST', `/fac/jobs/${jobs[changeIdx].id}/progress`, { cycleId: c.id, cycleVersion: c.version, periodStart: c.periodStart, quantity: 1, allDone: false, workDate: colomboToday(), note: 'Synthetic P11 soak update', photoUploadIds: [], confirmCompletion: false, nextDueOn: null });
       changes.push({ elapsed, jobId: id, before, status: r.status, shownAt: null, after: null });
       changeIdx++; nextChange += 300;
     }
     // A change is "shown" once the job's rendered row (group/progress text) differs from what was on screen before the update.
     for (const ch of changes.filter((x) => x.status === 201 && x.shownAt === null)) {
-      const now = await b.eval(`document.querySelector('.lane-copy:not(.lane-duplicate) .dashboard-job[data-job="${ch.jobId}"]')?.innerText ?? null`);
+      const now = await b.eval(`document.querySelector('.lane-list:not(.lane-duplicate) .dashboard-job[data-job="${ch.jobId}"]')?.innerText ?? null`);
       if (now !== null && now !== ch.before) { ch.shownAt = elapsed; ch.after = now.replace(/\s+/g, ' ').slice(0, 160); }
     }
     writeJson(path.join(outDir, 'samples.json'), { samples, frames, changes });

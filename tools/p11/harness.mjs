@@ -13,9 +13,13 @@ import { launch } from '../p03/cdp.mjs';
 
 export const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..');
 const LOCALDB = /^[A-Za-z0-9_.-]{1,64}$/.test(process.env.EQ_LOCALDB_INSTANCE ?? '') ? process.env.EQ_LOCALDB_INSTANCE : 'MSSQLLocalDB';
-const cliDll = path.join(root, 'src', 'Cict.EqMaintenance.AdminCli', 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.AdminCli.dll');
+// Repair-U2: EQ_ARTIFACTS names an isolated `dotnet build --artifacts-path` folder and EQ_WEBROOT an isolated SPA build, so a run
+// never overwrites the binaries or web root of a host the user is running from this repository (D-352).
+const ARTIFACTS = process.env.EQ_ARTIFACTS ? path.resolve(process.env.EQ_ARTIFACTS) : null;
+const cliDll = ARTIFACTS ? path.join(ARTIFACTS, 'bin', 'Cict.EqMaintenance.AdminCli', 'debug', 'Cict.EqMaintenance.AdminCli.dll') : path.join(root, 'src', 'Cict.EqMaintenance.AdminCli', 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.AdminCli.dll');
 const hostDir = path.join(root, 'src', 'Cict.EqMaintenance.Api');
-const hostDll = path.join(hostDir, 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.Api.dll');
+const hostDll = ARTIFACTS ? path.join(ARTIFACTS, 'bin', 'Cict.EqMaintenance.Api', 'debug', 'Cict.EqMaintenance.Api.dll') : path.join(hostDir, 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.Api.dll');
+const webRootEnv = {}; // EQ_WEBROOT: --webroot plus ASPNETCORE_STATICWEBASSETS pointing at no manifest, so Development does not also serve the repository wwwroot
 const b64 = (buf) => Buffer.from(buf).toString('base64url');
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -116,10 +120,10 @@ export async function startEnv({ tag, portalPort, hostPort, hostEnv = {} }) {
   }
 
   async function startHost() {
-    host = spawn('dotnet', [hostDll], { cwd: hostDir, env: { ...process.env, ASPNETCORE_ENVIRONMENT: 'Development', ASPNETCORE_URLS: `http://127.0.0.1:${hostPort}`,
+    host = spawn('dotnet', [hostDll, ...(process.env.EQ_WEBROOT ? ['--webroot', process.env.EQ_WEBROOT] : [])], { cwd: hostDir, env: { ...process.env, ...(process.env.EQ_WEBROOT ? { ASPNETCORE_STATICWEBASSETS: path.join(process.env.EQ_WEBROOT, 'no-static-web-assets.json') } : {}), ASPNETCORE_ENVIRONMENT: 'Development', ASPNETCORE_URLS: `http://127.0.0.1:${hostPort}`,
       ConnectionStrings__EqMaintenance: CONNECTION, EqStorage__RootPath: storage, EqHost__CanonicalOrigin: ORIGIN,
       SharedAuth__Issuer: ORIGIN + '/auth', SharedAuth__JwksAddress: ORIGIN + '/auth/.well-known/jwks.json', SharedAuth__AccessCookieName: 'CictEng.Access.Dev',
-      SharedAuth__AllowInsecureHttpForDevelopment: 'true', EqProvisioning__Enabled: 'true', EqProvisioning__Credential: CREDENTIAL, ...hostEnv }, stdio: ['ignore', 'ignore', 'ignore'] });
+      SharedAuth__AllowInsecureHttpForDevelopment: 'true', EqProvisioning__Enabled: 'true', EqProvisioning__Credential: CREDENTIAL, ...webRootEnv, ...hostEnv }, stdio: ['ignore', 'ignore', 'ignore'] });
     hostExit = null; host.on('exit', (c) => { hostExit = c; });
     for (let i = 0; i < 100; i++) { try { if ((await fetch(`http://127.0.0.1:${hostPort}/eq-maintenance/health/ready`)).status === 200) return true; } catch { /* starting */ } await sleep(500); }
     return false;

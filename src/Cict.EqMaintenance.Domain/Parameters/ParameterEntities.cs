@@ -56,6 +56,8 @@ public static class ParameterBases
     public const string ResolvedConflict = "resolvedConflict";
     public const string AdminEntered = "adminEntered";
     public const string EquipmentOverride = "equipmentOverride";
+    /// <summary>U2-C02: a value recorded by Admin or EQ Team in EQ Jobs > Technical data (D-353). Never a source-conflict decision.</summary>
+    public const string RecordedValue = "recordedValue";
 }
 
 /// <summary>An authorized chosen value; superseded rows are kept with IsCurrent = 0 (DATA_CONTRACT s3.8).</summary>

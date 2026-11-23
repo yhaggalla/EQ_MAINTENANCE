@@ -1,0 +1,7 @@
+PASS D1 Dedicated disposable SQL Server migrated with synthetic EQ fixtures
+PASS H1 Real EQ host ready
+PASS R04-VIS05 A validated draft cannot become active after its model association is removed
+PASS REPAIR-R04-VIS05-PASS After restoring the verified family, activation and its retry return the same binding and supersede the baseline once
+PASS R04-DUE-ORDER Running-hours due date must be after the persisted completion date
+PASS REPAIR-R04-DUE-ORDER-PASS A backdated final update keeps the latest persisted work date and a strictly later successor due date
+6/6 PASS; database dropped: true

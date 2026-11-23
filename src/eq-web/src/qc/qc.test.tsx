@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import type { AdminClient, EqDataSource } from '../api/dataSource';
@@ -167,29 +167,36 @@ describe('QC view in the equipment page', () => {
     });
     const { router } = mount(`/eq/equipment/${E}?view=flat&panel=maintenance`, calls, ['eq.fleet.view', 'eq.jobs.view']);
     await screen.findByLabelText('Search spare parts');
-    const drawer = document.querySelector<HTMLDetailsElement>('.mechanism-drawer')!;
-    expect(drawer.open).toBe(false);
-    drawer.open = true;
+    // U1-C89: Mechanisms starts collapsed behind its toggle.
+    expect((document.getElementById('equipment-mechanisms') as HTMLElement).hidden).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Mechanisms' }));
     const filter = await screen.findByLabelText(/Excel items only/) as HTMLInputElement;
     expect(filter.checked).toBe(true);
     expect(screen.queryByText('Additional Motor B')).toBeNull();
     fireEvent.click(filter);
+    // U1 tree (prototype views-equipment.js): groups stay folded until opened; the twist opens without selecting.
+    const twist = (id: string) => document.querySelector(`[data-node-id="${id}"] > .ti > .twist`) as HTMLElement;
+    fireEvent.click(twist('m-mhouse'));
+    fireEvent.click(twist('g-hoist'));
     expect(screen.getByText('Additional Motor B')).toBeTruthy();
+    expect(router.state.location.search).not.toContain('grp=');
     fireEvent.click(filter);
+    expect(screen.queryByText('Additional Motor B')).toBeNull();
+    expect(screen.getByText('Workbook Motor A')).toBeTruthy();
     fireEvent.click(screen.getByText('Hoist Drive'));
     await screen.findByText('Spare Alpha');
     expect(router.state.location.search).toContain('grp=g-hoist');
     expect(screen.getByRole('navigation', { name: 'Selection breadcrumb' }).textContent).toContain('Hoist Drive');
-    expect(screen.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toMatch(new RegExp(`equipment=${E}$`));
+    expect(screen.getByRole('link', { name: 'Open equipment in Jobs' }).getAttribute('href')).toMatch(new RegExp(`equipment=${E}$`)); // a workbook group opens the equipment (prototype wording)
     fireEvent.change(screen.getByLabelText('Search spare parts'), { target: { value: 'ser-a' } });
     expect(screen.queryByText('Spare Beta')).toBeNull();
     expect(screen.getByText('Spare Alpha')).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Projects/Special' }));
-    fireEvent.change(await screen.findByLabelText('Search projects and special jobs'), { target: { value: 'EQ-02' } });
+    fireEvent.change(await screen.findByLabelText('Search projects/special'), { target: { value: 'EQ-02' } }); // U1-C39: one compact search below the tabs
     expect(screen.queryByText('Inspect couplings')).toBeNull();
     expect(screen.getByText('Change oil')).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Technical' }));
-    fireEvent.change(await screen.findByLabelText('Search technical records'), { target: { value: 'trolley' } });
+    fireEvent.change(await screen.findByLabelText('Search technical data'), { target: { value: 'trolley' } });
     expect(screen.queryByText('Hoist speed')).toBeNull();
     expect(screen.queryByText('Brake motor')).toBeNull();
     expect(screen.getByText('Trolley gauge')).toBeTruthy();
@@ -200,17 +207,41 @@ describe('QC view in the equipment page', () => {
     expect(screen.queryByText('Trolley bearing')).toBeNull();
   });
 
+  it('opens the U1 Details drawer for narrow screens and closes it with Close details or Escape', async () => {
+    // Below 1280 px the U1 stylesheet shows the crane panel only as an open drawer (prototype views-equipment.js "Details").
+    const calls = vi.fn(async (p: string) => get(p)); mount(`/eq/equipment/${E}`, calls);
+    const open = await screen.findByRole('button', { name: 'Details' });
+    const panel = document.getElementById('equipment-details') as HTMLElement;
+    expect(open.getAttribute('aria-controls')).toBe('equipment-details');
+    expect(panel.classList.contains('open')).toBe(false);
+    fireEvent.click(open);
+    expect(panel.classList.contains('open')).toBe(true);
+    expect(open.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Close details' }));
+    expect(panel.classList.contains('open')).toBe(false);
+    expect(document.activeElement).toBe(open);
+    fireEvent.click(open);
+    fireEvent.keyDown(panel, { key: 'Escape' });
+    expect(panel.classList.contains('open')).toBe(false);
+  });
+
   it('without WebGL keeps the tree, breadcrumbs, panel and scoped Jobs/Add-job links usable', async () => {
     const calls = vi.fn(async (p: string) => get(p)); const { router } = mount(`/eq/equipment/${E}?part=${E}-pa`, calls);
     await screen.findByText(/WebGL is unavailable/);
     expect(document.querySelectorAll('canvas').length).toBe(0);
     expect(screen.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toContain(`target=${E}-pa`);
-    expect(screen.getByRole('link', { name: 'Add special job for this part' }).getAttribute('href')).toContain(`part=${E}-pa`);
+    // U1-C21/C51: "Add special job here" in the Projects/Special tab opens the add dialog pre-filled with the selected part.
+    fireEvent.click(screen.getByRole('tab', { name: 'Projects/Special' }));
+    fireEvent.click((await screen.findByText('Add special job here', {}, { timeout: 3000 })).closest('button')!);
+    expect((within(await screen.findByRole('dialog', { name: 'Add special job' })).getByRole('radio', { name: 'Part position' }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
     // Breadcrumb main -> sub -> part; choosing the sub crumb narrows the URL selection to the group (no part kept).
     fireEvent.click(screen.getByRole('button', { name: '011 Hoist drive' }));
     await waitFor(() => expect(router.state.location.search).toContain(`sub=${E}-s011`));
     expect(router.state.location.search).not.toContain('part=');
-    expect(screen.getByRole('link', { name: 'Add special job for this sub mechanism' }).getAttribute('href')).not.toContain('part=');
+    fireEvent.click(screen.getByRole('tab', { name: 'Projects/Special' })); // a new selection reopens the default Spare part status tab
+    fireEvent.click((await screen.findByText('Add special job here', {}, { timeout: 3000 })).closest('button')!);
+    expect((within(await screen.findByRole('dialog', { name: 'Add special job' })).getByRole('radio', { name: 'Submechanism' }) as HTMLInputElement).checked).toBe(true);
     expect(calls.mock.calls.every(([p]) => !p.includes('/history'))).toBe(true);
   });
   it('shows an honest reason for an equipment item without an active binding and never loads a model', async () => {

@@ -4,6 +4,7 @@ import { ApiError } from '../api/errors';
 import type { AdminClient } from '../api/dataSource';
 import { useDataSource } from '../app/DataSourceContext';
 import type { OperationalStatus } from './types';
+import { Icon, StatusBadge as U1StatusBadge } from '../ui/u1';
 
 export function useAdmin(): AdminClient | null {
   return useDataSource().admin ?? null;
@@ -26,33 +27,37 @@ export function ProblemText({ error }: { error: unknown }) {
   const api = error instanceof ApiError ? error : null;
   const fields = api ? Object.entries(api.fieldErrors) : [];
   return (
-    <div className="admin-problem" role="alert">
+    <div className="notice error admin-problem" role="alert">
+      <Icon name="alert" />
+      <div>
       <strong>{api ? api.message : 'The request failed.'}</strong>
       {api && api.code ? <span className="muted"> ({api.code})</span> : null}
       {fields.length > 0 ? (
         <ul>{fields.map(([field, messages]) => <li key={field}><code>{field}</code>: {messages.join(' ')}</li>)}</ul>
       ) : null}
       {api?.correlationId ? <div className="muted">Reference: <code>{api.correlationId}</code></div> : null}
+      </div>
     </div>
   );
 }
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
-    <label className="admin-field">
-      <span className="admin-label">{label}</span>
+    <label className="field admin-field">
+      <span className="label admin-label">{label}</span>
       {children}
-      {hint ? <span className="admin-hint">{hint}</span> : null}
+      {hint ? <span className="hint admin-hint">{hint}</span> : null}
     </label>
   );
 }
 
 export function StatusBadge({ status }: { status: OperationalStatus }) {
-  return <span className={`badge badge-${status}`}>{STATUS_LABEL[status]}</span>;
+  return <U1StatusBadge status={status} />;
 }
 
 export function Pill({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'ok' | 'warn' | 'muted' | 'danger' }) {
-  return <span className={`pill pill-${tone}`}>{children}</span>;
+  const cls = { neutral: 'tag', ok: 'tag green', warn: 'tag gold', muted: 'tag dashed', danger: 'tag red' }[tone];
+  return <span className={`${cls} pill-${tone}`}>{children}</span>;
 }
 
 /**

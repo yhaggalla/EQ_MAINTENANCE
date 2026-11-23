@@ -1,0 +1,15 @@
+PASS D1 Dedicated disposable SQL Server migrated with reference records only
+PASS H1 Real EQ host ready
+PASS E1 Empty real equipment register renders dash ratio and no invented ready records
+PASS E2 Empty FAC Dashboard has no Completed KPI and retains all disciplines from real lists
+PASS F1 Five Fleet KPIs reconcile with actual SQL fixture without open-job multiplication
+PASS F2 Only active isolated cards use 2.5 second background pulse
+PASS F3 Management writer actions absent
+PASS F4 Overdue KPI filters equipment and matching tag
+PASS F5 Fleet filter survives page reload
+PASS F6 1366x768 Fleet has no horizontal overflow
+FAIL F7 Pause stops isolated pulse
+FAIL Q1 Deep link resolves real part identity, Technical panel and scoped Jobs link
+PASS Q2 Mechanisms starts collapsed and no history endpoint is loaded by current tabs
+FAIL X Walkthrough aborted
+11/14 PASS; database dropped: true

@@ -1,0 +1,102 @@
+[
+  {
+    "name": "admin",
+    "command": "node tools/p06/admin-walkthrough.mjs docs/evidence/Repair-U2/walkthroughs/admin",
+    "startedUtc": "2026-11-23T16:58:21.763Z",
+    "finishedUtc": "2026-11-23T16:59:19.032Z",
+    "exit": 0,
+    "pass": 23,
+    "total": 23,
+    "dropped": true
+  },
+  {
+    "name": "eq-work",
+    "command": "node tools/p07/work-walkthrough.mjs docs/evidence/Repair-U2/walkthroughs/eq-work",
+    "startedUtc": "2026-11-23T16:59:19.034Z",
+    "finishedUtc": "2026-11-23T17:00:53.099Z",
+    "exit": 1,
+    "pass": 16,
+    "total": 22,
+    "dropped": true
+  },
+  {
+    "name": "manual-status",
+    "command": "node tools/p07b/manual-status-walkthrough.mjs docs/evidence/Repair-U2/walkthroughs/manual-status",
+    "startedUtc": "2026-11-23T17:00:53.100Z",
+    "finishedUtc": "2026-11-23T17:01:41.371Z",
+    "exit": 0,
+    "pass": 30,
+    "total": 30,
+    "dropped": true
+  },
+  {
+    "name": "files-history",
+    "command": "node tools/p08/evidence-walkthrough.mjs docs/evidence/Repair-U2/walkthroughs/files-history",
+    "startedUtc": "2026-11-23T17:01:41.372Z",
+    "finishedUtc": "2026-11-23T17:02:54.049Z",
+    "exit": 0,
+    "pass": 28,
+    "total": 28,
+    "dropped": true
+  },
+  {
+    "name": "fac",
+    "command": "node tools/p08b/fac-walkthrough.mjs docs/evidence/Repair-U2/walkthroughs/fac",
+    "startedUtc": "2026-11-23T17:02:54.051Z",
+    "finishedUtc": "2026-11-23T17:03:43.761Z",
+    "exit": 1,
+    "pass": 6,
+    "total": 7,
+    "dropped": true
+  },
+  {
+    "name": "dashboards",
+    "command": "node tools/p09/dashboard-walkthrough.mjs docs/evidence/Repair-U2/walkthroughs/dashboards",
+    "startedUtc": "2026-11-23T17:03:43.797Z",
+    "finishedUtc": "2026-11-23T17:04:24.566Z",
+    "exit": 1,
+    "pass": 11,
+    "total": 14,
+    "dropped": true
+  },
+  {
+    "name": "qc-viewer",
+    "command": "node tools/p10/viewer-walkthrough.mjs docs/evidence/Repair-U2/walkthroughs/qc-viewer",
+    "startedUtc": "2026-11-23T17:04:24.567Z",
+    "finishedUtc": "2026-11-23T17:05:35.628Z",
+    "exit": 1,
+    "pass": 12,
+    "total": 14,
+    "dropped": true
+  },
+  {
+    "name": "fac-repairs",
+    "command": "node tmp/p11-probes/fac.mjs docs/evidence/Repair-U2/walkthroughs/fac-repairs",
+    "startedUtc": "2026-11-23T17:05:35.629Z",
+    "finishedUtc": "2026-11-23T17:06:34.156Z",
+    "exit": 0,
+    "pass": 8,
+    "total": 8,
+    "dropped": true
+  },
+  {
+    "name": "guard-repairs",
+    "command": "node tmp/p11-probes/guards.mjs docs/evidence/Repair-U2/walkthroughs/guard-repairs",
+    "startedUtc": "2026-11-23T17:06:34.156Z",
+    "finishedUtc": "2026-11-23T17:07:08.420Z",
+    "exit": 0,
+    "pass": 6,
+    "total": 6,
+    "dropped": true
+  },
+  {
+    "name": "history-race",
+    "command": "node tmp/p11-probes/history-race.mjs docs/evidence/Repair-U2/walkthroughs/history-race",
+    "startedUtc": "2026-11-23T17:07:08.421Z",
+    "finishedUtc": "2026-11-23T17:07:58.122Z",
+    "exit": 1,
+    "pass": 5,
+    "total": 6,
+    "dropped": true
+  }
+]

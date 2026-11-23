@@ -29,6 +29,8 @@ public class P06Database : IAsyncLifetime
 
     private static string FindRoot()
     {
+        // Repair-U2: EQ_REPO_ROOT names the repository when the tests run from an isolated --artifacts-path build outside it.
+        if (Environment.GetEnvironmentVariable("EQ_REPO_ROOT") is { Length: > 0 } explicitRoot && File.Exists(Path.Combine(explicitRoot, "Cict.EqMaintenance.sln"))) return Path.GetFullPath(explicitRoot);
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Cict.EqMaintenance.sln"))) dir = dir.Parent;
         return dir?.FullName ?? throw new InvalidOperationException("Repository root not found.");

@@ -1,0 +1,49 @@
+PASS D1 Dedicated disposable SQL Server migrated with reference records only
+PASS H1 Real EQ host ready
+PASS E1 Empty real equipment register renders dash ratio and no invented ready records
+PASS E2 Empty FAC Dashboard has no Completed KPI and retains all disciplines from real lists
+PASS F1 Five Fleet KPIs reconcile with actual SQL fixture without open-job multiplication
+PASS F2 Only active isolated cards use 2.5 second background pulse
+PASS F3 Management writer actions absent
+PASS F4 Overdue KPI filters equipment and matching tag
+PASS F5 Fleet filter survives page reload
+PASS F6 1366x768 Fleet has no horizontal overflow
+PASS F7 Pause stops isolated pulse
+PASS Q2 Mechanisms starts collapsed and no history endpoint is loaded by current tabs
+PASS Q1 Deep link resolves real part identity and Technical panel; Management gets no crane-panel Jobs link (D-357)
+PASS Q3 Spare line expands into current full record
+PASS Q4 Browser back restores selected technical tab
+PASS Q5-SYN-RTG01 Honest record-first fallback SYN-RTG01
+PASS Q5-SYN-ES01 Honest record-first fallback SYN-ES01
+PASS Q5-SYN-QC03 Honest record-first fallback SYN-QC03
+PASS W1 EQ Team sees authorized writer link
+PASS W2 Concurrent stale status command is rejected
+PASS W3 Omitted and legacy statuses rejected
+PASS W4 Refresh displays successful manual write
+PASS W5 Ready status persists after page reload
+PASS S1 Failed Fleet refresh retains last-good values with visible stale warning
+PASS S2 Obsolete delayed filter request cannot overwrite newer equipment population
+PASS D2 FAC Dashboard reconciles with actual FAC Jobs population
+PASS D3 Three discipline lanes follow contracted row group priority
+PASS D4 Protected proof thumbnail appears and is authenticated
+PASS D5 Lanes move continuously
+PASS D6 Pause freezes lane positions
+PASS D7 Conditional refresh retains lane positions and layout
+PASS D8 Real HTTP ETag returns 304 without response body
+PASS D9 Failed FAC refresh retains lanes, proof and last update warning
+PASS D10 Static alternative removes duplicate moving rows
+PASS D11a Escape closes the FAC filters and returns focus to the toggle
+PASS D11 FAC deep-link population and KPI focus survive reload
+PASS D12 Reduced motion stops continuous movement
+PASS D13 Reduced-motion list flips a page at 8 seconds
+PASS R1 Tablet current panel and collapsed tree fit
+PASS R2 Phone combines lanes without auto-scroll and thumbnails stay protected
+PASS R3 Phone fleet fits
+PASS R4 Existing real FAC phone work form fits
+PASS R5 EQ Team 1366 layout fits
+PASS R6 1366 FAC layout fits
+PASS T3 Fleet TV mode (U1-C28) hides navigation, is read-only, keeps five KPIs and fits 1920x1080 without page scroll
+PASS T4 Escape leaves Fleet TV mode to the normal signed-in page
+PASS T1 Authenticated TV mode hides navigation and enlarges job text
+PASS Z1 No unexpected browser exceptions
+48/48 PASS; database dropped: true

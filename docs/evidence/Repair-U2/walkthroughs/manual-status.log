@@ -1,0 +1,31 @@
+PASS D1 Disposable database with the reference imports and the synthetic fixture set (SYN-QC01/02 with 388 confirmed positions each)
+PASS H1 Unchanged EQ host started against the disposable database (health ready)
+PASS H2 Five synthetic users created through the real provisioning endpoint
+PASS B1 Authenticated status board loads with exactly the retained Jobs tabs
+PASS B2 Manual form has no preselected status
+PASS B3 Switching equipment clears the status choice and reason
+PASS B4 Isolated cannot be saved without a reason
+PASS B5 Explicit Isolated change persists with bound actor, UTC instant, reason and one new event
+PASS B6 Reload retains manual Isolated and Long term isolated EQ category
+PASS B7 Host process restart preserves both equipment states and histories independently
+PASS L/eq/jobs/daily Removed link resolves to a permitted retained view: /eq/jobs/daily
+PASS L/eq/jobs/daily-work Removed link resolves to a permitted retained view: /eq/jobs/daily-work
+PASS L/jobs/daily Removed link resolves to a permitted retained view: /jobs/daily
+PASS L/admin/eq/cmms/mappings Removed link resolves to a permitted retained view: /admin/eq/cmms/mappings
+PASS B8 Admin obsolete connector link resolves to equipment register
+PASS X/cmms/daily-jobs Removed API unavailable: /cmms/daily-jobs
+PASS X/cmms/freshness Removed API unavailable: /cmms/freshness
+PASS X/admin/cmms Removed API unavailable: /admin/cmms
+PASS X/exports/cmms/daily-jobs Removed API unavailable: /exports/cmms/daily-jobs
+PASS X/equipment/01a2095a-c6be-7359-8433-580d68f0bfbd/status/back-to-automatic Removed API unavailable: /equipment/01a2095a-c6be-7359-8433-580d68f0bfbd/status/back-to-automatic
+PASS p07b-management Read-only role has no status action and API refuses the write
+PASS p07b-facteam Read-only role has no status action and API refuses the write
+PASS B9 Only an explicit authorized command restores Ready for OPS
+PASS V/eq/fleet Retained route has no removed controls: /eq/fleet
+PASS V/eq/equipment/01a2095a-c6be-7359-8433-580d68f0bfbd Retained route has no removed controls: /eq/equipment/01a2095a-c6be-7359-8433-580d68f0bfbd
+PASS V/fac/dashboard Retained route has no removed controls: /fac/dashboard
+PASS V/fac/jobs Retained route has no removed controls: /fac/jobs
+PASS V/admin/eq/spare-parts Retained route has no removed controls: /admin/eq/spare-parts
+PASS N1 Browser network across EQ/Admin/FAC contains no CMMS or other external request
+PASS N2 No unexpected browser errors
+30/30 PASS (database dropped: true)

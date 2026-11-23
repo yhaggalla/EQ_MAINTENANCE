@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-11-23T16:51:08.6099715+05:30",
+  "remainingTaskProcesses": [],
+  "listeners": [
+    {
+      "LocalPort": 5310,
+      "OwningProcess": 30976
+    },
+    {
+      "LocalPort": 5180,
+      "OwningProcess": 30900
+    },
+    {
+      "LocalPort": 5174,
+      "OwningProcess": 26608
+    }
+  ],
+  "taskLocalDb": [
+    "Name:               EqU2RepairCodex",
+    "",
+    "Version:            13.0.1601.5",
+    "",
+    "Shared name:        ",
+    "",
+    "Owner:              MSI\\yasas",
+    "",
+    "Auto-create:        No",
+    "",
+    "State:              Stopped",
+    "",
+    "Last start time:    23/11/2026 04:32:13 PM",
+    "",
+    "Instance pipe name: ",
+    ""
+  ],
+  "notes": "Task LocalDB stopped and retained. Scratch preserved. No commit. User preview left running."
+}

@@ -1,0 +1,15 @@
+PASS S1 Registered J526A v1 promoted to protected storage by checksum; repeat promotion is a no-op
+PASS H1 Real EQ host ready
+PASS B1 Admin validate/activate binds SYN-QC01 and SYN-QC02 by exact keys; shared node keys resolve to disjoint equipment-specific positions
+PASS V1 Management opens SYN-QC01: one canvas, model usable from protected same-origin URLs
+PASS V2 Status badge outside the geometry, separate legend for paint/selection/open work, no health score or live telemetry wording
+PASS V4 Embedded GLB decal textures (CICT logo, portal markings, ZPMC plate) decode under the host CSP
+PASS V3 Management has no add-job action in the crane view
+PASS P1 Real pointer pick resolves the hit node to SYN-QC01's own position through the binding
+PASS P2 Breadcrumb shows main -> sub -> part for the picked position
+PASS P3 Keyboard tree selection gives the same persisted identity, highlight and panel as the pick
+PASS G1 Saved catalogue sub scope highlights its bound positions and hotspots, with no part selected
+PASS G2-management Management sees no Open in Jobs link in the crane panel
+FAIL G2 Open in Jobs carries the same direct-and-descendant scope and target
+FAIL X Walkthrough aborted
+12/14 PASS; database dropped: true

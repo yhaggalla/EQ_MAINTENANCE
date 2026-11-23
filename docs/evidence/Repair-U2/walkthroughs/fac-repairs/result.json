@@ -1,0 +1,298 @@
+{
+  "generatedUtc": "2026-11-23T17:06:34.096Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P11R04Fac_20261123170535",
+    "ports": {
+      "portal": 5426,
+      "host": 5427,
+      "cdp": 9386
+    },
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Dedicated disposable SQL Server migrated with synthetic EQ fixtures",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_P11R04Fac_20261123170535"
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "R04-DATE",
+      "name": "A correction cannot leave yesterday work completing today daily cycle",
+      "result": "PASS",
+      "detail": {
+        "status": 422,
+        "jobStatus": "completed",
+        "currentCycle": {
+          "id": "01a2095f-3aa9-7e64-a46d-02210694f6b9",
+          "version": "AAAAAAAAhbg=",
+          "basis": "period",
+          "periodStart": "2026-11-23",
+          "periodEnd": "2026-11-23",
+          "dueOn": "2026-11-23",
+          "dueBasis": "period",
+          "noDueReason": null,
+          "daysOverdue": null,
+          "dueInDays": null,
+          "completedQuantity": 1,
+          "targetQuantity": 1,
+          "progressQuantity": 1,
+          "progressTargetQuantity": 1,
+          "percent": 100,
+          "sequence": 1,
+          "awaitingConfirmation": false
+        },
+        "correctedCycle": {
+          "id": "01a2095f-3aa9-7e64-a46d-02210694f6b9",
+          "sequence": 1,
+          "basis": "period",
+          "periodStart": "2026-11-23",
+          "periodEnd": "2026-11-23",
+          "dueOn": "2026-11-23",
+          "dueBasis": "period",
+          "periodOrDue": "2026-11-23",
+          "completedOn": "2026-11-23",
+          "completedQuantity": 1,
+          "targetQuantity": 1,
+          "workState": "completed",
+          "onTime": "onTime",
+          "lateDays": null,
+          "openedReason": "periodFirstUpdate",
+          "version": "AAAAAAAAhbg="
+        }
+      }
+    },
+    {
+      "id": "R04-DUE",
+      "name": "Admin correction completion preserves running-hours next-due requirement",
+      "result": "PASS",
+      "detail": {
+        "normalStatus": 422,
+        "normalCode": "next_due_required",
+        "correctionStatus": 422,
+        "nextCycle": {
+          "id": "01a2095f-414d-749a-b79b-42bf5410a443",
+          "version": "AAAAAAAAhbw=",
+          "basis": "rolling",
+          "periodStart": null,
+          "periodEnd": null,
+          "dueOn": null,
+          "dueBasis": "none",
+          "noDueReason": "Running hours: the next due date is entered at completion.",
+          "daysOverdue": null,
+          "dueInDays": null,
+          "completedQuantity": 1,
+          "targetQuantity": 2,
+          "progressQuantity": 1,
+          "progressTargetQuantity": 2,
+          "percent": 50,
+          "sequence": 1,
+          "awaitingConfirmation": false
+        }
+      }
+    },
+    {
+      "id": "REPAIR-R04-DUE-UI-REJECT",
+      "name": "The Admin form displays the server refusal for a due date on the effective completion date",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "REPAIR-R04-DUE-UI-PASS",
+      "name": "Admin form saves the audited correction and due date on its successor",
+      "result": "PASS",
+      "detail": {
+        "completion": {
+          "id": "01a2095f-414d-749a-b79b-42bf5410a443",
+          "sequence": 1,
+          "basis": "rolling",
+          "periodStart": null,
+          "periodEnd": null,
+          "dueOn": null,
+          "dueBasis": "none",
+          "periodOrDue": null,
+          "completedOn": "2026-11-23",
+          "completedQuantity": 2,
+          "targetQuantity": 2,
+          "workState": "completed",
+          "onTime": "noDueDate",
+          "lateDays": null,
+          "openedReason": "jobCreated",
+          "version": "AAAAAAAAhcE="
+        },
+        "successor": {
+          "id": "01a2095f-49bc-77d6-a3a3-c7c94d03816c",
+          "version": "AAAAAAAAhcI=",
+          "basis": "rolling",
+          "periodStart": null,
+          "periodEnd": null,
+          "dueOn": "2026-11-24",
+          "dueBasis": "enteredAtCompletion",
+          "noDueReason": null,
+          "daysOverdue": null,
+          "dueInDays": 1,
+          "completedQuantity": 0,
+          "targetQuantity": 2,
+          "progressQuantity": 0,
+          "progressTargetQuantity": 2,
+          "percent": 0,
+          "sequence": 2,
+          "awaitingConfirmation": false
+        }
+      }
+    },
+    {
+      "id": "R04-AM08",
+      "name": "Approved workbook control and scoped current-panel search exist",
+      "result": "PASS",
+      "detail": {
+        "text": "Skip to content\nCICT\nEQ & FAC Asset Management\nENGINEERING PORTAL APPLICATION\nEQ\nFAC\nFleet\nJobs\nRead-only access\nmgmt (synthetic) · Management\nPortal\nSign out\nSYN-QC01\nQuay crane\nReady for OPS\nSynthetic development fixture\nFleet\nRead-only\n3D unavailable\n\nNo verified model binding. Equipment records remain available.\n\nSelect a component under Mechanisms to view its current record.\n\nEQUIPMENT\n\nSYN-QC01\nSpare part status\nProjects/Special\nTechnical\nNo major spare parts in this selection\n\nCurrent record updated 23 Nov 2026 22:35 (Asia/Colombo). Work history is available in Jobs.",
+        "checkboxes": [
+          {
+            "label": "Excel items only (400 of 572)",
+            "checked": true
+          }
+        ],
+        "panelSearchInputs": 1,
+        "tabs": [
+          "Spare part status",
+          "Projects/Special",
+          "Technical"
+        ]
+      }
+    },
+    {
+      "id": "R04-RESTART",
+      "name": "Correction result is persisted across fresh host startup",
+      "result": "PASS",
+      "detail": {
+        "job": {
+          "id": "01a2095f-414d-7ee8-9a2c-3c281b3a3e7f",
+          "number": "FAC-00116",
+          "version": "AAAAAAAAhcM=",
+          "discipline": {
+            "code": "electrical",
+            "name": "Electrical"
+          },
+          "type": {
+            "code": "inspection",
+            "name": "Inspection",
+            "icon": "inspection"
+          },
+          "name": "R04 SYN running-hours correction probe",
+          "frequency": {
+            "code": "running-hours",
+            "label": "Running hours (next due entered at completion)"
+          },
+          "quantity": 2,
+          "kind": "recurring",
+          "pic": null,
+          "mode": null,
+          "state": "active",
+          "status": "pending",
+          "flags": [
+            "dueSoon"
+          ],
+          "holdReason": null,
+          "currentCycle": {
+            "id": "01a2095f-49bc-77d6-a3a3-c7c94d03816c",
+            "version": "AAAAAAAAhcI=",
+            "basis": "rolling",
+            "periodStart": null,
+            "periodEnd": null,
+            "dueOn": "2026-11-24",
+            "dueBasis": "enteredAtCompletion",
+            "noDueReason": null,
+            "daysOverdue": null,
+            "dueInDays": 1,
+            "completedQuantity": 0,
+            "targetQuantity": 2,
+            "progressQuantity": 0,
+            "progressTargetQuantity": 2,
+            "percent": 0,
+            "sequence": 2,
+            "awaitingConfirmation": false
+          },
+          "lastDoneOn": "2026-11-23",
+          "openingLastDoneOn": null,
+          "canEditLastDoneOn": false,
+          "jobPicture": null,
+          "remarks": null,
+          "origin": "user",
+          "sourceRow": null,
+          "sourceSplitIndex": null,
+          "updatedUtc": "2026-11-23T17:06:09.444Z",
+          "statusChangedUtc": "2026-11-23T17:06:09.444Z",
+          "showOnDashboard": true,
+          "doneAction": null,
+          "nextDueRequired": true,
+          "createdByProfileId": "53949f6d-74ff-4aaf-86c4-70f3ae28ea2c",
+          "hasProgress": true
+        },
+        "previousCycles": [
+          {
+            "id": "01a2095f-414d-749a-b79b-42bf5410a443",
+            "sequence": 1,
+            "basis": "rolling",
+            "periodStart": null,
+            "periodEnd": null,
+            "dueOn": null,
+            "dueBasis": "none",
+            "periodOrDue": null,
+            "completedOn": "2026-11-23",
+            "completedQuantity": 2,
+            "targetQuantity": 2,
+            "workState": "completed",
+            "onTime": "noDueDate",
+            "lateDays": null,
+            "openedReason": "jobCreated",
+            "version": "AAAAAAAAhcE="
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,811 @@
+http://127.0.0.1:5428/eq-maintenance/eq/equipment/01a20960-98c5-7876-9fc1-880a02262c17?mode=technical&part=01a20960-992f-7dc0-8db3-cdc7bc0ab214&panel=technical
+Skip to content
+CICT
+EQ & FAC Asset Management
+ENGINEERING PORTAL APPLICATION
+EQ
+FAC
+Fleet
+Jobs
+Read-only access
+mgmt (synthetic) · Management
+Portal
+Sign out
+SYN-QC02
+Quay crane
+Isolated
+Reason: Synthetic fixture: isolated for development testsSynthetic development fixture
+Fleet
+Read-only
+SYN-QC02
+M House (Machinery House)
+Hoist Drive
+Motor
+Motor 2
+Overall
+Technical
+Area
+Whole crane
+Portal frame
+Fixed rear girder
+Back-reach area (girder tail)
+Boom and forestays
+Trolley rails and catenary trolleys
+A-frame (mast) and backstays
+Machinery house
+Electrical room
+Trolley and operator cabin
+Headblock and spreader
+Gantry bogies, drives and cable reel
+Stairs and elevator (landside leg B)
+Motor 2Approx.
+→Trolley
+M House (Machinery House)
+↘Gantry
+→Boom & Apex
+Open work
+Labels
+Key parts
+Selection
+Selected only
+Fit
+−
++
+Reset
+Full screen
+
+Motor 2 · Approximate location (simplified representation) · Location approximate / simplified representation · Source J526A0300 p.1; J526A3000 p.1
+
+Legend and model information
+Drag to rotate · right-drag to pan · scroll to zoom · the tree gives the same selection by keyboard
+
+PART POSITION
+
+Motor 2
+Spare part status
+Projects/Special
+Technical
+Installed item
+
+R04 review item R04-QC02-SERIAL · 1 ea · Brand unknown · Model unknown · R04-QC02-SERIAL
+
+Specifications
+240 items
+SWL under spreader
+65 t · visually_read_from_drawing
+J526A00 p1: 65 t · visually_read_from_drawing
+J526A0300 p1: 65 t · visually_read_from_drawing
+SWL under cargo beam
+75 t · visually_read_from_drawing
+J526A00 p1: 75 t · visually_read_from_drawing
+J526A0300 p1: 75 t · visually_read_from_drawing
+Rail gauge
+30 m · visually_read_from_drawing
+J526A00 p1: 30 m · visually_read_from_drawing
+Outreach
+70 m · visually_read_from_drawing
+J526A00 p1: 70 m · visually_read_from_drawing
+Backreach
+20 m · visually_read_from_drawing
+J526A00 p1: 20 m · visually_read_from_drawing
+Lift height above rail
+45 m · visually_read_from_drawing
+J526A00 p1: 45 m · visually_read_from_drawing
+J526A0300 p1: 45 m · visually_read_from_drawing
+Total lift height
+63 m · Not overall crane height · visually_read_from_drawing
+J526A00 p1: 63 m Not overall crane height · visually_read_from_drawing
+Main hoist speed
+Unresolved m/min · 65 t under spreader · conflictingSources
+J526A00 p1: 75 m/min 65 t under spreader · visually_read_from_drawing
+J526A0300 p1: 75 m/min · visually_read_from_drawing
+Main hoist speed
+90 m/min · 50 t under spreader · visually_read_from_drawing
+J526A00 p1: 90 m/min 50 t under spreader · visually_read_from_drawing
+Main hoist speed
+Unresolved m/min · Empty spreader · conflictingSources
+J526A0300 p1: 180 m/min · visually_read_from_drawing
+J526A00 p1: 180 m/min Empty spreader · visually_read_from_drawing
+Trolley speed
+244 m/min · visually_read_from_drawing
+J526A00 p1: 244 m/min · visually_read_from_drawing
+J526A0400 p1: 244 m/min · visually_read_from_drawing
+Main hoist motor rating
+450 kW · visually_read_from_drawing
+J526A00 p1: 450 kW · visually_read_from_drawing
+J526A0300 p1: 450 kW · visually_read_from_drawing
+Trolley motor rating
+Unresolved kW · conflictingSources
+J526A00 p1: 275 kW · visually_read_from_drawing
+ZPMC-MM-CH1 p3: 275 kW · read_from_manual
+J526A0400 p1: 270 kW · visually_read_from_drawing
+Gantry motor rating
+20 kW · visually_read_from_drawing
+J526A00 p1: 20 kW · visually_read_from_drawing
+Boom hoist motor rating
+375 kW · visually_read_from_drawing
+J526A0500 p1: 375 kW · visually_read_from_drawing
+J526A00 p1: 375 kW · visually_read_from_drawing
+Rail type
+QU120 · visually_read_from_drawing
+J526A00 p1: QU120 · visually_read_from_drawing
+Incoming supply voltage
+11 kV · +/-10%; 3-phase · visually_read_from_drawing
+J526A00 p1: 11 kV +/-10%; 3-phase · visually_read_from_drawing
+Incoming supply frequency
+50 Hz · +/-2% · visually_read_from_drawing
+J526A00 p1: 50 Hz +/-2% · visually_read_from_drawing
+Gantry speed
+Unresolved m/min · conflictingSources
+J526A0600 p1: 45.5 m/min · unresolved_source_conflict
+J526A00 p1: 46 m/min · unresolved_source_conflict
+Boom hoisting time
+Unresolved min · 0 to 80 degrees · conflictingSources
+J526A00 p1: 5 min 0 to 80 degrees · visually_read_from_drawing
+J526A0500 p1: 5 min · visually_read_from_drawing
+Lift height below rail
+18 m · visually_read_from_drawing
+J526A0300 p1: 18 m · visually_read_from_drawing
+Machinery-house service crane capacity
+Unresolved t · conflictingSources
+J526A1600 p1: 10 t · visually_read_from_drawing
+ZPMC-MM-CH1 p29: 12 t · read_from_manual
+Trolley acceleration time
+5 s · read_from_manual
+ZPMC-MM-CH1 p3: 5 s · read_from_manual
+Size
+18200 x 10500 (11500 with the 1000 seaside walkway); walls 5100 high · visually_read_from_drawing
+J526A3000 p1: 18200 x 10500 (11500 with the 1000 seaside walkway); walls 5100 high · visually_read_from_drawing
+Structure weight
+33368 kg per set (house structure 23587 kg, electrical room 2425 kg) · visually_read_from_drawing
+J526A3000 p2: 33368 kg per set (house structure 23587 kg, electrical room 2425 kg) · visually_read_from_drawing
+Main transformer
+2200 W x 1450 D x 2294 H · visually_read_from_drawing
+J526A3000 p1: 2200 W x 1450 D x 2294 H · visually_read_from_drawing
+Auxiliary transformer
+1500 W x 1200 D x 1650 H · visually_read_from_drawing
+J526A3000 p1: 1500 W x 1200 D x 1650 H · visually_read_from_drawing
+HV switchgear
+1950 W x 1500 D x 2300 H · visually_read_from_drawing
+J526A3000 p1: 1950 W x 1500 D x 2300 H · visually_read_from_drawing
+Outdoor A/C units
+7 (B1-B7) outside the electrical-room end wall · visually_read_from_drawing
+J526A3000 p1: 7 (B1-B7) outside the electrical-room end wall · visually_read_from_drawing
+Service hatch
+3575 x 2000 floor opening for the service crane · visually_read_from_drawing
+J526A3000 p1: 3575 x 2000 floor opening for the service crane · visually_read_from_drawing
+Fittings
+Exhaust fans 2; tool lockers LK120/40 2; work bench WB150/75; welding machine ZEXI-500 (380 V, 25 m cable); rubber mat 22 m2 · visually_read_from_drawing
+J526A3000 p2: Exhaust fans 2; tool lockers LK120/40 2; work bench WB150/75; welding machine ZEXI-500 (380 V, 25 m cable); rubber mat 22 m2 · visually_read_from_drawing
+Fire extinguishers
+CO2 MTZ2 x 2 and MTZ5 x 3, with supports · visually_read_from_drawing
+J526A3000 p2: CO2 MTZ2 x 2 and MTZ5 x 3, with supports · visually_read_from_drawing
+Main drives inside
+Main hoist, boom hoist and trolley drive (gantry drives are on the bogies) · read_from_manual
+ZPMC-MM-CH1 p5: Main hoist, boom hoist and trolley drive (gantry drives are on the bogies) · read_from_manual
+Motors
+Yaskawa BDK-1KMU, 2 motors, 750 / 1800 rpm · visually_read_from_drawing
+J526A0300 p1: Yaskawa BDK-1KMU, 2 motors, 750 / 1800 rpm · visually_read_from_drawing
+Reducer
+SEW ML3PSF130E-1600, ratio 18.551; rated output 2 x 212.6 kNm · visually_read_from_drawing
+J526A0300 p1: SEW ML3PSF130E-1600, ratio 18.551; rated output 2 x 212.6 kNm · visually_read_from_drawing
+High-speed brake
+ZPMC YP41-Ed4500-80-900x30, rated and set 23000 Nm, disc dia 900 · visually_read_from_drawing
+J526A0300 p1: ZPMC YP41-Ed4500-80-900x30, rated and set 23000 Nm, disc dia 900 · visually_read_from_drawing
+Low-speed (drum) brake
+ZPMC SB315, 2 x 254520 Nm, disc dia 2300 · visually_read_from_drawing
+J526A0300 p1: ZPMC SB315, 2 x 254520 Nm, disc dia 2300 · visually_read_from_drawing
+High-speed coupling
+KTR AFN SB160-900x30, 19200 Nm rated, 38400 Nm braking · visually_read_from_drawing
+J526A0300 p1: KTR AFN SB160-900x30, 19200 Nm rated, 38400 Nm braking · visually_read_from_drawing
+Drum coupling
+ZPMC DC08B, 315 kNm · visually_read_from_drawing
+J526A0300 p1: ZPMC DC08B, 315 kNm · visually_read_from_drawing
+Wire rope
+IWRC 6xWS(36)-B dia 31.5, breaking strength 672 kN · visually_read_from_drawing
+J526A0300 p1: IWRC 6xWS(36)-B dia 31.5, breaking strength 672 kN · visually_read_from_drawing
+Drum
+Dia 1180, length 3616; 4208 from the reducer centre to the drum end · visually_read_from_drawing
+J526A0300 p1: Dia 1180, length 3616; 4208 from the reducer centre to the drum end · visually_read_from_drawing
+Dead wraps
+2 clamped + 3 unclamped full wraps at the lowest spreader position; 1 empty groove at the highest · visually_read_from_drawing
+J526A0300 p1: 2 clamped + 3 unclamped full wraps at the lowest spreader position; 1 empty groove at the highest · visually_read_from_drawing
+Alignment
+Motor / reducer angle < 2 deg, radial < 0.05 mm; drum / reducer angle < 10 min · visually_read_from_drawing
+J526A0300 p1: Motor / reducer angle < 2 deg, radial < 0.05 mm; drum / reducer angle < 10 min · visually_read_from_drawing
+Limit devices
+Cam limit switch, encoder and over-speed switch (110 %) at the drum end; brake released / hand-release switches · read_from_manual
+ZPMC-MM-CH1 p8: Cam limit switch, encoder and over-speed switch (110 %) at the drum end; brake released / hand-release switches · read_from_manual
+Gear oil
+Hoist reducer: first change 500-800 h, then yearly; drum couplings and bearings Shell Alvania EP2 · read_from_manual
+ZPMC-MM-CH2 p24: Hoist reducer: first change 500-800 h, then yearly; drum couplings and bearings Shell Alvania EP2 · read_from_manual
+Motor
+Yaskawa BDK-1KMU, 1750 rpm · visually_read_from_drawing
+J526A0500 p1: Yaskawa BDK-1KMU, 1750 rpm · visually_read_from_drawing
+Reducer
+SEW ML4PSF120X, ratio 100.56 · visually_read_from_drawing
+J526A0500 p1: SEW ML4PSF120X, ratio 100.56 · visually_read_from_drawing
+Motor coupling
+KTR AFN SB100-560x30, 4950 Nm · visually_read_from_drawing
+J526A0500 p1: KTR AFN SB100-560x30, 4950 Nm · visually_read_from_drawing
+Drum coupling
+ZPMC DC10B, 560 kNm · visually_read_from_drawing
+J526A0500 p1: ZPMC DC10B, 560 kNm · visually_read_from_drawing
+Wire rope
+IWRC 6xP.WS(36) dia 35.5-B (Toyko), breaking strength 975 kN · visually_read_from_drawing
+J526A0500 p1: IWRC 6xP.WS(36) dia 35.5-B (Toyko), breaking strength 975 kN · visually_read_from_drawing
+Motor brake
+ZPMC YP31-ED2000-560x30, 5750 Nm brake / 5100 Nm setting · visually_read_from_drawing
+J526A0500 p1: ZPMC YP31-ED2000-560x30, 5750 Nm brake / 5100 Nm setting · visually_read_from_drawing
+Drum brake
+ZPMC SB315-2300x36, 2 x 254.52 kNm · visually_read_from_drawing
+J526A0500 p1: ZPMC SB315-2300x36, 2 x 254.52 kNm · visually_read_from_drawing
+Drum
+Dia 1530 · visually_read_from_drawing
+J526A0500 p1: Dia 1530 · visually_read_from_drawing
+Assembly weight
+24644 kg · visually_read_from_drawing
+J526A0500 p1: 24644 kg · visually_read_from_drawing
+Boom positions
+Level (working) and 80 deg maintenance, latched by 2 stowage pins · read_from_manual
+ZPMC-MM-CH1 p27: Level (working) and 80 deg maintenance, latched by 2 stowage pins · read_from_manual
+Gear oil
+Boom hoist reducer: first change 500-800 h, then yearly · read_from_manual
+ZPMC-MM-CH2 p24: Boom hoist reducer: first change 500-800 h, then yearly · read_from_manual
+Motor
+Yaskawa BDK-1KMU, 1750 rpm · visually_read_from_drawing
+J526A0400 p1: Yaskawa BDK-1KMU, 1750 rpm · visually_read_from_drawing
+Gear box
+ZPMC FH955.21.A6A-00, ratio 20.702 · visually_read_from_drawing
+J526A0400 p1: ZPMC FH955.21.A6A-00, ratio 20.702 · visually_read_from_drawing
+High-speed brake
+ZPMC YP31-1250-560X30, 3550 Nm brake / 2800 Nm setting · visually_read_from_drawing
+J526A0400 p1: ZPMC YP31-1250-560X30, 3550 Nm brake / 2800 Nm setting · visually_read_from_drawing
+High-speed coupling
+ZPMC MLPK10-560x30, 5000 Nm · visually_read_from_drawing
+J526A0400 p1: ZPMC MLPK10-560x30, 5000 Nm · visually_read_from_drawing
+Drum coupling
+ZPMC DC05B, 90 kNm · visually_read_from_drawing
+J526A0400 p1: ZPMC DC05B, 90 kNm · visually_read_from_drawing
+Wire rope
+Dia 25 · visually_read_from_drawing
+J526A0400 p1: Dia 25 · visually_read_from_drawing
+Drum
+Dia 920; 54 x 28 = 1512 grooved length each rope · visually_read_from_drawing
+J526A0400 p1: Dia 920; 54 x 28 = 1512 grooved length each rope · visually_read_from_drawing
+Dead wraps
+2 clamped + 3 unclamped full wraps at outreach / backreach; 2 empty grooves between the two ropes · visually_read_from_drawing
+J526A0400 p1: 2 clamped + 3 unclamped full wraps at outreach / backreach; 2 empty grooves between the two ropes · visually_read_from_drawing
+Assembly weight
+10059 kg · visually_read_from_drawing
+J526A0400 p1: 10059 kg · visually_read_from_drawing
+Gear oil
+VG320; first change 400 h, then 5000 h or 2 years · read_from_manual
+ZPMC-MM-CH2 p24: VG320; first change 400 h, then 5000 h or 2 years · read_from_manual
+Hoist / boom emergency motor
+37 kW, 1480 rpm · visually_read_from_drawing
+J526A1400 p1: 37 kW, 1480 rpm · visually_read_from_drawing
+Hoist / boom emergency reducer
+FH220.31.G1A-00, ratio 30.852 · visually_read_from_drawing
+J526A1400 p1: FH220.31.G1A-00, ratio 30.852 · visually_read_from_drawing
+Main hoist emergency
+Chain wheels 17 / 35; 2.35 m/min at 65 t · visually_read_from_drawing
+J526A1400 p1: Chain wheels 17 / 35; 2.35 m/min at 65 t · visually_read_from_drawing
+Boom hoist emergency
+Chain wheels 17 / 25; boom hoist time 76.47 min · visually_read_from_drawing
+J526A1400 p1: Chain wheels 17 / 25; boom hoist time 76.47 min · visually_read_from_drawing
+Trolley emergency motor
+5 kW, 1500 rpm · visually_read_from_drawing
+J526A1400 p1: 5 kW, 1500 rpm · visually_read_from_drawing
+Trolley emergency reducer
+FNS165.40.G1A-00, ratio 39.988; chain wheels 15 / 20; 3.93 m/min · visually_read_from_drawing
+J526A1400 p1: FNS165.40.G1A-00, ratio 39.988; chain wheels 15 / 20; 3.93 m/min · visually_read_from_drawing
+Use
+When not in use, kept on top of the main hoist and boom hoist reducers; moved to the boom hoist and chained to the drive when needed; chains kept in the steel bucket (B24) · visually_read_from_drawing
+J526A1400 p1: When not in use, kept on top of the main hoist and boom hoist reducers; moved to the boom hoist and chained to the drive when needed; chains kept in the steel bucket (B24) · visually_read_from_drawing
+Shore power
+Can run on shore power if HV power is lost · read_from_manual
+ZPMC-MM-CH1 p6: Can run on shore power if HV power is lost · read_from_manual
+System weight
+1286.4 kg · visually_read_from_drawing
+J526A1400 p1: 1286.4 kg · visually_read_from_drawing
+Gear oil
+Emergency reducers VG220; first change 400 h, then 5000 h or 2 years · read_from_manual
+ZPMC-MM-CH2 p24: Emergency reducers VG220; first change 400 h, then 5000 h or 2 years · read_from_manual
+Driving machines
+WRR04A-J526A x 2 (2020.8 kg); feed and take-up reels · visually_read_from_drawing
+J526A1500 p1: WRR04A-J526A x 2 (2020.8 kg); feed and take-up reels · visually_read_from_drawing
+Motor
+5.5 kW, 1500 rpm · visually_read_from_drawing
+J526A1500 p1: 5.5 kW, 1500 rpm · visually_read_from_drawing
+Reducer
+XWEJC5.5-8190B-187, ratio 187, 5.5 kW · visually_read_from_drawing
+J526A1500 p1: XWEJC5.5-8190B-187, ratio 187, 5.5 kW · visually_read_from_drawing
+Drum speed
+8.02 rpm · visually_read_from_drawing
+J526A1500 p1: 8.02 rpm · visually_read_from_drawing
+Other parts
+Guide sheaves WRRA02 x 2, re-reeving rollers WRRA01a x 4, platform J526A1502, supports J526A1501, special sheaves ZYHCK1-2.5 x 2 · visually_read_from_drawing
+J526A1500 p1: Guide sheaves WRRA02 x 2, re-reeving rollers WRRA01a x 4, platform J526A1502, supports J526A1501, special sheaves ZYHCK1-2.5 x 2 · visually_read_from_drawing
+Ropes served
+Main hoist, boom hoist, trolley and catenary trolley ropes · visually_read_from_drawing
+J526A1500 p1: Main hoist, boom hoist, trolley and catenary trolley ropes · visually_read_from_drawing
+System weight
+4930 kg · visually_read_from_drawing
+J526A1500 p1: 4930 kg · visually_read_from_drawing
+Lubrication
+Reducer VG220, replace every 4 years; drum sliding bearings and roller bearings Alvania EP2 · read_from_manual
+ZPMC-MM-CH2 p24: Reducer VG220, replace every 4 years; drum sliding bearings and roller bearings Alvania EP2 · read_from_manual
+Power supply
+3 phase 400 V 50 Hz · visually_read_from_drawing
+J526A1600 p1: 3 phase 400 V 50 Hz · visually_read_from_drawing
+Hoisting
+6 / 12 m/min, 57.5 m lift; motor QADEJ200L8-4, 8 / 14 kW x 2, 740 / 1480 rpm; ratio 75.35 (QBL120D) · visually_read_from_drawing
+J526A1600 p1: 6 / 12 m/min, 57.5 m lift; motor QADEJ200L8-4, 8 / 14 kW x 2, 740 / 1480 rpm; ratio 75.35 (QBL120D) · visually_read_from_drawing
+Hoist rope
+18x19+FC-16-1770, 243 m; drum dia 400 · visually_read_from_drawing
+J526A1600 p1: 18x19+FC-16-1770, 243 m; drum dia 400 · visually_read_from_drawing
+Traverse
+12.4 m/min; wheel dia 200; MQAEJ80M4A 0.55 kW x 2, 1400 rpm; ratio 71 (QS06-71-A) · visually_read_from_drawing
+J526A1600 p1: 12.4 m/min; wheel dia 200; MQAEJ80M4A 0.55 kW x 2, 1400 rpm; ratio 71 (QS06-71-A) · visually_read_from_drawing
+Long travel
+13.8 m/min; wheel dia 250; MQAEJ80M4B 0.75 kW x 2, 1405 rpm; ratio 80 (QS08-80-A) · visually_read_from_drawing
+J526A1600 p1: 13.8 m/min; wheel dia 250; MQAEJ80M4B 0.75 kW x 2, 1405 rpm; ratio 80 (QS08-80-A) · visually_read_from_drawing
+Max wheel load
+92.2 kN · visually_read_from_drawing
+J526A1600 p1: 92.2 kN · visually_read_from_drawing
+Span / runway
+Span 9740 +/-2; runway 16000 · visually_read_from_drawing
+J526A1600 p1: Span 9740 +/-2; runway 16000 · visually_read_from_drawing
+Weight
+7509 kg · visually_read_from_drawing
+J526A1600 p1: 7509 kg · visually_read_from_drawing
+Main pipe
+DN25 galvanised, laid at 0.8-1 % slope with a drain valve at the lowest point · visually_read_from_drawing
+J526A7000 p1: DN25 galvanised, laid at 0.8-1 % slope with a drain valve at the lowest point · visually_read_from_drawing
+Outlets
+1 boom tip; 2 boom hoist sheaves on the boom; 3 A-frame; 4 boom hinge; 5 trolley stowed position; 6 machinery house; 7 backreach area; 8 landside and 9 seaside at dock level · visually_read_from_drawing
+J526A7000 p1: 1 boom tip; 2 boom hoist sheaves on the boom; 3 A-frame; 4 boom hinge; 5 trolley stowed position; 6 machinery house; 7 backreach area; 8 landside and 9 seaside at dock level · visually_read_from_drawing
+Leak test
+Pressure drop no more than 0.05-0.1 MPa after 2 h · visually_read_from_drawing
+J526A7000 p1: Pressure drop no more than 0.05-0.1 MPa after 2 h · visually_read_from_drawing
+Hose
+Flexible link F at the boom / girder joint; hose reel and blow gun at the compressor · visually_read_from_drawing
+J526A7000 p1: Flexible link F at the boom / girder joint; hose reel and blow gun at the compressor · visually_read_from_drawing
+System weight
+About 1420 kg (item 1 ACS-5 assembly at outlet E, 380 kg) · visually_read_from_drawing
+J526A7000 p1: About 1420 kg (item 1 ACS-5 assembly at outlet E, 380 kg) · visually_read_from_drawing
+Compressor model
+Not given on the sheet · visually_read_from_drawing
+J526A7000 p1: Not given on the sheet · visually_read_from_drawing
+Systems
+One unit for the main hoist and boom hoist emergency (drum) disc brakes · read_from_manual
+ZPMC-MM-CH5 p18: One unit for the main hoist and boom hoist emergency (drum) disc brakes · read_from_manual
+Brake principle
+Spring applied, hydraulically released; air vented through the test coupling · read_from_manual
+ZPMC-MM-CH5 p18: Spring applied, hydraulically released; air vented through the test coupling · read_from_manual
+Manual release
+Close the shut-off valves, open the bypass and pump the hand pump to working pressure · read_from_manual
+ZPMC-MM-CH5 p18: Close the shut-off valves, open the bypass and pump the hand pump to working pressure · read_from_manual
+Pressure control
+Relief valve for overload; pressure relay; shut-off valve open only when changing oil or adjusting · read_from_manual
+ZPMC-MM-CH5 p18: Relief valve for overload; pressure relay; shut-off valve open only when changing oil or adjusting · read_from_manual
+Type
+Single 20 / 40 / 45 ft and twin-20 ft telescopic spreader (STS45 on the model; its drawing and manual are not supplied) · read_from_manual
+ZPMC-MM-CH1 p3: Single 20 / 40 / 45 ft and twin-20 ft telescopic spreader (STS45 on the model; its drawing and manual are not supplied) · read_from_manual
+Rated load
+50 t in single 40 ft mode; twin-20 2 x 32.5 t · visually_read_from_drawing
+ZPMC-MM-CH1 p3: 50 t in single 40 ft mode; twin-20 2 x 32.5 t · visually_read_from_drawing
+Twin-20 gap
+Two 20 ft containers up to 1.6 m apart · read_from_manual
+ZPMC-MM-CH1 p3: Two 20 ft containers up to 1.6 m apart · read_from_manual
+Trim / list / skew
++/-5 deg / +/-3 deg / +/-5 deg (done by the back-reach cylinders) · read_from_manual
+ZPMC-MM-CH1 p3: +/-5 deg / +/-3 deg / +/-5 deg (done by the back-reach cylinders) · read_from_manual
+Operating modes
+Container, cargo (hook beam) and reeve · read_from_manual
+ZPMC-MM-CH1 p8: Container, cargo (hook beam) and reeve · read_from_manual
+Slack-rope protection
+Lowering stops when all landed proximity switches at the twistlocks are made · read_from_manual
+ZPMC-MM-CH1 p8: Lowering stops when all landed proximity switches at the twistlocks are made · read_from_manual
+Spreader cable
+Tratos Tratosmart 0.6 / 1 kV, 30 x 2.5 mm2, dia 34.2, 1.60 kg/m, allowable tension 1125 N · read_from_manual
+CAVOTEC-SC-121216-ME2a p7: Tratos Tratosmart 0.6 / 1 kV, 30 x 2.5 mm2, dia 34.2, 1.60 kg/m, allowable tension 1125 N · read_from_manual
+Routine checks
+Headblock lock pins, weld cracks, telescopic slide lubrication, twistlock and locknut condition, limit plates and signals, cable damage, twistlock head wear, guide plates, hydraulic leaks and tank level · read_from_manual
+ZPMC-MM-CH2 p36: Headblock lock pins, weld cracks, telescopic slide lubrication, twistlock and locknut condition, limit plates and signals, cable damage, twistlock head wear, guide plates, hydraulic leaks and tank level · read_from_manual
+Spreader trailer
+DT1500F; cradles 1300 apart · visually_read_from_drawing
+DT1500F p1: DT1500F; cradles 1300 apart · visually_read_from_drawing
+Over-height adapter
+Self-latching, for open-top and flat-rack loads · read_from_manual
+ZPMC-MM-CH1 p33: Self-latching, for open-top and flat-rack loads · read_from_manual
+Weight
+3250 kg · visually_read_from_drawing
+J526A1200 p1: 3250 kg · visually_read_from_drawing
+Main dimensions
+Sheave span 5200 +/-2; overall 5440 (5521 over the guards); width 2090; height 1670 · visually_read_from_drawing
+J526A1200 p1: Sheave span 5200 +/-2; overall 5440 (5521 over the guards); width 2090; height 1670 · visually_read_from_drawing
+Sheaves
+4 x ZT2-013069, dia 1000 / groove dia 900 (165 kg each), 1010 +/-0.5 apart in each box · visually_read_from_drawing
+J526A1200 p1: 4 x ZT2-013069, dia 1000 / groove dia 900 (165 kg each), 1010 +/-0.5 apart in each box · visually_read_from_drawing
+Sheave bearings
+SKF NJ232EC, 160 x 290 x 48, 8 off · visually_read_from_drawing
+J526A1200 p1: SKF NJ232EC, 160 x 290 x 48, 8 off · visually_read_from_drawing
+Twistlocks
+Twistlock mechanism J526A1205 x 2; twistlocks dia 140 at 950 +/-0.5 · visually_read_from_drawing
+J526A1200 p1: Twistlock mechanism J526A1205 x 2; twistlocks dia 140 at 950 +/-0.5 · visually_read_from_drawing
+Electrical
+Junction box D00100, socket box DH0100A, cable attachment (Cavotec), slack-rope limit switches x 2 · visually_read_from_drawing
+J526A1200 p1: Junction box D00100, socket box DH0100A, cable attachment (Cavotec), slack-rope limit switches x 2 · visually_read_from_drawing
+Sheave guard
+3 mm clearance between guard and sheave after assembly · visually_read_from_drawing
+J526A1200 p1: 3 mm clearance between guard and sheave after assembly · visually_read_from_drawing
+Bolt torques
+M16 10.9 (B13) 260 Nm; M8 (B8) 5 Nm; B1 / B2 25 Nm · visually_read_from_drawing
+J526A1200 p1: M16 10.9 (B13) 260 Nm; M8 (B8) 5 Nm; B1 / B2 25 Nm · visually_read_from_drawing
+Rope groove
+Radius 17 for rope dia 31.5-32 · visually_read_from_drawing
+ZT2-013069 p1: Radius 17 for rope dia 31.5-32 · visually_read_from_drawing
+Connection
+Pins to the spreader or hook beam, engagement monitored by proximity switches · read_from_manual
+ZPMC-MM-CH1 p32: Pins to the spreader or hook beam, engagement monitored by proximity switches · read_from_manual
+Dimensions
+Length 5480; pin span 5200 +/-2; width 1230 (pins 950 +/-1); height 1532 · visually_read_from_drawing
+J526A1300 p1: Length 5480; pin span 5200 +/-2; width 1230 (pins 950 +/-1); height 1532 · visually_read_from_drawing
+Hook
+Hook assembly B00200 (450 kg), swivel single hook, Tr125x14 thread · visually_read_from_drawing
+J526A1300 p1: Hook assembly B00200 (450 kg), swivel single hook, Tr125x14 thread · visually_read_from_drawing
+Weight
+2650 kg · visually_read_from_drawing
+J526A1300 p1: 2650 kg · visually_read_from_drawing
+Type
+Rope-towed trolley with operator cab on the landside · read_from_manual
+ZPMC-MM-CH1 p24: Rope-towed trolley with operator cab on the landside · read_from_manual
+Weight
+24 t · read_from_manual
+ZPMC-MM-CH1 p3: 24 t · read_from_manual
+Rail gauge / wheel base
+6.3 m / 4.44 m (axles 2370 + 2070 from the hoist centre) · visually_read_from_drawing
+ZPMC-MM-CH1 p3: 6.3 m / 4.44 m (axles 2370 + 2070 from the hoist centre) · visually_read_from_drawing
+Wheels
+4 x dia 630, one per corner, spherical bearing in split pillow blocks · read_from_manual
+ZPMC-MM-CH1 p3: 4 x dia 630, one per corner, spherical bearing in split pillow blocks · read_from_manual
+Main hoist sheaves
+8 on 4 shafts, dia 1000 / groove dia 900 · visually_read_from_drawing
+J526A0200 p1: 8 on 4 shafts, dia 1000 / groove dia 900 · visually_read_from_drawing
+Rope equalizer sheaves
+4 x dia 640 / 550 · visually_read_from_drawing
+J526A0200 p1: 4 x dia 640 / 550 · visually_read_from_drawing
+Buffers
+4 pneumatic-hydraulic buffers BQD140, 400 long · visually_read_from_drawing
+J526A0200 p1: 4 pneumatic-hydraulic buffers BQD140, 400 long · visually_read_from_drawing
+Rope clamp bolts
+M24 8.8, 420 Nm (also rope clips on the drum) · read_from_manual
+ZPMC-MM-CH4 p41: M24 8.8, 420 Nm (also rope clips on the drum) · read_from_manual
+Interlocks
+Cab access gates (portal and trolley), trolley rope tension limits, boom position, park position, sill-beam protection · read_from_manual
+ZPMC-MM-CH1 p20: Cab access gates (portal and trolley), trolley rope tension limits, boom position, park position, sill-beam protection · read_from_manual
+Hoist over-travel
+Weight-operated lever switch under the trolley frame with the cam switch · read_from_manual
+ZPMC-MM-CH1 p10: Weight-operated lever switch under the trolley frame with the cam switch · read_from_manual
+Lubrication
+Wheel bearings 4, hoist sheave bearings 8, towed sheave bearings 4, hoist and trolley rope rollers 8 each: Shell Alvania EP2 · read_from_manual
+ZPMC-MM-CH2 p24: Wheel bearings 4, hoist sheave bearings 8, towed sheave bearings 4, hoist and trolley rope rollers 8 each: Shell Alvania EP2 · read_from_manual
+Size
+630 x 75 (tread dia 630, flange dia 680, tread width 100 for the 75 rail head) · visually_read_from_drawing
+ZT2-015022 p1: 630 x 75 (tread dia 630, flange dia 680, tread width 100 for the 75 rail head) · visually_read_from_drawing
+Hub
+Bore dia 270 J7; hub width 166 +/-0.1; rim 152 +/-0.1 · visually_read_from_drawing
+ZT2-015022 p1: Bore dia 270 J7; hub width 166 +/-0.1; rim 152 +/-0.1 · visually_read_from_drawing
+Material
+42CrMo, 296.5 kg · visually_read_from_drawing
+ZT2-015022 p1: 42CrMo, 296.5 kg · visually_read_from_drawing
+Hardness
+Tread HRC 50-56; hardened depth >= 15 mm, >= HRC 35 at 15 mm · visually_read_from_drawing
+ZT2-015022 p1: Tread HRC 50-56; hardened depth >= 15 mm, >= HRC 35 at 15 mm · visually_read_from_drawing
+Inspection
+UT to ASTM A504-C; forging to GB12361-90 / GB12362-90 · visually_read_from_drawing
+ZT2-015022 p1: UT to ASTM A504-C; forging to GB12361-90 / GB12362-90 · visually_read_from_drawing
+Wear limits
+Replace at tread dia 615; flange height 25 -> 32.5; flange width 26 -> 18.5; tread width 100 -> 115 · read_from_manual
+ZPMC-MM-CH2 p36: Replace at tread dia 615; flange height 25 -> 32.5; flange width 26 -> 18.5; tread width 100 -> 115 · read_from_manual
+Running
+No flange riding (it triples travel resistance); check trolley rope length agreement if seen · read_from_manual
+ZPMC-MM-CH2 p35: No flange riding (it triples travel resistance); check trolley rope length agreement if seen · read_from_manual
+Main hoist sheave
+A2-900-dia-160-alpha: dia 1000, groove dia 900, groove radius 17 for rope dia 31.5-32, 212.2 kg · visually_read_from_drawing
+ZT2-013069 p1: A2-900-dia-160-alpha: dia 1000, groove dia 900, groove radius 17 for rope dia 31.5-32, 212.2 kg · visually_read_from_drawing
+Bearings
+NJ232E / NJ232EC (SKF / FAG), 160 x 290 x 48, 2 per sheave · visually_read_from_drawing
+ZT2-013069 p1: NJ232E / NJ232EC (SKF / FAG), 160 x 290 x 48, 2 per sheave · visually_read_from_drawing
+Seals
+Oil seal PD180 x 210 x 15, 2 per sheave · visually_read_from_drawing
+ZT2-013069 p1: Oil seal PD180 x 210 x 15, 2 per sheave · visually_read_from_drawing
+Groove wear limits
+Replace when flange wear >= 10 % or groove wear >= 15 % of the rope diameter, or rope lay marks appear · read_from_manual
+ZPMC-MM-CH2 p36: Replace when flange wear >= 10 % or groove wear >= 15 % of the rope diameter, or rope lay marks appear · read_from_manual
+Drum groove limit
+20 % of the rope diameter · read_from_manual
+ZPMC-MM-CH2 p36: 20 % of the rope diameter · read_from_manual
+Rope support rollers
+Replace the roller ring at 60 % wear of its thickness · read_from_manual
+ZPMC-MM-CH2 p36: Replace the roller ring at 60 % wear of its thickness · read_from_manual
+Reel type
+T5.1.NCC(2X5kW).4 VM922-38G KV26/4S/FC/R + BD5000N (works order 121216) · read_from_manual
+CAVOTEC-SC-121216-ME2a p7: T5.1.NCC(2X5kW).4 VM922-38G KV26/4S/FC/R + BD5000N (works order 121216) · read_from_manual
+Drum
+VM922-38G vertical monospiral, inner dia 900, outer dia 2200, width 38, 244 kg · read_from_manual
+CAVOTEC-SC-121216-ME2a p7: VM922-38G vertical monospiral, inner dia 900, outer dia 2200, width 38, 244 kg · read_from_manual
+Cable duty
+Reeling length 63 m, 3 dead turns, 180 m/min, 0.50 m/s2, 100 % ED, 0-50 C · read_from_manual
+CAVOTEC-SC-121216-ME2a p7: Reeling length 63 m, 3 dead turns, 180 m/min, 0.50 m/s2, 100 % ED, 0-50 C · read_from_manual
+Motors
+2 x V112ML4, 5.5 kW, 380 V 50 Hz, 1400 rpm, IP65 (motor 1 with brake and encoder) · read_from_manual
+CAVOTEC-SC-121216-ME2a p7: 2 x V112ML4, 5.5 kW, 380 V 50 Hz, 1400 rpm, IP65 (motor 1 with brake and encoder) · read_from_manual
+Torque unit
+T5.0, 3-stage bevel-planetary, ratio 1:21.2; Shell Spirax ASX 75W90, 5 l · read_from_manual
+CAVOTEC-SC-121216-ME2a p7: T5.0, 3-stage bevel-planetary, ratio 1:21.2; Shell Spirax ASX 75W90, 5 l · read_from_manual
+Pre-reducer
+T5.1 spur, ratio 1:1.5; Roloil Tixoplex-MS grease 0.5 kg · read_from_manual
+CAVOTEC-SC-121216-ME2a p7: T5.1 spur, ratio 1:1.5; Roloil Tixoplex-MS grease 0.5 kg · read_from_manual
+Brake
+Intorq BFK458-14, 205 V DC; setting 32.7 Nm (range 25-80) · read_from_manual
+CAVOTEC-SC-121216-ME2a p7: Intorq BFK458-14, 205 V DC; setting 32.7 Nm (range 25-80) · read_from_manual
+Encoder
+Heidenhain ERN 430, 1024 ppr, HTL · read_from_manual
+CAVOTEC-SC-121216-ME2a p7: Heidenhain ERN 430, 1024 ppr, HTL · read_from_manual
+Drive
+Vacon NXP0031 (15 kW) with encoder and Profibus boards; braking resistor 20 ohm 2 kW · read_from_manual
+CAVOTEC-SC-121216-ME2a p7: Vacon NXP0031 (15 kW) with encoder and Profibus boards; braking resistor 20 ohm 2 kW · read_from_manual
+Collector
+KV26/4S/R: 26 x 30 A power rings and 4 silvered control rings, 500 V, IP55 · read_from_manual
+CAVOTEC-SC-121216-ME2a p7: KV26/4S/R: 26 x 30 A power rings and 4 silvered control rings, 500 V, IP55 · read_from_manual
+Limit switch
+Stromag 29MB 192/492, ratio 1:30.35, belt driven · read_from_manual
+CAVOTEC-SC-121216-ME2a p7: Stromag 29MB 192/492, ratio 1:30.35, belt driven · read_from_manual
+Damper
+Bollard damper BD5000N, 2 springs 5000 N, 150 kg · read_from_manual
+CAVOTEC-SC-121216-ME2a p7: Bollard damper BD5000N, 2 springs 5000 N, 150 kg · read_from_manual
+Cable
+Tratosmart 0.6 / 1 kV 30 x 2.5, dia 34.2, 1.60 kg/m, allowable tension 1125 N · read_from_manual
+CAVOTEC-SC-121216-ME2a p7: Tratosmart 0.6 / 1 kV 30 x 2.5, dia 34.2, 1.60 kg/m, allowable tension 1125 N · read_from_manual
+Interlock
+Hoist inhibited with wrong tension or position, or manual mode at the trolley station · read_from_manual
+ZPMC-MM-CH1 p8: Hoist inhibited with wrong tension or position, or manual mode at the trolley station · read_from_manual
+Arrangement weight
+1245 kg · visually_read_from_drawing
+J526A0200 p2: 1245 kg · visually_read_from_drawing
+Size
+3000 long, 2200 wide, 2673 floor to roof · visually_read_from_drawing
+J526A3100 p1: 3000 long, 2200 wide, 2673 floor to roof · visually_read_from_drawing
+Windows
+Front floor window 826; sloping front glass with 310 visor · visually_read_from_drawing
+J526A3100 p1: Front floor window 826; sloping front glass with 310 visor · visually_read_from_drawing
+Door
+1900 hinged door on the walkway side; walkway 900 · visually_read_from_drawing
+J526A3100 p1: 1900 hinged door on the walkway side; walkway 900 · visually_read_from_drawing
+Controls
+Left and right consoles, auxiliary panel, twistlock indicating panel and monitors · read_from_manual
+ZPMC-MM-CH1 p24: Left and right consoles, auxiliary panel, twistlock indicating panel and monitors · read_from_manual
+Rail
+A75 crane rail: head 75, height 85, foot 200 · visually_read_from_drawing
+J526A0100 p44: A75 crane rail: head 75, height 85, foot 200 · visually_read_from_drawing
+Gauge
+6300 +/-3 · visually_read_from_drawing
+J526A0100 p44: 6300 +/-3 · visually_read_from_drawing
+Girder rails
+2 x 60200 (A75-59002 plus joint pieces); clips 97 x 600 · visually_read_from_drawing
+J526A0100 p44: 2 x 60200 (A75-59002 plus joint pieces); clips 97 x 600 · visually_read_from_drawing
+Boom rails
+2 x 74600 (A75-72942); clips 121 x 600 · visually_read_from_drawing
+J526A0100 p44: 2 x 74600 (A75-72942); clips 121 x 600 · visually_read_from_drawing
+Hinge joint
+Short rails J526A010401 x 4 (1500) at the boom hinge; joint gap 6 +/-2 · visually_read_from_drawing
+J526A0100 p44: Short rails J526A010401 x 4 (1500) at the boom hinge; joint gap 6 +/-2 · visually_read_from_drawing
+Rubber pads
+ZGD190 8 x 190: 59782 long (girder) and 73722 long (boom), 2 each · visually_read_from_drawing
+J526A0100 p44: ZGD190 8 x 190: 59782 long (girder) and 73722 long (boom), 2 each · visually_read_from_drawing
+Steel pads
+-7.5 x 190 x 800 Q235, 4 off · visually_read_from_drawing
+J526A0100 p44: -7.5 x 190 x 800 Q235, 4 off · visually_read_from_drawing
+Clips
+ZPMC YB33c-A75 x 900, YB55c-A75 x 28, YB1313a-A75 x 8 · visually_read_from_drawing
+J526A0100 p44: ZPMC YB33c-A75 x 900, YB55c-A75 x 28, YB1313a-A75 x 8 · visually_read_from_drawing
+Fix blocks
+J526A010402 x 16 (A709-50-2) · visually_read_from_drawing
+J526A0100 p44: J526A010402 x 16 (A709-50-2) · visually_read_from_drawing
+End stops
+-30 x 250 x 275 Q345B, 4 off, 250 beyond the rail ends · visually_read_from_drawing
+J526A0100 p44: -30 x 250 x 275 Q345B, 4 off, 250 beyond the rail ends · visually_read_from_drawing
+Assembly weight
+17918.4 kg · visually_read_from_drawing
+J526A0100 p44: 17918.4 kg · visually_read_from_drawing
+Clip tightening (k = 0.2)
+Nut M16 66 kN / 200 Nm; nut M20 105 kN / 440 Nm; bolt M16 56 kN / 150 Nm · visually_read_from_drawing
+J526A0100 p44: Nut M16 66 kN / 200 Nm; nut M20 105 kN / 440 Nm; bolt M16 56 kN / 150 Nm · visually_read_from_drawing
+Clip installation
+Base welded all round (4 mm fillet, low-hydrogen); bolt turned 90 deg into the base and nut started by hand; clip tapped against the rail, nuts to 150 Nm · read_from_manual
+ZPMC-MM-CH2 p34: Base welded all round (4 mm fillet, low-hydrogen); bolt turned 90 deg into the base and nut started by hand; clip tapped against the rail, nuts to 150 Nm · read_from_manual
+Re-tightening
+If a nut is loosened, check the bolt head position before tightening again · read_from_manual
+ZPMC-MM-CH2 p34: If a nut is loosened, check the bolt head position before tightening again · read_from_manual
+Rail welds
+Preheat and keep warm 150 mm each side; heat-treat after welding; grind the upper surface · visually_read_from_drawing
+J526A0100 p44: Preheat and keep warm 150 mm each side; heat-treat after welding; grind the upper surface · visually_read_from_drawing
+Joint at the hinge
+Gap 6 +/-2; height difference <= 0.5 mm; centreline difference <= 0.5 mm · visually_read_from_drawing
+J526A0100 p44: Gap 6 +/-2; height difference <= 0.5 mm; centreline difference <= 0.5 mm · visually_read_from_drawing
+Joint gap (maintenance)
+<= 6 mm, no contact in summer; deviation <= 0.5 mm · read_from_manual
+ZPMC-MM-CH2 p32: <= 6 mm, no contact in summer; deviation <= 0.5 mm · read_from_manual
+Centre distance
+Within +/-3 mm of nominal (installation); span +/-5 (maintenance) · visually_read_from_drawing
+J526A0100 p44: Within +/-3 mm of nominal (installation); span +/-5 (maintenance) · visually_read_from_drawing
+Cross level
+<= 0.15 % of the rail centre distance, max 10 mm (drawing); <= 9.6 mm (manual) · visually_read_from_drawing
+J526A0100 p44: <= 0.15 % of the rail centre distance, max 10 mm (drawing); <= 9.6 mm (manual) · visually_read_from_drawing
+Lateral deviation
++/-10 mm per rail; curvature <= 1 mm in 2 m (drawing); lateral straightness <= 4 mm (manual) · visually_read_from_drawing
+J526A0100 p44: +/-10 mm per rail; curvature <= 1 mm in 2 m (drawing); lateral straightness <= 4 mm (manual) · visually_read_from_drawing
+Slope
+< 1/200 (unloaded, no camber zone; full load in the camber zone) · visually_read_from_drawing
+J526A0100 p44: < 1/200 (unloaded, no camber zone; full load in the camber zone) · visually_read_from_drawing
+Boom / girder rail
+Height difference <= 1 mm; centre difference 0-0.5 mm · visually_read_from_drawing
+J526A0100 p44: Height difference <= 1 mm; centre difference 0-0.5 mm · visually_read_from_drawing
+Levelness
+0.1 % of span, <= 6.4 mm · visually_read_from_drawing
+J526A0100 p44: 0.1 % of span, <= 6.4 mm · visually_read_from_drawing
+Annual inspection
+Measure level, straightness and span, record them and check for cracks; repair or replace when out of tolerance · read_from_manual
+ZPMC-MM-CH2 p30: Measure level, straightness and span, record them and check for cracks; repair or replace when out of tolerance · read_from_manual
+Rail damage limit
+No more than 3 defects over 3 cm2 and deeper than 30 % of the rail thickness · read_from_manual
+ZPMC-MM-CH2 p35: No more than 3 defects over 3 cm2 and deeper than 30 % of the rail thickness · read_from_manual
+Typical failures
+Loose or broken clip bolts, elongated holes, rotated clips, head wear or flattening, edge wear, deformation at joints · read_from_manual
+ZPMC-MM-CH2 p33: Loose or broken clip bolts, elongated holes, rotated clips, head wear or flattening, edge wear, deformation at joints · read_from_manual
+Purpose
+Support the main hoist and trolley ropes and reduce sag and bouncing · read_from_manual
+ZPMC-MM-CH1 p28: Support the main hoist and trolley ropes and reduce sag and bouncing · read_from_manual
+Quantity
+2: landside J526A220400 (1781.3 kg) and seaside J526A220500 (1680.2 kg) · visually_read_from_drawing
+J526A2200 p1: 2: landside J526A220400 (1781.3 kg) and seaside J526A220500 (1680.2 kg) · visually_read_from_drawing
+Wheels
+4 per trolley, wheel assembly J526A220401 (56.7 kg), dia 320 / tread dia 260, on the A75 trolley rail; 1050 apart on each rail · visually_read_from_drawing
+J526A2200 p1: 4 per trolley, wheel assembly J526A220401 (56.7 kg), dia 320 / tread dia 260, on the A75 trolley rail; 1050 apart on each rail · visually_read_from_drawing
+Rope supports
+Main-hoist rope roller boxes (1168.5 high); rollers AJR01b x 4; guide idlers (2) and (3); sheave assemblies J526A220403 x 2 (dia 516) · visually_read_from_drawing
+J526A2200 p1: Main-hoist rope roller boxes (1168.5 high); rollers AJR01b x 4; guide idlers (2) and (3); sheave assemblies J526A220403 x 2 (dia 516) · visually_read_from_drawing
+Slap blocks
+UHMWPE, 2 per trolley · visually_read_from_drawing
+J526A2200 p1: UHMWPE, 2 per trolley · visually_read_from_drawing
+Gauge
+6300 +/-3 · visually_read_from_drawing
+J526A2200 p1: 6300 +/-3 · visually_read_from_drawing
+Wheel alignment
+Axle inclination +0.52 / -0.26 mm; bore angular deviation <= 0.52 mm; wheels on one rail within 2 mm of the axis · visually_read_from_drawing
+J526A2200 p1: Axle inclination +0.52 / -0.26 mm; bore angular deviation <= 0.52 mm; wheels on one rail within 2 mm of the axis · visually_read_from_drawing
+Roller clearance
+5-8 mm between the roller top and the rail support plate underside, max 10 mm · visually_read_from_drawing
+J526A2200 p1: 5-8 mm between the roller top and the rail support plate underside, max 10 mm · visually_read_from_drawing
+Travel
+Each catenary trolley travels 60000 between its backreach and outreach positions · visually_read_from_drawing
+J526A2200 p1: Each catenary trolley travels 60000 between its backreach and outreach positions · visually_read_from_drawing
+System weight
+5985.1 kg (complete catenary trolley rope reeving system) · visually_read_from_drawing
+J526A2200 p1: 5985.1 kg (complete catenary trolley rope reeving system) · visually_read_from_drawing
+Lubrication
+Wheel bearings 4 + 4, support roller bearings 8 per set, sheave bearings 2 + 2: Shell Alvania EP2 · read_from_manual
+ZPMC-MM-CH2 p24: Wheel bearings 4 + 4, support roller bearings 8 per set, sheave bearings 2 + 2: Shell Alvania EP2 · read_from_manual
+Boom-tip sheaves
+J526A2201, 2 sets, 137.5 kg: sheave ZT2-013022 dia 500 (550 flange), bearings NJ2214EC 70 x 125 x 31 x 2, shaft dia 70; 1500 from the boom centreline · visually_read_from_drawing
+J526A2200 p1: J526A2201, 2 sets, 137.5 kg: sheave ZT2-013022 dia 500 (550 flange), bearings NJ2214EC 70 x 125 x 31 x 2, shaft dia 70; 1500 from the boom centreline · visually_read_from_drawing
+Tail tensioners
+J526A2203, 2 sets, 395 kg: tension cylinder stroke 600 (1123 closed), sheave ZT2-013022 dia 500, bearings NJ2214EC, 2 limit switches · visually_read_from_drawing
+J526A2200 p1: J526A2203, 2 sets, 395 kg: tension cylinder stroke 600 (1123 closed), sheave ZT2-013022 dia 500, bearings NJ2214EC, 2 limit switches · visually_read_from_drawing
+Tension pressure
+Rope tension relief 15 MPa; dual relief 10 MPa, dropped to 6.5 MPa while the boom rises · read_from_manual
+ZPMC-MM-CH5 p25: Rope tension relief 15 MPa; dual relief 10 MPa, dropped to 6.5 MPa while the boom rises · read_from_manual
+Reeving
+Ropes B1-B8 between the tail tensioners, the landside catenary trolley, the main trolley, the seaside catenary trolley and the boom-tip sheaves; rope clamp torque 88 Nm · visually_read_from_drawing
+J526A2200 p1: Ropes B1-B8 between the tail tensioners, the landside catenary trolley, the main trolley, the seaside catenary trolley and the boom-tip sheaves; rope clamp torque 88 Nm · visually_read_from_drawing
+Re-reeving
+Trolley to park, boom level, maintenance mode; release tension pressure; pull through with the re-reeving device; adjust so the catenary wheels do not rub the rail side · read_from_manual
+ZPMC-MM-CH4 p46: Trolley to park, boom level, maintenance mode; release tension pressure; pull through with the re-reeving device; adjust so the catenary wheels do not rub the rail side · read_from_manual
+Cylinders
+4 (one per hoist rope), bore 200, rod 140, stroke 1400, working pressure 250 bar · visually_read_from_drawing
+J526A1000 p1: 4 (one per hoist rope), bore 200, rod 140, stroke 1400, working pressure 250 bar · visually_read_from_drawing
+Snag load
+20 t < F <= 25 t on a main hoist rope · visually_read_from_drawing
+J526A1000 p1: 20 t < F <= 25 t on a main hoist rope · visually_read_from_drawing
+Cylinder positions
+Max stroke 2512, normal operation 2212, min stroke 1112 (side-view positions) · visually_read_from_drawing
+J526A1000 p1: Max stroke 2512, normal operation 2212, min stroke 1112 (side-view positions) · visually_read_from_drawing
+Stroke use
+0-650 snag protection; 650-1400 trim / list / skew and rope length compensation; home >= 375 · read_from_manual
+ZPMC-MM-CH1 p11: 0-650 snag protection; 650-1400 trim / list / skew and rope length compensation; home >= 375 · read_from_manual
+Angles
+Trim +/-5 deg, list +/-3 deg, skew +/-5 deg · read_from_manual
+ZPMC-MM-CH1 p3: Trim +/-5 deg, list +/-3 deg, skew +/-5 deg · read_from_manual
+Tail sheaves
+Dia 1000, 2 per lever, 2200 apart; overall device 3754 · visually_read_from_drawing
+J526A1000 p1: Dia 1000, 2 per lever, 2200 apart; overall device 3754 · visually_read_from_drawing
+Snag response
+Pressure relay stops the crane, relief and logic valves dump the cylinder in about 0.5 s; reset with the SNAG RESET key in the electrical room · read_from_manual
+ZPMC-MM-CH5 p27: Pressure relay stops the crane, relief and logic valves dump the cylinder in about 0.5 s; reset with the SNAG RESET key in the electrical room · read_from_manual
+Position sensing
+Linear transducer inside each cylinder rod to the PLC · visually_read_from_drawing
+J526A1000 p1: Linear transducer inside each cylinder rod to the PLC · visually_read_from_drawing
+Bolt torques (k = 0.145)
+M24 8.8 530 Nm; M24 10.9 800 Nm; M30 10.9 1535 Nm · visually_read_from_drawing
+J526A1000 p1: M24 8.8 530 Nm; M24 10.9 800 Nm; M30 10.9 1535 Nm · visually_read_from_drawing
+Installation
+Pry-bar gap 1-2 mm with shims; grease the sliding block faces · visually_read_from_drawing
+J526A1000 p1: Pry-bar gap 1-2 mm with shims; grease the sliding block faces · visually_read_from_drawing
+Quantity
+2 per crane, 937.3 kg each; 1050 from the girder centreline · visually_read_from_drawing
+J526A2100 p3: 2 per crane, 937.3 kg each; 1050 from the girder centreline · visually_read_from_drawing
+Cylinder
+Dia 140, rod 100, stroke 600; working 25 MPa, test 37.5 MPa · visually_read_from_drawing
+J526A2100 p3: Dia 140, rod 100, stroke 600; working 25 MPa, test 37.5 MPa · visually_read_from_drawing
+Sheave
+ZT2-013047 A2-750-dia25-230: dia 830 / groove dia 750; bearing NJ226EC 130 x 230 x 40 · visually_read_from_drawing
+J526A2100 p3: ZT2-013047 A2-750-dia25-230: dia 830 / groove dia 750; bearing NJ226EC 130 x 230 x 40 · visually_read_from_drawing
+Limit switches
+XCKJ10541H29C x 2 (proximity switches at both cylinder end strokes stop the trolley) · visually_read_from_drawing
+J526A2100 p3: XCKJ10541H29C x 2 (proximity switches at both cylinder end strokes stop the trolley) · visually_read_from_drawing
+Function
+Retracts as the boom rises; extends to take up new-rope stretch; normal position with the sheave arm almost vertical · read_from_manual
+ZPMC-MM-CH1 p22: Retracts as the boom rises; extends to take up new-rope stretch; normal position with the sheave arm almost vertical · read_from_manual
+Rope adjustment
+Adjust the rope length when a limit switch trips at normal pressure, or when stretch exceeds 150 mm · read_from_manual
+ZPMC-MM-CH1 p22: Adjust the rope length when a limit switch trips at normal pressure, or when stretch exceeds 150 mm · read_from_manual
+Location
+On the back girder · read_from_manual
+ZPMC-MM-CH5 p21: On the back girder · read_from_manual
+Circuits
+Trim / list / skew with snag protection, and rope tension · read_from_manual
+ZPMC-MM-CH5 p21: Trim / list / skew with snag protection, and rope tension · read_from_manual
+Rope tension valves
+Relief 15 MPa; dual relief 10 / 6.5 MPa switched by S10 while the boom rises · read_from_manual
+ZPMC-MM-CH5 p21: Relief 15 MPa; dual relief 10 / 6.5 MPa switched by S10 while the boom rises · read_from_manual
+T/L/S valves
+Proportional direction valve, pressure compensator and counterbalance valve; closed-loop position control from the cylinder sensors · read_from_manual
+ZPMC-MM-CH5 p21: Proportional direction valve, pressure compensator and counterbalance valve; closed-loop position control from the cylinder sensors · read_from_manual
+Snag manifold
+On each snag cylinder: logic valve, pilot valve, relief valve 19, pressure relays 27A-D; shut-off valve 16 normally open · read_from_manual
+ZPMC-MM-CH5 p21: On each snag cylinder: logic valve, pilot valve, relief valve 19, pressure relays 27A-D; shut-off valve 16 normally open · read_from_manual
+Hoist
+HSZ1 1 t hand-chain / man-hold lift · visually_read_from_drawing
+J526A7100 p1: HSZ1 1 t hand-chain / man-hold lift · visually_read_from_drawing
+Frame
+6050 wide, 2780 high, runway 1540 beyond the girder end · visually_read_from_drawing
+J526A7100 p1: 6050 wide, 2780 high, runway 1540 beyond the girder end · visually_read_from_drawing
+Use
+TLS cylinders and sheaves at the tail, trolley sheaves and wheels · read_from_manual
+ZPMC-MM-CH1 p29: TLS cylinders and sheaves at the tail, trolley sheaves and wheels · read_from_manual
+Main hoist
+IWRC 6xWS(36)-B dia 31.5, 672 kN; 4 ropes, 8 falls · visually_read_from_drawing
+J526A0300 p1: IWRC 6xWS(36)-B dia 31.5, 672 kN; 4 ropes, 8 falls · visually_read_from_drawing
+Trolley
+Dia 25, 2 ropes · visually_read_from_drawing
+J526A0300 p1: Dia 25, 2 ropes · visually_read_from_drawing
+Boom hoist
+IWRC 6xP.WS(36) dia 35.5-B, 975 kN · visually_read_from_drawing
+J526A0300 p1: IWRC 6xP.WS(36) dia 35.5-B, 975 kN · visually_read_from_drawing
+Re-adjust
+When stretch exceeds 150 mm, a tension arm sensor or the A-frame sensor trips, or empty boom drum grooves appear · read_from_manual
+ZPMC-MM-CH4 p49: When stretch exceeds 150 mm, a tension arm sensor or the A-frame sensor trips, or empty boom drum grooves appear · read_from_manual
+Rope clips
+M24 8.8 on the drum and trolley clamp 420 Nm · read_from_manual
+ZPMC-MM-CH4 p41: M24 8.8 on the drum and trolley clamp 420 Nm · read_from_manual
+Lay length
+Usually 6.2-8.2 x rope diameter · read_from_manual
+ZPMC-MM-CH4 p3: Usually 6.2-8.2 x rope diameter · read_from_manual
+Source documents
+
+No source documents linked.
+
+Current record updated 23 Nov 2026 22:37 (Asia/Colombo). Work history is available in Jobs.

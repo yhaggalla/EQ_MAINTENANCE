@@ -1,7 +1,8 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { useQuery, type QueryKey } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
+import { Icon } from '../ui/u1';
 import { AdminUnavailable, Field, Pill, ProblemText, ReasonAction, StatusBadge, colombo, useAdmin, useCommand } from './common';
 import type { BindingSummary, EquipmentModel, EquipmentRow, EquipmentType, InstantiationPlan, OperationalStatus, PositionView, SparePartType, Structure } from './types';
 
@@ -11,6 +12,7 @@ const EQUIPMENT_KEY = ['admin', 'equipment'] as const;
 export function EquipmentListPage() {
   const admin = useAdmin();
   const [filter, setFilter] = useState({ type: '', lifecycle: 'active', q: '' });
+  const [registering, setRegistering] = useState(false);
   const query = useMemo(() => {
     const p = new URLSearchParams();
     if (filter.type) p.set('type', filter.type);
@@ -25,9 +27,13 @@ export function EquipmentListPage() {
 
   return (
     <section className="admin-page" aria-labelledby="eq-title">
-      <h1 id="eq-title">Equipment</h1>
-      <p className="muted">Each item is registered with an explicit initial status. The model stays unassigned until an Admin associates a reviewed model; nothing is inferred.</p>
-      <RegisterEquipment types={types.data ?? []} />
+      {/* U1 prototype (views-admin.js): "Equipment register" header with the primary action at the right and an information notice. */}
+      <div className="row between admin-head">
+        <h1 id="eq-title">Equipment register</h1>
+        {!registering ? <button type="button" className="btn btn-primary" onClick={() => setRegistering(true)}><Icon name="plus" />Register equipment</button> : null}
+      </div>
+      <div className="notice info"><Icon name="info" /><p>Each item is registered with an explicit initial status (Ready for OPS or Isolated). The model stays unassigned until an Admin associates a reviewed model; nothing is inferred.</p></div>
+      {registering ? <RegisterEquipment types={types.data ?? []} onClose={() => setRegistering(false)} /> : null}
       <div className="admin-toolbar" role="search">
         <Field label="Type">
           <select value={filter.type} onChange={(e) => setFilter({ ...filter, type: e.target.value })}>
@@ -68,12 +74,10 @@ export function EquipmentListPage() {
   );
 }
 
-function RegisterEquipment({ types }: { types: EquipmentType[] }) {
-  const [open, setOpen] = useState(false);
+function RegisterEquipment({ types, onClose }: { types: EquipmentType[]; onClose: () => void }) {
   const empty = { code: '', name: '', equipmentTypeId: '', serialNumber: '', manufacturer: '', commissionedOn: '', initialStatus: '' as '' | OperationalStatus, initialStatusReason: '' };
   const [form, setForm] = useState(empty);
-  const create = useCommand((a, body: object) => a.command<EquipmentRow>('POST', '/admin/equipment', body), [EQUIPMENT_KEY], () => { setForm(empty); setOpen(false); });
-  if (!open) return <button type="button" className="btn btn-primary" onClick={() => setOpen(true)}>Register equipment</button>;
+  const create = useCommand((a, body: object) => a.command<EquipmentRow>('POST', '/admin/equipment', body), [EQUIPMENT_KEY], () => { setForm(empty); onClose(); });
   const submit = (e: FormEvent) => {
     e.preventDefault();
     create.mutate({
@@ -112,7 +116,7 @@ function RegisterEquipment({ types }: { types: EquipmentType[] }) {
       <ProblemText error={create.error} />
       <div className="admin-actions">
         <button type="submit" className="btn btn-primary" disabled={create.isPending || !form.initialStatus}>Register</button>
-        <button type="button" className="btn" onClick={() => setOpen(false)}>Cancel</button>
+        <button type="button" className="btn" onClick={onClose}>Cancel</button>
       </div>
     </form>
   );
@@ -142,6 +146,39 @@ export function EquipmentDetailPage() {
       <Instantiation e={e} />
       <PositionsPanel e={e} />
       <BindingPanel e={e} />
+    </section>
+  );
+}
+
+/** Both U1 Admin entries open the existing equipment-scoped editors. */
+export function EquipmentEditorPage({ editor }: { editor: 'positions' | 'bindings' }) {
+  const admin = useAdmin();
+  const [params, setParams] = useSearchParams();
+  const list = useQuery({
+    queryKey: [...EQUIPMENT_KEY, 'editor-options'],
+    queryFn: ({ signal }) => admin!.get<{ items: EquipmentRow[] }>('/admin/equipment', signal),
+    enabled: !!admin,
+  });
+
+  if (!admin) return <AdminUnavailable />;
+  if (list.isPending) return <LoadingState label="Loading equipment" />;
+  if (list.isError) return <ErrorState error={list.error} onRetry={() => void list.refetch()} />;
+
+  const choices = list.data.items.filter(item => item.modelAssociation === 'verified');
+  const requested = params.get('equipment');
+  const selected = requested ? choices.find(item => item.id === requested) : choices[0];
+  return (
+    <section className="admin-page" aria-labelledby="equipment-editor">
+      <h1 id="equipment-editor">{editor === 'positions' ? 'Main-part positions' : 'Model bindings'}</h1>
+      <Field label="Equipment">
+        <select value={selected?.id ?? ''} onChange={event => setParams({ equipment: event.target.value })}>
+          {!selected ? <option value="" disabled>Select equipment</option> : null}
+          {choices.map(item => <option key={item.id} value={item.id}>{item.code}</option>)}
+        </select>
+      </Field>
+      {selected
+        ? editor === 'positions' ? <PositionsPanel key={selected.id} e={selected} /> : <BindingPanel key={selected.id} e={selected} />
+        : <p>{choices.length ? 'Select an equipment item with a verified model.' : 'No equipment has a verified model association.'}</p>}
     </section>
   );
 }

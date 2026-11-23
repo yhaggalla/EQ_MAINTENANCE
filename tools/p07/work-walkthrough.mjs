@@ -24,9 +24,11 @@ const DB = `EqMaintenanceDisposable_P07Walk_${run}`;
 // P11 (D-346): optional task-owned LocalDB instance; default unchanged; still guarded by the disposable name/marker checks.
 const LOCALDB = /^[A-Za-z0-9_.-]{1,64}$/.test(process.env.EQ_LOCALDB_INSTANCE ?? '') ? process.env.EQ_LOCALDB_INSTANCE : 'MSSQLLocalDB';
 const CONNECTION = `Server=(localdb)\\${LOCALDB};Database=${DB};Integrated Security=true;TrustServerCertificate=true;Connect Timeout=30`;
-const cliDll = path.join(root, 'src', 'Cict.EqMaintenance.AdminCli', 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.AdminCli.dll');
+// Repair-U2: EQ_ARTIFACTS selects an isolated `dotnet build --artifacts-path` output (ASPNETCORE_WEBROOT passes through process.env).
+const ARTIFACTS = process.env.EQ_ARTIFACTS ? path.resolve(process.env.EQ_ARTIFACTS) : null;
+const cliDll = ARTIFACTS ? path.join(ARTIFACTS, 'bin', 'Cict.EqMaintenance.AdminCli', 'debug', 'Cict.EqMaintenance.AdminCli.dll') : path.join(root, 'src', 'Cict.EqMaintenance.AdminCli', 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.AdminCli.dll');
 const hostDir = path.join(root, 'src', 'Cict.EqMaintenance.Api');
-const hostDll = path.join(hostDir, 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.Api.dll');
+const hostDll = ARTIFACTS ? path.join(ARTIFACTS, 'bin', 'Cict.EqMaintenance.Api', 'debug', 'Cict.EqMaintenance.Api.dll') : path.join(hostDir, 'bin', 'Debug', 'net10.0', 'Cict.EqMaintenance.Api.dll');
 const storage = path.join(root, 'tmp', 'p07-walk-storage-' + run);
 const results = [];
 const log = [];
@@ -133,9 +135,9 @@ try {
 
   // 2-3. mini Portal and host
   await new Promise((r) => portal.listen(PORTAL_PORT, '127.0.0.1', r));
-  host = spawn('dotnet', [hostDll], {
+  host = spawn('dotnet', [hostDll, ...(process.env.EQ_WEBROOT ? ['--webroot', process.env.EQ_WEBROOT] : [])], {
     cwd: hostDir, stdio: ['ignore', 'pipe', 'pipe'],
-    env: { ...process.env, ASPNETCORE_ENVIRONMENT: 'Development', ASPNETCORE_URLS: `http://127.0.0.1:${HOST_PORT}`, ConnectionStrings__EqMaintenance: CONNECTION,
+    env: { ...process.env, ...(process.env.EQ_WEBROOT ? { ASPNETCORE_STATICWEBASSETS: path.join(process.env.EQ_WEBROOT, 'no-static-web-assets.json') } : {}), ASPNETCORE_ENVIRONMENT: 'Development', ASPNETCORE_URLS: `http://127.0.0.1:${HOST_PORT}`, ConnectionStrings__EqMaintenance: CONNECTION,
       EqStorage__RootPath: storage, EqHost__CanonicalOrigin: ORIGIN, SharedAuth__Issuer: ORIGIN + '/auth', SharedAuth__JwksAddress: ORIGIN + '/auth/.well-known/jwks.json',
       SharedAuth__AccessCookieName: 'CictEng.Access.Dev', SharedAuth__AllowInsecureHttpForDevelopment: 'true', EqProvisioning__Enabled: 'true', EqProvisioning__Credential: CREDENTIAL },
   });
@@ -165,9 +167,10 @@ try {
 
   // ---------------------------------------------------------------- EQ Team: Jobs tab opens on Spare parts condition
   await signIn('p07-eqteam', '/eq/jobs');
-  check('B1', 'EQ Team signs in (shared cookie); EQ Jobs opens on Spare parts condition with the three parts in order',
+  // Repair-U2: the U1-approved EQ Jobs frame has four tabs (Technical data added by U2-C02) with the prototype labels.
+  check('B1', 'EQ Team signs in (shared cookie); EQ Jobs opens on Spare parts condition with the four U1 parts in order',
     await waitFor(`location.pathname.endsWith('/eq/jobs/spare-parts') && document.querySelector('h1')?.textContent==='Spare parts condition'`) &&
-    (await b.eval(`[...document.querySelectorAll('nav[aria-label="EQ Jobs"] a')].map(a=>a.textContent).join('|')`)) === 'Spare parts condition|Projects / Special|EQ status');
+    (await b.eval(`[...document.querySelectorAll('nav[aria-label="EQ Jobs parts"] a')].map(a=>a.textContent.trim()).join('|')`)) === 'Spare parts condition|Special/Projects|EQ status|Technical data');
   const equipment = (await api('GET', '/equipment')).body.items;
   const qc1 = equipment.find((e) => e.code === 'SYN-QC01'), qc2 = equipment.find((e) => e.code === 'SYN-QC02');
   const sel = (await api('GET', `/catalog/selectable?equipmentId=${qc1.id}`)).body;
@@ -180,17 +183,18 @@ try {
   await b.goto(`${ORIGIN}/eq-maintenance/eq/jobs/special`);
   await waitFor(`[...document.querySelectorAll('button')].some(x=>x.textContent==='Add special job')`);
   await b.clickText('button', 'Add special job');
-  const form = `document.querySelector('form[aria-labelledby=create-job-title]')`;
-  await setLabelled('Equipment', qc1.id, form); await b.wait(400);
-  await setLabelled('Kind', 'replacement', form);
-  await setLabelled('Target level', 'part', form); await b.wait(400);
+  const form = `document.querySelector('dialog[aria-labelledby=job-form-title][open]')`;
+  await setLabelled('EQ type *', 'QC', form);
+  await setLabelled('Equipment *', qc1.id, form); await b.wait(400);
+  await b.clickText('dialog[open] label.check', 'Replacement');
+  await b.clickText('dialog[open] label.check', 'Part position'); await b.wait(400);
   await waitFor(`document.querySelector('option[value="${motor.main}"]')`);
   await setLabelled('Main mechanism', motor.main, form); await b.wait(200);
-  await setLabelled('Sub mechanism', motor.sub, form); await b.wait(200);
-  await setLabelled('Main part', motor.id, form);
-  await setLabelled('Title', 'Replace drive motor (synthetic walkthrough)', form);
+  await setLabelled('Submechanism', motor.sub, form); await b.wait(200);
+  await setLabelled('Part position', motor.id, form);
+  await setLabelled('Title *', 'Replace drive motor (synthetic walkthrough)', form);
   await shot('02-create-job-form');
-  await b.clickText('form button[type=submit]', 'Create job');
+  await b.clickText('dialog[open] .dlg-foot button', 'Create job');
   check('B2', 'EQ Team creates a part-level Replacement job in the form; it opens as Pending with the main > sub > part target',
     await waitFor(`location.pathname.includes('/eq/jobs/special/') && document.body.innerText.includes('Replace drive motor (synthetic walkthrough)') && document.body.innerText.includes('Pending')`, 15000)
     && (await text()).includes(motor.displayName));
@@ -200,23 +204,27 @@ try {
   await b.clickText('button', 'Start');
   await waitFor(`document.body.innerText.includes('Current')`);
   await b.clickText('button', 'Update progress');
-  await setLabelled('Percent (0-99; use Complete for 100%)', '40');
-  await setLabelled('Progress note (required)', 'Old motor dismantled (synthetic walkthrough)');
+  await setLabelled('Overall progress (%) *', '40');
+  await setLabelled('Progress note *', 'Old motor dismantled (synthetic walkthrough)');
   await b.clickText('button', 'Save progress');
-  check('B3', 'Start moves the job to Current; a 40% progress update with its note is saved', await waitFor(`document.body.innerText.includes('40%') && document.body.innerText.includes('progressUpdated')`));
-  await b.clickText('button', 'Complete');
-  const cform = `document.querySelector('form[aria-label="Complete job"]')`;
-  await setLabelled('Completion note (required)', 'Motor replaced and run-tested (synthetic walkthrough)', cform);
-  await waitFor(`document.querySelector('form[aria-label="Complete job"] option[value="${motor.id}"]')`);
+  // Repair-U2: the U1 history shows the readable event label ("Progress updated · 40 %") instead of the raw kind.
+  check('B3', 'Start moves the job to Current; a 40% progress update with its note is saved', await waitFor(`document.querySelector('.eq-job-progress')?.dataset.progress==='40' && document.body.innerText.includes('Progress updated · 40 %') && document.body.innerText.includes('Old motor dismantled (synthetic walkthrough)')`));
+  await b.clickText('button', 'Update progress');
+  await setLabelled('Overall progress (%) *', '100');
+  const cform = `document.querySelector('dialog[aria-labelledby=progress-title][open]')`;
+  await setLabelled('Completion note *', 'Motor replaced and run-tested (synthetic walkthrough)', cform);
+  // Repair-U2: the U1 dialog pre-adds "Replacement line 1" for a Replacement job; add one only when none is shown.
+  if (!await b.eval(`[...document.querySelectorAll('dialog[aria-labelledby=progress-title][open] legend')].some(l=>l.textContent.startsWith('Replacement line'))`)) await b.clickText('dialog[open] button', 'Add line');
+  await waitFor(`document.querySelector('dialog[aria-labelledby=progress-title][open] option[value="${motor.id}"]')`);
   await setLabelled('Main-part position', motor.id, cform);
   await waitFor(`document.body.innerText.includes('Currently installed: nothing tracked')`);
   await setLabelled('Installed item description', 'Drive motor (synthetic walkthrough)', cform);
   await setLabelled('Serial (optional)', 'SYN-WALK-001', cform);
   await shot('03-complete-form');
-  await b.clickText('form[aria-label="Complete job"] button[type=submit]', 'Complete job');
+  await b.clickText('dialog[aria-labelledby=progress-title][open] .dlg-foot button', 'Complete job');
   check('B4', 'Completion with one replacement line at the specific position: Completed, line committed, removed item Unknown (not tracked)',
     await waitFor(`document.querySelector('[data-testid=job-lines]') && document.body.innerText.includes('Completed') && document.body.innerText.includes('SYN-WALK-001')`, 15000)
-    && (await text()).includes('Unknown (not tracked)'));
+    && (await b.eval("document.querySelector('[data-testid=job-lines]').innerText")).includes('Unknown'));
   await shot('04-job-completed');
   const done = (await api('GET', `/jobs/${jobId}`)).body;
   const installs = (await api('GET', `/equipment/${qc1.id}/positions/${motor.id}/installations`)).body;
@@ -254,8 +262,8 @@ try {
   await b.clickText('button', 'Save status');
   check('B5', 'Status form has no preselected value and needs a reason for Isolated; SYN-QC01 is set Isolated with the related job',
     noPreselect && saveDisabled && await waitFor(`[...document.querySelectorAll('[data-testid=status-board] tr')].some(r=>r.textContent.includes('SYN-QC01') && r.textContent.includes('Isolated') && r.textContent.includes('awaiting load test'))`));
-  await b.clickIn('tr', 'SYN-QC01', 'History');
-  check('B6', 'Status history shows the manual change with actor and reason above the initialization event', await waitFor(`document.querySelectorAll('[data-testid=status-history] tbody tr').length === 2`) && (await text()).includes('(initial)'));
+  await b.clickText('summary', 'Status history');
+  check('B6', 'Status history shows the manual change with actor and reason above the initialization event', await waitFor(`[...document.querySelectorAll('[data-testid=status-history] tbody tr')].filter(r=>r.textContent.includes('SYN-QC01')).length === 2`) && (await text()).includes('First:'));
   await shot('06-status-history');
   const st = (await api('GET', `/equipment/${qc1.id}/status-history`)).body.status;
   const job4 = (await api('POST', '/jobs', { equipmentId: qc1.id, target: { level: 'equipment' }, kind: 'repair', title: 'Repair while isolated (synthetic API)', initialStatus: 'current' })).body;
@@ -278,24 +286,24 @@ try {
   await signIn('p07-eqteam', '/eq/jobs/spare-parts');
   await waitFor(`[...document.querySelectorAll('button')].some(x=>x.textContent==='Add spare part')`);
   await b.clickText('button', 'Add spare part');
-  const sform = `document.querySelector('form[aria-labelledby=add-spare-title]')`;
+  const sform = `document.querySelector('dialog[aria-labelledby=add-spare-title][open]')`;
   await setLabelled('Equipment', qc1.id, sform);
-  await waitFor(`document.querySelector('form[aria-labelledby=add-spare-title] option[value="${sparePos.id}"]')`);
-  await setLabelled('Position (not yet in the register)', sparePos.id, sform);
-  await waitFor(`document.querySelector('form[aria-labelledby=add-spare-title] option[value="${type.body.id}"]')`);
+  await waitFor(`document.querySelector('dialog[aria-labelledby=add-spare-title][open] option[value="${sparePos.id}"]')`);
+  await setLabelled('Main-part position', sparePos.id, sform);
+  await waitFor(`document.querySelector('dialog[aria-labelledby=add-spare-title][open] option[value="${type.body.id}"]')`);
   await setLabelled('Spare-part type', type.body.id, sform);
   await b.eval(`document.querySelector('input[name=spare-condition][value=original]').click()`); await b.wait(150);
   await setLabelled('Item description', 'Original drive motor (synthetic walkthrough)', sform);
-  await setLabelled('Brand (optional)', 'SYN-OEM', sform);
+  await setLabelled('Brand', 'SYN-OEM', sform);
   await shot('07-add-spare-part');
-  await b.clickText('form[aria-labelledby=add-spare-title] button[type=submit]', 'Add to register');
+  await b.clickText('dialog[aria-labelledby=add-spare-title][open] .dlg-foot button', 'Add spare part');
   check('B7', 'EQ Team adds a major spare part as Original; with no commissioning date the row shows no prediction (never a fabricated date)',
-    await waitFor(`[...document.querySelectorAll('[data-testid=spare-parts-table] tr')].some(r=>r.textContent.includes(${JSON.stringify(sparePos.displayName)}) && r.textContent.includes('No prediction (commissioning date unknown)'))`));
+    await waitFor(`[...document.querySelectorAll('[data-testid=spare-parts-table] tr')].some(r=>r.textContent.includes(${JSON.stringify(sparePos.displayName)}) && [...r.querySelectorAll('td')].some(cell=>/commissioning date/i.test(cell.title)))`));
   await b.clickIn('tr', sparePos.displayName, 'Update condition');
-  await b.eval(`[...document.querySelectorAll('label.admin-check')].find(l=>l.textContent.includes('Edit remarks')).querySelector('input').click()`); await b.wait(150);
+  await b.eval(`[...document.querySelectorAll('dialog[open] label.check')].find(l=>l.textContent.includes('Edit remarks')).querySelector('input').click()`); await b.wait(150);
   await setLabelled('Remarks', 'Bearing noise noted at inspection (synthetic walkthrough)');
-  await b.clickText('button', 'Save');
-  await waitFor(`[...document.querySelectorAll('[data-testid=spare-parts-table] tr')].some(r=>r.textContent.includes('Bearing noise noted'))`);
+  await b.clickText('dialog[open] button', 'Save condition');
+  await waitFor(`[...document.querySelectorAll('[data-testid=spare-parts-table] tr')].some(r=>r.querySelector('[aria-label^=Remarks]')?.getAttribute('aria-label').includes('Bearing noise noted'))`);
   await b.clickIn('tr', sparePos.displayName, 'History');
   check('B8', 'Register history keeps both entries (registerAdd, registerRemarks) with before/after values', await waitFor(`document.querySelectorAll('[data-testid=spare-history] tbody tr').length === 2`) && (await text()).includes('registerRemarks'));
   await shot('08-spare-part-history');
@@ -310,14 +318,14 @@ try {
 
   // ---------------------------------------------------------------- Admin: reopen in the UI, cancel any job, completed cannot be cancelled
   await signIn('p07-admin', `/eq/jobs/special/${jobId}`);
-  await waitFor(`[...document.querySelectorAll('button')].some(x=>x.textContent==='Reopen (Admin)')`);
+  await waitFor(`[...document.querySelectorAll('button')].some(x=>x.textContent.startsWith('Reopen (Admin)'))`);
   await b.clickText('button', 'Reopen (Admin)');
-  await setLabelled('Reason (required)', 'Completion note to be extended (synthetic walkthrough)');
-  await b.clickText('form[aria-label="Reopen completed job"] button[type=submit]', 'Reopen completed job');
+  await setLabelled('Reason *', 'Completion note to be extended (synthetic walkthrough)');
+  await b.clickText('dialog[open] .dlg-foot button', 'Reopen job');
   await waitFor(`document.body.innerText.includes('Previously completed')`);
   const after = (await api('GET', `/equipment/${qc1.id}/positions/${motor.id}/installations`)).body;
   check('B9', 'Admin reopens the completed job with a reason; the installations stay as recorded (2 events, later motor current)',
-    (await text()).includes('Reopened 1x') && after.events.length === 2 && after.current[0]?.serialNumber === 'SYN-WALK-002');
+    (await text()).includes('reopened 1x') && after.events.length === 2 && after.current[0]?.serialNumber === 'SYN-WALK-002');
   await shot('09-reopened');
   const adminCancel = await api('POST', `/jobs/${pending.id}/cancel`, { version: pending.version, reason: 'Admin cancels any uncompleted job (synthetic)' });
   const completedJob = (await api('GET', `/jobs/${job4.id}`)).body;

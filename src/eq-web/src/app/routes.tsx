@@ -4,15 +4,16 @@ import type { Session } from '../api/types';
 import { Feature } from './features';
 import { Landing, RequireFeature, ShellLayout } from './Shell';
 import { NotFoundState } from './states';
-import { EquipmentDetailPage, EquipmentListPage } from '../admin/EquipmentPages';
+import { EquipmentDetailPage, EquipmentEditorPage, EquipmentListPage } from '../admin/EquipmentPages';
 import { ModelDetailPage, ModelsPage } from '../admin/ModelPages';
-import { AccessPage, AdminLayout, AuditPage, CataloguePage, SparePartsPage } from '../admin/OtherPages';
+import { AccessPage, AdminLayout, AuditPage, CataloguePage, SparePartsPage, SpecificationsRedirect } from '../admin/OtherPages';
 import { DocumentPage } from '../files/FileViews';
 import { HistoryPart } from '../jobs/HistoryPart';
 import { JobDetailPage } from '../jobs/JobDetailPage';
 import { SparePartsPart } from '../jobs/SparePartsPart';
 import { SpecialJobsPart } from '../jobs/SpecialJobsPart';
 import { StatusPart } from '../jobs/StatusPart';
+import { TechnicalPart } from '../jobs/TechnicalPart';
 import { FacJobDetailPage } from '../fac/FacJobDetailPage';
 import { FacJobsPage } from '../fac/FacJobsPage';
 import { FacImportPage, FacListsPage, FacMasterListPage, FacSettingsPage } from '../fac/FacAdminPages';
@@ -89,6 +90,8 @@ export function buildRoutes(banner?: ReactNode): RouteObject[] {
         { path: 'eq/jobs/special/:jobId', element: <JobsGate><JobDetailPage /></JobsGate> },
         { path: 'eq/files/:documentId', element: <DocumentPage /> },
         { path: 'eq/jobs/status', element: <JobsGate><StatusPart /></JobsGate> },
+        // U2-C02: EQ Jobs > Technical data (U1-approved fourth tab; the server enforces eq.jobs.view to read and eq.work to record).
+        { path: 'eq/jobs/technical', element: <JobsGate><TechnicalPart /></JobsGate> },
         ...['eq/jobs/daily', 'eq/jobs/daily-work', 'eq/jobs/daily-jobs', 'eq/jobs/cmms', 'jobs/daily', 'jobs/daily-work', 'jobs/daily-jobs', 'cmms', 'cmms/*'].map((path) => ({ path, element: <RemovedRoute /> })),
         ...['admin/cmms', 'admin/cmms/*', 'admin/eq/cmms', 'admin/eq/cmms/*', 'admin/eq/sync', 'admin/eq/sync/*'].map((path) => ({ path, element: <RemovedRoute admin /> })),
 
@@ -107,10 +110,16 @@ export function buildRoutes(banner?: ReactNode): RouteObject[] {
             { path: 'eq', element: <Navigate to="/admin/eq/equipment" replace /> },
             { path: 'eq/equipment', element: <EquipmentListPage /> },
             { path: 'eq/equipment/:equipmentId', element: <EquipmentDetailPage /> },
+            { path: 'eq/positions', element: <EquipmentEditorPage editor="positions" /> },
+            { path: 'eq/scene-bindings', element: <EquipmentEditorPage editor="bindings" /> },
+            { path: 'eq/bindings', element: <Legacy to={() => '/admin/eq/scene-bindings'} /> },
             { path: 'eq/models', element: <ModelsPage /> },
             { path: 'eq/models/:modelId', element: <ModelDetailPage /> },
             { path: 'eq/models/:modelId/:part', element: <ModelDetailPage /> },
             { path: 'eq/catalogue', element: <CataloguePage /> },
+            // U2-C04: the U1 Admin navigation has Specifications at section level; it opens the model family's source parameters.
+            { path: 'eq/parameters', element: <SpecificationsRedirect /> },
+            { path: 'eq/catalog', element: <Navigate to="/admin/eq/catalogue" replace /> },
             { path: 'eq/spare-parts', element: <SparePartsPage /> },
             { path: 'eq/audit', element: <AuditPage /> },
             { path: 'eq/*', element: <NotFoundState /> },

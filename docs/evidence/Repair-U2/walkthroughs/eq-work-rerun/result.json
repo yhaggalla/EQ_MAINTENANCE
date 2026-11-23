@@ -1,0 +1,500 @@
+{
+  "generatedUtc": "2026-11-23T17:17:28.858Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P07Walk_20261123171639",
+    "ports": {
+      "portal": 5386,
+      "host": 5387,
+      "cdp": 9346
+    },
+    "importTypes": "applied",
+    "importMechanisms": {
+      "outcome": "applied",
+      "created": 59,
+      "refMain": 16,
+      "refSub": 43,
+      "refActive": 41
+    },
+    "importParameters": "applied",
+    "scene": {
+      "status": "validated",
+      "nodes": 423,
+      "errors": 0
+    },
+    "fixtures": {
+      "outcome": "applied",
+      "equipment": [
+        "SYN-ES01",
+        "SYN-QC01",
+        "SYN-QC02",
+        "SYN-QC03",
+        "SYN-RTG01"
+      ],
+      "positions": {
+        "SYN-ES01": 0,
+        "SYN-QC01": 388,
+        "SYN-QC02": 388,
+        "SYN-QC03": 0,
+        "SYN-RTG01": 0
+      }
+    },
+    "http": [
+      {
+        "id": "W2",
+        "name": "Same Idempotency-Key twice: 200 then 200 replayed; exactly one more installation event",
+        "status": 200,
+        "code": null,
+        "replayed": "true"
+      },
+      {
+        "id": "W3",
+        "name": "A completion prepared against the replaced item is refused (409 installation_changed); the later installation is not overwritten",
+        "status": 409,
+        "code": "installation_changed",
+        "replayed": null
+      },
+      {
+        "id": "W4",
+        "name": "A line naming a position of another equipment item is refused (422 target_not_in_equipment)",
+        "status": 422,
+        "code": "target_not_in_equipment",
+        "replayed": null
+      },
+      {
+        "id": "W5",
+        "name": "A future completion date is refused (422 date_in_future)",
+        "status": 422,
+        "code": "date_in_future",
+        "replayed": null
+      },
+      {
+        "id": "W6",
+        "name": "Completing and cancelling jobs leaves SYN-QC01 Isolated with the same status event (no job-driven change)",
+        "status": 200,
+        "code": null,
+        "replayed": null
+      },
+      {
+        "id": "W7",
+        "name": "A related job of another equipment item is refused (422 validation_failed relatedJobId)",
+        "status": 422,
+        "code": "validation_failed",
+        "replayed": null
+      },
+      {
+        "id": "W8",
+        "name": "A legacy status value is refused (422 invalid_status)",
+        "status": 422,
+        "code": "invalid_status",
+        "replayed": null
+      },
+      {
+        "id": "W9",
+        "name": "Another EQ Team user sees no Cancel action and the API refuses (403 not_job_creator)",
+        "status": 403,
+        "code": "not_job_creator",
+        "replayed": null
+      },
+      {
+        "id": "W10",
+        "name": "Admin cancels the uncompleted job of another user (200); completed work cannot be cancelled (409 job_completed)",
+        "status": 409,
+        "code": "job_completed",
+        "replayed": null
+      },
+      {
+        "id": "W11",
+        "name": "Voiding the older line while a later installation exists is refused (409 later_installation_exists)",
+        "status": 409,
+        "code": "later_installation_exists",
+        "replayed": null
+      },
+      {
+        "id": "W12",
+        "name": "Management sees the board read-only (no Add special job) and every write is refused (403 forbidden_role)",
+        "status": 403,
+        "code": "forbidden_role",
+        "replayed": null
+      },
+      {
+        "id": "W13",
+        "name": "FAC Team cannot write EQ work (403 forbidden_role)",
+        "status": 403,
+        "code": "forbidden_role",
+        "replayed": null
+      }
+    ],
+    "dropped": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Disposable database with the reference imports and the synthetic fixture set (SYN-QC01/02 with 388 confirmed positions each)",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_P07Walk_20261123171639",
+        "ports": {
+          "portal": 5386,
+          "host": 5387,
+          "cdp": 9346
+        },
+        "importTypes": "applied",
+        "importMechanisms": {
+          "outcome": "applied",
+          "created": 59,
+          "refMain": 16,
+          "refSub": 43,
+          "refActive": 41
+        },
+        "importParameters": "applied",
+        "scene": {
+          "status": "validated",
+          "nodes": 423,
+          "errors": 0
+        },
+        "fixtures": {
+          "outcome": "applied",
+          "equipment": [
+            "SYN-ES01",
+            "SYN-QC01",
+            "SYN-QC02",
+            "SYN-QC03",
+            "SYN-RTG01"
+          ],
+          "positions": {
+            "SYN-ES01": 0,
+            "SYN-QC01": 388,
+            "SYN-QC02": 388,
+            "SYN-QC03": 0,
+            "SYN-RTG01": 0
+          }
+        },
+        "http": [
+          {
+            "id": "W2",
+            "name": "Same Idempotency-Key twice: 200 then 200 replayed; exactly one more installation event",
+            "status": 200,
+            "code": null,
+            "replayed": "true"
+          },
+          {
+            "id": "W3",
+            "name": "A completion prepared against the replaced item is refused (409 installation_changed); the later installation is not overwritten",
+            "status": 409,
+            "code": "installation_changed",
+            "replayed": null
+          },
+          {
+            "id": "W4",
+            "name": "A line naming a position of another equipment item is refused (422 target_not_in_equipment)",
+            "status": 422,
+            "code": "target_not_in_equipment",
+            "replayed": null
+          },
+          {
+            "id": "W5",
+            "name": "A future completion date is refused (422 date_in_future)",
+            "status": 422,
+            "code": "date_in_future",
+            "replayed": null
+          },
+          {
+            "id": "W6",
+            "name": "Completing and cancelling jobs leaves SYN-QC01 Isolated with the same status event (no job-driven change)",
+            "status": 200,
+            "code": null,
+            "replayed": null
+          },
+          {
+            "id": "W7",
+            "name": "A related job of another equipment item is refused (422 validation_failed relatedJobId)",
+            "status": 422,
+            "code": "validation_failed",
+            "replayed": null
+          },
+          {
+            "id": "W8",
+            "name": "A legacy status value is refused (422 invalid_status)",
+            "status": 422,
+            "code": "invalid_status",
+            "replayed": null
+          },
+          {
+            "id": "W9",
+            "name": "Another EQ Team user sees no Cancel action and the API refuses (403 not_job_creator)",
+            "status": 403,
+            "code": "not_job_creator",
+            "replayed": null
+          },
+          {
+            "id": "W10",
+            "name": "Admin cancels the uncompleted job of another user (200); completed work cannot be cancelled (409 job_completed)",
+            "status": 409,
+            "code": "job_completed",
+            "replayed": null
+          },
+          {
+            "id": "W11",
+            "name": "Voiding the older line while a later installation exists is refused (409 later_installation_exists)",
+            "status": 409,
+            "code": "later_installation_exists",
+            "replayed": null
+          },
+          {
+            "id": "W12",
+            "name": "Management sees the board read-only (no Add special job) and every write is refused (403 forbidden_role)",
+            "status": 403,
+            "code": "forbidden_role",
+            "replayed": null
+          },
+          {
+            "id": "W13",
+            "name": "FAC Team cannot write EQ work (403 forbidden_role)",
+            "status": 403,
+            "code": "forbidden_role",
+            "replayed": null
+          }
+        ],
+        "dropped": true
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Unchanged EQ host started against the disposable database (health ready)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "H2",
+      "name": "Five synthetic users created through the real provisioning endpoint",
+      "result": "PASS",
+      "detail": {
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "id": "B1",
+      "name": "EQ Team signs in (shared cookie); EQ Jobs opens on Spare parts condition with the four U1 parts in order",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B2",
+      "name": "EQ Team creates a part-level Replacement job in the form; it opens as Pending with the main > sub > part target",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B3",
+      "name": "Start moves the job to Current; a 40% progress update with its note is saved",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B4",
+      "name": "Completion with one replacement line at the specific position: Completed, line committed, removed item Unknown (not tracked)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W1",
+      "name": "The completed job and the installation persist (one event, current item = the new motor; no invented opening history)",
+      "result": "PASS",
+      "detail": {
+        "events": 1
+      }
+    },
+    {
+      "id": "W2",
+      "name": "Same Idempotency-Key twice: 200 then 200 replayed; exactly one more installation event",
+      "result": "PASS",
+      "detail": {
+        "status": 200,
+        "code": null
+      }
+    },
+    {
+      "id": "W3",
+      "name": "A completion prepared against the replaced item is refused (409 installation_changed); the later installation is not overwritten",
+      "result": "PASS",
+      "detail": {
+        "status": 409,
+        "code": "installation_changed"
+      }
+    },
+    {
+      "id": "W4",
+      "name": "A line naming a position of another equipment item is refused (422 target_not_in_equipment)",
+      "result": "PASS",
+      "detail": {
+        "status": 422,
+        "code": "target_not_in_equipment"
+      }
+    },
+    {
+      "id": "W5",
+      "name": "A future completion date is refused (422 date_in_future)",
+      "result": "PASS",
+      "detail": {
+        "status": 422,
+        "code": "date_in_future"
+      }
+    },
+    {
+      "id": "B5",
+      "name": "Status form has no preselected value and needs a reason for Isolated; SYN-QC01 is set Isolated with the related job",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B6",
+      "name": "Status history shows the manual change with actor and reason above the initialization event",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W6",
+      "name": "Completing and cancelling jobs leaves SYN-QC01 Isolated with the same status event (no job-driven change)",
+      "result": "PASS",
+      "detail": {
+        "status": 200,
+        "code": null
+      }
+    },
+    {
+      "id": "W7",
+      "name": "A related job of another equipment item is refused (422 validation_failed relatedJobId)",
+      "result": "PASS",
+      "detail": {
+        "status": 422,
+        "code": "validation_failed"
+      }
+    },
+    {
+      "id": "W8",
+      "name": "A legacy status value is refused (422 invalid_status)",
+      "result": "PASS",
+      "detail": {
+        "status": 422,
+        "code": "invalid_status"
+      }
+    },
+    {
+      "id": "H3",
+      "name": "Admin creates a spare-part type with a default life of 120 months",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B7",
+      "name": "EQ Team adds a major spare part as Original; with no commissioning date the row shows no prediction (never a fabricated date)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B8",
+      "name": "Register history keeps both entries (registerAdd, registerRemarks) with before/after values",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W9",
+      "name": "Another EQ Team user sees no Cancel action and the API refuses (403 not_job_creator)",
+      "result": "PASS",
+      "detail": {
+        "status": 403,
+        "code": "not_job_creator"
+      }
+    },
+    {
+      "id": "B9",
+      "name": "Admin reopens the completed job with a reason; the installations stay as recorded (2 events, later motor current)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "W10",
+      "name": "Admin cancels the uncompleted job of another user (200); completed work cannot be cancelled (409 job_completed)",
+      "result": "PASS",
+      "detail": {
+        "status": 409,
+        "code": "job_completed"
+      }
+    },
+    {
+      "id": "W11",
+      "name": "Voiding the older line while a later installation exists is refused (409 later_installation_exists)",
+      "result": "PASS",
+      "detail": {
+        "status": 409,
+        "code": "later_installation_exists"
+      }
+    },
+    {
+      "id": "W12",
+      "name": "Management sees the board read-only (no Add special job) and every write is refused (403 forbidden_role)",
+      "result": "PASS",
+      "detail": {
+        "status": 403,
+        "code": "forbidden_role"
+      }
+    },
+    {
+      "id": "W13",
+      "name": "FAC Team cannot write EQ work (403 forbidden_role)",
+      "result": "PASS",
+      "detail": {
+        "status": 403,
+        "code": "forbidden_role"
+      }
+    },
+    {
+      "id": "B10",
+      "name": "No unexpected browser console errors (network lines of the deliberately refused requests excluded)",
+      "result": "PASS",
+      "detail": {
+        "errors": []
+      }
+    }
+  ]
+}

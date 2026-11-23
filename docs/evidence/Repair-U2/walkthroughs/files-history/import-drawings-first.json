@@ -1,0 +1,2164 @@
+{
+  "batchId": "01a2095b-a02d-7f41-bf4e-3f47255ed726",
+  "outcome": "applied",
+  "sourceSha256": "06b31df1783964c84651eac34ba2b6b2d1a71ed93480e091464a3c3f90c7a3f5",
+  "counts": {
+    "skippedExcluded": 3,
+    "skippedUnlisted": 6,
+    "created": 47
+  },
+  "items": [
+    {
+      "code": "As-bulit drawing/Thumbs.db",
+      "level": "file",
+      "action": "skippedExcluded",
+      "detail": "non-source file (never imported)"
+    },
+    {
+      "code": "Cavotec manual for QC/SC-121216-ME1a - Manual 660DM.NCC(2x2kW).8 M1956-51GI K460-4517-6FO-FC-R M9P-OT-W-LCBT.pdf",
+      "level": "file",
+      "action": "skippedUnlisted",
+      "detail": "not in document-import.json"
+    },
+    {
+      "code": "Cavotec manual for QC/Thumbs.db",
+      "level": "file",
+      "action": "skippedExcluded",
+      "detail": "non-source file (never imported)"
+    },
+    {
+      "code": "Mechanical manual/1 preface-ok.pdf",
+      "level": "file",
+      "action": "skippedUnlisted",
+      "detail": "not in document-import.json"
+    },
+    {
+      "code": "Mechanical manual/4 CHAPTER 3 Some important parts replacement－ok.pdf",
+      "level": "file",
+      "action": "skippedUnlisted",
+      "detail": "not in document-import.json"
+    },
+    {
+      "code": "Mechanical manual/7 Chapter6 Electrical Maintenance－ok.pdf",
+      "level": "file",
+      "action": "skippedUnlisted",
+      "detail": "not in document-import.json"
+    },
+    {
+      "code": "Mechanical manual/9 Chapter 8 painting－ok.pdf",
+      "level": "file",
+      "action": "skippedUnlisted",
+      "detail": "not in document-import.json"
+    },
+    {
+      "code": "Mechanical manual/Thumbs.db",
+      "level": "file",
+      "action": "skippedExcluded",
+      "detail": "non-source file (never imported)"
+    },
+    {
+      "code": "Mechanical manual/cover.pdf",
+      "level": "file",
+      "action": "skippedUnlisted",
+      "detail": "not in document-import.json"
+    },
+    {
+      "code": "As-bulit drawing/AS-bulit drawing list.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "As-bulit drawing/cover.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "As-bulit drawing/DT1500F.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "DT1500F"
+    },
+    {
+      "code": "As-bulit drawing/J526A00（structure parameters）.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A00"
+    },
+    {
+      "code": "As-bulit drawing/J526A0100.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A0100"
+    },
+    {
+      "code": "As-bulit drawing/J526A0200.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A0200"
+    },
+    {
+      "code": "As-bulit drawing/J526A0300.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A0300"
+    },
+    {
+      "code": "As-bulit drawing/J526A0400.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A0400"
+    },
+    {
+      "code": "As-bulit drawing/J526A0500.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A0500"
+    },
+    {
+      "code": "As-bulit drawing/J526A0600.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A0600"
+    },
+    {
+      "code": "As-bulit drawing/J526A1000.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A1000"
+    },
+    {
+      "code": "As-bulit drawing/J526A1200.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A1200"
+    },
+    {
+      "code": "As-bulit drawing/J526A1300.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A1300"
+    },
+    {
+      "code": "As-bulit drawing/J526A1400.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A1400"
+    },
+    {
+      "code": "As-bulit drawing/J526A1500.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A1500"
+    },
+    {
+      "code": "As-bulit drawing/J526A1600.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A1600"
+    },
+    {
+      "code": "As-bulit drawing/J526A2000.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A2000"
+    },
+    {
+      "code": "As-bulit drawing/J526A2100.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A2100"
+    },
+    {
+      "code": "As-bulit drawing/J526A2200.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A2200"
+    },
+    {
+      "code": "As-bulit drawing/J526A2300.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A2300"
+    },
+    {
+      "code": "As-bulit drawing/J526A3000.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A3000"
+    },
+    {
+      "code": "As-bulit drawing/J526A3100.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A3100"
+    },
+    {
+      "code": "As-bulit drawing/J526A3200.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A3200"
+    },
+    {
+      "code": "As-bulit drawing/J526A3300.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A3300"
+    },
+    {
+      "code": "As-bulit drawing/J526A4000.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A4000"
+    },
+    {
+      "code": "As-bulit drawing/J526A5000.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A5000"
+    },
+    {
+      "code": "As-bulit drawing/J526A5100.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A5100"
+    },
+    {
+      "code": "As-bulit drawing/J526A6000.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A6000"
+    },
+    {
+      "code": "As-bulit drawing/J526A6100.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A6100"
+    },
+    {
+      "code": "As-bulit drawing/J526A6200.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A6200"
+    },
+    {
+      "code": "As-bulit drawing/J526A6300.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A6300"
+    },
+    {
+      "code": "As-bulit drawing/J526A7000.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A7000"
+    },
+    {
+      "code": "As-bulit drawing/J526A7100.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A7100"
+    },
+    {
+      "code": "As-bulit drawing/J526A7300.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A7300"
+    },
+    {
+      "code": "As-bulit drawing/J526A7400.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A7400"
+    },
+    {
+      "code": "As-bulit drawing/J526AM00.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "J526AM00"
+    },
+    {
+      "code": "As-bulit drawing/Sheave.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "ZT2-013069"
+    },
+    {
+      "code": "As-bulit drawing/ZT2-015022 - Trolley wheel.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "ZT2-015022"
+    },
+    {
+      "code": "As-bulit drawing/J526A00_002.jpg",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A00"
+    },
+    {
+      "code": "As-bulit drawing/J526A00_002.png",
+      "level": "document",
+      "action": "created",
+      "detail": "J526A00"
+    },
+    {
+      "code": "As-bulit drawing/QC JPEG.jpg",
+      "level": "document",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "As-bulit drawing/QC PNG.png",
+      "level": "document",
+      "action": "created",
+      "detail": null
+    },
+    {
+      "code": "Mechanical manual/2 Chapter 1 Brief introduction-ok.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "ZPMC-MM-CH1"
+    },
+    {
+      "code": "Mechanical manual/3 Chapter2  Crane maintenance instructions.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "ZPMC-MM-CH2"
+    },
+    {
+      "code": "Mechanical manual/5 chapter 4  Wire rope.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "ZPMC-MM-CH4"
+    },
+    {
+      "code": "Mechanical manual/6 Chapter5 Maintenance Instruction of Hydraulic System.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "ZPMC-MM-CH5"
+    },
+    {
+      "code": "Cavotec manual for QC/SC-121216-ME2a - Manual T5.1 NCC(2x5kW).4 VM922-38G KV26-4S-FC-R + BD5000N.pdf",
+      "level": "document",
+      "action": "created",
+      "detail": "CAVOTEC-SC-121216-ME2a"
+    }
+  ],
+  "links": {
+    "equipmentModel": 47,
+    "equipment": 0,
+    "positionTemplate": 386,
+    "partPosition": 0,
+    "parameterObservation": 311,
+    "sceneNode": 431
+  },
+  "unresolvedReferences": [
+    {
+      "source": "sceneNode",
+      "reference": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
+      "citations": 84
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "LHS / gate house end = model -Z (b side), user answer 5 Nov 2026",
+      "citations": 84
+    },
+    {
+      "source": "sceneNode",
+      "reference": "U1-C76 floating-part sweep",
+      "citations": 22
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "U1-C76 floating-part sweep",
+      "citations": 22
+    },
+    {
+      "source": "sceneNode",
+      "reference": "User answer 5 Nov 2026",
+      "citations": 11
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "User answer 5 Nov 2026",
+      "citations": 11
+    },
+    {
+      "source": "sceneNode",
+      "reference": "J526A220400",
+      "citations": 10
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "J526A220400",
+      "citations": 10
+    },
+    {
+      "source": "sceneNode",
+      "reference": "J526A220500",
+      "citations": 10
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "J526A220500",
+      "citations": 10
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component list 20 Nov 2026",
+      "citations": 8
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component list 20 Nov 2026",
+      "citations": 8
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.1.4",
+      "citations": 8
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.1.4",
+      "citations": 8
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.1 Table 1-2",
+      "citations": 7
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.1 Table 1-2",
+      "citations": 7
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.4.2",
+      "citations": 7
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.4.2",
+      "citations": 7
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.1.2",
+      "citations": 6
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.1.2",
+      "citations": 6
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.3.3",
+      "citations": 6
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.3.3",
+      "citations": 6
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual chapter 1",
+      "citations": 6
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ISO 1161",
+      "citations": 5
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.3.7",
+      "citations": 5
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.3.7",
+      "citations": 5
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.2.1 Table 1-3",
+      "citations": 4
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.2.1 Table 1-3",
+      "citations": 4
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.2.4",
+      "citations": 4
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.2.4",
+      "citations": 4
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.3.2; 1.3.3.6 Fig.1-30",
+      "citations": 4
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.3.2; 1.3.3.6 Fig.1-30",
+      "citations": 4
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.3.4",
+      "citations": 4
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.3.4",
+      "citations": 4
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.3.6",
+      "citations": 4
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.3.6",
+      "citations": 4
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.4.1 Table 1-5",
+      "citations": 4
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.4.1 Table 1-5",
+      "citations": 4
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual chapter 1",
+      "citations": 4
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZT2-020935-00",
+      "citations": 4
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZT2-020935-00",
+      "citations": 4
+    },
+    {
+      "source": "sceneNode",
+      "reference": "site photo 08_44_08 PM",
+      "citations": 4
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.1.2 Fig.1-6",
+      "citations": 3
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.1.2 Fig.1-6",
+      "citations": 3
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.3.1 Table 1-4",
+      "citations": 3
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.3.1 Table 1-4",
+      "citations": 3
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.4.2 Fig.1-41",
+      "citations": 3
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.4.2 Fig.1-41",
+      "citations": 3
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.4.4 Fig.1-43",
+      "citations": 3
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.4.4 Fig.1-43",
+      "citations": 3
+    },
+    {
+      "source": "sceneNode",
+      "reference": "Cavotec SC-121216-ME2a",
+      "citations": 2
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "Cavotec SC-121216-ME2a",
+      "citations": 2
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC hydraulic manual chapter 5",
+      "citations": 2
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC hydraulic manual chapter 5",
+      "citations": 2
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.1 Fig.1-2",
+      "citations": 2
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.1 Fig.1-2",
+      "citations": 2
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.3.4 Fig.1-24",
+      "citations": 2
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.3.4 Fig.1-24",
+      "citations": 2
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.4.1; 1.4.1 Fig.1-39/1-40",
+      "citations": 2
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.4.1; 1.4.1 Fig.1-39/1-40",
+      "citations": 2
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.4.2 Fig.1-36",
+      "citations": 2
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.4.2 Fig.1-36",
+      "citations": 2
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.4.2",
+      "citations": 2
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.4.2",
+      "citations": 2
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.4.3",
+      "citations": 2
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.4.3",
+      "citations": 2
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.4.3 Fig.1-42",
+      "citations": 2
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.4.3 Fig.1-42",
+      "citations": 2
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.5.2",
+      "citations": 2
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.5.2",
+      "citations": 2
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.6.2 Fig.1-51",
+      "citations": 2
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.6.2 Fig.1-51",
+      "citations": 2
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.8.2",
+      "citations": 2
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.8.2",
+      "citations": 2
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ISO 1161",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 100",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 100",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 101",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 101",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 102",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 102",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 103",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 103",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 104",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 104",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 105",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 105",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 106",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 106",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 107",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 107",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 108",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 108",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 109",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 109",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 110",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 110",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 111",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 111",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 112",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 112",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 113",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 113",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 114",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 114",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 115",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 115",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 116",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 116",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 117",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 117",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 118",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 118",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 119",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 119",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 120",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 120",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 121",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 121",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 122",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 122",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 123",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 123",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 124",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 124",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 125",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 125",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 126",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 126",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 127",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 127",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 128",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 128",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 129",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 129",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 13",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 13",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 130",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 130",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 131",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 131",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 132",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 132",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 133",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 133",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 134",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 134",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 135",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 135",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 136",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 136",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 137",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 137",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 138",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 138",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 139",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 139",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 14",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 14",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 140",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 140",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 15",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 15",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 16",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 16",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 17",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 17",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 21",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 21",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 22",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 22",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 23",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 23",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 24",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 24",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 25",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 25",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 26",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 26",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 27",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 27",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 28",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 28",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 29",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 29",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 30",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 30",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 31",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 31",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 32",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 32",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 33",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 33",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 34",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 34",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 35",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 35",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 36",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 36",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 37",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 37",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 38",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 38",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 41",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 41",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 42",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 42",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 43",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 43",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 44",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 44",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 46",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 46",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 47",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 47",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 48",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 48",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 5",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 5",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 50",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 50",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 51",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 51",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 52",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 52",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 53",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 53",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 54",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 54",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 55",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 55",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 56",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 56",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 57",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 57",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 58",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 58",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 59",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 59",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 6",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 6",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 60",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 60",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 61",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 61",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 62",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 62",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 63",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 63",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 64",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 64",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 65",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 65",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 66",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 66",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 67",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 67",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 68",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 68",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 69",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 69",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 7",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 7",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 70",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 70",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 71",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 71",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 72",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 72",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 73",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 73",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 75",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 75",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 76",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 76",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 77",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 77",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 78",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 78",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 79",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 79",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 8",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 8",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 80",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 80",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 81",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 81",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 82",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 82",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 83",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 83",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 84",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 84",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 85",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 85",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 86",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 86",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 87",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 87",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 88",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 88",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 89",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 89",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 90",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 90",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 91",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 91",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 93",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 93",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 94",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 94",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 96",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 96",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "QC component workbook, QC01 row 99",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "QC component workbook, QC01 row 99",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "User confirmation 2026-11-09",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "User correction 2026-11-09",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "User correction 2026-11-09",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.1.2 Fig.1-7",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.1.2 Fig.1-7",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.1.3",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.1.3",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.1.3 Fig.1-8",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.1.3 Fig.1-8",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.1.4; 5.5",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.1.4; 5.5",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.2.1",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.2.1",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.2.1 Fig.1-7",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.2.1 Fig.1-7",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.2.2",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.2.2",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.2.4 Fig.1-20",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.2.4 Fig.1-20",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.3.4 Fig.1-26",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.3.4 Fig.1-26",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.3.4.3 Fig.1-38",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.3.4.3 Fig.1-38",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.5.2 Fig.1-47",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.5.2 Fig.1-47",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.6.4 Fig.1-54",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.6.4 Fig.1-54",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.6.4 Fig.1-55",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.6.4 Fig.1-55",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.8.3 Fig.1-63",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.8.3 Fig.1-63",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.8.4",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.8.4",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 1.8.4 Fig.1-64",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 1.8.4 Fig.1-64",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 5.3",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 5.3",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 5.4",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 5.4",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "ZPMC mechanical manual 5.5",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "ZPMC mechanical manual 5.5",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "site photo 08_43_55 PM / 09_14_50 PM",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "site photo 08_43_55 PM / 09_14_50 PM",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "site photo 08_44_14 PM",
+      "citations": 1
+    },
+    {
+      "source": "positionTemplate",
+      "reference": "site photo 08_44_14 PM",
+      "citations": 1
+    },
+    {
+      "source": "sceneNode",
+      "reference": "site photo 08_44_14 PM / 09_14_39 PM",
+      "citations": 1
+    }
+  ],
+  "notes": []
+}

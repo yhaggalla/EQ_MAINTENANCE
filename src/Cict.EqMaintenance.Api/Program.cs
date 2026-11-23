@@ -57,6 +57,7 @@ builder.Services.AddScoped<InstallationEngine>();
 builder.Services.AddScoped<SparePartRegister>();
 builder.Services.AddScoped<JobWork>();
 builder.Services.AddScoped<StatusWork>();
+builder.Services.AddScoped<TechnicalDataWork>();
 // P08: protected documents, work evidence and scoped history. ProtectedFiles is the shared write/read path P08B reuses for FAC photos.
 builder.Services.AddSingleton<Cict.EqMaintenance.Infrastructure.Files.ProtectedFiles>();
 builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.Files.EvidenceWork>();

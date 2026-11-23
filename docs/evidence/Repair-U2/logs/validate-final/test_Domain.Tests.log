@@ -1,0 +1,7 @@
+xUnit.net v3 In-Process Runner v4.0.2+0c7aa4991f (64-bit .NET 10.0.15)
+  Discovering: Cict.EqMaintenance.Domain.Tests
+  Discovered:  Cict.EqMaintenance.Domain.Tests
+  Starting:    Cict.EqMaintenance.Domain.Tests
+  Finished:    Cict.EqMaintenance.Domain.Tests (ID = '631b29d59b7f18471e9766242090f3deca2b88b38717cb3fcc4fb51e5c95c2fb')
+=== TEST EXECUTION SUMMARY ===
+   Cict.EqMaintenance.Domain.Tests  Total: 58, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0.391s

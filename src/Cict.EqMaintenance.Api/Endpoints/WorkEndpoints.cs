@@ -75,6 +75,13 @@ public static class WorkEndpoints
         workAdmin.MapPost("/jobs/{id:guid}/reopen", (Guid id, HttpContext ctx, JobWork s) => Command<JobVersionReason>(ctx, "job.reopen", id, true, _ => c => s.LockAsync(id, c), (a, b, _, c) => s.ReopenAsync(a, id, b, c), c => s.DetailAsync(id, c)));
         workAdmin.MapPost("/jobs/{id:guid}/corrections", (Guid id, HttpContext ctx, JobWork s) => Command<CorrectJob>(ctx, "job.correct", id, true, _ => c => s.LockAsync(id, c), (a, b, _, c) => s.CorrectAsync(a, id, b, c), c => s.DetailAsync(id, c)));
 
+        // ---------------------------------------------------------------- EQ Jobs > Technical data (U2-C02, D-353): read eq.jobs.view, record eq.work
+        jobsView.MapGet("/eq/technical-data", (HttpContext ctx, TechnicalDataWork s) =>
+            Query(ctx, ["model"], () => s.ReadAsync(GuidParam(ctx, "model"), ctx.RequestAborted)));
+        work.MapPost("/eq/technical-data/values", (HttpContext ctx, TechnicalDataWork s) =>
+            Command<RecordTechnicalValue>(ctx, "parameter.record", null, true, b => c => s.LockAsync(b.ParameterCode, c), (a, b, _, c) => s.RecordAsync(a, b, c)))
+            .RequireAuthorization(EqPolicies.Feature(EqFeatures.EqJobsView));
+
         // ---------------------------------------------------------------- manual operational status (eq.work)
         work.MapPost("/equipment/{id:guid}/status", (Guid id, HttpContext ctx, StatusWork s) =>
             Command<ChangeStatus>(ctx, "status.change", id, true, _ => c => s.LockAsync(id, c), (a, b, _, c) => s.ChangeAsync(a, id, b, c)));
