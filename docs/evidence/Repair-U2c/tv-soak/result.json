@@ -1,0 +1,381 @@
+{
+  "generatedUtc": "2026-11-24T10:47:12.441Z",
+  "summary": {
+    "soakSeconds": 1920,
+    "database": "EqMaintenanceDisposable_P11Soak_20261124101433",
+    "localdbInstance": "EqU2cRepair",
+    "actualSeconds": 1920,
+    "memory": {
+      "first": {
+        "elapsed": 0,
+        "heapMB": 5.002,
+        "nodes": 9954,
+        "listeners": 530,
+        "documents": 1,
+        "layoutCount": 0,
+        "tv": true,
+        "path": "/eq-maintenance/fac/dashboard?tv=1",
+        "lanes": [
+          9,
+          9,
+          9
+        ],
+        "stale": false,
+        "updated": null
+      },
+      "warmFirst": {
+        "elapsed": 316,
+        "heapMB": 7.425,
+        "nodes": 9954,
+        "listeners": 530,
+        "documents": 1,
+        "layoutCount": 10,
+        "tv": true,
+        "path": "/eq-maintenance/fac/dashboard?tv=1",
+        "lanes": [
+          789,
+          6319,
+          21
+        ],
+        "stale": false,
+        "updated": null
+      },
+      "last": {
+        "elapsed": 1915,
+        "heapMB": 7.791,
+        "nodes": 10074,
+        "listeners": 542,
+        "documents": 1,
+        "layoutCount": 63,
+        "tv": true,
+        "path": "/eq-maintenance/fac/dashboard?tv=1",
+        "lanes": [
+          2341,
+          4492,
+          498
+        ],
+        "stale": false,
+        "updated": null
+      },
+      "heapSlopeKBPerMinAfter5Min": 10.88,
+      "maxHeapMB": 7.791,
+      "maxNodes": 10074,
+      "maxListeners": 542
+    },
+    "smoothness": {
+      "windows": 16,
+      "medianFps": 56.7,
+      "minFps": 52.2,
+      "worstP95Ms": 18.6,
+      "totalLongFrames": 1,
+      "totalFrames": 4560
+    },
+    "refresh": {
+      "count": 31,
+      "statuses": {
+        "200": 6,
+        "304": 25
+      },
+      "maxEncodedBytes": 159791,
+      "median200Bytes": 159400,
+      "median304Bytes": 344,
+      "medianMs": 3.9,
+      "maxMs": 20.7
+    },
+    "session": {
+      "authRefreshes": 5,
+      "authRefreshStatuses": [
+        204
+      ]
+    },
+    "changes": [
+      {
+        "elapsed": 316,
+        "jobId": "01a20d0d-49ae-709d-9df4-07bcabfb0ec9",
+        "before": "Caisson joint Inspection\nInspection · Monthly · Unassigned\nOverdue\nOverdue 142 d\n0/3 · 0 %",
+        "status": 201,
+        "shownAt": 376,
+        "after": "Caisson joint Inspection Inspection · Monthly · Unassigned Overdue Overdue 142 d 1/3 · 33 %"
+      },
+      {
+        "elapsed": 627,
+        "jobId": "01a20d0d-4824-7ed4-a359-37007987e77f",
+        "before": "Deisel generators\nService · Annually · Mahesh · In-house\nOverdue\nOverdue 104 d\n0/3 · 0 %",
+        "status": 201,
+        "shownAt": 662,
+        "after": "Deisel generators Service · Annually · Mahesh · In-house Overdue Overdue 104 d 1/3 · 33 %"
+      },
+      {
+        "elapsed": 912,
+        "jobId": "01a20d0d-49a8-703a-bf9d-c5ec416b1d2d",
+        "before": "Bollards facilities\nInspection · Quarterly · Unassigned\nOverdue\nOverdue 80 d\n0/60 · 0 %",
+        "status": 201,
+        "shownAt": 973,
+        "after": "Bollards facilities Inspection · Quarterly · Unassigned Overdue Overdue 80 d 1/60 · 1 %"
+      },
+      {
+        "elapsed": 1223,
+        "jobId": "01a20d0d-49b5-7b3c-9e8b-b5d57d4fafd1",
+        "before": "Fenders facilities\nInspection · Quarterly · Unassigned\nOverdue\nOverdue 80 d\n0/85 · 0 %",
+        "status": 201,
+        "shownAt": 1288,
+        "after": "Fenders facilities Inspection · Quarterly · Unassigned Overdue Overdue 80 d 1/85 · 1 %"
+      },
+      {
+        "elapsed": 1509,
+        "jobId": "01a20d0d-480b-77c4-be4b-9ce8ba8c7137",
+        "before": "Elevator & Dumb waiter maintenance\nInspection · Monthly · Mahesh · Outsource\nOverdue\nOverdue 23 d\n0/3 · 0 %",
+        "status": 201,
+        "shownAt": 1569,
+        "after": "Elevator & Dumb waiter maintenance Inspection · Monthly · Mahesh · Outsource Overdue Overdue 23 d 1/3 · 33 %"
+      },
+      {
+        "elapsed": 1819,
+        "jobId": "01a20d0d-480e-757a-8710-285f2939789c",
+        "before": "Elevator & Dumb waiter maintenance\nService · Monthly · Mahesh · Outsource\nOverdue\nOverdue 23 d\n0/3 · 0 %",
+        "status": 201,
+        "shownAt": 1885,
+        "after": "Elevator & Dumb waiter maintenance Service · Monthly · Mahesh · Outsource Overdue Overdue 23 d 1/3 · 33 %"
+      }
+    ],
+    "dropped": true,
+    "storageRemoved": true,
+    "cli": [
+      {
+        "command": "create-disposable",
+        "exit": 0
+      },
+      {
+        "command": "migrate",
+        "exit": 0
+      },
+      {
+        "command": "import-equipment-types",
+        "exit": 0
+      },
+      {
+        "command": "import-mechanisms",
+        "exit": 0
+      },
+      {
+        "command": "import-parameters",
+        "exit": 0
+      },
+      {
+        "command": "register-scene-version",
+        "exit": 0
+      },
+      {
+        "command": "promote-scene-assets",
+        "exit": 0
+      },
+      {
+        "command": "seed-fixtures",
+        "exit": 0
+      },
+      {
+        "command": "drop",
+        "exit": 0
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "S0",
+      "name": "Synthetic FAC import and active multi-quantity jobs available for live changes",
+      "result": "PASS",
+      "detail": {
+        "candidates": 27
+      }
+    },
+    {
+      "id": "T1",
+      "name": "Signed-in Management TV mode: navigation hidden, enlarged job text",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "T2",
+      "name": "Soak actually ran >= 1800 s in TV mode on the FAC Dashboard (actual 1920 s)",
+      "result": "PASS",
+      "detail": {
+        "actual": 1920
+      }
+    },
+    {
+      "id": "T3",
+      "name": "No memory growth: warm heap bounded (last <= first*1.25+2 MB), slope small, DOM nodes and listeners bounded",
+      "result": "PASS",
+      "detail": {
+        "first": {
+          "elapsed": 0,
+          "heapMB": 5.002,
+          "nodes": 9954,
+          "listeners": 530,
+          "documents": 1,
+          "layoutCount": 0,
+          "tv": true,
+          "path": "/eq-maintenance/fac/dashboard?tv=1",
+          "lanes": [
+            9,
+            9,
+            9
+          ],
+          "stale": false,
+          "updated": null
+        },
+        "warmFirst": {
+          "elapsed": 316,
+          "heapMB": 7.425,
+          "nodes": 9954,
+          "listeners": 530,
+          "documents": 1,
+          "layoutCount": 10,
+          "tv": true,
+          "path": "/eq-maintenance/fac/dashboard?tv=1",
+          "lanes": [
+            789,
+            6319,
+            21
+          ],
+          "stale": false,
+          "updated": null
+        },
+        "last": {
+          "elapsed": 1915,
+          "heapMB": 7.791,
+          "nodes": 10074,
+          "listeners": 542,
+          "documents": 1,
+          "layoutCount": 63,
+          "tv": true,
+          "path": "/eq-maintenance/fac/dashboard?tv=1",
+          "lanes": [
+            2341,
+            4492,
+            498
+          ],
+          "stale": false,
+          "updated": null
+        },
+        "heapSlopeKBPerMinAfter5Min": 10.88,
+        "maxHeapMB": 7.791,
+        "maxNodes": 10074,
+        "maxListeners": 542
+      }
+    },
+    {
+      "id": "T4",
+      "name": "Animation smoothness: median >= 50 fps, every window >= 30 fps, long frames < 2%",
+      "result": "PASS",
+      "detail": {
+        "windows": 16,
+        "medianFps": 56.7,
+        "minFps": 52.2,
+        "worstP95Ms": 18.6,
+        "totalLongFrames": 1,
+        "totalFrames": 4560
+      }
+    },
+    {
+      "id": "T5",
+      "name": "Lanes kept moving throughout (motion not frozen) and no stale warning appeared",
+      "result": "PASS",
+      "detail": {
+        "stale": 0
+      }
+    },
+    {
+      "id": "T6",
+      "name": "Refreshes every ~60 s: all 200/304, unchanged polls revalidate with empty 304 bodies",
+      "result": "PASS",
+      "detail": {
+        "count": 31,
+        "statuses": {
+          "200": 6,
+          "304": 25
+        },
+        "maxEncodedBytes": 159791,
+        "median200Bytes": 159400,
+        "median304Bytes": 344,
+        "medianMs": 3.9,
+        "maxMs": 20.7
+      }
+    },
+    {
+      "id": "T7",
+      "name": "Every live FAC update appeared on the TV board within one refresh cycle (+30 s sample)",
+      "result": "PASS",
+      "detail": [
+        {
+          "elapsed": 316,
+          "jobId": "01a20d0d-49ae-709d-9df4-07bcabfb0ec9",
+          "before": "Caisson joint Inspection\nInspection · Monthly · Unassigned\nOverdue\nOverdue 142 d\n0/3 · 0 %",
+          "status": 201,
+          "shownAt": 376,
+          "after": "Caisson joint Inspection Inspection · Monthly · Unassigned Overdue Overdue 142 d 1/3 · 33 %"
+        },
+        {
+          "elapsed": 627,
+          "jobId": "01a20d0d-4824-7ed4-a359-37007987e77f",
+          "before": "Deisel generators\nService · Annually · Mahesh · In-house\nOverdue\nOverdue 104 d\n0/3 · 0 %",
+          "status": 201,
+          "shownAt": 662,
+          "after": "Deisel generators Service · Annually · Mahesh · In-house Overdue Overdue 104 d 1/3 · 33 %"
+        },
+        {
+          "elapsed": 912,
+          "jobId": "01a20d0d-49a8-703a-bf9d-c5ec416b1d2d",
+          "before": "Bollards facilities\nInspection · Quarterly · Unassigned\nOverdue\nOverdue 80 d\n0/60 · 0 %",
+          "status": 201,
+          "shownAt": 973,
+          "after": "Bollards facilities Inspection · Quarterly · Unassigned Overdue Overdue 80 d 1/60 · 1 %"
+        },
+        {
+          "elapsed": 1223,
+          "jobId": "01a20d0d-49b5-7b3c-9e8b-b5d57d4fafd1",
+          "before": "Fenders facilities\nInspection · Quarterly · Unassigned\nOverdue\nOverdue 80 d\n0/85 · 0 %",
+          "status": 201,
+          "shownAt": 1288,
+          "after": "Fenders facilities Inspection · Quarterly · Unassigned Overdue Overdue 80 d 1/85 · 1 %"
+        },
+        {
+          "elapsed": 1509,
+          "jobId": "01a20d0d-480b-77c4-be4b-9ce8ba8c7137",
+          "before": "Elevator & Dumb waiter maintenance\nInspection · Monthly · Mahesh · Outsource\nOverdue\nOverdue 23 d\n0/3 · 0 %",
+          "status": 201,
+          "shownAt": 1569,
+          "after": "Elevator & Dumb waiter maintenance Inspection · Monthly · Mahesh · Outsource Overdue Overdue 23 d 1/3 · 33 %"
+        },
+        {
+          "elapsed": 1819,
+          "jobId": "01a20d0d-480e-757a-8710-285f2939789c",
+          "before": "Elevator & Dumb waiter maintenance\nService · Monthly · Mahesh · Outsource\nOverdue\nOverdue 23 d\n0/3 · 0 %",
+          "status": 201,
+          "shownAt": 1885,
+          "after": "Elevator & Dumb waiter maintenance Service · Monthly · Mahesh · Outsource Overdue Overdue 23 d 1/3 · 33 %"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "name": "Session stayed signed in through the app refresh flow; no foreign requests",
+      "result": "PASS",
+      "detail": {
+        "authRefreshes": 5,
+        "authRefreshStatuses": [
+          204
+        ],
+        "foreign": []
+      }
+    },
+    {
+      "id": "Z1",
+      "name": "No browser exceptions during the soak (expected 401 before each session refresh excluded)",
+      "result": "PASS",
+      "detail": {
+        "errors": []
+      }
+    }
+  ]
+}

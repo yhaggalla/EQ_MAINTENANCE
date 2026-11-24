@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { apiUrl } from '../app/paths';
@@ -26,7 +26,7 @@ function usePhone() { const [phone, setPhone] = useState(() => window.matchMedia
  */
 export function FacDashboardPage() {
   const work = useWork(); const session = useWorkSession(); const lists = useFacLists(); const rights = useFacRights(); const [params, setParams] = useSearchParams(); const reduced = useReducedMotion(); const phone = usePhone();
-  const [paused, setPaused] = useState(false); const [interacting, setInteracting] = useState(false); const [filtersOpen, setFiltersOpen] = useState(false);
+  const [paused, setPaused] = useState(false); const [filtersOpen, setFiltersOpen] = useState(false);
   const filterToggle = useRef<HTMLButtonElement>(null);
   const tv = params.get('tv') === '1', staticView = params.get('display') === 'static', off = params.get('motion') === 'off';
   const filters = new URLSearchParams(); for (const k of FILTERS) if (params.get(k)) filters.set(k, params.get(k)!);
@@ -35,7 +35,9 @@ export function FacDashboardPage() {
   useEffect(() => { if (!tv) return; const key = (ev: KeyboardEvent) => { if (ev.key === 'Escape' && !document.querySelector('dialog[open]')) void toggleTv(); }; window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key); });
   function change(key: string, value: string) { const next = new URLSearchParams(params); if (value) next.set(key, value); else next.delete(key); setParams(next); }
   async function toggleTv() { change('tv', tv ? '' : '1'); try { if (!tv && !document.fullscreenElement) await document.documentElement.requestFullscreen?.(); else if (tv && document.fullscreenElement) await document.exitFullscreen?.(); } catch { /* The signed-in expanded layout remains available when fullscreen is unavailable. */ } }
-  const stopped = paused || interacting || off || staticView || phone;
+  // Repair-U2c F2 (UX_SPEC s18, prototype views-fac.js frame()): Pause, motion=off, Static view and phones stop all motion; hover or
+  // focus stops only the lane, the ticker or the carousel it is on (each component keeps its own hover/focus state).
+  const stopped = paused || off || staticView || phone;
   if (!work) return <section className="page"><h1>FAC Dashboard</h1><p className="placeholder">FAC Dashboard needs the EQ host and its database.</p></section>;
   if (!data.data) return data.isError ? <ErrorState error={data.error} onRetry={() => void data.refetch()} /> : <LoadingState label="Loading FAC Dashboard" />;
   const d = data.data;
@@ -87,7 +89,7 @@ export function FacDashboardPage() {
       <button type="button" className="btn-sm" onClick={() => { const next = new URLSearchParams(params); FILTERS.forEach(key => next.delete(key)); setParams(next); }}>Clear filters</button>
     </form>
     {reduced && !staticView && !phone && !off ? <p className="small muted" style={{ margin: 0 }}>Reduced motion: pages change every {d.settings.reducedMotionPageSeconds} seconds. Pause stops page changes.</p> : null}
-    <div className="dashboard-motion" style={{ display: 'contents' }} onMouseEnter={() => setInteracting(true)} onMouseLeave={() => setInteracting(false)}>
+    <div className="dashboard-motion" style={{ display: 'contents' }}>
       {phone ? (
         <section className="combined dashboard-combined" aria-label="All jobs in dashboard order" style={{ display: 'block' }}><h2>Jobs</h2>
           <ol className="combined-list" role="list">{combined.length ? combined.map((r) => <Row key={r.job.id} row={r} disc />) : <li className="lane-empty">No shown jobs match these filters.</li>}</ol>
@@ -105,7 +107,7 @@ export function FacDashboardPage() {
           })}
         </section>
       )}
-      <Ticker items={d.ticker} stopped={stopped || reduced} />
+      <Ticker items={d.ticker} paused={paused || off} still={staticView || phone || reduced} speed={d.settings.scrollPixelsPerSecond * TICKER_SPEED_FACTOR} />
       <div className="dash-bottom dashboard-bottom">
         <ProofCarousel proof={d.latestProof} paused={stopped || reduced} />
         <WeekChart kind="trend" title="Completion trend · 4 weeks" tip="Completed scheduled-job cycles across the last four calendar weeks, including this week to date. Daily and weekly checks are excluded." weeks={d.completionTrend.weeks} label="Completed scheduled-job cycles per week, last four weeks including this week to date" />
@@ -151,7 +153,7 @@ function dueKind(r: DashboardRow): string {
 }
 
 /** One lane row (prototype .frow): thumbnail or type icon, name and meta, status pill and due, progress or hold reason. */
-function Row({ row: r, disc, copy }: { row: DashboardRow; disc?: boolean; copy?: boolean }) {
+function Row({ row: r, disc, copy, tabIndex = 0 }: { row: DashboardRow; disc?: boolean; copy?: boolean; tabIndex?: number }) {
   const element = useRef<HTMLLIElement>(null); const previous = useRef(r.job.status);
   useEffect(() => { if (previous.current !== r.job.status && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) element.current?.animate?.([{ background: '#fff0bc' }, { background: '#fff' }], { duration: 2000 }); previous.current = r.job.status; }, [r.job.status]);
   const overdue = r.job.flags.includes('overdue');
@@ -161,7 +163,7 @@ function Row({ row: r, disc, copy }: { row: DashboardRow; disc?: boolean; copy?:
   const label = `${r.job.name}. ${meta}. ${overdue ? 'Overdue' : r.group === 'upToDate' ? 'Done, up to date' : STATUS_NAME[r.job.status]}, ${r.progress.completed} of ${r.progress.target} done, ${r.progress.percent} percent. ${dueLabel(r)}${r.job.holdReason ? `. On hold: ${r.job.holdReason}` : ''}.`;
   return (
     <li ref={element} className={`frow dashboard-job ${GROUP_CLASS[r.group] ?? ''}`} data-job={r.job.id} data-group={r.group}>
-      <Link className="row-link" to={`/fac/dashboard/jobs/${r.job.id}`} aria-label={label} tabIndex={copy ? -1 : 0}>
+      <Link className="row-link" to={`/fac/dashboard/jobs/${r.job.id}`} aria-label={label} tabIndex={copy ? -1 : tabIndex}>
         <span className="thumb">{r.job.jobPicture ? <img src={photoSrc(r.job.jobPicture.thumbUrl)} alt="" loading="lazy" /> : <Icon name={r.job.type.code === 'inspection' ? 'inspect' : 'service'} />}</span>
         <span className="main"><span className="name" title={r.job.name}>{r.job.name}</span><span className="meta" title={meta}>{meta}{disc ? <span className={`disc d-${r.job.discipline.code}`}>{r.job.discipline.name}</span> : null}</span></span>
         <span className="side"><span className={`pill st-${pillKey}`}><Icon name={STATUS_ICON[pillKey] ?? 'dashed'} />{overdue ? 'Overdue' : r.group === 'upToDate' ? 'Done · up to date' : STATUS_NAME[r.job.status]}</span><span className={`due due-${dueKind(r)}`}>{dueLabel(r)}</span></span>
@@ -229,21 +231,50 @@ export function wheelOffset(m: LaneMotion, e: { deltaX: number; deltaY: number; 
   return Math.abs(next - m.offset) < 0.01 ? null : next;
 }
 
+/** The ticker moves at 2.5 times the lane speed (UX_SPEC s18; prototype views-fac.js `sp * 2.5`). */
+export const TICKER_SPEED_FACTOR = 2.5;
+
+/**
+ * Roving tab stop (UX_SPEC s18, prototype views-fac.js laneKey/tickKey): the index the focus moves to for a navigation key, or null when
+ * the key is not one of the list's keys. Lanes use Up/Down, the ticker Left/Right; Home/End go to the first/last item; the ends clamp.
+ */
+export function rovingIndex(key: string, index: number, length: number, axis: 'vertical' | 'horizontal'): number | null {
+  if (length < 1 || index < 0) return null;
+  const next = key === (axis === 'vertical' ? 'ArrowDown' : 'ArrowRight') ? index + 1 : key === (axis === 'vertical' ? 'ArrowUp' : 'ArrowLeft') ? index - 1
+    : key === 'Home' ? 0 : key === 'End' ? length - 1 : null;
+  return next === null ? null : Math.max(0, Math.min(length - 1, next));
+}
+
+/** The roving item: the remembered key while it is still listed (a refresh keeps it), otherwise the first item. */
+export const rovingKey = (keys: string[], remembered: string | null): string | null => (remembered !== null && keys.includes(remembered) ? remembered : keys[0] ?? null);
+
+/** Ticker geometry measured after each commit and resize (never per frame): item keys and left edges in the list, loop period, view width. */
+export function measureTicker(view: HTMLElement, list: HTMLElement | null): LaneGeometry {
+  if (!list) return { ids: [], tops: [], period: 0, view: view.clientWidth };
+  const left = list.getBoundingClientRect().left;
+  const items = [...list.children].filter((n): n is HTMLElement => n instanceof HTMLElement && !!n.dataset.key);
+  return { ids: items.map(n => n.dataset.key!), tops: items.map(n => n.getBoundingClientRect().left - left), period: list.getBoundingClientRect().width, view: view.clientWidth };
+}
+
 /**
  * Moving lane list, ported from the U1 prototype's `.lane-track` (Repair-U2b, FDB05): the track (the list plus an inert copy for a
  * seamless loop) moves with a compositor-only `translateY` at the configured speed. The lane viewport itself does not scroll while the
  * board moves, so a frame repaints nothing and reads no layout (the earlier per-frame `scrollTop` repainted and re-layerized each lane).
- * Reduced motion turns it into page flips; hover, keyboard focus, Pause, motion=off and phones stop it; the mouse wheel moves the hovered
- * lane (D-188, also while paused); keyboard focus brings the focused row into view. Static view keeps native scrolling (no copy, no
- * transform). A refresh or resize keeps the row at the top edge in place.
+ * Reduced motion turns it into page flips; the pointer over this lane or keyboard focus inside it stops this lane only; Pause, motion=off
+ * and phones stop it; the mouse wheel moves the hovered lane (D-188, also while paused); keyboard focus brings the focused row into view.
+ * Keyboard (Repair-U2c F1, UX_SPEC s18, prototype laneKey/setRoving): one Tab stop per lane (the roving row; the lane viewport is not a
+ * stop), Up/Down/Home/End move between rows; the roving row survives a refresh. Static view keeps native scrolling (no copy, no
+ * transform) and keeps every row tabbable. A refresh or resize keeps the row at the top edge in place.
  */
 function MovingLane({ rows, paused, reduced, staticView, speed, name, pageSeconds }: { rows: DashboardRow[]; paused: boolean; reduced: boolean; staticView: boolean; speed: number; name: string; pageSeconds: number }) {
   const view = useRef<HTMLDivElement>(null); const track = useRef<HTMLDivElement>(null); const list = useRef<HTMLOListElement>(null); const copy = useRef<HTMLOListElement>(null);
-  const [hover, setHover] = useState(false);
+  const [hover, setHover] = useState(false); const [focusIn, setFocusIn] = useState(false);
+  const [remembered, setRemembered] = useState<string | null>(null);
+  const roving = rovingKey(rows.map(r => r.job.id), remembered);
   const state = useRef({ paused, reduced, staticView, speed, pageSeconds });
   const motion = useRef<LaneMotion>({ ids: [], tops: [], period: 0, view: 0, offset: 0, pageElapsed: 0 });
   const wasStatic = useRef(staticView);
-  useLayoutEffect(() => { state.current = { paused: paused || hover, reduced, staticView, speed, pageSeconds }; });
+  useLayoutEffect(() => { state.current = { paused: paused || hover || focusIn, reduced, staticView, speed, pageSeconds }; });
 
   /** Writes the offset to the track (compositor only) and shows the loop copy only when the lane overflows its view. */
   const paint = useRef(() => {
@@ -300,10 +331,26 @@ function MovingLane({ rows, paused, reduced, staticView, speed, name, pageSecond
     else return;
     paint.current();
   };
+  /** Up/Down/Home/End move the focus between the lane's rows and make the focused row the lane's one Tab stop. */
+  const onKey = (e: ReactKeyboardEvent<HTMLOListElement>) => {
+    const links = [...(list.current?.querySelectorAll<HTMLAnchorElement>(':scope > li > .row-link') ?? [])];
+    const to = rovingIndex(e.key, links.indexOf(document.activeElement as HTMLAnchorElement), links.length, 'vertical');
+    if (to === null) return;
+    e.preventDefault();
+    const link = links[to]!; setRemembered(link.closest<HTMLElement>('[data-job]')?.dataset.job ?? null);
+    // Moving lanes reveal the row through the track offset (focusRow); Static view lets the browser scroll the native viewport.
+    link.focus(state.current.staticView ? undefined : { preventScroll: true });
+  };
+  const onFocus = (e: ReactFocusEvent<HTMLDivElement>) => {
+    setFocusIn(true);
+    const id = e.target instanceof Element && list.current?.contains(e.target) ? e.target.closest<HTMLElement>('[data-job]')?.dataset.job : undefined;
+    if (id) setRemembered(id);
+    focusRow(e.target);
+  };
   return (
-    <div ref={view} className={`lane-view lane-viewport${staticView ? ' lane-static' : ''}`} tabIndex={0} aria-label={`${name} jobs (scrollable)`} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={(e) => { setHover(true); focusRow(e.target); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHover(false); }}>
+    <div ref={view} className={`lane-view lane-viewport${staticView ? ' lane-static' : ''}`} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={onFocus} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocusIn(false); }}>
       <div ref={track} className="lane-track">
-        <ol ref={list} className="lane-list" aria-label={`${name} jobs in dashboard order`}>{rows.length ? rows.map(r => <Row key={r.job.id} row={r} />) : <li className="lane-empty">No shown jobs match these filters.</li>}</ol>
+        <ol ref={list} className="lane-list" aria-label={`${name} jobs in dashboard order`} onKeyDown={onKey}>{rows.length ? rows.map(r => <Row key={r.job.id} row={r} tabIndex={staticView || r.job.id === roving ? 0 : -1} />) : <li className="lane-empty">No shown jobs match these filters.</li>}</ol>
         {!staticView && rows.length ? <ol ref={copy} className="lane-list dup lane-duplicate" aria-hidden="true" role="presentation" inert>{rows.map(r => <Row key={r.job.id} row={r} copy />)}</ol> : null}
       </div>
     </div>
@@ -311,45 +358,127 @@ function MovingLane({ rows, paused, reduced, staticView, speed, name, pageSecond
 }
 
 const TICKER_KIND: Record<string, string> = { completed: 'completed', progress: '', hold: 'put on hold', release: 'released from hold' };
-/** Live ticker (SOW V2 5.5 item 3): time, who, +quantity, job and completion; entries new since the previous refresh are highlighted briefly. */
-function Ticker({ items, stopped }: { items: DashboardData['ticker']; stopped: boolean }) {
-  const seen = useRef<Set<string> | null>(null); const key = (t: DashboardData['ticker'][number]) => `${t.utc}|${t.job.id}|${t.kind}`;
+type TickerItem = DashboardData['ticker'][number];
+const tickerKey = (t: TickerItem) => `${t.utc}|${t.job.id}|${t.kind}`;
+/** One accessible name per update (Repair-U2c F2; prototype patchTicker): "06:12 Who, Job, +3, completed". */
+export function tickerLabel(t: TickerItem): string {
+  const what = [t.quantity !== null ? `+${t.quantity}` : null, TICKER_KIND[t.kind] || null].filter(Boolean).join(', ');
+  return `${fmtTime(t.utc).slice(0, 5)} ${t.who}, ${t.job.name}${what ? `, ${what}` : ''}`;
+}
+
+/**
+ * Live ticker (SOW V2 5.5 item 3; UX_SPEC s18; prototype views-fac.js patchTicker/paintTicker/tickKey): time, who, job, +quantity and
+ * completion. Repair-U2c F2: the track moves with a compositor-only translateX from the same kind of rAF clock as the lanes, at 2.5 times the
+ * Admin lane speed; the pointer over the ticker or focus inside it stops only the ticker, Pause freezes it in place (no jump back) and
+ * resume continues from there; the loop copy is shown only when the updates overflow the ticker, so a short list shows each update once;
+ * each link has one accessible name. Keyboard: one Tab stop (the roving update), Left/Right/Home/End inside. Static view, reduced motion
+ * and phones show the list without movement. New updates keep the item at the left edge in place and are highlighted briefly.
+ */
+function Ticker({ items, paused, still, speed }: { items: TickerItem[]; paused: boolean; still: boolean; speed: number }) {
+  const view = useRef<HTMLDivElement>(null); const track = useRef<HTMLDivElement>(null); const list = useRef<HTMLOListElement>(null);
+  const [hover, setHover] = useState(false); const [focusIn, setFocusIn] = useState(false);
+  const [remembered, setRemembered] = useState<string | null>(null);
+  const roving = rovingKey(items.map(tickerKey), remembered);
+  const state = useRef({ stopped: paused, still, speed });
+  const motion = useRef<LaneMotion>({ ids: [], tops: [], period: 0, view: 0, offset: 0, pageElapsed: 0 });
+  useLayoutEffect(() => { state.current = { stopped: paused || hover || focusIn, still, speed }; });
+  const seen = useRef<Set<string> | null>(null);
   const [fresh, setFresh] = useState<Set<string>>(() => new Set());
   useEffect(() => {
-    const keys = new Set(items.map(key)); const previous = seen.current; seen.current = keys;
+    const keys = new Set(items.map(tickerKey)); const previous = seen.current; seen.current = keys;
     if (!previous) return; const added = new Set([...keys].filter(k => !previous.has(k))); if (!added.size) return;
     const show = window.setTimeout(() => setFresh(added), 0); const clear = window.setTimeout(() => setFresh(new Set()), 4000);
     return () => { clearTimeout(show); clearTimeout(clear); };
   }, [items]);
-  const item = (t: DashboardData['ticker'][number], i: number, copy: boolean) => (
-    <li key={`${t.utc}:${i}`} className={`tick${fresh.has(key(t)) ? ' glow ticker-new' : ''}`}>
-      <Link className="tick-link ticker-item" to={`/fac/dashboard/jobs/${t.job.id}`} tabIndex={copy ? -1 : 0}>
-        <span className="tk-t">{fmtTime(t.utc).slice(0, 5)}</span><span className="tk-w">{t.who}</span>
-        <span className={`tk-q${t.kind === 'completed' ? ' done' : ''}`}>{t.quantity !== null ? `+${t.quantity}` : ''}{TICKER_KIND[t.kind] ? ` · ${TICKER_KIND[t.kind]}` : ''}</span>
-        <span className="tk-j">{t.job.name}</span>
-        <span className="sr-only">{fmtTime(t.utc).slice(0, 5)} · {t.who}{t.quantity !== null ? ` +${t.quantity}` : ''} · {t.job.name}{TICKER_KIND[t.kind] ? ` · ${TICKER_KIND[t.kind]}` : ''}</span>
-      </Link>
-    </li>
-  );
+
+  /** Writes the offset (compositor only); the loop copy is shown only while the updates overflow the ticker. */
+  const paint = useRef(() => {
+    const el = view.current, tr = track.current, m = motion.current; if (!el || !tr) return;
+    const moving = !state.current.still && m.period > m.view;
+    tr.style.transform = moving && m.offset ? `translateX(${(-m.offset).toFixed(2)}px)` : '';
+    if ((el.dataset.fits === '1') !== !moving) { if (moving) delete el.dataset.fits; else el.dataset.fits = '1'; }
+  });
+  const remeasure = useRef(() => {
+    const el = view.current; if (!el) return; const m = motion.current;
+    const anchor = laneAnchor(m, m.offset);
+    Object.assign(m, measureTicker(el, list.current));
+    const kept = anchor ? anchoredOffset(m, anchor) : null; if (kept !== null) m.offset = kept;
+    m.offset = normaliseOffset(m.offset, m); paint.current();
+  });
+  useLayoutEffect(() => { remeasure.current(); }, [items, still]);
+  const hasItems = items.length > 0; // the window (and its listeners) exists only while there are updates
+  useEffect(() => {
+    const el = view.current; if (!el) return;
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => remeasure.current()) : null;
+    ro?.observe(el); if (list.current) ro?.observe(list.current);
+    // The browser may scroll the window itself (focus, find in page); fold that into the track offset so nothing jumps.
+    const scroll = () => { if (state.current.still || !el.scrollLeft) return; const m = motion.current; m.offset = normaliseOffset(m.offset + el.scrollLeft, m); el.scrollLeft = 0; paint.current(); };
+    el.addEventListener('scroll', scroll);
+    let frame = 0, before = 0;
+    function tick(now: number) {
+      frame = requestAnimationFrame(tick);
+      const delta = before ? Math.min(now - before, 100) : 0; before = now;
+      const s = state.current, m = motion.current;
+      if (s.stopped || s.still || document.hidden || !(m.period > m.view)) return;
+      m.offset += s.speed * delta / 1000; if (m.offset >= m.period) m.offset -= m.period; paint.current();
+    }
+    frame = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(frame); ro?.disconnect(); el.removeEventListener('scroll', scroll); };
+  }, [hasItems]);
+
+  /** Focus on an update brings it fully into the visible window (the transformed track cannot be scrolled to by the browser). */
+  const reveal = (target: EventTarget) => {
+    const li = target instanceof Element ? target.closest<HTMLElement>('[data-key]') : null; if (!li || !list.current?.contains(li) || state.current.still) return;
+    const m = motion.current; const i = m.ids.indexOf(li.dataset.key ?? ''); if (i < 0 || !(m.period > m.view)) return;
+    const left = m.tops[i]!, right = left + ((m.tops[i + 1] ?? m.period) - left);
+    if (left < m.offset) m.offset = left; else if (right > m.offset + m.view) m.offset = Math.max(0, Math.min(left, right - m.view)); else return;
+    paint.current();
+  };
+  const onKey = (e: ReactKeyboardEvent<HTMLOListElement>) => {
+    const links = [...(list.current?.querySelectorAll<HTMLAnchorElement>(':scope > li > .tick-link') ?? [])];
+    const to = rovingIndex(e.key, links.indexOf(document.activeElement as HTMLAnchorElement), links.length, 'horizontal');
+    if (to === null) return;
+    e.preventDefault();
+    const link = links[to]!; setRemembered(link.closest<HTMLElement>('[data-key]')?.dataset.key ?? null);
+    link.focus(state.current.still ? undefined : { preventScroll: true });
+  };
+  const item = (t: TickerItem, copy: boolean) => {
+    const k = tickerKey(t), done = t.kind === 'completed';
+    return (
+      <li key={k} data-key={copy ? undefined : k} className={`tick${fresh.has(k) ? ' glow ticker-new' : ''}`}>
+        <Link className={`tick-link ticker-item${done ? ' done' : ''}`} to={`/fac/dashboard/jobs/${t.job.id}`} aria-label={tickerLabel(t)} tabIndex={copy || k !== roving ? -1 : 0}>
+          <span className="tk-t">{fmtTime(t.utc).slice(0, 5)}</span><span className="tk-w">{t.who}</span>
+          <span className="tk-j" title={t.job.name}>{t.job.name}</span>
+          <span className={`tk-q${done ? ' done' : ''}`}>{done ? <Icon name="check-circle" /> : null}{t.quantity !== null ? `+${t.quantity}` : ''}{TICKER_KIND[t.kind] ? `${t.quantity !== null ? ' · ' : ''}${TICKER_KIND[t.kind]}` : ''}</span>
+        </Link>
+      </li>
+    );
+  };
   return (
     <section className="ticker dashboard-ticker" aria-label="Live ticker: latest progress updates">
       <span className="live-badge"><Icon name="sync" />Latest updates</span>
       {!items.length ? <p className="small" style={{ margin: 0 }}>No updates in the last 7 days.</p> : (
-        <div className="tick-view ticker-window"><div className="tick-track ticker-track" style={{ animation: stopped ? 'none' : undefined }}>
-          <ol className="tick-list ticker-copy" aria-label="Latest progress updates">{items.map((t, i) => item(t, i, false))}</ol>
-          <ol className="tick-list dup ticker-copy" aria-hidden="true" role="presentation" inert>{items.map((t, i) => item(t, i, true))}</ol>
-        </div></div>
+        <div ref={view} className="tick-view ticker-window" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+          onFocus={(e) => { setFocusIn(true); const k = e.target instanceof Element && list.current?.contains(e.target) ? e.target.closest<HTMLElement>('[data-key]')?.dataset.key : undefined; if (k) setRemembered(k); reveal(e.target); }}
+          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocusIn(false); }}>
+          <div ref={track} className="tick-track ticker-track">
+            <ol ref={list} className="tick-list ticker-copy" aria-label="Latest progress updates" onKeyDown={onKey}>{items.map(t => item(t, false))}</ol>
+            <ol className="tick-list dup ticker-copy ticker-duplicate" aria-hidden="true" role="presentation" inert>{items.map(t => item(t, true))}</ol>
+          </div>
+        </div>
       )}
     </section>
   );
 }
 
+/** Latest proof carousel: rotates every 8 s; Pause (board or carousel), reduced motion, and the pointer or focus on the card stop it. */
 function ProofCarousel({ proof, paused }: { proof: DashboardData['latestProof']; paused: boolean }) {
-  const [index, setIndex] = useState(0); const [stop, setStop] = useState(false);
-  useEffect(() => { if (paused || stop || proof.length < 2) return; const timer = window.setInterval(() => setIndex(i => (i + 1) % proof.length), 8000); return () => clearInterval(timer); }, [paused, stop, proof.length]);
+  const [index, setIndex] = useState(0); const [stop, setStop] = useState(false); const [hover, setHover] = useState(false); const [focusIn, setFocusIn] = useState(false);
+  useEffect(() => { if (paused || stop || hover || focusIn || proof.length < 2) return; const timer = window.setInterval(() => setIndex(i => (i + 1) % proof.length), 8000); return () => clearInterval(timer); }, [paused, stop, hover, focusIn, proof.length]);
   const p = proof.length ? proof[index % proof.length] : null;
   return (
-    <section className="proof proof-carousel" aria-roledescription="carousel" aria-label="Latest proof: newest completion photos">
+    <section className="proof proof-carousel" aria-roledescription="carousel" aria-label="Latest proof: newest completion photos" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+      onFocus={() => setFocusIn(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocusIn(false); }}>
       <h2>Latest proof</h2>
       <figure className="proof-fig">
         {p ? <img className="proof-img" src={photoSrc(p.thumbUrl)} alt={`Completion photo for ${p.job.name}`} /> : <div className="proof-img" />}

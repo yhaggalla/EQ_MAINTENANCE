@@ -10,8 +10,9 @@ namespace Cict.EqMaintenance.Infrastructure.Admin;
 
 /// <summary>
 /// Source parameters of a model family (DATA_CONTRACT s3.8; API_CONTRACT s4.10, s4.13; ADM06, SRC05). Observations are immutable
-/// source facts shown beside any chosen value. Two or more differing observations without a model value are an unresolved conflict
-/// (gantry speed 46 vs 45.5 m/min). Admin resolves with a reason; the previous value is superseded, never deleted.
+/// source facts shown beside any chosen value. Two or more observations that differ in value or unit, without a model value, are an
+/// unresolved conflict (gantry speed 46 vs 45.5 m/min); equal value and unit agree even when only one states a condition (D-369).
+/// Admin resolves with a reason; the previous value is superseded, never deleted.
 /// </summary>
 public sealed class ParameterAdmin(EqDbContext db, IClock clock)
 {
@@ -30,10 +31,11 @@ public sealed class ParameterAdmin(EqDbContext db, IClock clock)
         {
             var obs = observations.Where(o => o.ParameterCode == d.Code).OrderBy(o => o.DrawingNumber).ToList();
             var current = values.FirstOrDefault(v => v.ParameterCode == d.Code && v.IsCurrent);
-            var distinct = obs.Select(o => (Value(o.NumericValue, o.TextValue), o.Unit, o.Condition)).Distinct().Count();
+            var distinct = SourceConflictRule.DistinctValues(obs);
             var basis = current is not null ? "modelValue" : distinct == 1 ? "singleObservation" : distinct > 1 ? "unresolvedConflict" : "none";
+            var shown = SourceConflictRule.Representative(obs);
             var effective = current is not null ? new { value = (object?)(current.NumericValue as object ?? current.TextValue), unit = current.Unit, condition = current.Condition, basis }
-                : distinct == 1 ? new { value = (object?)(obs[0].NumericValue as object ?? obs[0].TextValue), unit = obs[0].Unit, condition = obs[0].Condition, basis }
+                : distinct == 1 ? new { value = (object?)(shown!.NumericValue as object ?? shown.TextValue), unit = shown.Unit, condition = shown.Condition, basis }
                 : new { value = (object?)null, unit = d.Unit, condition = d.Condition, basis };
             return new
             {
@@ -91,7 +93,7 @@ public sealed class ParameterAdmin(EqDbContext db, IClock clock)
         var observations = await db.ParameterObservations.Where(o => o.ParameterCode == def.Code && o.EquipmentModelId == modelId).ToListAsync(ct);
         if (body.SelectedObservationId is { } sel && observations.All(o => o.Id != sel))
             throw EqProblemException.Unprocessable("target_not_in_equipment", "The selected observation belongs to another parameter or model.");
-        var conflict = observations.Select(o => (Value(o.NumericValue, o.TextValue), o.Unit, o.Condition)).Distinct().Count() > 1;
+        var conflict = SourceConflictRule.IsConflict(observations);
         var now = clock.UtcNow;
         var current = await db.ParameterValues.SingleOrDefaultAsync(v => v.ParameterCode == def.Code && v.ScopeType == body.ScopeType && v.ScopeId == body.ScopeId && v.IsCurrent, ct);
         var value = new ParameterValue

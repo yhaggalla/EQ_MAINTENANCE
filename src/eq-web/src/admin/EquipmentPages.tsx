@@ -2,17 +2,24 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { useQuery, type QueryKey } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
-import { Icon } from '../ui/u1';
+import { Dialog, Icon } from '../ui/u1';
 import { AdminUnavailable, Field, Pill, ProblemText, ReasonAction, StatusBadge, colombo, useAdmin, useCommand } from './common';
 import type { BindingSummary, EquipmentModel, EquipmentRow, EquipmentType, InstantiationPlan, OperationalStatus, PositionView, SparePartType, Structure } from './types';
 
 const EQUIPMENT_KEY = ['admin', 'equipment'] as const;
 
-/** Admin > EQ settings > Equipment: register with an explicit initial status, list, open (S01, S03, ADM01). */
+/**
+ * Admin > EQ settings > Equipment: register with an explicit initial status, list, open (S01, S03, ADM01). Repair-U2c F6: the U1 register
+ * (prototype views-admin.js equipmentSection): Code, Type, Model association, Status, Lifecycle, Open jobs and Actions with inline
+ * "Associate model..." (active equipment without a verified model) and "Retire" (active equipment); every item is listed, retired ones
+ * dimmed. The type / lifecycle / search filters and the code link to the Admin record are kept (open questions in the Repair-U2c report).
+ */
 export function EquipmentListPage() {
   const admin = useAdmin();
-  const [filter, setFilter] = useState({ type: '', lifecycle: 'active', q: '' });
+  const [filter, setFilter] = useState({ type: '', lifecycle: '', q: '' });
   const [registering, setRegistering] = useState(false);
+  const [action, setAction] = useState<{ kind: 'associate' | 'retire'; e: EquipmentRow } | null>(null);
+  const [done, setDone] = useState<{ text: string; id: string } | null>(null);
   const query = useMemo(() => {
     const p = new URLSearchParams();
     if (filter.type) p.set('type', filter.type);
@@ -32,7 +39,8 @@ export function EquipmentListPage() {
         <h1 id="eq-title">Equipment register</h1>
         {!registering ? <button type="button" className="btn btn-primary" onClick={() => setRegistering(true)}><Icon name="plus" />Register equipment</button> : null}
       </div>
-      <div className="notice info"><Icon name="info" /><p>Each item is registered with an explicit initial status (Ready for OPS or Isolated). The model stays unassigned until an Admin associates a reviewed model; nothing is inferred.</p></div>
+      <div className="notice info"><Icon name="info" /><p>An Admin must verify each model assignment and add a note. Explicitly select Ready for OPS or Isolated at registration. Model, serial and commissioning date stay unknown until verified.</p></div>
+      {done ? <div className="notice ok" role="status"><Icon name="check-circle" /><p>{done.text} <Link to={`/admin/eq/equipment/${done.id}`}>Open the record</Link></p></div> : null}
       {registering ? <RegisterEquipment types={types.data ?? []} onClose={() => setRegistering(false)} /> : null}
       <div className="admin-toolbar" role="search">
         <Field label="Type">
@@ -53,24 +61,78 @@ export function EquipmentListPage() {
         </Field>
       </div>
       {list.isPending ? <LoadingState label="Loading equipment" /> : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : (
-        <table className="admin-table" data-testid="equipment-table">
-          <thead><tr><th>Code</th><th>Type</th><th>Status</th><th>Model</th><th>Positions</th><th>Lifecycle</th><th>Origin</th></tr></thead>
-          <tbody>
-            {list.data.items.length === 0 ? <tr><td colSpan={7}>No equipment registered.</td></tr> : list.data.items.map((e) => (
-              <tr key={e.id}>
-                <td><Link to={`/admin/eq/equipment/${e.id}`}>{e.code}</Link>{e.name ? <div className="muted small">{e.name}</div> : null}</td>
-                <td>{e.type.code}</td>
-                <td><StatusBadge status={e.status.current} /></td>
-                <td>{e.model ? <>{e.model.code} <Pill tone="ok">verified</Pill></> : <Pill tone="muted">unassigned</Pill>}</td>
-                <td>{e.positions.active} active{e.positions.draft ? `, ${e.positions.draft} draft` : ''}{e.positions.deactivated ? `, ${e.positions.deactivated} deactivated` : ''}</td>
-                <td>{e.lifecycle}</td>
-                <td>{e.dataOrigin === 'developmentFixture' ? <Pill tone="warn">synthetic fixture</Pill> : e.dataOrigin}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="panel table-wrap">
+          <table data-testid="equipment-table">
+            <caption className="sr-only">Equipment register</caption>
+            <thead><tr>{['Code', 'Type', 'Model association', 'Status', 'Lifecycle', 'Open jobs', 'Actions'].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
+            <tbody>
+              {list.data.items.length === 0 ? <tr><td colSpan={7}>No equipment registered.</td></tr> : sortRegister(list.data.items).map((e) => (
+                <tr key={e.id} className={e.lifecycle === 'retired' ? 'inactive' : undefined} data-equipment={e.code}>
+                  <th scope="row"><Link to={`/admin/eq/equipment/${e.id}`}>{e.code}</Link></th>
+                  <td>{e.type.code}</td>
+                  <td>{e.model ? <span>{e.model.code} <span className="tag green">verified</span></span> : <span className="tag dashed">No verified model</span>}</td>
+                  <td><StatusBadge status={e.status.current} /></td>
+                  <td>{e.lifecycle}</td>
+                  <td>{e.openJobs}</td>
+                  <td><div className="row">
+                    {!e.model && e.lifecycle === 'active' ? <button type="button" className="btn-sm" onClick={() => { setDone(null); setAction({ kind: 'associate', e }); }}>Associate model...<span className="sr-only"> for {e.code}</span></button> : null}
+                    {e.lifecycle === 'active' ? <button type="button" className="btn-sm danger-btn" onClick={() => { setDone(null); setAction({ kind: 'retire', e }); }}>Retire<span className="sr-only"> {e.code}</span></button> : null}
+                  </div></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
+      {action?.kind === 'associate' ? <AssociateDialog e={action.e} onClose={() => setAction(null)} onDone={(text) => { setDone({ text, id: action.e.id }); setAction(null); }} /> : null}
+      {action?.kind === 'retire' ? <RetireDialog e={action.e} onClose={() => setAction(null)} onDone={(text) => { setDone({ text, id: action.e.id }); setAction(null); }} /> : null}
     </section>
+  );
+}
+
+/** U1 register order: QC, RTG, ES (other types after, by code), then the equipment code (natural order: QC2 before QC10). */
+const TYPE_ORDER = ['QC', 'RTG', 'ES'];
+export const sortRegister = (items: EquipmentRow[]) => [...items].sort((a, b) => {
+  const ta = TYPE_ORDER.indexOf(a.type.code), tb = TYPE_ORDER.indexOf(b.type.code);
+  return (ta < 0 ? 99 : ta) - (tb < 0 ? 99 : tb) || a.type.code.localeCompare(b.type.code) || a.code.localeCompare(b.code, undefined, { numeric: true });
+});
+
+/**
+ * Inline "Associate model..." of the U1 register (prototype views-admin.js assoc()): the existing verified model association with a
+ * required note (POST /admin/equipment/{id}/model-association, the same command as the Admin record). Draft positions are then created
+ * from the record's Template instantiation, as before; nothing becomes active automatically.
+ */
+function AssociateDialog({ e, onClose, onDone }: { e: EquipmentRow; onClose: () => void; onDone: (text: string) => void }) {
+  const admin = useAdmin();
+  const models = useQuery({ queryKey: ['admin', 'models'], queryFn: ({ signal }) => admin!.get<EquipmentModel[]>('/equipment-models', signal), enabled: !!admin });
+  const eligible = (models.data ?? []).filter((m) => m.type.id === e.type.id && m.status === 'active');
+  const [modelId, setModelId] = useState('');
+  const [note, setNote] = useState('');
+  const chosen = modelId || (eligible.length === 1 ? eligible[0]!.id : '');
+  const save = useCommand((a, body: object) => a.command('POST', `/admin/equipment/${e.id}/model-association`, body), EQ_INVALIDATE,
+    () => onDone(`${e.code} is associated with ${eligible.find((m) => m.id === chosen)?.code ?? 'the model'}. Create its draft positions from Template instantiation on the record.`));
+  return (
+    <Dialog title={`Verify model association - ${e.code}`} onClose={onClose} labelledBy="assoc-title"
+      foot={<><button type="button" onClick={onClose}>Cancel</button><button type="button" className="primary" disabled={save.isPending || !chosen || !note.trim()} onClick={() => save.mutate({ version: e.version, equipmentModelId: chosen, note: note.trim() })}>{save.isPending ? 'Working...' : 'Verify association'}</button></>}>
+      <p style={{ margin: 0 }}>{models.isPending ? 'Loading models…' : eligible.length ? `Available ${e.type.code} models: ${eligible.map((m) => m.code).join(', ')}.` : `No active ${e.type.code} model is available yet.`} A verified association lets an Admin instantiate the model template as draft positions for review; nothing becomes active automatically.</p>
+      <Field label="Model"><select value={chosen} onChange={(ev) => setModelId(ev.target.value)}><option value="">Choose a model</option>{eligible.map((m) => <option key={m.id} value={m.id}>{m.code}</option>)}</select></Field>
+      <Field label="Verification note (who confirmed, from what source)"><textarea rows={2} value={note} maxLength={500} onChange={(ev) => setNote(ev.target.value)} /></Field>
+      <ProblemText error={save.error} />
+    </Dialog>
+  );
+}
+
+/** Inline "Retire" of the U1 register: the existing retirement with its required reason; open special jobs still block it (409). */
+function RetireDialog({ e, onClose, onDone }: { e: EquipmentRow; onClose: () => void; onDone: (text: string) => void }) {
+  const [reason, setReason] = useState('');
+  const retire = useCommand((a, body: object) => a.command('POST', `/admin/equipment/${e.id}/retire`, body), EQ_INVALIDATE, () => onDone(`${e.code} retired. Its history stays readable; reactivation is on the record.`));
+  return (
+    <Dialog title={`Retire ${e.code}`} onClose={onClose} labelledBy="retire-title"
+      foot={<><button type="button" onClick={onClose}>Cancel</button><button type="button" className="danger-btn" disabled={retire.isPending || !reason.trim()} onClick={() => retire.mutate({ version: e.version, reason: reason.trim() })}>{retire.isPending ? 'Working...' : 'Retire'}</button></>}>
+      <p style={{ margin: 0 }}>Retired equipment leaves fleet totals and accepts no new work; its history stays readable. Open special jobs block retirement.</p>
+      <Field label="Reason (required)"><textarea rows={2} value={reason} maxLength={500} onChange={(ev) => setReason(ev.target.value)} /></Field>
+      <ProblemText error={retire.error} />
+    </Dialog>
   );
 }
 

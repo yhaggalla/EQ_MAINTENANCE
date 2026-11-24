@@ -1,7 +1,7 @@
 // Repair-U2b behaviour probe (task-owned environment only): lane behaviours of the transform track not covered by the P09/P11 drivers.
 // B1 a TV-mode switch keeps the row at each lane's top edge; B2 a refresh that changes data (real FAC progress through the API) keeps it;
 // B3 a short filtered lane shows each job once (no visible loop copy) and does not move; B4 reduced motion: the wheel moves one whole page
-// down and back; B5 hover pauses a lane and leaving resumes it; Z1 no browser exceptions.
+// down and back; B5 hover pauses only the hovered lane (Repair-U2c) and leaving resumes it; Z1 no browser exceptions.
 // Usage: EQ_ARTIFACTS=... EQ_WEBROOT=... EQ_LOCALDB_INSTANCE=<task instance> EQ_CHROME_LOCAL_ONLY=1 node tools/repair-u2b/probe-behaviour.mjs <outDir>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -60,11 +60,12 @@ try {
   check('B4', 'Reduced motion: the wheel moves the hovered lane by one whole page and back', Math.abs(r1[mech] - r0[mech] - viewH) < 1 && Math.abs(r2[mech] - r0[mech]) < 1 && r1.every((v, i) => i === mech || Math.abs(v - r0[i]) < 0.5), { viewH, r0, r1, r2 });
   await b.send('Emulation.setEmulatedMedia', { features: [] });
 
-  // B5: hover pauses the hovered lane (and the board), leaving resumes it.
+  // B5 (Repair-U2c F2, UX_SPEC s18): hover pauses only the hovered lane, the other lanes keep moving, and leaving resumes it. The
+  // Repair-U2b version asserted that every lane stopped, which was the whole-board pause the U2 parity review found (F2a).
   await h.go('/fac/dashboard'); await h.waitFor("document.querySelector('.dashboard-job')"); await away(); await b.wait(1500);
   await b.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...at }); await b.wait(300); const p0 = await b.eval(OFFSETS); await b.wait(1500); const p1 = await b.eval(OFFSETS);
   await away(); await b.wait(1500); const p2 = await b.eval(OFFSETS);
-  check('B5', 'Hover pauses the lanes and leaving resumes them', p0.every((v, i) => Math.abs(v - p1[i]) < 0.5) && p2.some((v, i) => v > p1[i] + 5), { p0, p1, p2 });
+  check('B5', 'Hover pauses only the hovered lane (the others keep moving) and leaving resumes it', Math.abs(p1[mech] - p0[mech]) < 0.5 && p1.every((v, i) => i === mech || Math.abs(v - p0[i]) > 5) && Math.abs(p2[mech] - p1[mech]) > 5, { mech, p0, p1, p2 });
   const errors = b.errors().filter((e) => !/status of 401 |net::ERR_ABORTED/.test(e)); check('Z1', 'No browser exceptions', errors.length === 0, { errors: errors.slice(0, 5) });
 } catch (e) {
   check('X', 'Probe aborted', false, { error: String(e.stack ?? e.message).slice(0, 1500) });

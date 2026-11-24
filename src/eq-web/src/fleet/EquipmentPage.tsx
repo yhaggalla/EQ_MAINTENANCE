@@ -1,4 +1,4 @@
-import { Suspense, lazy, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
@@ -10,7 +10,7 @@ import { StatusDialog } from '../jobs/StatusPart';
 import type { SparePartRow, TargetLevel } from '../jobs/types';
 import { Icon, Notice, StatusBadge, fmtInstant } from '../ui/u1';
 import { TypeThumbnail } from './common';
-import { CurrentPanel } from './CurrentPanel';
+import { CurrentJobCard, CurrentPanel, SpareFlags, currentJobTarget, type CurrentJob, type SpareFlag } from './CurrentPanel';
 import type { CurrentState, EquipmentData, Hierarchy, Selection, TreeMain, TreePosition, TreeSub } from './types';
 import { MechanismTree, WorkbookFilter } from './WorkbookTree';
 import { workbookItems, workbookPath } from './workbook';
@@ -74,10 +74,23 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   // Close details button, the scrim or Escape (the U1 stylesheet hides .side-panel:not(.open) there; on wider screens nothing changes).
   const [detailsOpen, setDetailsOpen] = useState(false);
   const detailsToggle = useRef<HTMLButtonElement>(null);
+  const detailsClose = useRef<HTMLButtonElement>(null);
   function closeDetails() {
     setDetailsOpen(false);
     detailsToggle.current?.focus();
   }
+  // Repair-U2c F3 (prototype app.js document keydown): opening moves focus into the drawer (Close details); Escape anywhere closes it
+  // and returns focus to Details, unless a dialog is open or a control inside handled Escape itself (the panel search clears first).
+  useEffect(() => {
+    if (!detailsOpen) return;
+    detailsClose.current?.focus();
+    const key = (ev: KeyboardEvent) => {
+      if (ev.key !== 'Escape' || ev.defaultPrevented || document.querySelector('dialog[open]')) return;
+      ev.preventDefault(); setDetailsOpen(false); detailsToggle.current?.focus();
+    };
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, [detailsOpen]);
   // U1 prototype (views-equipment.js panelSearch): one remembered search per selection and tab, so switching tab shows that tab's own term.
   const [terms, setTerms] = useState<Record<string, string>>({});
   const [dialog, setDialog] = useState<'status' | 'job' | 'jobHere' | null>(null);
@@ -108,6 +121,9 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   });
   const canJobs = session.access.features.includes('eq.jobs.view');
   const canWrite = session.access.features.includes('eq.work');
+  const isAdmin = session.access.features.includes('admin.access');
+  // Q2 (U1 panel-tabs.js spare): the spare-part count chips sit in the panel head above the search and filter the lines; one choice per selection.
+  const [spareFlags, setSpareFlags] = useState<Record<string, SpareFlag>>({});
 
   const updateParams = (next: URLSearchParams, patch: Record<string, string | null>) => {
     for (const [key, value] of Object.entries(patch)) {
@@ -149,22 +165,43 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const statusItem = { equipment: { id: e.id, code: e.code, name: e.name, type: e.type }, status: { ...e.status, relatedJob: null, changedBy: null, source: 'manual' as const }, isolated: e.status.current === 'isolated' };
   const addJobPrefill: Target | null = path && jobScope !== 'equipment' ? { level: jobScope, main: path.m.instanceId, sub: jobScope !== 'main' ? path.s?.instanceId ?? '' : '', part: jobScope === 'part' ? path.p?.id ?? '' : '' } : null;
   const searchLabel = panel === 'spareParts' ? 'Search spare parts' : panel === 'technical' ? 'Search technical data' : 'Search projects/special';
+  const flagKey = `${selection.scope}|${selection.targetId ?? ''}`;
+  const spareRows = panel === 'spareParts' && valid && data.tab === 'spare-parts' ? data.rows : undefined;
+  const spareFlag = spareFlags[flagKey] ?? 'all';
+  const jobTarget = (j: CurrentJob) => currentJobTarget(j, e.code, tree.data);
 
+  // U1 prototype views-equipment.js viewport(): RTG/ES have no 3D model in stage 1 (type icon only); a QC without a verified model
+  // association says so (Repair-U2c F4). A QC with a verified model but no promoted scene keeps the server's reason.
   const viewer = hasViewer ? (
     <Suspense fallback={<p className="small muted" role="status">Loading the QC view… The tree and records remain available.</p>}>
       <QcView equipment={e} hierarchy={tree.data} selection={selection} mode={viewMode} excelOnly={excelOnly}
         area={params.get('area')} container={params.get('container')} onSelect={select} onView={setView} />
     </Suspense>
-  ) : (
-    <div className="panel viewport record-view">
-      <div className="vp-msg"><div>
-        <TypeThumbnail type={e.type} />
-        <h2>3D unavailable</h2><p>{e.scene.reason}</p>
-        <p className="small muted">Select a component under Mechanisms to view its current record.</p>
-        {path || group ? <div className="nonwork"><strong>{partName ?? group?.name ?? path?.s?.name ?? path?.m.name}</strong>
-          {path?.p ? <span className="small">{path.p.current.summary || 'Installed item unknown'} · {path.p.visual === 'bound' ? 'Verified visual binding' : 'No visual binding'}</span> : null}</div> : null}
+  ) : e.type !== 'QC' ? (
+    <section className="panel viewport record-view" aria-label="Model area">
+      <div className="vp-msg" role="status"><div>
+        <Icon name={e.type.toLowerCase()} className="big" />
+        <h2>3D view not available in stage 1</h2>
+        <p className="muted" style={{ margin: 0 }}>{e.type} has no 3D model in stage 1. Use the mechanism tree and records for specifications, work, replacements and evidence. A QC model is not used for an {e.type}.</p>
+        <span className="tag dashed">Type icon only, not a model</span>
       </div></div>
-    </div>
+    </section>
+  ) : !e.model ? (
+    <section className="panel viewport record-view" aria-label="Model area">
+      <div className="vp-msg" role="status"><div>
+        <Icon name="cube" className="big" />
+        <h2>No verified model association</h2>
+        <p className="muted" style={{ margin: 0 }}>{e.code} has no verified model. An Admin must verify the association before 3D is available. Existing trees, jobs and history remain accessible.</p>
+        {isAdmin ? <Link className="btn" to="/admin/eq/equipment">Associate a model in Admin</Link> : <span className="small muted">An Asset Management Admin associates a verified model.</span>}
+      </div></div>
+    </section>
+  ) : (
+    <section className="panel viewport record-view" aria-label="Model area">
+      <div className="vp-msg" role="status"><div>
+        <TypeThumbnail type={e.type} />
+        <h2>3D unavailable</h2><p className="muted" style={{ margin: 0 }}>{e.scene.reason}</p>
+      </div></div>
+    </section>
   );
 
   return (
@@ -221,13 +258,13 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
             {viewer}
             {historyRow ? <RowPanel row={historyRow} mode="history" onClose={() => setSpareHistory(null)} /> : null}
           </div>
+          {e.type !== 'QC' ? <RecordsSummary equipmentId={e.id} code={e.code} canJobs={canJobs} interval={interval} jobTarget={jobTarget} /> : null}
         </div>
         <div className={`scrim${detailsOpen || treeOpen ? ' on' : ''}`} aria-hidden="true" onClick={() => { if (detailsOpen) closeDetails(); else closeMechanisms(); }} />
-        <aside id="equipment-details" className={`panel side-panel current-panel${detailsOpen ? ' open' : ''}`} aria-label="Current state of the selection" data-tab={panel}
-          onKeyDown={event => { if (event.key === 'Escape' && detailsOpen && !event.defaultPrevented) closeDetails(); }}>
+        <aside id="equipment-details" className={`panel side-panel current-panel${detailsOpen ? ' open' : ''}`} aria-label="Current state of the selection" data-tab={panel}>
           <div className="sp-head">
             <div className={`scope-context row between${selection.scope === 'equipment' ? ' whole-equipment' : ''}`}><div><p className="eyebrow">{eyebrow}</p><h2>{scopeTitle}</h2></div>
-              <button type="button" className="btn-sm drawer-btns" aria-label="Close details" onClick={closeDetails}><Icon name="x" /></button></div>
+              <button ref={detailsClose} type="button" className="btn-sm drawer-btns" aria-label="Close details" onClick={closeDetails}><Icon name="x" /></button></div>
             <div className="tabs three current-tabs" role="tablist" aria-label="Current state of the selection">
               {panelTabs.map(([value, label]) => (
                 <button key={value} type="button" role="tab" id={`tab-${value}`} aria-selected={panel === value} aria-controls="current-state" tabIndex={panel === value ? 0 : -1}
@@ -235,6 +272,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
                   onClick={() => setView({ panel: value })}><span className="lbl-long">{label}</span></button>
               ))}
             </div>
+            {spareRows?.length ? <SpareFlags rows={spareRows} flag={spareFlag} onChange={(f) => setSpareFlags((all) => ({ ...all, [flagKey]: f }))} /> : null}
             <div className="panel-search">
               <div className="panel-search-field"><Icon name="search" /><input type="search" id="panel-search" aria-label={searchLabel} placeholder={`${searchLabel}…`} autoComplete="off" value={term}
                 onChange={(ev) => setTerm(ev.target.value)} onKeyDown={(ev) => { if (ev.key === 'Escape' && term) { ev.preventDefault(); ev.stopPropagation(); setTerm(''); } }} /></div>
@@ -243,10 +281,10 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
           </div>
           <div className="sp-body" id="current-state" role="tabpanel" aria-labelledby={`tab-${panel}`}>
             {current.isError && !valid ? <ErrorState error={current.error} onRetry={() => void current.refetch()} />
-              : valid ? <CurrentPanel key={`${selection.scope}:${selection.targetId}:${tab}`} data={data} term={term} canJobs={canJobs} canWrite={writer} managementOnly={managementOnly} today={session.businessDate}
+              : valid ? <CurrentPanel key={`${selection.scope}:${selection.targetId}:${tab}`} data={data} term={term} spareFlag={spareFlag} canJobs={canJobs} canWrite={writer} managementOnly={managementOnly} today={session.businessDate}
                 jobsLink={() => historyLink(equipmentId, jobScope, selection.targetId)}
                 onPart={selectPart} onAddJob={writer && canJobs && jobScope !== 'equipment' ? () => setDialog('jobHere') : null}
-                onHistory={(row) => setSpareHistory(spareHistory?.position.id === row.position.id ? null : row)} historyOpen={historyRow?.position.id ?? null} />
+                onHistory={(row) => setSpareHistory(spareHistory?.position.id === row.position.id ? null : row)} historyOpen={historyRow?.position.id ?? null} jobTarget={jobTarget} />
               : <LoadingState label="Loading current selection" />}
           </div>
         </aside>
@@ -269,4 +307,28 @@ export function addJobLink(equipmentId: string, scope: TargetLevel,
     if (scope === 'part' && path.p) p.set('part', path.p.id);
   }
   return `/eq/jobs/special?${p.toString()}`;
+}
+
+/**
+ * U1 prototype rtgSummary (views-equipment.js): below the RTG/ES placeholder, "Records for <code>" lists up to four open special jobs of the
+ * whole equipment (the same current-state read as the Projects/Special tab) and points to Jobs for history (Repair-U2c F4).
+ */
+function RecordsSummary({ equipmentId, code, canJobs, interval, jobTarget }: { equipmentId: string; code: string; canJobs: boolean; interval: number; jobTarget: (job: CurrentJob) => string | null }) {
+  const work = useWork();
+  const special = useQuery({
+    queryKey: [...WORK_KEY, 'current', equipmentId, 'equipment', null, 'special'],
+    queryFn: ({ signal }) => work!.get<CurrentState>(`/equipment/${equipmentId}/current-state/special${query({ scope: 'equipment', targetId: null })}`, signal),
+    enabled: !!work, retry: false, refetchInterval: interval,
+  });
+  const open = (special.data?.jobs ?? []).filter((j) => j.workStatus !== 'completed').slice(0, 4);
+  return (
+    <section className="panel panel-pad stack records-summary" aria-label="Records summary">
+      <h2>Records for {code}</h2>
+      <p className="small muted" style={{ margin: 0 }}>Use the mechanism tree and current-state tabs. History is in Jobs; 3D is not available for this equipment type.</p>
+      {special.isPending ? <p className="small muted" role="status" style={{ margin: 0 }}>Loading open special jobs…</p>
+        : special.isError ? <p className="small muted" style={{ margin: 0 }}>Open special jobs could not be loaded.</p>
+          : open.length ? <ul className="tl">{open.map((j) => <CurrentJobCard key={j.id} job={j} canJobs={canJobs} target={jobTarget(j)} />)}</ul>
+            : <p className="muted small" style={{ margin: 0 }}>No open special jobs.</p>}
+    </section>
+  );
 }

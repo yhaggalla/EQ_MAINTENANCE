@@ -12,7 +12,8 @@ export interface Hierarchy { equipmentId: string; mains: TreeMain[]; workbook?: 
 export interface Selection { scope: TargetLevel | 'group'; targetId: string | null }
 export interface CurrentState extends Selection {
   equipmentId: string; tab: string; rows?: SparePartRow[]; notMajorSparePart?: boolean;
-  jobs?: Array<{ id: string; number: string; title: string; kind: string; workStatus: string; plannedOn: string | null; completedOn: string | null }>;
+  jobs?: Array<{ id: string; number: string; title: string; kind: string; workStatus: string; plannedOn: string | null; completedOn: string | null;
+    equipmentTypeCode?: string | null; target?: { level: string; mainInstanceId: string | null; subInstanceId: string | null; partPositionId: string | null } }>;
   moreCompleted?: boolean;
   attributes?: { commissionedOn: string | null; manufacturer: string | null; serialNumber: string | null } | null;
   currentInstallations?: Array<{ id: string; itemDescription: string; manufacturer: string | null; modelOrPartNumber: string | null; serialNumber: string | null; quantity: number; uom: string }> | null;

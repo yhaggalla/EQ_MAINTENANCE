@@ -4,7 +4,7 @@ import { DrawingList, KIND_TEXT } from '../files/FileViews';
 import { AddSparePart, RowPanel } from '../jobs/SparePartsPart';
 import type { SparePartRow } from '../jobs/types';
 import { Icon, fmtDate, plural } from '../ui/u1';
-import type { CurrentState } from './types';
+import type { CurrentState, Hierarchy } from './types';
 import { matchesSearch } from './workbook';
 
 const RANK: Record<string, number> = { overdue: 0, dueSoon: 1 };
@@ -15,12 +15,75 @@ const WHY: Record<string, string> = { conditionNotRecorded: 'No prediction: cond
 const days = (from: string, to: string) => { const [a, b] = [from, to].map((d) => { const [y, m, dd] = d.split('-').map(Number); return Date.UTC(y!, m! - 1, dd!); }); return Math.round((b! - a!) / 86400000); };
 
 /**
+ * U1 prototype sparePartRow (panel-tabs.js, splitPath in the crane panel): a name that carries its assembly path as "Name (A > B)" shows
+ * "Name" with the path "A / B" beside it; every other line shows the name only (Repair-U2c F7). The codes stay in the opened record.
+ */
+export function spareLineName(name: string): { name: string; path: string | null } {
+  const m = /^(.+) \(([^()]+ > [^()]+)\)$/.exec(name);
+  return m ? { name: m[1]!, path: m[2]!.replaceAll(' > ', ' / ') } : { name, path: null };
+}
+
+export type SpareFlag = 'all' | 'overdue' | 'dueSoon';
+/** Registered, overdue and due-soon counts of the selection's spare-part lines. */
+export const spareFlagCounts = (rows: SparePartRow[]) => ({ all: rows.length, overdue: rows.filter((r) => r.flag === 'overdue').length, dueSoon: rows.filter((r) => r.flag === 'dueSoon').length });
+/** A chosen flag that no line carries any more falls back to All (prototype panel-tabs.js spare). */
+export const activeSpareFlag = (rows: SparePartRow[], flag: SpareFlag): SpareFlag => (flag !== 'all' && !rows.some((r) => r.flag === flag) ? 'all' : flag);
+
+/**
+ * Q2 (U1 prototype panel-tabs.js spare / views-equipment.js sideHead): the spare-part counts are chips in the crane panel head, above the
+ * panel search, and filter the lines (All registered / overdue / due soon).
+ */
+export function SpareFlags({ rows, flag, onChange }: { rows: SparePartRow[]; flag: SpareFlag; onChange: (flag: SpareFlag) => void }) {
+  const c = spareFlagCounts(rows); const active = activeSpareFlag(rows, flag);
+  const chip = (v: SpareFlag, text: string, n: number, cls: string) => (
+    <button type="button" className={`tag spare-flag ${cls}`} data-flag={v} aria-pressed={active === v} disabled={v !== 'all' && !n}
+      title={v === 'all' ? 'Show all registered parts' : `Show only ${text} parts`} onClick={() => onChange(v !== 'all' && active === v ? 'all' : v)}>{n} {text}</button>
+  );
+  return (
+    <div className="row spare-flags" role="group" aria-label="Filter spare parts by flag">
+      {chip('all', 'registered', c.all, '')}{chip('overdue', 'overdue', c.overdue, c.overdue ? 'red' : '')}{chip('dueSoon', 'due soon', c.dueSoon, c.dueSoon ? 'gold' : '')}
+    </div>
+  );
+}
+
+export type CurrentJob = NonNullable<CurrentState['jobs']>[number];
+const KIND: Record<string, string> = { repair: 'Repair', replacement: 'Replacement', project: 'Project' };
+
+/**
+ * Target of a current-state job in the U1 wording (prototype store.js targetLabel, panel-tabs.js jobMini; Repair-U2c F4/F7): "Whole fleet ·
+ * QC", "Whole equipment (QC06)", or the main / sub / part names with codes from this equipment's tree. Null when the tree is not loaded.
+ */
+export function currentJobTarget(j: CurrentJob, equipmentCode: string, hierarchy: Hierarchy | undefined): string | null {
+  if (j.equipmentTypeCode) return `Whole fleet · ${j.equipmentTypeCode}`;
+  const t = j.target; if (!t || t.level === 'equipment') return `Whole equipment (${equipmentCode})`;
+  const main = hierarchy?.mains.find((m) => m.instanceId === t.mainInstanceId); if (!main) return null;
+  const sub = main.subs.find((s) => s.instanceId === t.subInstanceId);
+  const part = sub?.positions.find((p) => p.id === t.partPositionId);
+  return [`${main.name} (${main.code})`, sub && t.level !== 'main' ? `${sub.name} (${sub.code})` : null, part && t.level === 'part' ? part.displayName : null].filter(Boolean).join(' / ');
+}
+
+/** One compact current-state job card (U1 prototype panel-tabs.js jobMini, current view): title (job number in its tooltip), status, kind and target, date. */
+export function CurrentJobCard({ job: j, canJobs, target }: { job: CurrentJob; canJobs: boolean; target?: string | null }) {
+  const state = j.workStatus === 'completed' ? 'Completed' : j.workStatus === 'current' ? 'Current' : 'Pending';
+  return (
+    <li className="eq-current-card" data-current-job={j.workStatus} data-panel-search-item="" aria-label={`${j.number} ${j.title}`}>
+      <div className="current-job-head">
+        {canJobs ? <Link className="current-job-title" to={`/eq/jobs/special/${j.id}`} title={`${j.number} · Open job details`}>{j.title}</Link> : <strong className="current-job-title" title={j.number}>{j.title}</strong>}
+        <span className={`current-job-status ${j.workStatus === 'completed' ? 'completed' : j.workStatus === 'current' ? 'current' : 'open'}`}><span className="sp-dot" aria-hidden="true" />{state}</span>
+      </div>
+      <p className="current-job-meta" title={target ?? undefined}><span className="current-job-kind">{KIND[j.kind] ?? j.kind}</span> · {target ?? j.number}</p>
+      <p className="current-job-date"><Icon name="clock" />{j.workStatus === 'completed' ? `Completed ${fmtDate(j.completedOn)}` : j.plannedOn ? `Planned ${fmtDate(j.plannedOn)}` : 'No planned date'}</p>
+    </li>
+  );
+}
+
+/**
  * Current state of the selection in the U1-approved crane-view panel (U1-C19/C23/C35/C37/C39/C69/C78; U2-C01): one line per spare part
  * opening to its full record with Update condition and History, compact special-job cards with All / Open / Completed filters, and the
  * technical summary. The panel search (term) filters the rendered selection only.
  */
-export function CurrentPanel({ data, term, canJobs, canWrite, managementOnly, today, jobsLink, onPart, onAddJob, onHistory, historyOpen }: {
-  data: CurrentState; term: string; canJobs: boolean; canWrite: boolean; managementOnly: boolean; today: string;
+export function CurrentPanel({ data, term, spareFlag = 'all', canJobs, canWrite, managementOnly, today, jobsLink, onPart, onAddJob, onHistory, historyOpen, jobTarget }: {
+  data: CurrentState; term: string; spareFlag?: SpareFlag; canJobs: boolean; canWrite: boolean; managementOnly: boolean; today: string; jobTarget?: (job: CurrentJob) => string | null;
   jobsLink: (tab: 'spare-parts' | 'special') => string; onPart: (id: string) => void; onAddJob: (() => void) | null;
   onHistory: (row: SparePartRow) => void; historyOpen: string | null;
 }) {
@@ -30,9 +93,9 @@ export function CurrentPanel({ data, term, canJobs, canWrite, managementOnly, to
     ? <Link className="btn btn-sm" to={jobsLink(tab)}><Icon name="ext" />{data.scope === 'group' ? 'Open equipment in Jobs' : 'Open in Jobs'}</Link>
     : <p className="small muted" style={{ margin: 0 }}>The EQ Jobs tab is not available for your role, so earlier work and job records are not shown.</p>;
 
-  if (data.tab === 'spare-parts') return <SparePanel data={data} term={term} canJobs={canJobs} canWrite={canWrite} today={today} footer={openInJobs('spare-parts')} onHistory={onHistory} historyOpen={historyOpen} noMatches={noMatches} />;
+  if (data.tab === 'spare-parts') return <SparePanel data={data} term={term} flag={spareFlag} canJobs={canJobs} canWrite={canWrite} today={today} footer={openInJobs('spare-parts')} onHistory={onHistory} historyOpen={historyOpen} noMatches={noMatches} />;
 
-  if (data.tab === 'special') return <SpecialPanel data={data} term={term} canJobs={canJobs} managementOnly={managementOnly} jobsLink={jobsLink('special')} onAddJob={onAddJob} noMatches={noMatches} />;
+  if (data.tab === 'special') return <SpecialPanel data={data} term={term} canJobs={canJobs} managementOnly={managementOnly} jobsLink={jobsLink('special')} onAddJob={onAddJob} noMatches={noMatches} jobTarget={jobTarget} />;
 
   const attributes = data.attributes ? [
     ['Commissioned', data.attributes.commissionedOn ? fmtDate(data.attributes.commissionedOn) : 'Unknown'],
@@ -84,31 +147,22 @@ export function CurrentPanel({ data, term, canJobs, canWrite, managementOnly, to
   );
 }
 
-function SparePanel({ data, term, canJobs, canWrite, today, footer, onHistory, historyOpen, noMatches }: {
-  data: CurrentState; term: string; canJobs: boolean; canWrite: boolean; today: string; footer: ReactNode; onHistory: (row: SparePartRow) => void; historyOpen: string | null; noMatches: ReactNode;
+function SparePanel({ data, term, flag, canJobs, canWrite, today, footer, onHistory, historyOpen, noMatches }: {
+  data: CurrentState; term: string; flag: SpareFlag; canJobs: boolean; canWrite: boolean; today: string; footer: ReactNode; onHistory: (row: SparePartRow) => void; historyOpen: string | null; noMatches: ReactNode;
 }) {
   const all = [...(data.rows ?? [])].map((r, i) => [r, i] as const).sort((a, b) => (RANK[a[0].flag ?? ''] ?? 2) - (RANK[b[0].flag ?? ''] ?? 2) || a[1] - b[1]).map(([r]) => r);
-  const [flag, setFlag] = useState<'all' | 'overdue' | 'dueSoon'>('all');
   const selectedPart = data.scope === 'part' ? data.targetId : null;
   const [openPos, setOpenPos] = useState<string>(() => historyOpen ?? (all.some((r) => r.position.id === selectedPart) ? selectedPart! : ''));
   const [updating, setUpdating] = useState<SparePartRow | null>(null);
   const [adding, setAdding] = useState(false);
-  const overdue = all.filter((r) => r.flag === 'overdue').length, dueSoon = all.filter((r) => r.flag === 'dueSoon').length;
-  const activeFlag = flag !== 'all' && !all.some((r) => r.flag === flag) ? 'all' : flag;
+  const activeFlag = activeSpareFlag(all, flag);
   const rows = all.filter((r) => (activeFlag === 'all' || r.flag === activeFlag) && matchesSearch(term, r.position.displayName, r.position.semanticKey, r.position.mainCode, r.position.subCode, spareStatus(r)[0],
     r.sparePartType?.name, r.itemDescription, r.brand, r.modelOrPartNumber, r.serialNumber, r.replacedOn, r.expectedLifeMonths, r.nextPredictedReplacement, r.remarks));
   const selectedRegistered = !!selectedPart && all.some((r) => r.position.id === selectedPart);
-  const chip = (v: 'all' | 'overdue' | 'dueSoon', text: string, n: number, cls: string) => (
-    <button type="button" className={`tag spare-flag ${cls}`} data-flag={v} aria-pressed={activeFlag === v} disabled={v !== 'all' && !n}
-      title={v === 'all' ? 'Show all registered parts' : `Show only ${text} parts`} onClick={() => setFlag(v !== 'all' && activeFlag === v ? 'all' : v)}>{n} {text}</button>
-  );
   return (
     <div className="stack">
       {!all.length ? <div className="nonwork"><strong>{data.scope === 'part' || data.notMajorSparePart ? 'Not a major spare part' : 'No major spare parts in this selection'}</strong></div> : (
         <>
-          <div className="row spare-flags" role="group" aria-label="Filter spare parts by flag">
-            {chip('all', 'registered', all.length, '')}{chip('overdue', 'overdue', overdue, overdue ? 'red' : '')}{chip('dueSoon', 'due soon', dueSoon, dueSoon ? 'gold' : '')}
-          </div>
           {rows.length ? (
             <ul className="sp-lines" aria-label="Spare parts">
               {rows.map((r) => {
@@ -117,10 +171,11 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onHistory, h
                 const id = `spd-${r.position.id}`;
                 const d = r.nextPredictedReplacement ? days(today, r.nextPredictedReplacement) : null;
                 const showHistory = canJobs && r.condition === 'replaced';
+                const label = spareLineName(r.position.displayName);
                 return (
                   <li key={r.position.id} className={`sp-row current-spare${RANK[r.flag ?? ''] != null ? ' sp-attention' : ''}${open ? ' is-open' : ''}`} data-pos={r.position.id} data-flag={r.flag ?? 'none'} data-panel-search-item="">
                     <button type="button" className="sp-line" aria-expanded={open} aria-controls={id} onClick={() => setOpenPos(open ? '' : r.position.id)}>
-                      <span className="sp-line-label"><strong className="sp-line-name">{r.position.displayName}</strong><span className="sp-line-path"> {r.position.mainCode} / {r.position.subCode}</span></span>
+                      {label.path ? <span className="sp-line-label"><strong className="sp-line-name">{label.name}</strong><span className="sp-line-path"> {label.path}</span></span> : <strong className="sp-line-name">{label.name}</strong>}
                       <span className={`sp-state ${cls}`}><span className="sp-dot" aria-hidden="true" />{word}</span>
                       <Icon name="chevron-r" className="sp-chev" />
                     </button>
@@ -163,14 +218,13 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onHistory, h
   );
 }
 
-function SpecialPanel({ data, term, canJobs, managementOnly, jobsLink, onAddJob, noMatches }: {
-  data: CurrentState; term: string; canJobs: boolean; managementOnly: boolean; jobsLink: string; onAddJob: (() => void) | null; noMatches: ReactNode;
+function SpecialPanel({ data, term, canJobs, managementOnly, jobsLink, onAddJob, noMatches, jobTarget }: {
+  data: CurrentState; term: string; canJobs: boolean; managementOnly: boolean; jobsLink: string; onAddJob: (() => void) | null; noMatches: ReactNode; jobTarget?: (job: CurrentJob) => string | null;
 }) {
   const [filter, setFilter] = useState<'all' | 'open' | 'completed'>('all');
   const list = data.jobs ?? [];
   const open = list.filter((j) => j.workStatus !== 'completed').length, done = list.length - open;
-  const shown = list.filter((j) => (filter === 'all' || (filter === 'open' ? j.workStatus !== 'completed' : j.workStatus === 'completed')) && matchesSearch(term, j.number, j.title, j.kind, j.workStatus, j.plannedOn, j.completedOn));
-  const KIND: Record<string, string> = { repair: 'Repair', replacement: 'Replacement', project: 'Project' };
+  const shown = list.filter((j) => (filter === 'all' || (filter === 'open' ? j.workStatus !== 'completed' : j.workStatus === 'completed')) && matchesSearch(term, j.number, j.title, j.kind, j.workStatus, j.plannedOn, j.completedOn, jobTarget?.(j)));
   return (
     <div className="stack current-special">
       <div className="special-filters" role="group" aria-label="Special job status filters">
@@ -178,19 +232,7 @@ function SpecialPanel({ data, term, canJobs, managementOnly, jobsLink, onAddJob,
       </div>
       {list.length === 0 ? <div className="nonwork"><strong>No special jobs</strong></div> : shown.length === 0 ? noMatches : (
         <ul className="tl current-job-list">
-          {shown.map((j) => {
-            const state = j.workStatus === 'completed' ? 'Completed' : j.workStatus === 'current' ? 'Current' : 'Pending';
-            return (
-              <li key={j.id} className="eq-current-card" data-current-job={j.workStatus} data-panel-search-item="" aria-label={`${j.number} ${j.title}`}>
-                <div className="current-job-head">
-                  {canJobs ? <Link className="current-job-title" to={`/eq/jobs/special/${j.id}`} title={`${j.number} · Open job details`}>{j.title}</Link> : <strong className="current-job-title" title={j.number}>{j.title}</strong>}
-                  <span className={`current-job-status ${j.workStatus === 'completed' ? 'completed' : j.workStatus === 'current' ? 'current' : 'open'}`}><span className="sp-dot" aria-hidden="true" />{state}</span>
-                </div>
-                <p className="current-job-meta"><span className="current-job-kind">{KIND[j.kind] ?? j.kind}</span> · {j.number}</p>
-                <p className="current-job-date"><Icon name="clock" />{j.workStatus === 'completed' ? `Completed ${fmtDate(j.completedOn)}` : j.plannedOn ? `Planned ${fmtDate(j.plannedOn)}` : 'No planned date'}</p>
-              </li>
-            );
-          })}
+          {shown.map((j) => <CurrentJobCard key={j.id} job={j} canJobs={canJobs} target={jobTarget?.(j)} />)}
         </ul>
       )}
       {data.moreCompleted ? <p className="small muted">Only the most recent completed jobs are listed here; the rest are in Jobs.</p> : null}

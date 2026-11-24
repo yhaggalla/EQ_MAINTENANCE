@@ -16,7 +16,7 @@ import { StatusPart } from '../jobs/StatusPart';
 import { TechnicalPart } from '../jobs/TechnicalPart';
 import { FacJobDetailPage } from '../fac/FacJobDetailPage';
 import { FacJobsPage } from '../fac/FacJobsPage';
-import { FacImportPage, FacListsPage, FacMasterListPage, FacSettingsPage } from '../fac/FacAdminPages';
+import { FacImportPage, FacMasterListPage, FacSettingsPage } from '../fac/FacAdminPages';
 import { FleetPage } from '../fleet/FleetPage';
 import { EquipmentPage } from '../fleet/EquipmentPage';
 import { FacDashboardPage } from '../fac/FacDashboardPage';
@@ -126,7 +126,8 @@ export function buildRoutes(banner?: ReactNode): RouteObject[] {
             { path: 'fac', element: <Navigate to="/admin/fac/master-list" replace /> },
             { path: 'fac/master-list', element: <FacMasterListPage /> },
             { path: 'fac/import', element: <FacImportPage /> },
-            { path: 'fac/lists', element: <FacListsPage /> },
+            // Repair-U2c F6: the U1 navigation has one "Lists and settings" page; the earlier lists link opens it.
+            { path: 'fac/lists', element: <Navigate to="/admin/fac/settings" replace /> },
             { path: 'fac/settings', element: <FacSettingsPage /> },
             { path: 'fac/*', element: <NotFoundState /> },
           ],

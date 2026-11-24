@@ -52,9 +52,11 @@ function equipmentGet(path: string) {
 }
 it('uses a real record fallback, collapsed mechanisms, default Spare tab and scoped history link', async () => {
   // U1-C78 follow-up: the Management view has no Open in Jobs in the crane panel; an EQ Team reader gets the scoped link.
-  mount(`/eq/equipment/${E}?part=${P}`, async path => equipmentGet(path)); await screen.findByText('3D unavailable');
+  // Repair-U2c F4: the RTG/ES placeholder uses the U1 wording and tag, and the "Records for <code>" card lists the open special jobs.
+  mount(`/eq/equipment/${E}?part=${P}`, async path => equipmentGet(path)); await screen.findByText('3D view not available in stage 1');
+  expect(screen.getByText('Type icon only, not a model')).toBeTruthy(); expect(screen.getByRole('heading', { name: /^Records for / })).toBeTruthy();
   expect(screen.queryByRole('link', { name: 'Open in Jobs' })).toBeNull(); cleanup();
-  const get = vi.fn(async path => equipmentGet(path)); mount(`/eq/equipment/${E}?part=${P}`, get, undefined, ['eq-maintenance:eq-team']); await screen.findByText('3D unavailable');
+  const get = vi.fn(async path => equipmentGet(path)); mount(`/eq/equipment/${E}?part=${P}`, get, undefined, ['eq-maintenance:eq-team']); await screen.findByText('3D view not available in stage 1');
   expect((document.getElementById('equipment-mechanisms') as HTMLElement).hidden).toBe(true); expect(screen.getByRole('button', { name: 'Mechanisms' }).getAttribute('aria-expanded')).toBe('false'); expect(screen.getByRole('tab', { name: 'Spare part status' }).getAttribute('aria-selected')).toBe('true'); expect(screen.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toContain(`target=${P}`); expect(get.mock.calls.every(([path]) => !path.includes('/history'))).toBe(true);
 });
 it('never renders an echoed current response for another selected part', async () => {
@@ -62,7 +64,7 @@ it('never renders an echoed current response for another selected part', async (
   await screen.findByText('Loading current selection'); expect(screen.queryByText('WRONG PART')).toBeNull();
 });
 it('current-only Fleet readers get no history/writer link and removed panels fall back to Spare', async () => {
-  mount(`/eq/equipment/${E}?panel=maintenance`, async path => equipmentGet(path), ['eq.fleet.view']); await screen.findByText('3D unavailable');
+  mount(`/eq/equipment/${E}?panel=maintenance`, async path => equipmentGet(path), ['eq.fleet.view']); await screen.findByText('3D view not available in stage 1');
   expect(screen.queryByRole('link', { name: 'Open in Jobs' })).toBeNull(); expect(screen.queryByRole('link', { name: 'Update status' })).toBeNull(); expect(screen.getByRole('tab', { name: 'Spare part status' }).getAttribute('aria-selected')).toBe('true');
 });
 it('retains FAC last-good lanes on failure and offers a static accessible alternative', async () => {
@@ -92,7 +94,11 @@ it('motion=off disables the Fleet Pause control and stops the Isolated pulse', a
 });
 it('FAC ticker labels time, who, quantity, job and completion', async () => {
   mount('/fac/dashboard', async path => path === '/fac/lists' ? { disciplines: [], types: [], picUsers: [], picNames: [] } : { ...dashboard, ticker: [{ utc: '2026-11-22T05:12:00Z', who: 'Tester', job: { id: E, name: 'Synthetic facility inspection' }, kind: 'completed', quantity: 3 }, { utc: '2026-11-22T05:00:00Z', who: 'Tester', job: { id: E, name: 'Synthetic facility inspection' }, kind: 'hold', quantity: null }] });
-  const items = await screen.findAllByText(/10:42 · Tester \+3 · Synthetic facility inspection · completed/); expect(items.length).toBeGreaterThan(0); expect(screen.getAllByText(/10:30 · Tester · Synthetic facility inspection · put on hold/).length).toBeGreaterThan(0);
+  // Repair-U2c F2: one accessible name per update (no repeated sr-only text); one Tab stop for the ticker; the loop copy is inert.
+  const done = await screen.findByRole('link', { name: '10:42 Tester, Synthetic facility inspection, +3, completed' });
+  const hold = screen.getByRole('link', { name: '10:30 Tester, Synthetic facility inspection, put on hold' });
+  expect(done.getAttribute('tabindex')).toBe('0'); expect(hold.getAttribute('tabindex')).toBe('-1');
+  expect(document.querySelectorAll('.ticker .sr-only').length).toBe(0); expect(document.querySelector('.ticker-duplicate')!.hasAttribute('inert')).toBe(true);
 });
 it('a changed Fleet filter keeps the toolbar and previous cards visible (marked refreshing) until the new population arrives', async () => {
   let release: ((v: unknown) => void) | undefined; const { router } = mount('/eq/fleet', async path => path.includes('type=ES') ? new Promise(r => { release = r; }) : fleet);

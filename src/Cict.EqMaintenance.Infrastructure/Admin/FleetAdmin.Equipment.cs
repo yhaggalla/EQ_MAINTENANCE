@@ -27,6 +27,12 @@ public sealed partial class FleetAdmin
         var ids = items.Select(e => e.Id).ToList();
         var counts = await db.PartPositions.AsNoTracking().Where(p => ids.Contains(p.EquipmentId)).GroupBy(p => new { p.EquipmentId, p.State })
             .Select(g => new { g.Key.EquipmentId, g.Key.State, n = g.Count() }).ToListAsync(ct);
+        // Repair-U2c F6 (U1 register "Open jobs"): open (pending or current, not cancelled) special jobs of the equipment plus the shared
+        // type-wide jobs that apply to it while it is active, the same set that blocks retirement.
+        var typeCodes = items.Select(e => types[e.EquipmentTypeId].Code).Distinct().ToList();
+        var openWork = await db.Jobs.AsNoTracking().Where(j => j.WorkStatus != "completed" && !j.IsCancelled
+                && ((j.EquipmentId != null && ids.Contains(j.EquipmentId.Value)) || (j.EquipmentTypeCode != null && typeCodes.Contains(j.EquipmentTypeCode))))
+            .GroupBy(j => new { j.EquipmentId, j.EquipmentTypeCode }).Select(g => new { g.Key.EquipmentId, g.Key.EquipmentTypeCode, n = g.Count() }).ToListAsync(ct);
         return items.Select(e =>
         {
             var type = types[e.EquipmentTypeId];
@@ -51,6 +57,7 @@ public sealed partial class FleetAdmin
                     active = counts.Where(c => c.EquipmentId == e.Id && c.State == PositionStates.Active).Sum(c => c.n),
                     deactivated = counts.Where(c => c.EquipmentId == e.Id && c.State == PositionStates.Deactivated).Sum(c => c.n),
                 },
+                openJobs = openWork.Where(w => w.EquipmentId == e.Id || (e.Lifecycle == Lifecycles.Active && w.EquipmentId == null && w.EquipmentTypeCode == type.Code)).Sum(w => w.n),
                 dataOrigin = e.DataOrigin, lastActivityUtc = e.LastActivityUtc, createdUtc = e.CreatedUtc, version = Versions.Token(e.RowVersion),
             };
         }).ToList();

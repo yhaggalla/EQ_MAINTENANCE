@@ -1,0 +1,73 @@
+PASS S0 Synthetic FAC import and active multi-quantity jobs available for live changes
+PASS T1 Signed-in Management TV mode: navigation hidden, enlarged job text
+soak 0/1920s heap 5.002 MB nodes 9954 listeners 530
+soak 35/1920s heap 5.02 MB nodes 9954 listeners 530
+soak 65/1920s heap 7.245 MB nodes 9954 listeners 530
+soak 95/1920s heap 7.249 MB nodes 9954 listeners 530
+soak 125/1920s heap 7.356 MB nodes 9954 listeners 530
+soak 160/1920s heap 7.352 MB nodes 9954 listeners 530
+soak 190/1920s heap 7.439 MB nodes 9954 listeners 530
+soak 221/1920s heap 7.44 MB nodes 9954 listeners 530
+soak 251/1920s heap 7.451 MB nodes 9954 listeners 530
+soak 286/1920s heap 7.386 MB nodes 9954 listeners 530
+soak 316/1920s heap 7.425 MB nodes 9954 listeners 530
+soak 346/1920s heap 7.425 MB nodes 9954 listeners 530
+soak 376/1920s heap 7.527 MB nodes 9974 listeners 532
+soak 411/1920s heap 7.527 MB nodes 9974 listeners 532
+soak 441/1920s heap 7.546 MB nodes 9974 listeners 532
+soak 471/1920s heap 7.55 MB nodes 9974 listeners 532
+soak 501/1920s heap 7.596 MB nodes 9974 listeners 532
+soak 537/1920s heap 7.596 MB nodes 9974 listeners 532
+soak 567/1920s heap 7.596 MB nodes 9974 listeners 532
+soak 597/1920s heap 7.596 MB nodes 9974 listeners 532
+soak 627/1920s heap 7.591 MB nodes 9974 listeners 532
+soak 662/1920s heap 7.59 MB nodes 9994 listeners 534
+soak 692/1920s heap 7.591 MB nodes 9994 listeners 534
+soak 722/1920s heap 7.597 MB nodes 9994 listeners 534
+soak 757/1920s heap 7.597 MB nodes 9994 listeners 534
+soak 787/1920s heap 7.629 MB nodes 9994 listeners 534
+soak 817/1920s heap 7.629 MB nodes 9994 listeners 534
+soak 847/1920s heap 7.629 MB nodes 9994 listeners 534
+soak 882/1920s heap 7.634 MB nodes 9994 listeners 534
+soak 912/1920s heap 7.633 MB nodes 9994 listeners 534
+soak 942/1920s heap 7.633 MB nodes 9994 listeners 534
+soak 973/1920s heap 7.668 MB nodes 10014 listeners 536
+soak 1008/1920s heap 7.669 MB nodes 10014 listeners 536
+soak 1038/1920s heap 7.672 MB nodes 10014 listeners 536
+soak 1068/1920s heap 7.672 MB nodes 10014 listeners 536
+soak 1098/1920s heap 7.681 MB nodes 10014 listeners 536
+soak 1133/1920s heap 7.681 MB nodes 10014 listeners 536
+soak 1163/1920s heap 7.683 MB nodes 10014 listeners 536
+soak 1193/1920s heap 7.683 MB nodes 10014 listeners 536
+soak 1223/1920s heap 7.675 MB nodes 10014 listeners 536
+soak 1258/1920s heap 7.676 MB nodes 10014 listeners 536
+soak 1288/1920s heap 7.703 MB nodes 10034 listeners 538
+soak 1318/1920s heap 7.703 MB nodes 10034 listeners 538
+soak 1348/1920s heap 7.706 MB nodes 10034 listeners 538
+soak 1383/1920s heap 7.71 MB nodes 10034 listeners 538
+soak 1414/1920s heap 7.71 MB nodes 10034 listeners 538
+soak 1444/1920s heap 7.727 MB nodes 10034 listeners 538
+soak 1479/1920s heap 7.73 MB nodes 10034 listeners 538
+soak 1509/1920s heap 7.725 MB nodes 10034 listeners 538
+soak 1539/1920s heap 7.723 MB nodes 10034 listeners 538
+soak 1569/1920s heap 7.756 MB nodes 10054 listeners 540
+soak 1604/1920s heap 7.756 MB nodes 10054 listeners 540
+soak 1634/1920s heap 7.764 MB nodes 10054 listeners 540
+soak 1664/1920s heap 7.764 MB nodes 10054 listeners 540
+soak 1694/1920s heap 7.767 MB nodes 10054 listeners 540
+soak 1729/1920s heap 7.767 MB nodes 10054 listeners 540
+soak 1759/1920s heap 7.771 MB nodes 10054 listeners 540
+soak 1789/1920s heap 7.771 MB nodes 10054 listeners 540
+soak 1819/1920s heap 7.774 MB nodes 10054 listeners 540
+soak 1854/1920s heap 7.774 MB nodes 10054 listeners 540
+soak 1885/1920s heap 7.79 MB nodes 10074 listeners 542
+soak 1915/1920s heap 7.791 MB nodes 10074 listeners 542
+PASS T2 Soak actually ran >= 1800 s in TV mode on the FAC Dashboard (actual 1920 s)
+PASS T3 No memory growth: warm heap bounded (last <= first*1.25+2 MB), slope small, DOM nodes and listeners bounded
+PASS T4 Animation smoothness: median >= 50 fps, every window >= 30 fps, long frames < 2%
+PASS T5 Lanes kept moving throughout (motion not frozen) and no stale warning appeared
+PASS T6 Refreshes every ~60 s: all 200/304, unchanged polls revalidate with empty 304 bodies
+PASS T7 Every live FAC update appeared on the TV board within one refresh cycle (+30 s sample)
+PASS T8 Session stayed signed in through the app refresh flow; no foreign requests
+PASS Z1 No browser exceptions during the soak (expected 401 before each session refresh excluded)
+10/10 PASS; database dropped: true

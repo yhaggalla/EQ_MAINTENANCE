@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '../api/errors';
-import { Field, ProblemText } from '../admin/common';
+import { ErrorSummary, Field, ProblemText } from '../admin/common';
 import { Dialog, Icon, Notice } from '../ui/u1';
 import { KIND_LABEL, WORK_KEY, useEquipmentList, useWork, useWorkCommand, useWorkRights } from './common';
 import type { JobDetail, JobKind, JobSummary, LineView, PositionState, Selectable, SelectablePosition, TargetLevel } from './types';
@@ -14,8 +14,14 @@ export function targetBody(t: Target) {
   return { level: t.level, mainInstanceId: t.main || null, subInstanceId: t.sub || null, partPositionId: t.part || null };
 }
 
+/**
+ * Job target in the U1 wording (prototype store.js targetLabel; Repair-U2c F7): "Whole fleet · QC" for a shared type-wide job,
+ * "Whole equipment (QC06)" for an equipment-level job, otherwise "Main name (01) / Sub name (011) / Part name".
+ */
 export function targetText(j: Pick<JobSummary, 'target' | 'equipment' | 'equipmentTypeCode'>): string {
-  return j.target.breadcrumb.map((c) => (c.code && c.level !== 'equipment' ? `${c.code} ${c.name}` : c.name)).join(' > ');
+  if (!j.equipment) return `Whole fleet · ${j.equipmentTypeCode ?? ''}`;
+  if (j.target.level === 'equipment') return `Whole equipment (${j.equipment.code})`;
+  return j.target.breadcrumb.filter((c) => c.level !== 'equipment').map((c) => (c.code ? `${c.name} (${c.code})` : c.name)).join(' / ');
 }
 
 function useJobDetail(jobId: string) {
@@ -30,7 +36,7 @@ function Conflict({ error, jobId }: { error: unknown; jobId: string }) {
 }
 
 /** Scope target (level radios, then main / sub / part) over the equipment's selectable hierarchy (active, non-reserved). */
-export function TargetFields({ equipmentId, value, onChange }: { equipmentId: string; value: Target; onChange: (v: Target) => void }) {
+export function TargetFields({ equipmentId, value, onChange, error }: { equipmentId: string; value: Target; onChange: (v: Target) => void; error?: string | null }) {
   const work = useWork();
   const sel = useQuery({ queryKey: [...WORK_KEY, 'selectable', equipmentId], queryFn: ({ signal }) => work!.get<Selectable>(`/catalog/selectable?equipmentId=${equipmentId}`, signal), enabled: !!work && !!equipmentId });
   const allMains = sel.data?.mains ?? [];
@@ -46,14 +52,14 @@ export function TargetFields({ equipmentId, value, onChange }: { equipmentId: st
       <legend>Scope target</legend>
       <div className="stack">
         <div className="row" role="radiogroup" aria-label="Level">
-          {levels.map(([v, label]) => <label key={v} className="check"><input type="radio" name="jf-level" value={v} checked={value.level === v} onChange={() => onChange({ level: v, main: v === 'equipment' ? '' : value.main, sub: v === 'sub' || v === 'part' ? value.sub : '', part: v === 'part' ? value.part : '' })} />{label}</label>)}
+          {levels.map(([v, label]) => <label key={v} className="check"><input type="radio" name="jf-level" id={`jf-level-${v}`} value={v} checked={value.level === v} onChange={() => onChange({ level: v, main: v === 'equipment' ? '' : value.main, sub: v === 'sub' || v === 'part' ? value.sub : '', part: v === 'part' ? value.part : '' })} />{label}</label>)}
         </div>
         {!equipmentId ? <p className="muted small">Choose equipment first.</p> : value.level === 'equipment' ? <p className="muted small">Applies to the whole equipment, with no component target. It appears once at equipment level.</p>
           : sel.data && allMains.length === 0 ? <Notice tone="warn"><p>{sel.data.code} has no mechanism instances: it has no verified model association or no instantiated template. Only equipment-level jobs are possible.</p></Notice> : (
             <div className="grid-2">
-              <Field label="Main mechanism"><select value={value.main} onChange={(e) => onChange({ ...value, main: e.target.value, sub: '', part: '' })}><option value="">Choose main mechanism</option>{allMains.map((m) => <option key={m.instanceId} value={m.instanceId}>{m.code}  {m.name}</option>)}</select></Field>
-              {value.level === 'sub' || value.level === 'part' ? <Field label="Submechanism"><select value={value.sub} onChange={(e) => { const x = findSub(e.target.value); onChange({ ...value, sub: e.target.value, main: x?.m.instanceId ?? value.main, part: '' }); }}><option value="">Choose submechanism</option>{subs.map((s) => <option key={s.instanceId} value={s.instanceId}>{s.code}  {s.name}</option>)}</select></Field> : null}
-              {value.level === 'part' ? <Field label="Part position" hint="Only confirmed (active) positions are offered. Draft positions cannot be targeted."><select value={value.part} onChange={(e) => { const x = findPos(e.target.value); onChange({ ...value, part: e.target.value, main: x?.m.instanceId ?? value.main, sub: x?.s.instanceId ?? value.sub }); }}><option value="">{positions.length ? 'Choose part position' : 'No active positions here'}</option>{positions.map((p) => <option key={p.id} value={p.id}>{p.displayName}</option>)}</select></Field> : null}
+              <Field label="Main mechanism" id="jf-main" error={value.level === 'main' ? error : null}><select value={value.main} onChange={(e) => onChange({ ...value, main: e.target.value, sub: '', part: '' })}><option value="">Choose main mechanism</option>{allMains.map((m) => <option key={m.instanceId} value={m.instanceId}>{m.code}  {m.name}</option>)}</select></Field>
+              {value.level === 'sub' || value.level === 'part' ? <Field label="Submechanism" id="jf-sub" error={value.level === 'sub' ? error : null}><select value={value.sub} onChange={(e) => { const x = findSub(e.target.value); onChange({ ...value, sub: e.target.value, main: x?.m.instanceId ?? value.main, part: '' }); }}><option value="">Choose submechanism</option>{subs.map((s) => <option key={s.instanceId} value={s.instanceId}>{s.code}  {s.name}</option>)}</select></Field> : null}
+              {value.level === 'part' ? <Field label="Part position" id="jf-part" error={error} hint="Only confirmed (active) positions are offered. Draft positions cannot be targeted."><select value={value.part} onChange={(e) => { const x = findPos(e.target.value); onChange({ ...value, part: e.target.value, main: x?.m.instanceId ?? value.main, sub: x?.s.instanceId ?? value.sub }); }}><option value="">{positions.length ? 'Choose part position' : 'No active positions here'}</option>{positions.map((p) => <option key={p.id} value={p.id}>{p.displayName}</option>)}</select></Field> : null}
             </div>
           )}
       </div>
@@ -65,6 +71,9 @@ export function TargetFields({ equipmentId, value, onChange }: { equipmentId: st
  * Add special job / Edit job in the U1-approved dialog (U1-C21, C49, C51; U2-C03): EQ type, then Equipment filtered by that type with
  * "All <type> equipment" for one shared type-wide record (Projects and fleet work), Kind (Repair / Replacement / Project), title,
  * description, scope target, planned date, priority, responsible person and the initial work status.
+ * Repair-U2c F7 (prototype dialogs.js jobForm): Create job / Save changes stay enabled; a submit with missing fields shows each field's
+ * error and an error summary instead of sending; equipment without a verified model is marked "(no verified model)"; closing with
+ * unsaved input (Cancel, the close button or Escape) asks "Discard unsaved changes?" first.
  */
 export function JobFormDialog({ job, equipmentId = '', typeCode = '', prefill, onClose }: { job?: JobSummary | JobDetail; equipmentId?: string; typeCode?: string; prefill?: Target | null; onClose: () => void }) {
   const navigate = useNavigate();
@@ -77,6 +86,13 @@ export function JobFormDialog({ job, equipmentId = '', typeCode = '', prefill, o
     description: (job && 'description' in job ? job.description : null) ?? '', priority: job?.priority ?? '', plannedOn: job?.plannedOn ?? '', responsiblePerson: job?.responsiblePerson ?? '', initialStatus: 'pending',
   });
   const [target, setTarget] = useState<Target>(job ? { level: job.target.level, main: job.target.mainInstanceId ?? '', sub: job.target.subInstanceId ?? '', part: job.target.partPositionId ?? '' } : prefill ?? NO_TARGET);
+  const [initial] = useState(() => JSON.stringify([f, target]));
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [attempt, setAttempt] = useState(0);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const dirty = JSON.stringify([f, target]) !== initial;
+  const requestClose = () => { if (dirty) setConfirmClose(true); else onClose(); };
+  const edited = (...keys: string[]) => setErrors((all) => { if (!keys.some((k) => k in all)) return all; const next = { ...all }; for (const k of keys) delete next[k]; return next; });
   const type = f.type || items.find((e) => e.id === f.equipmentId)?.type || '';
   const types = useMemo(() => [...new Set(items.map((e) => e.type))].sort((a, b) => ['QC', 'RTG', 'ES'].indexOf(a) - ['QC', 'RTG', 'ES'].indexOf(b)), [items]);
   const fleet = f.equipmentId === 'all';
@@ -84,34 +100,48 @@ export function JobFormDialog({ job, equipmentId = '', typeCode = '', prefill, o
   const edit = useWorkCommand((w, body: object) => w.command<JobDetail>('PUT', `/jobs/${job?.id}`, body), () => onClose());
   const busy = create.isPending || edit.isPending;
   const submit = () => {
+    const found: Record<string, string> = {};
+    // As in the prototype (store.js createJob): choosing equipment sets its EQ type, so the type itself is never reported separately.
+    if (!editing && !f.equipmentId) found.equipmentId = 'Choose an equipment item.';
+    if (!f.kind) found.kind = 'Choose Repair, Replacement or Project.';
+    if (!f.title.trim()) found.title = 'Enter a title.';
+    const scoped = editing ? !!job!.equipment : !fleet && !!f.equipmentId;
+    if (scoped && target.level === 'main' && !target.main) found.target = 'Choose a main mechanism of this equipment.';
+    if (scoped && target.level === 'sub' && !target.sub) found.target = 'Choose a submechanism of this equipment.';
+    if (scoped && target.level === 'part' && !target.part) found.target = 'Choose a part position of this equipment.';
+    setErrors(found); setAttempt((n) => n + 1);
+    if (Object.keys(found).length) return;
     const common = { kind: f.kind || null, title: f.title, description: f.description || null, priority: f.priority || null, plannedOn: f.plannedOn || null, responsiblePerson: f.responsiblePerson || null };
     if (editing) edit.mutate({ version: job!.version, target: job!.equipment ? targetBody(target) : { level: 'equipment' }, ...common });
     else create.mutate({ equipmentId: fleet ? null : f.equipmentId || null, equipmentTypeCode: fleet ? type || null : null, target: fleet ? { level: 'equipment' } : targetBody(target), initialStatus: f.initialStatus, ...common });
   };
   const eqOptions = items.filter((e) => e.lifecycle === 'active' && (!type || e.type === type));
+  const summary = Object.entries(errors).map(([k, msg]) => [k === 'equipmentId' ? 'jf-equipment' : k === 'kind' ? 'jf-kind-repair' : k === 'title' ? 'jf-title'
+    : target.level === 'part' ? 'jf-part' : target.level === 'sub' ? 'jf-sub' : 'jf-main', msg] as [string, string]);
   return (
-    <Dialog title={editing ? `Edit job ${job!.number}` : 'Add special job'} onClose={onClose} labelledBy="job-form-title"
-      foot={<><button type="button" onClick={onClose}>Cancel</button><button type="button" className="primary" disabled={busy || !f.kind || !f.title.trim() || !f.equipmentId || (fleet && !type)} onClick={submit}>{busy ? 'Working...' : editing ? 'Save changes' : 'Create job'}</button></>}>
+    <Dialog title={editing ? `Edit job ${job!.number}` : 'Add special job'} onClose={requestClose} labelledBy="job-form-title"
+      foot={<><button type="button" onClick={requestClose}>Cancel</button><button type="button" className="primary" disabled={busy} onClick={submit}>{busy ? 'Working...' : editing ? 'Save changes' : 'Create job'}</button></>}>
+      <ErrorSummary items={summary} focusKey={attempt} />
       {editing ? <Notice tone="info"><p>Editing {job!.number}. Equipment scope, number and creator cannot change.</p></Notice> : null}
       <div className="grid-2">
-        <Field label="EQ type *">{editing ? <select disabled><option>{type}</option></select> : (
-          <select value={type} onChange={(e) => { setF({ ...f, type: e.target.value, equipmentId: '' }); setTarget(NO_TARGET); }}><option value="">Choose EQ type</option>{types.map((t) => <option key={t} value={t}>{t}</option>)}</select>
+        <Field label="EQ type *" id="jf-type">{editing ? <select disabled><option>{type}</option></select> : (
+          <select value={type} onChange={(e) => { setF({ ...f, type: e.target.value, equipmentId: '' }); setTarget(NO_TARGET); setErrors({}); }}><option value="">Choose EQ type</option>{types.map((t) => <option key={t} value={t}>{t}</option>)}</select>
         )}</Field>
-        <Field label="Equipment *">{editing ? <select disabled><option>{job!.equipment ? job!.equipment.code : `All ${job!.equipmentTypeCode} equipment`}</option></select> : (
-          <select value={f.equipmentId} onChange={(e) => { const picked = items.find((x) => x.id === e.target.value); setF({ ...f, equipmentId: e.target.value, type: picked?.type ?? type }); setTarget(NO_TARGET); }}>
+        <Field label="Equipment *" id="jf-equipment" error={errors.equipmentId}>{editing ? <select disabled><option>{job!.equipment ? job!.equipment.code : `All ${job!.equipmentTypeCode} equipment`}</option></select> : (
+          <select value={f.equipmentId} onChange={(e) => { const picked = items.find((x) => x.id === e.target.value); setF({ ...f, equipmentId: e.target.value, type: picked?.type ?? type }); setTarget(NO_TARGET); setErrors({}); }}>
             <option value="">Choose equipment</option>
             {type ? <option value="all">All {type} equipment</option> : null}
-            {eqOptions.map((x) => <option key={x.id} value={x.id}>{x.code}</option>)}
+            {eqOptions.map((x) => <option key={x.id} value={x.id}>{x.code}{x.model ? '' : ' (no verified model)'}</option>)}
           </select>
         )}</Field>
       </div>
-      <fieldset><legend>Kind *</legend><div className="row">
-        {(['repair', 'replacement', 'project'] as const).map((k) => <label key={k} className="check"><input type="radio" name="jf-kind" checked={f.kind === k} onChange={() => setF({ ...f, kind: k })} />{KIND_LABEL[k]}</label>)}
-      </div></fieldset>
-      <Field label="Title *" hint="What will be done, in a few words."><input value={f.title} maxLength={200} autoComplete="off" onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
+      <fieldset aria-describedby={errors.kind ? 'jf-kind-err' : undefined}><legend>Kind *</legend><div className="row">
+        {(['repair', 'replacement', 'project'] as const).map((k) => <label key={k} className="check"><input type="radio" name="jf-kind" id={`jf-kind-${k}`} checked={f.kind === k} onChange={() => { setF({ ...f, kind: k }); edited('kind'); }} />{KIND_LABEL[k]}</label>)}
+      </div>{errors.kind ? <div className="err" id="jf-kind-err"><Icon name="alert" />{errors.kind}</div> : null}</fieldset>
+      <Field label="Title *" id="jf-title" error={errors.title} hint="What will be done, in a few words."><input value={f.title} maxLength={200} autoComplete="off" onChange={(e) => { setF({ ...f, title: e.target.value }); edited('title'); }} /></Field>
       <Field label="Description" hint="Optional. Do not enter secrets or personal data."><textarea rows={3} value={f.description} maxLength={4000} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
       {fleet ? <Notice tone="info"><p>One shared job for all active {type} equipment, including equipment added later. Progress and completion apply to all.</p></Notice>
-        : <TargetFields equipmentId={f.equipmentId} value={target} onChange={setTarget} />}
+        : <TargetFields equipmentId={f.equipmentId} value={target} onChange={(t) => { setTarget(t); edited('target'); }} error={errors.target} />}
       <div className="grid-2">
         <Field label="Planned date" hint="If known."><input type="date" min="2000-01-01" value={f.plannedOn} onChange={(e) => setF({ ...f, plannedOn: e.target.value })} /></Field>
         <Field label="Priority" hint="Simple optional field; no approval workflow."><select value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}><option value="">Not set</option><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></Field>
@@ -122,6 +152,19 @@ export function JobFormDialog({ job, equipmentId = '', typeCode = '', prefill, o
       </div>
       <p className="muted small">Creating or completing a job never changes the equipment's Ready for OPS / Isolated status; update it in EQ status.</p>
       {editing ? <Conflict error={edit.error} jobId={job!.id} /> : <ProblemText error={create.error} />}
+      {confirmClose ? <DiscardDialog onKeep={() => setConfirmClose(false)} onDiscard={onClose} /> : null}
+    </Dialog>
+  );
+}
+
+/** Prototype dialogs.js confirmDialog for the unsaved-changes guard: Keep editing (focused) or Discard changes. */
+export function DiscardDialog({ onKeep, onDiscard }: { onKeep: () => void; onDiscard: () => void }) {
+  const keep = useRef<HTMLButtonElement>(null);
+  useEffect(() => { keep.current?.focus(); }, []);
+  return (
+    <Dialog title="Discard unsaved changes?" onClose={onKeep} labelledBy="discard-title"
+      foot={<><button ref={keep} type="button" onClick={onKeep}>Keep editing</button><button type="button" className="danger-btn" onClick={onDiscard}>Discard changes</button></>}>
+      <p style={{ margin: 0 }}>You have entered data that has not been submitted. Closing now discards it.</p>
     </Dialog>
   );
 }

@@ -1,0 +1,23 @@
+Repair-U2 isolated validation 2026-11-24T02:01:21.661Z | LocalDB instance EqU2cRepair | outputs F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2c\out\validate
+PASS dotnet build (isolated artifacts, warnings as errors) (exit 0, 34 s)
+    0 Warning(s)
+    0 Error(s)
+PASS test Domain.Tests (exit 0, 1.6 s)
+    Cict.EqMaintenance.Domain.Tests  Total: 66, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0.358s
+PASS test Application.Tests (exit 0, 1.1 s)
+    Cict.EqMaintenance.Application.Tests  Total: 35, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0.257s
+PASS test SharedAuthCompatibility.Tests (exit 0, 4.3 s)
+    Cict.EqMaintenance.SharedAuthCompatibility.Tests  Total: 15, Errors: 0, Failed: 0, Skipped: 1, Not Run: 0, Time: 3.575s
+PASS test Architecture.Tests (exit 0, 1.6 s)
+    Cict.EqMaintenance.Architecture.Tests  Total: 10, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0.955s
+PASS test Api.IntegrationTests (exit 0, 104.6 s)
+    Cict.EqMaintenance.Api.IntegrationTests  Total: 274, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 103.547s
+PASS web typecheck (exit 0, 21.5 s)
+PASS web lint (exit 0, 29.3 s)
+PASS web unit tests (exit 0, 41.5 s)
+    Test Files  15 passed (15)
+    Tests  181 passed (181)
+PASS web build (isolated outDir) (exit 0, 7.9 s)
+PASS bundle guard (exit 0, 0.3 s)
+    check-bundle: 5 files scanned in F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2c\out\validate\webroot, 0 failure(s)
+VALIDATION PASSED

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { ApiError } from '../api/errors';
 import { ErrorState, LoadingState } from '../app/states';
-import { Field, ProblemText } from '../admin/common';
+import { Field, ProblemText, useAdmin, useCommand } from '../admin/common';
 import { Dialog, Icon, Notice, fmtInstant, plural } from '../ui/u1';
 import { WORK_KEY, WorkUnavailable, useWork, useWorkCommand, useWorkRights, useWorkSession } from './common';
 import { JobsFrame } from './JobsFrame';
@@ -28,8 +28,11 @@ const refText = (o: Observation) => {
 /**
  * EQ Jobs > Technical data (U2-C02; U1-approved 2026-11-21 addition, D-245; D-353): the model family's specification register with
  * source observations. Admin and EQ Team record a value with a reason and an optional source; the original observations stay
- * beside it and earlier values keep their actor and time. Parameters with differing source observations are an Admin decision
- * (D-217) and definitions stay in Admin (D-152). Management and other readers see the same table without actions.
+ * beside it and earlier values keep their actor and time. Parameters whose source observations differ in value or unit are an Admin
+ * decision (D-217; observations with equal value and unit agree even when only one states a condition, D-369) and definitions stay in
+ * Admin (D-152). Admin gets "Resolve..." / "Revise decision" on such a conflict here, which records the existing Admin decision
+ * (POST /admin/parameters/values, admin.access; Repair-U2c F5, prototype views-admin.js parametersSection). Management and other readers
+ * see the same table without actions.
  */
 export function TechnicalPart() {
   const work = useWork();
@@ -41,6 +44,7 @@ export function TechnicalPart() {
   const [show, setShow] = useState('all');
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<TechItem | null>(null);
+  const [resolving, setResolving] = useState<TechItem | null>(null);
   const data = useQuery({ queryKey: [...WORK_KEY, 'technical-data', model], queryFn: ({ signal }) => work!.get<TechData>(`/eq/technical-data${model ? `?model=${model}` : ''}`, signal), enabled: !!work });
   const d = data.data;
   const group = d?.groups.find((g) => `group:${g.code}` === show);
@@ -94,7 +98,7 @@ export function TechnicalPart() {
                           {res?.sourceNote ? <div className="small muted">Source: {res.sourceNote}</div> : null}
                           {res ? <div className="small muted">{res.by.displayName} · {fmtInstant(res.utc)}<div>{res.reason}</div></div> : null}
                         </td>
-                        {write ? <td>{p.conflict ? (isAdmin ? <span className="small muted">Decide in Admin &gt; Specifications</span> : <span className="small muted">Admin decision</span>)
+                        {write ? <td>{p.conflict ? (isAdmin ? <button type="button" className="btn-sm" onClick={() => setResolving(p)}>{res ? 'Revise decision' : 'Resolve...'}<span className="sr-only"> for {p.label}</span></button> : <span className="small muted">Admin decision</span>)
                           : <button type="button" className="btn-sm" onClick={() => setEditing(p)}>Adjust value<span className="sr-only"> of {p.label}</span></button>}</td> : null}
                       </tr>,
                     ];
@@ -112,6 +116,7 @@ export function TechnicalPart() {
             </div>
           )}
           {editing ? <ValueDialog item={editing} modelId={d!.model.id} modelCode={d!.model.code} onClose={() => setEditing(null)} /> : null}
+          {resolving ? <ResolveDialog item={resolving} modelId={d!.model.id} onClose={() => setResolving(null)} /> : null}
         </div>
       )}
     </JobsFrame>
@@ -133,6 +138,38 @@ function ValueDialog({ item: p, modelId, modelCode, onClose }: { item: TechItem;
       <Field label="Reason / technical decision reference *"><textarea rows={2} value={f.reason} maxLength={500} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>
       <ProblemText error={save.error} />
       {conflict ? <p className="small">Close this dialog to load the latest value, then decide again.</p> : null}
+    </Dialog>
+  );
+}
+
+/**
+ * Admin source-conflict decision from EQ Jobs (prototype dialogs.js resolveParam): the observations stay listed; the chosen value and a
+ * reason are recorded through the existing Admin decision (POST /admin/parameters/values, scope equipmentModel, admin.access only) exactly
+ * as Admin > Specifications does; a value equal to an observation keeps that observation as the selected source.
+ */
+function ResolveDialog({ item: p, modelId, onClose }: { item: TechItem; modelId: string; onClose: () => void }) {
+  const admin = useAdmin();
+  const [f, setF] = useState({ value: '', reason: '' });
+  const [errors, setErrors] = useState<{ value?: string; reason?: string }>({});
+  const save = useCommand((a, body: object) => a.command('POST', '/admin/parameters/values', body), [[...WORK_KEY, 'technical-data'], ['admin']], onClose);
+  const numeric = p.dataType === 'number' || p.observations.some((o) => typeof o.value === 'number');
+  const submit = () => {
+    const value = f.value.trim(), reason = f.reason.trim();
+    const found = { value: !value ? 'Enter the chosen value.' : numeric && !Number.isFinite(Number(value)) ? 'Enter a number in the stated unit.' : undefined, reason: reason ? undefined : 'Enter the reason / technical decision reference.' };
+    setErrors(found); if (found.value || found.reason) return;
+    const chosen = p.observations.find((o) => String(o.value) === (numeric ? String(Number(value)) : value));
+    save.mutate({ parameterCode: p.code, scopeType: 'equipmentModel', scopeId: modelId, numericValue: numeric ? Number(value) : null, textValue: numeric ? null : value,
+      unit: chosen?.unit ?? p.unit, condition: chosen?.condition ?? p.condition, selectedObservationId: chosen?.id ?? null, reason });
+  };
+  return (
+    <Dialog title={`Resolve source conflict - ${p.label}`} onClose={onClose} labelledBy="tech-resolve-title"
+      foot={<><button type="button" onClick={onClose}>Cancel</button><button type="button" className="primary" disabled={save.isPending || !admin} onClick={submit}>{save.isPending ? 'Working...' : 'Record decision'}</button></>}>
+      <Notice tone="warn"><p>Original observations stay visible. Your decision applies to this model only; past work and model history stay unchanged.</p></Notice>
+      <ul style={{ margin: 0, paddingLeft: '1.1rem' }}>{p.observations.map((o) => <li key={o.id}>{o.value}{unitOf(o.unit ?? p.unit)}{o.condition ? ` (${o.condition})` : ''} - {refText(o)}</li>)}</ul>
+      {p.current ? <p className="small muted" style={{ margin: 0 }}>Current decision {p.current.value}{unitOf(p.unit)} by {p.current.by.displayName} is kept as an earlier value.</p> : null}
+      <Field label={`Chosen value${p.unit ? ` (${p.unit})` : ''} *`} id="rp-val" error={errors.value}><input value={f.value} maxLength={100} inputMode={numeric ? 'decimal' : undefined} onChange={(e) => setF({ ...f, value: e.target.value })} /></Field>
+      <Field label="Reason / technical decision reference *" id="rp-reason" error={errors.reason}><textarea rows={2} value={f.reason} maxLength={500} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>
+      <ProblemText error={save.error} />
     </Dialog>
   );
 }

@@ -1,0 +1,459 @@
+{
+  "generatedUtc": "2026-11-24T10:06:05.881Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P11Roles_20261124100513",
+    "localdbInstance": "EqU2cRepair",
+    "dropped": true,
+    "storageRemoved": true,
+    "cli": [
+      {
+        "command": "create-disposable",
+        "exit": 0
+      },
+      {
+        "command": "migrate",
+        "exit": 0
+      },
+      {
+        "command": "import-equipment-types",
+        "exit": 0
+      },
+      {
+        "command": "import-mechanisms",
+        "exit": 0
+      },
+      {
+        "command": "import-parameters",
+        "exit": 0
+      },
+      {
+        "command": "register-scene-version",
+        "exit": 0
+      },
+      {
+        "command": "promote-scene-assets",
+        "exit": 0
+      },
+      {
+        "command": "seed-fixtures",
+        "exit": 0
+      },
+      {
+        "command": "drop",
+        "exit": 0
+      }
+    ]
+  },
+  "shells": {
+    "admin": {
+      "landing": "/eq/fleet",
+      "title": "EQ & FAC Asset Management",
+      "sections": [
+        "EQ",
+        "FAC"
+      ],
+      "tabs": [
+        "Fleet",
+        "Jobs"
+      ],
+      "readOnly": false,
+      "adminLink": true,
+      "facTabs": [
+        "FAC Dashboard",
+        "FAC Jobs"
+      ]
+    },
+    "mgmt": {
+      "landing": "/eq/fleet",
+      "title": "EQ & FAC Asset Management",
+      "sections": [
+        "EQ",
+        "FAC"
+      ],
+      "tabs": [
+        "Fleet",
+        "Jobs"
+      ],
+      "readOnly": true,
+      "adminLink": false,
+      "facTabs": [
+        "FAC Dashboard",
+        "FAC Jobs"
+      ]
+    },
+    "eq": {
+      "landing": "/eq/fleet",
+      "title": "EQ & FAC Asset Management",
+      "sections": [
+        "EQ",
+        "FAC"
+      ],
+      "tabs": [
+        "Fleet",
+        "Jobs"
+      ],
+      "readOnly": false,
+      "adminLink": false,
+      "facTabs": [
+        "FAC Dashboard",
+        "FAC Jobs"
+      ]
+    },
+    "fac": {
+      "landing": "/fac/dashboard",
+      "title": "EQ & FAC Asset Management",
+      "sections": [
+        "EQ",
+        "FAC"
+      ],
+      "tabs": [
+        "FAC Dashboard",
+        "FAC Jobs"
+      ],
+      "readOnly": false,
+      "adminLink": false,
+      "facTabs": [
+        "FAC Dashboard",
+        "FAC Jobs"
+      ]
+    },
+    "eqfac": {
+      "landing": "/eq/fleet",
+      "title": "EQ & FAC Asset Management",
+      "sections": [
+        "EQ",
+        "FAC"
+      ],
+      "tabs": [
+        "Fleet",
+        "Jobs"
+      ],
+      "readOnly": false,
+      "adminLink": false,
+      "facTabs": [
+        "FAC Dashboard",
+        "FAC Jobs"
+      ]
+    }
+  },
+  "writes": {
+    "mgmt": {
+      "EQ status": 403,
+      "EQ job create": 403,
+      "FAC progress": 403,
+      "Admin equipment create": 403
+    },
+    "fac": {
+      "EQ status": 403,
+      "EQ job create": 403,
+      "FAC progress": 201,
+      "Admin equipment create": 403
+    },
+    "eq": {
+      "EQ status": 201,
+      "EQ job create": 201,
+      "FAC progress": 403,
+      "Admin equipment create": 403
+    },
+    "eqfac": {
+      "EQ status": 201,
+      "EQ job create": 201,
+      "FAC progress": 201,
+      "Admin equipment create": 403
+    },
+    "admin": {
+      "EQ status": 201,
+      "EQ job create": 201,
+      "FAC progress": 201,
+      "Admin equipment create": 201
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Every role sees the app title EQ & FAC Asset Management",
+      "result": "PASS",
+      "detail": {
+        "admin": {
+          "landing": "/eq/fleet",
+          "title": "EQ & FAC Asset Management",
+          "sections": [
+            "EQ",
+            "FAC"
+          ],
+          "tabs": [
+            "Fleet",
+            "Jobs"
+          ],
+          "readOnly": false,
+          "adminLink": true,
+          "facTabs": [
+            "FAC Dashboard",
+            "FAC Jobs"
+          ]
+        },
+        "mgmt": {
+          "landing": "/eq/fleet",
+          "title": "EQ & FAC Asset Management",
+          "sections": [
+            "EQ",
+            "FAC"
+          ],
+          "tabs": [
+            "Fleet",
+            "Jobs"
+          ],
+          "readOnly": true,
+          "adminLink": false,
+          "facTabs": [
+            "FAC Dashboard",
+            "FAC Jobs"
+          ]
+        },
+        "eq": {
+          "landing": "/eq/fleet",
+          "title": "EQ & FAC Asset Management",
+          "sections": [
+            "EQ",
+            "FAC"
+          ],
+          "tabs": [
+            "Fleet",
+            "Jobs"
+          ],
+          "readOnly": false,
+          "adminLink": false,
+          "facTabs": [
+            "FAC Dashboard",
+            "FAC Jobs"
+          ]
+        },
+        "fac": {
+          "landing": "/fac/dashboard",
+          "title": "EQ & FAC Asset Management",
+          "sections": [
+            "EQ",
+            "FAC"
+          ],
+          "tabs": [
+            "FAC Dashboard",
+            "FAC Jobs"
+          ],
+          "readOnly": false,
+          "adminLink": false,
+          "facTabs": [
+            "FAC Dashboard",
+            "FAC Jobs"
+          ]
+        },
+        "eqfac": {
+          "landing": "/eq/fleet",
+          "title": "EQ & FAC Asset Management",
+          "sections": [
+            "EQ",
+            "FAC"
+          ],
+          "tabs": [
+            "Fleet",
+            "Jobs"
+          ],
+          "readOnly": false,
+          "adminLink": false,
+          "facTabs": [
+            "FAC Dashboard",
+            "FAC Jobs"
+          ]
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Management: EQ and FAC sections, read-only chip, no Admin entry",
+      "result": "PASS",
+      "detail": {
+        "landing": "/eq/fleet",
+        "title": "EQ & FAC Asset Management",
+        "sections": [
+          "EQ",
+          "FAC"
+        ],
+        "tabs": [
+          "Fleet",
+          "Jobs"
+        ],
+        "readOnly": true,
+        "adminLink": false,
+        "facTabs": [
+          "FAC Dashboard",
+          "FAC Jobs"
+        ]
+      }
+    },
+    {
+      "id": "R3",
+      "name": "EQ Team (default Access): EQ Fleet landing, EQ and FAC sections (FAC view cells default on), writer, no Admin",
+      "result": "PASS",
+      "detail": {
+        "landing": "/eq/fleet",
+        "title": "EQ & FAC Asset Management",
+        "sections": [
+          "EQ",
+          "FAC"
+        ],
+        "tabs": [
+          "Fleet",
+          "Jobs"
+        ],
+        "readOnly": false,
+        "adminLink": false,
+        "facTabs": [
+          "FAC Dashboard",
+          "FAC Jobs"
+        ]
+      }
+    },
+    {
+      "id": "R4",
+      "name": "FAC Team (default Access): FAC Dashboard landing, both sections (EQ Fleet view default on), no Admin",
+      "result": "PASS",
+      "detail": {
+        "landing": "/fac/dashboard",
+        "title": "EQ & FAC Asset Management",
+        "sections": [
+          "EQ",
+          "FAC"
+        ],
+        "tabs": [
+          "FAC Dashboard",
+          "FAC Jobs"
+        ],
+        "readOnly": false,
+        "adminLink": false,
+        "facTabs": [
+          "FAC Dashboard",
+          "FAC Jobs"
+        ]
+      }
+    },
+    {
+      "id": "R5",
+      "name": "EQ Team + FAC Team: both sections shown, no Admin, not read-only",
+      "result": "PASS",
+      "detail": {
+        "landing": "/eq/fleet",
+        "title": "EQ & FAC Asset Management",
+        "sections": [
+          "EQ",
+          "FAC"
+        ],
+        "tabs": [
+          "Fleet",
+          "Jobs"
+        ],
+        "readOnly": false,
+        "adminLink": false,
+        "facTabs": [
+          "FAC Dashboard",
+          "FAC Jobs"
+        ]
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Admin: Admin entry present",
+      "result": "PASS",
+      "detail": {
+        "landing": "/eq/fleet",
+        "title": "EQ & FAC Asset Management",
+        "sections": [
+          "EQ",
+          "FAC"
+        ],
+        "tabs": [
+          "Fleet",
+          "Jobs"
+        ],
+        "readOnly": false,
+        "adminLink": true,
+        "facTabs": [
+          "FAC Dashboard",
+          "FAC Jobs"
+        ]
+      }
+    },
+    {
+      "id": "R7",
+      "name": "With only EQ permitted the section switch is hidden and FAC API is 403; restoring the cells restores access",
+      "result": "PASS",
+      "detail": {
+        "off": 200,
+        "single": {
+          "sections": 0,
+          "tabs": [
+            "Fleet",
+            "Jobs"
+          ]
+        },
+        "facDenied": 403,
+        "on": 200,
+        "facRestored": 200
+      }
+    },
+    {
+      "id": "W1",
+      "name": "Server write matrix matches the role ceilings for all five users (EQ status, EQ job, FAC progress, Admin equipment)",
+      "result": "PASS",
+      "detail": {
+        "writes": {
+          "mgmt": {
+            "EQ status": 403,
+            "EQ job create": 403,
+            "FAC progress": 403,
+            "Admin equipment create": 403
+          },
+          "fac": {
+            "EQ status": 403,
+            "EQ job create": 403,
+            "FAC progress": 201,
+            "Admin equipment create": 403
+          },
+          "eq": {
+            "EQ status": 201,
+            "EQ job create": 201,
+            "FAC progress": 403,
+            "Admin equipment create": 403
+          },
+          "eqfac": {
+            "EQ status": 201,
+            "EQ job create": 201,
+            "FAC progress": 201,
+            "Admin equipment create": 403
+          },
+          "admin": {
+            "EQ status": 201,
+            "EQ job create": 201,
+            "FAC progress": 201,
+            "Admin equipment create": 201
+          }
+        },
+        "mismatches": []
+      }
+    },
+    {
+      "id": "W2",
+      "name": "Unauthenticated API read is 401",
+      "result": "PASS",
+      "detail": {
+        "status": 401
+      }
+    },
+    {
+      "id": "Z1",
+      "name": "No unexpected browser exceptions",
+      "result": "PASS",
+      "detail": {
+        "errors": []
+      }
+    }
+  ]
+}

@@ -51,6 +51,29 @@ public sealed class ParameterObservationSource
     public string? Locator { get; set; }
 }
 
+/// <summary>
+/// Source-conflict rule shared by Admin > Specifications, EQ Jobs > Technical data and the crane Technical panel (D-369, user decision
+/// U2 Q1 of 24 November 2026, superseding the stricter D-363 rule): observations agree when their value and unit are equal, also when
+/// one states a condition and the other is blank (as in the U1 prototype); only differing values or units are a formal source conflict
+/// that Admin decides (D-217). Condition text stays on each observation.
+/// </summary>
+public static class SourceConflictRule
+{
+    /// <summary>The value as compared: numbers normalised to at most four decimals (75 and 75.0 agree), text as recorded.</summary>
+    public static string? ValueKey(decimal? numeric, string? text) =>
+        numeric is { } d ? d.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture) : text;
+
+    /// <summary>Number of distinct (value, unit) pairs among the observations; 0 = none, 1 = agreeing, 2 or more = conflict.</summary>
+    public static int DistinctValues(IEnumerable<ParameterObservation> observations) =>
+        observations.Select(o => (ValueKey(o.NumericValue, o.TextValue), o.Unit)).Distinct().Count();
+
+    public static bool IsConflict(IEnumerable<ParameterObservation> observations) => DistinctValues(observations) > 1;
+
+    /// <summary>The observation shown for agreeing observations: one that states a condition when any does, otherwise the first.</summary>
+    public static ParameterObservation? Representative(IReadOnlyList<ParameterObservation> observations) =>
+        observations.FirstOrDefault(o => !string.IsNullOrWhiteSpace(o.Condition)) ?? observations.FirstOrDefault();
+}
+
 public static class ParameterBases
 {
     public const string ResolvedConflict = "resolvedConflict";

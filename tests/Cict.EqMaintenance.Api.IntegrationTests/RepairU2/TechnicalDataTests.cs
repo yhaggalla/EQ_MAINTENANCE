@@ -95,4 +95,60 @@ public class TechnicalDataTests(P07Database db) : IClassFixture<P07Database>
         Assert.Equal(HttpStatusCode.Created, adminRecord.Status);
         Assert.Equal("recordedValue", adminRecord.Body.GetProperty("item").GetProperty("current").GetProperty("basis").GetString());
     }
+
+    /// <summary>
+    /// D-369 (user decision U2 Q1, supersedes the stricter D-363 rule): observations with equal value and unit agree although only one
+    /// states a condition (the drawing family's J526A00 sheet vs the component reference); only differing values or units are an Admin-only
+    /// conflict. The same rule holds in EQ Jobs > Technical data, Admin > Specifications and the crane Technical panel.
+    /// </summary>
+    [Fact]
+    public async Task Equal_value_and_unit_with_one_blank_condition_agree_everywhere_and_differing_values_stay_Admin_conflicts()
+    {
+        db.RequireDb();
+        var w = await Work.StartAsync(db, role: EqRoles.EqTeam);
+        using var host = w.Factory;
+        var data = await w.Api.Ok(w.Api.Get($"{A}/eq/technical-data"));
+        var model = data.GetProperty("model").GetProperty("id").GetGuid();
+        string[] agreeing = ["hoist-speed-65t", "hoist-speed-empty", "boom-hoisting-time"];
+        foreach (var code in agreeing)
+        {
+            var item = Item(data, code);
+            var obs = item.GetProperty("observations").EnumerateArray().ToList();
+            Assert.True(obs.Count >= 2, code);
+            Assert.Contains(obs, o => o.GetProperty("condition").ValueKind == JsonValueKind.Null);   // one source states no condition
+            Assert.Contains(obs, o => o.GetProperty("condition").ValueKind == JsonValueKind.String); // the other does
+            Assert.Single(obs.Select(o => (o.GetProperty("value").GetDecimal(), o.GetProperty("unit").GetString())).Distinct()); // equal value and unit
+            Assert.False(item.GetProperty("conflict").GetBoolean(), code);
+            Assert.Equal("singleObservation", item.GetProperty("effective").GetProperty("basis").GetString());
+        }
+        Assert.Equal(75m, Item(data, "hoist-speed-65t").GetProperty("effective").GetProperty("value").GetDecimal());
+        Assert.True(Item(data, "gantry-speed").GetProperty("conflict").GetBoolean());        // 46 vs 45.5 m/min still differ
+        Assert.True(Item(data, "trolley-motor-power").GetProperty("conflict").GetBoolean()); // 275 vs 270 kW still differ
+
+        // Admin > Specifications and the crane Technical panel apply the same rule.
+        var spec = await w.Api.Ok(w.Api.Get($"{A}/equipment-models/{model}/parameters"));
+        var specItems = spec.GetProperty("items").EnumerateArray().ToList();
+        foreach (var code in agreeing)
+        {
+            var row = specItems.Single(i => i.GetProperty("code").GetString() == code);
+            Assert.False(row.GetProperty("conflict").GetBoolean(), code);
+            Assert.Equal("singleObservation", row.GetProperty("effective").GetProperty("basis").GetString());
+            Assert.Equal(JsonValueKind.String, row.GetProperty("effective").GetProperty("condition").ValueKind); // the stated condition is shown
+        }
+        Assert.True(specItems.Single(i => i.GetProperty("code").GetString() == "gantry-speed").GetProperty("conflict").GetBoolean());
+        var qc = await db.EquipmentIdAsync("SYN-QC01");
+        var panel = await w.Api.Ok(w.Api.Get($"{A}/equipment/{qc}/current-state/technical?scope=equipment"));
+        var hoist = panel.GetProperty("parameters").EnumerateArray().Single(p => p.GetProperty("code").GetString() == "hoist-speed-65t");
+        Assert.Equal(75m, hoist.GetProperty("value").GetDecimal());
+        Assert.NotEqual("conflictingSources", hoist.GetProperty("verification").GetString());
+        Assert.Equal("65 t under spreader", hoist.GetProperty("condition").GetString());
+
+        // EQ Team may now record the agreeing parameter in Jobs; a differing one is still refused.
+        var recorded = await w.Api.Post($"{A}/eq/technical-data/values", new { modelId = model, parameterCode = "hoist-speed-65t", value = "75", sourceNote = "J526A0300 p1", reason = "Confirmed on site (synthetic)", expectedCurrentValueId = (Guid?)null });
+        Assert.Equal(HttpStatusCode.Created, recorded.Status);
+        Assert.Equal("recordedValue", recorded.Body.GetProperty("item").GetProperty("current").GetProperty("basis").GetString());
+        Assert.Equal(2, recorded.Body.GetProperty("item").GetProperty("observations").GetArrayLength()); // both source observations kept
+        var (s, b, _) = await w.Api.Post($"{A}/eq/technical-data/values", new { modelId = model, parameterCode = "gantry-speed", value = "46", sourceNote = (string?)null, reason = "Try to decide (synthetic)", expectedCurrentValueId = (Guid?)null });
+        Assert.Equal(HttpStatusCode.Conflict, s); Assert.Equal("source_conflict", HttpApi.Code(b));
+    }
 }

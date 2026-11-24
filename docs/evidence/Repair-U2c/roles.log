@@ -1,0 +1,11 @@
+PASS R1 Every role sees the app title EQ & FAC Asset Management
+PASS R2 Management: EQ and FAC sections, read-only chip, no Admin entry
+PASS R3 EQ Team (default Access): EQ Fleet landing, EQ and FAC sections (FAC view cells default on), writer, no Admin
+PASS R4 FAC Team (default Access): FAC Dashboard landing, both sections (EQ Fleet view default on), no Admin
+PASS R5 EQ Team + FAC Team: both sections shown, no Admin, not read-only
+PASS R6 Admin: Admin entry present
+PASS R7 With only EQ permitted the section switch is hidden and FAC API is 403; restoring the cells restores access
+PASS W1 Server write matrix matches the role ceilings for all five users (EQ status, EQ job, FAC progress, Admin equipment)
+PASS W2 Unauthenticated API read is 401
+PASS Z1 No unexpected browser exceptions
+10/10 PASS; database dropped: true

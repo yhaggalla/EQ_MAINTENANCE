@@ -1,0 +1,312 @@
+{
+  "generatedUtc": "2026-11-24T02:21:47.549Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P08BWalk_20261124022048",
+    "ports": {
+      "portal": 5396,
+      "host": 5397,
+      "cdp": 9356
+    },
+    "oneTimeCreated": {
+      "id": "01a20b5b-cc5e-7afb-a51b-8a31580d2951",
+      "number": "FAC-00115",
+      "version": "AAAAAAAAhc0=",
+      "discipline": {
+        "code": "civil",
+        "name": "Civil"
+      },
+      "type": {
+        "code": "inspection",
+        "name": "Inspection",
+        "icon": "inspection"
+      },
+      "name": "Synthetic one-time inspection",
+      "frequency": {
+        "code": "as-required",
+        "label": "As required"
+      },
+      "quantity": 1,
+      "kind": "oneTime",
+      "pic": null,
+      "mode": null,
+      "state": "active",
+      "status": "pending",
+      "flags": [],
+      "holdReason": null,
+      "currentCycle": {
+        "id": "01a20b5b-cc5f-718f-a927-5751f3a097a2",
+        "version": "AAAAAAAAhc4=",
+        "basis": "rolling",
+        "periodStart": null,
+        "periodEnd": null,
+        "dueOn": null,
+        "dueBasis": "none",
+        "noDueReason": "One-time job: no due date unless an Admin enters one.",
+        "daysOverdue": null,
+        "dueInDays": null,
+        "completedQuantity": 0,
+        "targetQuantity": 1,
+        "progressQuantity": 0,
+        "progressTargetQuantity": 1,
+        "percent": 0,
+        "sequence": 1,
+        "awaitingConfirmation": false
+      },
+      "lastDoneOn": null,
+      "openingLastDoneOn": null,
+      "canEditLastDoneOn": true,
+      "jobPicture": null,
+      "remarks": null,
+      "origin": "user",
+      "sourceRow": null,
+      "sourceSplitIndex": null,
+      "updatedUtc": "2026-11-24T02:21:35.198Z",
+      "statusChangedUtc": "2026-11-24T02:21:35.198Z",
+      "showOnDashboard": true,
+      "doneAction": null,
+      "nextDueRequired": false,
+      "createdByProfileId": "39b7879f-5fc6-447e-bb99-a0331b33ec9f",
+      "hasProgress": false
+    },
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Dedicated disposable SQL Server migrated with synthetic EQ fixtures",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_P08BWalk_20261124022048"
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Real EQ host ready",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I1",
+      "name": "Admin UI previews every supplied row, all seven source issues and source checksum",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I2",
+      "name": "Preview writes no jobs",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I3",
+      "name": "Admin confirmation persists 114 jobs with blank/split/hold opening rules",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I4",
+      "name": "Safe repeat creates no duplicate or opening-history reset",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I5",
+      "name": "Master edit is persisted with stable source identity",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I6",
+      "name": "Revised source conflict keepAdmin preserves Admin values",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I7",
+      "name": "Explicit takeSource updates existing identity and records source metadata",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B1",
+      "name": "Phone update offers camera capture and staged resized image",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B2",
+      "name": "Phone page fits viewport without horizontal overflow",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B3",
+      "name": "Partial progress and protected thumbnail persist after reopening",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B3-picture",
+      "name": "Phone job picture persists beside five completion photos",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B4",
+      "name": "Completion requires a visible confirmation",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B5",
+      "name": "Recurring completion records last done, next due, previous cycle",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B6",
+      "name": "Next-cycle form starts with the new cycle remainder",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B7",
+      "name": "Same-day own completion undo restores partial progress and original due",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B8",
+      "name": "Hold requires and persists reason",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B9-daily",
+      "name": "Done today persists exactly once",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B9-weekly",
+      "name": "Done this week persists exactly once",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B10",
+      "name": "FAC Team creates and completes one-time job; it closes",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B11",
+      "name": "Filters/search remain in the URL after reload",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B12",
+      "name": "UI Excel link exports exactly the filtered rows",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "A1-mgmt",
+      "name": "FAC writes denied for mgmt",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "A1-eq",
+      "name": "FAC writes denied for eq",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "A2",
+      "name": "FAC Team Admin page and import API denied",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "E1",
+      "name": "Manual status export includes real synthetic QC records",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B13-editor",
+      "name": "One master editor remains after an Admin version refresh",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B13",
+      "name": "Admin correction preserves old/new quantity in timeline",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "I8",
+      "name": "Import refusal persists after first progress even when completion undone",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "A3",
+      "name": "Protected photo streams only through authorized endpoint",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "A4",
+      "name": "Photo content denied after sign-out",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B14",
+      "name": "No unexpected browser console exceptions",
+      "result": "PASS",
+      "detail": {
+        "errors": []
+      }
+    }
+  ]
+}

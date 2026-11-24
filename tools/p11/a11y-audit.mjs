@@ -171,6 +171,25 @@ try {
   const axn = qn.nodeId ? (await b.send('Accessibility.getPartialAXTree', { nodeId: qn.nodeId, fetchRelatives: true })).nodes.slice(0, 3).map((x) => ({ role: x.role?.value, name: x.name?.value, ignored: x.ignored })) : [];
   const treeAudit = await b.eval(AUDIT); // the drawer is open here, so the tree itself is audited
   check('K7', 'Tree groups are exposed to assistive technology as named tree items (Chrome AX tree)', axn[0]?.role === 'treeitem' && !axn[0]?.ignored && !!axn[0]?.name, { ax: axn });
+  // Repair-U2c F1 (UX_SPEC s18): the generic Tab walk (A7) stops after 30 steps, so the FAC Dashboard keyboard model is checked here with
+  // real keys: one Tab stop per lane and one for the ticker (when it has updates) before the proof controls; arrows move inside a lane.
+  await h.signIn('mgmt', '/fac/dashboard'); await h.waitFor("document.querySelector('.dashboard-job')");
+  const kWho = "(()=>{const a=document.activeElement;return a?.closest('.proof-carousel')?'proof':a?.closest('.ticker')?'ticker':a?.closest('[data-lane]')?.dataset.lane??(a?.tagName?.toLowerCase()??'none')})()";
+  await b.eval("document.querySelector('[data-lane] .lane-list:not(.lane-duplicate) .row-link[tabindex=\"0\"]').focus()");
+  const kSeq = [await b.eval(kWho)];
+  for (let i = 0; i < 10 && kSeq.at(-1) !== 'proof'; i++) { await b.key('Tab'); kSeq.push(await b.eval(kWho)); }
+  await b.eval("document.querySelector('[data-lane=electrical] .lane-list:not(.lane-duplicate) .row-link[tabindex=\"0\"]').focus()"); await b.key('ArrowDown'); await b.wait(150);
+  const kMove = await b.eval("(()=>{const a=document.activeElement,li=a?.closest('[data-job]');if(!li)return {moved:false};const r=a.getBoundingClientRect(),w=a.closest('.lane-viewport').getBoundingClientRect(),st=getComputedStyle(a);return {moved:!!li.previousElementSibling&&a.tabIndex===0,inLane:r.top>=w.top-1&&r.bottom<=w.bottom+1,indicator:(st.outlineStyle!=='none'&&parseFloat(st.outlineWidth)>=1)||(!!st.boxShadow&&st.boxShadow!=='none')}})()");
+  check('K8', 'FAC Dashboard keyboard model: one Tab stop per lane and one for the ticker, so Tab reaches the proof controls in a few presses; arrows move inside a lane with a visible, in-view focus', /^electrical,mechanical,civil,(ticker,)?proof$/.test(kSeq.join(',')) && kMove.moved && kMove.inLane && kMove.indicator, { sequence: kSeq, move: kMove });
+  await b.eval('document.activeElement?.blur()');
+  // Repair-U2c F3 (UX_SPEC s62): below 1280 px the Details drawer takes focus when opened by keyboard and closes on Escape at once.
+  await b.viewport(390, 844, true); await h.signIn('eq', `/eq/equipment/${rtg.id}`); await h.waitFor("[...document.querySelectorAll('button')].some(x=>x.textContent.trim()==='Details')");
+  await b.eval("[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Details').focus()"); await b.key('Enter'); await b.wait(300);
+  const dOpen = await b.eval("(()=>{const d=document.getElementById('equipment-details');return {open:d.classList.contains('open'),focusIn:d.contains(document.activeElement),focused:document.activeElement?.getAttribute('aria-label')??''}})()");
+  await b.key('Escape'); await b.wait(300);
+  const dClosed = await b.eval("({open:document.getElementById('equipment-details').classList.contains('open'),focused:document.activeElement?.textContent.trim()??''})");
+  check('K9', 'Phone Details drawer: opening by keyboard moves focus into it; Escape closes it at once and returns focus to Details', dOpen.open && dOpen.focusIn && !dClosed.open && dClosed.focused === 'Details', { opened: dOpen, closed: dClosed });
+  await b.viewport(1366, 768);
   // Reduced motion: FAC dashboard pages instead of scrolling; isolated pulse stops; viewer jumps instead of animating.
   await b.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await h.go('/eq/fleet'); await h.waitFor("document.querySelector('.equipment-card')");

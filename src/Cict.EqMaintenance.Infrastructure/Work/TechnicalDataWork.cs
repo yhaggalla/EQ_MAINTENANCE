@@ -14,8 +14,9 @@ public sealed record RecordTechnicalValue(Guid? ModelId, string? ParameterCode, 
 /// <summary>
 /// EQ Jobs > Technical data (U2-C02; U1-approved "2026-11-21 Technical data in EQ Jobs", D-245; D-353). Admin and EQ Team (eq.work) record a
 /// specification value of a model family with a reason and an optional source. Source observations stay immutable beside the value;
-/// the earlier value is superseded, never deleted, and keeps its actor and time. Parameters whose source observations differ are a
-/// formal source conflict: only Admin decides them (D-217, Admin > Specifications), so this path refuses them. Definitions stay Admin-only (D-152).
+/// the earlier value is superseded, never deleted, and keeps its actor and time. Parameters whose source observations differ in value or
+/// unit are a formal source conflict: only Admin decides them (D-217, the Admin decision), so this path refuses them; observations with
+/// equal value and unit agree even when only one states a condition (D-369). Definitions stay Admin-only (D-152).
 /// </summary>
 public sealed class TechnicalDataWork(EqDbContext db, IClock clock)
 {
@@ -75,14 +76,15 @@ public sealed class TechnicalDataWork(EqDbContext db, IClock clock)
         {
             var obs = observations.Where(o => o.ParameterCode == d.Code).OrderBy(o => o.DrawingNumber).ToList();
             var current = values.FirstOrDefault(v => v.ParameterCode == d.Code && v.IsCurrent);
-            var distinct = obs.Select(o => (Value(o.NumericValue, o.TextValue), o.Unit, o.Condition)).Distinct().Count();
+            var distinct = SourceConflictRule.DistinctValues(obs);
             var basis = current is not null ? current.Basis : distinct == 1 ? "singleObservation" : distinct > 1 ? "unresolvedConflict" : "none";
+            var shown = SourceConflictRule.Representative(obs);
             return (object)new
             {
                 code = d.Code, label = d.Label, unit = d.Unit, use = d.Stage1Use, dataType = d.DataType, origin = d.Origin, condition = d.Condition, mechanismCode = d.MechanismCode,
                 conflict = distinct > 1,
                 effective = current is not null ? new { value = Raw(current.NumericValue, current.TextValue), unit = current.Unit, basis }
-                    : distinct == 1 ? new { value = Raw(obs[0].NumericValue, obs[0].TextValue), unit = obs[0].Unit, basis } : new { value = (object?)null, unit = d.Unit, basis },
+                    : distinct == 1 ? new { value = Raw(shown!.NumericValue, shown.TextValue), unit = shown.Unit, basis } : new { value = (object?)null, unit = d.Unit, basis },
                 observations = obs.Select(o => new
                 {
                     id = o.Id, value = Raw(o.NumericValue, o.TextValue), unit = o.Unit, condition = o.Condition, drawingNumber = o.DrawingNumber, pdfPage = o.PdfPage, verification = o.Verification,
@@ -114,7 +116,7 @@ public sealed class TechnicalDataWork(EqDbContext db, IClock clock)
         var observations = await db.ParameterObservations.AsNoTracking().Where(o => o.ParameterCode == def.Code && o.EquipmentModelId == model.Id).ToListAsync(ct);
         if (observations.Count == 0 && def.EquipmentModelId != model.Id)
             throw EqProblemException.Unprocessable("parameter_not_in_model", "This parameter does not belong to the selected model family.");
-        if (observations.Select(o => (Value(o.NumericValue, o.TextValue), o.Unit, o.Condition)).Distinct().Count() > 1)
+        if (SourceConflictRule.IsConflict(observations))
             throw EqProblemException.Conflict("source_conflict", "The source observations of this parameter differ. Use the Admin source conflict decision to adjust it.");
 
         decimal? numeric = null; string? text = null;

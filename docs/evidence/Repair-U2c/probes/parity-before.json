@@ -1,0 +1,222 @@
+{
+  "label": "before",
+  "webroot": "F:/CODEX/EQ_MAINTENANCE/tmp/repair-u2c/out/base-webroot",
+  "started": "2026-11-24T09:49:49.644Z",
+  "f2short": {
+    "items": 1,
+    "overflows": false,
+    "dupVisible": true,
+    "visibleCopies": 2
+  },
+  "f1": {
+    "laneTabStops": [
+      19,
+      56,
+      42
+    ],
+    "tickerTabStops": 6,
+    "arrowDown": {
+      "from": "electrical:01a20cf6-b558-7380-b929-efedbef3b049",
+      "to": "electrical:01a20cf6-b558-7380-b929-efedbef3b049"
+    },
+    "tabWalkStart": [
+      "electrical",
+      "electrical",
+      "electrical",
+      "electrical",
+      "electrical",
+      "electrical"
+    ],
+    "tabsToProof": 122
+  },
+  "f2": {
+    "pointerAway": {
+      "before": [
+        1890,
+        5986.3,
+        4253
+      ],
+      "after": [
+        1920,
+        6016.3,
+        4283
+      ]
+    },
+    "pointerOnMechanical": {
+      "before": [
+        1920.3,
+        6016.7,
+        4283.3
+      ],
+      "after": [
+        1920.3,
+        6016.7,
+        4283.3
+      ]
+    },
+    "tickerBeforePause": {
+      "x": 50.7,
+      "transform": "matrix(1, 0, 0, 1, -50.7242, 0)",
+      "anim": "ticker-slide"
+    },
+    "tickerOnPause": {
+      "x": 0,
+      "transform": "none",
+      "anim": "none"
+    },
+    "tickerPaused1200ms": {
+      "x": 0,
+      "transform": "none",
+      "anim": "none"
+    },
+    "tickerAfterResume800ms": {
+      "x": 27.4,
+      "transform": "matrix(1, 0, 0, 1, -27.357, 0)",
+      "anim": "ticker-slide"
+    },
+    "tickerItems": 6,
+    "tickDupVisible": true,
+    "tickerOverflows": true,
+    "tickerLinkName": "15:20 admin (synthetic) +1 Over-head crane 15:20 · admin (synthetic) +1 · Over-head crane"
+  },
+  "f3": {
+    "afterOpen": {
+      "open": true,
+      "focus": "Details",
+      "focusInDrawer": false
+    },
+    "afterEscape": {
+      "open": true,
+      "focus": "Details",
+      "focusInDrawer": false
+    }
+  },
+  "q2": {
+    "inHead": false,
+    "beforeSearch": false,
+    "chips": [
+      "6 registered",
+      "0 overdue",
+      "0 due soon"
+    ]
+  },
+  "f7": {
+    "spareLines": [
+      {
+        "name": "Hoist Sheave 03 - head block (front (seaside), SAGT end)",
+        "path": "01 / 011"
+      },
+      {
+        "name": "Main hoist high-speed brake B",
+        "path": "01 / 011"
+      },
+      {
+        "name": "Hoist Sheave 04 - head block (back (landside), SAGT end)",
+        "path": "01 / 011"
+      },
+      {
+        "name": "Hoist Sheave 01 - head block (back (landside), gate house end)",
+        "path": "01 / 011"
+      },
+      {
+        "name": "Hoist Sheave 02 - head block (front (seaside), gate house end)",
+        "path": "01 / 011"
+      },
+      {
+        "name": "Main hoist high-speed brake A",
+        "path": "01 / 011"
+      }
+    ],
+    "cardTargets": [
+      "Synthetic QC 01 (synthetic fixture)",
+      "QC All active QC equipment",
+      "Synthetic QC 02 (synthetic fixture)"
+    ],
+    "createDisabledWhenEmpty": true,
+    "afterEmptySubmit": {
+      "summary": null,
+      "fieldErrors": 0,
+      "focusOnSummary": false
+    },
+    "equipmentOptions": [
+      "Choose equipment",
+      "All QC equipment",
+      "SYN-QC01",
+      "SYN-QC02",
+      "SYN-QC03"
+    ],
+    "guard": {
+      "dialogs": [],
+      "focus": "Skip to contentCICTEQ & FAC Asset ManagementEngineering Portal applicationEQFACFleetJobseq (synthetic) · EQ TeamPortalSign outSpecial/ProjectsSpare parts conditionSpecial/ProjectsEQ statusTechnical data2Pending2Current0Completed1High priority (open)0CancelledTypeAllQCRTGESEquipmentAll equipmentSYN-ES01SYN-QC01SYN-QC02SYN-QC03SYN-RTG01KindAll kindsRepairReplacementProjectMechanismAll mechanismsFromToSearchScoped historyExportAdd special jobPending2Inspect trolley wheel wear (synthetic)RepairShow EQJ-2026-000001 on the crane view (flat and 3D), its labels and the fleet cards for everyone. Turn off to hide it; it stays in Jobs, history and exports. Shared setting; changes are audited.SYN-QC01Synthetic QC 01 (synthetic fixture)Planned 28 Nov 20260 %Update progressEdit detailsStartComplete...Cancel...Fleet-wide LED floodlight upgrade (synthetic project)ProjectShow EQJ-2026-000004 on the crane view (flat and 3D), its labels and the fleet cards for everyone. Turn off to hide it; it stays in Jobs, history and exports. Shared setting; changes are audited.All QC equipmentQC All active QC equipmentPlanned 15 Dec 20260 %Update progressEdit detailsStartComplete...Cancel...Current2Replace main hoist motor B (synthetic)ReplacementHighShow EQJ-2026-000002 on the crane view (flat and 3D), its labels and the fleet cards for everyone. Turn off to hide it; it stays in Jobs, history and exports. Shared setting; changes are audited.SYN-QC01Synthetic QC 01 (synthetic fixture)Planned 20 Nov 2026—Update progressEdit detailsReturn to PendingComplete...Cancel...Hoist brake adjustment (synthetic)RepairShow EQJ-2026-000003 on the crane view (flat and 3D), its labels and the fleet cards for everyone. Turn off to hide it; it stays in Jobs, history and exports. Shared setting; changes are audited.SYN-QC02Synthetic QC 02 (synthetic fixture)Planned 21 Nov 2026—Update progressEdit detailsReturn to PendingComplete...Cancel...Completed0No completed jobs match these filters."
+    }
+  },
+  "f4": {
+    "recordsCard": [],
+    "placeholder": "3D unavailable",
+    "tag": null,
+    "openJobs": 0
+  },
+  "q1": {
+    "conflicts": [
+      "trolley-motor-power",
+      "gantry-speed",
+      "mh-service-crane-capacity"
+    ],
+    "agreeing": [
+      {
+        "code": "hoist-speed-65t",
+        "conflict": false
+      },
+      {
+        "code": "hoist-speed-empty",
+        "conflict": false
+      },
+      {
+        "code": "boom-hoisting-time",
+        "conflict": false
+      }
+    ]
+  },
+  "f5": {
+    "adminConflictAction": [
+      "Decide in Admin > Specifications",
+      "Decide in Admin > Specifications",
+      "Decide in Admin > Specifications"
+    ]
+  },
+  "f6": {
+    "nav": [
+      "Equipment",
+      "Models and applicability",
+      "Mechanism catalogue",
+      "Main-part positions",
+      "Specifications",
+      "Model bindings",
+      "Spare parts",
+      "Master job list",
+      "Import preview",
+      "Lists",
+      "Settings",
+      "Access matrix",
+      "Audit"
+    ],
+    "columns": [
+      "Code",
+      "Type",
+      "Status",
+      "Model",
+      "Positions",
+      "Lifecycle",
+      "Origin"
+    ],
+    "actions": [],
+    "facListsLink": {
+      "path": "/eq-maintenance/admin/fac/lists",
+      "title": "FAC lists"
+    }
+  },
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

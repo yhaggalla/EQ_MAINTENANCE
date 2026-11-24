@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { cloneElement, isValidElement, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { ApiError } from '../api/errors';
 import type { AdminClient } from '../api/dataSource';
@@ -41,13 +41,35 @@ export function ProblemText({ error }: { error: unknown }) {
   );
 }
 
-export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+/**
+ * Labelled form control. With `error` (Repair-U2c F7, prototype dialogs.js field()) the message is shown below the control and the control
+ * is marked aria-invalid and described by it; `id` gives the control an id that an error summary can link to.
+ */
+export function Field({ label, children, hint, error, id }: { label: string; children: ReactNode; hint?: string; error?: string | null; id?: string }) {
+  const errId = id ? `${id}-err` : undefined;
+  const control = (id || error) && isValidElement(children)
+    ? cloneElement(children as ReactElement<Record<string, unknown>>, { ...(id ? { id } : {}), ...(error ? { 'aria-invalid': true, 'aria-describedby': errId } : {}) })
+    : children;
   return (
     <label className="field admin-field">
       <span className="label admin-label">{label}</span>
-      {children}
+      {control}
       {hint ? <span className="hint admin-hint">{hint}</span> : null}
+      {error ? <span className="err" id={errId}><Icon name="alert" />{error}</span> : null}
     </label>
+  );
+}
+
+/** Prototype dialogs.js errorSummary(): "Nothing was saved. n items need attention:" with links that focus each field. */
+export function ErrorSummary({ items, focusKey }: { items: Array<[string, string]>; focusKey: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (items.length) ref.current?.focus(); }, [focusKey]); // eslint-disable-line react-hooks/exhaustive-deps -- focus once per submit attempt
+  if (!items.length) return null;
+  return (
+    <div ref={ref} className="err-summary" role="alert" tabIndex={-1}>
+      <strong>Nothing was saved. {items.length} {items.length === 1 ? 'item needs' : 'items need'} attention:</strong>
+      <ul>{items.map(([id, msg]) => <li key={id}><a href={`#${id}`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.focus(); }}>{msg}</a></li>)}</ul>
+    </div>
   );
 }
 

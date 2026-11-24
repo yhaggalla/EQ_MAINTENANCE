@@ -1,16 +1,19 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, NavLink, Outlet, useOutletContext } from 'react-router';
+import { Link, Navigate, NavLink, Outlet, useOutletContext } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
 import { AdminUnavailable, Field, Pill, ProblemText, ReasonAction, colombo, useAdmin, useCommand } from './common';
 import { Icon } from '../ui/u1';
 import type { AccessChange, AccessMatrix, AuditItem, Catalogue, EqSettings, MainDefinition, SparePartType, SubDefinition } from './types';
 
-/** Admin section frame: EQ settings, FAC settings (P08B), Access and audit (DATA_CONTRACT s14.1). */
+/**
+ * Admin section frame (DATA_CONTRACT s14.1) with the U1 navigation (prototype views-admin2.js NAV; Repair-U2c F6): EQ settings, FAC settings
+ * (Master job list, Import preview, Lists and settings) and Access (Access matrix). The Admin audit log stays available from the Access page.
+ */
 const ADMIN_NAV: Array<[string, Array<[string, string, string]>]> = [
   ['EQ settings', [['/admin/eq/equipment', 'Equipment', 'list'], ['/admin/eq/models', 'Models and applicability', 'cube'], ['/admin/eq/catalogue', 'Mechanism catalogue', 'tree'], ['/admin/eq/positions', 'Main-part positions', 'wrench'], ['/admin/eq/parameters', 'Specifications', 'file'], ['/admin/eq/scene-bindings', 'Model bindings', 'gear'], ['/admin/eq/spare-parts', 'Spare parts', 'cube']]],
-  ['FAC settings', [['/admin/fac/master-list', 'Master job list', 'list'], ['/admin/fac/import', 'Import preview', 'download'], ['/admin/fac/lists', 'Lists', 'sliders'], ['/admin/fac/settings', 'Settings', 'gear']]],
-  ['Access', [['/admin/access', 'Access matrix', 'lock'], ['/admin/eq/audit', 'Audit', 'history']]],
+  ['FAC settings', [['/admin/fac/master-list', 'Master job list', 'list'], ['/admin/fac/import', 'Import preview', 'download'], ['/admin/fac/settings', 'Lists and settings', 'sliders']]],
+  ['Access', [['/admin/access', 'Access matrix', 'lock']]],
 ];
 
 /**
@@ -257,7 +260,7 @@ export function AccessPage() {
         <ProblemText error={save.error} />
       </form>
       <div className="admin-card">
-        <h2>Change history</h2>
+        <div className="row between"><h2>Change history</h2><Link to="/admin/eq/audit">Full Admin audit log</Link></div>
         {changes.data?.items.length ? (
           <table className="admin-table compact"><thead><tr><th>When</th><th>Who</th><th>Role</th><th>Feature</th><th>Change</th><th>Reason</th></tr></thead>
             <tbody>{changes.data.items.map((c) => (

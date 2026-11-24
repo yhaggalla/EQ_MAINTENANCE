@@ -2,7 +2,6 @@
 /* Repair-U2 (U2-C01): tokens and base element styles come from the U1-approved prototype stylesheets (styles/u1/*.css). */
 
 /* P09 real-data Fleet, equipment current record and facility board. */
-@keyframes ticker-slide { to { transform: translateX(-50%); } }
 
 
 .state h1 { margin: 0 0 0.5rem; font-size: 1.4rem; }

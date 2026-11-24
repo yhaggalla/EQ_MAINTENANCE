@@ -148,8 +148,8 @@ interface AdminLists {
   frequencies: Array<{ id: string; code: string; label: string; kind: string; intervalMonths: number | null; intervalDays: number | null; cycleBasis: string; sortOrder: number; isActive: boolean; version: string }>;
 }
 
-/** Admin > FAC lists (S24): disciplines, types and the frequency list with intervals (changes apply to cycles opened afterwards). */
-export function FacListsPage() {
+/** FAC lists (S24): disciplines, types and the frequency list with intervals (changes apply to cycles opened afterwards). */
+function FacLists() {
   const admin = useAdmin();
   const lists = useQuery({ queryKey: [...ADMIN_FAC, 'lists'], queryFn: ({ signal }) => admin!.get<AdminLists>('/admin/fac/frequencies', signal), enabled: !!admin });
   if (!admin) return <AdminUnavailable />;
@@ -157,12 +157,11 @@ export function FacListsPage() {
   if (lists.isError) return <ErrorState error={lists.error} onRetry={() => void lists.refetch()} />;
   const l = lists.data;
   return (
-    <section className="admin-page" aria-labelledby="fac-lists-title">
-      <h1 id="fac-lists-title">FAC lists</h1>
+    <>
       <ListCard title="Disciplines" list="disciplines" rows={l.disciplines.map((d) => ({ ...d, label: d.name, detail: '' }))} />
       <ListCard title="Types" list="types" rows={l.types.map((t) => ({ ...t, label: t.name, detail: `icon ${t.icon}` }))} />
       <ListCard title="Frequencies" list="frequencies" frequency rows={l.frequencies.map((f) => ({ ...f, label: f.label, detail: f.kind === 'interval' ? `${f.intervalMonths ? `${f.intervalMonths} month(s)` : `${f.intervalDays} day(s)`}${f.cycleBasis === 'period' ? ', period cycles' : ''}` : f.kind === 'runningHours' ? 'next due entered at completion' : 'no due date' }))} />
-    </section>
+    </>
   );
 }
 
@@ -226,7 +225,11 @@ function ListRow({ list, row, frequency }: { list: string; row: { id: string; co
   );
 }
 
-/** Admin > FAC settings (s17.12): due-soon window, dashboard refresh and scroll speed (reduced-motion page flip fixed at 8 s). */
+/**
+ * Admin > FAC settings > Lists and settings (U1 prototype views-admin2.js facSettings; Repair-U2c F6): the dashboard and due-date settings
+ * (s17.12: due-soon window, dashboard refresh and scroll speed; reduced-motion page flip fixed at 8 s) followed by the FAC lists. The
+ * earlier /admin/fac/lists link opens this page.
+ */
 export function FacSettingsPage() {
   const admin = useAdmin();
   const settings = useQuery({ queryKey: [...ADMIN_FAC, 'settings'], queryFn: ({ signal }) => admin!.get<{ version: string | null; dueSoonDays: number; dashboardRefreshSeconds: number; dashboardScrollPixelsPerSecond: number }>('/admin/fac/settings', signal), enabled: !!admin });
@@ -239,8 +242,9 @@ export function FacSettingsPage() {
   const f = form ?? { dueSoonDays: String(s.dueSoonDays), refresh: String(s.dashboardRefreshSeconds), scroll: String(s.dashboardScrollPixelsPerSecond) };
   return (
     <section className="admin-page" aria-labelledby="fac-settings-title">
-      <h1 id="fac-settings-title">FAC settings</h1>
-      <form className="admin-card" onSubmit={(e) => { e.preventDefault(); save.mutate({ version: s.version, dueSoonDays: Number(f.dueSoonDays), dashboardRefreshSeconds: Number(f.refresh), dashboardScrollPixelsPerSecond: Number(f.scroll) }); }}>
+      <h1 id="fac-settings-title">FAC lists and settings</h1>
+      <form className="admin-card" aria-labelledby="fac-settings-h" onSubmit={(e) => { e.preventDefault(); save.mutate({ version: s.version, dueSoonDays: Number(f.dueSoonDays), dashboardRefreshSeconds: Number(f.refresh), dashboardScrollPixelsPerSecond: Number(f.scroll) }); }}>
+        <h2 id="fac-settings-h">Dashboard and due dates</h2>
         <div className="admin-grid">
           <Field label="Due soon window (days)" hint="1 to 60"><input type="number" min={1} max={60} value={f.dueSoonDays} onChange={(e) => setForm({ ...f, dueSoonDays: e.target.value })} /></Field>
           <Field label="Dashboard refresh (seconds)" hint="30 to 600"><input type="number" min={30} max={600} value={f.refresh} onChange={(e) => setForm({ ...f, refresh: e.target.value })} /></Field>
@@ -249,6 +253,7 @@ export function FacSettingsPage() {
         <div className="admin-actions"><button type="submit" className="btn btn-primary" disabled={save.isPending}>Save settings</button></div>
         <ProblemText error={save.error} />
       </form>
+      <FacLists />
     </section>
   );
 }

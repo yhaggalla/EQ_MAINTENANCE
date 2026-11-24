@@ -27,19 +27,18 @@ input[type='date']:focus-within { outline: 2px solid var(--navy-900); box-shadow
 .admin-problem > div { display: grid; gap: .2rem; }
 .admin-problem ul { margin: .2rem 0 0; padding-left: 1.1rem; }
 
-/* FAC Dashboard (U1-C38/C44, Repair-U2b): lanes move their .lane-track with a compositor-only translateY (prototype track; manual
-   wheel movement while hovering, D-188); the loop copy shows only when the lane overflows its view (data-fits). Static view scrolls
-   natively. The live ticker slides with a CSS animation that Pause, hover/focus, Static view and reduced motion stop. */
+/* FAC Dashboard (U1-C38/C44, Repair-U2b, Repair-U2c): lanes move their .lane-track with a compositor-only translateY and the live
+   ticker its .tick-track with a translateX (prototype tracks, rAF clock; manual wheel movement of a hovered lane, D-188); each loop copy
+   shows only when its list overflows (data-fits). Static view scrolls natively; reduced motion keeps the ticker still and scrollable. */
 .fac-dash .lane-view.lane-viewport { scrollbar-width: none; overscroll-behavior: contain; }
 .fac-dash .lane-view.lane-viewport::-webkit-scrollbar { display: none; }
 .fac-dash .lane-viewport[data-fits] .lane-duplicate { display: none; }
 .fac-dash .lane-view.lane-static { overflow: auto; scrollbar-width: thin; }
 .fac-dash .lane-list, .fac-dash .combined-list { list-style: none; margin: 0; padding: 0; }
 .fac-dash .lane-empty { list-style: none; padding: 1rem; color: var(--ink-muted); }
-.fac-dash .tick-track { animation: ticker-slide 80s linear infinite; }
-.fac-dash .ticker:hover .tick-track, .fac-dash .ticker:focus-within .tick-track, .fac-dash.motion-paused .tick-track, .fac-dash.static-mode .tick-track { animation-play-state: paused; }
+.fac-dash .tick-view[data-fits] .ticker-duplicate { display: none; }
 .fac-dash .proof-fig .icon.flip { transform: scaleX(-1); }
-@media (prefers-reduced-motion: reduce) { .fac-dash .tick-track { animation: none; } .fac-dash .tick-view { overflow-x: auto; } }
+@media (prefers-reduced-motion: reduce) { .fac-dash .tick-view { overflow-x: auto; } }
 .btn-danger, .danger-btn { color: var(--danger); border-color: #d99aa1; }
 
 /* Admin and other working-app forms, mapped onto the prototype's panels, tables and fields (U2-C01). */

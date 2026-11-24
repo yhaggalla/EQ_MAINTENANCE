@@ -21,6 +21,8 @@ export interface EquipmentRow {
   lifecycle: 'active' | 'retired'; retiredReason: string | null; serialNumber: string | null; manufacturer: string | null; commissionedOn: string | null;
   status: { current: OperationalStatus; sinceUtc: string; currentChangeId: string | null; reason: string | null; changedBy: Actor | null; source: 'manual' };
   positions: { draft: number; active: number; deactivated: number }; dataOrigin: string; lastActivityUtc: string; version: string;
+  /** Open (pending or current) special jobs, including shared type-wide jobs while active (Repair-U2c F6). */
+  openJobs: number;
 }
 
 export interface PositionView {

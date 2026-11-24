@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Cict.EqMaintenance.Application.Abstractions;
 using Cict.EqMaintenance.Domain.Fleet;
+using Cict.EqMaintenance.Domain.Parameters;
 using Cict.EqMaintenance.Domain.Scene;
 using Cict.EqMaintenance.Domain.Work;
 using Cict.EqMaintenance.Infrastructure.Files;
@@ -229,8 +230,8 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
             {
                 var val = values.FirstOrDefault(v => v.ParameterCode == d.Code && v.ScopeType == "equipment") ?? values.FirstOrDefault(v => v.ParameterCode == d.Code);
                 var obs = observations.Where(o => o.ParameterCode == d.Code).ToList();
-                var conflict = obs.Select(o => (o.NumericValue, o.TextValue, o.Unit, o.Condition)).Distinct().Count() > 1;
-                var chosen = !conflict ? obs.FirstOrDefault() : null;
+                var conflict = SourceConflictRule.IsConflict(obs); // D-369: equal value and unit agree, also with one blank condition
+                var chosen = !conflict ? SourceConflictRule.Representative(obs) : null;
                 return new { code = d.Code, label = d.Label, value = val is not null ? (object?)val.NumericValue ?? val.TextValue : (object?)chosen?.NumericValue ?? chosen?.TextValue, unit = val?.Unit ?? chosen?.Unit ?? d.Unit, condition = val?.Condition ?? chosen?.Condition ?? d.Condition, verification = val?.Basis ?? (conflict ? "conflictingSources" : chosen?.Verification), sourceNote = val?.SourceNote, observations = obs.Select(o => new { value = (object?)o.NumericValue ?? o.TextValue, unit = o.Unit, condition = o.Condition, verification = o.Verification, drawingNumber = o.DrawingNumber, pdfPage = o.PdfPage }) };
             }).ToList();
             var current = p is null ? null : await db.Installations.AsNoTracking().Where(i => i.PartPositionId == p.Id && i.State == "open").Select(i => new { id = i.Id, itemDescription = i.ItemDescription, manufacturer = i.Manufacturer, modelOrPartNumber = i.ModelOrPartNumber, serialNumber = i.SerialNumber, quantity = i.RemainingQuantity, uom = i.Uom }).ToListAsync(ct);
