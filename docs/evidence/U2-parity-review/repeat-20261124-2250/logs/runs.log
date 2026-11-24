@@ -1,0 +1,24 @@
+22:53:13 start app-probe (free 3096 MB)
+22:55:28 app-probe exit 0
+22:55:28 ALL DONE
+22:57:19 start app-probe2
+22:58:13 app-probe2 exit 0
+22:58:58 start app-probe3
+23:00:01 app-probe3 exit 0
+23:00:18 start proto-probe (free 2795 MB)
+23:01:18 proto-probe exit 0
+23:01:18 start dashboards (free 2864 MB)
+23:02:47 dashboards exit 0
+23:02:47 start eq-work (free 2756 MB)
+23:03:36 eq-work exit 0
+23:03:37 start admin (free 3220 MB)
+23:04:33 admin exit 0
+23:04:33 start qc-viewer (free 3634 MB)
+23:10:51 qc-viewer exit 0
+23:10:51 start a11y (free 3811 MB)
+23:14:30 a11y exit 0
+23:14:30 start behaviour (free 3703 MB)
+23:15:31 behaviour exit 0
+23:15:31 start tv-probe (free 3797 MB)
+23:18:00 tv-probe exit 0
+23:18:00 ALL DONE

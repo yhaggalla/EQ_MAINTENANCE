@@ -1,0 +1,197 @@
+{
+  "started": "2026-11-24T17:28:59.615Z",
+  "app": [
+    [
+      "Esc 1 (form)",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": true
+          }
+        ],
+        "focus": "Keep editing",
+        "mainInert": true
+      }
+    ],
+    [
+      "Esc 2 (guard)",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true
+          }
+        ],
+        "focus": "INPUT",
+        "mainInert": true
+      }
+    ],
+    [
+      "Esc 3 (form, no click between)",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": false,
+            "shown": false
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": false
+          }
+        ],
+        "focus": "Skip to contentCICTEQ & FAC As",
+        "mainInert": false
+      }
+    ],
+    [
+      "real click Add special job while hidden guard open",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": false,
+            "shown": false
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": false
+          }
+        ],
+        "focus": "Skip to contentCICTEQ & FAC As",
+        "mainInert": false
+      },
+      true
+    ],
+    [
+      "Esc 4",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": false,
+            "shown": false
+          }
+        ],
+        "focus": "Skip to contentCICTEQ & FAC As",
+        "mainInert": false
+      }
+    ],
+    [
+      "real click Add special job after",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": false,
+            "shown": false
+          }
+        ],
+        "focus": "Add special job",
+        "mainInert": false
+      }
+    ],
+    [
+      "navigate to another tab",
+      {
+        "path": "/eq-maintenance/eq/jobs/status"
+      }
+    ],
+    [
+      "back and Add special job",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true
+          }
+        ],
+        "focus": "Choose EQ typeQCRTGES",
+        "mainInert": true
+      }
+    ]
+  ],
+  "appCleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "prototype": [
+    [
+      "Esc 1 (form)",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": true
+          }
+        ],
+        "focus": "Keep editing",
+        "mainInert": true
+      }
+    ],
+    [
+      "Esc 2 (guard)",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true
+          }
+        ],
+        "focus": "INPUT",
+        "mainInert": true
+      }
+    ],
+    [
+      "Esc 3 (form, no click between)",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": true
+          }
+        ],
+        "focus": "Keep editing",
+        "mainInert": true
+      }
+    ],
+    [
+      "Esc 4",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true
+          }
+        ],
+        "focus": "INPUT",
+        "mainInert": true
+      }
+    ]
+  ]
+}

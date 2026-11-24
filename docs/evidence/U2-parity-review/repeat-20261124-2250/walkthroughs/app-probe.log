@@ -1,0 +1,44 @@
+PASS F2c-short Ticker that fits shows each update once (copy hidden, not moving)
+PASS F1-stops One Tab stop per lane and one for the ticker (1440)
+PASS F1-arrows Up/Down/Home/End move inside the lane; ends clamp
+PASS F1-tab Tab passes lane by lane, ticker, then proof; Shift+Tab returns to the ticker
+PASS F1-visible Focused row has a visible indicator
+PASS F1-ticker Ticker: one stop, Left/Right/Home/End inside
+PASS F1-refresh The roving row survives a refresh
+PASS F2a-lane Pointer on Mechanical stops only Mechanical; other lanes and the ticker keep moving
+PASS F2a-ticker Pointer on the ticker stops only the ticker; lanes keep moving
+PASS F2d-speed Ticker moves at about 2.5 x the lane speed (Admin setting)
+PASS F2c-overflow Overflowing ticker shows its loop copy
+PASS F2b-pause Pause freezes ticker and lanes in place (no jump to 0); Resume continues from there
+PASS F2e-name Each ticker link has one accessible name (no repeated text)
+PASS F2a-proof Pointer on the proof carousel does not stop the lanes
+PASS F1-tv TV mode: one Tab stop per lane and one for the ticker
+PASS F1-static Static view: every row tabbable (accepted), no movement, no copies
+PASS F2-reduced Reduced motion: ticker does not move and shows no copy
+PASS FDB-phone Phone: combined list, rows tabbable, no lane tracks
+PASS F3-escape Opening by keyboard moves focus into the drawer; Escape closes and returns focus to Details
+PASS F3-search With a search term, Escape clears the search first, the next Escape closes the drawer
+PASS F3-scrim Scrim closes the drawer
+PASS Q2 Spare counts in the panel head, before the search (U1)
+PASS F7-spare Spare lines show names; no "01 / 011" code paths
+PASS Q2-filter A count chip filters the lines (one choice)
+PASS F4-rtg RTG: U1 placeholder, tag and "Records for <code>" card
+PASS F4-es ES: U1 placeholder, tag and "Records for <code>" card
+PASS F4-qc3 QC without verified model: "No verified model association", no records card, no canvas
+PASS F7-target Job cards use U1 target wording (Whole equipment (<code>), Whole fleet · <type>, Name (code) / ...)
+PASS F7-validate Create job enabled; empty submit shows a focused error summary and field errors, sends nothing
+PASS F7-nomodel Equipment without a verified model is marked "(no verified model)"
+FAIL F7-guard Cancel with input asks "Discard unsaved changes?" (Keep editing focused); Escape keeps editing; Escape on the form asks again; Discard closes
+PASS F7-noguard Cancel with nothing entered closes at once
+PASS Q1-reference Reference data: exactly 3 conflicts; the 3 one-blank-condition cases agree
+FAIL Q1-edge D-380: equal value/unit with two different non-blank conditions is a conflict in Jobs, Admin and the crane panel, refused (409) in Jobs; same condition still agrees and can be recorded
+PASS F5-admin Admin: "Resolve..." on every unresolved conflict opens the Admin decision dialog listing the observations
+PASS F5-eqteam EQ Team: conflicts show "Admin decision" (no Resolve)
+PASS F5-authz EQ Team cannot use the Admin decision endpoint (403)
+PASS F6-nav Admin navigation as in U1 (11 entries, Lists and settings, Access matrix only)
+PASS F6-register Register columns Code/Type/Model association/Status/Lifecycle/Open jobs/Actions; inline Associate model... / Retire
+PASS F6-associate Associate model... opens a dialog
+PASS F6-lists /admin/fac/lists redirects to the one "Lists and settings" page
+PASS F6-audit Admin audit log reachable from Access (accepted extra)
+PASS Z1 No browser exceptions
+{"pass":41,"fail":["F7-guard","Q1-edge"]}

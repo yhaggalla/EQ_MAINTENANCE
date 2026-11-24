@@ -1,0 +1,951 @@
+{
+  "started": "2026-11-24T17:23:13.662Z",
+  "checks": [
+    {
+      "id": "F2c-short",
+      "title": "Ticker that fits shows each update once (copy hidden, not moving)",
+      "pass": true,
+      "detail": {
+        "short": {
+          "x": 0,
+          "items": 1,
+          "overflow": false,
+          "fits": true,
+          "dupShown": false,
+          "period": 456
+        },
+        "shortVisible": 1
+      }
+    },
+    {
+      "id": "F1-stops",
+      "title": "One Tab stop per lane and one for the ticker (1440)",
+      "pass": true,
+      "detail": {
+        "lanes": [
+          1,
+          1,
+          1
+        ],
+        "rows": [
+          18,
+          55,
+          41
+        ],
+        "ticker": 1
+      }
+    },
+    {
+      "id": "F1-arrows",
+      "title": "Up/Down/Home/End move inside the lane; ends clamp",
+      "pass": true,
+      "detail": {
+        "k": [
+          "01a20e95-e0be-7242-a1ff-b402086bc212",
+          "01a20e95-e0ae-7e4b-bea3-406391d52f52",
+          "01a20e95-e0a9-7626-8e59-28f04caaaa24",
+          "01a20e95-e0ae-7e4b-bea3-406391d52f52",
+          "01a20e95-e0ef-7751-99dc-281a79d2818f",
+          "01a20e95-e0ef-7751-99dc-281a79d2818f",
+          "01a20e95-e0be-7242-a1ff-b402086bc212"
+        ],
+        "n": 18
+      }
+    },
+    {
+      "id": "F1-tab",
+      "title": "Tab passes lane by lane, ticker, then proof; Shift+Tab returns to the ticker",
+      "pass": true,
+      "detail": {
+        "walk": [
+          "electrical",
+          "mechanical",
+          "civil",
+          "ticker",
+          "proof"
+        ],
+        "presses": 4,
+        "back": "ticker"
+      }
+    },
+    {
+      "id": "F1-visible",
+      "title": "Focused row has a visible indicator",
+      "pass": true
+    },
+    {
+      "id": "F1-ticker",
+      "title": "Ticker: one stop, Left/Right/Home/End inside",
+      "pass": true,
+      "detail": {
+        "t": [
+          "2026-11-24T17:24:00.355Z|01a20e95-e0a9-7626-8e59-28f04caaaa24|progress",
+          "2026-11-24T17:24:00.332Z|01a20e95-e0ae-7e4b-bea3-406391d52f52|progress",
+          "2026-11-24T17:23:52.624Z|01a20e95-e0c4-7fce-9a7a-23754112937e|hold",
+          "2026-11-24T17:23:59.991Z|01a20e95-e218-7a0d-9f52-29ae860ca846|progress",
+          "2026-11-24T17:24:00.355Z|01a20e95-e0a9-7626-8e59-28f04caaaa24|progress"
+        ],
+        "n": 7
+      }
+    },
+    {
+      "id": "F1-refresh",
+      "title": "The roving row survives a refresh",
+      "pass": true,
+      "detail": {
+        "rovingBefore": "electrical:01a20e95-e0ab-7ec6-969a-77f2244b2e1c",
+        "rovingAfter": "01a20e95-e0ab-7ec6-969a-77f2244b2e1c"
+      }
+    },
+    {
+      "id": "F2a-lane",
+      "title": "Pointer on Mechanical stops only Mechanical; other lanes and the ticker keep moving",
+      "pass": true,
+      "detail": {
+        "order": [
+          "electrical",
+          "mechanical",
+          "civil"
+        ],
+        "a0": [
+          117,
+          77,
+          80.7
+        ],
+        "a1": [
+          147.3,
+          77,
+          111
+        ],
+        "tick": [
+          162.5,
+          238.3
+        ]
+      }
+    },
+    {
+      "id": "F2a-ticker",
+      "title": "Pointer on the ticker stops only the ticker; lanes keep moving",
+      "pass": true,
+      "detail": {
+        "a0": [
+          153.7,
+          83,
+          117.3
+        ],
+        "a1": [
+          184,
+          113.3,
+          147.7
+        ],
+        "tick": [
+          239.2,
+          239.2
+        ]
+      }
+    },
+    {
+      "id": "F2d-speed",
+      "title": "Ticker moves at about 2.5 x the lane speed (Admin setting)",
+      "pass": true,
+      "detail": {
+        "laneSpeed": 19.88840175368672,
+        "tickSpeed": 50.01992825827023,
+        "ratio": 2.5150300601202416,
+        "adminLanePxPerS": 20
+      }
+    },
+    {
+      "id": "F2c-overflow",
+      "title": "Overflowing ticker shows its loop copy",
+      "pass": true,
+      "detail": {
+        "x": 264.2,
+        "items": 7,
+        "overflow": true,
+        "fits": false,
+        "dupShown": true,
+        "period": 3192
+      }
+    },
+    {
+      "id": "F2b-pause",
+      "title": "Pause freezes ticker and lanes in place (no jump to 0); Resume continues from there",
+      "pass": true,
+      "detail": {
+        "p0": 391.4,
+        "p1": 391.4,
+        "p2": 433.9,
+        "resumed": 42.5
+      }
+    },
+    {
+      "id": "F2e-name",
+      "title": "Each ticker link has one accessible name (no repeated text)",
+      "pass": true,
+      "detail": {
+        "names": [
+          "22:54 admin (synthetic), Elevator & Dumb waiter maintenance, +1",
+          "22:54 admin (synthetic), Over-head crane, +1",
+          "22:54 admin (synthetic), Fenders facilities, +1"
+        ]
+      }
+    },
+    {
+      "id": "F2a-proof",
+      "title": "Pointer on the proof carousel does not stop the lanes",
+      "pass": true,
+      "detail": {
+        "a0": [
+          269.6,
+          198.9,
+          233.2
+        ],
+        "a1": [
+          293.9,
+          223.2,
+          257.6
+        ]
+      }
+    },
+    {
+      "id": "F1-tv",
+      "title": "TV mode: one Tab stop per lane and one for the ticker",
+      "pass": true,
+      "detail": {
+        "tvSt": {
+          "lanes": [
+            1,
+            1,
+            1
+          ],
+          "rows": [
+            18,
+            55,
+            41
+          ],
+          "ticker": 1
+        },
+        "tvT": {
+          "x": 102.5,
+          "items": 7,
+          "overflow": true,
+          "fits": false,
+          "dupShown": true,
+          "period": 3360
+        }
+      }
+    },
+    {
+      "id": "F1-static",
+      "title": "Static view: every row tabbable (accepted), no movement, no copies",
+      "pass": true,
+      "detail": {
+        "ss": {
+          "lanes": [
+            18,
+            55,
+            41
+          ],
+          "rows": [
+            18,
+            55,
+            41
+          ],
+          "ticker": 1
+        },
+        "stT0": {
+          "x": 0,
+          "items": 7,
+          "overflow": true,
+          "fits": true,
+          "dupShown": false,
+          "period": 3192
+        },
+        "stT1": {
+          "x": 0,
+          "items": 7,
+          "overflow": true,
+          "fits": true,
+          "dupShown": false,
+          "period": 3192
+        }
+      }
+    },
+    {
+      "id": "F2-reduced",
+      "title": "Reduced motion: ticker does not move and shows no copy",
+      "pass": true,
+      "detail": {
+        "r0": {
+          "x": 0,
+          "items": 7,
+          "overflow": true,
+          "fits": true,
+          "dupShown": false,
+          "period": 3192
+        },
+        "r1": {
+          "x": 0,
+          "items": 7,
+          "overflow": true,
+          "fits": true,
+          "dupShown": false,
+          "period": 3192
+        }
+      }
+    },
+    {
+      "id": "FDB-phone",
+      "title": "Phone: combined list, rows tabbable, no lane tracks",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "F3-escape",
+      "title": "Opening by keyboard moves focus into the drawer; Escape closes and returns focus to Details",
+      "pass": true,
+      "detail": {
+        "d1": {
+          "open": true,
+          "focus": "Close details",
+          "inDrawer": true
+        },
+        "d2": {
+          "open": false,
+          "focus": "Details",
+          "inDrawer": false
+        }
+      }
+    },
+    {
+      "id": "F3-search",
+      "title": "With a search term, Escape clears the search first, the next Escape closes the drawer",
+      "pass": true,
+      "detail": {
+        "d3": {
+          "open": true,
+          "focus": "Search spare parts",
+          "inDrawer": true,
+          "term": ""
+        },
+        "d4": {
+          "open": false,
+          "focus": "Details",
+          "inDrawer": false
+        }
+      }
+    },
+    {
+      "id": "F3-scrim",
+      "title": "Scrim closes the drawer",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "Q2",
+      "title": "Spare counts in the panel head, before the search (U1)",
+      "pass": true,
+      "detail": {
+        "inHead": true,
+        "beforeSearch": true,
+        "chips": [
+          "6 registered",
+          "0 overdue",
+          "0 due soon"
+        ],
+        "bodyChips": 0
+      }
+    },
+    {
+      "id": "F7-spare",
+      "title": "Spare lines show names; no \"01 / 011\" code paths",
+      "pass": true,
+      "detail": {
+        "lines": [
+          {
+            "name": "Hoist Sheave 04 - head block (back (landside), SAGT end)",
+            "path": null
+          },
+          {
+            "name": "Hoist Sheave 02 - head block (front (seaside), gate house end)",
+            "path": null
+          },
+          {
+            "name": "Hoist Sheave 01 - head block (back (landside), gate house end)",
+            "path": null
+          },
+          {
+            "name": "Main hoist high-speed brake B",
+            "path": null
+          },
+          {
+            "name": "Hoist Sheave 03 - head block (front (seaside), SAGT end)",
+            "path": null
+          },
+          {
+            "name": "Main hoist high-speed brake A",
+            "path": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q2-filter",
+      "title": "A count chip filters the lines (one choice)",
+      "pass": true,
+      "detail": {
+        "chipTry": null,
+        "chipAfter": {
+          "lines": 6,
+          "pressed": [
+            "6 registered"
+          ]
+        }
+      }
+    },
+    {
+      "id": "F4-rtg",
+      "title": "RTG: U1 placeholder, tag and \"Records for <code>\" card",
+      "pass": true,
+      "detail": {
+        "h": "3D view not available in stage 1",
+        "tag": "Type icon only, not a model",
+        "records": [
+          "Records for SYN-RTG01"
+        ],
+        "recNote": "Use the mechanism tree and current-state tabs. History is in Jobs; 3D is not available for this equipment type.",
+        "cards": 0,
+        "canvas": 0,
+        "tabs": 3
+      }
+    },
+    {
+      "id": "F4-es",
+      "title": "ES: U1 placeholder, tag and \"Records for <code>\" card",
+      "pass": true,
+      "detail": {
+        "h": "3D view not available in stage 1",
+        "tag": "Type icon only, not a model",
+        "records": [
+          "Records for SYN-ES01"
+        ],
+        "recNote": "Use the mechanism tree and current-state tabs. History is in Jobs; 3D is not available for this equipment type.",
+        "cards": 0,
+        "canvas": 0,
+        "tabs": 3
+      }
+    },
+    {
+      "id": "F4-qc3",
+      "title": "QC without verified model: \"No verified model association\", no records card, no canvas",
+      "pass": true,
+      "detail": {
+        "h": "No verified model association",
+        "tag": null,
+        "records": [],
+        "recNote": null,
+        "cards": 0,
+        "canvas": 0,
+        "tabs": 3
+      }
+    },
+    {
+      "id": "F7-target",
+      "title": "Job cards use U1 target wording (Whole equipment (<code>), Whole fleet · <type>, Name (code) / ...)",
+      "pass": true,
+      "detail": {
+        "targets": [
+          "Whole equipment (SYN-QC01)",
+          "Whole fleet · QC",
+          "Whole equipment (SYN-QC02)"
+        ]
+      }
+    },
+    {
+      "id": "F7-validate",
+      "title": "Create job enabled; empty submit shows a focused error summary and field errors, sends nothing",
+      "pass": true,
+      "detail": {
+        "summary": "Nothing was saved. 3 items need attention: Choose an equipment item. Choose Repair, Replacement or Project. Enter a title.",
+        "fieldErrors": 3,
+        "invalid": 2,
+        "focus": "err-summary"
+      }
+    },
+    {
+      "id": "F7-nomodel",
+      "title": "Equipment without a verified model is marked \"(no verified model)\"",
+      "pass": true,
+      "detail": {
+        "opts": [
+          "Choose equipment",
+          "All QC equipment",
+          "SYN-QC01",
+          "SYN-QC02",
+          "SYN-QC03 (no verified model)"
+        ]
+      }
+    },
+    {
+      "id": "F7-guard",
+      "title": "Cancel with input asks \"Discard unsaved changes?\" (Keep editing focused); Escape keeps editing; Escape on the form asks again; Discard closes",
+      "pass": false,
+      "detail": {
+        "g1": {
+          "dialogs": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing"
+        },
+        "g2": [
+          "Discard unsaved changes?"
+        ],
+        "g3": [],
+        "g4": 0
+      }
+    },
+    {
+      "id": "F7-noguard",
+      "title": "Cancel with nothing entered closes at once",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "Q1-reference",
+      "title": "Reference data: exactly 3 conflicts; the 3 one-blank-condition cases agree",
+      "pass": true,
+      "detail": {
+        "conflicts0": [
+          "gantry-speed",
+          "mh-service-crane-capacity",
+          "trolley-motor-power"
+        ],
+        "known": [
+          {
+            "c": "hoist-speed-65t",
+            "conflict": false
+          },
+          {
+            "c": "hoist-speed-empty",
+            "conflict": false
+          },
+          {
+            "c": "boom-hoisting-time",
+            "conflict": false
+          }
+        ],
+        "model": "01a20e95-9043-7cb2-aeeb-15fa66223459"
+      }
+    },
+    {
+      "id": "Q1-edge",
+      "title": "D-380: equal value/unit with two different non-blank conditions is a conflict in Jobs, Admin and the crane panel, refused (409) in Jobs; same condition still agrees and can be recorded",
+      "pass": false,
+      "detail": {
+        "modelId": "01a20e95-9043-7cb2-aeeb-15fa66223459",
+        "jobs": {
+          "diffCond": false,
+          "sameCond": false
+        },
+        "admin": {
+          "diffCond": "singleObservation",
+          "sameCond": "singleObservation"
+        },
+        "crane": {
+          "diffCond": "visually_read_from_drawing",
+          "sameCond": "visually_read_from_drawing",
+          "keys": [
+            "identity",
+            "attributes",
+            "currentInstallations",
+            "componentPositions",
+            "parameters",
+            "sourceReferences",
+            "sceneUnavailableReason",
+            "equipmentId",
+            "scope",
+            "targetId",
+            "tab"
+          ]
+        },
+        "recordConflict": {
+          "status": 201,
+          "body": {
+            "id": "01a20e97-149a-78d7-a967-1f42d820bc21",
+            "parameterCode": "hoist-speed-65t",
+            "superseded": null,
+            "item": {
+              "code": "hoist-speed-65t",
+              "label": "Main hoist speed",
+              "unit": "m/min",
+              "use": "technical",
+              "dataType": "number",
+              "origin": "referenceImport",
+              "condition": "65 t under spreader",
+              "mechanismCode": null,
+              "conflict": false,
+              "effective": {
+                "value": 75,
+                "unit": "m/min",
+                "basis": "recordedValue"
+              },
+              "observations": [
+                {
+                  "id": "01a20e95-9237-7db2-8b8f-1a6b2cc4f8bc",
+                  "value": 75,
+                  "unit": "m/min",
+                  "condition": "65 t under spreader",
+                  "drawingNumber": "J526A00",
+                  "pdfPage": 1,
+                  "verification": "visually_read_from_drawing",
+                  "sources": [
+                    {
+                      "documentNumber": "J526A00",
+                      "pdfPage": 1,
+                      "locator": null
+                    }
+                  ]
+                },
+                {
+                  "id": "01a20e95-923a-75f2-99be-2aae7ce71431",
+                  "value": 75,
+                  "unit": "m/min",
+                  "condition": null,
+                  "drawingNumber": "J526A0300",
+                  "pdfPage": 1,
+                  "verification": "visually_read_from_drawing",
+                  "sources": [
+                    {
+                      "documentNumber": "J526A0300",
+                      "pdfPage": 1,
+                      "locator": "main data: full load"
+                    }
+                  ]
+                }
+              ],
+              "current": {
+                "id": "01a20e97-149a-78d7-a967-1f42d820bc21",
+                "value": 75,
+                "unit": "m/min",
+                "basis": "recordedValue",
+                "reason": "Reviewer edge-case probe",
+                "sourceNote": null,
+                "by": {
+                  "profileId": "9c67f802-100c-4209-ab1b-4a3eae07cf7c",
+                  "displayName": "eq (synthetic)"
+                },
+                "utc": "2026-11-24T17:25:11.962Z",
+                "supersededUtc": null
+              },
+              "history": []
+            }
+          }
+        },
+        "recordAgreeing": {
+          "status": 201
+        }
+      }
+    },
+    {
+      "id": "F5-admin",
+      "title": "Admin: \"Resolve...\" on every unresolved conflict opens the Admin decision dialog listing the observations",
+      "pass": true,
+      "detail": {
+        "adminActions": [
+          {
+            "p": "trolley-motor-power",
+            "a": "Resolve...\nfor Trolley motor rating"
+          },
+          {
+            "p": "gantry-speed",
+            "a": "Resolve...\nfor Gantry speed"
+          },
+          {
+            "p": "mh-service-crane-capacity",
+            "a": "Resolve...\nfor Machinery-house service crane capacity"
+          }
+        ],
+        "resolveDlg": {
+          "title": "Resolve source conflict - Gantry speed",
+          "text": "Resolve source conflict - Gantry speed Original observations stay visible. Your decision applies to this model only; past work and model history stay unchanged. 46 m/min - J526A00 p1 45.5 m/min - J526A0600 p1 Chosen value (m/min) * Reason / technical decision reference * Cancel Record decision"
+        }
+      }
+    },
+    {
+      "id": "F5-eqteam",
+      "title": "EQ Team: conflicts show \"Admin decision\" (no Resolve)",
+      "pass": true,
+      "detail": {
+        "eqActions": [
+          "Admin decision",
+          "Admin decision",
+          "Admin decision"
+        ]
+      }
+    },
+    {
+      "id": "F5-authz",
+      "title": "EQ Team cannot use the Admin decision endpoint (403)",
+      "pass": true,
+      "detail": {
+        "status": 403
+      }
+    },
+    {
+      "id": "F6-nav",
+      "title": "Admin navigation as in U1 (11 entries, Lists and settings, Access matrix only)",
+      "pass": true,
+      "detail": {
+        "nav": [
+          "Equipment",
+          "Models and applicability",
+          "Mechanism catalogue",
+          "Main-part positions",
+          "Specifications",
+          "Model bindings",
+          "Spare parts",
+          "Master job list",
+          "Import preview",
+          "Lists and settings",
+          "Access matrix"
+        ]
+      }
+    },
+    {
+      "id": "F6-register",
+      "title": "Register columns Code/Type/Model association/Status/Lifecycle/Open jobs/Actions; inline Associate model... / Retire",
+      "pass": true,
+      "detail": {
+        "columns": [
+          "Code",
+          "Type",
+          "Model association",
+          "Status",
+          "Lifecycle",
+          "Open jobs",
+          "Actions"
+        ],
+        "rows": [
+          [
+            "SYN-QC01",
+            "QC",
+            "CICT-J526A-STS verified",
+            "Ready for OPS",
+            "active",
+            "3",
+            "Retire SYN-QC01"
+          ],
+          [
+            "SYN-QC02",
+            "QC",
+            "CICT-J526A-STS verified",
+            "Isolated",
+            "active",
+            "2",
+            "Retire SYN-QC02"
+          ],
+          [
+            "SYN-QC03",
+            "QC",
+            "No verified model",
+            "Ready for OPS",
+            "active",
+            "1",
+            "Associate model... for SYN-QC03 Retire SYN-QC03"
+          ],
+          [
+            "SYN-RTG01",
+            "RTG",
+            "No verified model",
+            "Ready for OPS",
+            "active",
+            "0",
+            "Associate model... for SYN-RTG01 Retire SYN-RTG01"
+          ],
+          [
+            "SYN-ES01",
+            "ES",
+            "No verified model",
+            "Isolated",
+            "active",
+            "0",
+            "Associate model... for SYN-ES01 Retire SYN-ES01"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "F6-associate",
+      "title": "Associate model... opens a dialog",
+      "pass": true,
+      "detail": {
+        "assocDlg": "Verify model association - SYN-QC03 Available QC models: CICT-J526A-STS. A verified association lets an Admin instantiate the model template as draft positions for review; nothing becomes active automatically. Model Choose a model CICT-J526A-STS Verification note (who confirmed, from what source) Ca"
+      }
+    },
+    {
+      "id": "F6-lists",
+      "title": "/admin/fac/lists redirects to the one \"Lists and settings\" page",
+      "pass": true,
+      "detail": {
+        "path": "/eq-maintenance/admin/fac/settings",
+        "h1": "FAC lists and settings"
+      }
+    },
+    {
+      "id": "F6-audit",
+      "title": "Admin audit log reachable from Access (accepted extra)",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "Z1",
+      "title": "No browser exceptions",
+      "pass": true,
+      "detail": {
+        "errors": []
+      }
+    }
+  ],
+  "craneSpecialCards": [
+    "Fleet-wide LED floodlight upgrade (synthetic project) Pending Project · Whole fleet · QC Planned 15 Dec 2026",
+    "Replace main hoist motor B (synthetic) Current Replacement · Whole equipment (SYN-QC01) Planned 20 Nov 2026",
+    "Inspect trolley wheel wear (synthetic) Pending Repair · Whole equipment (SYN-QC01) Planned 28 Nov 2026"
+  ],
+  "tdKeys": [
+    "models",
+    "model",
+    "note",
+    "groups",
+    "items"
+  ],
+  "q1ObservationsBefore": {
+    "out": [
+      "Msg 208, Level 16, State 1, Server MSI\\LOCALDB#6543236E, Line 1",
+      "Invalid object name 'ParameterObservations'."
+    ],
+    "err": "",
+    "status": 1
+  },
+  "q1Updates": {
+    "up": "Msg 208, Level 16, State 1, Server MSI\\LOCALDB#6543236E, Line 1\r\nInvalid object name 'ParameterObservations'.",
+    "up2": "Msg 208, Level 16, State 1, Server MSI\\LOCALDB#6543236E, Line 1\r\nInvalid object name 'ParameterObservations'."
+  },
+  "q1Edge": {
+    "modelId": "01a20e95-9043-7cb2-aeeb-15fa66223459",
+    "jobs": {
+      "diffCond": false,
+      "sameCond": false
+    },
+    "admin": {
+      "diffCond": "singleObservation",
+      "sameCond": "singleObservation"
+    },
+    "crane": {
+      "diffCond": "visually_read_from_drawing",
+      "sameCond": "visually_read_from_drawing",
+      "keys": [
+        "identity",
+        "attributes",
+        "currentInstallations",
+        "componentPositions",
+        "parameters",
+        "sourceReferences",
+        "sceneUnavailableReason",
+        "equipmentId",
+        "scope",
+        "targetId",
+        "tab"
+      ]
+    },
+    "recordConflict": {
+      "status": 201,
+      "body": {
+        "id": "01a20e97-149a-78d7-a967-1f42d820bc21",
+        "parameterCode": "hoist-speed-65t",
+        "superseded": null,
+        "item": {
+          "code": "hoist-speed-65t",
+          "label": "Main hoist speed",
+          "unit": "m/min",
+          "use": "technical",
+          "dataType": "number",
+          "origin": "referenceImport",
+          "condition": "65 t under spreader",
+          "mechanismCode": null,
+          "conflict": false,
+          "effective": {
+            "value": 75,
+            "unit": "m/min",
+            "basis": "recordedValue"
+          },
+          "observations": [
+            {
+              "id": "01a20e95-9237-7db2-8b8f-1a6b2cc4f8bc",
+              "value": 75,
+              "unit": "m/min",
+              "condition": "65 t under spreader",
+              "drawingNumber": "J526A00",
+              "pdfPage": 1,
+              "verification": "visually_read_from_drawing",
+              "sources": [
+                {
+                  "documentNumber": "J526A00",
+                  "pdfPage": 1,
+                  "locator": null
+                }
+              ]
+            },
+            {
+              "id": "01a20e95-923a-75f2-99be-2aae7ce71431",
+              "value": 75,
+              "unit": "m/min",
+              "condition": null,
+              "drawingNumber": "J526A0300",
+              "pdfPage": 1,
+              "verification": "visually_read_from_drawing",
+              "sources": [
+                {
+                  "documentNumber": "J526A0300",
+                  "pdfPage": 1,
+                  "locator": "main data: full load"
+                }
+              ]
+            }
+          ],
+          "current": {
+            "id": "01a20e97-149a-78d7-a967-1f42d820bc21",
+            "value": 75,
+            "unit": "m/min",
+            "basis": "recordedValue",
+            "reason": "Reviewer edge-case probe",
+            "sourceNote": null,
+            "by": {
+              "profileId": "9c67f802-100c-4209-ab1b-4a3eae07cf7c",
+              "displayName": "eq (synthetic)"
+            },
+            "utc": "2026-11-24T17:25:11.962Z",
+            "supersededUtc": null
+          },
+          "history": []
+        }
+      }
+    },
+    "recordAgreeing": {
+      "status": 201
+    }
+  },
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "finished": "2026-11-24T17:25:28.672Z",
+  "summary": {
+    "pass": 41,
+    "fail": [
+      "F7-guard",
+      "Q1-edge"
+    ]
+  }
+}

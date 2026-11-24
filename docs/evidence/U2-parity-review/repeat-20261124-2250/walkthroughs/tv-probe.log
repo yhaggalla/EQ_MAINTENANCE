@@ -1,0 +1,15 @@
+tv 0 {"fps":60,"p95":16.9,"max":17,"long50":0,"frames":300}
+tv 1 {"fps":60,"p95":16.8,"max":17,"long50":0,"frames":300}
+tv 2 {"fps":60,"p95":16.9,"max":17.1,"long50":0,"frames":300}
+tv 3 {"fps":60,"p95":16.9,"max":17.1,"long50":0,"frames":300}
+tv 4 {"fps":60,"p95":16.9,"max":17.1,"long50":0,"frames":300}
+tv 5 {"fps":60,"p95":16.8,"max":17,"long50":0,"frames":300}
+tv-paused 0 {"fps":60,"p95":16.9,"max":17.1,"long50":0,"frames":300}
+tv-paused 1 {"fps":59.8,"p95":16.9,"max":33.2,"long50":0,"frames":300}
+normal-1920 0 {"fps":60,"p95":16.9,"max":17.1,"long50":0,"frames":300}
+normal-1920 1 {"fps":60,"p95":16.9,"max":17,"long50":0,"frames":300}
+normal-1920 2 {"fps":60,"p95":16.9,"max":17.1,"long50":0,"frames":300}
+normal-1440 0 {"fps":60,"p95":16.9,"max":17,"long50":0,"frames":300}
+normal-1440 1 {"fps":60,"p95":16.8,"max":16.9,"long50":0,"frames":300}
+normal-1440 2 {"fps":60,"p95":16.9,"max":17,"long50":0,"frames":300}
+{"tv":{"medianFps":60,"minFps":60,"long50":0,"frames":1800,"moved":true},"tv-paused":{"medianFps":60,"minFps":59.8,"long50":0,"frames":600,"moved":false},"normal-1920":{"medianFps":60,"minFps":60,"long50":0,"frames":900,"moved":true},"normal-1440":{"medianFps":60,"minFps":60,"long50":0,"frames":900,"moved":true}}

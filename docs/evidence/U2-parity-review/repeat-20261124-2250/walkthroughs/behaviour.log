@@ -1,0 +1,7 @@
+PASS B1 A TV-mode switch keeps the row at each lane's top edge (row height changes)
+PASS B2 A refresh with changed data keeps the row at each lane's top edge
+PASS B3 A short filtered lane shows each job once (no visible loop copy) and does not move
+PASS B4 Reduced motion: the wheel moves the hovered lane by one whole page and back
+PASS B5 Hover pauses only the hovered lane (the others keep moving) and leaving resumes it
+PASS Z1 No browser exceptions
+6/6 PASS; database dropped: true

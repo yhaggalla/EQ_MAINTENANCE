@@ -1,0 +1,396 @@
+{
+  "started": "2026-11-24T17:27:19.897Z",
+  "checks": [
+    {
+      "id": "Q1-edge",
+      "title": "D-380: different non-blank conditions = conflict in Jobs/Admin/crane panel and 409 in Jobs (EQ Team and Admin); same condition and one-blank agree and can be recorded",
+      "pass": true,
+      "detail": {
+        "jobs": {
+          "diff": true,
+          "same": false,
+          "blank": false,
+          "conflicts": [
+            "gantry-speed",
+            "hoist-speed-65t",
+            "mh-service-crane-capacity",
+            "trolley-motor-power"
+          ]
+        },
+        "admin": {
+          "diff": "unresolvedConflict",
+          "same": "singleObservation",
+          "blank": "singleObservation",
+          "keys": [
+            "code",
+            "label",
+            "unit",
+            "use",
+            "dataType",
+            "origin",
+            "condition",
+            "effective",
+            "conflict",
+            "observations",
+            "decision",
+            "history"
+          ]
+        },
+        "crane": {
+          "diff": "conflictingSources",
+          "diffValue": null,
+          "same": "visually_read_from_drawing",
+          "blank": "visually_read_from_drawing"
+        },
+        "record": {
+          "diffEq": [
+            409,
+            "source_conflict"
+          ],
+          "diffAdmin": [
+            409,
+            "source_conflict"
+          ],
+          "same": 201,
+          "blank": 201
+        }
+      }
+    },
+    {
+      "id": "Q1-edge-admin",
+      "title": "Admin decides the different-conditions conflict (basis resolvedConflict), both observations kept",
+      "pass": true,
+      "detail": {
+        "status": 201,
+        "effective": {
+          "value": 75,
+          "unit": "m/min",
+          "condition": "65 t under spreader",
+          "basis": "modelValue"
+        },
+        "observations": 2
+      }
+    },
+    {
+      "id": "F7-guard-esc",
+      "title": "Real keys: Escape on a dirty form shows the guard; Escape on the guard keeps editing (form visible)",
+      "pass": true,
+      "detail": [
+        [
+          "Esc on form",
+          [
+            {
+              "t": "Add special job",
+              "open": true,
+              "shown": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "shown": true
+            }
+          ],
+          "Keep editing"
+        ],
+        [
+          "Esc on guard",
+          [
+            {
+              "t": "Add special job",
+              "open": true,
+              "shown": true
+            }
+          ],
+          "INPUT"
+        ]
+      ]
+    },
+    {
+      "id": "F7-guard-esc-repeat",
+      "title": "Real keys: repeated Escape never leaves the form invisible with an open/hidden guard (React and DOM agree)",
+      "pass": false,
+      "detail": [
+        [
+          "Esc on form again (no click between)",
+          [
+            {
+              "t": "Add special job",
+              "open": false,
+              "shown": false
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "shown": false
+            }
+          ],
+          "Skip to contentCICTEQ & FAC As"
+        ],
+        [
+          "Esc on guard again",
+          [
+            {
+              "t": "Add special job",
+              "open": false,
+              "shown": false
+            }
+          ],
+          "Skip to contentCICTEQ & FAC As"
+        ],
+        [
+          "settled",
+          [
+            {
+              "t": "Add special job",
+              "open": false,
+              "shown": false
+            }
+          ],
+          "Skip to contentCICTEQ & FAC As"
+        ]
+      ]
+    },
+    {
+      "id": "F7-guard-cancel",
+      "title": "Real clicks: Cancel -> guard (Keep editing focused); Escape -> back to form; Keep editing -> form; Discard -> closed; Add special job opens a fresh form",
+      "pass": true,
+      "detail": {
+        "c1": {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "shown": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "shown": true
+            }
+          ],
+          "focus": "Keep editing"
+        },
+        "c2": {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "shown": true
+            }
+          ],
+          "focus": "Cancel"
+        },
+        "c3": {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "shown": true
+            }
+          ],
+          "focus": "Cancel"
+        },
+        "c4": {
+          "dialogs": [],
+          "focus": "Add special job"
+        },
+        "c5": {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "shown": true
+            }
+          ],
+          "focus": "Choose EQ typeQCRTGES"
+        }
+      }
+    }
+  ],
+  "before": "boom-hoisting-time|5.0000|min|0 to 80 degrees\r\nboom-hoisting-time|5.0000|min|<blank>\r\nhoist-speed-65t|75.0000|m/min|<blank>\r\nhoist-speed-65t|75.0000|m/min|65 t under spreader\r\nhoist-speed-empty|180.0000|m/min|<blank>\r\nhoist-speed-empty|180.0000|m/min|Empty spreader",
+  "upd1": "1",
+  "upd2": "1",
+  "after": "boom-hoisting-time|5.0000|min|0 to 80 degrees\r\nboom-hoisting-time|5.0000|min|0 to 80 degrees \r\nhoist-speed-65t|75.0000|m/min|Reviewer test: different stated condition\r\nhoist-speed-65t|75.0000|m/min|65 t under spreader\r\nhoist-speed-empty|180.0000|m/min|<blank>\r\nhoist-speed-empty|180.0000|m/min|Empty spreader",
+  "q1": {
+    "jobs": {
+      "diff": true,
+      "same": false,
+      "blank": false,
+      "conflicts": [
+        "gantry-speed",
+        "hoist-speed-65t",
+        "mh-service-crane-capacity",
+        "trolley-motor-power"
+      ]
+    },
+    "admin": {
+      "diff": "unresolvedConflict",
+      "same": "singleObservation",
+      "blank": "singleObservation",
+      "keys": [
+        "code",
+        "label",
+        "unit",
+        "use",
+        "dataType",
+        "origin",
+        "condition",
+        "effective",
+        "conflict",
+        "observations",
+        "decision",
+        "history"
+      ]
+    },
+    "crane": {
+      "diff": "conflictingSources",
+      "diffValue": null,
+      "same": "visually_read_from_drawing",
+      "blank": "visually_read_from_drawing"
+    },
+    "record": {
+      "diffEq": [
+        409,
+        "source_conflict"
+      ],
+      "diffAdmin": [
+        409,
+        "source_conflict"
+      ],
+      "same": 201,
+      "blank": 201
+    }
+  },
+  "seqEscape": [
+    [
+      "Esc on form",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": true
+          }
+        ],
+        "focus": "Keep editing"
+      }
+    ],
+    [
+      "Esc on guard",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true
+          }
+        ],
+        "focus": "INPUT"
+      }
+    ],
+    [
+      "Esc on form again (no click between)",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": false,
+            "shown": false
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": false
+          }
+        ],
+        "focus": "Skip to contentCICTEQ & FAC As"
+      }
+    ],
+    [
+      "Esc on guard again",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": false,
+            "shown": false
+          }
+        ],
+        "focus": "Skip to contentCICTEQ & FAC As"
+      }
+    ],
+    [
+      "settled",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": false,
+            "shown": false
+          }
+        ],
+        "focus": "Skip to contentCICTEQ & FAC As"
+      }
+    ]
+  ],
+  "seqCancel": {
+    "c1": {
+      "dialogs": [
+        {
+          "t": "Add special job",
+          "open": true,
+          "shown": true
+        },
+        {
+          "t": "Discard unsaved changes?",
+          "open": true,
+          "shown": true
+        }
+      ],
+      "focus": "Keep editing"
+    },
+    "c2": {
+      "dialogs": [
+        {
+          "t": "Add special job",
+          "open": true,
+          "shown": true
+        }
+      ],
+      "focus": "Cancel"
+    },
+    "c3": {
+      "dialogs": [
+        {
+          "t": "Add special job",
+          "open": true,
+          "shown": true
+        }
+      ],
+      "focus": "Cancel"
+    },
+    "c4": {
+      "dialogs": [],
+      "focus": "Add special job"
+    },
+    "c5": {
+      "dialogs": [
+        {
+          "t": "Add special job",
+          "open": true,
+          "shown": true
+        }
+      ],
+      "focus": "Choose EQ typeQCRTGES"
+    }
+  },
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

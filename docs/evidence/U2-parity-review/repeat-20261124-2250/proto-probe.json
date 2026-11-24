@@ -1,0 +1,46 @@
+{
+  "facStops": {
+    "lanes": [
+      1,
+      1,
+      1
+    ],
+    "ticker": 1,
+    "tickName": "22:48 Synthetic FAC user A, Electrical Panel Board, +20"
+  },
+  "spareFlags": {
+    "inHead": true,
+    "chips": [
+      "10 registered",
+      "2 overdue",
+      "1 due soon"
+    ]
+  },
+  "targets": [
+    "Trolley (02) / trolley (021)",
+    "Whole equipment (QC06)",
+    "Whole equipment (RTG01)",
+    "Whole equipment (QC01)",
+    "Boom (03) / steel rope (033) / Boom Wire Rope",
+    "Hoist (01) / Hoist (011) / Motor 1 (Hoist Drive > Motor)",
+    "Whole equipment (ES04)",
+    "Hoist (01)"
+  ],
+  "addErrors": "Nothing was saved. 3 items need attention: Choose an equipment item. Choose Repair, Replacement or Project. Enter a title.",
+  "adminNav": [
+    "Fleet",
+    "Jobs",
+    "Admin",
+    "Equipment",
+    "Models and applicability",
+    "Mechanism catalogue",
+    "Main-part positions",
+    "Specifications",
+    "Model bindings",
+    "Spare parts",
+    "Master job list",
+    "Import preview",
+    "Lists and settings",
+    "Access matrix"
+  ]
+}
