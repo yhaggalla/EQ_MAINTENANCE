@@ -1,0 +1,116 @@
+{
+  "qcTabs": [
+    "Spare part status",
+    "Projects/Special",
+    "Technical"
+  ],
+  "qcHeaderButtons": [
+    "Update status",
+    "Add special job"
+  ],
+  "addDialog": {
+    "labels": [
+      "EQ type",
+      "Equipment",
+      "Kind *",
+      "Repair",
+      "Replacement",
+      "Project",
+      "Title",
+      "Description",
+      "Scope target",
+      "Level",
+      "Whole equipment",
+      "Main mechanism",
+      "Submechanism",
+      "Part position",
+      "Planned date",
+      "Priority",
+      "Responsible person",
+      "Initial work status",
+      "Pending",
+      "Current (started)"
+    ],
+    "kinds": [
+      "repair",
+      "replacement",
+      "project",
+      "equipment",
+      "main",
+      "sub",
+      "part",
+      "pending",
+      "current"
+    ]
+  },
+  "addDialogEquipment": [
+    "Choose equipment",
+    "All QC equipment",
+    "QC01",
+    "QC02",
+    "QC03",
+    "QC04 (no verified model)"
+  ],
+  "techActionsEq": [
+    "Adjust value",
+    "Admin decision"
+  ],
+  "techActionsAdmin": [
+    "Adjust value",
+    "Resolve..."
+  ],
+  "techMgmtCols": [
+    "Parameter",
+    "Observations",
+    "Condition",
+    "Use",
+    "State"
+  ],
+  "lanes1440": {
+    "lanes": 3,
+    "tabStopsPerLane": [
+      1,
+      1,
+      1
+    ],
+    "rowLinksPerLane": [
+      36,
+      110,
+      82
+    ],
+    "tickerTabStops": 1
+  },
+  "laneTabWalk": [
+    "Electrical :: Deisel generators. Service, Annually, PIC Mahesh, ",
+    "Mechanical :: Checking external water supply distribution networ",
+    "Civil :: Caisson joint Inspection. Inspection, Monthly. Ove",
+    "ticker :: 04:44 Synthetic FAC user A, Electrical Panel Board",
+    "after ArrowDown: Over-head crane. Inspection, Monthly, PIC Mahesh, "
+  ],
+  "adminNav": [
+    "EQ settings",
+    "Equipment",
+    "Models and applicability",
+    "Mechanism catalogue",
+    "Main-part positions",
+    "Specifications",
+    "Model bindings",
+    "Spare parts",
+    "FAC settings",
+    "Master job list",
+    "Import preview",
+    "Lists and settings",
+    "Access",
+    "Access matrix"
+  ],
+  "headerMgmt": [
+    "CICTEQ & FAC Asset ManagementEngineering Portal application",
+    "EQ",
+    "FAC",
+    "Fleet",
+    "Jobs",
+    "3D not available in stage 1",
+    "3D not available in stage 1"
+  ],
+  "consoleErrors": []
+}

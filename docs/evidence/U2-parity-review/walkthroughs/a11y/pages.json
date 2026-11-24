@@ -1,0 +1,1522 @@
+[
+  {
+    "role": "mgmt",
+    "label": "fleet",
+    "viewport": "desktop",
+    "route": "/eq/fleet",
+    "ready": true,
+    "url": "/eq-maintenance/eq/fleet",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 92,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 1,
+    "focusables": 27,
+    "tab": null,
+    "screenshot": "01-mgmt-fleet-desktop.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "fleet",
+    "viewport": "laptop",
+    "route": "/eq/fleet",
+    "ready": true,
+    "url": "/eq-maintenance/eq/fleet",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 92,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 1,
+    "focusables": 27,
+    "tab": {
+      "steps": 26,
+      "reachedEnd": true,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link.active \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "button.btn-sm.pa-btn \"Refresh\""
+      ]
+    },
+    "screenshot": "02-mgmt-fleet-laptop.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "fleet",
+    "viewport": "tablet",
+    "route": "/eq/fleet",
+    "ready": true,
+    "url": "/eq-maintenance/eq/fleet",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 92,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 1,
+    "focusables": 27,
+    "tab": null,
+    "screenshot": "03-mgmt-fleet-tablet.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "fleet",
+    "viewport": "phone",
+    "route": "/eq/fleet",
+    "ready": true,
+    "url": "/eq-maintenance/eq/fleet",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 91,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 1,
+    "focusables": 27,
+    "tab": {
+      "steps": 26,
+      "reachedEnd": true,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link.active \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "button.btn-sm.pa-btn \"Refresh\""
+      ]
+    },
+    "screenshot": "04-mgmt-fleet-phone.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "qc-3d",
+    "viewport": "desktop",
+    "route": "/eq/equipment/01a20ace-301c-75ac-9f50-b80aec52d471",
+    "ready": true,
+    "url": "/eq-maintenance/eq/equipment/01a20ace-301c-75ac-9f50-b80aec52d471",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 39,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 33,
+    "tab": null,
+    "screenshot": "05-mgmt-qc-3d-desktop.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "qc-3d",
+    "viewport": "laptop",
+    "route": "/eq/equipment/01a20ace-301c-75ac-9f50-b80aec52d471",
+    "ready": true,
+    "url": "/eq-maintenance/eq/equipment/01a20ace-301c-75ac-9f50-b80aec52d471",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 39,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 33,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a.btn \"Fleet\""
+      ]
+    },
+    "screenshot": "06-mgmt-qc-3d-laptop.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "qc-3d",
+    "viewport": "tablet",
+    "route": "/eq/equipment/01a20ace-301c-75ac-9f50-b80aec52d471",
+    "ready": true,
+    "url": "/eq-maintenance/eq/equipment/01a20ace-301c-75ac-9f50-b80aec52d471",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 34,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 33,
+    "tab": null,
+    "screenshot": "07-mgmt-qc-3d-tablet.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "qc-3d",
+    "viewport": "phone",
+    "route": "/eq/equipment/01a20ace-301c-75ac-9f50-b80aec52d471",
+    "ready": true,
+    "url": "/eq-maintenance/eq/equipment/01a20ace-301c-75ac-9f50-b80aec52d471",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 32,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 33,
+    "tab": {
+      "steps": 29,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a.btn \"Fleet\""
+      ]
+    },
+    "screenshot": "08-mgmt-qc-3d-phone.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "rtg-record",
+    "viewport": "laptop",
+    "route": "/eq/equipment/01a20ace-3764-70f6-aab7-a5116cc48051",
+    "ready": true,
+    "url": "/eq-maintenance/eq/equipment/01a20ace-3764-70f6-aab7-a5116cc48051",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 28,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 19,
+    "tab": {
+      "steps": 11,
+      "reachedEnd": true,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a.btn \"Fleet\""
+      ]
+    },
+    "screenshot": "09-mgmt-rtg-record-laptop.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "rtg-record",
+    "viewport": "phone",
+    "route": "/eq/equipment/01a20ace-3764-70f6-aab7-a5116cc48051",
+    "ready": true,
+    "url": "/eq-maintenance/eq/equipment/01a20ace-3764-70f6-aab7-a5116cc48051",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 22,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 19,
+    "tab": {
+      "steps": 10,
+      "reachedEnd": true,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a.btn \"Fleet\""
+      ]
+    },
+    "screenshot": "10-mgmt-rtg-record-phone.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "jobs-special",
+    "viewport": "laptop",
+    "route": "/eq/jobs/special",
+    "ready": true,
+    "url": "/eq-maintenance/eq/jobs/special",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 56,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 32,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link.active \"Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a \"Spare parts condition\""
+      ]
+    },
+    "screenshot": "11-mgmt-jobs-special-laptop.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "jobs-special",
+    "viewport": "phone",
+    "route": "/eq/jobs/special",
+    "ready": true,
+    "url": "/eq-maintenance/eq/jobs/special",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 55,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 32,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link.active \"Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a \"Spare parts condition\""
+      ]
+    },
+    "screenshot": "12-mgmt-jobs-special-phone.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "jobs-spares",
+    "viewport": "laptop",
+    "route": "/eq/jobs/spare-parts",
+    "ready": true,
+    "url": "/eq-maintenance/eq/jobs/spare-parts",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 36,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 23,
+    "tab": {
+      "steps": 22,
+      "reachedEnd": true,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link.active \"Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a \"Spare parts condition\""
+      ]
+    },
+    "screenshot": "13-mgmt-jobs-spares-laptop.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "jobs-spares",
+    "viewport": "phone",
+    "route": "/eq/jobs/spare-parts",
+    "ready": true,
+    "url": "/eq-maintenance/eq/jobs/spare-parts",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 35,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 23,
+    "tab": {
+      "steps": 22,
+      "reachedEnd": true,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link.active \"Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a \"Spare parts condition\""
+      ]
+    },
+    "screenshot": "14-mgmt-jobs-spares-phone.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "jobs-status",
+    "viewport": "laptop",
+    "route": "/eq/jobs/status",
+    "ready": true,
+    "url": "/eq-maintenance/eq/jobs/status",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 92,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 29,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link.active \"Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a \"Spare parts condition\""
+      ]
+    },
+    "screenshot": "15-mgmt-jobs-status-laptop.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "jobs-status",
+    "viewport": "phone",
+    "route": "/eq/jobs/status",
+    "ready": true,
+    "url": "/eq-maintenance/eq/jobs/status",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 91,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 29,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link.active \"Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a \"Spare parts condition\""
+      ]
+    },
+    "screenshot": "16-mgmt-jobs-status-phone.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "jobs-technical",
+    "viewport": "laptop",
+    "route": "/eq/jobs/technical",
+    "ready": true,
+    "url": "/eq-maintenance/eq/jobs/technical",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 1261,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 1,
+    "focusables": 14,
+    "tab": {
+      "steps": 29,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link.active \"Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a \"Spare parts condition\""
+      ]
+    },
+    "screenshot": "17-mgmt-jobs-technical-laptop.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "jobs-technical",
+    "viewport": "phone",
+    "route": "/eq/jobs/technical",
+    "ready": true,
+    "url": "/eq-maintenance/eq/jobs/technical",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 1260,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 1,
+    "focusables": 14,
+    "tab": {
+      "steps": 14,
+      "reachedEnd": true,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link.active \"Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a \"Spare parts condition\""
+      ]
+    },
+    "screenshot": "18-mgmt-jobs-technical-phone.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "fac-dashboard",
+    "viewport": "desktop",
+    "route": "/fac/dashboard",
+    "ready": true,
+    "url": "/eq-maintenance/fac/dashboard",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 721,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 2,
+    "focusables": 374,
+    "tab": null,
+    "screenshot": "19-mgmt-fac-dashboard-desktop.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "fac-dashboard",
+    "viewport": "laptop",
+    "route": "/fac/dashboard",
+    "ready": true,
+    "url": "/eq-maintenance/fac/dashboard",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 721,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 2,
+    "focusables": 374,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link.active \"FAC Dashboard\"",
+        "a.nav-link \"FAC Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a.skip-dash \"Skip the moving lists to the static \""
+      ]
+    },
+    "screenshot": "20-mgmt-fac-dashboard-laptop.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "fac-dashboard",
+    "viewport": "tablet",
+    "route": "/fac/dashboard",
+    "ready": true,
+    "url": "/eq-maintenance/fac/dashboard",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 721,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 2,
+    "focusables": 374,
+    "tab": null,
+    "screenshot": "21-mgmt-fac-dashboard-tablet.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "fac-dashboard",
+    "viewport": "phone",
+    "route": "/fac/dashboard",
+    "ready": true,
+    "url": "/eq-maintenance/fac/dashboard",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 826,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 2,
+    "focusables": 257,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link.active \"FAC Dashboard\"",
+        "a.nav-link \"FAC Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a.skip-dash \"Skip the moving lists to the static \""
+      ]
+    },
+    "screenshot": "22-mgmt-fac-dashboard-phone.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "fac-jobs",
+    "viewport": "laptop",
+    "route": "/fac/jobs?view=all",
+    "ready": true,
+    "url": "/eq-maintenance/fac/jobs?view=all",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 1199,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 1,
+    "focusables": 251,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"FAC Dashboard\"",
+        "a.nav-link.active \"FAC Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "summary \"Filters\""
+      ]
+    },
+    "screenshot": "23-mgmt-fac-jobs-laptop.png"
+  },
+  {
+    "role": "mgmt",
+    "label": "fac-jobs",
+    "viewport": "phone",
+    "route": "/fac/jobs?view=all",
+    "ready": true,
+    "url": "/eq-maintenance/fac/jobs?view=all",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 1188,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 1,
+    "focusables": 251,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"FAC Dashboard\"",
+        "a.nav-link.active \"FAC Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "summary \"Filters\""
+      ]
+    },
+    "screenshot": "24-mgmt-fac-jobs-phone.png"
+  },
+  {
+    "role": "eq",
+    "label": "job-detail",
+    "viewport": "desktop",
+    "route": "/eq/jobs/special/01a20ace-4347-7e94-9e84-f5f438646b13",
+    "ready": true,
+    "url": "/eq-maintenance/eq/jobs/special/01a20ace-4347-7e94-9e84-f5f438646b13",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 51,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 19,
+    "tab": null,
+    "screenshot": "25-eq-job-detail-desktop.png"
+  },
+  {
+    "role": "eq",
+    "label": "job-detail",
+    "viewport": "laptop",
+    "route": "/eq/jobs/special/01a20ace-4347-7e94-9e84-f5f438646b13",
+    "ready": true,
+    "url": "/eq-maintenance/eq/jobs/special/01a20ace-4347-7e94-9e84-f5f438646b13",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 51,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 19,
+    "tab": {
+      "steps": 18,
+      "reachedEnd": true,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link.active \"Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a \"Jobs\""
+      ]
+    },
+    "screenshot": "26-eq-job-detail-laptop.png"
+  },
+  {
+    "role": "eq",
+    "label": "job-detail",
+    "viewport": "tablet",
+    "route": "/eq/jobs/special/01a20ace-4347-7e94-9e84-f5f438646b13",
+    "ready": true,
+    "url": "/eq-maintenance/eq/jobs/special/01a20ace-4347-7e94-9e84-f5f438646b13",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 51,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 19,
+    "tab": null,
+    "screenshot": "27-eq-job-detail-tablet.png"
+  },
+  {
+    "role": "eq",
+    "label": "job-detail",
+    "viewport": "phone",
+    "route": "/eq/jobs/special/01a20ace-4347-7e94-9e84-f5f438646b13",
+    "ready": true,
+    "url": "/eq-maintenance/eq/jobs/special/01a20ace-4347-7e94-9e84-f5f438646b13",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 50,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 19,
+    "tab": {
+      "steps": 18,
+      "reachedEnd": true,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link.active \"Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a \"Jobs\""
+      ]
+    },
+    "screenshot": "28-eq-job-detail-phone.png"
+  },
+  {
+    "role": "fac",
+    "label": "fac-mywork",
+    "viewport": "laptop",
+    "route": "/fac/jobs",
+    "ready": true,
+    "url": "/eq-maintenance/fac/jobs",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 375,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 1,
+    "focusables": 154,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"FAC Dashboard\"",
+        "a.nav-link.active \"FAC Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "summary \"Filters\""
+      ]
+    },
+    "screenshot": "29-fac-fac-mywork-laptop.png"
+  },
+  {
+    "role": "fac",
+    "label": "fac-mywork",
+    "viewport": "phone",
+    "route": "/fac/jobs",
+    "ready": true,
+    "url": "/eq-maintenance/fac/jobs",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 365,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 1,
+    "focusables": 154,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"FAC Dashboard\"",
+        "a.nav-link.active \"FAC Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "summary \"Filters\""
+      ]
+    },
+    "screenshot": "30-fac-fac-mywork-phone.png"
+  },
+  {
+    "role": "fac",
+    "label": "fac-job",
+    "viewport": "desktop",
+    "route": "/fac/jobs/01a20ace-3e36-79e5-b4e1-71e819d9945a",
+    "ready": true,
+    "url": "/eq-maintenance/fac/jobs/01a20ace-3e36-79e5-b4e1-71e819d9945a",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 53,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 13,
+    "tab": null,
+    "screenshot": "31-fac-fac-job-desktop.png"
+  },
+  {
+    "role": "fac",
+    "label": "fac-job",
+    "viewport": "laptop",
+    "route": "/fac/jobs/01a20ace-3e36-79e5-b4e1-71e819d9945a",
+    "ready": true,
+    "url": "/eq-maintenance/fac/jobs/01a20ace-3e36-79e5-b4e1-71e819d9945a",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 53,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 13,
+    "tab": {
+      "steps": 12,
+      "reachedEnd": true,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"FAC Dashboard\"",
+        "a.nav-link.active \"FAC Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a \"FAC Jobs\""
+      ]
+    },
+    "screenshot": "32-fac-fac-job-laptop.png"
+  },
+  {
+    "role": "fac",
+    "label": "fac-job",
+    "viewport": "tablet",
+    "route": "/fac/jobs/01a20ace-3e36-79e5-b4e1-71e819d9945a",
+    "ready": true,
+    "url": "/eq-maintenance/fac/jobs/01a20ace-3e36-79e5-b4e1-71e819d9945a",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 53,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 13,
+    "tab": null,
+    "screenshot": "33-fac-fac-job-tablet.png"
+  },
+  {
+    "role": "fac",
+    "label": "fac-job",
+    "viewport": "phone",
+    "route": "/fac/jobs/01a20ace-3e36-79e5-b4e1-71e819d9945a",
+    "ready": true,
+    "url": "/eq-maintenance/fac/jobs/01a20ace-3e36-79e5-b4e1-71e819d9945a",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 52,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 13,
+    "tab": {
+      "steps": 29,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"FAC Dashboard\"",
+        "a.nav-link.active \"FAC Jobs\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\"",
+        "a \"FAC Jobs\""
+      ]
+    },
+    "screenshot": "34-fac-fac-job-phone.png"
+  },
+  {
+    "role": "admin",
+    "label": "admin-home",
+    "viewport": "laptop",
+    "route": "/admin",
+    "ready": true,
+    "url": "/eq-maintenance/admin/eq/equipment",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 86,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 31,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link \"Admin\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\""
+      ]
+    },
+    "screenshot": "35-admin-admin-home-laptop.png"
+  },
+  {
+    "role": "admin",
+    "label": "admin-home",
+    "viewport": "phone",
+    "route": "/admin",
+    "ready": true,
+    "url": "/eq-maintenance/admin/eq/equipment",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 85,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 31,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link \"Admin\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\""
+      ]
+    },
+    "screenshot": "36-admin-admin-home-phone.png"
+  },
+  {
+    "role": "admin",
+    "label": "admin-access",
+    "viewport": "laptop",
+    "route": "/admin/access",
+    "ready": true,
+    "url": "/eq-maintenance/admin/access",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 113,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 36,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link \"Admin\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\""
+      ]
+    },
+    "screenshot": "37-admin-admin-access-laptop.png"
+  },
+  {
+    "role": "admin",
+    "label": "admin-access",
+    "viewport": "phone",
+    "route": "/admin/access",
+    "ready": true,
+    "url": "/eq-maintenance/admin/access",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 112,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 36,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link \"Admin\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\""
+      ]
+    },
+    "screenshot": "38-admin-admin-access-phone.png"
+  },
+  {
+    "role": "admin",
+    "label": "admin-equipment",
+    "viewport": "laptop",
+    "route": "/admin/eq/equipment",
+    "ready": true,
+    "url": "/eq-maintenance/admin/eq/equipment",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 86,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 31,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link \"Admin\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\""
+      ]
+    },
+    "screenshot": "39-admin-admin-equipment-laptop.png"
+  },
+  {
+    "role": "admin",
+    "label": "admin-equipment",
+    "viewport": "phone",
+    "route": "/admin/eq/equipment",
+    "ready": true,
+    "url": "/eq-maintenance/admin/eq/equipment",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 85,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 31,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link \"Admin\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\""
+      ]
+    },
+    "screenshot": "40-admin-admin-equipment-phone.png"
+  },
+  {
+    "role": "admin",
+    "label": "admin-catalogue",
+    "viewport": "laptop",
+    "route": "/admin/eq/catalogue",
+    "ready": true,
+    "url": "/eq-maintenance/admin/eq/catalogue",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 523,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 143,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link \"Admin\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\""
+      ]
+    },
+    "screenshot": "41-admin-admin-catalogue-laptop.png"
+  },
+  {
+    "role": "admin",
+    "label": "admin-catalogue",
+    "viewport": "phone",
+    "route": "/admin/eq/catalogue",
+    "ready": true,
+    "url": "/eq-maintenance/admin/eq/catalogue",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 522,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 143,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link \"Admin\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\""
+      ]
+    },
+    "screenshot": "42-admin-admin-catalogue-phone.png"
+  },
+  {
+    "role": "admin",
+    "label": "admin-positions",
+    "viewport": "laptop",
+    "route": "/admin/eq/positions",
+    "ready": true,
+    "url": "/eq-maintenance/admin/eq/positions",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 61,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 2001,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link \"Admin\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\""
+      ]
+    },
+    "screenshot": "43-admin-admin-positions-laptop.png"
+  },
+  {
+    "role": "admin",
+    "label": "admin-positions",
+    "viewport": "phone",
+    "route": "/admin/eq/positions",
+    "ready": true,
+    "url": "/eq-maintenance/admin/eq/positions",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 60,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 2001,
+    "tab": {
+      "steps": 30,
+      "reachedEnd": false,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link \"Admin\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\""
+      ]
+    },
+    "screenshot": "44-admin-admin-positions-phone.png"
+  },
+  {
+    "role": "admin",
+    "label": "admin-bindings",
+    "viewport": "laptop",
+    "route": "/admin/eq/scene-bindings",
+    "ready": true,
+    "url": "/eq-maintenance/admin/eq/scene-bindings",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 38,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 24,
+    "tab": {
+      "steps": 23,
+      "reachedEnd": true,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link \"Admin\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\""
+      ]
+    },
+    "screenshot": "45-admin-admin-bindings-laptop.png"
+  },
+  {
+    "role": "admin",
+    "label": "admin-bindings",
+    "viewport": "phone",
+    "route": "/admin/eq/scene-bindings",
+    "ready": true,
+    "url": "/eq-maintenance/admin/eq/scene-bindings",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 37,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 24,
+    "tab": {
+      "steps": 23,
+      "reachedEnd": true,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link \"Admin\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\""
+      ]
+    },
+    "screenshot": "46-admin-admin-bindings-phone.png"
+  },
+  {
+    "role": "admin",
+    "label": "admin-fac-master",
+    "viewport": "laptop",
+    "route": "/admin/fac/master-list",
+    "ready": true,
+    "url": "/eq-maintenance/admin/fac/master-list",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 36,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 25,
+    "tab": {
+      "steps": 24,
+      "reachedEnd": true,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link \"Admin\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\""
+      ]
+    },
+    "screenshot": "47-admin-admin-fac-master-laptop.png"
+  },
+  {
+    "role": "admin",
+    "label": "admin-fac-master",
+    "viewport": "phone",
+    "route": "/admin/fac/master-list",
+    "ready": true,
+    "url": "/eq-maintenance/admin/fac/master-list",
+    "title": "EQ & FAC Asset Management",
+    "issues": [],
+    "contrast": {
+      "checked": 35,
+      "unchecked": 0,
+      "failures": 0
+    },
+    "statusRegions": 0,
+    "focusables": 25,
+    "tab": {
+      "steps": 24,
+      "reachedEnd": true,
+      "noIndicator": [],
+      "outOfView": [],
+      "trapped": false,
+      "sample": [
+        "a.portal-logo \"EQ & FAC Asset Management\"",
+        "a.sec-link \"EQ\"",
+        "a.sec-link \"FAC\"",
+        "a.nav-link \"Fleet\"",
+        "a.nav-link \"Jobs\"",
+        "a.nav-link \"Admin\"",
+        "a.nav-link.portal-link \"Portal\"",
+        "button.btn-sm.portal-signout \"Sign out\""
+      ]
+    },
+    "screenshot": "48-admin-admin-fac-master-phone.png"
+  }
+]

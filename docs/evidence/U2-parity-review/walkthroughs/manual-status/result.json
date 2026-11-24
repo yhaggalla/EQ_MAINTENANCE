@@ -1,0 +1,474 @@
+{
+  "generatedUtc": "2026-11-23T23:38:58.278Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P07BWalk_20261123233809",
+    "ports": {
+      "portal": 5386,
+      "host": 5387,
+      "cdp": 9346
+    },
+    "importTypes": "applied",
+    "importMechanisms": {
+      "outcome": "applied",
+      "created": 59,
+      "refMain": 16,
+      "refSub": 43,
+      "refActive": 41
+    },
+    "importParameters": "applied",
+    "scene": {
+      "status": "validated",
+      "nodes": 423,
+      "errors": 0
+    },
+    "fixtures": {
+      "outcome": "applied",
+      "equipment": [
+        "SYN-ES01",
+        "SYN-QC01",
+        "SYN-QC02",
+        "SYN-QC03",
+        "SYN-RTG01"
+      ],
+      "positions": {
+        "SYN-ES01": 0,
+        "SYN-QC01": 388,
+        "SYN-QC02": 388,
+        "SYN-QC03": 0,
+        "SYN-RTG01": 0
+      }
+    },
+    "network": {
+      "requests": 144,
+      "origins": [
+        "http://127.0.0.1:5386"
+      ],
+      "externalRequests": 0,
+      "cmmsRequests": 0,
+      "preventiveBlock": "CMMS domains blocked before navigation; attempted requests still counted"
+    },
+    "http": [
+      {
+        "id": "X/cmms/daily-jobs",
+        "name": "Removed API unavailable: /cmms/daily-jobs",
+        "status": 404,
+        "code": "not_found",
+        "replayed": null
+      },
+      {
+        "id": "X/cmms/freshness",
+        "name": "Removed API unavailable: /cmms/freshness",
+        "status": 404,
+        "code": "not_found",
+        "replayed": null
+      },
+      {
+        "id": "X/admin/cmms",
+        "name": "Removed API unavailable: /admin/cmms",
+        "status": 404,
+        "code": "not_found",
+        "replayed": null
+      },
+      {
+        "id": "X/exports/cmms/daily-jobs",
+        "name": "Removed API unavailable: /exports/cmms/daily-jobs",
+        "status": 404,
+        "code": "not_found",
+        "replayed": null
+      },
+      {
+        "id": "X/equipment/01a20ac6-7e1e-7bf8-9c25-e423040c173a/status/back-to-automatic",
+        "name": "Removed API unavailable: /equipment/01a20ac6-7e1e-7bf8-9c25-e423040c173a/status/back-to-automatic",
+        "status": 404,
+        "code": "not_found",
+        "replayed": null
+      },
+      {
+        "id": "p07b-management",
+        "name": "Read-only role has no status action and API refuses the write",
+        "status": 403,
+        "code": "forbidden_role",
+        "replayed": null
+      },
+      {
+        "id": "p07b-facteam",
+        "name": "Read-only role has no status action and API refuses the write",
+        "status": 403,
+        "code": "forbidden_role",
+        "replayed": null
+      },
+      {
+        "id": "B9",
+        "name": "Only an explicit authorized command restores Ready for OPS",
+        "status": 201,
+        "code": null,
+        "replayed": null
+      }
+    ],
+    "dropped": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Disposable database with the reference imports and the synthetic fixture set (SYN-QC01/02 with 388 confirmed positions each)",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_P07BWalk_20261123233809",
+        "ports": {
+          "portal": 5386,
+          "host": 5387,
+          "cdp": 9346
+        },
+        "importTypes": "applied",
+        "importMechanisms": {
+          "outcome": "applied",
+          "created": 59,
+          "refMain": 16,
+          "refSub": 43,
+          "refActive": 41
+        },
+        "importParameters": "applied",
+        "scene": {
+          "status": "validated",
+          "nodes": 423,
+          "errors": 0
+        },
+        "fixtures": {
+          "outcome": "applied",
+          "equipment": [
+            "SYN-ES01",
+            "SYN-QC01",
+            "SYN-QC02",
+            "SYN-QC03",
+            "SYN-RTG01"
+          ],
+          "positions": {
+            "SYN-ES01": 0,
+            "SYN-QC01": 388,
+            "SYN-QC02": 388,
+            "SYN-QC03": 0,
+            "SYN-RTG01": 0
+          }
+        },
+        "network": {
+          "requests": 144,
+          "origins": [
+            "http://127.0.0.1:5386"
+          ],
+          "externalRequests": 0,
+          "cmmsRequests": 0,
+          "preventiveBlock": "CMMS domains blocked before navigation; attempted requests still counted"
+        },
+        "http": [
+          {
+            "id": "X/cmms/daily-jobs",
+            "name": "Removed API unavailable: /cmms/daily-jobs",
+            "status": 404,
+            "code": "not_found",
+            "replayed": null
+          },
+          {
+            "id": "X/cmms/freshness",
+            "name": "Removed API unavailable: /cmms/freshness",
+            "status": 404,
+            "code": "not_found",
+            "replayed": null
+          },
+          {
+            "id": "X/admin/cmms",
+            "name": "Removed API unavailable: /admin/cmms",
+            "status": 404,
+            "code": "not_found",
+            "replayed": null
+          },
+          {
+            "id": "X/exports/cmms/daily-jobs",
+            "name": "Removed API unavailable: /exports/cmms/daily-jobs",
+            "status": 404,
+            "code": "not_found",
+            "replayed": null
+          },
+          {
+            "id": "X/equipment/01a20ac6-7e1e-7bf8-9c25-e423040c173a/status/back-to-automatic",
+            "name": "Removed API unavailable: /equipment/01a20ac6-7e1e-7bf8-9c25-e423040c173a/status/back-to-automatic",
+            "status": 404,
+            "code": "not_found",
+            "replayed": null
+          },
+          {
+            "id": "p07b-management",
+            "name": "Read-only role has no status action and API refuses the write",
+            "status": 403,
+            "code": "forbidden_role",
+            "replayed": null
+          },
+          {
+            "id": "p07b-facteam",
+            "name": "Read-only role has no status action and API refuses the write",
+            "status": 403,
+            "code": "forbidden_role",
+            "replayed": null
+          },
+          {
+            "id": "B9",
+            "name": "Only an explicit authorized command restores Ready for OPS",
+            "status": 201,
+            "code": null,
+            "replayed": null
+          }
+        ],
+        "dropped": true
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Unchanged EQ host started against the disposable database (health ready)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "H2",
+      "name": "Five synthetic users created through the real provisioning endpoint",
+      "result": "PASS",
+      "detail": {
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "id": "B1",
+      "name": "Authenticated status board loads with exactly the retained Jobs tabs",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B2",
+      "name": "Manual form has no preselected status",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B3",
+      "name": "Switching equipment clears the status choice and reason",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B4",
+      "name": "Isolated cannot be saved without a reason",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B5",
+      "name": "Explicit Isolated change persists with bound actor, UTC instant, reason and one new event",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B6",
+      "name": "Reload retains manual Isolated and Long term isolated EQ category",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B7",
+      "name": "Host process restart preserves both equipment states and histories independently",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "L/eq/jobs/daily",
+      "name": "Removed link resolves to a permitted retained view: /eq/jobs/daily",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "L/eq/jobs/daily-work",
+      "name": "Removed link resolves to a permitted retained view: /eq/jobs/daily-work",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "L/jobs/daily",
+      "name": "Removed link resolves to a permitted retained view: /jobs/daily",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "L/admin/eq/cmms/mappings",
+      "name": "Removed link resolves to a permitted retained view: /admin/eq/cmms/mappings",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B8",
+      "name": "Admin obsolete connector link resolves to equipment register",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "X/cmms/daily-jobs",
+      "name": "Removed API unavailable: /cmms/daily-jobs",
+      "result": "PASS",
+      "detail": {
+        "status": 404,
+        "code": "not_found"
+      }
+    },
+    {
+      "id": "X/cmms/freshness",
+      "name": "Removed API unavailable: /cmms/freshness",
+      "result": "PASS",
+      "detail": {
+        "status": 404,
+        "code": "not_found"
+      }
+    },
+    {
+      "id": "X/admin/cmms",
+      "name": "Removed API unavailable: /admin/cmms",
+      "result": "PASS",
+      "detail": {
+        "status": 404,
+        "code": "not_found"
+      }
+    },
+    {
+      "id": "X/exports/cmms/daily-jobs",
+      "name": "Removed API unavailable: /exports/cmms/daily-jobs",
+      "result": "PASS",
+      "detail": {
+        "status": 404,
+        "code": "not_found"
+      }
+    },
+    {
+      "id": "X/equipment/01a20ac6-7e1e-7bf8-9c25-e423040c173a/status/back-to-automatic",
+      "name": "Removed API unavailable: /equipment/01a20ac6-7e1e-7bf8-9c25-e423040c173a/status/back-to-automatic",
+      "result": "PASS",
+      "detail": {
+        "status": 404,
+        "code": "not_found"
+      }
+    },
+    {
+      "id": "p07b-management",
+      "name": "Read-only role has no status action and API refuses the write",
+      "result": "PASS",
+      "detail": {
+        "status": 403,
+        "code": "forbidden_role"
+      }
+    },
+    {
+      "id": "p07b-facteam",
+      "name": "Read-only role has no status action and API refuses the write",
+      "result": "PASS",
+      "detail": {
+        "status": 403,
+        "code": "forbidden_role"
+      }
+    },
+    {
+      "id": "B9",
+      "name": "Only an explicit authorized command restores Ready for OPS",
+      "result": "PASS",
+      "detail": {
+        "status": 201,
+        "code": null
+      }
+    },
+    {
+      "id": "V/eq/fleet",
+      "name": "Retained route has no removed controls: /eq/fleet",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "V/eq/equipment/01a20ac6-7e1e-7bf8-9c25-e423040c173a",
+      "name": "Retained route has no removed controls: /eq/equipment/01a20ac6-7e1e-7bf8-9c25-e423040c173a",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "V/fac/dashboard",
+      "name": "Retained route has no removed controls: /fac/dashboard",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "V/fac/jobs",
+      "name": "Retained route has no removed controls: /fac/jobs",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "V/admin/eq/spare-parts",
+      "name": "Retained route has no removed controls: /admin/eq/spare-parts",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "N1",
+      "name": "Browser network across EQ/Admin/FAC contains no CMMS or other external request",
+      "result": "PASS",
+      "detail": {
+        "requests": 144,
+        "origins": [
+          "http://127.0.0.1:5386"
+        ],
+        "externalRequests": 0,
+        "cmmsRequests": 0,
+        "preventiveBlock": "CMMS domains blocked before navigation; attempted requests still counted"
+      }
+    },
+    {
+      "id": "N2",
+      "name": "No unexpected browser errors",
+      "result": "PASS",
+      "detail": {
+        "errors": []
+      }
+    }
+  ]
+}

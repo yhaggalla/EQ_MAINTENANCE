@@ -1,0 +1,49 @@
+{
+  "probes": {
+    "drawerAfterOpen": {
+      "open": true,
+      "focus": "Details",
+      "focusInDrawer": false
+    },
+    "drawerAfterEscapeFromOpener": {
+      "open": true,
+      "focus": "Details",
+      "focusInDrawer": false
+    },
+    "drawerAfterEscapeFromInside": {
+      "open": false,
+      "focus": "Details",
+      "focusInDrawer": false
+    },
+    "conflicts": {
+      "appRule": 6,
+      "valueOnlyRule": 3,
+      "onlyInApp": [
+        "hoist-speed-65t: 75 m/min [65 t under spreader] | 75 m/min []",
+        "hoist-speed-empty: 180 m/min [Empty spreader] | 180 m/min []",
+        "boom-hoisting-time: 5 min [0 to 80 degrees] | 5 min []"
+      ]
+    },
+    "adminConflictAction": [
+      "Decide in Admin > Specifications",
+      "Decide in Admin > Specifications",
+      "Decide in Admin > Specifications"
+    ],
+    "rtgRecordsSummary": false,
+    "failedResponses": [
+      "401 /eq-maintenance/api/v1/session",
+      "401 /auth/session/csrf",
+      "404 /login?returnUrl=%2Feq-maintenance"
+    ],
+    "tickerLinkName": "06:12 Imported record · put on hold Converter stations 06:12 · Imported record · Converter stations · put on hold",
+    "tvTabStops": [
+      19,
+      56,
+      42
+    ]
+  },
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

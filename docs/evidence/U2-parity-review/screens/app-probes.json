@@ -1,0 +1,473 @@
+{
+  "probes": {
+    "showcase": {
+      "spareParts": 9,
+      "jobs": 4,
+      "firstError": null
+    },
+    "fleetKpis": [
+      "5 QC 3 RTG 1 ES 1 Active equipment",
+      "60 % Ready for OPS",
+      "3 QC 2 RTG 1 ES 0 Ready for OPS",
+      "2 QC 1 RTG 0 ES 1 Long term isolated EQ",
+      "0 QC 0 RTG 0 ES 0 Spare parts overdue"
+    ],
+    "qcTabs": [
+      "Spare part status",
+      "Projects/Special",
+      "Technical"
+    ],
+    "qcHeaderButtons": [
+      "Update status",
+      "Add special job"
+    ],
+    "qcMgmtJobsLinks": 0,
+    "addDialog": {
+      "labels": [
+        "EQ type *",
+        "Equipment *",
+        "Kind *",
+        "Repair",
+        "Replacement",
+        "Project",
+        "Title *",
+        "Description",
+        "Scope target",
+        "Whole equipment",
+        "Main mechanism",
+        "Submechanism",
+        "Part position",
+        "Planned date",
+        "Priority",
+        "Responsible person",
+        "Initial work status",
+        "Pending",
+        "Current (started)"
+      ]
+    },
+    "addDialogEquipment": [
+      "Choose equipment",
+      "All QC equipment",
+      "SYN-QC01",
+      "SYN-QC02",
+      "SYN-QC03"
+    ],
+    "createDisabledBeforeKind": true,
+    "techActionsAdmin": [
+      "Adjust value of SWL under spreader",
+      "Adjust value of SWL under cargo beam",
+      "Adjust value of Rail gauge",
+      "Adjust value of Outreach",
+      "Adjust value of Backreach",
+      "Adjust value of Lift height above rail"
+    ],
+    "techMgmtCols": [
+      "Parameter",
+      "Observations",
+      "Condition",
+      "Use",
+      "State"
+    ],
+    "auditParameterRecord": 2,
+    "lanes1440": {
+      "lanes": 3,
+      "tabStopsPerLane": [
+        19,
+        56,
+        42
+      ],
+      "rowLinksPerLane": [
+        18,
+        55,
+        41
+      ],
+      "tickerTabStops": 1
+    },
+    "laneTabWalk": [
+      "Electrical :: Deisel generators. Service · Annually · Mahesh · I",
+      "Electrical :: Over-head crane. Inspection · Monthly · Mahesh · O",
+      "Electrical :: Elevator & Dumb waiter maintenance. Inspection · M",
+      "Electrical :: Elevator & Dumb waiter maintenance. Service · Mont",
+      "after ArrowDown: Deisel generators. Service · Annually · Mahesh · I"
+    ],
+    "tabsToProof": 118,
+    "tickerOnPause": {
+      "before": "matrix(1, 0, 0, 1, -74.5628, 0)",
+      "after": "none",
+      "animation": "auto ease 0s 1 normal none running none"
+    },
+    "adminNav": [
+      "EQ settings",
+      "Equipment",
+      "Models and applicability",
+      "Mechanism catalogue",
+      "Main-part positions",
+      "Specifications",
+      "Model bindings",
+      "Spare parts",
+      "FAC settings",
+      "Master job list",
+      "Import preview",
+      "Lists",
+      "Settings",
+      "Access",
+      "Access matrix",
+      "Audit"
+    ],
+    "headerMgmt": [
+      "CICTEQ & FAC Asset ManagementEngineering Portal application",
+      "EQ",
+      "FAC",
+      "Fleet",
+      "Jobs",
+      "Read-only access",
+      "mgmt (synthetic) · Management",
+      "Portal",
+      "Sign out",
+      "3D not available in stage 1",
+      "3D not available in stage 1"
+    ],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  "checks": [
+    {
+      "id": "QC3D",
+      "name": "Saved Flat link opens interactive 3D (U1-C89)",
+      "result": "PASS"
+    },
+    {
+      "id": "DRW1",
+      "name": "Phone Details drawer opens and Escape returns focus to Details",
+      "result": "FAIL",
+      "detail": {
+        "opened": true
+      }
+    },
+    {
+      "id": "C03-eq-type",
+      "name": "eq creates a type-wide (All QC) Project in the dialog and it opens on its record",
+      "result": "PASS",
+      "detail": {
+        "nav": true,
+        "job": {
+          "number": "EQJ-2026-000005",
+          "equipment": null,
+          "type": "QC"
+        }
+      }
+    },
+    {
+      "id": "C03-eq-one",
+      "name": "eq creates a single-equipment (SYN-QC02) Project in the dialog and it opens on its record",
+      "result": "PASS",
+      "detail": {
+        "nav": true,
+        "job": {
+          "number": "EQJ-2026-000006",
+          "equipment": "SYN-QC02",
+          "type": null
+        }
+      }
+    },
+    {
+      "id": "C03-eqfac-type",
+      "name": "eqfac creates a type-wide (All QC) Project in the dialog and it opens on its record",
+      "result": "PASS",
+      "detail": {
+        "nav": true,
+        "job": {
+          "number": "EQJ-2026-000007",
+          "equipment": null,
+          "type": "QC"
+        }
+      }
+    },
+    {
+      "id": "C03-eqfac-one",
+      "name": "eqfac creates a single-equipment (SYN-QC02) Project in the dialog and it opens on its record",
+      "result": "PASS",
+      "detail": {
+        "nav": true,
+        "job": {
+          "number": "EQJ-2026-000008",
+          "equipment": "SYN-QC02",
+          "type": null
+        }
+      }
+    },
+    {
+      "id": "C03-admin-type",
+      "name": "admin creates a type-wide (All QC) Project in the dialog and it opens on its record",
+      "result": "PASS",
+      "detail": {
+        "nav": true,
+        "job": {
+          "number": "EQJ-2026-000009",
+          "equipment": null,
+          "type": "QC"
+        }
+      }
+    },
+    {
+      "id": "C03-admin-one",
+      "name": "admin creates a single-equipment (SYN-QC02) Project in the dialog and it opens on its record",
+      "result": "PASS",
+      "detail": {
+        "nav": true,
+        "job": {
+          "number": "EQJ-2026-000010",
+          "equipment": "SYN-QC02",
+          "type": null
+        }
+      }
+    },
+    {
+      "id": "C03-mgmt-refused",
+      "name": "mgmt has no add action and the server refuses POST /jobs",
+      "result": "PASS",
+      "detail": {
+        "ui": {
+          "add": false,
+          "readOnly": true
+        },
+        "status": 403,
+        "code": "forbidden_role"
+      }
+    },
+    {
+      "id": "C03-fac-refused",
+      "name": "fac has no add action and the server refuses POST /jobs",
+      "result": "PASS",
+      "detail": {
+        "ui": {
+          "add": false,
+          "readOnly": true
+        },
+        "status": 403,
+        "code": "forbidden_role"
+      }
+    },
+    {
+      "id": "C02-EQ1",
+      "name": "EQ Team records a value with reason and optional source; actor shown; earlier value kept with its reason and source; observations unchanged",
+      "result": "PASS",
+      "detail": {
+        "code": "outreach",
+        "current": {
+          "id": "01a20abf-a538-70fe-afee-5533c03d4e50",
+          "value": 72,
+          "unit": "m",
+          "basis": "recordedValue",
+          "reason": "Parity review second value (synthetic)",
+          "sourceNote": null,
+          "by": {
+            "profileId": "1a6f7ba5-135c-433c-ace4-ea0e99131777",
+            "displayName": "eq (synthetic)"
+          },
+          "utc": "2026-11-23T23:31:01.56Z",
+          "supersededUtc": null
+        },
+        "history": [
+          {
+            "id": "01a20abf-a2e8-7d82-8630-2504400c2589",
+            "value": 71.5,
+            "unit": "m",
+            "basis": "recordedValue",
+            "reason": "Parity review first value (synthetic)",
+            "sourceNote": "U2 parity review sheet 1 (synthetic)",
+            "by": {
+              "profileId": "1a6f7ba5-135c-433c-ace4-ea0e99131777",
+              "displayName": "eq (synthetic)"
+            },
+            "utc": "2026-11-23T23:31:00.968Z",
+            "supersededUtc": "2026-11-23T23:31:01.56Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "C02-CRANE",
+      "name": "Crane Technical panel (bound QC) shows the recorded model value",
+      "result": "PASS",
+      "detail": {
+        "crane": {
+          "code": "outreach",
+          "label": "Outreach",
+          "value": 72,
+          "unit": "m",
+          "condition": null,
+          "verification": "recordedValue",
+          "sourceNote": null,
+          "observations": [
+            {
+              "value": 70,
+              "unit": "m",
+              "condition": null,
+              "verification": "visually_read_from_drawing",
+              "drawingNumber": "J526A00",
+              "pdfPage": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "C02-ADMIN",
+      "name": "Admin > Specifications register shows the recorded value as the model value",
+      "result": "PASS",
+      "detail": {
+        "effective": {
+          "value": 72,
+          "unit": "m",
+          "condition": null,
+          "basis": "modelValue"
+        },
+        "decision": {
+          "id": "01a20abf-a538-70fe-afee-5533c03d4e50",
+          "reason": "Parity review second value (synthetic)",
+          "sourceNote": null,
+          "basis": "recordedValue",
+          "selectedObservationId": null,
+          "by": {
+            "profileId": "1a6f7ba5-135c-433c-ace4-ea0e99131777",
+            "displayName": "eq (synthetic)"
+          },
+          "utc": "2026-11-23T23:31:01.56Z"
+        }
+      }
+    },
+    {
+      "id": "C02-CONFLICT",
+      "name": "Source conflicts are refused in Jobs for EQ Team and Admin (D-217 Admin decision)",
+      "result": "PASS",
+      "detail": {
+        "code": "hoist-speed-65t",
+        "eq": 409,
+        "admin": 409
+      }
+    },
+    {
+      "id": "C02-STALE",
+      "name": "Stale expected value is refused 409 version_conflict",
+      "result": "PASS",
+      "detail": {
+        "status": 409
+      }
+    },
+    {
+      "id": "C02-REFUSE",
+      "name": "Management and FAC Team are refused server-side (403)",
+      "result": "PASS",
+      "detail": {
+        "mgmt": 403,
+        "fac": 403,
+        "facRead": 200
+      }
+    },
+    {
+      "id": "C02-ADMINONLY",
+      "name": "EQ Team cannot use the Admin Specifications/conflict path (403)",
+      "result": "PASS",
+      "detail": {
+        "status": 403
+      }
+    },
+    {
+      "id": "PULSE",
+      "name": "Only active Isolated cards pulse (2.5 s); Pause, reduced motion and motion=off stop it; Ready cards static",
+      "result": "PASS",
+      "detail": {
+        "anim": [
+          {
+            "iso": false,
+            "name": "none",
+            "dur": "0s"
+          },
+          {
+            "iso": true,
+            "name": "fleet-isolated-pulse",
+            "dur": "2.5s"
+          },
+          {
+            "iso": false,
+            "name": "none",
+            "dur": "0s"
+          },
+          {
+            "iso": false,
+            "name": "none",
+            "dur": "0s"
+          },
+          {
+            "iso": true,
+            "name": "fleet-isolated-pulse",
+            "dur": "2.5s"
+          }
+        ],
+        "paused": [
+          "paused",
+          "paused"
+        ],
+        "reduced": [
+          "none",
+          "none"
+        ],
+        "off": [
+          "fleet-isolated-pulse/paused",
+          "fleet-isolated-pulse/paused"
+        ]
+      }
+    },
+    {
+      "id": "REMOVED",
+      "name": "Removed CMMS/daily/sync routes redirect to retained views; no CMMS/daily/sync/launcher text on the main screens; root opens a tab directly",
+      "result": "PASS",
+      "detail": {
+        "routes": {
+          "/eq/jobs/daily": "/eq-maintenance/eq/jobs/spare-parts",
+          "/eq/jobs/cmms": "/eq-maintenance/eq/jobs/spare-parts",
+          "/admin/eq/cmms": "/eq-maintenance/admin/eq/equipment",
+          "/admin/eq/sync": "/eq-maintenance/admin/eq/equipment",
+          "/cmms": "/eq-maintenance/eq/jobs/spare-parts",
+          "root": "/eq-maintenance/eq/jobs/spare-parts"
+        },
+        "hits": []
+      }
+    }
+  ],
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

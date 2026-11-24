@@ -1,0 +1,15 @@
+{
+  "drawerAfterOpen": {
+    "open": true,
+    "focus": "open-panel"
+  },
+  "drawerAfterEscapeFromOpener": {
+    "open": false,
+    "focus": "open-panel"
+  },
+  "tickerOnPause": {
+    "before": "matrix(1, 0, 0, 1, -213.47, 0)",
+    "after": "matrix(1, 0, 0, 1, -213.47, 0)"
+  },
+  "tickerLinkName": "06:00 Synthetic FAC user A, Electrical Panel Board, +20"
+}

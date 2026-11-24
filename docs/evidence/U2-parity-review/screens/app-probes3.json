@@ -1,0 +1,57 @@
+{
+  "probes": {
+    "noHover": {
+      "before": {
+        "lanes": [
+          48,
+          48,
+          48
+        ],
+        "ticker": "matrix(1, 0, 0, 1, -14.8174, 0)",
+        "tickItems": 1,
+        "tickDupVisible": true
+      },
+      "after": {
+        "lanes": [
+          78,
+          78,
+          78
+        ],
+        "ticker": "matrix(1, 0, 0, 1, -23.4608, 0)",
+        "tickItems": 1,
+        "tickDupVisible": true
+      }
+    },
+    "hoverMechanical": {
+      "before": {
+        "lanes": [
+          79,
+          79,
+          79
+        ],
+        "ticker": "none",
+        "tickItems": 1,
+        "tickDupVisible": true
+      },
+      "after": {
+        "lanes": [
+          79,
+          79,
+          79
+        ],
+        "ticker": "none",
+        "tickItems": 1,
+        "tickDupVisible": true
+      },
+      "order": [
+        "electrical",
+        "mechanical",
+        "civil"
+      ]
+    }
+  },
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}
