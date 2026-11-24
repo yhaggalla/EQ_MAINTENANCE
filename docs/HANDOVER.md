@@ -1,5 +1,17 @@
 # Handover
 
+## Repair-U2e (U2 parity review repeat N1: Escape and the unsaved-changes guard) - 24 November 2026
+
+**Outcome:** repair completed locally, builder evidence only. **N1 fixed: every Escape on a dirty Add special job / Edit job form alternates guard / form, the form never closes past the guard and the buttons keep working; real-input check 22/22; acceptance matrix 89 PASS / 6 BLOCKED / 2 NOT RUN / 0 FAIL. N2 accepted (unchanged). U2 remains NOT APPROVED; nothing committed; P12 not started.** [REPORT](evidence/Repair-U2e/REPORT.md) · [acceptance matrix](evidence/Repair-U2e/acceptance-matrix.md) · [real-input result](evidence/Repair-U2e/real-input-escape.json) · [exact prompt](runs/Repair-U2e-n1-escape-20261124-2327.md)
+
+- **Recommended profile:** Claude Code `claude-opus-5-5` / high (pack Repair default; Codex `gpt-6.1-sol` / high). **Actual runtime:** Claude Code CLI `claude-opus-5-5` / **high** (stated by the user for this session), one terminal session started by the orchestrator; no subagent, fallback or escalation.
+- **Requirement IDs:** U2-C04 (U1-approved feature parity), UX_SPEC s130 (dirty forms ask before closing), F7 / user decision of 24 November 2026, OPS02 (automated part, regression); decisions D-382..D-384.
+- **Changes:** `src/eq-web/src/ui/u1.tsx` (shared `Dialog`: Escape on keydown, native cancel/close safety net), `src/eq-web/src/jobs/JobDialogs.tsx` (`DiscardDialog` portalled to `document.body`); new test `src/eq-web/src/repairU2e.test.tsx`; new tool `tools/repair-u2e/probe-escape.mjs`.
+- **Checks (actual, isolated build `tmp/repair-u2e/out/validate`, task LocalDB `EqU2eRepair`):** isolated validation PASSED (build 0/0; Domain 68/68, Application 35/35, SharedAuth 14 + 1 optional live-issuer skip, Architecture 10/10, API/SQL 276/276 with `EQ_REQUIRE_SQL=1`; web typecheck, lint, 186/186, build, bundle guard); real-input check 22/22 (the unfixed HEAD SPA: 11 FAIL); P07 27/27; P09 54/54; accessibility 20/20. Soak/perf not run (not needed per the run prompt).
+- **Open:** none new; N2 accepted; earlier items as in the Repair-U2c REPORT (OPS03 wall-display PC, sample population, three.js workaround recheck).
+- **User preview:** not touched. Refresh steps in the REPORT; not executed.
+- **Branch/commit:** `main` at `168b130` plus uncommitted Repair-U2e changes (the orchestrator commits). **Next:** short focused re-check of N1, then the U2 repeat. U2 NOT APPROVED; P12 not started.
+
 ## Repair-U2d (Q1 edge case of the source-conflict rule) - 24 November 2026
 
 **Outcome:** repair completed locally, builder evidence only. **Equal value and unit with two different non-blank conditions are now a source conflict (D-380, narrowing D-369); reference data unchanged (3 conflicts, the three one-blank cases agree); acceptance matrix 89 PASS / 6 BLOCKED / 2 NOT RUN / 0 FAIL. U2 remains NOT APPROVED; nothing committed; P12 not started.** [REPORT](evidence/Repair-U2d/REPORT.md) · [acceptance matrix](evidence/Repair-U2d/acceptance-matrix.md) · [exact prompt](runs/Repair-U2d-q1-edge-20261124-2207.md).

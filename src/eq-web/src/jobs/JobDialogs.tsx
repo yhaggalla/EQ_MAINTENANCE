@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '../api/errors';
@@ -157,15 +158,19 @@ export function JobFormDialog({ job, equipmentId = '', typeCode = '', prefill, o
   );
 }
 
-/** Prototype dialogs.js confirmDialog for the unsaved-changes guard: Keep editing (focused) or Discard changes. */
+/**
+ * Prototype dialogs.js confirmDialog for the unsaved-changes guard: Keep editing (focused) or Discard changes. Repair-U2e / N1: like
+ * the prototype (document.body.appendChild), it is portalled to document.body as a sibling of the form's dialog, never inside it.
+ */
 export function DiscardDialog({ onKeep, onDiscard }: { onKeep: () => void; onDiscard: () => void }) {
   const keep = useRef<HTMLButtonElement>(null);
   useEffect(() => { keep.current?.focus(); }, []);
-  return (
+  return createPortal(
     <Dialog title="Discard unsaved changes?" onClose={onKeep} labelledBy="discard-title"
       foot={<><button ref={keep} type="button" onClick={onKeep}>Keep editing</button><button type="button" className="danger-btn" onClick={onDiscard}>Discard changes</button></>}>
       <p style={{ margin: 0 }}>You have entered data that has not been submitted. Closing now discards it.</p>
-    </Dialog>
+    </Dialog>,
+    document.body,
   );
 }
 

@@ -1265,3 +1265,13 @@ The focused repeat review of `f02fc6f` (`docs/evidence/U2-parity-review/repeat-2
 - **N2: accepted as a difference.** The EQ Jobs "Resolve..." dialog takes a value only; when two observations share a value with different non-blank conditions it records the first observation's condition. Admin resolves such conflicts in Admin > Specifications (observation choice) or revises the decision there. No J526A case exists today.
 
 U2 remains NOT APPROVED. Next: Repair-U2e (N1), a short focused re-check, then the U2 repeat.
+
+### Repair-U2e decisions (24 November 2026)
+
+| ID | Decision | Reason |
+| --- | --- | --- |
+| D-382 | **Shared dialog Escape as in U1 (N1).** The shared `Dialog` (`src/eq-web/src/ui/u1.tsx`) handles Escape on its `keydown` (`preventDefault` + `stopPropagation` + `onClose`), as the prototype's `dialogs.js` `trapFocus`, so the browser's close watcher never closes a dialog React keeps open; an Escape already handled by an inner control or during IME composition is ignored. Safety net: a cancelable `cancel` is prevented and calls `onClose`; if the element closes natively while still mounted (for example an uncancelable `cancel`), it is re-opened, focus returns to the last focused control in it and `onClose` decides. Every dialog without a guard still closes on one Escape and returns focus to its opener. | U2 parity review repeat N1 and the user's decision to fix it; Chrome closes a modal natively on a repeated Escape without user activation after one prevented `cancel`, which let the form close past the guard and left React holding a closed dialog. |
+| D-383 | **Unsaved-changes guard beside the form (N1).** `DiscardDialog` ("Discard unsaved changes?") is portalled to `document.body`, a sibling of the form's `<dialog>`, as the prototype's `confirmDialog`; wording, Keep editing focus and actions unchanged. | Prototype parity; a guard nested in the form's dialog disappears with it. |
+| D-384 | **Repair-U2e tests and real-input check.** New `src/eq-web/src/repairU2e.test.tsx` (4 tests: keydown handling, native close while mounted, closing dialog focus return, Add special job Escape x4 with the guard outside the form); all four fail on the unfixed code. New `tools/repair-u2e/probe-escape.mjs`: real CDP mouse and key input in headless Chrome on Add special job and Edit job (Escape x4, rapid x10, Discard, reopen, pristine Escape) and on "Cancel..." (22 checks), with the U1 prototype recorded for reference. The F7 test is unchanged. | Run prompt Repair-U2e; the review noted that one synthetic Escape and JS `click()` could not catch N1. |
+
+U2 remains NOT APPROVED. Next: a short focused re-check of N1, then the U2 repeat.

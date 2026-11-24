@@ -1,0 +1,868 @@
+{
+  "started": "2026-11-24T18:15:37.199Z",
+  "method": "Headless Chrome; real mouse (Input.dispatchMouseEvent) and keys (Input.dispatchKeyEvent)",
+  "checks": [
+    {
+      "id": "ADD-open",
+      "name": "Add special job opens with a real click",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "Choose EQ typeQCRTGES",
+        "focusInGuard": false,
+        "title": ""
+      }
+    },
+    {
+      "id": "ADD-esc1",
+      "name": "Escape 1: guard shown (sibling of the form), Keep editing focused, form still open",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          }
+        ],
+        "focus": "Keep editing",
+        "focusInGuard": true,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-esc2",
+      "name": "Escape 2: back to the form, input kept",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-esc3",
+      "name": "Escape 3: guard shown again (no bypass), form still open",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          }
+        ],
+        "focus": "Keep editing",
+        "focusInGuard": true,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-esc4",
+      "name": "Escape 4: back to the form, input kept",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-rapid",
+      "name": "Rapid Escape x10: still the form with the input, no guard left open",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-discard",
+      "name": "Discard changes closes the form and the guard",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [],
+        "focus": "Add special job",
+        "focusInGuard": false,
+        "title": null
+      }
+    },
+    {
+      "id": "ADD-reopen",
+      "name": "Add special job opens again afterwards",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "Choose EQ typeQCRTGES",
+        "focusInGuard": false,
+        "title": ""
+      }
+    },
+    {
+      "id": "ADD-pristine",
+      "name": "Pristine form closes on one Escape without the guard; focus back on Add special job",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [],
+        "focus": "Add special job",
+        "focusInGuard": false,
+        "title": null
+      }
+    },
+    {
+      "id": "EDIT-open",
+      "name": "Edit opens with a real click",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Synthetic Repair-U2e job"
+      }
+    },
+    {
+      "id": "EDIT-esc1",
+      "name": "Escape 1: guard shown (sibling of the form), Keep editing focused, form still open",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          }
+        ],
+        "focus": "Keep editing",
+        "focusInGuard": true,
+        "title": "Synthetic Repair-U2e job edited"
+      }
+    },
+    {
+      "id": "EDIT-esc2",
+      "name": "Escape 2: back to the form, input kept",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Synthetic Repair-U2e job edited"
+      }
+    },
+    {
+      "id": "EDIT-esc3",
+      "name": "Escape 3: guard shown again (no bypass), form still open",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          }
+        ],
+        "focus": "Keep editing",
+        "focusInGuard": true,
+        "title": "Synthetic Repair-U2e job edited"
+      }
+    },
+    {
+      "id": "EDIT-esc4",
+      "name": "Escape 4: back to the form, input kept",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Synthetic Repair-U2e job edited"
+      }
+    },
+    {
+      "id": "EDIT-rapid",
+      "name": "Rapid Escape x10: still the form with the input, no guard left open",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Synthetic Repair-U2e job edited"
+      }
+    },
+    {
+      "id": "EDIT-discard",
+      "name": "Discard changes closes the form and the guard",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [],
+        "focus": "Edit",
+        "focusInGuard": false,
+        "title": null
+      }
+    },
+    {
+      "id": "EDIT-reopen",
+      "name": "Edit opens again afterwards",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Synthetic Repair-U2e job"
+      }
+    },
+    {
+      "id": "EDIT-pristine",
+      "name": "Pristine form closes on one Escape without the guard; focus back on Edit",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [],
+        "focus": "Edit",
+        "focusInGuard": false,
+        "title": null
+      }
+    },
+    {
+      "id": "OTHER-open",
+      "name": "Job \"Cancel...\" dialog opens with a real click",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Cancel EQJ-2026-000001",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "TEXTAREA",
+        "focusInGuard": false,
+        "title": null
+      }
+    },
+    {
+      "id": "OTHER-esc",
+      "name": "Escape closes it (no guard on this dialog, as before) and focus returns to Cancel...",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [],
+        "focus": "Cancel...",
+        "focusInGuard": false,
+        "title": null
+      }
+    },
+    {
+      "id": "OTHER-reopen",
+      "name": "\"Cancel...\" opens again after Escape",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Cancel EQJ-2026-000001",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "TEXTAREA",
+        "focusInGuard": false,
+        "title": null
+      }
+    },
+    {
+      "id": "ERR",
+      "name": "No page errors during the app run",
+      "status": "PASS",
+      "actual": []
+    }
+  ],
+  "appAdd": [
+    [
+      "opened",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "Choose EQ typeQCRTGES",
+        "focusInGuard": false,
+        "title": ""
+      }
+    ],
+    [
+      "Escape 1",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          }
+        ],
+        "focus": "Keep editing",
+        "focusInGuard": true,
+        "title": "Draft"
+      }
+    ],
+    [
+      "Escape 2",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Draft"
+      }
+    ],
+    [
+      "Escape 3 (no click in between)",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          }
+        ],
+        "focus": "Keep editing",
+        "focusInGuard": true,
+        "title": "Draft"
+      }
+    ],
+    [
+      "Escape 4",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Draft"
+      }
+    ],
+    [
+      "rapid Escape x10 (even)",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Draft"
+      }
+    ],
+    [
+      "Escape + real click Discard changes",
+      {
+        "dialogs": [],
+        "focus": "Add special job",
+        "focusInGuard": false,
+        "title": null
+      }
+    ],
+    [
+      "real click Add special job again",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "Choose EQ typeQCRTGES",
+        "focusInGuard": false,
+        "title": ""
+      }
+    ],
+    [
+      "Escape on the pristine form",
+      {
+        "dialogs": [],
+        "focus": "Add special job",
+        "focusInGuard": false,
+        "title": null
+      }
+    ]
+  ],
+  "appEdit": [
+    [
+      "opened",
+      {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Synthetic Repair-U2e job"
+      }
+    ],
+    [
+      "Escape 1",
+      {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          }
+        ],
+        "focus": "Keep editing",
+        "focusInGuard": true,
+        "title": "Synthetic Repair-U2e job edited"
+      }
+    ],
+    [
+      "Escape 2",
+      {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Synthetic Repair-U2e job edited"
+      }
+    ],
+    [
+      "Escape 3 (no click in between)",
+      {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          }
+        ],
+        "focus": "Keep editing",
+        "focusInGuard": true,
+        "title": "Synthetic Repair-U2e job edited"
+      }
+    ],
+    [
+      "Escape 4",
+      {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Synthetic Repair-U2e job edited"
+      }
+    ],
+    [
+      "rapid Escape x10 (even)",
+      {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Synthetic Repair-U2e job edited"
+      }
+    ],
+    [
+      "Escape + real click Discard changes",
+      {
+        "dialogs": [],
+        "focus": "Edit",
+        "focusInGuard": false,
+        "title": null
+      }
+    ],
+    [
+      "real click Edit again",
+      {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "shown": true,
+            "inBody": false,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Synthetic Repair-U2e job"
+      }
+    ],
+    [
+      "Escape on the pristine form",
+      {
+        "dialogs": [],
+        "focus": "Edit",
+        "focusInGuard": false,
+        "title": null
+      }
+    ]
+  ],
+  "pageErrors": [],
+  "appCleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "prototypeAdd": [
+    [
+      "opened",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          }
+        ],
+        "focus": "Close dialog",
+        "focusInGuard": false,
+        "title": ""
+      }
+    ],
+    [
+      "Escape 1",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          }
+        ],
+        "focus": "Keep editing",
+        "focusInGuard": true,
+        "title": "Draft"
+      }
+    ],
+    [
+      "Escape 2",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Draft"
+      }
+    ],
+    [
+      "Escape 3 (no click in between)",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          }
+        ],
+        "focus": "Keep editing",
+        "focusInGuard": true,
+        "title": "Draft"
+      }
+    ],
+    [
+      "Escape 4",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Draft"
+      }
+    ],
+    [
+      "rapid Escape x10 (even)",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          }
+        ],
+        "focus": "INPUT",
+        "focusInGuard": false,
+        "title": "Draft"
+      }
+    ],
+    [
+      "Escape + real click Discard changes",
+      {
+        "dialogs": [],
+        "focus": "Add special job",
+        "focusInGuard": false,
+        "title": null
+      }
+    ],
+    [
+      "real click Add special job again",
+      {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "shown": true,
+            "inBody": true,
+            "insideOther": false
+          }
+        ],
+        "focus": "Close dialog",
+        "focusInGuard": false,
+        "title": ""
+      }
+    ],
+    [
+      "Escape on the pristine form",
+      {
+        "dialogs": [],
+        "focus": "Add special job",
+        "focusInGuard": false,
+        "title": null
+      }
+    ]
+  ],
+  "finished": "2026-11-24T18:17:03.838Z",
+  "summary": {
+    "pass": 22,
+    "fail": 0
+  }
+}

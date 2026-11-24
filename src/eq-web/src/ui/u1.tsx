@@ -84,6 +84,12 @@ export function Notice({ tone, icon, children, role }: { tone: 'info' | 'warn' |
 /**
  * Modal dialog in the prototype's dlg-head / dlg-body / dlg-foot layout. Escape and the close button call onClose; focus moves into
  * the dialog when it opens and back to the opener when it closes.
+ *
+ * Repair-U2e / N1: as in the U1 prototype (dialogs.js trapFocus), Escape is handled on keydown (preventDefault + stopPropagation +
+ * onClose), so the browser's close watcher never closes a dialog React keeps open (Chrome closes a modal natively on a repeated
+ * Escape without user activation, after one prevented cancel). The native cancel/close events remain a safety net: a cancel that
+ * cannot be prevented, or any other native close while the component is still mounted, re-opens the element and calls onClose, so
+ * the DOM and React state never diverge. onClose decides what happens (close, or keep open behind a guard).
  */
 export function Dialog({ title, onClose, children, foot, wide, labelledBy = 'dlg-title' }: { title: ReactNode; onClose: () => void; children: ReactNode; foot?: ReactNode; wide?: boolean; labelledBy?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -91,13 +97,36 @@ export function Dialog({ title, onClose, children, foot, wide, labelledBy = 'dlg
   useEffect(() => { close.current = onClose; }, [onClose]);
   useEffect(() => {
     const dlg = ref.current;
+    if (!dlg) return;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (dlg && !dlg.open) { try { dlg.showModal(); } catch { dlg.setAttribute('open', ''); } }
-    const first = dlg?.querySelector<HTMLElement>('.dlg-body input:not([disabled]), .dlg-body select:not([disabled]), .dlg-body textarea, .dlg-body button:not([disabled])');
+    const show = () => { try { dlg.showModal(); } catch { dlg.setAttribute('open', ''); } };
+    if (!dlg.open) show();
+    const first = dlg.querySelector<HTMLElement>('.dlg-body input:not([disabled]), .dlg-body select:not([disabled]), .dlg-body textarea, .dlg-body button:not([disabled])');
     first?.focus();
-    const cancel = (e: Event) => { e.preventDefault(); close.current(); };
-    dlg?.addEventListener('cancel', cancel);
-    return () => { dlg?.removeEventListener('cancel', cancel); try { if (dlg?.open) dlg.close(); } catch { /* closed */ } if (opener?.isConnected) opener.focus(); };
+    let disposed = false;
+    let lastFocus: HTMLElement | null = first ?? null;
+    const focusin = (e: FocusEvent) => { if (e.target instanceof HTMLElement && dlg.contains(e.target)) lastFocus = e.target; };
+    const keydown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+      e.preventDefault(); e.stopPropagation(); close.current();
+    };
+    const cancel = (e: Event) => { if (!e.cancelable) return; e.preventDefault(); close.current(); }; // not cancelable: handled on close
+    const closed = () => {
+      if (disposed || !dlg.isConnected || dlg.open) return;
+      show();
+      if (lastFocus?.isConnected) lastFocus.focus();
+      close.current();
+    };
+    dlg.addEventListener('focusin', focusin);
+    dlg.addEventListener('keydown', keydown);
+    dlg.addEventListener('cancel', cancel);
+    dlg.addEventListener('close', closed);
+    return () => {
+      disposed = true;
+      dlg.removeEventListener('focusin', focusin); dlg.removeEventListener('keydown', keydown); dlg.removeEventListener('cancel', cancel); dlg.removeEventListener('close', closed);
+      try { if (dlg.open) dlg.close(); } catch { /* closed */ }
+      if (opener?.isConnected) opener.focus();
+    };
   }, []);
   return (
     <dialog ref={ref} aria-labelledby={labelledBy} style={wide ? { width: 'min(980px, calc(100vw - 1.5rem))' } : undefined}>
