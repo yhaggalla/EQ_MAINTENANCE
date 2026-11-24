@@ -15,8 +15,9 @@ public sealed record RecordTechnicalValue(Guid? ModelId, string? ParameterCode, 
 /// EQ Jobs > Technical data (U2-C02; U1-approved "2026-11-21 Technical data in EQ Jobs", D-245; D-353). Admin and EQ Team (eq.work) record a
 /// specification value of a model family with a reason and an optional source. Source observations stay immutable beside the value;
 /// the earlier value is superseded, never deleted, and keeps its actor and time. Parameters whose source observations differ in value or
-/// unit are a formal source conflict: only Admin decides them (D-217, the Admin decision), so this path refuses them; observations with
-/// equal value and unit agree even when only one states a condition (D-369). Definitions stay Admin-only (D-152).
+/// unit, or state two different non-blank conditions for the same value and unit, are a formal source conflict: only Admin decides them
+/// (D-217, the Admin decision), so this path refuses them; observations with equal value and unit agree when the conditions are the same
+/// or one is blank (D-369 narrowed by D-380). Definitions stay Admin-only (D-152).
 /// </summary>
 public sealed class TechnicalDataWork(EqDbContext db, IClock clock)
 {

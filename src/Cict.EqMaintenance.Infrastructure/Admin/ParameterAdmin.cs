@@ -11,7 +11,8 @@ namespace Cict.EqMaintenance.Infrastructure.Admin;
 /// <summary>
 /// Source parameters of a model family (DATA_CONTRACT s3.8; API_CONTRACT s4.10, s4.13; ADM06, SRC05). Observations are immutable
 /// source facts shown beside any chosen value. Two or more observations that differ in value or unit, without a model value, are an
-/// unresolved conflict (gantry speed 46 vs 45.5 m/min); equal value and unit agree even when only one states a condition (D-369).
+/// unresolved conflict (gantry speed 46 vs 45.5 m/min), as are equal value and unit with two different non-blank conditions; equal value
+/// and unit agree when the conditions are the same or one is blank (D-369 narrowed by D-380).
 /// Admin resolves with a reason; the previous value is superseded, never deleted.
 /// </summary>
 public sealed class ParameterAdmin(EqDbContext db, IClock clock)

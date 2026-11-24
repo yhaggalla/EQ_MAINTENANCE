@@ -3,7 +3,10 @@ using Xunit;
 
 namespace Cict.EqMaintenance.Domain.Tests;
 
-/// <summary>D-369 (user decision U2 Q1, 24 November 2026): only differing values or units are a source conflict.</summary>
+/// <summary>
+/// D-380 (user decision of 24 November 2026, narrowing D-369): equal value and unit agree when the conditions are the same or one is
+/// blank; two different non-blank conditions, or differing values or units, are a source conflict (Admin decision).
+/// </summary>
 public class SourceConflictRuleTests
 {
     private static ParameterObservation Obs(decimal? n, string? unit, string? condition, string? text = null) =>
@@ -19,8 +22,31 @@ public class SourceConflictRuleTests
     }
 
     [Fact]
-    public void Equal_value_and_unit_with_different_condition_text_agree() =>
-        Assert.False(SourceConflictRule.IsConflict([Obs(5m, "min", "0 to 80 degrees"), Obs(5m, "min", "single, <= 5 min")]));
+    public void Equal_value_and_unit_with_both_conditions_blank_agree()
+    {
+        ParameterObservation[] obs = [Obs(45m, "m", null), Obs(45m, "m", "  ")];
+        Assert.False(SourceConflictRule.IsConflict(obs));
+        Assert.Equal(1, SourceConflictRule.DistinctValues(obs));
+    }
+
+    [Fact]
+    public void Equal_value_and_unit_with_the_same_non_blank_condition_agree()
+    {
+        ParameterObservation[] obs = [Obs(180m, "m/min", "Empty spreader"), Obs(180m, "m/min", " Empty spreader ")];
+        Assert.False(SourceConflictRule.IsConflict(obs));
+        Assert.Equal(1, SourceConflictRule.DistinctValues(obs));
+        Assert.False(SourceConflictRule.IsConflict([.. obs, Obs(180m, "m/min", null)])); // a blank third source joins the stated condition
+    }
+
+    [Fact]
+    public void Equal_value_and_unit_with_two_different_non_blank_conditions_are_a_conflict()
+    {
+        ParameterObservation[] obs = [Obs(5m, "min", "0 to 80 degrees"), Obs(5m, "min", "single, <= 5 min")];
+        Assert.True(SourceConflictRule.IsConflict(obs));
+        Assert.Equal(2, SourceConflictRule.DistinctValues(obs));
+        Assert.True(SourceConflictRule.IsConflict([.. obs, Obs(5m, "min", null)])); // a blank source does not reconcile them
+        Assert.True(SourceConflictRule.IsConflict([Obs(5m, "min", "Empty spreader"), Obs(5m, "min", "empty spreader")])); // compared as recorded
+    }
 
     [Fact]
     public void Numbers_compare_by_value_not_by_scale() =>

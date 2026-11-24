@@ -230,7 +230,7 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
             {
                 var val = values.FirstOrDefault(v => v.ParameterCode == d.Code && v.ScopeType == "equipment") ?? values.FirstOrDefault(v => v.ParameterCode == d.Code);
                 var obs = observations.Where(o => o.ParameterCode == d.Code).ToList();
-                var conflict = SourceConflictRule.IsConflict(obs); // D-369: equal value and unit agree, also with one blank condition
+                var conflict = SourceConflictRule.IsConflict(obs); // D-380: equal value and unit agree with the same or a blank condition
                 var chosen = !conflict ? SourceConflictRule.Representative(obs) : null;
                 return new { code = d.Code, label = d.Label, value = val is not null ? (object?)val.NumericValue ?? val.TextValue : (object?)chosen?.NumericValue ?? chosen?.TextValue, unit = val?.Unit ?? chosen?.Unit ?? d.Unit, condition = val?.Condition ?? chosen?.Condition ?? d.Condition, verification = val?.Basis ?? (conflict ? "conflictingSources" : chosen?.Verification), sourceNote = val?.SourceNote, observations = obs.Select(o => new { value = (object?)o.NumericValue ?? o.TextValue, unit = o.Unit, condition = o.Condition, verification = o.Verification, drawingNumber = o.DrawingNumber, pdfPage = o.PdfPage }) };
             }).ToList();

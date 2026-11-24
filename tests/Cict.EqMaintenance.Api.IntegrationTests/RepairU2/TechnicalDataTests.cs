@@ -2,6 +2,8 @@ using System.Net;
 using System.Text.Json;
 using Cict.EqMaintenance.Api.IntegrationTests.P07;
 using Cict.EqMaintenance.Domain.Access;
+using Cict.EqMaintenance.Domain.Common;
+using Cict.EqMaintenance.Domain.Parameters;
 using Xunit;
 
 using HttpApi = Cict.EqMaintenance.Api.IntegrationTests.P06.Api;
@@ -97,8 +99,8 @@ public class TechnicalDataTests(P07Database db) : IClassFixture<P07Database>
     }
 
     /// <summary>
-    /// D-369 (user decision U2 Q1, supersedes the stricter D-363 rule): observations with equal value and unit agree although only one
-    /// states a condition (the drawing family's J526A00 sheet vs the component reference); only differing values or units are an Admin-only
+    /// D-369 as narrowed by D-380 (user decisions of 24 November 2026): observations with equal value and unit agree although only one
+    /// states a condition (the drawing family's J526A00 sheet vs the component reference); differing values or units are an Admin-only
     /// conflict. The same rule holds in EQ Jobs > Technical data, Admin > Specifications and the crane Technical panel.
     /// </summary>
     [Fact]
@@ -150,5 +152,117 @@ public class TechnicalDataTests(P07Database db) : IClassFixture<P07Database>
         Assert.Equal(2, recorded.Body.GetProperty("item").GetProperty("observations").GetArrayLength()); // both source observations kept
         var (s, b, _) = await w.Api.Post($"{A}/eq/technical-data/values", new { modelId = model, parameterCode = "gantry-speed", value = "46", sourceNote = (string?)null, reason = "Try to decide (synthetic)", expectedCurrentValueId = (Guid?)null });
         Assert.Equal(HttpStatusCode.Conflict, s); Assert.Equal("source_conflict", HttpApi.Code(b));
+    }
+
+    /// <summary>
+    /// D-380 (user decision of 24 November 2026, narrowing D-369) on the imported reference data: the three known one-blank-condition cases
+    /// stay agreeing and the reference conflicts are exactly the differing values (gantry speed, MH service crane, trolley motor power).
+    /// </summary>
+    [Fact]
+    public async Task Reference_data_keeps_the_known_agreeing_cases_and_exactly_the_differing_value_conflicts()
+    {
+        db.RequireDb();
+        var w = await Work.StartAsync(db, role: EqRoles.EqTeam);
+        using var host = w.Factory;
+        var data = await w.Api.Ok(w.Api.Get($"{A}/eq/technical-data"));
+        var model = data.GetProperty("model").GetProperty("id").GetGuid();
+        static bool Reference(JsonElement i) => !i.GetProperty("code").GetString()!.StartsWith("u2d-", StringComparison.Ordinal);
+        var reference = data.GetProperty("items").EnumerateArray().Where(Reference).ToList();
+        var multi = reference.Where(i => i.GetProperty("observations").GetArrayLength() >= 2).ToList();
+        string[] conflicts = ["gantry-speed", "mh-service-crane-capacity", "trolley-motor-power"];
+        Assert.Equal(conflicts, reference.Where(i => i.GetProperty("conflict").GetBoolean()).Select(i => i.GetProperty("code").GetString()!).Order(StringComparer.Ordinal));
+        Assert.Equal(12, multi.Count);                                              // parameters with two or more source observations
+        Assert.Equal(9, multi.Count(i => !i.GetProperty("conflict").GetBoolean())); // of which agreeing
+        string[] oneBlank = ["boom-hoisting-time", "hoist-speed-65t", "hoist-speed-empty"];
+        Assert.Equal(oneBlank, multi.Where(i => i.GetProperty("observations").EnumerateArray().Any(o => o.GetProperty("condition").ValueKind == JsonValueKind.String))
+            .Select(i => i.GetProperty("code").GetString()!).Order(StringComparer.Ordinal));
+        foreach (var code in oneBlank) Assert.False(Item(data, code).GetProperty("conflict").GetBoolean(), code);
+
+        var spec = (await w.Api.Ok(w.Api.Get($"{A}/equipment-models/{model}/parameters"))).GetProperty("items").EnumerateArray().Where(Reference).ToList();
+        Assert.Equal(conflicts, spec.Where(i => i.GetProperty("conflict").GetBoolean()).Select(i => i.GetProperty("code").GetString()!).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// D-380 edge cases on synthetic observations in the disposable database: one blank condition, both blank and the same non-blank
+    /// condition agree; two different non-blank conditions and a differing value or unit are a conflict. EQ Jobs > Technical data,
+    /// Admin > Specifications and the crane Technical panel agree; EQ Jobs refuses a conflict (also for Admin) and the Admin source-conflict
+    /// decision records it as a resolved conflict.
+    /// </summary>
+    [Fact]
+    public async Task Condition_edge_cases_follow_the_narrowed_rule_in_Jobs_Admin_and_the_crane_panel()
+    {
+        db.RequireDb();
+        var w = await Work.StartAsync(db, role: EqRoles.EqTeam);
+        using var host = w.Factory;
+        var model = (await w.Api.Ok(w.Api.Get($"{A}/eq/technical-data"))).GetProperty("model").GetProperty("id").GetGuid();
+        (string Code, bool Conflict, (decimal V, string U, string? C)[] Obs)[] cases =
+        [
+            ("u2d-one-blank", false, [(75m, "m/min", "65 t under spreader"), (75m, "m/min", null)]),
+            ("u2d-both-blank", false, [(45m, "m", null), (45m, "m", null)]),
+            ("u2d-same-condition", false, [(180m, "m/min", "Empty spreader"), (180m, "m/min", "Empty spreader")]),
+            ("u2d-different-conditions", true, [(5m, "min", "0 to 80 degrees"), (5m, "min", "single, <= 5 min")]),
+            ("u2d-different-value", true, [(46m, "m/min", null), (45.5m, "m/min", null)]),
+            ("u2d-different-unit", true, [(75m, "m/min", "65 t under spreader"), (75m, "m/s", "65 t under spreader")]),
+        ];
+        await using (var ctx = db.NewContext()) // test setup only: synthetic source observations of the drawing family
+        {
+            var sort = 90_000;
+            foreach (var (code, _, obs) in cases)
+            {
+                ctx.ParameterDefinitions.Add(new ParameterDefinition
+                {
+                    Code = code, Label = "Repair-U2d " + code + " (synthetic)", Unit = obs[0].U, DataType = "number", Stage1Use = "technical", SortOrder = sort += 10,
+                    Origin = DataOrigins.Admin, EquipmentModelId = model,
+                });
+                foreach (var (v, u, c) in obs)
+                    ctx.ParameterObservations.Add(new ParameterObservation
+                    {
+                        Id = Guid.CreateVersion7(), ParameterCode = code, EquipmentModelId = model, NumericValue = v, Unit = u, Condition = c, DrawingNumber = "SYN-U2D", PdfPage = 1,
+                        Verification = "visually_read_from_drawing", ObservationKey = "u2d-" + Guid.NewGuid().ToString("N"), ObservedBy = DataOrigins.Admin, RecordedUtc = DateTime.UtcNow,
+                    });
+            }
+            await ctx.SaveChangesAsync();
+        }
+
+        var jobs = await w.Api.Ok(w.Api.Get($"{A}/eq/technical-data"));
+        var spec = (await w.Api.Ok(w.Api.Get($"{A}/equipment-models/{model}/parameters"))).GetProperty("items").EnumerateArray().ToList();
+        var qc = await db.EquipmentIdAsync("SYN-QC01");
+        var panel = (await w.Api.Ok(w.Api.Get($"{A}/equipment/{qc}/current-state/technical?scope=equipment"))).GetProperty("parameters").EnumerateArray().ToList();
+        foreach (var (code, conflict, obs) in cases)
+        {
+            var basis = conflict ? "unresolvedConflict" : "singleObservation";
+            var item = Item(jobs, code);
+            Assert.Equal(conflict, item.GetProperty("conflict").GetBoolean());
+            Assert.Equal(basis, item.GetProperty("effective").GetProperty("basis").GetString());
+            Assert.Equal(obs.Length, item.GetProperty("observations").GetArrayLength()); // every source observation stays listed
+            var row = spec.Single(i => i.GetProperty("code").GetString() == code);
+            Assert.Equal(conflict, row.GetProperty("conflict").GetBoolean());
+            Assert.Equal(basis, row.GetProperty("effective").GetProperty("basis").GetString());
+            var p = panel.Single(i => i.GetProperty("code").GetString() == code);
+            Assert.Equal(conflict, p.GetProperty("verification").GetString() == "conflictingSources");
+            if (conflict) Assert.Equal(JsonValueKind.Null, p.GetProperty("value").ValueKind);
+            else Assert.Equal(obs[0].V, p.GetProperty("value").GetDecimal());
+        }
+        Assert.Equal("65 t under spreader", spec.Single(i => i.GetProperty("code").GetString() == "u2d-one-blank").GetProperty("effective").GetProperty("condition").GetString());
+
+        // EQ Jobs records an agreeing parameter and refuses every conflict, also for Admin.
+        var admin = await db.AddUserAsync(EqRoles.Admin);
+        var recorded = await w.Api.Post($"{A}/eq/technical-data/values", new { modelId = model, parameterCode = "u2d-same-condition", value = "180", sourceNote = (string?)null, reason = "Confirmed (synthetic)", expectedCurrentValueId = (Guid?)null });
+        Assert.Equal(HttpStatusCode.Created, recorded.Status);
+        foreach (var code in new[] { "u2d-different-conditions", "u2d-different-value", "u2d-different-unit" })
+            foreach (var user in new[] { w.Api.User, admin })
+            {
+                var (s, b, _) = await w.Api.Post($"{A}/eq/technical-data/values", new { modelId = model, parameterCode = code, value = "5", sourceNote = (string?)null, reason = "Try to decide (synthetic)", expectedCurrentValueId = (Guid?)null }, asUser: user);
+                Assert.Equal(HttpStatusCode.Conflict, s); Assert.Equal("source_conflict", HttpApi.Code(b));
+            }
+        Assert.Equal(0, await db.ScalarAsync("SELECT COUNT(*) FROM eq.ParameterValue WHERE ParameterCode = 'u2d-different-conditions'"));
+
+        // The Admin source-conflict decision records the chosen condition as a resolved conflict; the observations stay.
+        var decided = await w.Api.Ok(w.Api.Post($"{A}/admin/parameters/values", new { parameterCode = "u2d-different-conditions", scopeType = "equipmentModel", scopeId = model, numericValue = 5, unit = "min", condition = "0 to 80 degrees", reason = "Boom sheet governs (synthetic test decision)" }, asUser: admin));
+        Assert.Equal("resolvedConflict", decided.GetProperty("basis").GetString());
+        var after = (await w.Api.Ok(w.Api.Get($"{A}/equipment-models/{model}/parameters"))).GetProperty("items").EnumerateArray().Single(i => i.GetProperty("code").GetString() == "u2d-different-conditions");
+        Assert.Equal("modelValue", after.GetProperty("effective").GetProperty("basis").GetString());
+        Assert.Equal("0 to 80 degrees", after.GetProperty("effective").GetProperty("condition").GetString());
+        Assert.Equal(2, after.GetProperty("observations").GetArrayLength());
     }
 }

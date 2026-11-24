@@ -28,8 +28,9 @@ const refText = (o: Observation) => {
 /**
  * EQ Jobs > Technical data (U2-C02; U1-approved 2026-11-21 addition, D-245; D-353): the model family's specification register with
  * source observations. Admin and EQ Team record a value with a reason and an optional source; the original observations stay
- * beside it and earlier values keep their actor and time. Parameters whose source observations differ in value or unit are an Admin
- * decision (D-217; observations with equal value and unit agree even when only one states a condition, D-369) and definitions stay in
+ * beside it and earlier values keep their actor and time. Parameters whose source observations differ in value or unit, or state two
+ * different non-blank conditions, are an Admin decision (D-217; equal value and unit agree with the same or a blank condition, D-380)
+ * and definitions stay in
  * Admin (D-152). Admin gets "Resolve..." / "Revise decision" on such a conflict here, which records the existing Admin decision
  * (POST /admin/parameters/values, admin.access; Repair-U2c F5, prototype views-admin.js parametersSection). Management and other readers
  * see the same table without actions.

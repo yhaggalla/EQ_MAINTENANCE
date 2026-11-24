@@ -52,10 +52,11 @@ public sealed class ParameterObservationSource
 }
 
 /// <summary>
-/// Source-conflict rule shared by Admin > Specifications, EQ Jobs > Technical data and the crane Technical panel (D-369, user decision
-/// U2 Q1 of 24 November 2026, superseding the stricter D-363 rule): observations agree when their value and unit are equal, also when
-/// one states a condition and the other is blank (as in the U1 prototype); only differing values or units are a formal source conflict
-/// that Admin decides (D-217). Condition text stays on each observation.
+/// Source-conflict rule shared by Admin > Specifications, EQ Jobs > Technical data and the crane Technical panel (D-380, user decision
+/// of 24 November 2026 narrowing D-369, which superseded the stricter D-363 rule): observations agree when their value and unit are equal
+/// and their conditions do not contradict, that is when they state the same condition or a blank condition (as in the U1 prototype).
+/// Equal value and unit with two different non-blank conditions, and differing values or units, are a formal source conflict that Admin
+/// decides (D-217). Condition text stays on each observation.
 /// </summary>
 public static class SourceConflictRule
 {
@@ -63,9 +64,16 @@ public static class SourceConflictRule
     public static string? ValueKey(decimal? numeric, string? text) =>
         numeric is { } d ? d.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture) : text;
 
-    /// <summary>Number of distinct (value, unit) pairs among the observations; 0 = none, 1 = agreeing, 2 or more = conflict.</summary>
+    /// <summary>The condition as compared: trimmed text as recorded (ordinal); blank or missing = null, which joins any stated condition.</summary>
+    public static string? ConditionKey(string? condition) => string.IsNullOrWhiteSpace(condition) ? null : condition.Trim();
+
+    /// <summary>
+    /// Number of distinct source readings: per (value, unit) pair, the number of distinct non-blank conditions, at least one (a blank
+    /// condition joins the stated one). 0 = none, 1 = agreeing, 2 or more = conflict (D-380).
+    /// </summary>
     public static int DistinctValues(IEnumerable<ParameterObservation> observations) =>
-        observations.Select(o => (ValueKey(o.NumericValue, o.TextValue), o.Unit)).Distinct().Count();
+        observations.GroupBy(o => (ValueKey(o.NumericValue, o.TextValue), o.Unit))
+            .Sum(g => Math.Max(1, g.Select(o => ConditionKey(o.Condition)).OfType<string>().Distinct(StringComparer.Ordinal).Count()));
 
     public static bool IsConflict(IEnumerable<ParameterObservation> observations) => DistinctValues(observations) > 1;
 
