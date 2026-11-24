@@ -1,0 +1,52 @@
+{
+  "started": "2026-11-24T19:01:43.026Z",
+  "checks": [
+    {
+      "id": "D-spare-update",
+      "name": "Update condition: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "found": true,
+        "s0": {
+          "open": [
+            "Update condition - Main hoist high-speed brake B (SYN-QC01)"
+          ],
+          "focusDialog": "Update condition - Main hoist high-speed brake B (SYN-QC01)",
+          "focusOpener": false
+        },
+        "s1": {
+          "open": [],
+          "focusDialog": null,
+          "focusOpener": true
+        },
+        "s2": {
+          "open": [
+            "Update condition - Main hoist high-speed brake B (SYN-QC01)"
+          ],
+          "focusDialog": "Update condition - Main hoist high-speed brake B (SYN-QC01)",
+          "focusOpener": false
+        },
+        "s3": {
+          "open": [],
+          "focusDialog": null,
+          "focusOpener": true
+        }
+      }
+    },
+    {
+      "id": "ERR",
+      "name": "No page errors",
+      "status": "PASS",
+      "actual": []
+    }
+  ],
+  "pageErrors": [],
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "summary": {
+    "pass": 2,
+    "fail": 0
+  }
+}

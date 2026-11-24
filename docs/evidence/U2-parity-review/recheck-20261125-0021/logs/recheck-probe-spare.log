@@ -1,0 +1,3 @@
+PASS D-spare-update Update condition: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again :: {"found":true,"s0":{"open":["Update condition - Main hoist high-speed brake B (SYN-QC01)"],"focusDialog":"Update condition - Main hoist high-speed brake B (SYN-QC01)","focusOpener":false},"s1":{"open":[],"focusDialog":null,"focusOpener":true},"s2":{"open":["Update condition - Main hoist high-speed brake B (SYN-QC01)"],"focusDialog":"Update condition - Main hoist high-speed brake B (SYN-QC01)","foc
+PASS ERR No page errors :: []
+{"pass":2,"fail":0} cleanup {"dropped":true,"storageRemoved":true}

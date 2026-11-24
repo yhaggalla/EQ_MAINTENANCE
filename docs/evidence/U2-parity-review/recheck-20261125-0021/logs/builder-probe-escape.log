@@ -1,0 +1,23 @@
+PASS ADD-open Add special job opens with a real click
+PASS ADD-esc1 Escape 1: guard shown (sibling of the form), Keep editing focused, form still open
+PASS ADD-esc2 Escape 2: back to the form, input kept
+PASS ADD-esc3 Escape 3: guard shown again (no bypass), form still open
+PASS ADD-esc4 Escape 4: back to the form, input kept
+PASS ADD-rapid Rapid Escape x10: still the form with the input, no guard left open
+PASS ADD-discard Discard changes closes the form and the guard
+PASS ADD-reopen Add special job opens again afterwards
+PASS ADD-pristine Pristine form closes on one Escape without the guard; focus back on Add special job
+PASS EDIT-open Edit opens with a real click
+PASS EDIT-esc1 Escape 1: guard shown (sibling of the form), Keep editing focused, form still open
+PASS EDIT-esc2 Escape 2: back to the form, input kept
+PASS EDIT-esc3 Escape 3: guard shown again (no bypass), form still open
+PASS EDIT-esc4 Escape 4: back to the form, input kept
+PASS EDIT-rapid Rapid Escape x10: still the form with the input, no guard left open
+PASS EDIT-discard Discard changes closes the form and the guard
+PASS EDIT-reopen Edit opens again afterwards
+PASS EDIT-pristine Pristine form closes on one Escape without the guard; focus back on Edit
+PASS OTHER-open Job "Cancel..." dialog opens with a real click
+PASS OTHER-esc Escape closes it (no guard on this dialog, as before) and focus returns to Cancel...
+PASS OTHER-reopen "Cancel..." opens again after Escape
+PASS ERR No page errors during the app run
+{"pass":22,"fail":0} cleanup {"dropped":true,"storageRemoved":true}

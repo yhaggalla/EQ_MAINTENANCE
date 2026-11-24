@@ -1,0 +1,70 @@
+PASS ADD-0 Opener present
+PASS ADD-open Real click opens the form
+PASS ADD-esc1 Escape 1: guard shown (modal, child of body, not nested), Keep editing focused, form still open
+PASS ADD-esc2 Escape 2: back to the form, typed input kept, focus inside the form
+PASS ADD-esc3 Escape 3: guard shown again; the form did not close past the guard
+PASS ADD-esc4 Escape 4: back to the form, input kept
+PASS ADD-rapid Rapid Escape x9 (odd): guard shown, form still open with input
+PASS ADD-a11y Guard: Tab reaches Discard changes, Shift+Tab returns to Keep editing; AX role dialog named "Discard unsaved changes?" (modal); unique ids
+PASS ADD-inert Form behind the guard is inert to a real click (guard stays, focus not in the form)
+PASS ADD-keep Keep editing (real click) closes the guard and returns to the form with input
+PASS ADD-cancelbtn Form Cancel button (real click) shows the guard
+PASS ADD-enter Enter on the focused Keep editing returns to the form
+PASS ADD-xbtn Close (x) button (real click) shows the guard
+PASS ADD-discard Discard changes closes guard and form; focus returns to the opener
+PASS ADD-reopen The opener opens the form again (fresh, no guard)
+PASS ADD-pristine Pristine form closes on one Escape (no guard); focus back on the opener
+PASS ADD-reopen2 And opens again
+PASS EDIT-0 Opener present
+PASS EDIT-open Real click opens the form
+PASS EDIT-esc1 Escape 1: guard shown (modal, child of body, not nested), Keep editing focused, form still open
+PASS EDIT-esc2 Escape 2: back to the form, typed input kept, focus inside the form
+PASS EDIT-esc3 Escape 3: guard shown again; the form did not close past the guard
+PASS EDIT-esc4 Escape 4: back to the form, input kept
+PASS EDIT-rapid Rapid Escape x9 (odd): guard shown, form still open with input
+PASS EDIT-a11y Guard: Tab reaches Discard changes, Shift+Tab returns to Keep editing; AX role dialog named "Discard unsaved changes?" (modal); unique ids
+PASS EDIT-inert Form behind the guard is inert to a real click (guard stays, focus not in the form)
+PASS EDIT-keep Keep editing (real click) closes the guard and returns to the form with input
+PASS EDIT-cancelbtn Form Cancel button (real click) shows the guard
+PASS EDIT-enter Enter on the focused Keep editing returns to the form
+PASS EDIT-xbtn Close (x) button (real click) shows the guard
+PASS EDIT-discard Discard changes closes guard and form; focus returns to the opener
+PASS EDIT-reopen The opener opens the form again (fresh, no guard)
+PASS EDIT-pristine Pristine form closes on one Escape (no guard); focus back on the opener
+PASS EDIT-reopen2 And opens again
+PASS ADD-EQPAGE-0 Opener present
+PASS ADD-EQPAGE-open Real click opens the form
+PASS ADD-EQPAGE-esc1 Escape 1: guard shown (modal, child of body, not nested), Keep editing focused, form still open
+PASS ADD-EQPAGE-esc2 Escape 2: back to the form, typed input kept, focus inside the form
+PASS ADD-EQPAGE-esc3 Escape 3: guard shown again; the form did not close past the guard
+PASS ADD-EQPAGE-esc4 Escape 4: back to the form, input kept
+PASS ADD-EQPAGE-rapid Rapid Escape x9 (odd): guard shown, form still open with input
+PASS ADD-EQPAGE-a11y Guard: Tab reaches Discard changes, Shift+Tab returns to Keep editing; AX role dialog named "Discard unsaved changes?" (modal); unique ids
+PASS ADD-EQPAGE-inert Form behind the guard is inert to a real click (guard stays, focus not in the form)
+PASS ADD-EQPAGE-keep Keep editing (real click) closes the guard and returns to the form with input
+PASS ADD-EQPAGE-cancelbtn Form Cancel button (real click) shows the guard
+PASS ADD-EQPAGE-enter Enter on the focused Keep editing returns to the form
+PASS ADD-EQPAGE-xbtn Close (x) button (real click) shows the guard
+PASS ADD-EQPAGE-discard Discard changes closes guard and form; focus returns to the opener
+PASS ADD-EQPAGE-reopen The opener opens the form again (fresh, no guard)
+PASS ADD-EQPAGE-pristine Pristine form closes on one Escape (no guard); focus back on the opener
+PASS ADD-EQPAGE-reopen2 And opens again
+PASS D-cancel Cancel EQJ-2026-000001: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again
+PASS D-progress Update progress: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again
+PASS D-reopen Reopen: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again
+PASS D-correct Admin correction: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again
+PASS D-spare-add Add spare part: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again
+FAIL D-spare-update Update condition: opener found :: {"route":"/eq/jobs/spare-parts"}
+PASS D-status Update status: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again
+PASS D-status-eqpage Update status: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again
+PASS D-tech-value : real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again
+PASS D-tech-resolve Resolve source conflict: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again
+PASS D-assoc Verify model association: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again
+PASS D-retire Retire: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again
+PASS D-fac-update Update progress: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again
+PASS D-fac-hold Put on hold: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again
+PASS D-fac-add Add FAC job: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again
+PASS D-fac-add-onetime Add one-time job: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again
+PASS D-fac-edit Edit job: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again
+PASS ERR No page errors during the run
+{"pass":68,"fail":1} cleanup {"dropped":true,"storageRemoved":true}

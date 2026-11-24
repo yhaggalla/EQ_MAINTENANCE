@@ -1,0 +1,2864 @@
+{
+  "started": "2026-11-24T18:56:20.433Z",
+  "checks": [
+    {
+      "id": "ADD-0",
+      "name": "Opener present",
+      "status": "PASS",
+      "actual": null
+    },
+    {
+      "id": "ADD-open",
+      "name": "Real click opens the form",
+      "status": "PASS",
+      "actual": [
+        "Add special job"
+      ]
+    },
+    {
+      "id": "ADD-esc1",
+      "name": "Escape 1: guard shown (modal, child of body, not nested), Keep editing focused, form still open",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Keep editing",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-esc2",
+      "name": "Escape 2: back to the form, typed input kept, focus inside the form",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job"
+        ],
+        "focus": "jf-title",
+        "focusDialog": "Add special job",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-esc3",
+      "name": "Escape 3: guard shown again; the form did not close past the guard",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Keep editing",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-esc4",
+      "name": "Escape 4: back to the form, input kept",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job"
+        ],
+        "focus": "jf-title",
+        "focusDialog": "Add special job",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-rapid",
+      "name": "Rapid Escape x9 (odd): guard shown, form still open with input",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Keep editing",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-a11y",
+      "name": "Guard: Tab reaches Discard changes, Shift+Tab returns to Keep editing; AX role dialog named \"Discard unsaved changes?\" (modal); unique ids",
+      "status": "PASS",
+      "actual": {
+        "tab": "Discard changes",
+        "shiftTab": "Keep editing",
+        "ax": [
+          {
+            "name": "Discard unsaved changes?",
+            "modal": true
+          }
+        ],
+        "ids": {
+          "discard": 1,
+          "form": 1,
+          "labelledBy": [
+            [
+              "job-form-title",
+              "Add special job"
+            ],
+            [
+              "discard-title",
+              "Discard unsaved changes?"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "ADD-inert",
+      "name": "Form behind the guard is inert to a real click (guard stays, focus not in the form)",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Discard unsaved changes?You have entered data that has not b",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-keep",
+      "name": "Keep editing (real click) closes the guard and returns to the form with input",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job"
+        ],
+        "focus": "jf-title",
+        "focusDialog": "Add special job",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-cancelbtn",
+      "name": "Form Cancel button (real click) shows the guard",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Keep editing",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-enter",
+      "name": "Enter on the focused Keep editing returns to the form",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job"
+        ],
+        "focus": "Cancel",
+        "focusDialog": "Add special job",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-xbtn",
+      "name": "Close (x) button (real click) shows the guard",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Keep editing",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-discard",
+      "name": "Discard changes closes guard and form; focus returns to the opener",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [],
+        "open": [],
+        "focus": "Add special job",
+        "focusDialog": null,
+        "focusOpener": true,
+        "title": null
+      }
+    },
+    {
+      "id": "ADD-reopen",
+      "name": "The opener opens the form again (fresh, no guard)",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job"
+        ],
+        "focus": "Choose EQ typeQCRTGES",
+        "focusDialog": "Add special job",
+        "focusOpener": false,
+        "title": ""
+      }
+    },
+    {
+      "id": "ADD-pristine",
+      "name": "Pristine form closes on one Escape (no guard); focus back on the opener",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [],
+        "open": [],
+        "focus": "Add special job",
+        "focusDialog": null,
+        "focusOpener": true,
+        "title": null
+      }
+    },
+    {
+      "id": "ADD-reopen2",
+      "name": "And opens again",
+      "status": "PASS",
+      "actual": [
+        "Add special job"
+      ]
+    },
+    {
+      "id": "EDIT-0",
+      "name": "Opener present",
+      "status": "PASS",
+      "actual": null
+    },
+    {
+      "id": "EDIT-open",
+      "name": "Real click opens the form",
+      "status": "PASS",
+      "actual": [
+        "Edit job EQJ-2026-000001"
+      ]
+    },
+    {
+      "id": "EDIT-esc1",
+      "name": "Escape 1: guard shown (modal, child of body, not nested), Keep editing focused, form still open",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Edit job EQJ-2026-000001",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Keep editing",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Synthetic recheck job edited"
+      }
+    },
+    {
+      "id": "EDIT-esc2",
+      "name": "Escape 2: back to the form, typed input kept, focus inside the form",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Edit job EQJ-2026-000001"
+        ],
+        "focus": "jf-title",
+        "focusDialog": "Edit job EQJ-2026-000001",
+        "focusOpener": false,
+        "title": "Synthetic recheck job edited"
+      }
+    },
+    {
+      "id": "EDIT-esc3",
+      "name": "Escape 3: guard shown again; the form did not close past the guard",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Edit job EQJ-2026-000001",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Keep editing",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Synthetic recheck job edited"
+      }
+    },
+    {
+      "id": "EDIT-esc4",
+      "name": "Escape 4: back to the form, input kept",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Edit job EQJ-2026-000001"
+        ],
+        "focus": "jf-title",
+        "focusDialog": "Edit job EQJ-2026-000001",
+        "focusOpener": false,
+        "title": "Synthetic recheck job edited"
+      }
+    },
+    {
+      "id": "EDIT-rapid",
+      "name": "Rapid Escape x9 (odd): guard shown, form still open with input",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Edit job EQJ-2026-000001",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Keep editing",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Synthetic recheck job edited"
+      }
+    },
+    {
+      "id": "EDIT-a11y",
+      "name": "Guard: Tab reaches Discard changes, Shift+Tab returns to Keep editing; AX role dialog named \"Discard unsaved changes?\" (modal); unique ids",
+      "status": "PASS",
+      "actual": {
+        "tab": "Discard changes",
+        "shiftTab": "Keep editing",
+        "ax": [
+          {
+            "name": "Discard unsaved changes?",
+            "modal": true
+          }
+        ],
+        "ids": {
+          "discard": 1,
+          "form": 1,
+          "labelledBy": [
+            [
+              "job-form-title",
+              "Edit job EQJ-2026-000001"
+            ],
+            [
+              "discard-title",
+              "Discard unsaved changes?"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "EDIT-inert",
+      "name": "Form behind the guard is inert to a real click (guard stays, focus not in the form)",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Edit job EQJ-2026-000001",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Discard unsaved changes?You have entered data that has not b",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Synthetic recheck job edited"
+      }
+    },
+    {
+      "id": "EDIT-keep",
+      "name": "Keep editing (real click) closes the guard and returns to the form with input",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Edit job EQJ-2026-000001"
+        ],
+        "focus": "jf-title",
+        "focusDialog": "Edit job EQJ-2026-000001",
+        "focusOpener": false,
+        "title": "Synthetic recheck job edited"
+      }
+    },
+    {
+      "id": "EDIT-cancelbtn",
+      "name": "Form Cancel button (real click) shows the guard",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Edit job EQJ-2026-000001",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Keep editing",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Synthetic recheck job edited"
+      }
+    },
+    {
+      "id": "EDIT-enter",
+      "name": "Enter on the focused Keep editing returns to the form",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Edit job EQJ-2026-000001"
+        ],
+        "focus": "Cancel",
+        "focusDialog": "Edit job EQJ-2026-000001",
+        "focusOpener": false,
+        "title": "Synthetic recheck job edited"
+      }
+    },
+    {
+      "id": "EDIT-xbtn",
+      "name": "Close (x) button (real click) shows the guard",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Edit job EQJ-2026-000001",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Keep editing",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Synthetic recheck job edited"
+      }
+    },
+    {
+      "id": "EDIT-discard",
+      "name": "Discard changes closes guard and form; focus returns to the opener",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [],
+        "open": [],
+        "focus": "Edit",
+        "focusDialog": null,
+        "focusOpener": true,
+        "title": null
+      }
+    },
+    {
+      "id": "EDIT-reopen",
+      "name": "The opener opens the form again (fresh, no guard)",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Edit job EQJ-2026-000001",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Edit job EQJ-2026-000001"
+        ],
+        "focus": "jf-kind-repair",
+        "focusDialog": "Edit job EQJ-2026-000001",
+        "focusOpener": false,
+        "title": "Synthetic recheck job"
+      }
+    },
+    {
+      "id": "EDIT-pristine",
+      "name": "Pristine form closes on one Escape (no guard); focus back on the opener",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [],
+        "open": [],
+        "focus": "Edit",
+        "focusDialog": null,
+        "focusOpener": true,
+        "title": null
+      }
+    },
+    {
+      "id": "EDIT-reopen2",
+      "name": "And opens again",
+      "status": "PASS",
+      "actual": [
+        "Edit job EQJ-2026-000001"
+      ]
+    },
+    {
+      "id": "ADD-EQPAGE-0",
+      "name": "Opener present",
+      "status": "PASS",
+      "actual": null
+    },
+    {
+      "id": "ADD-EQPAGE-open",
+      "name": "Real click opens the form",
+      "status": "PASS",
+      "actual": [
+        "Add special job"
+      ]
+    },
+    {
+      "id": "ADD-EQPAGE-esc1",
+      "name": "Escape 1: guard shown (modal, child of body, not nested), Keep editing focused, form still open",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Keep editing",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-EQPAGE-esc2",
+      "name": "Escape 2: back to the form, typed input kept, focus inside the form",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job"
+        ],
+        "focus": "jf-title",
+        "focusDialog": "Add special job",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-EQPAGE-esc3",
+      "name": "Escape 3: guard shown again; the form did not close past the guard",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Keep editing",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-EQPAGE-esc4",
+      "name": "Escape 4: back to the form, input kept",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job"
+        ],
+        "focus": "jf-title",
+        "focusDialog": "Add special job",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-EQPAGE-rapid",
+      "name": "Rapid Escape x9 (odd): guard shown, form still open with input",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Keep editing",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-EQPAGE-a11y",
+      "name": "Guard: Tab reaches Discard changes, Shift+Tab returns to Keep editing; AX role dialog named \"Discard unsaved changes?\" (modal); unique ids",
+      "status": "PASS",
+      "actual": {
+        "tab": "Discard changes",
+        "shiftTab": "Keep editing",
+        "ax": [
+          {
+            "name": "Discard unsaved changes?",
+            "modal": true
+          }
+        ],
+        "ids": {
+          "discard": 1,
+          "form": 1,
+          "labelledBy": [
+            [
+              "job-form-title",
+              "Add special job"
+            ],
+            [
+              "discard-title",
+              "Discard unsaved changes?"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "ADD-EQPAGE-inert",
+      "name": "Form behind the guard is inert to a real click (guard stays, focus not in the form)",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Discard unsaved changes?You have entered data that has not b",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-EQPAGE-keep",
+      "name": "Keep editing (real click) closes the guard and returns to the form with input",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job"
+        ],
+        "focus": "jf-title",
+        "focusDialog": "Add special job",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-EQPAGE-cancelbtn",
+      "name": "Form Cancel button (real click) shows the guard",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Keep editing",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-EQPAGE-enter",
+      "name": "Enter on the focused Keep editing returns to the form",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job"
+        ],
+        "focus": "Cancel",
+        "focusDialog": "Add special job",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-EQPAGE-xbtn",
+      "name": "Close (x) button (real click) shows the guard",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          },
+          {
+            "t": "Discard unsaved changes?",
+            "open": true,
+            "visible": true,
+            "parentIsBody": true,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job",
+          "Discard unsaved changes?"
+        ],
+        "focus": "Keep editing",
+        "focusDialog": "Discard unsaved changes?",
+        "focusOpener": false,
+        "title": "Draft"
+      }
+    },
+    {
+      "id": "ADD-EQPAGE-discard",
+      "name": "Discard changes closes guard and form; focus returns to the opener",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [],
+        "open": [],
+        "focus": "Add special job",
+        "focusDialog": null,
+        "focusOpener": true,
+        "title": null
+      }
+    },
+    {
+      "id": "ADD-EQPAGE-reopen",
+      "name": "The opener opens the form again (fresh, no guard)",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [
+          {
+            "t": "Add special job",
+            "open": true,
+            "visible": true,
+            "parentIsBody": false,
+            "nested": false,
+            "modal": true
+          }
+        ],
+        "open": [
+          "Add special job"
+        ],
+        "focus": "Choose EQ typeQCRTGES",
+        "focusDialog": "Add special job",
+        "focusOpener": false,
+        "title": ""
+      }
+    },
+    {
+      "id": "ADD-EQPAGE-pristine",
+      "name": "Pristine form closes on one Escape (no guard); focus back on the opener",
+      "status": "PASS",
+      "actual": {
+        "dialogs": [],
+        "open": [],
+        "focus": "Add special job",
+        "focusDialog": null,
+        "focusOpener": true,
+        "title": null
+      }
+    },
+    {
+      "id": "ADD-EQPAGE-reopen2",
+      "name": "And opens again",
+      "status": "PASS",
+      "actual": [
+        "Add special job"
+      ]
+    },
+    {
+      "id": "D-cancel",
+      "name": "Cancel EQJ-2026-000001: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "opened": [
+          "Cancel EQJ-2026-000001"
+        ],
+        "focusIn": "Cancel EQJ-2026-000001",
+        "afterEsc": [],
+        "focusAfter": "Cancel...",
+        "focusOpener": true,
+        "again": [
+          "Cancel EQJ-2026-000001"
+        ],
+        "afterEsc2": [],
+        "focusOpener2": true
+      }
+    },
+    {
+      "id": "D-progress",
+      "name": "Update progress: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "opened": [
+          "Update progress - EQJ-2026-000001"
+        ],
+        "focusIn": "Update progress - EQJ-2026-000001",
+        "afterEsc": [],
+        "focusAfter": "Update progress",
+        "focusOpener": true,
+        "again": [
+          "Update progress - EQJ-2026-000001"
+        ],
+        "afterEsc2": [],
+        "focusOpener2": true
+      }
+    },
+    {
+      "id": "D-reopen",
+      "name": "Reopen: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "opened": [
+          "Reopen EQJ-2026-000002"
+        ],
+        "focusIn": "Reopen EQJ-2026-000002",
+        "afterEsc": [],
+        "focusAfter": "Reopen (Admin)...",
+        "focusOpener": true,
+        "again": [
+          "Reopen EQJ-2026-000002"
+        ],
+        "afterEsc2": [],
+        "focusOpener2": true
+      }
+    },
+    {
+      "id": "D-correct",
+      "name": "Admin correction: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "opened": [
+          "Admin correction - EQJ-2026-000002"
+        ],
+        "focusIn": "Admin correction - EQJ-2026-000002",
+        "afterEsc": [],
+        "focusAfter": "Correct (Admin)...",
+        "focusOpener": true,
+        "again": [
+          "Admin correction - EQJ-2026-000002"
+        ],
+        "afterEsc2": [],
+        "focusOpener2": true
+      }
+    },
+    {
+      "id": "D-spare-add",
+      "name": "Add spare part: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "opened": [
+          "Add spare part"
+        ],
+        "focusIn": "Add spare part",
+        "afterEsc": [],
+        "focusAfter": "Add spare part",
+        "focusOpener": true,
+        "again": [
+          "Add spare part"
+        ],
+        "afterEsc2": [],
+        "focusOpener2": true
+      }
+    },
+    {
+      "id": "D-spare-update",
+      "name": "Update condition: opener found",
+      "status": "FAIL",
+      "actual": {
+        "route": "/eq/jobs/spare-parts"
+      }
+    },
+    {
+      "id": "D-status",
+      "name": "Update status: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "opened": [
+          "Update status - SYN-QC02"
+        ],
+        "focusIn": "Update status - SYN-QC02",
+        "afterEsc": [],
+        "focusAfter": "Update status of SYN-QC02",
+        "focusOpener": true,
+        "again": [
+          "Update status - SYN-QC02"
+        ],
+        "afterEsc2": [],
+        "focusOpener2": true
+      }
+    },
+    {
+      "id": "D-status-eqpage",
+      "name": "Update status: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "opened": [
+          "Update status - SYN-QC01"
+        ],
+        "focusIn": "Update status - SYN-QC01",
+        "afterEsc": [],
+        "focusAfter": "Update status",
+        "focusOpener": true,
+        "again": [
+          "Update status - SYN-QC01"
+        ],
+        "afterEsc2": [],
+        "focusOpener2": true
+      }
+    },
+    {
+      "id": "D-tech-value",
+      "name": ": real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "opened": [
+          "Set value - SWL under spreader"
+        ],
+        "focusIn": "Set value - SWL under spreader",
+        "afterEsc": [],
+        "focusAfter": "Adjust value of SWL under spreader",
+        "focusOpener": true,
+        "again": [
+          "Set value - SWL under spreader"
+        ],
+        "afterEsc2": [],
+        "focusOpener2": true
+      }
+    },
+    {
+      "id": "D-tech-resolve",
+      "name": "Resolve source conflict: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "opened": [
+          "Resolve source conflict - Trolley motor rating"
+        ],
+        "focusIn": "Resolve source conflict - Trolley motor rating",
+        "afterEsc": [],
+        "focusAfter": "Resolve... for Trolley motor rating",
+        "focusOpener": true,
+        "again": [
+          "Resolve source conflict - Trolley motor rating"
+        ],
+        "afterEsc2": [],
+        "focusOpener2": true
+      }
+    },
+    {
+      "id": "D-assoc",
+      "name": "Verify model association: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "opened": [
+          "Verify model association - SYN-QC03"
+        ],
+        "focusIn": "Verify model association - SYN-QC03",
+        "afterEsc": [],
+        "focusAfter": "Associate model... for SYN-QC03",
+        "focusOpener": true,
+        "again": [
+          "Verify model association - SYN-QC03"
+        ],
+        "afterEsc2": [],
+        "focusOpener2": true
+      }
+    },
+    {
+      "id": "D-retire",
+      "name": "Retire: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "opened": [
+          "Retire SYN-QC01"
+        ],
+        "focusIn": "Retire SYN-QC01",
+        "afterEsc": [],
+        "focusAfter": "Retire SYN-QC01",
+        "focusOpener": true,
+        "again": [
+          "Retire SYN-QC01"
+        ],
+        "afterEsc2": [],
+        "focusOpener2": true
+      }
+    },
+    {
+      "id": "D-fac-update",
+      "name": "Update progress: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "opened": [
+          "Update progress - Caisson joint Inspection"
+        ],
+        "focusIn": "Update progress - Caisson joint Inspection",
+        "afterEsc": [],
+        "focusAfter": "Update progress",
+        "focusOpener": true,
+        "again": [
+          "Update progress - Caisson joint Inspection"
+        ],
+        "afterEsc2": [],
+        "focusOpener2": true
+      }
+    },
+    {
+      "id": "D-fac-hold",
+      "name": "Put on hold: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "opened": [
+          "Put on hold - Caisson joint Inspection"
+        ],
+        "focusIn": "Put on hold - Caisson joint Inspection",
+        "afterEsc": [],
+        "focusAfter": "Hold",
+        "focusOpener": true,
+        "again": [
+          "Put on hold - Caisson joint Inspection"
+        ],
+        "afterEsc2": [],
+        "focusOpener2": true
+      }
+    },
+    {
+      "id": "D-fac-add",
+      "name": "Add FAC job: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "opened": [
+          "Add FAC job"
+        ],
+        "focusIn": "Add FAC job",
+        "afterEsc": [],
+        "focusAfter": "Add job",
+        "focusOpener": true,
+        "again": [
+          "Add FAC job"
+        ],
+        "afterEsc2": [],
+        "focusOpener2": true
+      }
+    },
+    {
+      "id": "D-fac-add-onetime",
+      "name": "Add one-time job: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "opened": [
+          "Add one-time job"
+        ],
+        "focusIn": "Add one-time job",
+        "afterEsc": [],
+        "focusAfter": "Add one-time job",
+        "focusOpener": true,
+        "again": [
+          "Add one-time job"
+        ],
+        "afterEsc2": [],
+        "focusOpener2": true
+      }
+    },
+    {
+      "id": "D-fac-edit",
+      "name": "Edit job: real click opens with focus inside; one Escape closes it, focus returns to the opener; opens and closes again",
+      "status": "PASS",
+      "actual": {
+        "opened": [
+          "Edit job - Caisson joint Inspection"
+        ],
+        "focusIn": "Edit job - Caisson joint Inspection",
+        "afterEsc": [],
+        "focusAfter": "Quick edit",
+        "focusOpener": true,
+        "again": [
+          "Edit job - Caisson joint Inspection"
+        ],
+        "afterEsc2": [],
+        "focusOpener2": true
+      }
+    },
+    {
+      "id": "ERR",
+      "name": "No page errors during the run",
+      "status": "PASS",
+      "actual": []
+    }
+  ],
+  "traces": {
+    "ADD": [
+      [
+        "opened by real click",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job"
+          ],
+          "focus": "Choose EQ typeQCRTGES",
+          "focusDialog": "Add special job",
+          "focusOpener": false,
+          "title": ""
+        }
+      ],
+      [
+        "Escape 1",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job"
+          ],
+          "focus": "jf-title",
+          "focusDialog": "Add special job",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "after Escape 1",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "after Escape 2",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job"
+          ],
+          "focus": "jf-title",
+          "focusDialog": "Add special job",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "after Escape 3 (no click between)",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "after Escape 4",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job"
+          ],
+          "focus": "jf-title",
+          "focusDialog": "Add special job",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "after rapid Escape x9 (odd)",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "Tab in guard",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Discard changes",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "Shift+Tab in guard",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "real click on form input behind guard",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Discard unsaved changes?You have entered data that has not b",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "real click Keep editing",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job"
+          ],
+          "focus": "jf-title",
+          "focusDialog": "Add special job",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "real click form Cancel",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "Enter on Keep editing",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job"
+          ],
+          "focus": "Cancel",
+          "focusDialog": "Add special job",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "real click close (x)",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "real click Discard changes",
+        {
+          "dialogs": [],
+          "open": [],
+          "focus": "Add special job",
+          "focusDialog": null,
+          "focusOpener": true,
+          "title": null
+        }
+      ],
+      [
+        "reopen by real click",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job"
+          ],
+          "focus": "Choose EQ typeQCRTGES",
+          "focusDialog": "Add special job",
+          "focusOpener": false,
+          "title": ""
+        }
+      ],
+      [
+        "Escape on pristine form",
+        {
+          "dialogs": [],
+          "open": [],
+          "focus": "Add special job",
+          "focusDialog": null,
+          "focusOpener": true,
+          "title": null
+        }
+      ],
+      [
+        "opens a third time",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job"
+          ],
+          "focus": "Choose EQ typeQCRTGES",
+          "focusDialog": "Add special job",
+          "focusOpener": false,
+          "title": ""
+        }
+      ]
+    ],
+    "EDIT": [
+      [
+        "opened by real click",
+        {
+          "dialogs": [
+            {
+              "t": "Edit job EQJ-2026-000001",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Edit job EQJ-2026-000001"
+          ],
+          "focus": "jf-kind-repair",
+          "focusDialog": "Edit job EQJ-2026-000001",
+          "focusOpener": false,
+          "title": "Synthetic recheck job"
+        }
+      ],
+      [
+        "Escape 1",
+        {
+          "dialogs": [
+            {
+              "t": "Edit job EQJ-2026-000001",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Edit job EQJ-2026-000001"
+          ],
+          "focus": "jf-title",
+          "focusDialog": "Edit job EQJ-2026-000001",
+          "focusOpener": false,
+          "title": "Synthetic recheck job edited"
+        }
+      ],
+      [
+        "after Escape 1",
+        {
+          "dialogs": [
+            {
+              "t": "Edit job EQJ-2026-000001",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Edit job EQJ-2026-000001",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Synthetic recheck job edited"
+        }
+      ],
+      [
+        "after Escape 2",
+        {
+          "dialogs": [
+            {
+              "t": "Edit job EQJ-2026-000001",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Edit job EQJ-2026-000001"
+          ],
+          "focus": "jf-title",
+          "focusDialog": "Edit job EQJ-2026-000001",
+          "focusOpener": false,
+          "title": "Synthetic recheck job edited"
+        }
+      ],
+      [
+        "after Escape 3 (no click between)",
+        {
+          "dialogs": [
+            {
+              "t": "Edit job EQJ-2026-000001",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Edit job EQJ-2026-000001",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Synthetic recheck job edited"
+        }
+      ],
+      [
+        "after Escape 4",
+        {
+          "dialogs": [
+            {
+              "t": "Edit job EQJ-2026-000001",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Edit job EQJ-2026-000001"
+          ],
+          "focus": "jf-title",
+          "focusDialog": "Edit job EQJ-2026-000001",
+          "focusOpener": false,
+          "title": "Synthetic recheck job edited"
+        }
+      ],
+      [
+        "after rapid Escape x9 (odd)",
+        {
+          "dialogs": [
+            {
+              "t": "Edit job EQJ-2026-000001",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Edit job EQJ-2026-000001",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Synthetic recheck job edited"
+        }
+      ],
+      [
+        "Tab in guard",
+        {
+          "dialogs": [
+            {
+              "t": "Edit job EQJ-2026-000001",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Edit job EQJ-2026-000001",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Discard changes",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Synthetic recheck job edited"
+        }
+      ],
+      [
+        "Shift+Tab in guard",
+        {
+          "dialogs": [
+            {
+              "t": "Edit job EQJ-2026-000001",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Edit job EQJ-2026-000001",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Synthetic recheck job edited"
+        }
+      ],
+      [
+        "real click on form input behind guard",
+        {
+          "dialogs": [
+            {
+              "t": "Edit job EQJ-2026-000001",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Edit job EQJ-2026-000001",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Discard unsaved changes?You have entered data that has not b",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Synthetic recheck job edited"
+        }
+      ],
+      [
+        "real click Keep editing",
+        {
+          "dialogs": [
+            {
+              "t": "Edit job EQJ-2026-000001",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Edit job EQJ-2026-000001"
+          ],
+          "focus": "jf-title",
+          "focusDialog": "Edit job EQJ-2026-000001",
+          "focusOpener": false,
+          "title": "Synthetic recheck job edited"
+        }
+      ],
+      [
+        "real click form Cancel",
+        {
+          "dialogs": [
+            {
+              "t": "Edit job EQJ-2026-000001",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Edit job EQJ-2026-000001",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Synthetic recheck job edited"
+        }
+      ],
+      [
+        "Enter on Keep editing",
+        {
+          "dialogs": [
+            {
+              "t": "Edit job EQJ-2026-000001",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Edit job EQJ-2026-000001"
+          ],
+          "focus": "Cancel",
+          "focusDialog": "Edit job EQJ-2026-000001",
+          "focusOpener": false,
+          "title": "Synthetic recheck job edited"
+        }
+      ],
+      [
+        "real click close (x)",
+        {
+          "dialogs": [
+            {
+              "t": "Edit job EQJ-2026-000001",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Edit job EQJ-2026-000001",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Synthetic recheck job edited"
+        }
+      ],
+      [
+        "real click Discard changes",
+        {
+          "dialogs": [],
+          "open": [],
+          "focus": "Edit",
+          "focusDialog": null,
+          "focusOpener": true,
+          "title": null
+        }
+      ],
+      [
+        "reopen by real click",
+        {
+          "dialogs": [
+            {
+              "t": "Edit job EQJ-2026-000001",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Edit job EQJ-2026-000001"
+          ],
+          "focus": "jf-kind-repair",
+          "focusDialog": "Edit job EQJ-2026-000001",
+          "focusOpener": false,
+          "title": "Synthetic recheck job"
+        }
+      ],
+      [
+        "Escape on pristine form",
+        {
+          "dialogs": [],
+          "open": [],
+          "focus": "Edit",
+          "focusDialog": null,
+          "focusOpener": true,
+          "title": null
+        }
+      ],
+      [
+        "opens a third time",
+        {
+          "dialogs": [
+            {
+              "t": "Edit job EQJ-2026-000001",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Edit job EQJ-2026-000001"
+          ],
+          "focus": "jf-kind-repair",
+          "focusDialog": "Edit job EQJ-2026-000001",
+          "focusOpener": false,
+          "title": "Synthetic recheck job"
+        }
+      ]
+    ],
+    "ADD-EQPAGE": [
+      [
+        "opened by real click",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job"
+          ],
+          "focus": "Choose EQ typeQCRTGES",
+          "focusDialog": "Add special job",
+          "focusOpener": false,
+          "title": ""
+        }
+      ],
+      [
+        "Escape 1",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job"
+          ],
+          "focus": "jf-title",
+          "focusDialog": "Add special job",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "after Escape 1",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "after Escape 2",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job"
+          ],
+          "focus": "jf-title",
+          "focusDialog": "Add special job",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "after Escape 3 (no click between)",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "after Escape 4",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job"
+          ],
+          "focus": "jf-title",
+          "focusDialog": "Add special job",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "after rapid Escape x9 (odd)",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "Tab in guard",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Discard changes",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "Shift+Tab in guard",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "real click on form input behind guard",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Discard unsaved changes?You have entered data that has not b",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "real click Keep editing",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job"
+          ],
+          "focus": "jf-title",
+          "focusDialog": "Add special job",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "real click form Cancel",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "Enter on Keep editing",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job"
+          ],
+          "focus": "Cancel",
+          "focusDialog": "Add special job",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "real click close (x)",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            },
+            {
+              "t": "Discard unsaved changes?",
+              "open": true,
+              "visible": true,
+              "parentIsBody": true,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job",
+            "Discard unsaved changes?"
+          ],
+          "focus": "Keep editing",
+          "focusDialog": "Discard unsaved changes?",
+          "focusOpener": false,
+          "title": "Draft"
+        }
+      ],
+      [
+        "real click Discard changes",
+        {
+          "dialogs": [],
+          "open": [],
+          "focus": "Add special job",
+          "focusDialog": null,
+          "focusOpener": true,
+          "title": null
+        }
+      ],
+      [
+        "reopen by real click",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job"
+          ],
+          "focus": "Choose EQ typeQCRTGES",
+          "focusDialog": "Add special job",
+          "focusOpener": false,
+          "title": ""
+        }
+      ],
+      [
+        "Escape on pristine form",
+        {
+          "dialogs": [],
+          "open": [],
+          "focus": "Add special job",
+          "focusDialog": null,
+          "focusOpener": true,
+          "title": null
+        }
+      ],
+      [
+        "opens a third time",
+        {
+          "dialogs": [
+            {
+              "t": "Add special job",
+              "open": true,
+              "visible": true,
+              "parentIsBody": false,
+              "nested": false,
+              "modal": true
+            }
+          ],
+          "open": [
+            "Add special job"
+          ],
+          "focus": "Choose EQ typeQCRTGES",
+          "focusDialog": "Add special job",
+          "focusOpener": false,
+          "title": ""
+        }
+      ]
+    ]
+  },
+  "pageErrors": [],
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "finished": "2026-11-24T18:59:38.432Z",
+  "summary": {
+    "pass": 68,
+    "fail": 1
+  }
+}
