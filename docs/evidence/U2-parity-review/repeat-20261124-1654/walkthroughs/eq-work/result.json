@@ -1,0 +1,164 @@
+{
+  "generatedUtc": "2026-11-24T11:31:21.972Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P07Walk_20261124113045",
+    "ports": {
+      "portal": 5386,
+      "host": 5387,
+      "cdp": 9346
+    },
+    "importTypes": "applied",
+    "importMechanisms": {
+      "outcome": "applied",
+      "created": 59,
+      "refMain": 16,
+      "refSub": 43,
+      "refActive": 41
+    },
+    "importParameters": "applied",
+    "scene": {
+      "status": "validated",
+      "nodes": 423,
+      "errors": 0
+    },
+    "fixtures": {
+      "outcome": "applied",
+      "equipment": [
+        "SYN-ES01",
+        "SYN-QC01",
+        "SYN-QC02",
+        "SYN-QC03",
+        "SYN-RTG01"
+      ],
+      "positions": {
+        "SYN-ES01": 0,
+        "SYN-QC01": 388,
+        "SYN-QC02": 388,
+        "SYN-QC03": 0,
+        "SYN-RTG01": 0
+      }
+    },
+    "dropped": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Disposable database with the reference imports and the synthetic fixture set (SYN-QC01/02 with 388 confirmed positions each)",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_P07Walk_20261124113045",
+        "ports": {
+          "portal": 5386,
+          "host": 5387,
+          "cdp": 9346
+        },
+        "importTypes": "applied",
+        "importMechanisms": {
+          "outcome": "applied",
+          "created": 59,
+          "refMain": 16,
+          "refSub": 43,
+          "refActive": 41
+        },
+        "importParameters": "applied",
+        "scene": {
+          "status": "validated",
+          "nodes": 423,
+          "errors": 0
+        },
+        "fixtures": {
+          "outcome": "applied",
+          "equipment": [
+            "SYN-ES01",
+            "SYN-QC01",
+            "SYN-QC02",
+            "SYN-QC03",
+            "SYN-RTG01"
+          ],
+          "positions": {
+            "SYN-ES01": 0,
+            "SYN-QC01": 388,
+            "SYN-QC02": 388,
+            "SYN-QC03": 0,
+            "SYN-RTG01": 0
+          }
+        },
+        "dropped": true
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Unchanged EQ host started against the disposable database (health ready)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "H2",
+      "name": "Five synthetic users created through the real provisioning endpoint",
+      "result": "PASS",
+      "detail": {
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "id": "B1",
+      "name": "EQ Team signs in (shared cookie); EQ Jobs opens on Spare parts condition with the four U1 parts in order",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B2",
+      "name": "EQ Team creates a part-level Replacement job in the form; it opens as Pending with the main > sub > part target",
+      "result": "FAIL",
+      "detail": {}
+    },
+    {
+      "id": "X",
+      "name": "Walkthrough aborted",
+      "result": "FAIL",
+      "detail": {
+        "error": "clickText: no element button Start"
+      }
+    }
+  ]
+}

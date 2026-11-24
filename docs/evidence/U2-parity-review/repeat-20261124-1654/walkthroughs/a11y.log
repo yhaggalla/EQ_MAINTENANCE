@@ -1,0 +1,69 @@
+PASS S0 Disposable SQL database seeded with synthetic fleet, FAC import and an EQ job
+  mgmt fleet desktop: 0 issues, contrast 0/92
+  mgmt fleet laptop: 0 issues, contrast 0/92, tab 26 steps, no-indicator 0
+  mgmt fleet tablet: 0 issues, contrast 0/92
+  mgmt fleet phone: 0 issues, contrast 0/91, tab 26 steps, no-indicator 0
+  mgmt qc-3d desktop: 0 issues, contrast 0/39
+  mgmt qc-3d laptop: 0 issues, contrast 0/39, tab 30 steps, no-indicator 0
+  mgmt qc-3d tablet: 0 issues, contrast 0/34
+  mgmt qc-3d phone: 0 issues, contrast 0/32, tab 29 steps, no-indicator 0
+  mgmt rtg-record laptop: 0 issues, contrast 0/31, tab 11 steps, no-indicator 0
+  mgmt rtg-record phone: 0 issues, contrast 0/25, tab 10 steps, no-indicator 0
+  mgmt jobs-special laptop: 0 issues, contrast 0/56, tab 30 steps, no-indicator 0
+  mgmt jobs-special phone: 0 issues, contrast 0/55, tab 30 steps, no-indicator 0
+  mgmt jobs-spares laptop: 0 issues, contrast 0/36, tab 22 steps, no-indicator 0
+  mgmt jobs-spares phone: 0 issues, contrast 0/35, tab 22 steps, no-indicator 0
+  mgmt jobs-status laptop: 0 issues, contrast 0/92, tab 30 steps, no-indicator 0
+  mgmt jobs-status phone: 0 issues, contrast 0/91, tab 30 steps, no-indicator 0
+  mgmt jobs-technical laptop: 0 issues, contrast 0/1261, tab 29 steps, no-indicator 0
+  mgmt jobs-technical phone: 0 issues, contrast 0/1260, tab 14 steps, no-indicator 0
+  mgmt fac-dashboard desktop: 0 issues, contrast 0/720
+  mgmt fac-dashboard laptop: 0 issues, contrast 0/720, tab 24 steps, no-indicator 0
+  mgmt fac-dashboard tablet: 0 issues, contrast 0/720
+  mgmt fac-dashboard phone: 0 issues, contrast 0/825, tab 30 steps, no-indicator 0
+  mgmt fac-jobs laptop: 0 issues, contrast 0/1199, tab 30 steps, no-indicator 0
+  mgmt fac-jobs phone: 0 issues, contrast 0/1188, tab 30 steps, no-indicator 0
+  eq job-detail desktop: 0 issues, contrast 0/51
+  eq job-detail laptop: 0 issues, contrast 0/51, tab 18 steps, no-indicator 0
+  eq job-detail tablet: 0 issues, contrast 0/51
+  eq job-detail phone: 0 issues, contrast 0/50, tab 18 steps, no-indicator 0
+  fac fac-mywork laptop: 0 issues, contrast 0/375, tab 30 steps, no-indicator 0
+  fac fac-mywork phone: 0 issues, contrast 0/365, tab 30 steps, no-indicator 0
+  fac fac-job desktop: 0 issues, contrast 0/53
+  fac fac-job laptop: 0 issues, contrast 0/53, tab 29 steps, no-indicator 0
+  fac fac-job tablet: 0 issues, contrast 0/53
+  fac fac-job phone: 0 issues, contrast 0/52, tab 12 steps, no-indicator 0
+  admin admin-home laptop: 0 issues, contrast 0/91, tab 30 steps, no-indicator 0
+  admin admin-home phone: 0 issues, contrast 0/90, tab 30 steps, no-indicator 0
+  admin admin-access laptop: 0 issues, contrast 0/112, tab 30 steps, no-indicator 0
+  admin admin-access phone: 0 issues, contrast 0/111, tab 30 steps, no-indicator 0
+  admin admin-equipment laptop: 0 issues, contrast 0/91, tab 30 steps, no-indicator 0
+  admin admin-equipment phone: 0 issues, contrast 0/90, tab 30 steps, no-indicator 0
+  admin admin-catalogue laptop: 0 issues, contrast 0/521, tab 30 steps, no-indicator 0
+  admin admin-catalogue phone: 0 issues, contrast 0/520, tab 30 steps, no-indicator 0
+  admin admin-positions laptop: 0 issues, contrast 0/59, tab 30 steps, no-indicator 0
+  admin admin-positions phone: 0 issues, contrast 0/58, tab 30 steps, no-indicator 0
+  admin admin-bindings laptop: 0 issues, contrast 0/36, tab 21 steps, no-indicator 0
+  admin admin-bindings phone: 0 issues, contrast 0/35, tab 21 steps, no-indicator 0
+  admin admin-fac-master laptop: 0 issues, contrast 0/34, tab 22 steps, no-indicator 0
+  admin admin-fac-master phone: 0 issues, contrast 0/33, tab 30 steps, no-indicator 0
+PASS K1 Fleet cards expose status as text and icon, not colour alone
+PASS K2 EQ status dialog opened by keyboard receives focus, names every control, requires an Isolated reason and returns focus on Escape
+PASS K3 Mechanisms tree is operable by keyboard (Arrow keys expand and navigate, Enter selects the same record)
+PASS K7 Tree groups are exposed to assistive technology as named tree items (Chrome AX tree)
+PASS K8 FAC Dashboard keyboard model: one Tab stop per lane and one for the ticker, so Tab reaches the proof controls in a few presses; arrows move inside a lane with a visible, in-view focus
+PASS K9 Phone Details drawer: opening by keyboard moves focus into it; Escape closes it at once and returns focus to Details
+PASS K4 Reduced motion: no animated equipment card
+PASS K5 Reduced motion: FAC dashboard announces 8-second paging and has a static accessible list
+PASS K6 WebGL disabled: notice, tree and tabs remain keyboard reachable without accessibility errors
+PASS C0 Positive control: planted unlabeled input, unnamed button, missing alt, low contrast and nested interactive are all detected
+PASS A1 Every visible form control has an accessible name
+PASS A2 Every visible button/link/tab has an accessible name
+PASS A3 Images have alt text; no duplicate ids; ARIA references resolve; tabs inside tablists
+PASS A3b No interactive control nested in another
+PASS A4 One h1 and a main landmark on every page; no skipped heading levels
+PASS A5 Text contrast meets 4.5:1 (3:1 large) on solid backgrounds
+PASS A6 No horizontal page overflow at 1920, 1366, tablet and phone widths
+PASS A7 Keyboard Tab reaches controls with a visible focus indicator, in view and without a trap
+PASS Z1 No unexpected browser exceptions
+20/20 PASS; database dropped: true

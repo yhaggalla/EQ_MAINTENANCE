@@ -1,0 +1,29 @@
+PASS D1 Disposable database with the reference imports and the synthetic fixture set (SYN-QC01/02 with 388 confirmed positions each)
+PASS D2 import-drawings registers the 47 listed references (38 drawings, 4 rasters, 5 manuals) with links; Thumbs.db never imported; unlisted files reported
+PASS D3 A repeat import changes nothing (47 unchanged, no new links) and the supplied folder is byte-for-byte unchanged
+PASS D4 import-drawings refuses a storage root inside the repository (exit 2) without printing a path
+PASS H1 Unchanged EQ host started against the disposable database (health ready)
+PASS H2 Five synthetic users created through the real provisioning endpoint
+PASS H3 Two completed replacements at one exact position of SYN-QC01 (API set-up)
+PASS B1 EQ Team attaches a PDF to the completed job; it is listed with caption, uploader and protected View/Download links
+PASS B2 View opens the authenticated file page with an inline PDF preview from the content endpoint
+PASS W1 A traversal file name is refused (422 upload_invalid)
+PASS W2 PDF bytes labelled as a PNG are refused (415 unsupported_media_type)
+PASS W3 A 21 MiB file is refused (413 file_too_large)
+PASS W4 Only the accepted upload is in protected storage (refused uploads left nothing; no temporary files)
+PASS W5 Content: no cookie 401; range 206 with private no-store and nosniff; guessed id 404; the storage key path is not served
+PASS W6 Management sees and downloads the evidence (200) but has no uploader and the API refuses uploads (403 forbidden_role)
+PASS W7 FAC Team cannot attach EQ evidence (403)
+PASS B3 Part history (exact position): both replacements, newest first, removed item kept, two installation events, current item SYN-P08-B
+PASS B4 Sub history includes the descendant part work, each job once
+PASS B5 SYN-QC02 equipment history shows its own manual status history and none of SYN-QC01's jobs
+PASS W8 A part of another equipment item under SYN-QC01 is refused (422 target_not_in_equipment)
+PASS B6 A part with no work shows No work recorded, with the explicit not-original/not-healthy statement and Installed item unknown
+PASS B7 The Jobs history page lists the verified model family drawings; View opens the protected J526A0300 preview (PDF frame)
+PASS W9 The drawing streams from protected storage with range support (206, %PDF-)
+PASS B8 After the stored file is removed, the file page shows an actionable File unavailable state; the job record still loads
+PASS W10 Missing content answers 404 file_unavailable without a path; the job and its history still load
+PASS B9 A deep link to a drawing after sign-out goes to the Portal sign-in with the same link as returnUrl; no file is shown
+PASS W11 The drawing content URL itself answers 401 without a session
+PASS B10 No unexpected browser console errors (network lines of the deliberately refused requests excluded)
+28/28 PASS (database dropped: true)

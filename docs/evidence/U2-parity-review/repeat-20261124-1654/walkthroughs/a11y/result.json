@@ -1,0 +1,270 @@
+{
+  "generatedUtc": "2026-11-24T11:44:39.690Z",
+  "date": "2026-11-24",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P11A11y_20261124114112",
+    "localdbInstance": "EqU2ParityRpt",
+    "byRule": {},
+    "pages": 48,
+    "openDrawerIssues": {},
+    "dropped": true,
+    "storageRemoved": true,
+    "cli": [
+      {
+        "command": "create-disposable",
+        "exit": 0
+      },
+      {
+        "command": "migrate",
+        "exit": 0
+      },
+      {
+        "command": "import-equipment-types",
+        "exit": 0
+      },
+      {
+        "command": "import-mechanisms",
+        "exit": 0
+      },
+      {
+        "command": "import-parameters",
+        "exit": 0
+      },
+      {
+        "command": "register-scene-version",
+        "exit": 0
+      },
+      {
+        "command": "promote-scene-assets",
+        "exit": 0
+      },
+      {
+        "command": "seed-fixtures",
+        "exit": 0
+      },
+      {
+        "command": "drop",
+        "exit": 0
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "S0",
+      "name": "Disposable SQL database seeded with synthetic fleet, FAC import and an EQ job",
+      "result": "PASS",
+      "detail": {
+        "facJobs": 114
+      }
+    },
+    {
+      "id": "K1",
+      "name": "Fleet cards expose status as text and icon, not colour alone",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "K2",
+      "name": "EQ status dialog opened by keyboard receives focus, names every control, requires an Isolated reason and returns focus on Escape",
+      "result": "PASS",
+      "detail": {
+        "formProbe": {
+          "controls": 3,
+          "unlabeled": 0,
+          "focusInPanel": true,
+          "legend": true
+        },
+        "iso": {
+          "label": "Reason for Isolated (required)",
+          "saveDisabled": true
+        },
+        "focusAfterClose": "Update status of SYN-QC01"
+      }
+    },
+    {
+      "id": "K3",
+      "name": "Mechanisms tree is operable by keyboard (Arrow keys expand and navigate, Enter selects the same record)",
+      "result": "PASS",
+      "detail": {
+        "drawerOpen": true,
+        "groupPath": [
+          "Trolley",
+          "Trolley",
+          "Trolley sheave"
+        ],
+        "posFocused": "01a20d5c-8bb7-704c-af80-76bc5effa047"
+      }
+    },
+    {
+      "id": "K7",
+      "name": "Tree groups are exposed to assistive technology as named tree items (Chrome AX tree)",
+      "result": "PASS",
+      "detail": {
+        "ax": [
+          {
+            "role": "treeitem",
+            "name": "Trolley",
+            "ignored": false
+          },
+          {
+            "role": "generic",
+            "name": "",
+            "ignored": false
+          },
+          {
+            "role": "group",
+            "name": "",
+            "ignored": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "K8",
+      "name": "FAC Dashboard keyboard model: one Tab stop per lane and one for the ticker, so Tab reaches the proof controls in a few presses; arrows move inside a lane with a visible, in-view focus",
+      "result": "PASS",
+      "detail": {
+        "sequence": [
+          "electrical",
+          "mechanical",
+          "civil",
+          "ticker",
+          "proof"
+        ],
+        "move": {
+          "moved": true,
+          "inLane": true,
+          "indicator": true
+        }
+      }
+    },
+    {
+      "id": "K9",
+      "name": "Phone Details drawer: opening by keyboard moves focus into it; Escape closes it at once and returns focus to Details",
+      "result": "PASS",
+      "detail": {
+        "opened": {
+          "open": true,
+          "focusIn": true,
+          "focused": "Close details"
+        },
+        "closed": {
+          "open": false,
+          "focused": "Details"
+        }
+      }
+    },
+    {
+      "id": "K4",
+      "name": "Reduced motion: no animated equipment card",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "K5",
+      "name": "Reduced motion: FAC dashboard announces 8-second paging and has a static accessible list",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "K6",
+      "name": "WebGL disabled: notice, tree and tabs remain keyboard reachable without accessibility errors",
+      "result": "PASS",
+      "detail": {
+        "notice": "WebGL is unavailable in this browser. Use the mechanism tree and the information tabs; every record and permitted action remains available. | error",
+        "issues": [],
+        "tab": {
+          "steps": 12,
+          "reachedEnd": true,
+          "noIndicator": [],
+          "outOfView": [],
+          "trapped": false,
+          "sample": [
+            "a.portal-logo \"EQ & FAC Asset Management\"",
+            "a.sec-link \"EQ\"",
+            "a.sec-link \"FAC\"",
+            "a.nav-link \"Fleet\"",
+            "a.nav-link \"Jobs\"",
+            "a.nav-link.portal-link \"Portal\"",
+            "button.btn-sm.portal-signout \"Sign out\"",
+            "a.btn \"Fleet\""
+          ]
+        }
+      }
+    },
+    {
+      "id": "C0",
+      "name": "Positive control: planted unlabeled input, unnamed button, missing alt, low contrast and nested interactive are all detected",
+      "result": "PASS",
+      "detail": {
+        "rulesSeen": [
+          "control-name",
+          "interactive-name",
+          "img-alt",
+          "contrast",
+          "nested-interactive"
+        ]
+      }
+    },
+    {
+      "id": "A1",
+      "name": "Every visible form control has an accessible name",
+      "result": "PASS",
+      "detail": []
+    },
+    {
+      "id": "A2",
+      "name": "Every visible button/link/tab has an accessible name",
+      "result": "PASS",
+      "detail": []
+    },
+    {
+      "id": "A3",
+      "name": "Images have alt text; no duplicate ids; ARIA references resolve; tabs inside tablists",
+      "result": "PASS",
+      "detail": []
+    },
+    {
+      "id": "A3b",
+      "name": "No interactive control nested in another",
+      "result": "PASS",
+      "detail": {
+        "count": 0,
+        "pages": [],
+        "sample": []
+      }
+    },
+    {
+      "id": "A4",
+      "name": "One h1 and a main landmark on every page; no skipped heading levels",
+      "result": "PASS",
+      "detail": []
+    },
+    {
+      "id": "A5",
+      "name": "Text contrast meets 4.5:1 (3:1 large) on solid backgrounds",
+      "result": "PASS",
+      "detail": []
+    },
+    {
+      "id": "A6",
+      "name": "No horizontal page overflow at 1920, 1366, tablet and phone widths",
+      "result": "PASS",
+      "detail": []
+    },
+    {
+      "id": "A7",
+      "name": "Keyboard Tab reaches controls with a visible focus indicator, in view and without a trap",
+      "result": "PASS",
+      "detail": []
+    },
+    {
+      "id": "Z1",
+      "name": "No unexpected browser exceptions",
+      "result": "PASS",
+      "detail": {
+        "errors": []
+      }
+    }
+  ]
+}

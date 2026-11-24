@@ -1,0 +1,7 @@
+PASS D1 Disposable database with the reference imports and the synthetic fixture set (SYN-QC01/02 with 388 confirmed positions each)
+PASS H1 Unchanged EQ host started against the disposable database (health ready)
+PASS H2 Five synthetic users created through the real provisioning endpoint
+PASS B1 EQ Team signs in (shared cookie); EQ Jobs opens on Spare parts condition with the four U1 parts in order
+FAIL B2 EQ Team creates a part-level Replacement job in the form; it opens as Pending with the main > sub > part target
+FAIL X Walkthrough aborted
+4/6 PASS (database dropped: true)

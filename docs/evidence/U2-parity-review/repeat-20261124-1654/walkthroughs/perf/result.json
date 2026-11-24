@@ -1,0 +1,706 @@
+{
+  "generatedUtc": "2026-11-24T11:47:09.697Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P11Perf_20261124114440",
+    "localdbInstance": "EqU2ParityRpt",
+    "machine": {
+      "cpu": "Intel(R) Core(TM) i7-8750H CPU @ 2.20GHz",
+      "logicalCores": 12,
+      "memoryGB": 15.8,
+      "os": "Windows_NT 10.0.26300",
+      "node": "v24.15.0"
+    },
+    "dropped": true,
+    "storageRemoved": true,
+    "cli": [
+      {
+        "command": "create-disposable",
+        "exit": 0
+      },
+      {
+        "command": "migrate",
+        "exit": 0
+      },
+      {
+        "command": "import-equipment-types",
+        "exit": 0
+      },
+      {
+        "command": "import-mechanisms",
+        "exit": 0
+      },
+      {
+        "command": "import-parameters",
+        "exit": 0
+      },
+      {
+        "command": "register-scene-version",
+        "exit": 0
+      },
+      {
+        "command": "promote-scene-assets",
+        "exit": 0
+      },
+      {
+        "command": "seed-fixtures",
+        "exit": 0
+      },
+      {
+        "command": "drop",
+        "exit": 0
+      }
+    ]
+  },
+  "metrics": {
+    "dataset": {
+      "equipment": 62,
+      "jobsCreated": 1860,
+      "jobsCompleted": 1240,
+      "statusChanges": 248,
+      "replacements": 120,
+      "facJobs": 114,
+      "facUpdates": 112,
+      "facRefused": 1,
+      "seconds": 47
+    },
+    "api": {
+      "fleet": {
+        "path": "/fleet",
+        "status": 200,
+        "bytes": 27276,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 9.3,
+        "p95": 11.6,
+        "max": 11.6
+      },
+      "fleet-rtg": {
+        "path": "/fleet?type=RTG",
+        "status": 200,
+        "bytes": 17488,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 8.6,
+        "p95": 9.9,
+        "max": 9.9
+      },
+      "equipment-detail": {
+        "path": "/equipment/{id}",
+        "status": 200,
+        "bytes": 816,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 3.9,
+        "p95": 4.9,
+        "max": 4.9
+      },
+      "hierarchy": {
+        "path": "/equipment/{id}/hierarchy",
+        "status": 200,
+        "bytes": 269317,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 34,
+        "p95": 45.2,
+        "max": 45.2
+      },
+      "scene": {
+        "path": "/equipment/{id}/scene",
+        "status": 200,
+        "bytes": 55779,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 6.7,
+        "p95": 8.5,
+        "max": 8.5
+      },
+      "current-summary": {
+        "path": "/equipment/{id}/current-state/summary?scope=equipment",
+        "status": 200,
+        "bytes": 475,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 28.7,
+        "p95": 31.2,
+        "max": 31.2
+      },
+      "current-spares": {
+        "path": "/equipment/{id}/current-state/spare-parts?scope=equipment",
+        "status": 200,
+        "bytes": 146,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 12.9,
+        "p95": 14.5,
+        "max": 14.5
+      },
+      "current-special": {
+        "path": "/equipment/{id}/current-state/special?scope=equipment",
+        "status": 200,
+        "bytes": 28966,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 46.9,
+        "p95": 56.5,
+        "max": 56.5
+      },
+      "current-technical": {
+        "path": "/equipment/{id}/current-state/technical?scope=equipment",
+        "status": 200,
+        "bytes": 102365,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 21.4,
+        "p95": 24.6,
+        "max": 24.6
+      },
+      "history-equipment": {
+        "path": "/equipment/{id}/history?scope=equipment&limit=50",
+        "status": 200,
+        "bytes": 231501,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 83.4,
+        "p95": 126.5,
+        "max": 126.5
+      },
+      "history-part": {
+        "path": "/equipment/{id}/history?scope=part&targetId={id}",
+        "status": 200,
+        "bytes": 22540,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 14.4,
+        "p95": 20,
+        "max": 20
+      },
+      "history-rtg": {
+        "path": "/equipment/{id}/history?scope=equipment&limit=50",
+        "status": 200,
+        "bytes": 62277,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 88.5,
+        "p95": 118.9,
+        "max": 118.9
+      },
+      "installations": {
+        "path": "/equipment/{id}/positions/{id}/installations",
+        "status": 200,
+        "bytes": 3694,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 3.4,
+        "p95": 4.3,
+        "max": 4.3
+      },
+      "status-history": {
+        "path": "/equipment/{id}/status-history",
+        "status": 200,
+        "bytes": 2432,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 4.1,
+        "p95": 4.7,
+        "max": 4.7
+      },
+      "jobs-list": {
+        "path": "/jobs?status=pending,current,completed&limit=50",
+        "status": 200,
+        "bytes": 71933,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 16.2,
+        "p95": 18,
+        "max": 18
+      },
+      "jobs-board-counts": {
+        "path": "/jobs/board-counts?status=pending,current,completed",
+        "status": 200,
+        "bytes": 60,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 3.5,
+        "p95": 5,
+        "max": 5
+      },
+      "fac-dashboard": {
+        "path": "/fac/dashboard",
+        "status": 200,
+        "bytes": 161649,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 16.4,
+        "p95": 20.7,
+        "max": 20.7
+      },
+      "fac-jobs-all": {
+        "path": "/fac/jobs?view=all&limit=200",
+        "status": 200,
+        "bytes": 139654,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 10.7,
+        "p95": 12.6,
+        "max": 12.6
+      },
+      "fac-mywork": {
+        "path": "/fac/jobs?view=mywork&limit=200",
+        "status": 200,
+        "bytes": 42612,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 9.8,
+        "p95": 11.6,
+        "max": 11.6
+      },
+      "fac-lists": {
+        "path": "/fac/lists",
+        "status": 200,
+        "bytes": 2290,
+        "wireBytes": null,
+        "encoding": "identity",
+        "p50": 4.2,
+        "p95": 4.5,
+        "max": 4.5
+      },
+      "export-eq-special": {
+        "path": "/exports/eq-special-jobs.xlsx",
+        "status": 200,
+        "bytes": 136378,
+        "wireBytes": 136378,
+        "encoding": "identity",
+        "p50": 362.8,
+        "p95": 401.2,
+        "max": 401.2
+      },
+      "export-fac": {
+        "path": "/exports/fac-jobs.xlsx",
+        "status": 200,
+        "bytes": 14121,
+        "wireBytes": 14121,
+        "encoding": "identity",
+        "p50": 15.6,
+        "p95": 20.3,
+        "max": 20.3
+      },
+      "export-status": {
+        "path": "/exports/eq-status.xlsx",
+        "status": 200,
+        "bytes": 5459,
+        "wireBytes": 5459,
+        "encoding": "identity",
+        "p50": 7.2,
+        "p95": 7.5,
+        "max": 7.5
+      },
+      "glb-asset": {
+        "path": "/scene-model-versions/{id}/asset",
+        "status": 200,
+        "bytes": 4195796,
+        "wireBytes": 4195796,
+        "encoding": "identity",
+        "p50": 40.2,
+        "p95": 62.6,
+        "max": 62.6
+      }
+    },
+    "facRefresh": {
+      "etag": true,
+      "fullBytes": 161649,
+      "fullMs": 17,
+      "conditional304": 20,
+      "conditionalBytes": 0,
+      "conditionalP50": 2.1,
+      "conditionalP95": 6.9
+    },
+    "viewer": {
+      "browser": "Chrome/158.0.8127.36",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E9B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": "1920x1080 DPR 1",
+      "mode": "headless=new, ANGLE D3D11",
+      "coldUsableLoadMs": [
+        1151,
+        862,
+        863
+      ],
+      "overall": {
+        "calls": 188,
+        "triangles": 80686,
+        "geometries": 184,
+        "textures": 5,
+        "programs": 7
+      },
+      "technical": {
+        "calls": 253,
+        "triangles": 96336,
+        "geometries": 250,
+        "textures": 5,
+        "programs": 7
+      },
+      "orbit": {
+        "frames": 569,
+        "seconds": 10.01389999999851,
+        "fps": 56.82101878389885
+      },
+      "idleFramesIn5s": 0,
+      "glbBytes": 4195796,
+      "glbMiB": 4
+    },
+    "navigation": {
+      "cycles": [
+        {
+          "i": 4,
+          "created": 5,
+          "disposed": 4,
+          "active": 1,
+          "frames": 108,
+          "listeners": 6,
+          "memory": {
+            "geometries": 184,
+            "textures": 5,
+            "programs": 7
+          },
+          "heapMB": 8.53,
+          "jsListeners": 204,
+          "nodes": 393
+        },
+        {
+          "i": 9,
+          "created": 10,
+          "disposed": 9,
+          "active": 1,
+          "frames": 176,
+          "listeners": 6,
+          "memory": {
+            "geometries": 183,
+            "textures": 5,
+            "programs": 7
+          },
+          "heapMB": 9.18,
+          "jsListeners": 204,
+          "nodes": 396
+        },
+        {
+          "i": 14,
+          "created": 15,
+          "disposed": 14,
+          "active": 1,
+          "frames": 251,
+          "listeners": 6,
+          "memory": {
+            "geometries": 183,
+            "textures": 5,
+            "programs": 7
+          },
+          "heapMB": 9.3,
+          "jsListeners": 204,
+          "nodes": 393
+        },
+        {
+          "i": 19,
+          "created": 20,
+          "disposed": 19,
+          "active": 1,
+          "frames": 319,
+          "listeners": 6,
+          "memory": {
+            "geometries": 184,
+            "textures": 5,
+            "programs": 7
+          },
+          "heapMB": 9.5,
+          "jsListeners": 204,
+          "nodes": 396
+        },
+        {
+          "i": 24,
+          "created": 25,
+          "disposed": 24,
+          "active": 1,
+          "frames": 388,
+          "listeners": 6,
+          "memory": {
+            "geometries": 183,
+            "textures": 5,
+            "programs": 7
+          },
+          "heapMB": 9.65,
+          "jsListeners": 204,
+          "nodes": 393
+        },
+        {
+          "i": 29,
+          "created": 30,
+          "disposed": 29,
+          "active": 1,
+          "frames": 462,
+          "listeners": 6,
+          "memory": {
+            "geometries": 183,
+            "textures": 5,
+            "programs": 7
+          },
+          "heapMB": 9.64,
+          "jsListeners": 204,
+          "nodes": 396
+        },
+        {
+          "i": 34,
+          "created": 35,
+          "disposed": 34,
+          "active": 1,
+          "frames": 530,
+          "listeners": 6,
+          "memory": {
+            "geometries": 183,
+            "textures": 5,
+            "programs": 7
+          },
+          "heapMB": 9.82,
+          "jsListeners": 204,
+          "nodes": 393
+        },
+        {
+          "i": 39,
+          "created": 40,
+          "disposed": 39,
+          "active": 1,
+          "frames": 600,
+          "listeners": 6,
+          "memory": {
+            "geometries": 184,
+            "textures": 5,
+            "programs": 7
+          },
+          "heapMB": 9.99,
+          "jsListeners": 204,
+          "nodes": 396
+        }
+      ],
+      "heapSlopeKBPerNav": 42.7
+    }
+  },
+  "results": [
+    {
+      "id": "D1",
+      "name": "Representative synthetic data set created through the real API",
+      "result": "PASS",
+      "detail": {
+        "equipment": 62,
+        "jobsCreated": 1860,
+        "jobsCompleted": 1240,
+        "statusChanges": 248,
+        "replacements": 120,
+        "facJobs": 114,
+        "facUpdates": 112,
+        "facRefused": 1,
+        "seconds": 47
+      }
+    },
+    {
+      "id": "A1",
+      "name": "All profiled reads return 200 on the representative data set",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "A2",
+      "name": "Interactive read models p95 <= 300 ms on local loopback (bottleneck screen)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "A3",
+      "name": "Unchanged FAC Dashboard refresh revalidates with 304 and an empty body",
+      "result": "PASS",
+      "detail": {
+        "etag": true,
+        "fullBytes": 161649,
+        "fullMs": 17,
+        "conditional304": 20,
+        "conditionalBytes": 0,
+        "conditionalP50": 2.1,
+        "conditionalP95": 6.9
+      }
+    },
+    {
+      "id": "V0",
+      "name": "Fleet has zero canvases and no live viewer",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B1",
+      "name": "Triangles <= 150,000 and draw calls <= 200 in the normal (Overall) QC scene",
+      "result": "PASS",
+      "detail": {
+        "overall": {
+          "calls": 188,
+          "triangles": 80686,
+          "geometries": 184,
+          "textures": 5,
+          "programs": 7
+        },
+        "technical": {
+          "calls": 253,
+          "triangles": 96336,
+          "geometries": 250,
+          "textures": 5,
+          "programs": 7
+        }
+      }
+    },
+    {
+      "id": "B2",
+      "name": "Overview GLB asset <= 8 MiB",
+      "result": "PASS",
+      "detail": {
+        "glbBytes": 4195796
+      }
+    },
+    {
+      "id": "B3",
+      "name": "Usable model within 5 s from a cold cache (local host)",
+      "result": "PASS",
+      "detail": {
+        "cold": [
+          1151,
+          862,
+          863
+        ]
+      }
+    },
+    {
+      "id": "B4",
+      "name": "Ten-second orbit >= 30 FPS on this machine",
+      "result": "PASS",
+      "detail": {
+        "frames": 569,
+        "seconds": 10.01389999999851,
+        "fps": 56.82101878389885
+      }
+    },
+    {
+      "id": "B5",
+      "name": "Demand rendering: no frames while idle for 5 s",
+      "result": "PASS",
+      "detail": {
+        "idleFrames": 0
+      }
+    },
+    {
+      "id": "O1",
+      "name": "Every request during cold QC loads stayed on the app origin (no CDN, font, decoder or texture host)",
+      "result": "PASS",
+      "detail": {
+        "requests": 16,
+        "foreign": []
+      }
+    },
+    {
+      "id": "O2",
+      "name": "No external font faces; shell CSP restricts resources to self",
+      "result": "PASS",
+      "detail": {
+        "fonts": {
+          "faces": [],
+          "fontFaceRules": [],
+          "body": "Inter, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+        },
+        "shellCsp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'self'; base-uri 'self'",
+        "apiCsp": null
+      }
+    },
+    {
+      "id": "N1",
+      "name": "40 in-app QC navigations: one live viewer, replaced viewers disposed, GPU/listener counts flat",
+      "result": "PASS",
+      "detail": {
+        "first": {
+          "i": 4,
+          "created": 5,
+          "disposed": 4,
+          "active": 1,
+          "frames": 108,
+          "listeners": 6,
+          "memory": {
+            "geometries": 184,
+            "textures": 5,
+            "programs": 7
+          },
+          "heapMB": 8.53,
+          "jsListeners": 204,
+          "nodes": 393
+        },
+        "last": {
+          "i": 39,
+          "created": 40,
+          "disposed": 39,
+          "active": 1,
+          "frames": 600,
+          "listeners": 6,
+          "memory": {
+            "geometries": 184,
+            "textures": 5,
+            "programs": 7
+          },
+          "heapMB": 9.99,
+          "jsListeners": 204,
+          "nodes": 396
+        },
+        "slope": 42.7
+      }
+    },
+    {
+      "id": "N2",
+      "name": "Back on Fleet: zero canvases and zero live viewers; heap released below the first in-route sample",
+      "result": "PASS",
+      "detail": {
+        "created": 40,
+        "disposed": 40,
+        "active": 0,
+        "frames": 600,
+        "listeners": 0,
+        "canvases": 0,
+        "heapMB": 7.8,
+        "firstInRouteHeapMB": 8.53,
+        "lastInRouteHeapMB": 9.99
+      }
+    },
+    {
+      "id": "M-missing",
+      "name": "Model missing (404): actionable error naming the equipment, tree/tabs usable, Retry recovers",
+      "result": "PASS",
+      "detail": {
+        "text": "SYN-QC01: The model file could not be loaded (not_found).Retry viewer",
+        "recovered": true
+      }
+    },
+    {
+      "id": "M-corrupt",
+      "name": "Model corrupt: checksum mismatch detected before parsing, honest message without Retry, tree/tabs usable, reload after repair recovers",
+      "result": "PASS",
+      "detail": {
+        "text": "SYN-QC01: The model file checksum differs from the registered version. The model is not shown; Admin must validate and activate a binding for the delivered version.",
+        "recovered": true
+      }
+    },
+    {
+      "id": "O3",
+      "name": "Whole profiling browser session made no request outside the app origin",
+      "result": "PASS",
+      "detail": {
+        "requests": 389
+      }
+    },
+    {
+      "id": "Z1",
+      "name": "No unexpected browser exceptions (expected model-failure diagnostics excluded)",
+      "result": "PASS",
+      "detail": {
+        "errors": []
+      }
+    }
+  ]
+}

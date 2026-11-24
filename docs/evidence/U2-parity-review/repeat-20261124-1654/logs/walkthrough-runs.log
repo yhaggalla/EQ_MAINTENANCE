@@ -1,0 +1,21 @@
+16:59:13 start dashboards (free 3600 MB)
+17:00:45 dashboards exit 0
+17:00:45 start eq-work (free 3095 MB)
+17:01:22 eq-work exit 0
+17:01:22 start fac (free 3302 MB)
+17:02:16 fac exit 0
+17:02:16 start admin (free 3293 MB)
+17:03:09 admin exit 0
+17:03:09 start manual-status (free 3616 MB)
+17:03:58 manual-status exit 0
+17:03:58 start files-history (free 3921 MB)
+17:05:10 files-history exit 0
+17:05:10 start qc-viewer (free 4824 MB)
+17:10:19 qc-viewer exit 0
+17:10:19 start roles (free 5013 MB)
+17:11:11 roles exit 0
+17:11:11 start a11y (free 5210 MB)
+17:14:39 a11y exit 0
+17:14:39 start perf (free 5164 MB)
+17:17:09 perf exit 0
+17:17:09 start tv-probe (free 5161 MB)

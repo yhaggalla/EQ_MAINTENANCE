@@ -1,0 +1,73 @@
+PASS S1 Registered J526A v1 promoted to protected storage by checksum; repeat promotion is a no-op
+PASS H1 Real EQ host ready
+PASS B1 Admin validate/activate binds SYN-QC01 and SYN-QC02 by exact keys; shared node keys resolve to disjoint equipment-specific positions
+PASS V1 Management opens SYN-QC01: one canvas, model usable from protected same-origin URLs
+PASS V2 Status badge outside the geometry, separate legend for paint/selection/open work, no health score or live telemetry wording
+PASS V4 Embedded GLB decal textures (CICT logo, portal markings, ZPMC plate) decode under the host CSP
+PASS V3 Management has no add-job action in the crane view
+PASS P1 Real pointer pick resolves the hit node to SYN-QC01's own position through the binding
+PASS P2 Breadcrumb shows main -> sub -> part for the picked position
+PASS P3 Keyboard tree selection gives the same persisted identity, highlight and panel as the pick
+PASS G1 Saved catalogue sub scope highlights its bound positions and hotspots, with no part selected
+PASS G2-management Management sees no Open in Jobs / View in Jobs link in the crane panel
+PASS G2 Open in Jobs carries the same direct-and-descendant scope and target
+PASS G3 Open in Jobs lands on the EQ Jobs scoped history with the same query
+PASS G4 Browser back restores the equipment and group selection in the viewer
+PASS T1 Overall mode: the opaque machinery-house shell is hit first at a point that shows internals in Technical mode
+PASS T2 Clicking the enclosure selects the area only (no maintenance identity) and lists contained positions by their own mechanisms
+PASS T3 Technical mode: the transparent enclosure is not pickable; the same click selects the internal position behind it
+PASS T4 Selected internal part states how its geometry is qualified (drawing-derived / estimated / approximate)
+PASS T5 Area isolation shows the machinery house in Technical mode with its internal part labels
+PASS L1 Labels are decluttered: no two placed labels overlap
+PASS D1 Deep link reload reproduces equipment, mode, area and part selection
+PASS D2 An internal part opened in Overall mode is not lost: the notice offers Technical mode and the camera did not jump
+PASS D3 Show in Technical mode reveals and focuses the same part
+PASS D4 Thin rope bounds are padded: the fit is finite and within the clamp (9-450 m), with the rope on screen
+PASS D5 Empty group selection keeps a finite camera and a records-available notice
+PASS C1 A drag during a focus transition cancels it; the camera stays where the user left it (no fighting)
+PASS C2 Reduced motion: selection focus is applied instantly (no transition)
+PASS C3 Reset returns to a finite full-crane view
+PASS W1 Open-work overlay shows the open special job on the selected position (separate purple marker, current not history)
+PASS W2 EQ Team gets Add special job for the selected part (target prefilled)
+PASS W3 After a real completion the selected position shows the new installed item; the open-work marker is gone
+PASS W4 SYN-QC02 at the same visual position has its own identity and none of SYN-QC01's installation
+PASS W5 Exact-position history (via the API behind Open in Jobs) holds the job on SYN-QC01 only
+PASS W6 Add special job from a sub selection opens the form with a sub-level target and no part
+PASS AM08-DEFAULT-desktop Saved Flat and removed tabs open in 3D with a collapsed workbook tree and spare search
+PASS AM08-TREE-desktop Workbook mechanism order and filter expose all 400 Excel rows and retain other recorded items
+PASS AM09-GROUP-desktop Selecting a workbook subassembly updates the URL, breadcrumb and bound highlights; Management has no Jobs link or writer action (D-357)
+PASS AM08-SPARE-desktop Spare-parts search matches the recorded serial inside the selected group
+PASS AM08-SPECIAL-desktop Special search matches one in-group job and never exposes work from another group or crane
+PASS AM08-TECHNICAL-desktop Technical search filters the visible group records to the matching recorded position
+PASS AM08-NO-MATCH-desktop Each tab reports a scoped empty result and excludes results from other scopes
+PASS AM09-PART-desktop Group drill-down selects the installed position and routes to exact Jobs history
+PASS AM09-RELOAD-desktop A saved workbook-group link reloads to the same group with Excel items only checked
+PASS HIS06-GROUP-desktop Open in Jobs from the workbook group opens the selected equipment history
+PASS AM08-DEFAULT-phone Saved Flat and removed tabs open in 3D with a collapsed workbook tree and spare search
+PASS AM08-TREE-phone Workbook mechanism order and filter expose all 400 Excel rows and retain other recorded items
+PASS AM09-GROUP-phone Selecting a workbook subassembly updates the URL, breadcrumb and bound highlights; Management has no Jobs link or writer action (D-357)
+PASS AM08-SPARE-phone Spare-parts search matches the recorded serial inside the selected group
+PASS AM08-SPECIAL-phone Special search matches one in-group job and never exposes work from another group or crane
+PASS AM08-TECHNICAL-phone Technical search filters the visible group records to the matching recorded position
+PASS AM08-NO-MATCH-phone Each tab reports a scoped empty result and excludes results from other scopes
+PASS AM09-PART-phone Group drill-down selects the installed position and routes to exact Jobs history
+PASS AM09-RELOAD-phone A saved workbook-group link reloads to the same group with Excel items only checked
+PASS HIS06-GROUP-phone Open in Jobs from the workbook group opens the selected equipment history
+PASS R1 A delayed current-state answer for the previous equipment never appears in the new selection panel
+PASS R2 Rapid equipment switching aborts superseded model loads; one live viewer and canvas remain on the final equipment
+PASS M1 Sixty in-app equipment navigations: one live viewer and canvas each time, every replaced viewer disposed; per-viewer GPU counts steady; page listeners flat; heap growth levels off
+PASS M2 Fleet page has zero canvases and zero live viewers after leaving the equipment page
+PASS F1 A failed authenticated model request names the equipment, keeps tree/panel usable and offers Retry
+PASS F2 Retry after the failure loads the model
+PASS F3 WebGL context loss shows a records-available message with Retry
+PASS F4 Retry after context loss recreates the viewer (one live viewer)
+PASS F5-SYN-RTG01 SYN-RTG01: honest 3D unavailable state, no canvas, no QC model request
+PASS F5-SYN-QC03 SYN-QC03: honest 3D unavailable state, no canvas, no QC model request
+PASS O1 Ten-second orbit and renderer counts recorded (SwiftShader software rendering; not the office-PC budget)
+PASS O2 1366x768: viewer, tree and panel fit without horizontal overflow
+PASS O3 Tablet: viewer above the panel without overflow
+PASS O4 Phone: viewer optional height, records first-class, no overflow
+PASS Z1 No unexpected browser exceptions in the SwiftShader session
+PASS N1 WebGL disabled: no canvas, clear message, tree selection still opens the current record; Management gets no crane-panel Jobs link
+PASS O5 Hardware-GPU headless attempt recorded as found (renderer string, load time and ten-second orbit when available)
+72/72 PASS; database dropped: true
