@@ -192,7 +192,7 @@ public class EvidenceFileTests(P08Database db) : IClassFixture<P08Database>
         Assert.Equal(HttpStatusCode.NotFound, (await files.UploadAsync(team, Guid.NewGuid().ToString(), Files.Pdf(), "ghost.pdf")).Status);
 
         var cancelled = await JobAsync(api, qc1);
-        await api.Ok(api.Post($"{A}/jobs/{Id(cancelled)}/cancel", new { version = Version(cancelled), reason = "Raised in error (synthetic)" }));
+        await api.ApproveAsync(await api.Post($"{A}/jobs/{Id(cancelled)}/cancel", new { version = Version(cancelled), reason = "Raised in error (synthetic)" }), await db.AddUserAsync(EqRoles.Admin));
         var (cs, cb, _) = await files.UploadAsync(team, Id(cancelled), Files.Pdf(), "late.pdf");
         Assert.Equal(HttpStatusCode.Conflict, cs);
         Assert.Equal("job_cancelled", HttpApi.Code(cb));

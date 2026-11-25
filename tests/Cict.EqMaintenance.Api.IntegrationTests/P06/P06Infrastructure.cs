@@ -99,6 +99,15 @@ public class P06Database : IAsyncLifetime
     public EqFactory Factory(bool realAccessMatrix = true, Action<Microsoft.Extensions.DependencyInjection.IServiceCollection>? services = null) =>
         new() { UseTestAuth = true, UseRealProfiles = true, UseRealAccessMatrix = realAccessMatrix, ConnectionString = Connection, ExtraServices = services };
 
+    public async Task SetFixtureSectionHeadAsync(TestUser user, string section)
+    {
+        await using var db = NewContext();
+        await db.UserProfiles.Where(row => row.EngineeringSection == section && row.EngineeringLevel == EngineeringHierarchy.SectionHead)
+            .ExecuteUpdateAsync(change => change.SetProperty(row => row.EngineeringLevel, EngineeringHierarchy.User));
+        await db.UserProfiles.Where(row => row.ProfileId == user.Binding).ExecuteUpdateAsync(change => change
+            .SetProperty(row => row.EngineeringSection, section).SetProperty(row => row.EngineeringLevel, EngineeringHierarchy.SectionHead));
+    }
+
     public async Task<long> ScalarAsync(string sql)
     {
         await using var conn = new SqlConnection(Connection);
@@ -120,10 +129,11 @@ public sealed class Api(HttpClient client, TestUser user)
 {
     public TestUser User { get; } = user;
 
-    public async Task<(HttpStatusCode Status, JsonElement Body, HttpResponseMessage Raw)> SendAsync(HttpMethod method, string path, object? body = null, Guid? key = null, TestUser? asUser = null)
+    public async Task<(HttpStatusCode Status, JsonElement Body, HttpResponseMessage Raw)> SendAsync(HttpMethod method, string path, object? body = null, Guid? key = null, TestUser? asUser = null, string? approvalReason = null)
     {
         var req = Http.Req(method, path, asUser ?? User);
         if (body is not null) req.Content = new StringContent(body as string ?? JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
+        if (approvalReason is not null) req.Headers.Add("X-Eq-Approval-Reason", Uri.EscapeDataString(approvalReason));
         if (method == HttpMethod.Post || (method == HttpMethod.Put && path.EndsWith("/admin/access", StringComparison.Ordinal)))
             req.Headers.Add("Idempotency-Key", (key ?? Guid.NewGuid()).ToString());
         var res = await client.SendAsync(req);
@@ -138,6 +148,14 @@ public sealed class Api(HttpClient client, TestUser user)
     public Task<(HttpStatusCode Status, JsonElement Body, HttpResponseMessage Raw)> Put(string path, object body, TestUser? asUser = null) => SendAsync(HttpMethod.Put, path, body, null, asUser);
 
     public static string Code(JsonElement problem) => problem.ValueKind == JsonValueKind.Object && problem.TryGetProperty("code", out var c) ? c.GetString() ?? "" : "";
+
+    public async Task ApproveAsync((HttpStatusCode Status, JsonElement Body, HttpResponseMessage Raw) response, TestUser? asUser = null)
+    {
+        Assert.True(response.Status == HttpStatusCode.Accepted, response.Body.ToString());
+        var approvalId = response.Body.GetProperty("approvalId").GetGuid();
+        var approval = await Ok(Post($"/eq-maintenance/api/v1/approvals/{approvalId}/approve", new { }, asUser: asUser));
+        Assert.Equal("approved", approval.GetProperty("state").GetString());
+    }
 
     public async Task<JsonElement> Ok(Task<(HttpStatusCode Status, JsonElement Body, HttpResponseMessage Raw)> call)
     {

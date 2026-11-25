@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { Link, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
@@ -39,7 +40,7 @@ export function JobDetailPage() {
       <nav aria-label="Breadcrumb"><ol className="breadcrumb" style={{ marginBottom: '.6rem' }}><li><Link to="/eq/jobs/special">Jobs</Link></li><li><span aria-current="page">{j.number}</span></li></ol></nav>
       <header className="panel eq-head">
         <div><p className="eyebrow">{KIND_LABEL[j.kind]} job</p><h1 id="page-title">{j.number} {statusTag}{!j.showOnDashboard ? <span className="tag dashed" title="Hidden from the crane view (flat and 3D) and the fleet cards; it stays in Jobs, history and exports">Hidden</span> : null}</h1></div>
-        <div className="facts"><strong>{j.title}</strong></div>
+        <div className="facts"><strong>{j.title}</strong> <ApprovalBadge target={`job:${j.id}`} /></div>
         <div className="actions" role="group" aria-label="Job actions">
           <ShowSwitch id={`vis-${j.id}`} shown={j.showOnDashboard} canSet={rights.write && !j.isCancelled} busy={display.isPending} name={j.number} where="the crane view (flat and 3D), its labels and the fleet cards" hiddenNote="it stays in Jobs, history and exports" onChange={(show) => display.mutate({ version: j.version, show })} />
           {rights.write && open ? <>

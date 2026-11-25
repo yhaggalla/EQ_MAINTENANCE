@@ -1,0 +1,8 @@
+Task-owned instance: EqU2f2Repair.
+After test and harness teardown, SQL reported zero user databases on the task instance.
+LocalDB instance "EqU2f2Repair" stopped. 
+LocalDB instance "EqU2f2Repair" deleted. 
+Task instance absent from sqllocaldb info.
+Approval harness protected store absent; all browser results report database teardown.
+All task browser, issuer and host ports released.
+No operation targeted the user preview or its database.

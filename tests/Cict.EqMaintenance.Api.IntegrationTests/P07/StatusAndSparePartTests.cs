@@ -26,6 +26,7 @@ public class StatusAndSparePartTests(P07Database db) : IClassFixture<P07Database
         using var host = w.Factory;
         var qc1 = await db.EquipmentIdAsync("QC01");
         var qc2 = await db.EquipmentIdAsync("QC02");
+        await db.SetFixtureSectionHeadAsync(w.Api.User, "EQ");
         var status = await StatusAsync(w, qc1);
         Assert.Equal("readyForOps", status.GetProperty("current").GetString());
         var expected = status.GetProperty("currentChangeId").GetGuid();
@@ -64,10 +65,10 @@ public class StatusAndSparePartTests(P07Database db) : IClassFixture<P07Database
         Assert.False(events[1].GetProperty("current").GetBoolean()); // the initialization event now has a recorded end and duration
         Assert.Equal("initialization", events[^1].GetProperty("kind").GetString());
 
-        // A type-wide job whose scope includes the equipment is accepted as the related job; Ready for OPS needs no reason.
-        var (ts, tw, _) = await w.Api.Post($"{A}/jobs", new { equipmentId = (Guid?)null, equipmentTypeCode = "QC", target = new { level = "equipment" }, kind = "project", title = "QC campaign (synthetic)", initialStatus = "current" });
+        // A type-wide job whose scope includes the equipment is accepted as the related job.
+        var (ts, tw, _) = await w.Api.SendAsync(HttpMethod.Post, $"{A}/jobs", new { equipmentId = (Guid?)null, equipmentTypeCode = "QC", target = new { level = "equipment" }, kind = "project", title = "QC campaign (synthetic)", initialStatus = "current" }, approvalReason: "QC campaign scope");
         Assert.Equal(HttpStatusCode.Created, ts);
-        var ready = await w.Api.Ok(w.Api.Post($"{A}/equipment/{qc1}/status", new { status = "readyForOps", reason = (string?)null, relatedJobId = Guid.Parse(Id(tw)), expectedCurrentStatusChangeId = created.GetProperty("status").GetProperty("currentChangeId").GetGuid() }));
+        var ready = await w.Api.Ok(w.Api.Post($"{A}/equipment/{qc1}/status", new { status = "readyForOps", reason = "Synthetic repair confirmed", relatedJobId = Guid.Parse(Id(tw)), expectedCurrentStatusChangeId = created.GetProperty("status").GetProperty("currentChangeId").GetGuid() }));
         Assert.Equal("readyForOps", ready.GetProperty("status").GetProperty("current").GetString());
     }
 
@@ -102,7 +103,7 @@ public class StatusAndSparePartTests(P07Database db) : IClassFixture<P07Database
             // Job events never change the status (J4): complete, cancel, reopen.
             var job = await w.CompletedAsync(await w.CreateJobAsync(qc3, "repair", title: "Repair while isolated (synthetic)"), Today);
             var other = await w.CreateJobAsync(qc3, "repair");
-            await w.Api.Ok(w.Api.Post($"{A}/jobs/{Id(other)}/cancel", new { version = Version(other), reason = "Not needed (synthetic)" }));
+            await w.Api.ApproveAsync(await w.Api.Post($"{A}/jobs/{Id(other)}/cancel", new { version = Version(other), reason = "Not needed (synthetic)" }), admin);
             await w.Api.Ok(w.Api.Post($"{A}/jobs/{Id(job)}/reopen", new { version = Version(job), reason = "Check (synthetic)" }, asUser: admin));
             var after = await StatusAsync(w, qc3);
             Assert.Equal("isolated", after.GetProperty("current").GetString());
@@ -119,8 +120,8 @@ public class StatusAndSparePartTests(P07Database db) : IClassFixture<P07Database
             var board = await w2.Api.Ok(w2.Api.Get($"{A}/status-board?type=QC"));
             Assert.Equal("isolated", board.GetProperty("items").EnumerateArray().First(i => i.GetProperty("equipment").GetProperty("id").GetGuid() == qc3).GetProperty("status").GetProperty("current").GetString());
             // Only an explicit authorized manual command returns it to Ready for OPS.
-            var ready = await w2.Api.Ok(w2.Api.Post($"{A}/equipment/{qc3}/status", new { status = "readyForOps", reason = "Repaired (synthetic)", relatedJobId = (Guid?)null, expectedCurrentStatusChangeId = isolatedChange }));
-            Assert.Equal("readyForOps", ready.GetProperty("status").GetProperty("current").GetString());
+            await w2.Api.ApproveAsync(await w2.Api.Post($"{A}/equipment/{qc3}/status", new { status = "readyForOps", reason = "Repaired (synthetic)", relatedJobId = (Guid?)null, expectedCurrentStatusChangeId = isolatedChange }), admin);
+            Assert.Equal("readyForOps", (await StatusAsync(w2, qc3)).GetProperty("current").GetString());
         }
         Assert.Equal(0, await CountAsync("OperationalStatusChange", $"EquipmentId = '{qc3}' AND RecordedByProfileId IS NULL AND Kind = 'change'"));
     }
@@ -172,6 +173,7 @@ public class StatusAndSparePartTests(P07Database db) : IClassFixture<P07Database
 
         // Two edits of the condition keep the previous values in the history (SP04).
         var r1 = await w.Api.Ok(w.Api.Post($"{A}/equipment/{qc1}/positions/{a.Id}/spare-part/remarks", new { version = ra.GetProperty("version").GetString(), remarks = "First remark (synthetic)" }));
+        await db.SetFixtureSectionHeadAsync(w.Api.User, "EQ");
         var r2 = await w.Api.Ok(w.Api.Post($"{A}/equipment/{qc1}/positions/{a.Id}/spare-part/amend", new { version = r1.GetProperty("version").GetString(), serialNumber = "SYN-OEM-42", reason = "Nameplate read (synthetic)" }));
         Assert.Equal("SYN-OEM-42", r2.GetProperty("serialNumber").GetString());
         var (stale, staleb, _) = await w.Api.Post($"{A}/equipment/{qc1}/positions/{a.Id}/spare-part/remarks", new { version = r1.GetProperty("version").GetString(), remarks = "Stale" });

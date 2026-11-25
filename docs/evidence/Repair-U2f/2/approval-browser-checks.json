@@ -1,0 +1,137 @@
+{
+  "checks": [
+    {
+      "name": "Engineering assignment panel loads",
+      "pass": true
+    },
+    {
+      "name": "Assignment dialog has a programmatic name",
+      "pass": true
+    },
+    {
+      "name": "Assignment persists via Admin UI",
+      "pass": true
+    },
+    {
+      "name": "hierarchy-desktop fits and has no console errors",
+      "pass": true,
+      "details": {
+        "widths": {
+          "layout": 1440,
+          "content": 1440
+        },
+        "errors": []
+      }
+    },
+    {
+      "name": "hierarchy-phone fits and has no console errors",
+      "pass": true,
+      "details": {
+        "widths": {
+          "layout": 390,
+          "content": 390
+        },
+        "errors": []
+      }
+    },
+    {
+      "name": "Status board loads for Desktop handover review",
+      "pass": true
+    },
+    {
+      "name": "Live status stays isolated and receives pending marker",
+      "pass": true
+    },
+    {
+      "name": "pending-status-desktop fits and has no console errors",
+      "pass": true,
+      "details": {
+        "widths": {
+          "layout": 1440,
+          "content": 1440
+        },
+        "errors": []
+      }
+    },
+    {
+      "name": "Requester sees only withdraw for their own request",
+      "pass": true
+    },
+    {
+      "name": "FAC user cannot see the EQ item",
+      "pass": true
+    },
+    {
+      "name": "EQ Section Head sees the pending action and count",
+      "pass": true
+    },
+    {
+      "name": "inbox-desktop fits and has no console errors",
+      "pass": true,
+      "details": {
+        "widths": {
+          "layout": 1440,
+          "content": 1440
+        },
+        "errors": []
+      }
+    },
+    {
+      "name": "inbox-phone fits and has no console errors",
+      "pass": true,
+      "details": {
+        "widths": {
+          "layout": 390,
+          "content": 390
+        },
+        "errors": []
+      }
+    },
+    {
+      "name": "Reject cannot be sent without a reason",
+      "pass": true
+    },
+    {
+      "name": "Rejected item leaves the inbox",
+      "pass": true
+    },
+    {
+      "name": "Status board loads for Phone handover approval",
+      "pass": true
+    },
+    {
+      "name": "Live status stays isolated and receives pending marker",
+      "pass": true
+    },
+    {
+      "name": "decision-phone fits and has no console errors",
+      "pass": true,
+      "details": {
+        "widths": {
+          "layout": 390,
+          "content": 390
+        },
+        "errors": []
+      }
+    },
+    {
+      "name": "Management sees committed Ready for OPS without a pending badge or write/inbox control",
+      "pass": true
+    },
+    {
+      "name": "approved-status-phone fits and has no console errors",
+      "pass": true,
+      "details": {
+        "widths": {
+          "layout": 390,
+          "content": 390
+        },
+        "errors": []
+      }
+    }
+  ],
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

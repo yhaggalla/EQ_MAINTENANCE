@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
@@ -207,7 +208,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   return (
     <section className="page equipment-page" aria-labelledby="page-title">
       <header className="panel eq-head eq-summary">
-        <div className="eq-identity"><h1 id="page-title">{e.code}<span className="eq-type-name">{e.type === 'QC' ? 'Quay crane' : e.type === 'RTG' ? 'Rubber-tyred gantry crane' : e.type === 'ES' ? 'Empty container stacker' : e.type}</span><StatusBadge status={e.status.current} />{e.lifecycle === 'retired' ? <span className="tag">Retired</span> : null}</h1></div>
+        <div className="eq-identity"><h1 id="page-title">{e.code}<span className="eq-type-name">{e.type === 'QC' ? 'Quay crane' : e.type === 'RTG' ? 'Rubber-tyred gantry crane' : e.type === 'ES' ? 'Empty container stacker' : e.type}</span><StatusBadge status={e.status.current} /><ApprovalBadge target={`equipment:${e.id}`} />{e.lifecycle === 'retired' ? <span className="tag">Retired</span> : null}</h1></div>
         {/* U1-C78 follow-up: status-since, model association and open-job count are not in the header; the reason stays (time in status is in its tooltip). */}
         {e.status.reason ? <div className="facts" title={`Reason: ${e.status.reason} · ${duration(e.status.durationSeconds)} in current status since ${fmtInstant(e.status.sinceUtc)} · ${e.model?.name ?? 'Model not verified'}`}>
           <span>Reason: {e.status.reason}</span>

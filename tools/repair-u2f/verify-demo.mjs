@@ -46,6 +46,8 @@ try {
   writeJson(path.join(out, 'seed-reports.json'), { fixture, first, second });
   check('Second seed reports noChange and identical counts', first.outcome === 'applied' &&
     second.outcome === 'noChange' && JSON.stringify(first) === JSON.stringify({ ...second, outcome: 'applied' }));
+  check('Demo hierarchy and each decision example are seeded exactly once', first.demoHierarchyProfiles === 5 &&
+    ['pending', 'approved', 'rejected'].every((state) => first.demoApprovals?.[state] === 1));
   check('All required demo populations', first.equipment === 67 && first.facJobs === 114 && first.technicalValues === 3 &&
     ['pending', 'current', 'completed', 'cancelled'].every((state) => first.jobsByState[state] > 0) &&
     first.sparesByDueState.overdue > 0 && first.sparesByDueState.dueSoon > 0 &&

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { Link, useSearchParams } from 'react-router';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
@@ -160,7 +161,7 @@ function JobCard({ job: j, onOpen }: { job: JobSummary; onOpen: (o: Open) => voi
   return (
     <article className={`job compact work-card${j.isCancelled ? ' cancelled' : ''}`} aria-label={`${j.number} ${j.title}`} data-job={j.id}>
       <div className="job-top">
-        <h3><Link className="job-name" to={`/eq/jobs/special/${j.id}`} title={info}>{j.title}</Link></h3>
+        <h3><Link className="job-name" to={`/eq/jobs/special/${j.id}`} title={info}>{j.title}</Link> <ApprovalBadge target={`job:${j.id}`} /></h3>
         <div className="job-marks">
           <span className="tag" title={`${KIND_LABEL[j.kind]} job`}>{KIND_LABEL[j.kind]}</span>
           {j.isCancelled ? <span className="tag red">Cancelled</span> : j.reopenCount ? <span className="tag gold">{STAT[j.workStatus]} (reopened)</span> : null}

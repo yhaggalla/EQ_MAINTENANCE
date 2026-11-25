@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { Link, useSearchParams } from 'react-router';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { apiUrl } from '../app/paths';
@@ -165,7 +166,7 @@ function Row({ row: r, disc, copy, tabIndex = 0 }: { row: DashboardRow; disc?: b
     <li ref={element} className={`frow dashboard-job ${GROUP_CLASS[r.group] ?? ''}`} data-job={r.job.id} data-group={r.group}>
       <Link className="row-link" to={`/fac/dashboard/jobs/${r.job.id}`} aria-label={label} tabIndex={copy ? -1 : tabIndex}>
         <span className="thumb">{r.job.jobPicture ? <img src={photoSrc(r.job.jobPicture.thumbUrl)} alt="" loading="lazy" /> : <Icon name={r.job.type.code === 'inspection' ? 'inspect' : 'service'} />}</span>
-        <span className="main"><span className="name" title={r.job.name}>{r.job.name}</span><span className="meta" title={meta}>{meta}{disc ? <span className={`disc d-${r.job.discipline.code}`}>{r.job.discipline.name}</span> : null}</span></span>
+        <span className="main"><span className="name" title={r.job.name}>{r.job.name}</span><span className="meta" title={meta}>{meta}{disc ? <span className={`disc d-${r.job.discipline.code}`}>{r.job.discipline.name}</span> : null}</span><ApprovalBadge target={`fac-job:${r.job.id}`} /></span>
         <span className="side"><span className={`pill st-${pillKey}`}><Icon name={STATUS_ICON[pillKey] ?? 'dashed'} />{overdue ? 'Overdue' : r.group === 'upToDate' ? 'Done · up to date' : STATUS_NAME[r.job.status]}</span><span className={`due due-${dueKind(r)}`}>{dueLabel(r)}</span></span>
         <span className="row-progress">{r.job.holdReason && r.job.status === 'onHold' ? <span className="hold-reason" title={r.job.holdReason}>On hold: {r.job.holdReason}</span>
           : <span className={`prog${complete ? ' is-complete' : ''}`}><span className="bar" aria-hidden="true"><i style={{ width: `${Math.min(100, r.progress.percent)}%` }} /></span><span className="qty">{r.progress.completed}/{r.progress.target} · {r.progress.percent} %</span></span>}</span>

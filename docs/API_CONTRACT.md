@@ -1,7 +1,25 @@
 # API contract
 
+## Engineering approvals (U2-C06)
+
+- `GET /session` adds `engineering: { department, section, level, approvals }`. Section is `EQ`, `FAC`, or `null` until assigned; level is `user`, `sectionHead` or `hod`. No shared token or Portal role change.
+- Admin-only `GET /admin/access/hierarchy` lists local profiles with assignment versions. `PUT /admin/access/hierarchy/{profileId}` takes `{ section, level, version, reason }`; stale writes and occupied leadership slots return `409`. Existing Access matrix endpoints and ceilings are unchanged.
+- An existing critical command requires its reason field, or `X-Eq-Approval-Reason` (URI-encoded) where the command does not supply one. An eligible request returns `202 { approvalId, state, targetKey, section }` rather than the original success DTO. At-level actors keep the original result status and DTO; the audit records the self-authorised decision. A `202` is not a live update.
+- `GET /approvals` exposes pending requests the caller may decide and the caller's recent requests; `GET /approvals/pending-targets` returns marker metadata scoped to existing read access. `POST /approvals/{id}/{approve|reject|withdraw}` uses the usual CSRF and idempotency checks. Reject requires `{ reason }`; only the requester may withdraw; requester cannot approve or reject. Management-only sessions cannot use the inbox or decision routes.
+- `approval_stale` (`409`) means nothing was applied. The request is still pending and can be rejected or withdrawn. Changes to the requester's original authorization also prevent application. Read routes keep reporting the live value; approval details contain the old snapshot and the requested command.
+
+For affected operations, this section supplements the command tables below: their original success status and DTO apply only when a live change is applied. Existing permissions and resource scopes still govern whether a user can initiate the command. The additional approval matrix is:
+
+| Assignment or role | Decide another user's EQ request | Decide another user's FAC request | Direct critical application |
+| --- | --- | --- | --- |
+| Admin or HOD | Yes | Yes | With the original write right and a reason |
+| EQ Section Head | Yes | No | EQ only, with the original write right and a reason |
+| FAC Section Head | No | Yes | FAC only, with the original write right and a reason |
+| User or unassigned | No | No | No; permitted critical changes queue |
+| Management only | No | No | No; cannot raise requests |
+
 The disposable `seed-fixtures` and `seed-demo` commands are AdminCli operations (DATA_CONTRACT s12). They use
-the existing application services. HTTP endpoints and permissions retain their current contracts. Status reads and exports
+the existing application services and do not alter HTTP permissions. Status reads and exports
 display the former fixture initializer's boilerplate as "Isolated for development testing". The stored event keeps its original reason.
 
 ## Current management scope 28 October 2026

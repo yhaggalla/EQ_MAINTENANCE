@@ -11,7 +11,7 @@ export interface AdminClient {
    * POST commands carry an Idempotency-Key (fresh unless the caller passes the key of a dialog, so a resubmission replays the
    * stored response); PUT updates carry the record version in the body.
    */
-  command<T>(method: 'POST' | 'PUT', path: string, body: unknown, idempotencyKey?: string): Promise<T>;
+  command<T>(method: 'POST' | 'PUT', path: string, body: unknown, idempotencyKey?: string, approvalReason?: string): Promise<T>;
   /** P08: multipart upload (work evidence) with an Idempotency-Key (the dialog's key, so a resubmission replays). */
   upload?<T>(path: string, form: FormData, idempotencyKey: string): Promise<T>;
 }
@@ -38,8 +38,10 @@ export function createAdminClient(client: ApiClient): AdminClient {
   return {
     get: (path, signal) => client.get(path, signal),
     getBytes: (path, signal) => client.getBytes(path, signal),
-    command: (method, path, body, idempotencyKey) =>
-      client.send(method, path, body, undefined, method === 'POST' || path === '/admin/access' ? { idempotencyKey: idempotencyKey ?? newIdempotencyKey() } : undefined),
+    command: (method, path, body, idempotencyKey, approvalReason) =>
+      client.send(method, path, body, undefined, {
+        idempotencyKey: method === 'POST' || path === '/admin/access' ? idempotencyKey ?? newIdempotencyKey() : undefined, approvalReason,
+      }),
     upload: (path, form, idempotencyKey) => client.upload(path, form, undefined, { idempotencyKey }),
   };
 }

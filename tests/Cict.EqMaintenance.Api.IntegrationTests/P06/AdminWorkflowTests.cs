@@ -476,6 +476,16 @@ public class AdminWorkflowTests(P06Database db) : IClassFixture<P06Database>
             new { version = updated.GetProperty("version").GetString(), isMajorSparePart = true, sparePartTypeId = type.GetProperty("id").GetString(), expectedLifeMonthsOverride = 601 });
         Assert.Equal((HttpStatusCode)422, lifeStatus);
 
+        var designation = $"{A}/admin/equipment/{q1.GetProperty("id").GetString()}/positions/{pos1.GetProperty("id").GetString()}/spare-part";
+        var longerLife = new { version = updated.GetProperty("version").GetString(), isMajorSparePart = true, sparePartTypeId = type.GetProperty("id").GetString(), expectedLifeMonthsOverride = 108 };
+        Assert.Equal("approval_reason_required", Api.Code((await api.Put(designation, longerLife)).Body));
+        var eqTeam = await db.AddUserAsync(EqRoles.EqTeam);
+        Assert.Equal(HttpStatusCode.Forbidden, (await api.SendAsync(HttpMethod.Put, designation, longerLife, asUser: eqTeam, approvalReason: "Synthetic extension")).Status);
+        var extended = await api.Ok(api.SendAsync(HttpMethod.Put, designation, longerLife, approvalReason: "Synthetic life assessment"));
+        Assert.Equal(108, extended.GetProperty("expectedLifeMonthsOverride").GetInt32());
+        await using (var context = db.NewContext())
+            Assert.True(await context.ApprovalRequests.AnyAsync(row => row.TargetKey == $"position:{pos1.GetProperty("id").GetString()}" && row.State == "selfAuthorised"));
+
         // Retired types are refused for new designations; commissioning date is an Admin field and never in the future.
         await api.Ok(api.Post($"{A}/admin/spare-part-types/{type.GetProperty("id").GetString()}/deactivate", new { version = type.GetProperty("version").GetString(), reason = "Test retire" }));
         var (retiredStatus, retiredBody, _) = await api.Put($"{A}/admin/equipment/{q2.GetProperty("id").GetString()}/positions/{pos2.GetProperty("id").GetString()}/spare-part",

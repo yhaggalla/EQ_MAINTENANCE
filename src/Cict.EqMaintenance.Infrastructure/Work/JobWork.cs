@@ -173,7 +173,9 @@ public sealed partial class JobWork(EqDbContext db, IClock clock, InstallationEn
     }
 
     // ================================================================ create (JOB01, JOB03, U1-C51)
-    public async Task<CommandOutcome> CreateAsync(ActorContext actor, CreateJob body, CancellationToken ct)
+    public async Task ValidateCreateAsync(CreateJob body, CancellationToken ct) => await PrepareCreateAsync(body, ct);
+
+    private async Task<(CommonFields Fields, string? TypeCode, Target Target)> PrepareCreateAsync(CreateJob body, CancellationToken ct)
     {
         var f = ReadFields(body.Kind, body.Title, body.Description, body.Priority, body.PlannedOn, body.ResponsiblePerson);
         if (body.InitialStatus is not (WorkStatuses.Pending or WorkStatuses.Current))
@@ -195,6 +197,12 @@ public sealed partial class JobWork(EqDbContext db, IClock clock, InstallationEn
             typeCode = type.Code;
         }
         var target = await ResolveTargetAsync(body.EquipmentId, body.Target, ct);
+        return (f, typeCode, target);
+    }
+
+    public async Task<CommandOutcome> CreateAsync(ActorContext actor, CreateJob body, CancellationToken ct)
+    {
+        var (f, typeCode, target) = await PrepareCreateAsync(body, ct);
         var now = clock.UtcNow;
         var seq = await NextJobNumberAsync(ct);
         var job = new Job
@@ -202,7 +210,7 @@ public sealed partial class JobWork(EqDbContext db, IClock clock, InstallationEn
             Id = Guid.CreateVersion7(), Number = $"EQJ-{BusinessDate.Of(now).Year}-{seq:D6}", EquipmentId = body.EquipmentId, EquipmentTypeCode = typeCode,
             TargetLevel = target.Level, MainInstanceId = target.Main, SubInstanceId = target.Sub, PartPositionId = target.Part,
             Kind = f.Kind, Title = f.Title, Description = f.Description, Priority = f.Priority, PlannedOn = f.PlannedOn, ResponsiblePerson = f.Responsible,
-            WorkStatus = body.InitialStatus, ProgressPercent = body.InitialStatus == WorkStatuses.Pending ? 0 : null, ShowOnDashboard = true,
+            WorkStatus = body.InitialStatus!, ProgressPercent = body.InitialStatus == WorkStatuses.Pending ? 0 : null, ShowOnDashboard = true,
             CreatedByProfileId = actor.ProfileId, CreatedUtc = now, UpdatedUtc = now,
         };
         db.Jobs.Add(job);

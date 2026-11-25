@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, NavLink, Outlet, useOutletContext } from 'react-router';
+import { Link, Navigate, NavLink, Outlet, useOutletContext, useSearchParams } from 'react-router';
+import { HierarchyPanel } from '../approvals/HierarchyPanel';
 import { useQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
 import { AdminUnavailable, Field, Pill, ProblemText, ReasonAction, colombo, useAdmin, useCommand } from './common';
@@ -228,8 +229,9 @@ export function AccessPage() {
   const cell = (r: string, f: string) => m.cells.find((c) => c.roleCode === r && c.featureKey === f)!;
   const pending = Object.entries(edits).filter(([k, v]) => { const [r, f] = k.split('|'); return cell(r!, f!).isOn !== v; });
   return (
-    <section className="admin-page" aria-labelledby="acc-title">
+    <section className="admin-page admin-access-page" aria-labelledby="acc-title">
       <h1 id="acc-title">Access</h1>
+      <HierarchyPanel />
       <p className="muted">The Portal role sets the ceiling. Only the switchable cells can change; Admin rights are fixed and no role can gain a right above its ceiling. Changes apply on the server within 15 seconds and in open browsers within 60 seconds. Matrix version {m.version}.</p>
       <form onSubmit={(e) => { e.preventDefault(); save.mutate({ version: m.version, changes: pending.map(([k, v]) => { const [roleCode, featureKey] = k.split('|'); return { roleCode, featureKey, isOn: v }; }), reason: reason || null }); }}>
         <table className="admin-table access-matrix" data-testid="access-matrix">
@@ -275,7 +277,8 @@ export function AccessPage() {
 /** Admin > Audit: raw audit entries, newest first (API_CONTRACT s4.15). */
 export function AuditPage() {
   const admin = useAdmin();
-  const [action, setAction] = useState('');
+  const [params] = useSearchParams();
+  const [action, setAction] = useState(() => params.get('action') ?? '');
   const audit = useQuery({ queryKey: ['admin', 'audit', action], queryFn: ({ signal }) => admin!.get<{ items: AuditItem[] }>(`/admin/audit?limit=100${action ? `&action=${encodeURIComponent(action)}` : ''}`, signal), enabled: !!admin });
   if (!admin) return <AdminUnavailable />;
   return (

@@ -173,12 +173,12 @@ public sealed class FacPhotos(EqDbContext db, IClock clock, IFileStore store, IF
     }
 
     /// <summary>Remove a photo: its uploader on the same business day (fac.work), or Admin with a reason (fac.work.admin). Content is kept.</summary>
-    public async Task<CommandOutcome> RemoveAsync(ActorContext actor, Guid photoId, FacPhotoRemoveBody body, FacCaller caller, FacQuery query, CancellationToken ct)
+    public async Task<CommandOutcome> RemoveAsync(ActorContext actor, Guid photoId, FacPhotoRemoveBody body, FacCaller caller, FacQuery query, CancellationToken ct, DateTime? requestedUtc = null)
     {
         var p = await db.FacPhotos.SingleOrDefaultAsync(x => x.Id == photoId, ct) ?? throw EqProblemException.NotFound("The photo was not found.");
         if (p.State == FacPhotoStates.Removed) throw EqProblemException.Conflict("photo_removed", "This photo was already removed.");
         var now = clock.UtcNow;
-        var today = BusinessDate.Of(now);
+        var today = BusinessDate.Of(requestedUtc ?? now);
         var admin = caller.Has(EqFeatures.FacWorkAdmin);
         var own = caller.Has(EqFeatures.FacWork) && p.UploadedByProfileId == actor.ProfileId;
         string reason;

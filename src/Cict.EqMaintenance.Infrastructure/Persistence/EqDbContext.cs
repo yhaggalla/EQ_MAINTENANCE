@@ -41,6 +41,7 @@ public sealed partial class EqDbContext(DbContextOptions<EqDbContext> options) :
             e.ToTable("UserProfile", t =>
             {
                 t.HasCheckConstraint("CK_UserProfile_StateHash", "LEN([PortalStateHash]) = 64");
+                t.HasCheckConstraint("CK_UserProfile_EngineeringHierarchy", "([EngineeringSection] IS NULL OR [EngineeringSection] IN ('EQ', 'FAC')) AND ([EngineeringLevel] = 'user' OR ([EngineeringLevel] IN ('sectionHead', 'hod') AND [EngineeringSection] IS NOT NULL))");
             });
             e.HasKey(x => x.ProfileId);
             e.Property(x => x.ProfileId).ValueGeneratedNever();
@@ -54,6 +55,11 @@ public sealed partial class EqDbContext(DbContextOptions<EqDbContext> options) :
             e.Property(x => x.PortalStateHash).HasMaxLength(64).IsUnicode(false).IsFixedLength().IsRequired();
             e.Property(x => x.CreatedUtc).HasColumnType("datetime2(3)");
             e.Property(x => x.UpdatedUtc).HasColumnType("datetime2(3)");
+            e.Property(x => x.EngineeringSection).HasMaxLength(3).IsUnicode(false);
+            e.Property(x => x.EngineeringLevel).HasMaxLength(16).IsUnicode(false).HasDefaultValue(EngineeringHierarchy.User);
+            e.Property(x => x.HierarchyVersion).IsConcurrencyToken();
+            e.HasIndex(x => x.EngineeringLevel, "UX_UserProfile_ActiveEngineeringHod").IsUnique().HasFilter("[IsActive] = 1 AND [EngineeringLevel] = 'hod'");
+            e.HasIndex(x => x.EngineeringSection, "UX_UserProfile_ActiveEngineeringSectionHead").IsUnique().HasFilter("[IsActive] = 1 AND [EngineeringLevel] = 'sectionHead'");
             e.HasMany(x => x.Roles).WithOne().HasForeignKey(x => x.ProfileId).OnDelete(DeleteBehavior.Cascade);
         });
 
@@ -106,6 +112,7 @@ public sealed partial class EqDbContext(DbContextOptions<EqDbContext> options) :
         ConfigureDomain(modelBuilder);
         ConfigureDocuments(modelBuilder);
         ConfigureFac(modelBuilder);
+        ConfigureApprovals(modelBuilder);
     }
 }
 

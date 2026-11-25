@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ApprovalsPage } from '../approvals/ApprovalsPage';
 import { Navigate, useLocation, useOutletContext, useParams, type RouteObject } from 'react-router';
 import type { Session } from '../api/types';
 import { Feature } from './features';
@@ -78,6 +79,7 @@ export function buildRoutes(banner?: ReactNode): RouteObject[] {
       element: <ShellLayout banner={banner} />,
       children: [
         { index: true, element: <LandingRoute /> },
+        { path: 'approvals', element: <ApprovalsPage /> },
 
         { path: 'eq/fleet', element: <ViewGate feature={Feature.EqFleetView}><FleetPage /></ViewGate> },
         { path: 'eq/equipment/:equipmentId', element: <ViewGate feature={Feature.EqFleetView}><EquipmentPage /></ViewGate> },

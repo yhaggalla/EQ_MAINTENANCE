@@ -19,7 +19,7 @@ public sealed class FacMasterTests(P08BDatabase db) : IClassFixture<P08BDatabase
         };
         var below = await f.Api.Put($"{Fac.A}/fac/jobs/{Fac.Id(job)}", Edit(2, "monthly"));
         Assert.Equal("quantity_below_progress", P06.Api.Code(below.Body));
-        var changed = await f.Api.Put($"{Fac.A}/fac/jobs/{Fac.Id(job)}", Edit(4, "quarterly"));
+        var changed = await f.Api.SendAsync(HttpMethod.Put, $"{Fac.A}/fac/jobs/{Fac.Id(job)}", Edit(4, "quarterly"), approvalReason: "Revise recurrence");
         Assert.Equal(HttpStatusCode.OK, changed.Status); job = changed.Body;
         Assert.Equal("2026-11-01", Fac.Due(job)); // current cycle with progress keeps its due
         var kind = await f.Api.Put($"{Fac.A}/fac/jobs/{Fac.Id(job)}", Edit(4, "quarterly", "continuous"));

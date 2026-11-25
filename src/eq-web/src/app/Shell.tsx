@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
+import { levelLabels, PendingApprovalTargets, useApprovalInbox, usePendingApprovalTargets } from '../approvals/approvalData';
 import { ApiError } from '../api/errors';
 import type { Session } from '../api/types';
 import { useDataSource } from './DataSourceContext';
@@ -46,6 +47,8 @@ function TopBar({ session }: { session: Session }) {
   const tabs = shownSection === 'fac' ? facTabs : eqTabs;
   const signOut = usePortalSignOut();
   const roles = session.roles.map((r) => ROLE_LABEL[r] ?? r).join(' + ');
+  const approvals = useApprovalInbox(!!session.engineering?.approvals);
+  const engineering = session.engineering;
 
   return (
     <>
@@ -67,10 +70,13 @@ function TopBar({ session }: { session: Session }) {
           {session.access.admin ? (
             <NavLink to="/admin/eq/equipment" className={() => 'nav-link'} aria-current={section === 'admin' ? 'page' : undefined}><Icon name="gear" />Admin</NavLink>
           ) : null}
+          {engineering?.approvals ? <NavLink to="/approvals" className="nav-link"><Icon name="list" />Approvals
+            {approvals.data?.count ? <span className="approval-count" aria-label={`${approvals.data.count} awaiting your decision`}>{approvals.data.count}</span> : null}
+          </NavLink> : null}
         </nav>
         <div className="topbar-right">
           {readOnlyHere(session, section) ? <span className="role-chip readonly-chip" title="Your role can view this section but not change it"><Icon name="lock" />Read-only access</span> : null}
-          <span className="role-chip" title={`Portal role assignment: ${roles}`}><Icon name="user" />{session.profile.displayName} · {roles}</span>
+          <span className="role-chip" title={`Portal role assignment: ${roles}`}><Icon name="user" />{session.profile.displayName} · {roles}{engineering?.section ? ` · ${engineering.section} ${levelLabels[engineering.level]}` : ''}</span>
           <PortalControls signOut={signOut} />
         </div>
       </header>
@@ -170,6 +176,7 @@ function UnauthenticatedState({ returnPath, readyRetryAvailable, sessionFetching
 
 /** Root layout: session bootstrap, sign-in / not-ready / error states, top bar and the routed content. */
 export function ShellLayout({ banner }: { banner?: ReactNode }) {
+  const pendingApprovals = usePendingApprovalTargets();
   const { data: session, error, isPending, isFetching, refetch, dataUpdatedAt } = useSession();
   const location = useLocation();
   // One automatic EQ session retry when the Portal reports "ready", per successful-session state: the mark is the time of the
@@ -221,7 +228,7 @@ export function ShellLayout({ banner }: { banner?: ReactNode }) {
       {session && !session.access.noAccess ? <TopBar session={session} /> : (
         <header className="topbar"><span className="portal-logo"><span className="logo-mark">CICT</span><span className="logo-copy"><strong>{APP_NAME}</strong><small>Engineering Portal application</small></span></span></header>
       )}
-      <main id="main" tabIndex={-1}>{body}</main>
+      <main id="main" tabIndex={-1}><PendingApprovalTargets.Provider value={pendingApprovals.data}>{body}</PendingApprovalTargets.Provider></main>
     </div>
   );
 }

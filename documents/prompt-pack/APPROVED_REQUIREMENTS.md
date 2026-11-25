@@ -1,5 +1,7 @@
 # CICT EQ & FAC Asset Management approved requirements
 
+**U2-C06 (25 November 2026, D-386/D-387; U2 not approved).** See the U2-C06 addendum in SOW V2 for the critical actions and exceptions. Engineering hierarchy and approvals are app-local and must not change Portal roles, tokens, access ceilings or G1. Approvals are scoped to the item's section (or Engineering-wide for HOD/Admin), pending until an independent approver acts, and atomic with the original version-guarded command. Already-authorized actors at approval level apply with reason and self-authorised audit. Show pending on the unchanged live value and a count on the Approvals inbox; permit reasoned rejection and requester withdrawal.
+
 **Current scope:** SOW V2 revision 8 (U1-C63 with the accepted refinements U1-C64 and U1-C86..C89) supersedes every conflicting earlier CMMS, three-status, Unreported, blinking, four-KPI, Flat/3D and crane Maintenance-tab rule. The user confirmed implementation of revision 7; the U1 prototype implements revision 8. U1 remains NOT APPROVED.
 
 Version 2.4 | 21 November 2026 | SOW V2 revision 8 | Accepted U1 refinements registered; U1 NOT APPROVED

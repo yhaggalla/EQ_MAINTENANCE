@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
 import { ApiError } from '../api/errors';
@@ -86,7 +87,7 @@ export function StatusPart() {
                     <tbody>{rows.map((i) => (
                       <tr key={i.equipment.id} data-eq={i.equipment.id} className={i.status.current === 'isolated' ? 'iso-row' : undefined}>
                         <th scope="row"><Link to={`/eq/equipment/${i.equipment.id}`} title={i.equipment.name ?? undefined}>{i.equipment.code}</Link></th>
-                        <td><StatusBadge status={i.status.current} /></td>
+                        <td><StatusBadge status={i.status.current} /> <ApprovalBadge target={`equipment:${i.equipment.id}`} /></td>
                         <td title={`Since ${fmtInstant(i.status.sinceUtc)}`}>{duration(i.status.durationSeconds)}</td>
                         <td className="reason">{i.status.reason ?? '—'}{i.status.relatedJob ? <span className="small muted"> · <Link to={`/eq/jobs/special/${i.status.relatedJob.id}`}>{i.status.relatedJob.number}</Link></span> : null}</td>
                         <td className="small muted">{i.status.changedBy?.displayName ?? '—'}</td>
@@ -126,7 +127,7 @@ export function StatusPart() {
   );
 }
 
-/** Update status dialog: exactly Ready for OPS or Isolated, reason required for Isolated, optional related special job. */
+/** Update status dialog: a reason is required for each transition; a related special job is optional. */
 export function StatusDialog({ item, onClose }: { item: BoardItem; onClose: () => void }) {
   const work = useWork();
   const jobs = useQuery({
@@ -148,14 +149,14 @@ export function StatusDialog({ item, onClose }: { item: BoardItem; onClose: () =
   const conflict = save.error instanceof ApiError && save.error.code === 'status_changed';
   return (
     <Dialog title={`Update status - ${item.equipment.code}`} onClose={onClose} labelledBy="status-dlg-title"
-      foot={<><button type="button" onClick={onClose}>Cancel</button><button type="button" className="primary" disabled={save.isPending || !status || (status === 'isolated' && !reason.trim())} onClick={submit}>{save.isPending ? 'Working...' : 'Save status'}</button></>}>
+      foot={<><button type="button" onClick={onClose}>Cancel</button><button type="button" className="primary" disabled={save.isPending || !status || !reason.trim()} onClick={submit}>{save.isPending ? 'Working...' : 'Save status'}</button></>}>
       <Notice tone="info"><p>Current: <StatusBadge status={item.status.current} /> since {fmtInstant(item.status.sinceUtc)}. The status stays until the next manual change; jobs never change it.</p></Notice>
       <fieldset><legend>New status *</legend><div className="stack">
         {(['readyForOps', 'isolated'] as const).filter((s) => s !== item.status.current).map((s) => (
           <label key={s} className="check"><input type="radio" name="new-status" value={s} checked={status === s} onChange={() => setStatus(s)} /><StatusBadge status={s} />{s === 'isolated' ? ' (Long term isolated EQ)' : ''}</label>
         ))}
       </div></fieldset>
-      <Field label={status === 'isolated' ? 'Reason for Isolated (required)' : 'Reason (optional)'}><textarea rows={2} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
+      <Field label={status === 'isolated' ? 'Reason for Isolated (required)' : 'Reason (required)'}><textarea rows={2} required value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
       <Field label="Related special job (optional)">
         <select value={relatedJobId} onChange={(e) => setRelatedJobId(e.target.value)}>
           <option value="">None</option>

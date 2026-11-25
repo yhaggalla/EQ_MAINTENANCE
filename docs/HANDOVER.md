@@ -1,5 +1,14 @@
 # Handover
 
+## Repair-U2f-2 (U2-C06 Engineering hierarchy and approvals) · 25 November 2026
+
+**Outcome** Complete locally with builder evidence. Engineering assignments, scoped approvals and the seeded examples are in place. Original Portal roles, token, CictEng.Auth and G1 are unchanged. U2 remains **NOT APPROVED**. Next is Repair-U2f-3 for U2-C07.
+
+- **Actual runtime** Codex CLI exec in the orchestrator's terminal tab, `gpt-6.2-sol` / `xhigh`. [Exact run prompt](runs/Repair-U2f-2-hierarchy-approvals-20261125.md)
+- **Changes** Local hierarchy and approval ledger migration `20261125170219_EngineeringApprovals`, critical EQ/FAC command gates, Admin > Access and Approvals UI, demo hierarchy and approval examples, and contracts. Decisions D-393 to D-395.
+- **Checks** Strict isolated validation: 406 backend passes, one optional live-issuer skip and 186 web passes. Five affected walkthroughs 167/167; isolated desktop and phone approval walkthrough 20/20; demo replay 24/24. [Report and artifacts](evidence/Repair-U2f/2/REPORT.md)
+- **Boundaries** Task LocalDB and ports cleared. No commit, push, deployment or user preview changes. P12 and deployed G1 remain pending.
+
 ## Repair-U2f-1 (U2-C05 asset codes and U2-C08 demo data) · 25 November 2026
 
 **Outcome** Complete locally with builder evidence. The 67-asset register and repeatable U1 work replay are available through AdminCli. U2 remains **NOT APPROVED**. Next is Repair-U2f-2 for U2-C06. [Report](evidence/Repair-U2f/1/REPORT.md)

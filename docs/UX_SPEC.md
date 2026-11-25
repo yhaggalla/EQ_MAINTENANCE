@@ -1,5 +1,12 @@
 # UX specification
 
+## Engineering approvals (U2-C06)
+
+- Admin > Access adds an Engineering hierarchy panel with profile search, section, level, version-guarded assignment, and assignment history. The role matrix stays separate; the shell displays the signed-in user's assignment.
+- An eligible user below approval level submits a reason and sees a pending confirmation, not a successful live update. The affected display keeps the original value with an **Awaiting approval** badge. At-level users supply a reason and apply immediately.
+- Approvals shows an actionable count, scoped decision cards, and My requests. The cards show the requester, reason, before/requested values and decision status. Approve, reject (reason required), and withdraw use the shared accessible dialog. A stale confirmation leaves the card available and explains that nothing was applied.
+- Management can read the live values and relevant pending markers but never sees an approval action or an inbox entry point. The approval views use the existing U1 controls and stack comparisons/buttons at phone width.
+
 For the disposable U2 demo, Fleet displays the 67 U1 asset codes as equipment names. The Admin equipment record can
 show Development fixture as the data origin. The demo uses the existing equipment and work screens, including
 records-only RTG and ES pages at this stage (D-385, D-389).

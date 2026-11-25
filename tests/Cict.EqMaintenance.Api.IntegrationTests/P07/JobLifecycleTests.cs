@@ -152,7 +152,8 @@ public class JobLifecycleTests(P07Database db) : IClassFixture<P07Database>
         Assert.Single(all.GetProperty("items").EnumerateArray());
 
         // A type-wide job: one record that both active QCs see once, and no copy per equipment.
-        var (ts, tw, _) = await w.Api.Post($"{A}/jobs", new { equipmentId = (Guid?)null, equipmentTypeCode = "QC", target = new { level = "equipment" }, kind = "project", title = "Fleet-wide QC project (synthetic)", initialStatus = "current" });
+        await db.SetFixtureSectionHeadAsync(w.Api.User, "EQ");
+        var (ts, tw, _) = await w.Api.SendAsync(HttpMethod.Post, $"{A}/jobs", new { equipmentId = (Guid?)null, equipmentTypeCode = "QC", target = new { level = "equipment" }, kind = "project", title = "Fleet-wide QC project (synthetic)", initialStatus = "current" }, approvalReason: "Fleet-wide project scope");
         Assert.Equal(HttpStatusCode.Created, ts);
         foreach (var code in new[] { "QC01", "QC02" })
         {
@@ -182,7 +183,8 @@ public class JobLifecycleTests(P07Database db) : IClassFixture<P07Database>
         var (s2, b2, _) = await w.Api.Post($"{A}/jobs/{Id(mineJob)}/cancel", new { version = Version(mineJob), reason = "  " });
         Assert.Equal((HttpStatusCode)422, s2);
         Assert.Equal("reason_required", HttpApi.Code(b2));
-        var cancelled = await w.Api.Ok(w.Api.Post($"{A}/jobs/{Id(mineJob)}/cancel", new { version = Version(mineJob), reason = "Duplicate entry (synthetic)" }));
+        await w.Api.ApproveAsync(await w.Api.Post($"{A}/jobs/{Id(mineJob)}/cancel", new { version = Version(mineJob), reason = "Duplicate entry (synthetic)" }), admin);
+        var cancelled = await w.JobAsync(mineJob);
         Assert.True(cancelled.GetProperty("isCancelled").GetBoolean());
         Assert.Equal("pending", cancelled.GetProperty("workStatus").GetString()); // separate marker, not a fourth work status
         Assert.Equal("Duplicate entry (synthetic)", cancelled.GetProperty("cancellation").GetProperty("reason").GetString());

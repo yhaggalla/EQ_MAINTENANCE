@@ -270,8 +270,13 @@ try {
   await api('POST', `/jobs/${job4.id}/complete`, { version: job4.version, completedOn: today, completionNote: 'Done (synthetic)', lines: [] });
   const job5 = (await api('POST', '/jobs', { equipmentId: qc1.id, target: { level: 'equipment' }, kind: 'repair', title: 'To cancel (synthetic API)', initialStatus: 'pending' })).body;
   const cancel5 = await api('POST', `/jobs/${job5.id}/cancel`, { version: job5.version, reason: 'Not needed (synthetic)' });
+  await signIn('p07-admin', '/eq/jobs/status');
+  const approvedCancellation = cancel5.status === 202 ? await api('POST', `/approvals/${cancel5.body.approvalId}/approve`, {}) : null;
+  await signIn('p07-eqteam', '/eq/jobs/status');
+  const cancelledJob = (await api('GET', `/jobs/${job5.id}`)).body;
   const st2 = (await api('GET', `/equipment/${qc1.id}/status-history`)).body.status;
-  w('W6', 'Completing and cancelling jobs leaves QC01 Isolated with the same status event (no job-driven change)', cancel5, cancel5.status === 200 && st2.current === 'isolated' && st2.currentChangeId === st.currentChangeId);
+  w('W6', 'Completing and independently approving a cancellation leaves QC01 Isolated with the same status event', cancel5,
+    cancel5.status === 202 && approvedCancellation?.status === 200 && cancelledJob.isCancelled && st2.current === 'isolated' && st2.currentChangeId === st.currentChangeId);
   const qc2Status = (await api('GET', `/equipment/${qc2.id}/status-history`)).body.status;
   const wrongJob = await api('POST', `/equipment/${qc2.id}/status`, { status: qc2Status.current === 'isolated' ? 'readyForOps' : 'isolated', reason: 'Wrong related job probe', relatedJobId: job4.id, expectedCurrentStatusChangeId: qc2Status.currentChangeId });
   w('W7', 'A related job of another equipment item is refused (422 validation_failed relatedJobId)', wrongJob, wrongJob.status === 422 && !!wrongJob.body?.errors?.relatedJobId);

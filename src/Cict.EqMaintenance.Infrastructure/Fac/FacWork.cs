@@ -430,14 +430,14 @@ public sealed class FacWork(EqDbContext db, IClock clock, FacQuery query, FacPho
     }
 
     // ================================================================ same-day undo (s17.6, FAC07)
-    public async Task<CommandOutcome> UndoAsync(ActorContext actor, Guid updateId, FacUndoBody body, CancellationToken ct)
+    public async Task<CommandOutcome> UndoAsync(ActorContext actor, Guid updateId, FacUndoBody body, CancellationToken ct, DateTime? requestedUtc = null)
     {
         var u = await db.FacProgressUpdates.SingleOrDefaultAsync(x => x.Id == updateId, ct) ?? throw EqProblemException.NotFound("The update was not found.");
         if (u.Kind == FacUpdateKinds.ImportOpening || u.ActorProfileId != actor.ProfileId)
             throw new EqProblemException(403, "not_update_author", "Only the author can undo an update (imported opening values need an Admin correction).");
         if (u.State != FacUpdateStates.Active) throw EqProblemException.Conflict("not_latest_update", "This update is no longer active.");
         var now = clock.UtcNow;
-        if (BusinessDate.Of(u.RecordedUtc) != BusinessDate.Of(now)) throw EqProblemException.Conflict("undo_window_passed", "An update can be undone only on the day it was recorded (Asia/Colombo). Ask the Admin for a correction.");
+        if (BusinessDate.Of(u.RecordedUtc) != BusinessDate.Of(requestedUtc ?? now)) throw EqProblemException.Conflict("undo_window_passed", "An update can be undone only on the day it was recorded (Asia/Colombo). Ask the Admin for a correction.");
         var latest = await db.FacProgressUpdates.Where(x => x.FacJobId == u.FacJobId && x.State == FacUpdateStates.Active).OrderByDescending(x => x.Ordinal).FirstAsync(ct);
         if (latest.Id != u.Id) throw EqProblemException.Conflict("not_latest_update", "Only your latest update on this job can be undone.");
         var reason = FacData.Clean(body.Reason, Domain.Common.Rules.ReasonMax, "reason");

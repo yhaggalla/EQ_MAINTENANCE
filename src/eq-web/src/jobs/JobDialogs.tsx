@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '../api/errors';
+import { isApprovalPending } from '../approvals/approvalData';
 import { ErrorSummary, Field, ProblemText } from '../admin/common';
 import { Dialog, Icon, Notice } from '../ui/u1';
 import { KIND_LABEL, WORK_KEY, useEquipmentList, useWork, useWorkCommand, useWorkRights } from './common';
@@ -97,7 +98,7 @@ export function JobFormDialog({ job, equipmentId = '', typeCode = '', prefill, o
   const type = f.type || items.find((e) => e.id === f.equipmentId)?.type || '';
   const types = useMemo(() => [...new Set(items.map((e) => e.type))].sort((a, b) => ['QC', 'RTG', 'ES'].indexOf(a) - ['QC', 'RTG', 'ES'].indexOf(b)), [items]);
   const fleet = f.equipmentId === 'all';
-  const create = useWorkCommand((w, body: object) => w.command<JobDetail>('POST', '/jobs', body), (created) => { onClose(); navigate(`/eq/jobs/special/${created.id}`); });
+  const create = useWorkCommand((w, body: object) => w.command<JobDetail>('POST', '/jobs', body), (created) => { onClose(); if (!isApprovalPending(created)) navigate(`/eq/jobs/special/${created.id}`); });
   const edit = useWorkCommand((w, body: object) => w.command<JobDetail>('PUT', `/jobs/${job?.id}`, body), () => onClose());
   const busy = create.isPending || edit.isPending;
   const submit = () => {

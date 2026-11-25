@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { Link, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
@@ -45,7 +46,7 @@ export function FacJobDetailPage({ dashboard = false }: { dashboard?: boolean })
             <dt>PIC</dt><dd>{job.pic?.name ?? 'Unassigned'}</dd>
             <dt>In-house / Outsource</dt><dd>{job.mode ? MODE_LABEL[job.mode] : 'Not set'}</dd>
             <dt>Last done</dt><dd>{job.lastDoneOn ? fmtDate(job.lastDoneOn) : 'Not recorded'}</dd>
-            <dt>Next due</dt><dd>{job.currentCycle.dueOn ? fmtDate(job.currentCycle.dueOn) : job.currentCycle.noDueReason ?? '—'}</dd>
+            <dt>Next due</dt><dd>{job.currentCycle.dueOn ? fmtDate(job.currentCycle.dueOn) : job.currentCycle.noDueReason ?? '—'} <ApprovalBadge target={`fac-job:${job.id}`} /></dd>
             <dt>Remarks</dt><dd>{job.remarks ?? '—'}</dd>
             <dt>Shown on dashboard</dt><dd>{job.showOnDashboard ? 'Yes' : 'No'}</dd>
           </dl>

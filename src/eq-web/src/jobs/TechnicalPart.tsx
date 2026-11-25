@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { ApiError } from '../api/errors';
@@ -96,6 +97,7 @@ export function TechnicalPart() {
                         <td>{p.use}{p.mechanismCode ? ` · main ${p.mechanismCode}` : ''}</td>
                         <td>
                           {p.conflict && !res ? <span className="tag red">Unresolved conflict</span> : res ? <span className="tag green">{BASIS[res.basis] ?? res.basis}: {res.value}{unitOf(p.unit)}</span> : <span className="tag">Source value</span>}
+                          <ApprovalBadge target={`parameter:${d!.model!.id}:${p.code}`} />
                           {res?.sourceNote ? <div className="small muted">Source: {res.sourceNote}</div> : null}
                           {res ? <div className="small muted">{res.by.displayName} · {fmtInstant(res.utc)}<div>{res.reason}</div></div> : null}
                         </td>

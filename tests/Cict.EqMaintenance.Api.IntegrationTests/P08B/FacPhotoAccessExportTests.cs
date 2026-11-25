@@ -113,11 +113,13 @@ public sealed class FacPhotoAccessExportTests(P08BDatabase db) : IClassFixture<P
         await SetAccessAsync(f, EqRoles.Management, EqFeatures.FacJobsView, true);
 
         // Removal: the uploader on the same day (recorded); the next day only Admin with a reason. Removed content: Admin only.
-        var own = await f.Api.Post($"{A}/fac/photos/{five[1]}/remove", new { reason = (string?)null }, asUser: f.Team);
-        Assert.Equal(HttpStatusCode.OK, own.Status);
+        var own = await f.Api.Post($"{A}/fac/photos/{five[1]}/remove", new { reason = "Duplicate photo" }, asUser: f.Team);
+        Assert.Equal(HttpStatusCode.Accepted, own.Status);
+        Assert.Equal(HttpStatusCode.OK, (await f.PhotoContentAsync(f.Team, five[1])).StatusCode);
         var other = await f.Api.Post($"{A}/fac/photos/{five[2]}/remove", new { reason = (string?)null }, asUser: f.Team2);
         Assert.Equal((HttpStatusCode.Forbidden, "not_update_author"), (other.Status, Code(other)));
         db.SetColombo(2026, 11, 23, 9);
+        await f.Api.ApproveAsync(own);
         var nextDay = await f.Api.Post($"{A}/fac/photos/{five[2]}/remove", new { reason = (string?)null }, asUser: f.Team);
         Assert.Equal((HttpStatusCode.Conflict, "undo_window_passed"), (nextDay.Status, Code(nextDay)));
         var adminNoReason = await f.Api.Post($"{A}/fac/photos/{five[2]}/remove", new { reason = (string?)null });
@@ -178,13 +180,26 @@ public sealed class FacPhotoAccessExportTests(P08BDatabase db) : IClassFixture<P
         await SetAccessAsync(f, EqRoles.FacTeam, EqFeatures.FacMasterListManage, true);
         var granted = await f.Api.Post($"{A}/fac/jobs", recurring, asUser: f.Team);
         Assert.Equal(HttpStatusCode.Created, granted.Status);
-        var deactivated = await f.Api.Post($"{A}/fac/jobs/{Fac.Id(granted.Body)}/deactivate", new { version = Fac.Version(granted.Body), reason = "Duplicate" }, asUser: f.Team);
-        Assert.Equal("deactivated", deactivated.Body.GetProperty("state").GetString());
+        var frequency = await f.Api.SendAsync(HttpMethod.Put, $"{A}/fac/jobs/{Fac.Id(granted.Body)}", new
+        {
+            version = Fac.Version(granted.Body), recurring.disciplineCode, recurring.typeCode, recurring.name, frequencyCode = "quarterly", recurring.quantity, recurring.kind,
+        }, asUser: f.Team, approvalReason: "Revise recurrence");
+        Assert.Equal(HttpStatusCode.Accepted, frequency.Status);
+        Assert.Equal(Fac.Version(granted.Body), Fac.Version(await f.JobAsync(Fac.Id(granted.Body))));
+        await f.Api.ApproveAsync(frequency);
+        var frequencyChanged = await f.JobAsync(Fac.Id(granted.Body));
+        Assert.NotEqual(Fac.Version(granted.Body), Fac.Version(frequencyChanged));
+        var deactivated = await f.Api.Post($"{A}/fac/jobs/{Fac.Id(granted.Body)}/deactivate", new { version = Fac.Version(frequencyChanged), reason = "Duplicate" }, asUser: f.Team);
+        Assert.Equal(HttpStatusCode.Accepted, deactivated.Status);
+        Assert.Equal("active", (await f.JobAsync(Fac.Id(granted.Body))).GetProperty("state").GetString());
+        await f.Api.ApproveAsync(deactivated);
+        var inactive = await f.JobAsync(Fac.Id(granted.Body));
+        Assert.Equal("deactivated", inactive.GetProperty("state").GetString());
         var stillThere = await f.DetailAsync(Fac.Id(granted.Body), f.Team); // never deleted (S23)
         Assert.Equal("deactivated", stillThere.GetProperty("job").GetProperty("state").GetString());
-        var inactiveProgress = await f.ProgressAsync(deactivated.Body, 1, "2026-11-22");
+        var inactiveProgress = await f.ProgressAsync(inactive, 1, "2026-11-22");
         Assert.Equal("job_not_active", Code(inactiveProgress));
-        var reactivated = await f.Api.Post($"{A}/fac/jobs/{Fac.Id(granted.Body)}/reactivate", new { version = Fac.Version(deactivated.Body), reason = (string?)null }, asUser: f.Team);
+        var reactivated = await f.Api.Post($"{A}/fac/jobs/{Fac.Id(granted.Body)}/reactivate", new { version = Fac.Version(inactive), reason = (string?)null }, asUser: f.Team);
         Assert.Equal("active", reactivated.Body.GetProperty("state").GetString());
         await SetAccessAsync(f, EqRoles.FacTeam, EqFeatures.FacMasterListManage, false);
         Assert.Equal(HttpStatusCode.Forbidden, (await f.Api.Post($"{A}/fac/jobs", recurring, asUser: f.Team)).Status);

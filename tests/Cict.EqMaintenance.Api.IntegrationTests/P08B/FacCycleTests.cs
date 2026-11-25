@@ -226,8 +226,10 @@ public sealed class FacCycleTests(P08BDatabase db) : IClassFixture<P08BDatabase>
         Assert.Equal((HttpStatusCode.Conflict, "not_latest_update"), (older.Status, Code(older)));
         // The author's own latest update on the same day: undone, quantity back.
         var undo = await f.Api.Post($"{A}/fac/progress-updates/{secondId}/undo", new { reason = "Counted twice" }, asUser: f.Team2);
-        Assert.Equal(HttpStatusCode.OK, undo.Status);
-        Assert.Equal(1, undo.Body.GetProperty("job").GetProperty("currentCycle").GetProperty("completedQuantity").GetInt32());
+        Assert.Equal(HttpStatusCode.Accepted, undo.Status);
+        Assert.Equal(2, (await f.JobAsync(Fac.Id(job))).GetProperty("currentCycle").GetProperty("completedQuantity").GetInt32());
+        await f.Api.ApproveAsync(undo);
+        Assert.Equal(1, (await f.JobAsync(Fac.Id(job))).GetProperty("currentCycle").GetProperty("completedQuantity").GetInt32());
         // Undo of a completing update reopens the cycle and voids the next one.
         var cur = await f.JobAsync(Fac.Id(job));
         var complete = await f.ProgressAsync(cur, null, "2026-11-22", allDone: true, confirm: true, asUser: f.Team);
@@ -238,9 +240,9 @@ public sealed class FacCycleTests(P08BDatabase db) : IClassFixture<P08BDatabase>
         var late = await f.Api.Post($"{A}/fac/progress-updates/{completeId}/undo", new { reason = (string?)null }, asUser: f.Team);
         Assert.Equal((HttpStatusCode.Conflict, "undo_window_passed"), (late.Status, Code(late)));
         db.SetColombo(2026, 11, 22, 23, 50);
-        var undoComplete = await f.Api.Post($"{A}/fac/progress-updates/{completeId}/undo", new { reason = (string?)null }, asUser: f.Team);
-        Assert.Equal(HttpStatusCode.OK, undoComplete.Status);
-        var reverted = undoComplete.Body.GetProperty("job");
+        var undoComplete = await f.Api.Post($"{A}/fac/progress-updates/{completeId}/undo", new { reason = "Completion entered in error" }, asUser: f.Team);
+        await f.Api.ApproveAsync(undoComplete);
+        var reverted = await f.JobAsync(Fac.Id(job));
         Assert.Equal("inProgress", reverted.GetProperty("status").GetString());
         Assert.Equal("2026-10-30", reverted.GetProperty("lastDoneOn").GetString());
         Assert.Equal("2026-11-30", Fac.Due(reverted));

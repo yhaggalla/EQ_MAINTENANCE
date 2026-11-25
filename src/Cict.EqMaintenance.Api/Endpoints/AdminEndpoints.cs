@@ -181,8 +181,13 @@ public static class AdminEndpoints
             var key = ctx.Request.Headers["Idempotency-Key"].ToString();
             var actor = new ActorContext(profile.ProfileId, profile.PortalSubjectId, ProblemWriter.CorrelationId(ctx), key.Length > 0 ? key : null);
             var runner = ctx.RequestServices.GetRequiredService<CommandRunner>();
-            var canonical = ctx.Request.Path + "\n" + JsonSerializer.Serialize(body, OutJson);
-            var reply = await runner.RunAsync(actor, operation, target?.ToString(), canonical, c => run(actor, body, c), ctx.RequestAborted, idempotent, lockAggregate);
+            var approvalReason = ApprovalCommands.Reason(ctx);
+            var canonical = ctx.Request.Path + "\n" + JsonSerializer.Serialize(body, OutJson) + (approvalReason is null ? "" : "\n" + approvalReason);
+            Guid? equipmentId = operation == "sparepart.designation" && Guid.TryParse(ctx.Request.RouteValues["id"]?.ToString(), out var assetId) ? assetId : null;
+            var approvals = ctx.RequestServices.GetRequiredService<ApprovalCommands>();
+            var reply = await runner.RunAsync(actor, operation, target?.ToString(), canonical,
+                c => approvals.RunAsync(actor, operation, target, equipmentId, body, approvalReason, resolution, token => run(actor, body, token), c),
+                ctx.RequestAborted, idempotent, lockAggregate);
             if (reply.Replayed) ctx.Response.Headers["Idempotent-Replayed"] = "true";
             return Results.Content(reply.BodyJson, "application/json; charset=utf-8", statusCode: reply.Status);
         }

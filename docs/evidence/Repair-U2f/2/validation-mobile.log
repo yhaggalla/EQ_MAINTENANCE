@@ -1,0 +1,41 @@
+== web typecheck
+== web lint
+== web unit tests
+
+ RUN  v5.0.3 F:/CODEX/EQ_MAINTENANCE/src/eq-web
+
+
+ Test Files  16 passed (16)
+      Tests  186 passed (186)
+   Start at  23:08:47
+   Duration  9.14s (environment 38%, tests 37%, transform 13%, import 12%)
+
+Environment  jsdom was created 16 times · 26.39s total, 38% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+== web build into isolated output
+vite v8.3.3 building client environment for production...
+transforming...
+✓ 132 modules transformed.
+rendering chunks...
+computing gzip size...
+../../tmp/repair-u2f-2/out/webroot/index.html                   0.57 kB │ gzip:   0.33 kB
+../../tmp/repair-u2f-2/out/webroot/assets/index-Bay2wsgu.css  133.51 kB │ gzip:  26.62 kB
+../../tmp/repair-u2f-2/out/webroot/assets/QcView-BRco5Em4.js  678.28 kB │ gzip: 173.40 kB
+../../tmp/repair-u2f-2/out/webroot/assets/index-BcLh4cS8.js   751.80 kB │ gzip: 206.34 kB
+
+✓ built in 3.35s
+== web bundle guard (isolated output)
+check-bundle: 5 files scanned in F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-2\out\webroot, 0 failure(s)
+
+Step                               Result Seconds
+----                               ------ -------
+web typecheck                      PASS       8.7
+web lint                           PASS      10.5
+web unit tests                     PASS      10.7
+web build into isolated output     PASS       3.8
+web bundle guard (isolated output) PASS       0.1
+
+
+VALIDATION PASSED

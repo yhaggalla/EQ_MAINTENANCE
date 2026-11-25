@@ -125,7 +125,7 @@ public class HistoryTests(P08Database db) : IClassFixture<P08Database>
         Assert.Contains(inMain.GetProperty("progress").EnumerateArray(), p => p.GetProperty("kind").GetString() == "completed");
 
         // Cancelled work only with includeCancelled; kind filter.
-        await w.Api.Ok(w.Api.Post($"{A}/jobs/{Id(subRepair)}/cancel", new { version = Version(await w.JobAsync(subRepair)), reason = "Duplicate (synthetic)" }));
+        await w.Api.ApproveAsync(await w.Api.Post($"{A}/jobs/{Id(subRepair)}/cancel", new { version = Version(await w.JobAsync(subRepair)), reason = "Duplicate (synthetic)" }), await db.AddUserAsync(EqRoles.Admin));
         Assert.DoesNotContain(s, Numbers(await w.Api.Ok(w.Api.Get(H(qc1, "sub", a1.SubInstanceId)))));
         Assert.Contains(s, Numbers(await w.Api.Ok(w.Api.Get(H(qc1, "sub", a1.SubInstanceId, "&includeCancelled=true")))));
         Assert.DoesNotContain(n, Numbers(await w.Api.Ok(w.Api.Get(H(qc1, "main", a1.MainInstanceId, "&kind=repair")))));

@@ -5,6 +5,7 @@ using Cict.EqMaintenance.Application.Provisioning;
 using Cict.EqMaintenance.Domain.Audit;
 using Cict.EqMaintenance.Domain.Users;
 using Cict.EqMaintenance.Infrastructure.Persistence;
+using Cict.EqMaintenance.Infrastructure.Work;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
@@ -90,6 +91,11 @@ public sealed class UserProfileProvisioner(EqDbContext db, IClock clock) : IUser
         await EnsureUserNameAvailableAsync(desired.NormalizedUserName, profile.ProfileId, ct);
         var before = Snapshot(profile);
         Apply(profile, desired, now);
+        if ((!profile.IsActive || ApprovalWork.ManagementOnly(desired.RoleCodes) || desired.RoleCodes.Count == 0) && profile.EngineeringLevel != EngineeringHierarchy.User)
+        {
+            profile.EngineeringLevel = EngineeringHierarchy.User;
+            profile.HierarchyVersion++;
+        }
         Append(profile, desired, ProvisioningEvent.Outcomes.Updated, correlationId, now, audit: true, beforeJson: before);
         await db.SaveChangesAsync(ct);
         return ProvisioningRules.ToResult(profile, ProvisioningEvent.Outcomes.Updated);
@@ -187,6 +193,8 @@ public sealed class UserProfileProvisioner(EqDbContext db, IClock clock) : IUser
         stateHash = profile.PortalStateHash,
         roles = profile.Roles.Select(r => r.RoleCode).Order(StringComparer.Ordinal),
         active = profile.IsActive,
+        engineeringSection = profile.EngineeringSection,
+        engineeringLevel = profile.EngineeringLevel,
     }, Json);
 
     private async Task EnsureUserNameAvailableAsync(string normalizedUserName, Guid? ownProfileId, CancellationToken ct)

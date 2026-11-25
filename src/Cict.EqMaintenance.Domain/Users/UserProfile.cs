@@ -14,6 +14,9 @@ public sealed class UserProfile
     public string DisplayName { get; set; } = "";
     public string? Email { get; set; }
     public bool IsActive { get; set; }
+    public string? EngineeringSection { get; set; }
+    public string EngineeringLevel { get; set; } = EngineeringHierarchy.User;
+    public long HierarchyVersion { get; set; }
     public long PortalProjectionRevision { get; set; }
     /// <summary>64 lowercase hex characters.</summary>
     public string PortalStateHash { get; set; } = "";

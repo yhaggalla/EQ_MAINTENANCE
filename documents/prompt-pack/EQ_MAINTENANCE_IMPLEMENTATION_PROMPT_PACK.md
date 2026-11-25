@@ -1,5 +1,7 @@
 # CICT EQ & FAC Asset Management implementation prompt pack
 
+**U2-C06 targeted instruction (25 November 2026).** Apply D-386/D-387 and the SOW V2 addendum for local Engineering hierarchy and critical-change approvals; they supersede any earlier immediate-write assumption for those actions only. The Portal/shared-auth boundaries and G1 remain unchanged. U2 is not approved.
+
 Version 2.4 | 21 November 2026 | SOW V2 revision 8 | Revision-7 implementation confirmed; accepted U1 refinements registered; U1 NOT APPROVED
 
 Build EQ & FAC Asset Management with EQ/FAC sections. EQ retains manual Projects/Special work, two persistent manual statuses, spare parts/history/technical records and the QC 3D view. Remove CMMS, routine EQ daily work and equipment-card blinking (the Isolated-card pulse of U1-C64 is the only card motion). Retain FAC inspection/service cycles and moving dashboard. Technical identifiers remain eq-maintenance.

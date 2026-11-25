@@ -1,5 +1,9 @@
 # CICT EQ & FAC Asset Management Scope of Work V2
 
+**25 November 2026 — U2-C06 approved change intent (D-386/D-387; U2 not approved).** Engineering contains sections EQ and FAC. Admin assigns HOD, Section Head or User locally in Admin > Access, with one active HOD and one active head per section. Portal roles, shared token, access matrix, read-only Management and G1 remain unchanged. Section Heads approve their section's critical changes; HOD and Admin may approve any. Already-authorized actors at or above that level apply directly with a reason; otherwise the old value remains live while the reasoned request is pending. The separate approver may approve or reject with a rejection reason; only the requester may withdraw. No self-approval; decisions and assignments are version-guarded and audited.
+
+**Critical changes:** later existing replacement or due dates or expected-life extensions; job cancellation or reopening; Isolated to Ready for OPS; spare amendment or void; technical data recording (source conflicts remain Admin-only); FAC master-job deactivation or frequency change, progress undo, or photo removal; equipment retirement or reactivation; type-wide projects. Ready for OPS to Isolated, normal work and replacement, earlier dates, remarks and photo/evidence uploads remain immediate under existing permissions.
+
 Version 2.0 revision 8 | 21 November 2026 | Accepted U1 refinements registered before U1 approval
 
 Revision 7 recorded the user's eight management changes (U1-C63); the user then confirmed their implementation, which is complete in the U1 prototype. U1 is IN PROGRESS / NOT COMPLETE / NOT APPROVED; P04/P05 remain Not started. SOW V2 revision 4 was confirmed on 22 October; revision 7 supersedes the CMMS integration, automatic-status, three-status and affected presentation rules of revisions 1-6. Documentation completion is not implementation completion or U1 approval.

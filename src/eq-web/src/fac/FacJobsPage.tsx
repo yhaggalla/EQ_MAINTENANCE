@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
@@ -188,7 +189,7 @@ export function FacCard({ job }: { job: FacJob }) {
       <div className="fc-top">
         <span className="thumb">{job.jobPicture ? <img src={photoSrc(job.jobPicture.thumbUrl)} alt="" loading="lazy" /> : <Icon name={job.type.code === 'inspection' ? 'inspect' : 'service'} />}</span>
         <div className="fc-main">
-          <Link className="fc-name" to={`/fac/jobs/${job.id}`}>{job.name}</Link>
+          <Link className="fc-name" to={`/fac/jobs/${job.id}`}>{job.name}</Link> <ApprovalBadge target={`fac-job:${job.id}`} />
           <div className="meta"><span className="mono">{job.number}</span> · <span className={`disc d-${job.discipline.code}`}>{job.discipline.name}</span> · {job.type.name} · {job.frequency?.label ?? 'Frequency not set'}{job.kind !== 'recurring' ? ` · ${KIND_LABEL[job.kind]}` : ''}</div>
           <div className="meta">PIC {job.pic?.name ?? 'Unassigned'}{job.mode ? ` · ${MODE_LABEL[job.mode]}` : ''}{own ? ' · ' : ''}{own ? <span className="tag gold">Yours</span> : null}{!job.showOnDashboard ? <span className="tag dashed" style={{ marginLeft: '.25rem' }} title="Not shown on the FAC Dashboard (U1-C26)">Hidden from dashboard</span> : null}</div>
         </div>
@@ -207,7 +208,7 @@ function FacRow({ job }: { job: FacJob }) {
   const act = useFacActions(job);
   return (
     <tr className={job.state !== 'active' ? 'inactive' : ''}>
-      <th scope="row"><Link to={`/fac/jobs/${job.id}`}>{job.name}</Link><div className="small muted mono">{job.number}{job.state !== 'active' ? ` · ${job.state}` : ''}</div></th>
+      <th scope="row"><Link to={`/fac/jobs/${job.id}`}>{job.name}</Link> <ApprovalBadge target={`fac-job:${job.id}`} /><div className="small muted mono">{job.number}{job.state !== 'active' ? ` · ${job.state}` : ''}</div></th>
       <td>{job.discipline.name}</td><td>{job.type.name}</td><td>{job.frequency?.label ?? 'Not set'}</td>
       <td><FacBar job={job} /></td><td><span className={`due due-${dueKind(job)}`}>{job.state === 'active' ? dueText(job) : '—'}</span></td><td><FacPill job={job} /></td>
       <td>{job.pic?.name ?? 'Unassigned'}</td><td><FacShow job={job} /></td>

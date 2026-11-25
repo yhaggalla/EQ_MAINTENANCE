@@ -4,7 +4,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { ApiError } from '../api/errors';
 import type { EqDataSource } from '../api/dataSource';
-import { DataSourceContext } from './DataSourceContext';
+import { ApprovalProvider } from '../approvals/ApprovalProvider';
 import { BASE_PATH } from './paths';
 import { SESSION_KEY } from './session';
 import { buildRoutes } from './routes';
@@ -36,10 +36,10 @@ export function App({ dataSource, banner }: AppProps) {
   const queryClient = useMemo(() => createEqQueryClient(), []);
   const router = useMemo(() => createEqRouter(buildRoutes(banner)), [banner]);
   return (
-    <DataSourceContext.Provider value={dataSource}>
-      <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={queryClient}>
+      <ApprovalProvider dataSource={dataSource}>
         <RouterProvider router={router} />
-      </QueryClientProvider>
-    </DataSourceContext.Provider>
+      </ApprovalProvider>
+    </QueryClientProvider>
   );
 }

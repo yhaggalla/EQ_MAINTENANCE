@@ -26,6 +26,7 @@ public class TechnicalDataTests(P07Database db) : IClassFixture<P07Database>
     {
         db.RequireDb();
         var w = await Work.StartAsync(db, role: EqRoles.EqTeam);
+        await db.SetFixtureSectionHeadAsync(w.Api.User, "EQ");
         using var host = w.Factory;
         var data = await w.Api.Ok(w.Api.Get($"{A}/eq/technical-data"));
         var model = data.GetProperty("model").GetProperty("id").GetGuid();
@@ -108,6 +109,7 @@ public class TechnicalDataTests(P07Database db) : IClassFixture<P07Database>
     {
         db.RequireDb();
         var w = await Work.StartAsync(db, role: EqRoles.EqTeam);
+        await db.SetFixtureSectionHeadAsync(w.Api.User, "EQ");
         using var host = w.Factory;
         var data = await w.Api.Ok(w.Api.Get($"{A}/eq/technical-data"));
         var model = data.GetProperty("model").GetProperty("id").GetGuid();
@@ -193,6 +195,7 @@ public class TechnicalDataTests(P07Database db) : IClassFixture<P07Database>
     {
         db.RequireDb();
         var w = await Work.StartAsync(db, role: EqRoles.EqTeam);
+        await db.SetFixtureSectionHeadAsync(w.Api.User, "EQ");
         using var host = w.Factory;
         var model = (await w.Api.Ok(w.Api.Get($"{A}/eq/technical-data"))).GetProperty("model").GetProperty("id").GetGuid();
         (string Code, bool Conflict, (decimal V, string U, string? C)[] Obs)[] cases =

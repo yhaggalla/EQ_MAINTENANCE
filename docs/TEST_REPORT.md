@@ -1,5 +1,9 @@
 # Test report — EQ & FAC Asset Management (eq-maintenance)
 
+## Repair-U2f-2 local regression evidence · 25 November 2026
+
+Strict isolated validation passed: 406 backend tests, one optional P05 real-issuer skip, 186/186 web tests, typecheck, lint, isolated build and bundle guard. The five affected walkthroughs passed 167/167. The approval walkthrough passed 20/20 at desktop and phone widths with no console errors; the guarded demo replay passed 24/24. The shared decision tests cover the full lifecycle; affected commands have focused queue/direct coverage rather than a separate decision-outcome matrix per mutation. U2 remains **NOT APPROVED**. [Report and artifacts](evidence/Repair-U2f/2/REPORT.md)
+
 ## Repair-U2f-1 local regression evidence · 25 November 2026
 
 Full isolated validation passed with 404 backend tests (277 strict SQL), one optional live-issuer skip, 186 web tests, typecheck, lint, build and bundle guard. The six affected walkthroughs passed 244/244. The seeded Chrome probe passed 23/23 with all seven app screens captured at desktop and phone widths beside U1. U2 remains **NOT APPROVED**. [Report](evidence/Repair-U2f/1/REPORT.md)

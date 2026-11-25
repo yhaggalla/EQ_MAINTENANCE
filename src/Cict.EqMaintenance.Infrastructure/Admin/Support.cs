@@ -184,6 +184,8 @@ public sealed class CommandRunner(EqDbContext db, IClock clock)
         var message = sql.Message;
         return sql.Number switch
         {
+            2601 or 2627 when message.Contains("ActiveEngineering", StringComparison.Ordinal) =>
+                EqProblemException.Conflict("hierarchy_slot_taken", "An active profile already holds this leadership assignment."),
             2601 or 2627 when message.Contains("SemanticKey", StringComparison.Ordinal) =>
                 EqProblemException.Conflict("duplicate_semantic_key", "This semantic key already exists for this equipment or model."),
             // P07 relational backstops of the position event order (s8): a parallel installation lost the race.

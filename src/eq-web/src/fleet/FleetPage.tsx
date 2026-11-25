@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { Link, useSearchParams } from 'react-router';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
@@ -136,7 +137,7 @@ function FleetTable({ items, type }: { items: FleetItem[]; type: string }) {
           {items.map((e) => (
             <tr key={e.id} className={e.lifecycle === 'retired' ? 'inactive' : ''}>
               <th scope="row"><Link to={`/eq/equipment/${e.id}`}>{e.code}</Link>{e.lifecycle === 'retired' ? ' (retired)' : ''}</th>
-              <td>{type}</td><td><StatusBadge status={e.status.current} /></td><td>{duration(e.status.durationSeconds)}</td>
+              <td>{type}</td><td><StatusBadge status={e.status.current} /> <ApprovalBadge target={`equipment:${e.id}`} /></td><td>{duration(e.status.durationSeconds)}</td>
               <td>{e.openJobs.pending + e.openJobs.current}</td><td>{fmtInstant(e.lastActivityUtc)}</td>
               <td>{e.has3dView ? 'Verified model binding' : type === 'QC' ? 'No verified model' : 'No 3D in stage 1'}</td>
             </tr>
@@ -212,13 +213,14 @@ function EquipmentCard({ item: e, type, tv }: { item: FleetItem; type: string; t
     <div className={cls} role="listitem" aria-label={label} title={title} data-eq={e.id}>
       {thumb}<span className="code">{e.code}</span>
       <span className="st-line"><StatusBadge status={e.status.current} large /><span className="dur">{durTxt}</span></span>
+      <ApprovalBadge target={`equipment:${e.id}`} />
       <span className="meta">{open} open</span>{overTag}
     </div>
   );
   return (
     <Link className={cls} to={`/eq/equipment/${e.id}`} aria-label={label} title={title} data-eq={e.id}>
       {thumb}
-      <span className="code">{e.code}{e.lifecycle === 'retired' ? <span className="tag">Retired</span> : null}<StatusBadge status={e.status.current} /></span>
+      <span className="code">{e.code}{e.lifecycle === 'retired' ? <span className="tag">Retired</span> : null}<StatusBadge status={e.status.current} /><ApprovalBadge target={`equipment:${e.id}`} /></span>
       <span className="meta">{durTxt} · {open} open</span>{overTag}
     </Link>
   );

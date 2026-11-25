@@ -1,0 +1,20 @@
+PASS Engineering assignment panel loads
+PASS Assignment dialog has a programmatic name
+PASS Assignment persists via Admin UI
+PASS hierarchy-desktop fits and has no console errors
+PASS hierarchy-phone fits and has no console errors
+PASS Status board loads for Desktop handover review
+PASS Live status stays isolated and receives pending marker
+PASS pending-status-desktop fits and has no console errors
+PASS Requester sees only withdraw for their own request
+PASS FAC user cannot see the EQ item
+PASS EQ Section Head sees the pending action and count
+PASS inbox-desktop fits and has no console errors
+PASS inbox-phone fits and has no console errors
+PASS Reject cannot be sent without a reason
+PASS Rejected item leaves the inbox
+PASS Status board loads for Phone handover approval
+PASS Live status stays isolated and receives pending marker
+PASS decision-phone fits and has no console errors
+PASS Management sees committed Ready for OPS without a pending badge or write/inbox control
+PASS approved-status-phone fits and has no console errors

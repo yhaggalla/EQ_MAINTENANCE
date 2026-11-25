@@ -194,8 +194,17 @@ try {
   check('B5','Recurring completion records last done, next due, previous cycle',detail.job.lastDoneOn===today&&detail.previousCycles.length===1&&detail.job.currentCycle.progressQuantity===0);
   await b.clickText('button','Update progress');check('B6','Next-cycle form starts with the new cycle remainder',(await txt()).includes('414 remaining'));await b.clickText('button','Cancel');
   // Same-day own undo in the timeline, then hold/release with reason.
-  await b.clickText('button','Undo my update');await waitFor("document.body.innerText.includes('Undone')");
-  check('B7','Same-day own completion undo restores partial progress and original due',need(await api('GET','/fac/jobs/'+recurring.id),200).job.currentCycle.completedQuantity===346);
+  await b.clickText('button','Undo my update');await waitFor("document.querySelector('#approval-reason-form textarea')");
+  await set('Reason','Synthetic completion entered prematurely',"document.querySelector('#approval-reason-form')");
+  await b.clickText('dialog[open] button','Continue');
+  const pendingUndo = await waitFor("document.body.innerText.includes('Awaiting approval')");
+  const completionBeforeApproval = need(await api('GET','/fac/jobs/'+recurring.id),200).job.lastDoneOn===today;
+  await signIn('admin','/approvals');
+  await waitFor("[...document.querySelectorAll('.approval-card h3')].some(node=>node.textContent.startsWith('Undo FAC progress'))");
+  await b.clickText('.approval-card button','Approve');await b.clickText('dialog[open] button','Approve');
+  await waitFor("!document.querySelector('dialog[open]') && document.body.innerText.includes('No requests for your decision.')");
+  await signIn('fac','/fac/jobs/'+recurring.id);
+  check('B7','Same-day own completion undo waits for approval, then restores partial progress and original due',pendingUndo&&completionBeforeApproval&&need(await api('GET','/fac/jobs/'+recurring.id),200).job.currentCycle.completedQuantity===346);
   /* Repair-U2: Hold opens the U1 dialog with a Reason textarea */await b.clickText('button','Hold');await waitFor("document.querySelector('dialog[open] textarea')");await b.eval(`(()=>{const e=document.querySelector('dialog[open] textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(e,'Awaiting safe access (synthetic)');e.dispatchEvent(new Event('input',{bubbles:true}));})()`);await b.wait(150);await b.clickText('button','Put on hold');await waitFor("document.body.innerText.includes('On hold: Awaiting safe access')");
   check('B8','Hold requires and persists reason',need(await api('GET','/fac/jobs/'+recurring.id),200).job.status==='onHold');await shot('07-phone-hold');await b.clickText('button','Release hold');await waitFor("!document.body.innerText.includes('On hold: Awaiting safe access')");
   // Daily and weekly one-tap actions.

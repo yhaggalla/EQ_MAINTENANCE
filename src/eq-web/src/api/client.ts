@@ -16,6 +16,7 @@ export interface ApiClientOptions {
 export interface SendOptions {
   /** Idempotency-Key (API_CONTRACT s1.5). The same key is reused by the client's single recovery retry. */
   idempotencyKey?: string;
+  approvalReason?: string;
 }
 
 export interface ApiClient {
@@ -44,6 +45,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
     const cached = method === 'GET' && /^\/fac\/dashboard(?:\?|$)/.test(path) ? conditional.get(path) : undefined;
     if (cached) headers['If-None-Match'] = cached.etag;
     if (sendOptions?.idempotencyKey) headers['Idempotency-Key'] = sendOptions.idempotencyKey;
+    if (sendOptions?.approvalReason) headers['X-Eq-Approval-Reason'] = encodeURIComponent(sendOptions.approvalReason);
     const unsafe = method !== 'GET';
     let csrf: string | null = null;
     const multipart = body instanceof FormData;

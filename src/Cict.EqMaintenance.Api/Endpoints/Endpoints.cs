@@ -4,7 +4,9 @@ using Cict.EqMaintenance.Api.Security;
 using Cict.EqMaintenance.Application.Abstractions;
 using Cict.EqMaintenance.Application.Access;
 using Cict.EqMaintenance.Domain.Access;
+using Cict.EqMaintenance.Domain.Users;
 using Cict.EqMaintenance.Infrastructure.Persistence;
+using Cict.EqMaintenance.Infrastructure.Work;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -25,6 +27,7 @@ public static class EqEndpoints
 
         // GET /session needs only EqSession so a user with every tab switched off still reaches the No-access page (ACC05).
         api.MapGet("/session", SessionAsync).RequireAuthorization(EqPolicies.Session);
+        app.MapEqApprovals();
 
         // P06: catalogue reads and the Admin configuration API (feature policies on every route).
         app.MapEqAdmin();
@@ -76,6 +79,8 @@ public static class EqEndpoints
         {
             application = new { code = "eq-maintenance", pathBase = EqPaths.PathBase, displayName = "EQ & FAC Asset Management", apiVersion = "v1" },
             profile = new { profileId = profile.ProfileId, userName = profile.UserName, displayName = profile.DisplayName, email = profile.Email },
+            engineering = new { department = EngineeringHierarchy.Department, section = profile.EngineeringSection, level = profile.EngineeringLevel,
+                approvals = !ApprovalWork.ManagementOnly(r.Roles) },
             roles = r.Roles,
             access = new
             {

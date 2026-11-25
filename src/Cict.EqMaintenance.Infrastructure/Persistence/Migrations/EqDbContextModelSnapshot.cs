@@ -3018,6 +3018,23 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                         .HasMaxLength(320)
                         .HasColumnType("nvarchar(320)");
 
+                    b.Property<string>("EngineeringLevel")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)")
+                        .HasDefaultValue("user");
+
+                    b.Property<string>("EngineeringSection")
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(3)");
+
+                    b.Property<long>("HierarchyVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -3055,8 +3072,18 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                     b.HasIndex("PortalSubjectId")
                         .IsUnique();
 
+                    b.HasIndex(new[] { "EngineeringLevel" }, "UX_UserProfile_ActiveEngineeringHod")
+                        .IsUnique()
+                        .HasFilter("[IsActive] = 1 AND [EngineeringLevel] = 'hod'");
+
+                    b.HasIndex(new[] { "EngineeringSection" }, "UX_UserProfile_ActiveEngineeringSectionHead")
+                        .IsUnique()
+                        .HasFilter("[IsActive] = 1 AND [EngineeringLevel] = 'sectionHead'");
+
                     b.ToTable("UserProfile", "eq", t =>
                         {
+                            t.HasCheckConstraint("CK_UserProfile_EngineeringHierarchy", "([EngineeringSection] IS NULL OR [EngineeringSection] IN ('EQ', 'FAC')) AND ([EngineeringLevel] = 'user' OR ([EngineeringLevel] IN ('sectionHead', 'hod') AND [EngineeringSection] IS NOT NULL))");
+
                             t.HasCheckConstraint("CK_UserProfile_StateHash", "LEN([PortalStateHash]) = 64");
                         });
                 });
@@ -3079,6 +3106,100 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                     b.ToTable("UserProfileRole", "eq", t =>
                         {
                             t.HasCheckConstraint("CK_UserProfileRole_Code", "[RoleCode] IN ('eq-maintenance:admin', 'eq-maintenance:management', 'eq-maintenance:eq-team', 'eq-maintenance:fac-team')");
+                        });
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.ApprovalRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("DecidedById")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("DecidedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DecisionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid?>("EquipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
+                    b.Property<string>("OldJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("RequestedById")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestedJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("RequestedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Section")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(3)");
+
+                    b.Property<string>("State")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<Guid?>("TargetId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TargetKey")
+                        .IsRequired()
+                        .HasMaxLength(240)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(240)");
+
+                    b.Property<string>("TargetVersion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DecidedById");
+
+                    b.HasIndex("RequestedById", "RequestedUtc");
+
+                    b.HasIndex("TargetKey", "State");
+
+                    b.HasIndex("State", "Section", "RequestedUtc");
+
+                    b.ToTable("ApprovalRequest", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_ApprovalRequest_Decision", "([State] = 'pending' AND [DecidedById] IS NULL AND [DecidedUtc] IS NULL) OR ([State] <> 'pending' AND [DecidedById] IS NOT NULL AND [DecidedUtc] IS NOT NULL AND ([State] NOT IN ('approved', 'rejected') OR [RequestedById] <> [DecidedById]))");
+
+                            t.HasCheckConstraint("CK_ApprovalRequest_Section", "[Section] IN ('EQ', 'FAC')");
+
+                            t.HasCheckConstraint("CK_ApprovalRequest_State", "[State] IN ('pending', 'approved', 'rejected', 'withdrawn', 'selfAuthorised')");
                         });
                 });
 
@@ -4500,6 +4621,20 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                         .WithMany("Roles")
                         .HasForeignKey("ProfileId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.ApprovalRequest", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("DecidedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("RequestedById")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

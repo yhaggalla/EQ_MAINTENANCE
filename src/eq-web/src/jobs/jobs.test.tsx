@@ -121,7 +121,7 @@ describe('EQ Jobs: EQ status', () => {
     fireEvent.change(screen.getByLabelText('Reason for Isolated (required)'), { target: { value: 'QC01 fault' } });
     fireEvent.click(buttons[1]!);
     expect((screen.getByRole('radio', { name: /Isolated/ }) as HTMLInputElement).checked).toBe(false);
-    expect((screen.getByLabelText('Reason (optional)') as HTMLInputElement).value).toBe('');
+    expect((screen.getByLabelText('Reason (required)') as HTMLInputElement).value).toBe('');
     fireEvent.click(screen.getByRole('radio', { name: /Isolated/ }));
     fireEvent.change(screen.getByLabelText('Reason for Isolated (required)'), { target: { value: 'QC02 fault' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save status' }));

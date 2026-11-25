@@ -1,5 +1,12 @@
 # Data contract
 
+## Engineering hierarchy and approval ledger (U2-C06)
+
+- `eq.UserProfile` stores nullable `EngineeringSection`, default `EngineeringLevel = user`, and `HierarchyVersion`. Filtered unique indexes enforce one active Engineering HOD and one active head per section. Assignment changes are version-checked and audit both values; the Portal projection does not assign these fields.
+- `eq.ApprovalRequest` records section, operation, stable target key/IDs, version at request time, old and requested JSON, reason, requester, and UTC request time. States are `pending`, `approved`, `rejected`, `withdrawn`, and `selfAuthorised`; decision states preserve actor, UTC time, and reason when supplied. Work history is unchanged until the original domain write applies; the request ledger and audit retain all decisions, including rejected and withdrawn requests.
+- Approved changes apply through the original command as the original requester, recording the independent decider in the approval audit. A stale or refused approval rolls back the domain write and the decision together. Pending requests do not reserve equipment, spare, job, or FAC operational state.
+- The marked-disposable-only `seed-demo` creates five deterministic hierarchy profiles and demonstration pending, approved and rejected requests. No accounts, passwords or sessions are created in the Portal.
+
 ## Current management scope 28 October 2026
 
 **U1-C63 / SOW V2 revision 7 / prompt pack 2.3: documentation only; implementation awaits the user's confirmation. U1 remains IN PROGRESS / NOT COMPLETE / NOT APPROVED; P04/P05 Not started.** Read `docs/MANAGEMENT_SCOPE_REVISION_20261028.md` for all eight outcomes. This section and the revision-7 contracts supersede conflicting earlier descriptions throughout this file. Earlier dated reviews/addenda/evidence describe their snapshots and do not validate the new scope.

@@ -106,7 +106,7 @@ public sealed class ManualStatusTests(P07Database db) : IClassFixture<P07Databas
         AssertStable(firstHistory, await History(reloaded, first), 172800);
         AssertStable(secondHistory, await History(reloaded, second), 172800);
         var old = firstHistory.GetProperty("status").GetProperty("currentChangeId").GetGuid();
-        await reloaded.Ok(reloaded.Post($"{A}/equipment/{first}/status", Change("readyForOps", old, null)));
+            await reloaded.Ok(reloaded.Post($"{A}/equipment/{first}/status", Change("readyForOps", old, "Synthetic repair confirmed")));
         var history = await History(reloaded, first);
         Assert.Equal(2, history.GetProperty("events").GetArrayLength());
         Assert.Equal(172800, history.GetProperty("events")[1].GetProperty("durationSeconds").GetInt64());

@@ -1,0 +1,233 @@
+{
+  "generatedUtc": "2026-11-25T17:33:00.997Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P06Walk_20261125173204",
+    "ports": {
+      "portal": 5386,
+      "host": 5387,
+      "cdp": 9346
+    },
+    "importTypes": "applied",
+    "importMechanisms": {
+      "outcome": "applied",
+      "created": 59,
+      "refMain": 16,
+      "refSub": 43,
+      "refActive": 41
+    },
+    "importParameters": "applied",
+    "scene": {
+      "status": "validated",
+      "nodes": 423,
+      "errors": 0
+    },
+    "dropped": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Reference imports into the new disposable database: 16 main / 43 sub / 41 active, scene validated",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_P06Walk_20261125173204",
+        "ports": {
+          "portal": 5386,
+          "host": 5387,
+          "cdp": 9346
+        },
+        "importTypes": "applied",
+        "importMechanisms": {
+          "outcome": "applied",
+          "created": 59,
+          "refMain": 16,
+          "refSub": 43,
+          "refActive": 41
+        },
+        "importParameters": "applied",
+        "scene": {
+          "status": "validated",
+          "nodes": 423,
+          "errors": 0
+        },
+        "dropped": true
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Unchanged EQ host started against the disposable database (health ready)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "H2",
+      "name": "Synthetic users created through the real provisioning endpoint",
+      "result": "PASS",
+      "detail": {
+        "statuses": [
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "id": "B1",
+      "name": "Admin signs in (shared cookie) and the Admin catalogue page loads",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B2",
+      "name": "Catalogue shows 16 main / 43 sub (41 active, 2 reserved), main 10 unassigned, 061 Spreader, 062 Headblock, 048/063 reserved",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B3",
+      "name": "J526A family listed as a draft model with no equipment associated",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B4",
+      "name": "Generate draft templates from the registered P03 scene version: 388 drafts for review",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B5",
+      "name": "Review list shows semantic keys with drawing references (J526A sheets) and applicability pending",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B6",
+      "name": "Applicability set in the editor for the 24 classified subs; tyre/engine/T4 codes stay non-applicable",
+      "result": "PASS",
+      "detail": {
+        "applicable": 24
+      }
+    },
+    {
+      "id": "B7",
+      "name": "Admin confirms the 388 reviewed templates and activates the model",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B8",
+      "name": "Register is disabled until Ready for OPS or Isolated is chosen (no preselected status)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B9",
+      "name": "Two QCs registered with explicit statuses; a case-variant duplicate code is refused (duplicate_code) and shown",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B10",
+      "name": "Instantiation preview lists 388 draft positions (additions only)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B11",
+      "name": "Both QCs share the template keys/geometry but have 388 distinct equipment-specific position IDs each",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B12",
+      "name": "Major spare part designated on one QC with a 96-month override; the other QC from the same template is unchanged",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B13",
+      "name": "Scene binding validated (388 exact-key matches, 0 errors) and activated for this QC only",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B14",
+      "name": "Source conflicts shown: gantry speed 46 vs 45.5 m/min (J526A00 / J526A0600) unresolved; note says 63 m is total lift height",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B15",
+      "name": "Admin resolves the gantry-speed conflict with a reason; both observations remain listed",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B16",
+      "name": "Access matrix offers exactly the 13 toggleable cells; switching EQ Jobs off for Management is saved and audited",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B17",
+      "name": "A forged request giving Management an EQ write is refused (422 access_cell_not_toggleable)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B18",
+      "name": "Management sees the Admin route as not available, the API refuses its Admin write (403), and EQ Jobs is gone from its tabs",
+      "result": "PASS",
+      "detail": {
+        "mgmtPost": 403,
+        "tabs": [
+          "fleet"
+        ]
+      }
+    },
+    {
+      "id": "B19",
+      "name": "EQ Team cannot open or change Admin > Access (403 forbidden_role)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B20",
+      "name": "No unexpected browser console errors (network lines of the deliberately refused 401/403/404/409/422 requests excluded)",
+      "result": "PASS",
+      "detail": {
+        "errors": []
+      }
+    }
+  ]
+}

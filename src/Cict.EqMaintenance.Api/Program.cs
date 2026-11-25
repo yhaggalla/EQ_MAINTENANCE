@@ -44,6 +44,8 @@ builder.Services.AddSingleton<ISpaFiles, WebRootSpaFiles>();
 // P06: the Access matrix is stored in the database and cached per process (DATA_CONTRACT s14.3: re-read within 15 seconds).
 builder.Services.AddSingleton<IAccessOverrideProvider, SqlAccessOverrideProvider>();
 builder.Services.AddScoped<CommandRunner>();
+builder.Services.AddScoped<ApprovalWork>();
+builder.Services.AddScoped<ApprovalCommands>();
 builder.Services.AddScoped<CatalogueAdmin>();
 builder.Services.AddScoped<FleetAdmin>();
 builder.Services.AddScoped<ParameterAdmin>();

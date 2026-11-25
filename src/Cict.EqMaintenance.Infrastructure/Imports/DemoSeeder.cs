@@ -19,7 +19,11 @@ namespace Cict.EqMaintenance.Infrastructure.Imports;
 public sealed record DemoSeedReport(string Outcome, DateOnly SeedDate, int Equipment, int StatusEvents,
     IReadOnlyDictionary<string, int> JobsByState, int SpareParts, IReadOnlyDictionary<string, int> SparesByDueState,
     IReadOnlyDictionary<string, int> SparesByCondition, int TechnicalValues, int EqEvidence,
-    int FacJobs, int FacUpdates, int FacCompletedCycles, int FacHolds, int FacProofPhotos, int FacJobPictures);
+    int FacJobs, int FacUpdates, int FacCompletedCycles, int FacHolds, int FacProofPhotos, int FacJobPictures)
+{
+    public int DemoHierarchyProfiles { get; init; }
+    public IReadOnlyDictionary<string, int>? DemoApprovals { get; init; }
+}
 
 /// <summary>
 /// Replays U1 data into a marked development database. The CLI owns the target guard.
@@ -67,7 +71,14 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
             if (recorded is not null)
             {
                 var saved = JsonSerializer.Deserialize<DemoSeedReport>(recorded.ReportJson, SeedJson)!;
-                return saved with { Outcome = "noChange" };
+                if (saved.DemoApprovals is not null) return saved with { Outcome = "noChange" };
+                var seedProfile = await db.UserProfiles.AsNoTracking().SingleAsync(profile => profile.PortalSubjectId == Subject, ct);
+                var backfilled = await ReplayApprovalsAsync(new ActorContext(seedProfile.ProfileId, Subject, "seed-demo"), saved, ct);
+                var batchRow = await db.ReferenceImportBatches.SingleAsync(batch => batch.Id == recorded.Id, ct);
+                batchRow.ReportJson = Json.Serialize(backfilled);
+                await db.SaveChangesAsync(ct);
+                await tx.CommitAsync(ct);
+                return backfilled;
             }
 
             var equipment = await db.Equipment.OrderBy(e => e.Code).ToDictionaryAsync(e => e.Code, ct);
@@ -91,8 +102,8 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
                 await ReplayFacAsync(data.Fac, replayClock, actor, started, today, keys, ct);
                 step = "EQ replay";
                 await ReplayEqAsync(data, equipment, replayClock, actor, started, today, keys, ct);
-                step = "seed report";
-                report = await ReportAsync(today, equipment.Count, ct);
+                step = "approval examples";
+                report = await ReplayApprovalsAsync(actor, await ReportAsync(today, equipment.Count, ct), ct);
                 var batch = new ReferenceImportBatch
                 {
                     Id = Guid.CreateVersion7(), Kind = Kind, SourceName = SourceName, SourceSha256 = Hashing.Sha256Hex(source),

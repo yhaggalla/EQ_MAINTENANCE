@@ -231,7 +231,7 @@ try {
   }
   await shot('04-fac-role-read-only');
   await signIn('p07b-admin', '/eq/jobs/status');
-  const readyResult = await api('POST', `/equipment/${qc1.id}/status`, { status: 'readyForOps', reason: null, expectedCurrentStatusChangeId: isolated.status.currentChangeId });
+  const readyResult = await api('POST', `/equipment/${qc1.id}/status`, { status: 'readyForOps', reason: 'Admin verified the equipment is ready', expectedCurrentStatusChangeId: isolated.status.currentChangeId });
   w('B9', 'Only an explicit authorized command restores Ready for OPS', readyResult, readyResult.status === 201 && readyResult.body.status.current === 'readyForOps');
   for (const p of ['/eq/fleet', `/eq/equipment/${qc1.id}`, '/fac/dashboard', '/fac/jobs', '/admin/eq/spare-parts']) {
     await b.goto(ORIGIN + '/eq-maintenance' + p);
