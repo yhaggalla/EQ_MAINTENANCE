@@ -32,7 +32,7 @@ export interface ViewerOptions {
 /** Page-level counters for VIS10/OPS03 evidence: live viewers, created/disposed totals and the last frame's renderer counts. */
 export interface ViewerProbe {
   project(key: string): { x: number; y: number } | null; pick(clientX: number, clientY: number): PickHit | null; selected(): string[]; container(): string | null; mode(): string; isolate(): string | null;
-  camera(): { distance: number; position: number[]; target: number[] }; transitioning(): boolean; labels(): Array<{ text: string; x: number; y: number; w: number; h: number; selected: boolean }>;
+  camera(): { distance: number; position: number[]; target: number[]; orthographic: boolean }; transitioning(): boolean; labels(): Array<{ text: string; x: number; y: number; w: number; h: number; selected: boolean }>;
   memory(): { geometries: number; textures: number; programs: number | null }; info(): FrameInfo | null; missing(): string[];
   orbit(seconds: number): Promise<{ frames: number; seconds: number; fps: number }>;
 }
@@ -66,7 +66,10 @@ export class QcViewer {
   readonly host: HTMLElement;
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
-  readonly camera: THREE.PerspectiveCamera;
+  private readonly perspective = new THREE.PerspectiveCamera(35, 1, 0.3, 3000);
+  private orthographic: THREE.OrthographicCamera | null = null;
+  private flat = false;
+  get camera() { return this.flat && this.orthographic ? this.orthographic : this.perspective; }
   readonly controls: OrbitControls;
   readonly labelLayer: HTMLDivElement;
   manifest: Manifest | null = null;
@@ -126,7 +129,6 @@ export class QcViewer {
     const sun = new THREE.DirectionalLight('#ffffff', 1.7); sun.position.set(-60, 120, 80); this.scene.add(sun);
     const fill = new THREE.DirectionalLight('#dfe8f0', 0.7); fill.position.set(80, 40, -90); this.scene.add(fill);
 
-    this.camera = new THREE.PerspectiveCamera(35, 1, 0.3, 3000);
     // OrbitControls adds a capture-phase keydown listener on domElement.getRootNode() and removes it from the same call at dispose.
     // React detaches the canvas before passive-effect cleanup runs, so at dispose that call returns the detached subtree and the
     // document listener (with everything it retains) would leak once per viewer. Remember the real root and remove it there (D-341).
@@ -160,7 +162,7 @@ export class QcViewer {
       project: (key) => this.projectCenter(key),
       pick: (x, y) => { const r = this.renderer.domElement.getBoundingClientRect(); return this.pickAt(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1)); },
       selected: () => [...this.selected], container: () => this.selContainer, mode: () => this.mode, isolate: () => this.isolate,
-      camera: () => ({ distance: this.camera.position.distanceTo(this.controls.target), position: this.camera.position.toArray(), target: this.controls.target.toArray() }),
+      camera: () => ({ distance: this.camera.position.distanceTo(this.controls.target), position: this.camera.position.toArray(), target: this.controls.target.toArray(), orthographic: this.camera === this.orthographic }),
       transitioning: () => this.transitioning,
       labels: () => { const r = this.renderer.domElement.getBoundingClientRect(); return this.placedLabels.map((p) => ({ text: p.c.text, x: r.left + p.r.x, y: r.top + p.r.y, w: p.r.w, h: p.r.h, selected: !!p.c.selected })); },
       memory: () => ({ geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, programs: this.renderer.info.programs?.length ?? null }),
@@ -189,7 +191,7 @@ export class QcViewer {
     this.root = gltf.scene;
     this.scene.add(this.root);
     this.index();
-    this.addContext();
+    if (manifest.equipmentModelCode === 'CICT-J526A-STS') this.addContext();
     this.setMode('overall');
     this.resetView(true);
   }
@@ -241,10 +243,19 @@ export class QcViewer {
     this.mode = mode;
     if (!this.root) return;
     const tech = mode === 'technical';
+    const isolateAncestors = new Set<string>();
+    for (let key = this.isolate; key; key = this.nodeByKey.get(key)?.parentKey ?? null) isolateAncestors.add(key);
     this.root.traverse((o) => {
-      const modes = ud(o).modes;
+      const data = ud(o);
+      const modes = data.modes;
+      const node = typeof data.nodeKey === 'string' ? this.nodeByKey.get(data.nodeKey) : undefined;
       if (typeof modes === 'string') o.visible = modes.split(',').includes(mode) && this.isoVisible(o);
-      else if (ud(o).shellOf) o.visible = this.isoVisible(o);
+      else if (data.shellOf) o.visible = this.isoVisible(o);
+      else if (node) {
+        o.visible = node.modes.includes(mode) && (isolateAncestors.has(node.key) || this.isoVisible(o));
+      } else if ((o as THREE.Mesh).isMesh && this.keyOf(o)) {
+        o.visible = this.isoVisible(o);
+      }
     });
     for (const [key, shell] of this.shells) {
       const node = this.nodeByKey.get(key);
@@ -350,7 +361,7 @@ export class QcViewer {
       const shellKey = this.shellKey(mesh);
       const key = this.keyOf(mesh);
       const sel = !!key && this.selected.has(key);
-      const enclosure = shellKey && tech && this.nodeByKey.get(shellKey)?.enclosure;
+      const enclosure = tech && this.isEnclosure(shellKey ?? key);
       const base = ud(mesh)._baseMat as THREE.Material;
       mesh.material = sel ? this.hi(base) : enclosure ? this.ghost(base) : base;
     }
@@ -378,6 +389,10 @@ export class QcViewer {
   private shellKey(o: THREE.Object3D): string | null {
     for (let p: THREE.Object3D | null = o; p; p = p.parent) { const u = ud(p); if (typeof u.shellOf === 'string') return u.shellOf; if (typeof u.decalOf === 'string') return u.decalOf; if (u.nodeKey) return null; }
     return null;
+  }
+
+  private isEnclosure(key: string | null): boolean {
+    return key !== null && this.nodeByKey.get(key)?.enclosure === true;
   }
 
   /** Union bounds of the visible geometry of node keys (containers include visible descendants). Thin items padded to 0.5 m. */
@@ -417,13 +432,14 @@ export class QcViewer {
   fitKeys(keys: string[]): boolean {
     const b = this.boundsOf(keys);
     if (!b) { this.requestRender(); return false; }
-    this.fitBox(b, this.unoccludedDir(b, keys));
+    if (this.flat) this.fitFlat(b);
+    else this.fitBox(b, this.unoccludedDir(b, keys));
     return true;
   }
 
   private fitDistance(box: THREE.Box3): number {
     const r = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 0.75);
-    const vFov = THREE.MathUtils.degToRad(this.camera.fov); const hFov = 2 * Math.atan(Math.tan(vFov / 2) * this.camera.aspect);
+    const vFov = THREE.MathUtils.degToRad(this.perspective.fov); const hFov = 2 * Math.atan(Math.tan(vFov / 2) * this.perspective.aspect);
     // Clamped: small parts keep some context and a huge or degenerate box can never send the camera to infinity.
     return Math.min(Math.max(r / Math.sin(Math.min(vFov, hFov) / 2) * 1.12 + Math.min(8, 2 + r * 0.5), 9), 450);
   }
@@ -447,8 +463,7 @@ export class QcViewer {
     const tech = this.mode === 'technical';
     return this.meshes.filter((m) => {
       if (!this.effVisible(m)) return false;
-      const shellKey = this.shellKey(m);
-      return !(shellKey && tech && this.nodeByKey.get(shellKey)?.enclosure); // transparent enclosures are not pickable (s10.7)
+      return !(tech && this.isEnclosure(this.shellKey(m) ?? this.keyOf(m))); // transparent enclosures are not pickable (s10.7)
     });
   }
 
@@ -473,12 +488,42 @@ export class QcViewer {
     this.transition(c.clone().add(viewDir.multiplyScalar(d)), c);
   }
 
+  setFlat(flat: boolean) {
+    if (flat === this.flat) return;
+    this.cancelTransition();
+    if (flat && !this.orthographic) this.orthographic = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.3, 3000);
+    this.flat = flat;
+    this.controls.object = this.camera;
+    this.controls.enableRotate = !flat;
+    this.controls.mouseButtons.LEFT = flat ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+    this.controls.touches.ONE = flat ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+    this.anchorCache.clear();
+    const focus = this.selContainer ? [this.selContainer] : this.selected.size ? [...this.selected] : this.isolate ? [this.isolate] : [];
+    const box = this.boundsOf(focus);
+    if (flat && box) this.fitFlat(box);
+    else this.resetView(true);
+  }
+
+  private fitFlat(box: THREE.Box3) {
+    if (!this.orthographic) return;
+    const size = box.getSize(new THREE.Vector3());
+    const aspect = Math.max(this.perspective.aspect, 0.1);
+    const halfHeight = Math.max(size.y, size.x / aspect, 1) * 0.6;
+    this.orthographic.zoom = 1;
+    this.orthographic.top = halfHeight; this.orthographic.bottom = -halfHeight;
+    this.orthographic.right = halfHeight * aspect; this.orthographic.left = -this.orthographic.right;
+    this.orthographic.updateProjectionMatrix();
+    const centre = box.getCenter(new THREE.Vector3());
+    this.transition(centre.clone().add(new THREE.Vector3(0, 0, size.z + 50)), centre, true);
+  }
+
   /** Useful full-crane view (supplied waterside three-quarter composition, boom to the right). */
   resetView(instant = false) {
     const box = (this.craneBox && !this.craneBox.isEmpty() ? this.craneBox : this.modelBox ?? new THREE.Box3(new THREE.Vector3(-62, 0, -14), new THREE.Vector3(76, 84, 14))).clone();
+    if (this.flat) { this.fitFlat(box); return; }
     box.min.z = Math.max(box.min.z, -16); box.max.z = Math.min(box.max.z, 16); // ignore the wide quay context
     const c = box.getCenter(new THREE.Vector3());
-    const vFov = THREE.MathUtils.degToRad(this.camera.fov); const hFov = 2 * Math.atan(Math.tan(vFov / 2) * this.camera.aspect);
+    const vFov = THREE.MathUtils.degToRad(this.perspective.fov); const hFov = 2 * Math.atan(Math.tan(vFov / 2) * this.perspective.aspect);
     const dir = new THREE.Vector3(...(this.opts.homeDirection ?? [0.55, 0.22, 0.8])).normalize();
     const right = new THREE.Vector3().crossVectors(this.camera.up, dir).normalize();
     const up = new THREE.Vector3().crossVectors(dir, right).normalize();
@@ -486,7 +531,8 @@ export class QcViewer {
     const points = bounds.flatMap((b) => [b.min[0], b.max[0]].flatMap((x) => [b.min[1], b.max[1]].flatMap((y) => [b.min[2], b.max[2]].map((z) => new THREE.Vector3(x, y, z)))));
     if (!points.length) points.push(box.min.clone(), box.max.clone());
     const xs = points.map((p) => p.clone().sub(c).dot(right)), ys = points.map((p) => p.clone().sub(c).dot(up));
-    c.addScaledVector(right, (Math.min(...xs) + Math.max(...xs)) / 2 + 6).addScaledVector(up, (Math.min(...ys) + Math.max(...ys)) / 2 - 1);
+    const qc = this.manifest?.equipmentModelCode === 'CICT-J526A-STS';
+    c.addScaledVector(right, (Math.min(...xs) + Math.max(...xs)) / 2 + (qc ? 6 : 0)).addScaledVector(up, (Math.min(...ys) + Math.max(...ys)) / 2 - (qc ? 1 : 0));
     let distance = 0;
     for (const point of points) {
       const p = point.clone().sub(c), depth = p.dot(dir);
@@ -522,6 +568,12 @@ export class QcViewer {
   /** Dolly the camera towards the target (zoom buttons). */
   zoom(scale: number) {
     this.cancelTransition();
+    if (this.flat && this.orthographic) {
+      this.orthographic.zoom = THREE.MathUtils.clamp(this.orthographic.zoom * scale, 0.1, 20);
+      this.orthographic.updateProjectionMatrix();
+      this.controls.update(); this.requestRender();
+      return;
+    }
     const offset = this.camera.position.clone().sub(this.controls.target).multiplyScalar(1 / scale);
     const len = Math.min(Math.max(offset.length(), this.controls.minDistance), this.controls.maxDistance);
     this.camera.position.copy(this.controls.target).add(offset.setLength(len));
@@ -657,7 +709,12 @@ export class QcViewer {
     const changed = this.width !== w || this.height !== h;
     this.width = w; this.height = h;
     this.renderer.setSize(w, h, true);
-    this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    this.perspective.aspect = w / h; this.perspective.updateProjectionMatrix();
+    if (this.flat && this.orthographic) {
+      this.orthographic.right = this.orthographic.top * this.perspective.aspect;
+      this.orthographic.left = -this.orthographic.right;
+      this.orthographic.updateProjectionMatrix();
+    }
     if (changed) this.opts.onResize?.();
     this.requestRender();
   }

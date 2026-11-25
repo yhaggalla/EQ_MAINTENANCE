@@ -1,5 +1,10 @@
 namespace Cict.EqMaintenance.Domain.Scene;
 
+public static class SceneEquipmentTypes
+{
+    public static bool Supports(string code) => code is "QC" or "RTG";
+}
+
 /// <summary>3D representation of one equipment model family (DATA_CONTRACT s3.10).</summary>
 public sealed class SceneModel
 {

@@ -68,9 +68,6 @@ export function validate(dir) {
   check('classification', badClass.length === 0, badClass.length ? badClass : 'positions/hotspots carry an active catalogue sub under its main; containers/decorative carry none');
   const inactiveUsed = manifest.nodes.filter((n) => ['048', '063'].includes(n.classification?.sub)).map((n) => n.key);
   check('no-inactive-subcodes', inactiveUsed.length === 0, inactiveUsed);
-  const notApplicableCandidates = manifest.nodes.filter((n) => ['043', '044', '045', '091', '092', '093', '094'].includes(n.classification?.sub)).map((n) => n.key);
-  check('no-tyre-steer-diesel-on-qc', notApplicableCandidates.length === 0, notApplicableCandidates.length ? notApplicableCandidates : 'no 043/044/045/09x nodes');
-
   const finite = (b) => b && [...b.min, ...b.max].every(Number.isFinite);
   const badBounds = manifest.nodes.filter((n) => n.kind !== 'container' && (!finite(n.bounds) || n.bounds.max.some((v, i) => v < n.bounds.min[i]))).map((n) => n.key);
   check('bounds-finite-nonempty', badBounds.length === 0, badBounds);
@@ -118,21 +115,57 @@ export function validate(dir) {
   }
   check('decals-embedded-and-not-identities', decalIssues.length === 0, decalIssues.length ? decalIssues : `${(manifest.decals || []).length} decal(s); embedded texture equals the source file`);
 
-  const railW = byKey.get('gantry.rail.waterside'), railL = byKey.get('gantry.rail.landside');
-  const gauge = ((railW.bounds.min[0] + railW.bounds.max[0]) - (railL.bounds.min[0] + railL.bounds.max[0])) / 2;
-  check('plausible-gauge', Math.abs(gauge - 30) < 0.01, 'rail gauge ' + gauge.toFixed(3) + ' m');
-  const h = manifest.bounds.max[1];
-  check('overall-height-not-total-lift', Math.abs(h - 63) > 5 && Math.abs(h - 83.356) < 0.84, 'overall height ' + h.toFixed(3) + ' m (J526A00 apex marker 83.356; 63 m is total lift)');
-
   const a = manifest.asset; const b = manifest.budgets;
   check('budget-triangles', a.triangles <= b.trianglesMax, `${a.triangles} <= ${b.trianglesMax}`);
   check('budget-draw-calls', a.drawCallsEstimate <= b.drawCallsMax, `${a.drawCallsEstimate} (all modes) <= ${b.drawCallsMax}; overall ${a.overallMode.drawCallsEstimate}, technical ${a.technicalMode.drawCallsEstimate}`);
   check('budget-asset-size', a.bytes <= b.assetBytesMax, `${a.bytes} <= ${b.assetBytesMax}`);
-  const lm = JSON.parse(fs.readFileSync(path.join(dir, 'landmarks.json'), 'utf8'));
-  check('landmarks-within-tolerance', lm.checks.every((c) => c.pass), lm.checks.filter((c) => !c.pass).map((c) => c.name));
+  const profiles = {
+    'CICT-J526A-STS': () => validateQc(dir, manifest, byKey, check),
+    'CICT-ZP12-1874-RTG-PROVISIONAL': () => validateRtg(dir, manifest, byKey, check),
+  };
+  const profile = Object.hasOwn(profiles, manifest.equipmentModelCode) ? profiles[manifest.equipmentModelCode] : null;
+  if (profile) profile();
+  else check('family-profile', false, `Unrecognized equipment model ${manifest.equipmentModelCode}`);
 
   const counts = { nodes: manifest.nodes.length, positions: manifest.nodes.filter((n) => n.kind === 'position').length, hotspots: manifest.nodes.filter((n) => n.kind === 'hotspot').length, containers: manifest.nodes.filter((n) => n.kind === 'container').length, decorative: manifest.nodes.filter((n) => n.kind === 'decorative').length };
   return { manifest: path.relative(repo, path.join(dir, 'manifest.json')).split(path.sep).join('/'), status: results.every((r) => r.pass) ? 'validated' : 'draft', counts, results };
+}
+
+function validateQc(dir, manifest, byKey, check) {
+  const notApplicableCandidates = manifest.nodes.filter((n) => ['043', '044', '045', '091', '092', '093', '094'].includes(n.classification?.sub)).map((n) => n.key);
+  check('no-tyre-steer-diesel-on-qc', notApplicableCandidates.length === 0, notApplicableCandidates.length ? notApplicableCandidates : 'no 043/044/045/09x nodes');
+  const railW = byKey.get('gantry.rail.waterside'), railL = byKey.get('gantry.rail.landside');
+  const gauge = railW && railL
+    ? ((railW.bounds.min[0] + railW.bounds.max[0]) - (railL.bounds.min[0] + railL.bounds.max[0])) / 2 : NaN;
+  check('plausible-gauge', Math.abs(gauge - 30) < 0.01, 'rail gauge ' + gauge.toFixed(3) + ' m');
+  const h = manifest.bounds.max[1];
+  check('overall-height-not-total-lift', Math.abs(h - 63) > 5 && Math.abs(h - 83.356) < 0.84, 'overall height ' + h.toFixed(3) + ' m (J526A00 apex marker 83.356; 63 m is total lift)');
+  const lm = JSON.parse(fs.readFileSync(path.join(dir, 'landmarks.json'), 'utf8'));
+  check('landmarks-within-tolerance', lm.checks.every((c) => c.pass), lm.checks.filter((c) => !c.pass).map((c) => c.name));
+}
+
+function validateRtg(dir, manifest, byKey, check) {
+  const sourceRegister = JSON.parse(fs.readFileSync(path.join(dir, 'checksums.json'), 'utf8'));
+  const files = ['manifest.json', 'scene.glb', 'technical-specifications.json'];
+  for (const name of files) {
+    const bytes = fs.readFileSync(path.join(dir, name));
+    const sha = crypto.createHash('sha256').update(bytes).digest('hex');
+    const expected = sourceRegister.files[name];
+    check(`rtg-source-checksum-${name}`, sha === expected?.sha256 && bytes.length === expected?.bytes, sha);
+  }
+  const parts = manifest.nodes.filter(n => n.kind === 'position' || n.kind === 'hotspot');
+  const markers = parts.filter(n => n.kind === 'hotspot');
+  check('rtg-part-breakdown', parts.length === 300 && markers.length === 9 && parts.every(n => n.pickable && n.parentKey)
+    && manifest.nodes.filter(n => n.kind === 'container').length === 15, { selectable: parts.length, areaMarkers: markers.length });
+  const heights = manifest.bounds;
+  const height = heights.max[1] - heights.min[1];
+  check('rtg-height-envelope', height >= 29 && height <= 32, `${height.toFixed(3)} m provisional exported envelope`);
+  const tyreKeys = parts.filter(n => n.key.startsWith('gantry.tyre.'));
+  const centreX = n => n?.bounds ? (n.bounds.min[0] + n.bounds.max[0]) / 2 : NaN;
+  const span = centreX(byKey.get('gantry.tyre.right.front.outer')) - centreX(byKey.get('gantry.tyre.left.front.outer'));
+  check('rtg-tyre-layout', tyreKeys.length === 8 && tyreKeys.every(n => n.classification?.sub === '044')
+    && Math.abs(span - 23.47) < 0.02, { tyres: tyreKeys.length, span, source: 'M14 p20 JL28600' });
+  check('rtg-draft-qualification', manifest.status === 'draft' && markers.every(n => n.provenance?.kind === 'approximate-location'), manifest.accuracyStatus);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

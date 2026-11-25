@@ -133,7 +133,7 @@ Apply the Master control below to every build/review prompt. Execute only the ph
 
 - The user confirmed implementation of SOW V2 revision 7 (U1-C63) on 28 October 2026; revision 8 (pack 2.4) records accepted U1 refinements already in the prototype. That confirmation is separate from U1 approval; P04 requires explicit U1 approval after confirmed repair, fresh independent review and TD07-TD08 cleanup. Read docs/MANAGEMENT_SCOPE_REVISION_20261028.md first. Later user instructions govern this gate.
 
-- Complete the selected phase with reviewable deliverables. Preserve unrelated work and original drawings/SOW. Do not implement deferred RTG/ES 3D, live telemetry or CMMS integration or routine EQ daily maintenance.
+- Complete the selected phase with reviewable deliverables. Preserve unrelated work and original drawings/SOW. U2-C07 (D-388) adds the draft RTG workbench scene and extends the approved QC scene to the full local demo register. ES 3D, live telemetry, CMMS integration and routine EQ daily maintenance are outside scope.
 - P00-P04 inspect the Portal read-only. P05 is the explicitly identified local Portal integration phase; use narrowly scoped changes in the Portal repository and this app. Other existing app repositories remain read-only unless a later user instruction authorizes a necessary compatibility fix there.
 - If shared-token compatibility requires changes beyond those two repositories, prepare the exact consumer/version dependency and concrete patch proposal; finish all independent EQ work. Do not weaken validation or claim integration is complete while an existing consumer will reject the token.
 - Local builds, fixtures, prototypes and disposable development/test databases are part of implementation. Use a dedicated database name and prove the target is disposable before migrations or seed operations. No startup migration or fleet/status seeding against an unknown connection.
@@ -264,7 +264,7 @@ Use the Portal's current visual patterns/tokens where available. Design for mana
 Create connected prototype views for:
 - Fleet dashboard with QC/RTG/ES groups, status counts, search/filter, last update and equipment links.
 - QC detail with mechanism tree, central 3D area, overall/technical controls, breadcrumbs and right-side history/technical panel.
-- RTG/ES detail with complete record navigation and an honest stage-1 3D-unavailable state.
+- RTG and ES detail with complete record navigation. U2-C07 adds the draft RTG scene when a validated active binding is available. ES retains its 3D-unavailable state.
 - Pending/Current/Completed jobs with add/edit/complete forms and replacement-position selection.
 - Admin equipment/catalog/applicability/main-part/specification screens.
 
@@ -575,7 +575,7 @@ Use lightweight thumbnails/silhouettes on the fleet page, not separate live 3D c
 
 Implement equipment detail with real mechanism tree, equipment-specific part positions, specifications/source links and the right-side current-state panel (open special jobs, spare-part condition, specifications, Open in Jobs to the scoped history). Do not show work history in this view. Use the existing shared selection/URL state contract so the forthcoming model viewer can attach without creating a second data source.
 
-For RTG/ES, provide the full register/technical/work/history interface with an honest stage-1 3D-unavailable state and suitable type thumbnail. New QC items without verified model binding get the same record-first fallback instead of silently borrowing the wrong model family.
+Provide the full register, technical, work and history interface for RTG and ES. U2-C07 adds draft RTG 3D where a verified active binding is available. ES and QC or RTG without an eligible binding keep the records fallback.
 
 Check Management and EQ Team layouts, deep-link/back behaviour, 1920x1080 and 1366x768 usability, tablet panel collapse and phone work forms. Only show writer actions to authorized roles while keeping API denials independent.
 

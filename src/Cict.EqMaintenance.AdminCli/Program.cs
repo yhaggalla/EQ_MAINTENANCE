@@ -48,7 +48,7 @@ if (command is "help" or "-h" or "--help")
           promote-scene-assets     copy a registered version's GLB + manifest into protected storage (checksums must match the
                                    registration) [--dir artifacts/models/cict-j526a-sts-scene/1] --storage-root ABSOLUTE_PATH
           seed-fixtures            67 development assets (QC01-QC14, RTG01-RTG46, ES01-ES07), disposable databases only
-          seed-demo                replay U1 EQ and FAC demo records after seed-fixtures, disposable databases only
+          seed-demo                replay U1 EQ and FAC demo records and bind all QC/RTG scenes after seed-fixtures, disposable databases only
                                    --storage-root ABSOLUTE_PATH (or EqStorage__RootPath)
           import-drawings          register the supplied drawings, rasters and manuals listed in assets/reference/document-import.json
                                    --source "Drawings and manuals" (read only) --storage-root ABSOLUTE_PATH (or EqStorage__RootPath);
@@ -166,7 +166,24 @@ try
             await using var db = NewContext();
             var store = new Cict.EqMaintenance.Infrastructure.Storage.FileSystemFileStore(storageRoot!);
             var sourceBytes = await File.ReadAllBytesAsync(Ref("assets/demo/u1-records.json"), cts.Token);
-            Console.WriteLine(JsonSerializer.Serialize(await new DemoSeeder(db, clock, store).SeedAsync(sourceBytes, runBy, cts.Token), json));
+            var demo = new DemoSeeder(db, clock, store);
+            await demo.CheckTargetAsync(cts.Token);
+            var registrar = new SceneRegistrar(db, clock);
+            var promoter = new Cict.EqMaintenance.Infrastructure.Files.SceneAssetPromoter(db, store, clock);
+            foreach (var modelDir in new[] { "artifacts/models/cict-j526a-sts-scene/1", RtgModelReference.Directory })
+            {
+                var manifestSha = Cict.EqMaintenance.Infrastructure.Admin.Hashing.Sha256Hex(
+                    await File.ReadAllBytesAsync(Path.Combine(Ref(modelDir), "manifest.json"), cts.Token));
+                var version = await db.SceneModelVersions.AsNoTracking().SingleOrDefaultAsync(v => v.ManifestSha256 == manifestSha, cts.Token);
+                if (version is null)
+                {
+                    var registration = await registrar.RegisterAsync(Ref(modelDir), modelDir, runBy, cts.Token);
+                    if (registration.Status != "validated")
+                        throw new ImportRefusedException($"Refused: {modelDir} did not pass registration: {string.Join(", ", registration.Errors)}.");
+                }
+                await promoter.PromoteAsync(Ref(modelDir), modelDir, runBy, cts.Token);
+            }
+            Console.WriteLine(JsonSerializer.Serialize(await demo.SeedAsync(sourceBytes, runBy, cts.Token), json));
             break;
         }
         case "import-drawings":

@@ -32,7 +32,7 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
         var spareRows = await spares.RowsForPositionsAsync(positions, ct);
         var overdue = spareRows.Where(r => r.Flag == "overdue").GroupBy(r => r.EquipmentId).ToDictionary(g => g.Key, g => g.Count());
         var changes = await db.OperationalStatusChanges.AsNoTracking().Where(c => ids.Contains(c.EquipmentId) && db.Equipment.Any(e => e.CurrentStatusChangeId == c.Id)).ToDictionaryAsync(c => c.EquipmentId, ct);
-        var bindings = (await db.EquipmentSceneBindings.AsNoTracking().Where(b => ids.Contains(b.EquipmentId) && b.Status == BindingStatuses.Active).Select(b => b.EquipmentId).ToListAsync(ct)).ToHashSet();
+        var bindings = (await AvailableBindings().Where(b => ids.Contains(b.EquipmentId)).Select(b => b.EquipmentId).ToListAsync(ct)).ToHashSet();
         var work = await db.Jobs.AsNoTracking().Where(j => j.ShowOnDashboard && !j.IsCancelled && j.WorkStatus != WorkStatuses.Completed).Select(j => new { j.Id, j.EquipmentId, j.EquipmentTypeCode, j.WorkStatus }).ToListAsync(ct);
         var active = equipment.Where(e => e.Lifecycle == Lifecycles.Active).ToList();
         object Counts(IEnumerable<Equipment> items) { var a = items.ToList(); return new { all = a.Count, readyForOps = a.Count(e => e.CurrentStatus == OperationalStatuses.ReadyForOps), isolated = a.Count(e => e.CurrentStatus == OperationalStatuses.Isolated), sparePartsOverdue = a.Sum(e => overdue.GetValueOrDefault(e.Id)) }; }
@@ -53,13 +53,24 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
                     status = new { current = e.CurrentStatus, sinceUtc = e.CurrentStatusSinceUtc, currentChangeId = e.CurrentStatusChangeId, reason = StatusWork.DisplayReason(changes.GetValueOrDefault(e.Id)), durationSeconds = (long)Math.Max(0, (now - e.CurrentStatusSinceUtc).TotalSeconds) },
                     lastActivityUtc = e.LastActivityUtc, overdueParts = overdue.GetValueOrDefault(e.Id),
                     openJobs = new { pending = work.Count(j => (j.EquipmentId == e.Id || (e.Lifecycle == Lifecycles.Active && j.EquipmentTypeCode == t.Code)) && j.WorkStatus == WorkStatuses.Pending), current = work.Count(j => (j.EquipmentId == e.Id || (e.Lifecycle == Lifecycles.Active && j.EquipmentTypeCode == t.Code)) && j.WorkStatus == WorkStatuses.Current) },
-                    has3dView = t.Code == "QC" && e.ModelAssociationState == ModelAssociationStates.Verified && bindings.Contains(e.Id),
+                    has3dView = SceneEquipmentTypes.Supports(t.Code) && bindings.Contains(e.Id),
                 }),
             }),
         };
     }
 
     private async Task<Equipment> EquipmentAsync(Guid id, CancellationToken ct) => await db.Equipment.AsNoTracking().SingleOrDefaultAsync(e => e.Id == id, ct) ?? throw EqProblemException.NotFound("Unknown equipment.");
+
+    private IQueryable<EquipmentSceneBinding> AvailableBindings() =>
+        from b in db.EquipmentSceneBindings.AsNoTracking()
+        join e in db.Equipment on b.EquipmentId equals e.Id
+        join v in db.SceneModelVersions on b.SceneModelVersionId equals v.Id
+        join s in db.SceneModels on v.SceneModelId equals s.Id
+        join m in db.EquipmentModels on s.EquipmentModelId equals m.Id
+        where b.Status == BindingStatuses.Active && e.ModelAssociationState == ModelAssociationStates.Verified
+            && (v.Status == SceneVersionStatuses.Validated || v.Status == SceneVersionStatuses.Active)
+            && e.EquipmentModelId == m.Id && e.EquipmentTypeId == m.EquipmentTypeId
+        select b;
 
     private Task<string?> VerifiedModelCodeAsync(Equipment equipment, CancellationToken ct) =>
         equipment.ModelAssociationState == ModelAssociationStates.Verified
@@ -70,11 +81,12 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
     {
         var e = await EquipmentAsync(id, ct);
         var t = await db.EquipmentTypes.AsNoTracking().SingleAsync(t => t.Id == e.EquipmentTypeId, ct);
-        var b = e.ModelAssociationState == ModelAssociationStates.Verified && t.Code == "QC" ? await db.EquipmentSceneBindings.AsNoTracking().SingleOrDefaultAsync(b => b.EquipmentId == id && b.Status == BindingStatuses.Active, ct) : null;
+        var supportsScene = SceneEquipmentTypes.Supports(t.Code);
+        var b = supportsScene ? await AvailableBindings().SingleOrDefaultAsync(b => b.EquipmentId == id, ct) : null;
         var m = e.EquipmentModelId is { } mid && e.ModelAssociationState == ModelAssociationStates.Verified ? await db.EquipmentModels.AsNoTracking().SingleAsync(m => m.Id == mid, ct) : null;
         return new { id, code = e.Code, name = e.Name, type = t.Code, lifecycle = e.Lifecycle, dataOrigin = e.DataOrigin, status = await status.SummaryAsync(e, ct), lastActivityUtc = e.LastActivityUtc,
             model = m is null ? null : new { id = m.Id, code = m.Code, name = m.Name },
-            scene = new { available = b is not null, bindingId = b?.Id, versionId = b?.SceneModelVersionId, reason = t.Code != "QC" ? "Stage 1: 3D is unavailable for this equipment type." : b is null ? "No verified model binding. Equipment records remain available." : "Verified model binding active." } };
+            scene = new { available = b is not null, bindingId = b?.Id, versionId = b?.SceneModelVersionId, reason = !supportsScene ? "Stage 1: 3D is unavailable for this equipment type." : b is null ? "No verified model binding. Equipment records remain available." : "Verified model binding active." } };
     }
 
     private async Task<(Equipment Equipment, List<PartPosition> Positions)> ScopeAsync(Guid id, string scope, Guid? target, CancellationToken ct)
@@ -223,8 +235,15 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
             var defs = await db.ParameterDefinitions.AsNoTracking().OrderBy(d => d.SortOrder).ToListAsync(ct);
             var observations = model is null ? [] : await db.ParameterObservations.AsNoTracking().Include(o => o.Sources).Where(o => o.EquipmentModelId == model).ToListAsync(ct);
             var values = await db.ParameterValues.AsNoTracking().Where(v => v.IsCurrent && ((v.ScopeType == "equipment" && v.ScopeId == id) || (v.ScopeType == "equipmentModel" && v.ScopeId == model))).ToListAsync(ct);
-            var subIds = positions.Select(p => p.SubInstanceId).ToList();
-            var codes = await db.SubMechanismInstances.Where(s => subIds.Contains(s.Id)).Join(db.SubMechanismDefinitions, s => s.SubDefinitionId, d => d.Id, (s, d) => d.Code).ToListAsync(ct);
+            var subIds = positions.Select(p => p.SubInstanceId).Distinct().ToList();
+            var selectedInstances = db.SubMechanismInstances.Where(s => s.EquipmentId == id);
+            selectedInstances = scope switch
+            {
+                "main" => selectedInstances.Where(s => s.MainInstanceId == target && s.State == InstanceStates.Active),
+                "sub" => selectedInstances.Where(s => s.Id == target),
+                _ => selectedInstances.Where(s => subIds.Contains(s.Id))
+            };
+            var codes = scope == "equipment" ? [] : await selectedInstances.Join(db.SubMechanismDefinitions, s => s.SubDefinitionId, d => d.Id, (s, d) => d.Code).Distinct().ToListAsync(ct);
             var mains = codes.Select(c => c[..2]).ToHashSet();
             var parameters = defs.Where(d => (values.Any(v => v.ParameterCode == d.Code) || observations.Any(o => o.ParameterCode == d.Code)) && (scope == "equipment" || d.MechanismCode == null || codes.Contains(d.MechanismCode) || mains.Contains(d.MechanismCode))).Select(d =>
             {
@@ -245,7 +264,7 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
                 componentPositions,
                 parameters,
                 sourceReferences = await documents.EquipmentDocumentsAsync(id, p?.Id, ct),
-                sceneUnavailableReason = type != "QC" ? "3D unavailable in stage 1" : model is null ? "No verified model" : null,
+                sceneUnavailableReason = !SceneEquipmentTypes.Supports(type) ? "3D unavailable in stage 1" : model is null ? "No verified model" : null,
             };
         }
         else throw EqProblemException.NotFound();

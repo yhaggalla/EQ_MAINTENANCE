@@ -1,0 +1,24 @@
+{
+  "note": "QC: validator at HEAD 90d47ce versus the family-neutral validator of this run on the unchanged J526A version 1. RTG: the HEAD validator stops on the RTG manifest (it dereferences the QC rail nodes), the new one applies the RTG profile.",
+  "qc": {
+    "headStatus": "validated",
+    "newStatus": "validated",
+    "headChecks": 26,
+    "newChecks": 26,
+    "sameCheckIds": true,
+    "identicalDetails": true
+  },
+  "rtg": {
+    "headValidator": "TypeError on gantry.rail.waterside (QC-only checks)",
+    "newStatus": "validated",
+    "checks": 29,
+    "failed": [],
+    "counts": {
+      "nodes": 315,
+      "positions": 291,
+      "hotspots": 9,
+      "containers": 15,
+      "decorative": 0
+    }
+  }
+}

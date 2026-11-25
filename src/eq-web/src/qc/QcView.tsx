@@ -19,6 +19,7 @@ export interface QcViewProps {
   hierarchy: Hierarchy | undefined;
   selection: Selection;
   mode: 'overall' | 'technical';
+  flat?: boolean;
   area: string | null;
   container: string | null;
   excelOnly: boolean;
@@ -55,7 +56,7 @@ type Phase = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; message:
  * mechanism tree: a pick or a label click calls the same onSelect as a tree button. The viewer is recreated for another equipment
  * item (the component is keyed by equipment) and disposes every GPU resource and listener on unmount.
  */
-export function QcView({ equipment, hierarchy, selection, mode, area, container, excelOnly, onSelect, onView }: QcViewProps) {
+export function QcView({ equipment, hierarchy, selection, mode, flat = false, area, container, excelOnly, onSelect, onView }: QcViewProps) {
   const work = useWork();
   const reduced = useReducedMotion();
   const scene = useQuery({ queryKey: [...WORK_KEY, 'scene', equipment.id], queryFn: ({ signal }) => work!.get<SceneInfo>(`/equipment/${equipment.id}/scene`, signal), enabled: !!work, retry: false, staleTime: 60_000 });
@@ -125,7 +126,7 @@ export function QcView({ equipment, hierarchy, selection, mode, area, container,
     try {
       viewer = new QcViewer(hostRef.current, {
         reducedMotion: reduced,
-        homeDirection: [0.55, 0.22, 0.8], // U1-C34: waterside three-quarter reference, boom to the right
+        homeDirection: equipment.type === 'RTG' ? [0.68, 0.24, 0.92] : [0.55, 0.22, 0.8],
         onPick: (hit) => {
           const { index: ix, onSelect: select } = latest.current; const say = setNotice; if (!ix) return;
           const r = resolvePick(ix, hit.key);
@@ -193,11 +194,12 @@ export function QcView({ equipment, hierarchy, selection, mode, area, container,
   useEffect(() => {
     const v = viewerRef.current;
     if (phase.kind !== 'ready' || !v?.root || !index) return;
+    v.setFlat(flat);
     if (v.mode !== mode) v.setMode(mode);
     if (v.isolate !== isoKey) v.setIsolate(isoKey);
     const quay = v.objByKey.get('gantry.quay.reference'); if (quay) quay.visible = false;
     v.setSelection(keys, { container: containerKey, focus: false });
-    const sig = JSON.stringify([equipment.id, selection.scope, selection.targetId, containerKey, mode, isoKey, keys]);
+    const sig = JSON.stringify([equipment.id, selection.scope, selection.targetId, containerKey, mode, flat, isoKey, keys]);
     let message = '';
     if (sig !== signature.current) {
       signature.current = sig;
@@ -220,11 +222,11 @@ export function QcView({ equipment, hierarchy, selection, mode, area, container,
     v.setLabelCandidates(useWorkbook
       ? workbookLabels(index, workbook, selection, excelOnly, labelMode, work)
       : labelCandidates(index, selection, { mode, labelMode, area: isoKey ? area : null, work, showWork }));
-  }, [phase.kind, index, keys, selection, containerKey, mode, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, excelOnly]);
+  }, [phase.kind, index, keys, selection, containerKey, mode, flat, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, excelOnly]);
 
   if (!work) return null;
   if (scene.isError) return <div className="equipment-record-view" role="status"><TypeThumbnail type={equipment.type} /><h2>3D unavailable</h2><p>{describe(scene.error, 'model binding')}</p><button className="btn" onClick={() => void scene.refetch()}>Retry</button></div>;
-  if (!scene.data) return <div className="equipment-record-view" role="status"><TypeThumbnail type={equipment.type} /><h2>Loading the QC view</h2><p className="small muted">The mechanism tree and records are available while the model loads.</p></div>;
+  if (!scene.data) return <div className="equipment-record-view" role="status"><TypeThumbnail type={equipment.type} /><h2>Loading the {equipment.type} view</h2><p className="small muted">The mechanism tree and records are available while the model loads.</p></div>;
   if (!scene.data.available) return <div className="equipment-record-view" data-scene-reason={scene.data.reason}><TypeThumbnail type={equipment.type} /><h2>3D unavailable</h2><p>{scene.data.message}</p><p className="small muted">Select an equipment component from Mechanisms to view its current record.</p></div>;
 
   const b: SceneBinding = scene.data;
@@ -238,8 +240,14 @@ export function QcView({ equipment, hierarchy, selection, mode, area, container,
   const issueCount = (issues?.missingNodes.length ?? 0) + (issues?.foreignTargets.length ?? 0) + missingGeometry.length;
 
   return (
-    <section className={`panel unified-qc${webgl ? '' : ' no-webgl'}${full ? ' is-full' : ''}`} aria-label={`QC interactive view for ${equipment.code}`} data-qc-phase={shownPhase.kind} data-scene-version={b.sceneModelVersionId} data-model-version={b.version}>
-      {webgl ? <div className="vp-bar">
+    <section className={`panel unified-qc${webgl ? '' : ' no-webgl'}${full ? ' is-full' : ''}`} aria-label={`${equipment.type} interactive view for ${equipment.code}`} data-view={flat ? 'flat' : '3d'} data-qc-phase={shownPhase.kind} data-scene-version={b.sceneModelVersionId} data-model-version={b.version}>
+      {webgl ? <div className={`vp-bar${equipment.type === 'RTG' ? ' rtg-mode-bar' : ''}`}>
+        {equipment.type === 'RTG' && manifestData?.status === 'draft' ? <span className="tag gold">Draft model</span> : null}
+        {/* U2-C07 (D-400): the RTG offers Flat (fixed orthographic elevation) and 3D on the same canvas; shown only with WebGL. */}
+        {equipment.type === 'RTG' ? <div className="seg rtg-representation" role="group" aria-label="Equipment view">
+          <button type="button" aria-pressed={flat} onClick={() => onView({ view: 'flat' })}>Flat</button>
+          <button type="button" aria-pressed={!flat} onClick={() => onView({ view: null })}>3D</button>
+        </div> : null}
         <div className="seg" role="group" aria-label="Display mode">
           <button type="button" aria-pressed={mode === 'overall'} onClick={() => onView({ mode: null, area: null, container: null })}>Overall</button>
           <button type="button" aria-pressed={mode === 'technical'} onClick={() => onView({ mode: 'technical' })}>Technical</button>
@@ -303,7 +311,7 @@ export function QcView({ equipment, hierarchy, selection, mode, area, container,
             </div>
           ) : null}
         </details>
-        <span className="vp-camera-hint">Drag to rotate · right-drag to pan · scroll to zoom · the tree gives the same selection by keyboard</span>
+        <span className="vp-camera-hint">{flat ? 'Drag to pan · scroll to zoom' : 'Drag to rotate · right-drag to pan · scroll to zoom'} · the tree gives the same selection by keyboard</span>
       </div>
     </section>
   );

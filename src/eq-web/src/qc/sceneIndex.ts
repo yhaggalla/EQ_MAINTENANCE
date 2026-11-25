@@ -13,7 +13,7 @@ export interface ManifestNode {
   qualifier?: string | null; bounds?: ManifestBounds | null;
 }
 export interface Manifest {
-  schemaVersion: number; modelCode: string; equipmentModelCode: string; version: number; revision?: number; units: string;
+  schemaVersion: number; modelCode: string; equipmentModelCode: string; version: number; revision?: number; units: string; status?: string;
   asset: { file: string; sha256: string; bytes: number; triangles?: number; drawCallsEstimate?: number };
   bounds: ManifestBounds; nodes: ManifestNode[]; instanceMaps?: Array<{ gltfNodeName: string; instanceKeys: string[] }>;
 }
@@ -60,7 +60,10 @@ export class SceneVersionMismatch extends Error {
 
 /** The manifest must be exactly the version the binding names; otherwise nothing from it is used (VIS05). */
 export function checkManifest(binding: SceneBinding, manifest: Manifest, manifestSha: string | null): void {
-  if (manifest.schemaVersion !== 1 || manifest.units !== 'm') throw new SceneVersionMismatch('The model manifest has an unsupported schema.');
+  if (manifest?.schemaVersion !== 1 || manifest.units !== 'm' || !Array.isArray(manifest.nodes) || !manifest.asset
+    || !manifest.nodes.every(n => typeof n?.key === 'string' && typeof n.label === 'string' && Array.isArray(n.modes))) {
+    throw new SceneVersionMismatch('The model manifest has an unsupported schema.');
+  }
   if (manifest.modelCode !== binding.modelCode || manifest.version !== binding.version)
     throw new SceneVersionMismatch(`The model file is ${manifest.modelCode} v${manifest.version}, but this equipment is bound to ${binding.modelCode} v${binding.version}.`);
   if (manifestSha && manifestSha !== binding.manifestSha256) throw new SceneVersionMismatch('The model manifest checksum differs from the registered version.');

@@ -64,11 +64,11 @@ dotnet run --project src/Cict.EqMaintenance.AdminCli -- seed-fixtures
 dotnet run --project src/Cict.EqMaintenance.AdminCli -- seed-demo
 ```
 
-`seed-demo` loads the U1 EQ and FAC records and generated proof images. The initial run requires the 67 active development
-assets and an empty EQ work/spare/technical and FAC job population. A second run prints `noChange` and leaves edits intact.
-Reuse the same protected storage root when starting the demo host. To display the QC model, follow the P10 promotion and activation
-steps below for QC01 and QC02. The demo command already runs FAC preview and confirm, so skip the separate FAC import for this database.
-In binding validation, acknowledge any reported unaccounted demo positions as **No visual** with the reason `U1 records-only position`.
+`seed-demo` loads the U1 EQ and FAC records, generates proof images, and promotes the two checksummed scenes into protected storage.
+The initial run requires the 67 active development assets and an empty EQ work, recorded specifications, spare and FAC job population.
+It validates and activates J526A on QC01–QC14 and draft ZP12-1874 on RTG01–RTG46. Previous demo databases gain the bindings on their
+next run. Repeat runs report `noChange` for the demo records and bindings. Reuse the same protected storage root when starting the host.
+The demo runs FAC preview and confirm already.
 
 To validate with existing local packages while a preview is open, point `EQ_LOCALDB_INSTANCE` at a task-owned LocalDB instance,
 set `EQ_REQUIRE_SQL=1` and run `.\tools\validate.ps1 -IsolatedOutput tmp/<run>`. The backend and web build outputs go under that folder.
@@ -112,7 +112,7 @@ FAC Team uses **FAC > Jobs** for progress, day/week completion, hold/release, pi
 
 Run `node tools/p08b/fac-walkthrough.mjs docs/evidence/P08B/browser` after a full build and web `build:host`. It creates a marked `EqMaintenanceDisposable_P08BWalk_*` database, an OS-temp protected store, four synthetic profiles via real provisioning and test-only issuer/proxy on 5396/5397; headless Chrome uses 9356. All credentials stay in memory. It drops its database, deletes its store and stops its own processes in finally. This is local authenticated integration proof with an issuer stand-in, separate from deployed G1 and production acceptance. Keep those ports free; do not run two walkthroughs concurrently.
 
-## QC viewer model assets and bindings (P10)
+## QC and RTG viewer model assets and bindings (P10, U2-C07)
 
 The interactive QC view needs three explicit steps on a disposable database after `register-scene-version` and `seed-fixtures` (or real Admin registration):
 
@@ -123,6 +123,13 @@ dotnet run --project src/Cict.EqMaintenance.AdminCli -- promote-scene-assets --s
 
 2. Start the host with the same `EqStorage__RootPath`.
 3. As Admin, bind each QC with a verified model association: Admin > Equipment > item > 3D model binding > Validate, then Activate (or `POST /admin/equipment/{id}/scene-binding/validate` and `/activate`). Fixtures are not bound automatically.
+
+The draft RTG scene (U2-C07, D-396 to D-399) uses the same steps with `--dir artifacts/models/cict-zp12-1874-rtg-provisional/1` for
+`register-scene-version` and `promote-scene-assets`. Registration checks the copy against the rtg-workbench checksum register, creates the
+draft RTG family `CICT-ZP12-1874-RTG-PROVISIONAL` when absent and records its 89 source-qualified specifications. Before binding an RTG,
+Admin generates the position templates from the scene, marks the manifest classifications applicable, confirms the templates and activates
+the family (Admin > Models and applicability), then associates, instantiates and confirms each RTG. `seed-demo` performs all of this on its
+own database. `node tools/repair-u2f/verify-scenes.mjs <evidence dir>` checks the bound QC and RTG pages (ports 5471/5472, CDP 9471-9474).
 
 Without these steps the equipment page shows the honest "3D unavailable" reason and every record remains usable. The walkthrough `node tools/p10/viewer-walkthrough.mjs docs/evidence/P10/browser` performs all steps on its own marked disposable database (ports 5416/5417, Chrome CDP 9376-9378) and drops it at the end.
 

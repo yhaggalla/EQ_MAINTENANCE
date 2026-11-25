@@ -2,6 +2,7 @@
 .unified-qc { overflow: hidden; --sel: #1677ff; --work: #6941a5; }
 .unified-qc .vp-bar { gap: 6px; flex-wrap: nowrap; overflow-x: auto; padding: 6px; font-size: 12px; }
 .unified-qc .vp-bar > * { flex-shrink: 0; }
+.unified-qc .rtg-mode-bar { flex-wrap: wrap; }
 .unified-qc .vp-bar button { min-height: 44px; min-width: 44px; padding: 6px 8px; white-space: nowrap; font-size: inherit; }
 .unified-qc .vp-bar .seg { flex-shrink: 0; }
 .unified-qc .vp-bar .check { font-size: inherit; white-space: nowrap; margin: 0; gap: 5px; }

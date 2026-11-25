@@ -1,0 +1,181 @@
+{
+  "manifest": "artifacts/models/cict-zp12-1874-rtg-provisional/1/manifest.json",
+  "status": "validated",
+  "counts": {
+    "nodes": 315,
+    "positions": 291,
+    "hotspots": 9,
+    "containers": 15,
+    "decorative": 0
+  },
+  "results": [
+    {
+      "id": "schema",
+      "pass": true,
+      "detail": "schemaVersion 1 with nodes and instanceMaps"
+    },
+    {
+      "id": "units",
+      "pass": true,
+      "detail": "units = m"
+    },
+    {
+      "id": "asset-sha256",
+      "pass": true,
+      "detail": "c1869fff7ba76dc143150cffe503510798c64a8e916398105c28e3ed415a004e"
+    },
+    {
+      "id": "asset-bytes",
+      "pass": true,
+      "detail": "8186328 bytes"
+    },
+    {
+      "id": "gltf-names-exactly-once",
+      "pass": true,
+      "detail": "315 names found once each"
+    },
+    {
+      "id": "glb-keys-in-manifest",
+      "pass": true,
+      "detail": "315 keyed GLB nodes all in manifest"
+    },
+    {
+      "id": "node-name-equals-key",
+      "pass": true,
+      "detail": "every keyed node is named by its key"
+    },
+    {
+      "id": "keys-unique",
+      "pass": true,
+      "detail": "315 unique keys"
+    },
+    {
+      "id": "keys-grammar",
+      "pass": true,
+      "detail": "grammar and container prefix rule satisfied"
+    },
+    {
+      "id": "parents-exist-no-cycles",
+      "pass": true,
+      "detail": {
+        "missingParent": [],
+        "cycles": []
+      }
+    },
+    {
+      "id": "parents-are-containers",
+      "pass": true,
+      "detail": "all parents are containers"
+    },
+    {
+      "id": "classification",
+      "pass": true,
+      "detail": "positions/hotspots carry an active catalogue sub under its main; containers/decorative carry none"
+    },
+    {
+      "id": "no-inactive-subcodes",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "bounds-finite-nonempty",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "thin-items-flagged",
+      "pass": true,
+      "detail": {
+        "note": "thin items use the 0.5 m minimum fit extent in the viewer",
+        "count": 173,
+        "examples": [
+          "trolley.rail.rear",
+          "trolley.rail-clips.rear",
+          "trolley.buffer.rear.left",
+          "trolley.buffer.rear.right",
+          "trolley.limit-switch.left",
+          "trolley.rail.front",
+          "trolley.rail-clips.front",
+          "trolley.buffer.front.left"
+        ]
+      }
+    },
+    {
+      "id": "hotspots-point-radius-qualifier",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "instance-maps",
+      "pass": true,
+      "detail": "0 instanced positions in 0 carriers"
+    },
+    {
+      "id": "no-external-uris",
+      "pass": true,
+      "detail": "buffers/images: [{\"byteLength\":7632076}][{\"name\":\"User supplied CICT company flag\",\"mimeType\":\"i"
+    },
+    {
+      "id": "decals-embedded-and-not-identities",
+      "pass": true,
+      "detail": "0 decal(s); embedded texture equals the source file"
+    },
+    {
+      "id": "budget-triangles",
+      "pass": true,
+      "detail": "134626 <= 200000"
+    },
+    {
+      "id": "budget-draw-calls",
+      "pass": true,
+      "detail": "338 (all modes) <= 420; overall 332, technical 338"
+    },
+    {
+      "id": "budget-asset-size",
+      "pass": true,
+      "detail": "8186328 <= 8388608"
+    },
+    {
+      "id": "rtg-source-checksum-manifest.json",
+      "pass": true,
+      "detail": "30e99cd35327e046694f5f258a9cd13209cb79950d50d03d6b3aa0e06ca5051c"
+    },
+    {
+      "id": "rtg-source-checksum-scene.glb",
+      "pass": true,
+      "detail": "c1869fff7ba76dc143150cffe503510798c64a8e916398105c28e3ed415a004e"
+    },
+    {
+      "id": "rtg-source-checksum-technical-specifications.json",
+      "pass": true,
+      "detail": "9a9c4cb7497935f299db3288f2da4cec26c99fca57e2286eef3ceb5bcc712438"
+    },
+    {
+      "id": "rtg-part-breakdown",
+      "pass": true,
+      "detail": {
+        "selectable": 300,
+        "areaMarkers": 9
+      }
+    },
+    {
+      "id": "rtg-height-envelope",
+      "pass": true,
+      "detail": "30.740 m provisional exported envelope"
+    },
+    {
+      "id": "rtg-tyre-layout",
+      "pass": true,
+      "detail": {
+        "tyres": 8,
+        "span": 23.47,
+        "source": "M14 p20 JL28600"
+      }
+    },
+    {
+      "id": "rtg-draft-qualification",
+      "pass": true,
+      "detail": "PROVISIONAL — material source gaps; not an exact replica"
+    }
+  ]
+}

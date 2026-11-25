@@ -1,0 +1,845 @@
+{
+  "11": [
+    {
+      "label": "Skew capability shown",
+      "value": "±5°",
+      "source": {
+        "document": "M14",
+        "pdfPage": 15
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Animated skew / telescope",
+      "value": "Disabled",
+      "source": {
+        "document": "M14",
+        "pdfPage": 27
+      },
+      "qualifier": "Pivots, configuration and vendor limits unresolved"
+    }
+  ],
+  "13": [
+    {
+      "label": "Trolley floodlights",
+      "value": "Simplified fittings from arrangement callout",
+      "source": {
+        "document": "M14",
+        "pdfPage": 21
+      },
+      "qualifier": "Mounting and fitting dimensions estimated"
+    },
+    {
+      "label": "Leg floodlights / travel beacons",
+      "value": "4 leg lamps · 2 gantry-travel beacons · travel alarm horn",
+      "source": {
+        "document": "M14",
+        "pdfPage": 14
+      },
+      "qualifier": "Signal apparatus stated; positions estimated"
+    },
+    {
+      "label": "Leg floodlights",
+      "value": "Black LED panels low on each leg, facing gantry travel",
+      "source": {
+        "document": "PHOTO",
+        "photo": "wa-26",
+        "pdfPage": null
+      },
+      "qualifier": "Exact height scaled from photos"
+    }
+  ],
+  "14": [
+    {
+      "label": "Cab body height / width",
+      "value": "Approx. 2.2 m / 2.0 m",
+      "source": {
+        "document": "M13",
+        "pdfPage": 11
+      },
+      "qualifier": "Approximate source description"
+    },
+    {
+      "label": "Cab body length / forward offset",
+      "value": "2.4 m / 1.0 m from trolley centre plane",
+      "source": {
+        "document": "M14",
+        "pdfPage": 21
+      },
+      "qualifier": "Medium-confidence raster reference planes"
+    },
+    {
+      "label": "Floor elevation used",
+      "value": "24.850 m",
+      "source": {
+        "document": "M14",
+        "pdfPage": 21
+      },
+      "qualifier": "Visual assumption favouring detailed trolley view; GA differs"
+    },
+    {
+      "label": "Travel relationship",
+      "value": "Cab and suspension follow trolley translation",
+      "source": {
+        "document": "M14",
+        "pdfPage": 34
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Interior",
+      "value": "Seat, paired consoles, wiper, roof AC",
+      "source": {
+        "document": "M14",
+        "pdfPage": 34
+      },
+      "qualifier": "Simplified visible envelopes; exact vendor geometry unavailable"
+    },
+    {
+      "label": "Cab interior (site photos)",
+      "value": "Suspension seat · 2 armrest consoles with joystick, push-buttons, E-stop · HMI touchscreen cabinet · CCTV monitor · window bars · blinds",
+      "source": {
+        "document": "PHOTO",
+        "photo": "wa-03",
+        "pdfPage": null
+      },
+      "qualifier": "Shown in both view modes; sizes scaled from photos"
+    }
+  ],
+  "15": [
+    {
+      "label": "Frame",
+      "value": "Two box girders · four tapered legs · two sills",
+      "source": {
+        "document": "M14",
+        "pdfPage": 22
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Access route",
+      "value": "Stair-side zigzag flights, landings and girder walks",
+      "source": {
+        "document": "M14",
+        "pdfPage": 20
+      },
+      "qualifier": "Flight direction corrected from GA; tread counts and sections estimated"
+    },
+    {
+      "label": "Cabin / room cooling",
+      "value": "External envelopes and qualified locations",
+      "source": {
+        "document": "M14",
+        "pdfPage": 34
+      },
+      "qualifier": "Vendor details not supplied"
+    },
+    {
+      "label": "Sensors / positioning",
+      "value": "Wind speed indicator · GPS / RCMS support mast",
+      "source": {
+        "document": "M14",
+        "pdfPage": 14
+      },
+      "qualifier": "GA item 13; mounting estimated"
+    },
+    {
+      "label": "E-room air conditioning",
+      "value": "Two units",
+      "source": {
+        "document": "M14",
+        "pdfPage": 36
+      },
+      "qualifier": "Second unit location estimated"
+    }
+  ],
+  "equipment": [
+    {
+      "label": "Rated load under spreader",
+      "value": "40.5 t",
+      "source": {
+        "document": "M14",
+        "pdfPage": 15
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Span / equalizer wheelbase",
+      "value": "23.47 m / 7.90 m",
+      "source": {
+        "document": "M14",
+        "pdfPage": 20
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Maximum lift interface",
+      "value": "21.20 m",
+      "source": {
+        "document": "M14",
+        "pdfPage": 15
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Configuration",
+      "value": "8 tyres · 4 driven · 8 ropes · 4 trolley wheels",
+      "source": {
+        "document": "M14",
+        "pdfPage": 12
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Container arrangement",
+      "value": "6 + 1 · one over six",
+      "source": {
+        "document": "M14",
+        "pdfPage": 12
+      },
+      "qualifier": "Project configuration; stacking/pass-over rows conflict in tables"
+    },
+    {
+      "label": "Rail elevation used",
+      "value": "27.754 m",
+      "source": {
+        "document": "M14",
+        "pdfPage": 20
+      },
+      "qualifier": "Low-confidence visual assumption; exact raster read unresolved"
+    },
+    {
+      "label": "Appearance",
+      "value": "Photo-referenced CICT red / white / yellow finish",
+      "source": {
+        "document": "M14",
+        "pdfPage": 20
+      },
+      "qualifier": "User photographs; no measured paint codes"
+    },
+    {
+      "label": "Model breakdown",
+      "value": "300 selectable parts · 291 positions + 9 qualified area markers",
+      "source": {
+        "document": "M14",
+        "pdfPage": 20
+      },
+      "qualifier": "Granularity is a modelling choice; Admin confirms real maintainable positions"
+    },
+    {
+      "label": "Nameplate",
+      "value": "RC40.5t · ZP12-1874 · licence TS2410724-2014",
+      "source": {
+        "document": "PHOTO",
+        "photo": "wa-01",
+        "pdfPage": null
+      },
+      "qualifier": "Cab main-particular plate"
+    },
+    {
+      "label": "Max wheel load",
+      "value": "< 41 t",
+      "source": {
+        "document": "PHOTO",
+        "photo": "wa-01",
+        "pdfPage": null
+      },
+      "qualifier": "Cab nameplate; not stated in the manuals"
+    },
+    {
+      "label": "Group class",
+      "value": "U8 / Q3 / A8",
+      "source": {
+        "document": "PHOTO",
+        "photo": "wa-01",
+        "pdfPage": null
+      },
+      "qualifier": "Cab nameplate"
+    },
+    {
+      "label": "Diesel / generator",
+      "value": "CAT C7 / TYFZ18000-280L-G",
+      "source": {
+        "document": "PHOTO",
+        "photo": "wa-01",
+        "pdfPage": null
+      },
+      "qualifier": "Cab nameplate confirms the engine model; power rating conflict C04 unchanged"
+    }
+  ],
+  "01": [
+    {
+      "label": "Hoist motor",
+      "value": "1 × 180 kW · YASKAWA 5RN315L08B9",
+      "source": {
+        "document": "M14",
+        "pdfPage": 16
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Drum nominal barrel diameter",
+      "value": "1,200 mm · 8 groove groups",
+      "source": {
+        "document": "M14",
+        "pdfPage": 16
+      },
+      "qualifier": "Eight groups verified; groove pitch and winding pattern assumed"
+    },
+    {
+      "label": "Rope arrangement",
+      "value": "8 ropes · nominal Ø28 mm · reeving ratio 1",
+      "source": {
+        "document": "M14",
+        "pdfPage": 16
+      },
+      "qualifier": "M13 p13 states Ø29 mm: conflict remains"
+    },
+    {
+      "label": "Hoist speeds, rated / empty",
+      "value": "23 / 52 m/min",
+      "source": {
+        "document": "M14",
+        "pdfPage": 15
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Rope lengths",
+      "value": "43.5 m × 2; 42.3 m × 4; 44.9 m × 2",
+      "source": {
+        "document": "M14",
+        "pdfPage": 16
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Reducer",
+      "value": "SEW ML4PSF140E-1565 · ratio 127.5",
+      "source": {
+        "document": "M14",
+        "pdfPage": 16
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Motor speed / supply",
+      "value": "778 / 1760 rpm · 380 V",
+      "source": {
+        "document": "M14",
+        "pdfPage": 16
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Sheaves",
+      "value": "12 on trolley: 8 fall + 4 deck guides; none on headblock",
+      "source": {
+        "document": "M14",
+        "pdfPage": 27
+      },
+      "qualifier": "Count and topology from Fig 2-14; shaft coordinates and Ø840 pitch diameter estimated"
+    },
+    {
+      "label": "Deck guide sheaves",
+      "value": "4 · turn the end-pair leads 90° from the drum to their fall sheaves",
+      "source": {
+        "document": "M14",
+        "pdfPage": 27
+      },
+      "qualifier": "Low mounted and inclined to the rope leads, following WA-04/06/08. Inclinations and shaft coordinates estimated; original JL2860603 required"
+    },
+    {
+      "label": "Rope terminations",
+      "value": "Pairs join through turnbuckles at the 4 headblock edge midpoints · four isosceles triangles",
+      "source": {
+        "document": "M14",
+        "pdfPage": 26
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Drum leads",
+      "value": "4 leave the drum bottom toward +Z, 4 leave the top toward −Z so all wind in together",
+      "source": {
+        "document": "M14",
+        "pdfPage": 26
+      },
+      "qualifier": "Groove assignment estimated; follows from one drum rotation direction"
+    },
+    {
+      "label": "Rope motion",
+      "value": "Sheave wraps follow the tangent; socket links pivot at the four headblock pins",
+      "source": {
+        "document": "M14",
+        "pdfPage": 27
+      },
+      "qualifier": "Drum rotation follows average free-rope shortening. Illustrated winding and basket coils do not solve exact storage or groove payout"
+    },
+    {
+      "label": "Drum-shaft switches",
+      "value": "Overspeed protection switch + cam limit switch",
+      "source": {
+        "document": "M14",
+        "pdfPage": 26
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Motor encoder",
+      "value": "Pulse encoder on hoist motor",
+      "source": {
+        "document": "M14",
+        "pdfPage": 26
+      },
+      "qualifier": "Mounting envelope estimated"
+    },
+    {
+      "label": "Sheave finish",
+      "value": "Yellow, six lightening holes, red hub; guides sit low over the deck",
+      "source": {
+        "document": "PHOTO",
+        "photo": "wa-04",
+        "pdfPage": null
+      },
+      "qualifier": "Read from site photograph"
+    },
+    {
+      "label": "Hoist motor finish",
+      "value": "Grey ribbed motor, cream forced-cooling unit, top terminal box",
+      "source": {
+        "document": "PHOTO",
+        "photo": "wa-05",
+        "pdfPage": null
+      },
+      "qualifier": "Read from site photograph"
+    }
+  ],
+  "02": [
+    {
+      "label": "Rail gauge",
+      "value": "6,400 mm",
+      "source": {
+        "document": "M14",
+        "pdfPage": 21
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Wheelbase",
+      "value": "4,050 mm (2,025 + 2,025)",
+      "source": {
+        "document": "M14",
+        "pdfPage": 21
+      },
+      "qualifier": "Drawing-derived; medium-confidence raster read"
+    },
+    {
+      "label": "Operating travel",
+      "value": "18,500 mm total · ±9.25 m",
+      "source": {
+        "document": "M14",
+        "pdfPage": 20
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Drive units",
+      "value": "2 × 15 kW · direct wheel drives",
+      "source": {
+        "document": "M14",
+        "pdfPage": 16
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Wheels / rails",
+      "value": "4 × Ø500 mm · 80 × 80 mm square rails",
+      "source": {
+        "document": "M14",
+        "pdfPage": 16
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Trolley speed",
+      "value": "70 m/min",
+      "source": {
+        "document": "M14",
+        "pdfPage": 16
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Gearmotor",
+      "value": "SEW KH107DV160 · ratio 37",
+      "source": {
+        "document": "M14",
+        "pdfPage": 16
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Output speed / torque",
+      "value": "44.6 rpm / 3212 N·m",
+      "source": {
+        "document": "M14",
+        "pdfPage": 16
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Energy carrier",
+      "value": "IGUS 5050RHD.30.300.0",
+      "source": {
+        "document": "M14",
+        "pdfPage": 36
+      },
+      "qualifier": "Project chain choice; U path, anchors and section assumed"
+    },
+    {
+      "label": "Trolley anchor devices",
+      "value": "2 · storm anchor pins on both sides of frame",
+      "source": {
+        "document": "M14",
+        "pdfPage": 38
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Listed trolley auxiliaries",
+      "value": "Over-height limit · central lubrication · spreader cable reel · connect box",
+      "source": {
+        "document": "M14",
+        "pdfPage": 21
+      },
+      "qualifier": "JL28606 item list; shapes and positions estimated"
+    },
+    {
+      "label": "Trolley gearmotor arrangement",
+      "value": "Shaft-mounted on the wheel axle; motor along X with red fan cowl",
+      "source": {
+        "document": "PHOTO",
+        "photo": "wa-11",
+        "pdfPage": null
+      },
+      "qualifier": "Orientation from photo; exact position under walkway estimated"
+    },
+    {
+      "label": "Trolley electrical cabinet",
+      "value": "Tall stainless cabinet on the trolley deck",
+      "source": {
+        "document": "PHOTO",
+        "photo": "wa-13",
+        "pdfPage": null
+      },
+      "qualifier": "Size scaled from photo"
+    },
+    {
+      "label": "Energy-chain moving end",
+      "value": "Portal over the girder walkway",
+      "source": {
+        "document": "PHOTO",
+        "photo": "wa-11",
+        "pdfPage": null
+      },
+      "qualifier": "Height and width scaled from photo"
+    }
+  ],
+  "04": [
+    {
+      "label": "Tyres / driven positions",
+      "value": "8 / 4",
+      "source": {
+        "document": "M14",
+        "pdfPage": 17
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Working tyre diameter",
+      "value": "Approximately 1,860 mm",
+      "source": {
+        "document": "M14",
+        "pdfPage": 17
+      },
+      "qualifier": "Effective working diameter; profile and width assumed"
+    },
+    {
+      "label": "Tyre designation",
+      "value": "21.00-35 · 40 ply · tubeless",
+      "source": {
+        "document": "M14",
+        "pdfPage": 17
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Bogie axle pitch",
+      "value": "2,800 mm",
+      "source": {
+        "document": "M14",
+        "pdfPage": 20
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Gantry drives",
+      "value": "4 × 25 kW",
+      "source": {
+        "document": "M14",
+        "pdfPage": 17
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Travel speeds, rated / empty",
+      "value": "30 / 90 m/min",
+      "source": {
+        "document": "M14",
+        "pdfPage": 17
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Reducers / total ratio",
+      "value": "30.61 / 104.43 including chain",
+      "source": {
+        "document": "M14",
+        "pdfPage": 17
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Drive chain / sprockets",
+      "value": "160SW-2 × 102; 50.8 mm pitch; 58 / 17 teeth",
+      "source": {
+        "document": "M14",
+        "pdfPage": 17
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Sprocket pitch diameters",
+      "value": "17 T ≈ 276.5 mm · 58 T ≈ 938.3 mm",
+      "source": {
+        "document": "M14",
+        "pdfPage": 17
+      },
+      "qualifier": "Derived from 50.8 mm pitch; tooth form not modelled"
+    },
+    {
+      "label": "Turning jacks",
+      "value": "4 · one hydraulic jacking cylinder per bogie lifts the crane so tyres turn 16° / 90° unloaded",
+      "source": {
+        "document": "M13",
+        "pdfPage": 19
+      },
+      "qualifier": "User-confirmed count (4 Nov 2026); M13 p19 turning, M14 p66 jack-up device. Rating and stroke not supplied; position and proportions from site photos WA-23/24/26"
+    },
+    {
+      "label": "Steering / safety parts",
+      "value": "Slewing bearing per wheel · lock-pin cylinders · corner anti-collision switches",
+      "source": {
+        "document": "M14",
+        "pdfPage": 24
+      },
+      "qualifier": "Fig 2-5/2-6 labels; offsets estimated"
+    },
+    {
+      "label": "Turning jack layout",
+      "value": "1 per bogie, centred between the tyres under the equalizer; ribbed swivel foot",
+      "source": {
+        "document": "PHOTO",
+        "photo": "wa-24",
+        "pdfPage": null
+      },
+      "qualifier": "Rating and stroke not supplied; proportions scaled from photos"
+    },
+    {
+      "label": "Drive corner",
+      "value": "Vertical motor with red cover on the outer wheel; service platform with the ladder on the outboard side face",
+      "source": {
+        "document": "PHOTO",
+        "photo": "wa-24",
+        "pdfPage": null
+      },
+      "qualifier": "Ladder position confirmed by the user on marked photos, 5 Nov 2026; sizes scaled"
+    },
+    {
+      "label": "Steering hydraulics",
+      "value": "Pipe bundles along the sill faces with drops to each bogie",
+      "source": {
+        "document": "PHOTO",
+        "photo": "wa-23",
+        "pdfPage": null
+      },
+      "qualifier": "Routing simplified"
+    }
+  ],
+  "06": [
+    {
+      "label": "Spreader",
+      "value": "Electric telescopic 20/40 ft arrangement",
+      "source": {
+        "document": "M14",
+        "pdfPage": 13
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Headblock reference spans",
+      "value": "5,000 mm frame · 5,380 mm rope terminals",
+      "source": {
+        "document": "M14",
+        "pdfPage": 21
+      },
+      "qualifier": "Medium-confidence raster reads; detailed interfaces assumed"
+    },
+    {
+      "label": "Demo pose",
+      "value": "Retracted; headblock and spreader move together",
+      "source": {
+        "document": "M14",
+        "pdfPage": 28
+      },
+      "qualifier": "Vendor model and telescope geometry unavailable"
+    },
+    {
+      "label": "Supplier detail",
+      "value": "Bromma model/serial drawings not supplied",
+      "source": {
+        "document": "M14",
+        "pdfPage": 13
+      },
+      "qualifier": "Exact flipper, twistlock and telescope geometry unavailable"
+    },
+    {
+      "label": "Spreader drop cable",
+      "value": "Under-deck supply → compact fixed bellmouth → moving vertical drop → basket guide eye and stored coils",
+      "source": {
+        "document": "PHOTO",
+        "photo": "wa-15",
+        "pdfPage": null
+      },
+      "qualifier": "Visible basket/feed arrangement from photos; exact SCF1 internals, under-deck routing and cable size estimated"
+    },
+    {
+      "label": "Spreader cable basket",
+      "value": "Yellow bucket with cable coil and cone, converging guide cage above",
+      "source": {
+        "document": "PHOTO",
+        "photo": "wa-15",
+        "pdfPage": null
+      },
+      "qualifier": "Headblock marked ZPMC 12.5T; basket size scaled"
+    }
+  ],
+  "09": [
+    {
+      "label": "Project power arrangement",
+      "value": "Diesel generator + lithium battery",
+      "source": {
+        "document": "M14",
+        "pdfPage": 12
+      },
+      "qualifier": "Manual nominal"
+    },
+    {
+      "label": "Engine",
+      "value": "CAT C7 · 205 kW · 1800 rpm",
+      "source": {
+        "document": "M14",
+        "pdfPage": 15
+      },
+      "qualifier": "M13 p22 gives 150 kW; keep conflict visible"
+    },
+    {
+      "label": "Alternator",
+      "value": "180 kVA · 380 V · 50 Hz · 3 phase",
+      "source": {
+        "document": "M14",
+        "pdfPage": 15
+      },
+      "qualifier": "M13 uses kW; different units not silently reconciled"
+    },
+    {
+      "label": "Battery capacity / placement",
+      "value": "Not provided",
+      "source": {
+        "document": "M14",
+        "pdfPage": 14
+      },
+      "qualifier": "Qualified area marker only"
+    },
+    {
+      "label": "Cooling / exhaust routing",
+      "value": "Not established",
+      "source": {
+        "document": "M14",
+        "pdfPage": 14
+      },
+      "qualifier": "Approximate envelope; vendor layout required"
+    },
+    {
+      "label": "Exhaust / radiator / fuel tank",
+      "value": "Represented envelopes on power room",
+      "source": {
+        "document": "M14",
+        "pdfPage": 14
+      },
+      "qualifier": "Vendor layout not supplied; locations estimated"
+    },
+    {
+      "label": "Exhaust pipe route",
+      "value": "Roof outlet → front leg outboard face → past the girder end → rain cap above the cross walkway",
+      "source": {
+        "document": "M14",
+        "pdfPage": 14
+      },
+      "qualifier": "Routing per user, 5 Nov 2026; pipe size and clamps estimated"
+    }
+  ],
+  "05": [
+    {
+      "label": "Control-power cabinets",
+      "value": "Room location only",
+      "source": {
+        "document": "M14",
+        "pdfPage": 36
+      },
+      "qualifier": "Exact identities and cabinet layout unavailable"
+    },
+    {
+      "label": "Busbar power collector",
+      "value": "DZD-230 self-connecting collector arm (photographed)",
+      "source": {
+        "document": "M14",
+        "pdfPage": 12
+      },
+      "qualifier": "User photos 2017; project option was diesel + battery; retrofit status and side unconfirmed"
+    }
+  ],
+  "07": [
+    {
+      "label": "Drive-system cabinets",
+      "value": "Room location only",
+      "source": {
+        "document": "M14",
+        "pdfPage": 36
+      },
+      "qualifier": "Qualified area marker, not exact equipment position"
+    }
+  ],
+  "08": [
+    {
+      "label": "PLC cabinet",
+      "value": "Room location only",
+      "source": {
+        "document": "M14",
+        "pdfPage": 36
+      },
+      "qualifier": "Qualified area marker, not exact equipment position"
+    }
+  ]
+}

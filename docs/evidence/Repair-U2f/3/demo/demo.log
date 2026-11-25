@@ -1,0 +1,25 @@
+PASS 67 fixtures in QC, RTG and ES numeric order
+PASS Only QC01/QC02 have distinct model positions
+PASS Second seed reports noChange and identical counts
+PASS Demo hierarchy and each decision example are seeded exactly once
+PASS U2-C07: the demo binds the J526A scene to 14 QCs and the draft RTG scene to 46 RTGs
+PASS All required demo populations
+PASS Fleet API has 61 ready and six isolated with clean names and provenance
+PASS Dashboard returns proof photos in the authenticated API
+PASS Seeded EQ attachment reads through protected content with the seeded size
+PASS fleet 1440px shows demo data with no page overflow or console errors
+PASS U1 comparison uses all 67 assets and 114 FAC jobs
+PASS qc01 1440px shows demo data with no page overflow or console errors
+PASS rtg01 1440px shows demo data with no page overflow or console errors
+PASS eq-jobs 1440px shows demo data with no page overflow or console errors
+PASS spares 1440px shows demo data with no page overflow or console errors
+PASS fac-jobs 1440px shows demo data with no page overflow or console errors
+PASS fac-dashboard 1440px shows demo data with no page overflow or console errors
+PASS fleet 390px shows demo data with no page overflow or console errors
+PASS qc01 390px shows demo data with no page overflow or console errors
+PASS rtg01 390px shows demo data with no page overflow or console errors
+PASS eq-jobs 390px shows demo data with no page overflow or console errors
+PASS spares 390px shows demo data with no page overflow or console errors
+PASS fac-jobs 390px shows demo data with no page overflow or console errors
+PASS fac-dashboard 390px shows demo data with no page overflow or console errors
+PASS Disposable database and protected store removed

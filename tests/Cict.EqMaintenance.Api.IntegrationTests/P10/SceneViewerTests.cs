@@ -60,7 +60,9 @@ public static class SceneTest
     public static async Task<string> VersionIdAsync(HttpApi admin, int version = 1)
     {
         var list = await admin.Ok(admin.Get($"{A}/admin/scene-models"));
-        return list.EnumerateArray().Single(v => v.GetProperty("version").GetInt32() == version).GetProperty("id").GetString()!;
+        // U2-C07: other families (the draft RTG scene) can be registered in the same database; P10 binds the J526A scene.
+        return list.EnumerateArray().Single(v => v.GetProperty("version").GetInt32() == version
+            && v.GetProperty("sceneModelCode").GetString() == "cict-j526a-sts-scene").GetProperty("id").GetString()!;
     }
 
     /// <summary>Admin validate + activate through the API; positions without a node become explicit noVisual entries (B3).</summary>
@@ -342,9 +344,9 @@ public sealed class SceneViewerTests(P10Database db) : IClassFixture<P10Database
         Assert.All(e1, kv => Assert.Equal(kv.Key, ids1[kv.Value])); // exact key binding only (B2)
         Assert.Contains(s1.GetProperty("entries").EnumerateArray(), e => e.GetProperty("subInstanceId").ValueKind == JsonValueKind.String); // hotspots bind to sub instances
 
-        // VIS07: RTG/ES and QCs without a verified model or without an active binding are never given a QC model.
+        // VIS07: unassociated equipment stays records-only. ES is outside the supported scene types.
         async Task<string> Reason(string code) => (await admin.Ok(admin.Get($"{A}/equipment/{await db.EquipmentIdAsync(code)}/scene", team))).GetProperty("reason").GetString()!;
-        Assert.Equal("notAvailableStage1", await Reason("RTG01"));
+        Assert.Equal("noVerifiedModel", await Reason("RTG01"));
         Assert.Equal("notAvailableStage1", await Reason("ES01"));
         Assert.Equal("noVerifiedModel", await Reason("QC03"));
         var family = await admin.FamilyAsync();

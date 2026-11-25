@@ -159,12 +159,17 @@ public sealed class SceneBindingAdmin(EqDbContext db, IClock clock)
     {
         var equipment = await db.Equipment.AsNoTracking().SingleOrDefaultAsync(e => e.Id == equipmentId, ct)
             ?? throw EqProblemException.NotFound();
+        var equipmentType = await db.EquipmentTypes.Where(t => t.Id == equipment.EquipmentTypeId).Select(t => t.Code).SingleAsync(ct);
+        if (!SceneEquipmentTypes.Supports(equipmentType))
+            throw EqProblemException.Unprocessable("scene_type_unavailable", "3D models are available for QC and RTG equipment.");
         var version = await (from v in db.SceneModelVersions
                              join s in db.SceneModels on v.SceneModelId equals s.Id
+                             join m in db.EquipmentModels on s.EquipmentModelId equals m.Id
                              where v.Id == versionId
-                             select new { v.Status, s.EquipmentModelId }).SingleOrDefaultAsync(ct)
+                             select new { v.Status, s.EquipmentModelId, m.EquipmentTypeId }).SingleOrDefaultAsync(ct)
             ?? throw EqProblemException.Validation("sceneModelVersionId", "Unknown scene version.");
-        if (equipment.ModelAssociationState != ModelAssociationStates.Verified || equipment.EquipmentModelId != version.EquipmentModelId)
+        if (equipment.ModelAssociationState != ModelAssociationStates.Verified || equipment.EquipmentModelId != version.EquipmentModelId
+            || equipment.EquipmentTypeId != version.EquipmentTypeId)
             throw EqProblemException.Unprocessable("model_not_verified", "The equipment has no verified association with this scene's model family.");
         if (version.Status is not (SceneVersionStatuses.Validated or SceneVersionStatuses.Active))
             throw EqProblemException.Unprocessable("scene_not_validated", "Only a validated scene version can be bound.");

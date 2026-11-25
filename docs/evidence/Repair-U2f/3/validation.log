@@ -1,0 +1,77 @@
+== dotnet build (isolated, cached packages)
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.79
+== dotnet test (domain, application, architecture, API integration + disposable LocalDB)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\backend\bin\Cict.EqMaintenance.Api.IntegrationTests\debug\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\backend\bin\Cict.EqMaintenance.Api.IntegrationTests\debug\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) passed (2m 10s 495ms)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\backend\bin\Cict.EqMaintenance.Domain.Tests\debug\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\backend\bin\Cict.EqMaintenance.Domain.Tests\debug\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64) passed (1s 437ms)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\backend\bin\Cict.EqMaintenance.Architecture.Tests\debug\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\backend\bin\Cict.EqMaintenance.Architecture.Tests\debug\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64) passed (2s 563ms)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\backend\bin\Cict.EqMaintenance.Application.Tests\debug\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\backend\bin\Cict.EqMaintenance.Application.Tests\debug\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64) passed (1s 698ms)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\backend\bin\Cict.EqMaintenance.SharedAuthCompatibility.Tests\debug\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64)
+skipped Cict.EqMaintenance.SharedAuthCompatibility.Tests.LiveIssuerTokenTests.Real_issuer_tokens_against_the_0_2_1_portal_validator
+  EQ_P05_LIVE_TOKENS is not set (only the P05 local run provides real issuer tokens).
+  from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\backend\bin\Cict.EqMaintenance.SharedAuthCompatibility.Tests\debug\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\backend\bin\Cict.EqMaintenance.SharedAuthCompatibility.Tests\debug\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64) passed (3s 846ms)
+
+Test run summary: Passed!
+  F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\backend\bin\Cict.EqMaintenance.Application.Tests\debug\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64) passed (1s 698ms)
+  F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\backend\bin\Cict.EqMaintenance.Architecture.Tests\debug\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64) passed (2s 563ms)
+  F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\backend\bin\Cict.EqMaintenance.Api.IntegrationTests\debug\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) passed (2m 10s 495ms)
+  F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\backend\bin\Cict.EqMaintenance.SharedAuthCompatibility.Tests\debug\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64) passed (3s 846ms)
+  F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\backend\bin\Cict.EqMaintenance.Domain.Tests\debug\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64) passed (1s 437ms)
+
+  total: 409
+  failed: 0
+  succeeded: 408
+  skipped: 1
+  duration: 2m 23s 678ms
+== web typecheck
+== web lint
+== web unit tests
+
+ RUN  v5.0.3 F:/CODEX/EQ_MAINTENANCE/src/eq-web
+
+
+ Test Files  17 passed (17)
+      Tests  190 passed (190)
+   Start at  23:58:08
+   Duration  15.84s (tests 40%, environment 36%, transform 12%, import 11%)
+
+Environment  jsdom was created 17 times · 33.57s total, 36% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+== web build into isolated output
+[36mvite v8.3.3 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 132 modules transformed.
+rendering chunks...
+computing gzip size...
+../../tmp/repair-u2f-3/out/webroot/index.html                   0.57 kB │ gzip:   0.33 kB
+../../tmp/repair-u2f-3/out/webroot/assets/index-COoaFYfu.css  133.65 kB │ gzip:  26.65 kB
+../../tmp/repair-u2f-3/out/webroot/assets/QcView-qVDNDBSI.js  680.63 kB │ gzip: 174.07 kB
+../../tmp/repair-u2f-3/out/webroot/assets/index-1HWsfsIM.js   752.25 kB │ gzip: 206.44 kB
+
+[32m✓ built in 3.12s[39m
+== web bundle guard (isolated output)
+check-bundle: 5 files scanned in F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2f-3\out\webroot, 0 failure(s)
+
+Step                                                                                  Result Seconds
+----                                                                                  ------ -------
+dotnet build (isolated, cached packages)                                              PASS       5.2
+dotnet test (domain, application, architecture, API integration + disposable LocalDB) PASS     145.2
+web typecheck                                                                         PASS       9.3
+web lint                                                                              PASS      11.4
+web unit tests                                                                        PASS        17
+web build into isolated output                                                        PASS       3.5
+web bundle guard (isolated output)                                                    PASS       0.1
+
+
+VALIDATION PASSED

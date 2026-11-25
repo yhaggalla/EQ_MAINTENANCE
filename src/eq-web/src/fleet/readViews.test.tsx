@@ -48,15 +48,15 @@ it('renders an empty register with no invented readiness percentage', async () =
 function equipmentGet(path: string) {
   if (path.endsWith('/hierarchy')) return { equipmentId: E, mains: [] };
   if (path.includes('/current-state/')) { const tab = path.split('/current-state/')[1]!.split('?')[0]; return { equipmentId: E, scope: path.includes('scope=part') ? 'part' : 'equipment', targetId: path.includes('targetId=') ? new URLSearchParams(path.split('?')[1]).get('targetId') : null, tab, rows: [], parameters: [], sourceReferences: { available: false, family: [], position: [] } }; }
-  return { ...fleet.groups[0]!.items[0], type: 'RTG', model: null, scene: { available: false, bindingId: null, versionId: null, reason: 'Stage 1: 3D is unavailable for this equipment type.' } };
+  return { ...fleet.groups[0]!.items[0], type: 'RTG', model: null, scene: { available: false, bindingId: null, versionId: null, reason: 'No verified model binding. Equipment records remain available.' } };
 }
 it('uses a real record fallback, collapsed mechanisms, default Spare tab and scoped history link', async () => {
   // U1-C78 follow-up: the Management view has no Open in Jobs in the crane panel; an EQ Team reader gets the scoped link.
-  // Repair-U2c F4: the RTG/ES placeholder uses the U1 wording and tag, and the "Records for <code>" card lists the open special jobs.
-  mount(`/eq/equipment/${E}?part=${P}`, async path => equipmentGet(path)); await screen.findByText('3D view not available in stage 1');
-  expect(screen.getByText('Type icon only, not a model')).toBeTruthy(); expect(screen.getByRole('heading', { name: /^Records for / })).toBeTruthy();
+  // An unbound RTG keeps the records summary and does not start a viewer.
+  mount(`/eq/equipment/${E}?part=${P}`, async path => equipmentGet(path)); await screen.findByText('No verified model association');
+  expect(screen.queryByRole('group', { name: 'Equipment view' })).toBeNull(); expect(screen.getByRole('heading', { name: /^Records for / })).toBeTruthy();
   expect(screen.queryByRole('link', { name: 'Open in Jobs' })).toBeNull(); cleanup();
-  const get = vi.fn(async path => equipmentGet(path)); mount(`/eq/equipment/${E}?part=${P}`, get, undefined, ['eq-maintenance:eq-team']); await screen.findByText('3D view not available in stage 1');
+  const get = vi.fn(async path => equipmentGet(path)); mount(`/eq/equipment/${E}?part=${P}`, get, undefined, ['eq-maintenance:eq-team']); await screen.findByText('No verified model association');
   expect((document.getElementById('equipment-mechanisms') as HTMLElement).hidden).toBe(true); expect(screen.getByRole('button', { name: 'Mechanisms' }).getAttribute('aria-expanded')).toBe('false'); expect(screen.getByRole('tab', { name: 'Spare part status' }).getAttribute('aria-selected')).toBe('true'); expect(screen.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toContain(`target=${P}`); expect(get.mock.calls.every(([path]) => !path.includes('/history'))).toBe(true);
 });
 it('never renders an echoed current response for another selected part', async () => {
@@ -64,7 +64,7 @@ it('never renders an echoed current response for another selected part', async (
   await screen.findByText('Loading current selection'); expect(screen.queryByText('WRONG PART')).toBeNull();
 });
 it('current-only Fleet readers get no history/writer link and removed panels fall back to Spare', async () => {
-  mount(`/eq/equipment/${E}?panel=maintenance`, async path => equipmentGet(path), ['eq.fleet.view']); await screen.findByText('3D view not available in stage 1');
+  mount(`/eq/equipment/${E}?panel=maintenance`, async path => equipmentGet(path), ['eq.fleet.view']); await screen.findByText('No verified model association');
   expect(screen.queryByRole('link', { name: 'Open in Jobs' })).toBeNull(); expect(screen.queryByRole('link', { name: 'Update status' })).toBeNull(); expect(screen.getByRole('tab', { name: 'Spare part status' }).getAttribute('aria-selected')).toBe('true');
 });
 it('retains FAC last-good lanes on failure and offers a static accessible alternative', async () => {

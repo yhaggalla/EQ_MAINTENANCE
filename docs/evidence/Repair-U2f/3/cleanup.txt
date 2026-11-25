@@ -1,0 +1,7 @@
+Repair-U2f-3 cleanup (26 November 2026, Claude Code subagent eq-build-opus-xhigh)
+- Every walkthrough dropped its own EqMaintenanceDisposable_* database and removed its protected store (scene walkthrough, P10, P09, demo, accessibility: dropped=true); the xUnit fixtures dropped theirs.
+- Verified zero user databases on the task LocalDB instance EqU2f3Repair, then stopped and deleted the instance. Other LocalDB instances (EqU2ParityRpt, EqU2RepairCodex, MSSQLLocalDB, ProjectsV13) were not touched.
+- Removed the empty protected-store folder left in %TEMP% by the interrupted Codex scene walkthrough (eq-p11-u2f3scenes-storage-20261125180348). An older folder from Repair-U2b (eq-p11-u2bprb-storage-20261124114710) is not from this run and was left in place.
+- No listeners on the task ports 5471/5472, 9471-9474, 5416/5417, 9376-9378, 5406/5407, 9366, 5461-5463, 9461, 5440/5441, 9400; no EQ host or headless Chrome process left.
+- Build outputs stayed under tmp/repair-u2f-3/out (gitignored). The HEAD 90d47ce AdminCli build used for the previous-demo upgrade rehearsal and the temporary source copy were removed.
+- The user's Portal preview (5174/5180/5310), prototype server 5312, EqMaintenanceDisposable_Local and src/Cict.EqMaintenance.Api bin/obj/wwwroot were not used or changed.

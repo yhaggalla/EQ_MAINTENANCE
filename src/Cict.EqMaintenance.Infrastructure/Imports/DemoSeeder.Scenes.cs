@@ -1,0 +1,110 @@
+using System.Text.Json;
+using Cict.EqMaintenance.Application.Abstractions;
+using Cict.EqMaintenance.Domain.Fleet;
+using Cict.EqMaintenance.Domain.Scene;
+using Cict.EqMaintenance.Infrastructure.Admin;
+using Microsoft.EntityFrameworkCore;
+
+namespace Cict.EqMaintenance.Infrastructure.Imports;
+
+public sealed partial class DemoSeeder
+{
+    private async Task<IReadOnlyDictionary<string, int>> BindScenesAsync(Dictionary<string, Equipment> equipment, CancellationToken ct)
+    {
+        var actor = Actors.System("demo-scene-seed");
+        var fleet = new FleetAdmin(db, clock);
+        var bindings = new SceneBindingAdmin(db, clock);
+        var counts = new Dictionary<string, int>();
+        foreach (var (type, sceneCode) in new[] { ("QC", "cict-j526a-sts-scene"), ("RTG", RtgModelReference.SceneCode) })
+        {
+            var scene = await (from v in db.SceneModelVersions
+                               join s in db.SceneModels on v.SceneModelId equals s.Id
+                               join m in db.EquipmentModels on s.EquipmentModelId equals m.Id
+                               where s.Code == sceneCode && v.Version == 1
+                                   && (v.Status == SceneVersionStatuses.Validated || v.Status == SceneVersionStatuses.Active)
+                               select new { VersionId = v.Id, Model = m }).SingleOrDefaultAsync(ct)
+                ?? throw new ImportRefusedException($"Refused: the demo needs validated scene {sceneCode} version 1.");
+            var nodes = await db.SceneNodes.AsNoTracking().Where(n => n.SceneModelVersionId == scene.VersionId).ToListAsync(ct);
+            if (type == "RTG" && scene.Model.Status == ModelStatuses.Draft)
+                await PrepareRtgTemplatesAsync(actor, fleet, scene.Model, scene.VersionId, nodes, ct);
+            var hotspotCodes = nodes.Where(n => n.Kind == SceneNodeKinds.Hotspot).Select(n => n.SubCode).Distinct().ToArray();
+            var hotspotSubs = await db.SubMechanismDefinitions.Where(s => hotspotCodes.Contains(s.Code)).Select(s => s.Id).ToListAsync(ct);
+
+            var assetIds = FixtureSeeder.Set.Where(f => f.Type == type).Select(f => equipment[f.Code].Id).ToList();
+            foreach (var assetId in assetIds)
+            {
+                var asset = await db.Equipment.SingleAsync(e => e.Id == assetId, ct);
+                if (asset.EquipmentModelId is null)
+                {
+                    await fleet.SetModelAssociationAsync(actor, asset.Id, new ModelAssociation(Versions.Token(asset.RowVersion),
+                        scene.Model.Id, "U1 development demo scene association"), ct);
+                    await fleet.InstantiateAsync(actor, asset.Id, new Instantiation(scene.Model.TemplateRevision, []), ct);
+                    var drafts = await db.PartPositions.Where(p => p.EquipmentId == asset.Id && p.State == PositionStates.Draft)
+                        .Select(p => p.Id).ToListAsync(ct);
+                    await fleet.ConfirmPositionsAsync(actor, asset.Id, new ConfirmPositions(drafts), ct);
+                }
+                if (asset.EquipmentModelId != scene.Model.Id || asset.ModelAssociationState != ModelAssociationStates.Verified)
+                    throw new ImportRefusedException($"Refused: {asset.Code} already has a different model association.");
+                var currentSubs = await db.SubMechanismInstances.Where(s => s.EquipmentId == asset.Id).Select(s => s.SubDefinitionId).ToListAsync(ct);
+                foreach (var missing in hotspotSubs.Except(currentSubs))
+                    await fleet.AddMechanismInstanceAsync(actor, asset.Id, new AddMechanismInstance(missing, "Scene area marker classification"), ct);
+                await BindSceneAsync(actor, bindings, asset, scene.VersionId, nodes, ct);
+                // These workflows flush their writes. Keep the tracker small while the outer transaction preserves atomicity.
+                db.ChangeTracker.Clear();
+            }
+            counts[type] = assetIds.Count;
+        }
+        return counts;
+    }
+
+    private async Task PrepareRtgTemplatesAsync(ActorContext actor, FleetAdmin fleet, EquipmentModel model, Guid versionId,
+        List<SceneNode> nodes, CancellationToken ct)
+    {
+        await fleet.GenerateFromSceneAsync(actor, model.Id, new GenerateTemplates(versionId), ct);
+        var classified = nodes.Select(n => n.SubCode).OfType<string>().Distinct().ToArray();
+        var subIds = await db.SubMechanismDefinitions.Where(s => classified.Contains(s.Code) && s.IsActive && !s.IsReserved)
+            .Select(s => s.Id).ToListAsync(ct);
+        if (subIds.Count != classified.Length)
+            throw new ImportRefusedException("Refused: an RTG scene classification is absent from the active approved catalogue.");
+        var existing = await db.ModelApplicabilities.AsNoTracking().Where(a => a.EquipmentModelId == model.Id && !subIds.Contains(a.SubDefinitionId))
+            .Select(a => new ApplicabilityEntryIn(a.SubDefinitionId, a.State, a.Note, a.SourceReference)).ToListAsync(ct);
+        existing.AddRange(subIds.Select(id => new ApplicabilityEntryIn(id, ApplicabilityStates.Applicable,
+            "Provisional RTG workbench manifest classification", "RTG workbench revision 2.8")));
+        await fleet.ReplaceApplicabilityAsync(actor, model.Id, new ReplaceApplicability(Versions.Token(model.RowVersion), existing), ct);
+        var drafts = await db.PositionTemplates.Where(t => t.EquipmentModelId == model.Id && t.Status == TemplateStatuses.Draft)
+            .Select(t => t.Id).ToListAsync(ct);
+        if (drafts.Count > 0) await fleet.ConfirmTemplatesAsync(actor, model.Id, new ConfirmTemplates(drafts), ct);
+        await fleet.SetModelStatusAsync(actor, model.Id, ModelStatuses.Active, new VersionReason(Versions.Token(model.RowVersion),
+            "Reviewed development position template for the draft RTG model"), ct);
+    }
+
+    private async Task BindSceneAsync(ActorContext actor, SceneBindingAdmin admin, Equipment equipment, Guid versionId, List<SceneNode> nodes, CancellationToken ct)
+    {
+        var previous = await db.EquipmentSceneBindings.AsNoTracking().SingleOrDefaultAsync(b => b.EquipmentId == equipment.Id && b.Status == BindingStatuses.Active, ct);
+        if (previous is not null && previous.SceneModelVersionId != versionId)
+            throw new ImportRefusedException($"Refused: {equipment.Code} already has a different active scene version.");
+        var positions = await db.PartPositions.AsNoTracking().Where(p => p.EquipmentId == equipment.Id && p.State == PositionStates.Active)
+            .Select(p => new { p.Id, p.SemanticKey }).ToListAsync(ct);
+        var positionKeys = nodes.Where(n => n.Kind == SceneNodeKinds.Position).Select(n => n.NodeKey).ToHashSet(StringComparer.Ordinal);
+        var positionIds = positions.Select(p => p.Id).ToHashSet();
+        var oldEntries = previous is null ? [] : await db.SceneBindingEntries.AsNoTracking().Where(e => e.BindingId == previous.Id).ToListAsync(ct);
+        var mappings = oldEntries.Where(e => e.Source == BindingSources.AdminMapping && (e.PartPositionId is null || positionIds.Contains(e.PartPositionId.Value)))
+            .Select(e => new BindingMapping(e.NodeKey, e.PartPositionId, e.SubInstanceId, e.Note)).ToList();
+        var mappedIds = mappings.Select(m => m.PartPositionId).OfType<Guid>().ToHashSet();
+        var notes = oldEntries.Where(e => e.Source == BindingSources.NoVisual).ToDictionary(e => e.PartPositionId!.Value, e => e.Note);
+        var recordsOnly = positions.Where(p => !mappedIds.Contains(p.Id) && !positionKeys.Contains(p.SemanticKey))
+            .Select(p => new BindingNoVisual(p.Id, notes.GetValueOrDefault(p.Id) ?? "Development records-only position with no exact scene key")).ToList();
+        if (previous is not null && oldEntries.Count(e => e.PartPositionId.HasValue) == positions.Count
+            && oldEntries.Where(e => e.PartPositionId.HasValue).All(e => positionIds.Contains(e.PartPositionId!.Value))
+            && oldEntries.Count(e => e.NodeKey is not null) == positionKeys.Count + nodes.Count(n => n.Kind == SceneNodeKinds.Hotspot))
+            return;
+
+        var validated = await admin.ValidateAsync(actor, equipment.Id, new ValidateBinding(versionId, mappings, recordsOnly), ct);
+        var report = FromOutcome<JsonElement>(validated, "report");
+        if (!report.GetProperty("ok").GetBoolean() || report.GetProperty("unboundPositionNodes").GetInt32() != 0
+            || report.GetProperty("hotspots").GetInt32() != nodes.Count(n => n.Kind == SceneNodeKinds.Hotspot))
+            throw new ImportRefusedException($"Refused: {equipment.Code} could not bind every scene position and hotspot: {report}.");
+        await admin.ActivateAsync(actor, equipment.Id, new ActivateBinding(
+            FromOutcome<Guid>(validated, "bindingId"), FromOutcome<string>(validated, "version")), ct);
+    }
+}

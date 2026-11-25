@@ -157,7 +157,9 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const partName = group?.items.find(item => item.positionId === selection.targetId)?.name ?? path?.p?.displayName;
   const writer = canWrite && e.lifecycle === 'active';
   const jobScope = selection.scope === 'group' ? 'equipment' : selection.scope;
-  const hasViewer = e.type === 'QC' && e.scene.available;
+  const hasViewer = (e.type === 'QC' || e.type === 'RTG') && e.scene.available;
+  // U2-C07 (D-400): only a bound RTG has the Flat view; the QC keeps U1-C89 (a saved Flat link opens 3D).
+  const flat = e.type === 'RTG' && hasViewer && params.get('view') === 'flat';
   const selectPart = (id: string) => select('part', id);
   const managementOnly = session.roles.length > 0 && session.roles.every((r) => r === 'eq-maintenance:management');
   const scopeTitle = selection.scope === 'equipment' ? e.code : (partName ?? group?.name ?? (selection.scope === 'sub' ? `${path?.s?.code ?? ''} ${path?.s?.name ?? ''}` : `${path?.m.code ?? ''} ${path?.m.name ?? ''}`).trim()) || e.code;
@@ -171,14 +173,12 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const spareFlag = spareFlags[flagKey] ?? 'all';
   const jobTarget = (j: CurrentJob) => currentJobTarget(j, e.code, tree.data);
 
-  // U1 prototype views-equipment.js viewport(): RTG/ES have no 3D model in stage 1 (type icon only); a QC without a verified model
-  // association says so (Repair-U2c F4). A QC with a verified model but no promoted scene keeps the server's reason.
   const viewer = hasViewer ? (
-    <Suspense fallback={<p className="small muted" role="status">Loading the QC view… The tree and records remain available.</p>}>
-      <QcView equipment={e} hierarchy={tree.data} selection={selection} mode={viewMode} excelOnly={excelOnly}
+    <Suspense fallback={<p className="small muted" role="status">Loading the {e.type} view… The tree and records remain available.</p>}>
+      <QcView equipment={e} hierarchy={tree.data} selection={selection} mode={viewMode} flat={flat} excelOnly={excelOnly}
         area={params.get('area')} container={params.get('container')} onSelect={select} onView={setView} />
     </Suspense>
-  ) : e.type !== 'QC' ? (
+  ) : e.type !== 'QC' && e.type !== 'RTG' ? (
     <section className="panel viewport record-view" aria-label="Model area">
       <div className="vp-msg" role="status"><div>
         <Icon name={e.type.toLowerCase()} className="big" />
@@ -190,7 +190,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   ) : !e.model ? (
     <section className="panel viewport record-view" aria-label="Model area">
       <div className="vp-msg" role="status"><div>
-        <Icon name="cube" className="big" />
+        {e.type === 'RTG' ? <TypeThumbnail type={e.type} /> : <Icon name="cube" className="big" />}
         <h2>No verified model association</h2>
         <p className="muted" style={{ margin: 0 }}>{e.code} has no verified model. An Admin must verify the association before 3D is available. Existing trees, jobs and history remain accessible.</p>
         {isAdmin ? <Link className="btn" to="/admin/eq/equipment">Associate a model in Admin</Link> : <span className="small muted">An Asset Management Admin associates a verified model.</span>}
@@ -310,7 +310,7 @@ export function addJobLink(equipmentId: string, scope: TargetLevel,
 }
 
 /**
- * U1 prototype rtgSummary (views-equipment.js): below the RTG/ES placeholder, "Records for <code>" lists up to four open special jobs of the
+ * U1 prototype rtgSummary (views-equipment.js): "Records for <code>" lists up to four open special jobs of the
  * whole equipment (the same current-state read as the Projects/Special tab) and points to Jobs for history (Repair-U2c F4).
  */
 function RecordsSummary({ equipmentId, code, canJobs, interval, jobTarget }: { equipmentId: string; code: string; canJobs: boolean; interval: number; jobTarget: (job: CurrentJob) => string | null }) {
@@ -324,7 +324,7 @@ function RecordsSummary({ equipmentId, code, canJobs, interval, jobTarget }: { e
   return (
     <section className="panel panel-pad stack records-summary" aria-label="Records summary">
       <h2>Records for {code}</h2>
-      <p className="small muted" style={{ margin: 0 }}>Use the mechanism tree and current-state tabs. History is in Jobs; 3D is not available for this equipment type.</p>
+      <p className="small muted" style={{ margin: 0 }}>Use the mechanism tree and current-state tabs. History is in Jobs.</p>
       {special.isPending ? <p className="small muted" role="status" style={{ margin: 0 }}>Loading open special jobs…</p>
         : special.isError ? <p className="small muted" style={{ margin: 0 }}>Open special jobs could not be loaded.</p>
           : open.length ? <ul className="tl">{open.map((j) => <CurrentJobCard key={j.id} job={j} canJobs={canJobs} target={jobTarget(j)} />)}</ul>

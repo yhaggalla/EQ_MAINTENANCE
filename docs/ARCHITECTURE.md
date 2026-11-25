@@ -198,9 +198,9 @@ Order of middleware and endpoint groups in `Cict.EqMaintenance.Api`:
 - **Fixture isolation (D-21):** synthetic fixtures and the prototype data adapter live in `src/eq-web/prototype/` and are only reachable from a separate Vite mode/entry (`vite --mode prototype`, `build:prototype`). The production entry imports only `src/api` (real HTTP client). P12 adds a bundle check that fails if any prototype module is present in the production build.
 - **Accessibility:** tree implemented as an ARIA tree with roving tab index and type-ahead; status shown as text + icon + colour; visible focus; labelled form controls with server validation errors mapped to fields; drawers for tree/panel below 1280 px; phone width prioritises fleet, job forms and the text hierarchy with the 3D view optional.
 
-## 7 QC viewer architecture
+## 7 Equipment viewer architecture
 
-The viewer is a lazily loaded module inside `eq-web` (`src/viewer`). The contract it implements is DATA_CONTRACT s10; this section covers runtime structure only.
+The QC and RTG viewer is a lazily loaded module inside `eq-web` (`src/qc`). It implements DATA_CONTRACT s10. RTG can switch to Flat with the same route, selection and current-state panels.
 
 - **One canvas per equipment detail view, none on the fleet page.** The fleet uses static thumbnails/silhouettes (SVG/PNG, same-origin). No canvas on any FAC page either.
 - V2: the viewer is unchanged; the right panel beside it shows the four current-state tabs (API_CONTRACT s4.16) and never history. Selection still drives one URL state; each tab request is keyed by equipment, scope and target and rendered only when the echo matches (HIS05).
@@ -210,7 +210,7 @@ The viewer is a lazily loaded module inside `eq-web` (`src/viewer`). The contrac
 - Identity resolution: scene object -> `userData.nodeKey` (written by the generator) or, for instanced meshes, `instanceId` -> manifest `instanceMap` -> node key; node key -> equipment binding -> `positionId` / `subInstanceId`. Nothing else (mesh name, UUID, array index) is used as an identity.
 - Highlighting uses an overlay pass (outline + emissive tint on a cloned material reference) with a separate legend, so normal CICT red paint never reads as Isolated.
 - Resource management: geometries/materials shared per model version and cached by version ID; on equipment change the scene graph is detached and unshared resources and listeners are disposed; the renderer is kept and reused. `webglcontextlost` switches to the fallback panel; restoring is attempted once.
-- Fallback states (WebGL unavailable, context lost, asset 401/403/404, invalid manifest, no verified model, RTG/ES stage 1): the viewer region shows a clear message and the tree, history and permitted work stay fully usable.
+- QC and RTG fall back on unavailable WebGL, context loss, HTTP 401/403/404, checksum or schema failure, or an ineligible model or binding. The viewer area displays the reason while the tree, specifications, history and permitted work remain usable. ES displays its 3D-unavailable type thumbnail and records.
 
 ## 8 Model asset pipeline
 

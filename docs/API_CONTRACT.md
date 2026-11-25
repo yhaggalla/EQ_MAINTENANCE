@@ -400,7 +400,7 @@ Response item:
 
 | Method and path | Policy | Purpose / acceptance |
 | --- | --- | --- |
-| `GET /equipment/{equipmentId}/scene` | `F:eq.fleet.view` | Active binding for the viewer: `{ sceneModelVersionId, modelCode, version, assetUrl, manifestUrl, assetSha256, entries: Array<{ nodeKey, partPositionId?, subInstanceId?, source }>, noVisualPositionIds: Id[] }`; or 200 `{ available: false, reason: 'notAvailableStage1' | 'noVerifiedModel' | 'noActiveBinding' }` (VIS07) |
+| `GET /equipment/{equipmentId}/scene` | `F:eq.fleet.view` | Active binding for the viewer: `{ sceneModelVersionId, modelCode, version, assetUrl, manifestUrl, assetSha256, entries: Array<{ nodeKey, partPositionId?, subInstanceId?, source }>, noVisualPositionIds: Id[] }`; or 200 `{ available: false, reason: 'notAvailableStage1' | 'noVerifiedModel' | 'noActiveBinding' | 'modelMismatch' | 'sceneNotValidated' }` (VIS07) |
 | `GET /scene-model-versions/{versionId}/asset` | `F:eq.fleet.view` | `model/gltf-binary` GLB; `Cache-Control: private, no-cache`; ETag sha256; 304 on match (FILE01, D-39) |
 | `GET /scene-model-versions/{versionId}/manifest` | `F:eq.fleet.view` | Manifest JSON (DATA s10.3) with the same caching |
 
@@ -455,7 +455,7 @@ All IDs in bodies are verified to belong to the equipment/model in the route (42
 | Method and path | Body / purpose | Acceptance |
 | --- | --- | --- |
 | `GET /admin/scene-models`, `GET /admin/scene-model-versions/{id}` | versions with status and validation report | VIS09 |
-| `POST /admin/equipment/{id}/scene-binding/validate` | `{ sceneModelVersionId, mappings: [{ nodeKey, partPositionId?, subInstanceId?, note }], noVisual: [{ partPositionId, note }] }` -> report per DATA s10.5 (proposed exact matches, orphans, changed, unbound, errors); writes a `draft` binding | VIS05 |
+| `POST /admin/equipment/{id}/scene-binding/validate` | `{ sceneModelVersionId, mappings: [{ nodeKey, partPositionId?, subInstanceId?, note }], noVisual: [{ partPositionId, note }] }` -> report per DATA s10.5 (proposed exact matches, orphans, changed, unbound, errors); writes a `draft` binding. 422 `scene_type_unavailable` for equipment other than QC or RTG; 422 `model_not_verified` unless the equipment has a verified association with the version's family and equipment type (U2-C07, D-398) | VIS05 |
 | `POST /admin/equipment/{id}/scene-binding/activate` | `{ bindingId, version }` -> 422 `model_not_verified` if the current verification or family differs, 422 `scene_not_validated` if the version is ineligible, or 409 `binding_orphans_unresolved` while B3/B6 fail. Activation and model-association writes use the same transaction-held equipment lock before replay and validation. A successful activation supersedes the prior active binding atomically. | VIS05 |
 
 Scene versions are registered only by `AdminCli register-scene-version` (no browser upload of model files in stage 1).
@@ -790,7 +790,7 @@ Implemented in `src/Cict.EqMaintenance.Api/Endpoints/FileEndpoints.cs` and the h
 ## P10 implementation notes (22 November 2026)
 
 Section 4.11 is implemented (D-333..D-341):
-- `GET /equipment/{equipmentId}/scene` (`F:eq.fleet.view`): unavailable shape `{ equipmentId, available: false, reason: 'notAvailableStage1' | 'noVerifiedModel' | 'noActiveBinding' | 'modelMismatch', message }`; available shape `{ equipmentId, available: true, bindingId, bindingActivatedUtc, sceneModelVersionId, modelCode, version, revision, versionStatus, assetUrl, manifestUrl, assetSha256, assetBytes, manifestSha256, entries: [{ nodeKey, partPositionId, subInstanceId, source }], noVisualPositionIds, issues: { assetsPromoted, unboundActivePositionIds, inactiveBoundPositionIds, newerVersion: { id, version } | null } }`. Unknown equipment 404.
+- `GET /equipment/{equipmentId}/scene` (`F:eq.fleet.view`): unavailable shape `{ equipmentId, available: false, reason: 'notAvailableStage1' | 'noVerifiedModel' | 'noActiveBinding' | 'modelMismatch' | 'sceneNotValidated', message }`; available shape `{ equipmentId, available: true, bindingId, bindingActivatedUtc, sceneModelVersionId, modelCode, version, revision, versionStatus, assetUrl, manifestUrl, assetSha256, assetBytes, manifestSha256, entries: [{ nodeKey, partPositionId, subInstanceId, source }], noVisualPositionIds, issues: { assetsPromoted, unboundActivePositionIds, inactiveBoundPositionIds, newerVersion: { id, version } | null } }`. Unknown equipment 404. QC and RTG require a verified same-family association and an active binding to a validated or active version. ES returns `notAvailableStage1`.
 - `GET /scene-model-versions/{versionId}/asset` and `/manifest` (`F:eq.fleet.view`): bytes from protected storage only; `Cache-Control: private, no-cache`, strong ETag `"<sha256>"`, `Vary: Cookie`, 304 on `If-None-Match`, `Content-Disposition: inline`. Unknown or draft version 404 `not_found`; not promoted, missing or damaged stored file 404 `file_unavailable` (no path).
 - The SPA document CSP is `connect-src 'self' blob:` (D-336).
 

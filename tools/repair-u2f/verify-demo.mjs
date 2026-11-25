@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { bindFixtureScenes, root, sleep, startEnv, writeJson } from '../p11/harness.mjs';
+import { root, sleep, startEnv, writeJson } from '../p11/harness.mjs';
 
 const out = process.argv[2];
 assert(out && process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && process.env.EQ_LOCALDB_INSTANCE &&
@@ -48,6 +48,7 @@ try {
     second.outcome === 'noChange' && JSON.stringify(first) === JSON.stringify({ ...second, outcome: 'applied' }));
   check('Demo hierarchy and each decision example are seeded exactly once', first.demoHierarchyProfiles === 5 &&
     ['pending', 'approved', 'rejected'].every((state) => first.demoApprovals?.[state] === 1));
+  check('U2-C07: the demo binds the J526A scene to 14 QCs and the draft RTG scene to 46 RTGs', first.sceneBindings?.QC === 14 && first.sceneBindings?.RTG === 46, first.sceneBindings);
   check('All required demo populations', first.equipment === 67 && first.facJobs === 114 && first.technicalValues === 3 &&
     ['pending', 'current', 'completed', 'cancelled'].every((state) => first.jobsByState[state] > 0) &&
     first.sparesByDueState.overdue > 0 && first.sparesByDueState.dueSoon > 0 &&
@@ -60,7 +61,6 @@ try {
   check('Fleet API has 61 ready and six isolated with clean names and provenance',
     fleet.totals.readyForOps === 61 && fleet.totals.isolated === 6 && Object.values(byCode).every((e) =>
       e.code === e.name && e.dataOrigin === 'developmentFixture' && !/synthetic|SYN-/.test(e.status.reason ?? '')));
-  await bindFixtureScenes(env, byCode);
   const dash = await env.need('mgmt', 'GET', '/fac/dashboard');
   check('Dashboard returns proof photos in the authenticated API', dash.latestProof.length > 0);
   const job = (await env.need('eq', 'GET', '/jobs?q=' + encodeURIComponent('Replace main hoist motor A (second time)'))).items[0];
@@ -77,7 +77,7 @@ try {
   const shots = [
     ['fleet', 'eq', 'eqTeam', '/eq/fleet', '/eq/fleet', "document.querySelectorAll('.equipment-card').length === 67"],
     ['qc01', 'eq', 'eqTeam', `/eq/equipment/${byCode.QC01.id}`, '/eq/equipment/eq-qc-demo-01', "document.querySelector('.unified-qc')?.dataset.qcPhase === 'ready'"],
-    ['rtg01', 'eq', 'eqTeam', `/eq/equipment/${byCode.RTG01.id}`, '/eq/equipment/eq-rtg-demo-01', "document.querySelector('.equipment-record-view') && document.body.innerText.includes('RTG01')"],
+    ['rtg01', 'eq', 'eqTeam', `/eq/equipment/${byCode.RTG01.id}`, '/eq/equipment/eq-rtg-demo-01', "document.querySelector('.unified-qc')?.dataset.qcPhase === 'ready'"],
     ['eq-jobs', 'eq', 'eqTeam', '/eq/jobs/special', '/eq/jobs/special', "document.body.innerText.includes('Fleet-wide LED floodlight upgrade')"],
     ['spares', 'eq', 'eqTeam', '/eq/jobs/spare-parts', '/eq/jobs/spare-parts', "document.body.innerText.includes('Gantry tyre set A')"],
     ['fac-jobs', 'fac', 'facTeam', '/fac/jobs', '/fac/jobs', "document.querySelector('main .fac-card')"],

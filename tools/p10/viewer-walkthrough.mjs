@@ -422,10 +422,9 @@ try {
   check('F4', 'Retry after context loss recreates the viewer (one live viewer)', await h.ready() && (await h.diag()).active === 1);
   for (const [code, eid] of [['RTG01', rtg], ['QC03', qc3]]) {
     await h.go(`/eq/equipment/${eid}`); await h.waitFor("document.querySelector('.equipment-record-view')");
-    // Repair-U2c F4 (D-373): U1 wording, "3D view not available in stage 1" with the type-icon tag for RTG/ES; a QC without a promoted
-    // scene keeps "3D unavailable" (or "No verified model association" when it has no verified model).
+    // U2-C07: an unbound RTG has the same association fallback as an unbound QC.
     const t5 = await h.text();
-    check('F5-' + code, `${code}: honest 3D unavailable state, no canvas, no QC model request`, (code.startsWith('QC') ? /3D unavailable|No verified model association/.test(t5) : t5.includes('3D view not available in stage 1') && t5.includes('Type icon only, not a model')) && (await b.eval("document.querySelectorAll('canvas').length")) === 0);
+    check('F5-' + code, `${code}: honest 3D unavailable state, no canvas, no QC model request`, /3D unavailable|No verified model association/.test(t5) && (await b.eval("document.querySelectorAll('canvas').length")) === 0);
   }
 
   // ------------------------------------------------ performance counters (OPS03, SwiftShader) and layout sizes

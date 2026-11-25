@@ -23,6 +23,7 @@ public sealed record DemoSeedReport(string Outcome, DateOnly SeedDate, int Equip
 {
     public int DemoHierarchyProfiles { get; init; }
     public IReadOnlyDictionary<string, int>? DemoApprovals { get; init; }
+    public IReadOnlyDictionary<string, int>? SceneBindings { get; init; }
 }
 
 /// <summary>
@@ -54,6 +55,17 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
         public DateTime UtcNow { get; set; } = now;
     }
 
+    public async Task CheckTargetAsync(CancellationToken ct) => _ = await LoadFixturesAsync(ct);
+
+    private async Task<Dictionary<string, Equipment>> LoadFixturesAsync(CancellationToken ct)
+    {
+        var equipment = await db.Equipment.OrderBy(e => e.Code).ToDictionaryAsync(e => e.Code, ct);
+        if (equipment.Count != FixtureSeeder.Set.Count || FixtureSeeder.Set.Any(f =>
+                !equipment.TryGetValue(f.Code, out var e) || e.DataOrigin != DataOrigins.DevelopmentFixture || e.Lifecycle != Lifecycles.Active))
+            throw new ImportRefusedException("Refused: seed-demo needs a dedicated database containing the 67 active development fixtures. Run seed-fixtures first.");
+        return equipment;
+    }
+
     public async Task<DemoSeedReport> SeedAsync(byte[] source, string runBy, CancellationToken ct)
     {
         var data = JsonSerializer.Deserialize<SeedData>(source, SeedJson)
@@ -66,14 +78,21 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
             db.ChangeTracker.Clear();
             await using var tx = await db.Database.BeginTransactionAsync(ct);
             await FacData.AppLockAsync(db, FixtureSeeder.SeedLock, ct);
+            var equipment = await LoadFixturesAsync(ct);
             var recorded = await db.ReferenceImportBatches.AsNoTracking().SingleOrDefaultAsync(
                 b => b.Kind == Kind && b.SourceName == SourceName && b.Outcome == "applied", ct);
             if (recorded is not null)
             {
                 var saved = JsonSerializer.Deserialize<DemoSeedReport>(recorded.ReportJson, SeedJson)!;
-                if (saved.DemoApprovals is not null) return saved with { Outcome = "noChange" };
-                var seedProfile = await db.UserProfiles.AsNoTracking().SingleAsync(profile => profile.PortalSubjectId == Subject, ct);
-                var backfilled = await ReplayApprovalsAsync(new ActorContext(seedProfile.ProfileId, Subject, "seed-demo"), saved, ct);
+                if (saved.DemoApprovals is not null && saved.SceneBindings is not null) return saved with { Outcome = "noChange" };
+                var backfilled = saved;
+                if (saved.DemoApprovals is null)
+                {
+                    var seedProfile = await db.UserProfiles.AsNoTracking().SingleAsync(profile => profile.PortalSubjectId == Subject, ct);
+                    backfilled = await ReplayApprovalsAsync(new ActorContext(seedProfile.ProfileId, Subject, "seed-demo"), saved, ct);
+                }
+                if (saved.SceneBindings is null)
+                    backfilled = backfilled with { SceneBindings = await BindScenesAsync(equipment, ct) };
                 var batchRow = await db.ReferenceImportBatches.SingleAsync(batch => batch.Id == recorded.Id, ct);
                 batchRow.ReportJson = Json.Serialize(backfilled);
                 await db.SaveChangesAsync(ct);
@@ -81,10 +100,6 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
                 return backfilled;
             }
 
-            var equipment = await db.Equipment.OrderBy(e => e.Code).ToDictionaryAsync(e => e.Code, ct);
-            if (equipment.Count != FixtureSeeder.Set.Count || FixtureSeeder.Set.Any(f =>
-                    !equipment.TryGetValue(f.Code, out var e) || e.DataOrigin != DataOrigins.DevelopmentFixture || e.Lifecycle != Lifecycles.Active))
-                throw new ImportRefusedException("Refused: seed-demo needs a dedicated database containing the 67 active development fixtures. Run seed-fixtures first.");
             if (await db.Jobs.AnyAsync(ct) || await db.SparePartConditions.AnyAsync(ct) || await db.ParameterValues.AnyAsync(ct)
                 || await db.FacJobs.AnyAsync(ct))
                 throw new ImportRefusedException("Refused: seed-demo needs a development database with no EQ work, spare records, recorded values or FAC jobs.");
@@ -104,6 +119,8 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
                 await ReplayEqAsync(data, equipment, replayClock, actor, started, today, keys, ct);
                 step = "approval examples";
                 report = await ReplayApprovalsAsync(actor, await ReportAsync(today, equipment.Count, ct), ct);
+                step = "scene bindings";
+                report = report with { SceneBindings = await BindScenesAsync(equipment, ct) };
                 var batch = new ReferenceImportBatch
                 {
                     Id = Guid.CreateVersion7(), Kind = Kind, SourceName = SourceName, SourceSha256 = Hashing.Sha256Hex(source),

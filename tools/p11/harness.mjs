@@ -95,8 +95,13 @@ export async function startEnv({ tag, portalPort, hostPort, hostEnv = {}, displa
     }
     // Real HTTP faults from this local proxy only; the application has no fault/bypass code.
     if (control.failReads && req.method === 'GET' && /api\/v1\/(fleet|fac\/dashboard)$/.test(url.pathname)) return json(res, 503, { code: 'test_refresh_failure' });
-    if (control.modelMode && req.method === 'GET' && /\/api\/v1\/scene-model-versions\/[0-9a-f-]+\/asset$/.test(url.pathname)) {
+    if (control.modelMode === 'schema' && req.method === 'GET' && /\/api\/v1\/scene-model-versions\/[0-9a-f-]+\/manifest$/.test(url.pathname)) {
+      return json(res, 200, { schemaVersion: -1, units: 'm' });
+    }
+    if (control.modelMode && control.modelMode !== 'schema' && req.method === 'GET' && /\/api\/v1\/scene-model-versions\/[0-9a-f-]+\/asset$/.test(url.pathname)) {
       if (control.modelMode === 'missing') return json(res, 404, { code: 'not_found' });
+      if (control.modelMode === 'unauthenticated') return json(res, 401, { code: 'unauthenticated' });
+      if (control.modelMode === 'forbidden') return json(res, 403, { code: 'forbidden' });
       res.writeHead(200, { 'content-type': 'model/gltf-binary', 'cache-control': 'no-store' }); return res.end(crypto.randomBytes(4096)); // corrupt bytes
     }
     const forward = () => {
@@ -144,7 +149,11 @@ export async function startEnv({ tag, portalPort, hostPort, hostEnv = {}, displa
     const headers = { cookie: `CictEng.Access.Dev=${s.token}; CictEng.Refresh.Dev=${s.id}`, origin: ORIGIN, 'X-CICT-CSRF': s.csrf, 'Idempotency-Key': key ?? crypto.randomUUID(), ...extra };
     if (body !== undefined) headers['content-type'] = 'application/json';
     const t0 = performance.now();
-    const r = await fetch(ORIGIN + '/eq-maintenance/api/v1' + p, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    const send = () => fetch(ORIGIN + '/eq-maintenance/api/v1' + p, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    // A synchronous AdminCli run blocks this process, so a pooled keep-alive socket can be closed by the proxy just as it is reused.
+    // Only an idempotent read is resent once after that transport reset; statuses and bodies are never retried or relaxed.
+    let r;
+    try { r = await send(); } catch (e) { if (method !== 'GET' || e?.cause?.code !== 'ECONNRESET') throw e; r = await send(); }
     const buf = Buffer.from(await r.arrayBuffer());
     const ms = performance.now() - t0;
     if (raw) return { status: r.status, bytes: buf.length, ms, headers: Object.fromEntries(r.headers) };
@@ -206,7 +215,7 @@ export async function seedStandard(env) {
 
 export async function bindFixtureScenes(env, byCode) {
   // Admin binds QC01/02 to the registered J526A v1 scene through the real API (same steps as tools/p10/viewer-walkthrough.mjs).
-  const versions = await env.need('admin', 'GET', '/admin/scene-models'); const v1 = versions.find((v) => v.version === 1).id;
+  const versions = await env.need('admin', 'GET', '/admin/scene-models'); const v1 = versions.find((v) => v.sceneModelCode === 'cict-j526a-sts-scene' && v.version === 1).id;
   for (const code of ['QC01', 'QC02']) {
     const e = byCode[code].id;
     let v = await env.need('admin', 'POST', `/admin/equipment/${e}/scene-binding/validate`, { sceneModelVersionId: v1 });

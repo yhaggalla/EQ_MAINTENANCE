@@ -182,13 +182,13 @@ describe('Equipment page', () => {
     expect((search as HTMLInputElement).value).toBe(''); expect(document.getElementById('equipment-details')!.classList.contains('open')).toBe(true);
   });
 
-  it('F4: RTG/ES show the U1 placeholder and "Records for <code>" with up to four open special jobs', async () => {
+  it('F4: unbound RTG shows the association reason and "Records for <code>" with up to four open special jobs', async () => {
     mount(`/eq/equipment/${E}`, session(['eq-maintenance:eq-team'], EQ_TEAM), stub(equipmentRoutes('RTG', null)));
-    await screen.findByText('3D view not available in stage 1');
-    expect(screen.getByText(/RTG has no 3D model in stage 1/)).toBeTruthy(); expect(screen.getByText('Type icon only, not a model')).toBeTruthy();
+    await screen.findByText('No verified model association');
+    expect(screen.getByText(/RTG01 has no verified model/)).toBeTruthy();
     const card = screen.getByRole('region', { name: 'Records summary' });
     expect(within(card).getByRole('heading', { name: 'Records for RTG01' })).toBeTruthy();
-    expect(within(card).getByText(/History is in Jobs; 3D is not available for this equipment type/)).toBeTruthy();
+    expect(within(card).getByText(/History is in Jobs/)).toBeTruthy();
     await within(card).findByRole('link', { name: 'Open repair' });
     expect(within(card).queryByText('Done project')).toBeNull(); // open jobs only
     expect(card.querySelector('.current-job-meta')!.textContent).toBe('Repair · Whole equipment (RTG01)'); // U1 target wording

@@ -100,7 +100,7 @@ public sealed class SceneAssetPromoter(EqDbContext db, IFileStore store, IClock 
 }
 
 /// <summary>
-/// Viewer reads for the QC scene (API_CONTRACT s4.11, DATA_CONTRACT s10.5-s10.9). The binding payload carries only node key ->
+/// Viewer reads for equipment scenes (API_CONTRACT s4.11, DATA_CONTRACT s10.5-s10.9). The binding payload carries only node key ->
 /// equipment-specific position / sub-instance IDs; it never maps a mesh name, runtime UUID or instance index to an identity.
 /// Asset and manifest bytes come from protected storage after the normal feature policy; they are checked against the checksums
 /// recorded at registration before they are returned.
@@ -114,17 +114,19 @@ public sealed class SceneRead(EqDbContext db, ProtectedFiles files)
         var e = await db.Equipment.AsNoTracking().SingleOrDefaultAsync(x => x.Id == equipmentId, ct) ?? throw EqProblemException.NotFound("Unknown equipment.");
         var type = await db.EquipmentTypes.AsNoTracking().Where(t => t.Id == e.EquipmentTypeId).Select(t => t.Code).SingleAsync(ct);
         object Unavailable(string reason, string message) => new { equipmentId, available = false, reason, message };
-        // VIS07: a QC model is never offered for RTG/ES, an unverified association or a missing active binding.
-        if (type != "QC") return Unavailable("notAvailableStage1", "Stage 1: 3D is unavailable for this equipment type. Records, jobs and sources remain available.");
+        if (!SceneEquipmentTypes.Supports(type)) return Unavailable("notAvailableStage1", "Stage 1: 3D is unavailable for this equipment type. Records, jobs and sources remain available.");
         if (e.ModelAssociationState != ModelAssociationStates.Verified || e.EquipmentModelId is null) return Unavailable("noVerifiedModel", "No verified model association. Equipment records remain available.");
         var binding = await db.EquipmentSceneBindings.AsNoTracking().SingleOrDefaultAsync(b => b.EquipmentId == equipmentId && b.Status == BindingStatuses.Active, ct);
         if (binding is null) return Unavailable("noActiveBinding", "No active model binding for this equipment. Equipment records remain available.");
         var version = await (from v in db.SceneModelVersions.AsNoTracking()
                              join s in db.SceneModels.AsNoTracking() on v.SceneModelId equals s.Id
+                             join m in db.EquipmentModels.AsNoTracking() on s.EquipmentModelId equals m.Id
                              where v.Id == binding.SceneModelVersionId
-                             select new { v, s }).SingleAsync(ct);
-        if (version.s.EquipmentModelId != e.EquipmentModelId)
+                             select new { v, s, m.EquipmentTypeId }).SingleAsync(ct);
+        if (version.s.EquipmentModelId != e.EquipmentModelId || version.EquipmentTypeId != e.EquipmentTypeId)
             return Unavailable("modelMismatch", "The active binding belongs to another model family. Admin must bind a version of the verified model.");
+        if (version.v.Status is not (SceneVersionStatuses.Validated or SceneVersionStatuses.Active))
+            return Unavailable("sceneNotValidated", "The bound model version is unavailable. Equipment records remain available.");
         var entries = await db.SceneBindingEntries.AsNoTracking().Where(x => x.BindingId == binding.Id).ToListAsync(ct);
         var active = await db.PartPositions.AsNoTracking().Where(p => p.EquipmentId == equipmentId && p.State == PositionStates.Active).Select(p => p.Id).ToListAsync(ct);
         var accounted = entries.Where(x => x.PartPositionId != null).Select(x => x.PartPositionId!.Value).ToHashSet();

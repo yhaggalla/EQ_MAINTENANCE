@@ -139,7 +139,7 @@ function FleetTable({ items, type }: { items: FleetItem[]; type: string }) {
               <th scope="row"><Link to={`/eq/equipment/${e.id}`}>{e.code}</Link>{e.lifecycle === 'retired' ? ' (retired)' : ''}</th>
               <td>{type}</td><td><StatusBadge status={e.status.current} /> <ApprovalBadge target={`equipment:${e.id}`} /></td><td>{duration(e.status.durationSeconds)}</td>
               <td>{e.openJobs.pending + e.openJobs.current}</td><td>{fmtInstant(e.lastActivityUtc)}</td>
-              <td>{e.has3dView ? 'Verified model binding' : type === 'QC' ? 'No verified model' : 'No 3D in stage 1'}</td>
+              <td>{e.has3dView ? 'Verified model binding' : type === 'QC' || type === 'RTG' ? 'No verified model binding' : 'No 3D in stage 1'}</td>
             </tr>
           ))}
         </tbody>
@@ -205,7 +205,7 @@ function EquipmentCard({ item: e, type, tv }: { item: FleetItem; type: string; t
   const durTxt = `For ${duration(e.status.durationSeconds)}`;
   const label = `${e.code}, ${statusLabel(e.status.current)}${over ? `, ${partsTxt(over)} overdue` : ''}${e.lifecycle === 'retired' ? ', retired' : ''}`;
   const title = [e.name ?? e.code, `Since ${fmtInstant(e.status.sinceUtc)}`, e.status.reason ? `Reason: ${e.status.reason}` : null, `Updated ${fmtInstant(e.lastActivityUtc)}`,
-    e.has3dView ? 'Verified QC model binding' : type === 'QC' ? 'No verified model' : 'No 3D in stage 1'].filter(Boolean).join(' · ');
+    e.has3dView ? 'Verified model binding' : type === 'QC' || type === 'RTG' ? 'No verified model binding' : 'No 3D in stage 1'].filter(Boolean).join(' · ');
   const cls = `eq-card equipment-card st-card-${e.status.current}${e.lifecycle === 'retired' ? ' retired' : ''}${isolatedActive ? ' active-isolated' : ''}`;
   const overTag = over ? <span className="tag red spare-over" data-spare-overdue={over} title={`${partsTxt(over)} overdue for replacement`}><Icon name="alert" /> Overdue {over}</span> : null;
   const thumb = <span className="thumb" aria-hidden="true" title={`${fleetArtName(type)} (illustration, not a model)`}><FleetArt type={type} /></span>;

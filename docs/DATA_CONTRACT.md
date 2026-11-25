@@ -676,7 +676,7 @@ Sections (D-40): `openJobs` (pending/current, ordered by PlannedOn then CreatedU
       "pickable": true,
       "pickPriority": 50,
       "modes": ["technical"],
-      "provenance": { "kind": "approximate", "sources": [{ "drawing": "J526A0300", "pdfPage": 1, "note": "layout position; vendor shape simplified" }] },
+      "provenance": { "kind": "approximate-location", "sources": [{ "drawing": "J526A0300", "pdfPage": 1, "note": "layout position; vendor shape simplified" }] },
       "bounds": { "min": [0, 0, 0], "max": [0, 0, 0] },
       "cameraHint": null
     }
@@ -691,13 +691,15 @@ Provenance kinds: `measured` (dimension read from a source), `drawing-derived` (
 
 A version is stored as `draft` and becomes `validated` only if all checks pass: schema valid; units `m`; asset sha256/bytes match; every `gltfNodeNames` entry exists exactly once in the GLB and every GLB node carrying `userData.nodeKey` appears in the manifest; keys unique and grammatical; parent keys exist and contain no cycles; `position`/`hotspot` nodes carry a classification whose sub code exists in the catalogue under that main code; `container`/`decorative` nodes carry no classification; position bounds are finite and non-empty (thin items are allowed but flagged for minimum-extent fitting); hotspot nodes have a point and radius; instance maps cover every instance exactly once; the GLB contains no external URIs; the overall bounds are plausible for the declared family (sanity range, e.g. rail gauge 30 m between rail nodes; overall height derived from drawing dimensions, never set to the 63 m total lift). The report records triangle count, draw-call estimate and asset size against the brief's budgets.
 
+U2-C07 adds the provisional RTG workbench revision 2.8 as ZP12-1874 scene version 1. The validator applies shared integrity, catalogue and budget checks, then the appropriate family geometry checks. The RTG source manifest and asset retain their workbench SHA-256 values and draft qualification. The local demo prepares 291 RTG templates and applicable submechanisms for the nine area markers. The 89 separately checksummed specification observations retain their RTG model scope, source locations and qualifiers.
+
 ### 10.5 Equipment binding validation and activation (VIS05)
 
 Admin requests `validate` for (equipment, scene version); the server proposes entries and reports problems; `activate` stores them atomically and supersedes the previous active binding.
 
 | Rule | Check |
 | --- | --- |
-| B1 | Equipment has a **verified** association to the validated or active scene version's EquipmentModel. Activation rechecks both facts under the equipment lock shared with model-association changes. A refusal keeps the prior active binding and the draft. |
+| B1 | QC or RTG equipment has a **verified** association to the validated or active scene version's EquipmentModel of the same equipment type. Activation rechecks eligibility under the equipment lock shared with model-association changes. A refusal keeps the prior active binding and the draft. |
 | B2 | Proposals are made only by **exact** equality of node key and PartPosition.SemanticKey; no fuzzy, label, order or index matching |
 | B3 | Every active position appears exactly once: bound (`exactKey` or `adminMapping`) or explicitly `noVisual` with a note (it stays reachable through the tree) |
 | B4 | A bound node exists in the version with kind `position` (hotspot for sub-instance entries) and its classification sub code equals the position's sub definition code |
@@ -731,7 +733,7 @@ Admin requests `validate` for (equipment, scene version); the server proposes en
 
 ### 10.9 Fallback
 
-No WebGL, context loss, asset/manifest failure (401/403/404/checksum), no active binding, no verified model, or RTG/ES (stage 1) -> the viewer region shows the reason; the tree, breadcrumb, history panel, technical sheet and permitted job actions work unchanged (VIS07, VIS08). A QC model is never displayed for RTG/ES.
+For QC and RTG, unavailable WebGL, context loss, an asset or manifest failure (401/403/404, checksum or schema), or a missing eligible model or binding shows the reason in the viewer area. The tree, breadcrumb, technical sheet, history and permitted work remain usable (VIS07, VIS08). ES uses its 3D-unavailable type thumbnail. Each scene binds only through its own equipment model family.
 
 ### 10.10 Spatial containers versus coded mechanisms
 

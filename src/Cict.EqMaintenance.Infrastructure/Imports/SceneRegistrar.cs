@@ -3,6 +3,7 @@ using System.Text.Json;
 using Cict.EqMaintenance.Application.Abstractions;
 using Cict.EqMaintenance.Domain.Audit;
 using Cict.EqMaintenance.Domain.Common;
+using Cict.EqMaintenance.Domain.Fleet;
 using Cict.EqMaintenance.Domain.Scene;
 using Cict.EqMaintenance.Infrastructure.Admin;
 using Cict.EqMaintenance.Infrastructure.Persistence;
@@ -38,6 +39,8 @@ public sealed class SceneRegistrar(EqDbContext db, IClock clock)
         var familyCode = m.GetProperty("equipmentModelCode").GetString()!;
         var versionNumber = m.GetProperty("version").GetInt32();
         int? revision = m.TryGetProperty("revision", out var rv) && rv.ValueKind == JsonValueKind.Number ? rv.GetInt32() : null;
+        var workbenchRtg = familyCode == RtgModelReference.FamilyCode && modelCode == RtgModelReference.SceneCode && versionNumber == 1;
+        var rtgSheet = workbenchRtg ? await RtgModelReference.ReadAsync(versionDirectory, manifestBytes, ct) : null;
 
         // Asset checksum and size.
         var asset = m.GetProperty("asset");
@@ -84,8 +87,9 @@ public sealed class SceneRegistrar(EqDbContext db, IClock clock)
             switch (kind)
             {
                 case SceneNodeKinds.Position or SceneNodeKinds.Hotspot:
-                    if (sub is null || main is null || !catalogue.TryGetValue(sub, out var def) || def.Main!.Code != main)
-                        errors.Add($"node {key}: classification {main}/{sub} is not a sub definition under that main code");
+                    if (sub is null || main is null || !catalogue.TryGetValue(sub, out var def) || def.Main!.Code != main
+                        || !def.IsActive || def.IsReserved || !def.Main.IsActive)
+                        errors.Add($"node {key}: classification {main}/{sub} is not an active sub definition under that main code");
                     break;
                 case SceneNodeKinds.Container or SceneNodeKinds.Decorative:
                     if (main is not null || sub is not null) errors.Add($"node {key}: {kind} nodes carry no classification");
@@ -138,14 +142,9 @@ public sealed class SceneRegistrar(EqDbContext db, IClock clock)
         }
         var bboxText = m.TryGetProperty("bounds", out var mb) ? mb.GetRawText() : null;
         if (!m.TryGetProperty("bounds", out var overall) || !BoundsOk(overall)) errors.Add("overall bounds are missing or not finite");
-        else
-        {
-            var height = overall.GetProperty("max")[1].GetDouble() - overall.GetProperty("min")[1].GetDouble();
-            // Plausibility (s10.4): the overall height is drawing-derived and never the 63 m total lift.
-            if (height is < 40 or > 150) errors.Add($"overall height {height:0.0} m is implausible for the declared family");
-            if (Math.Abs(height - 63) < 0.01) errors.Add("overall height equals the 63 m total lift height");
-        }
-        if (m.TryGetProperty("status", out var st) && st.GetString() == "draft") warnings.Add("the manifest declares itself a draft (P03 prototype revised in the U1 repair)");
+        var height = BoundsOk(overall) ? overall.GetProperty("max")[1].GetDouble() - overall.GetProperty("min")[1].GetDouble() : (double?)null;
+        if (m.TryGetProperty("status", out var st) && st.GetString() == "draft")
+            warnings.Add(workbenchRtg ? "RTG workbench revision 2.8: provisional geometry" : "the manifest declares itself a draft (P03 prototype revised in the U1 repair)");
 
         var strategy = db.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async () =>
@@ -153,8 +152,20 @@ public sealed class SceneRegistrar(EqDbContext db, IClock clock)
             db.ChangeTracker.Clear();
             await using var tx = await db.Database.BeginTransactionAsync(ct);
             var now = clock.UtcNow;
-            var family = await db.EquipmentModels.SingleOrDefaultAsync(x => x.Code == familyCode, ct)
-                ?? throw new ImportRefusedException($"Refused: equipment model {familyCode} does not exist (run import-parameters first).");
+            if (workbenchRtg) await Fac.FacData.AppLockAsync(db, FixtureSeeder.SeedLock, ct);
+            var family = await db.EquipmentModels.SingleOrDefaultAsync(x => x.Code == familyCode, ct);
+            if (family is null && workbenchRtg)
+            {
+                var typeId = await db.EquipmentTypes.Where(t => t.Code == "RTG" && t.IsActive).Select(t => (Guid?)t.Id).SingleOrDefaultAsync(ct)
+                    ?? throw new ImportRefusedException("Refused: import the active RTG equipment type first.");
+                await new FleetAdmin(db, clock).CreateModelAsync(Actors.System("scene-register"), new CreateEquipmentModel(
+                    familyCode, "ZPMC ZP12-1874 RTG (draft)", typeId, "Workbench revision 2.8. Geometry and specifications are provisional reference data."), ct);
+                family = await db.EquipmentModels.SingleAsync(x => x.Code == familyCode, ct);
+            }
+            if (family is null) throw new ImportRefusedException($"Refused: equipment model {familyCode} does not exist (run import-parameters first).");
+            var type = await db.EquipmentTypes.Where(t => t.Id == family.EquipmentTypeId).Select(t => t.Code).SingleAsync(ct);
+            if (!SceneEquipmentTypes.Supports(type) || (workbenchRtg && type != "RTG") || (familyCode == ReferenceImporter.FamilyCode && type != "QC"))
+                throw new ImportRefusedException("Refused: the scene model's equipment type does not match a supported family.");
             var sceneModel = await db.SceneModels.SingleOrDefaultAsync(x => x.Code == modelCode, ct);
             if (sceneModel is null)
             {
@@ -176,6 +187,15 @@ public sealed class SceneRegistrar(EqDbContext db, IClock clock)
             }
             else
             {
+                // Keep QC's original height guards. RTG has its own envelope and home-position geometry.
+                if (type == "QC" && height is { } qcHeight)
+                {
+                    if (qcHeight is < 40 or > 150) errors.Add($"overall height {qcHeight:0.0} m is implausible for the declared family");
+                    if (Math.Abs(qcHeight - 63) < 0.01) errors.Add("overall height equals the 63 m total lift height");
+                }
+                if (workbenchRtg && (height is not (>= 29 and <= 32) || kinds.GetValueOrDefault("position") != 291
+                    || kinds.GetValueOrDefault("hotspot") != 9 || kinds.GetValueOrDefault("container") != 15))
+                    errors.Add("RTG revision 2.8 must have its source-qualified envelope, 291 positions, 9 area markers and 15 containers");
                 var status = errors.Count == 0 ? SceneVersionStatuses.Validated : SceneVersionStatuses.Draft;
                 var version = new SceneModelVersion
                 {
@@ -196,6 +216,8 @@ public sealed class SceneRegistrar(EqDbContext db, IClock clock)
             }
             batch.ReportJson = Json.Serialize(report);
             db.ReferenceImportBatches.Add(batch);
+            if (rtgSheet is not null && report.Outcome == "applied")
+                RtgModelReference.AddObservations(db, rtgSheet, family.Id, batch.Id, now);
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
             return report;

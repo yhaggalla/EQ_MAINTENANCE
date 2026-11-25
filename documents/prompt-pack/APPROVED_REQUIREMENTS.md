@@ -21,7 +21,7 @@ The five confirmed decisions are:
 
 | Decision | Confirmed choice |
 | --- | --- |
-| Stage 1 | QC interactive 3D first; QC, RTG and ES in the equipment register and fleet dashboard |
+| Stage 1 | QC and draft RTG interactive 3D (U2-C07, D-388); QC, RTG and ES in the equipment register and fleet dashboard |
 | Integration | Separate app using existing ENG Portal authentication, roles, SQL Server technology and IIS application patterns |
 | Work permissions | EQ Team creates and completes jobs; Admin manages and corrects them; retain history; no extra completion approval |
 | Classification | Preserve codes; no main 10; 048 and 063 inactive; 061 Spreader; 062 Headblock; applicability configurable by equipment type |
@@ -91,9 +91,9 @@ The user's 24 October 2026 request adds SOW V2 revision 6 section 2A only: Porta
 | S28 | FAC Jobs tab for the FAC Team: My work, status board/list with filters, one-tap actions, job detail with timeline and previous cycles, one-time jobs, phone-first update form |
 | S29 | Excel export of filtered EQ and FAC lists for roles allowed to export |
 
-RTG and ES detail pages still provide specifications, the applicable mechanism tree, current state and links to their work records, replacement history and evidence in the Jobs tab. Show a suitable thumbnail and a clear statement that their 3D view is not available in stage 1. Do not substitute a QC model and present it as an RTG or ES.
+U2-C07 (D-388) extends the shared protected viewer to RTG. The local demo binds J526A to QC01–QC14 and the provisional ZP12-1874 workbench revision 2.8 to RTG01–RTG46. Each asset retains its own positions and history. Bound RTGs offer Flat and 3D views, Overall and Technical modes, and RTG specifications with source qualifications. Display **Draft model** for the RTG scene. ES keeps its 3D-unavailable thumbnail. A missing or failed model leaves the mechanism tree, current state, specifications and work and history available to permitted roles.
 
-Stage 1 excludes live PLC/SCADA/IoT feeds, remote equipment control, structural stress calculations, load/safety certification, predictive maintenance beyond the simple expected-life date of S22, Maximo/EAM work-order references or synchronisation, bulk import of historical work records, procurement/stock control, full preventive-maintenance scheduling for EQ, costs/budgets, public user registration, and full RTG/ES 3D authoring. These are not implied by a graphical maintenance dashboard.
+Stage 1 excludes live PLC/SCADA/IoT feeds, remote equipment control, structural stress calculations, load/safety certification, predictive maintenance beyond the simple expected-life date of S22, Maximo/EAM work-order references or synchronisation, bulk import of historical work records, procurement/stock control, full preventive-maintenance scheduling for EQ, costs/budgets, public user registration, and ES 3D authoring. These are not implied by a graphical maintenance dashboard.
 
 SOW V2 revisions 7-8 exclude all CMMS/daily EQ integration, automatic status, card blinking other than the Isolated-card pulse, running-hour/sensor/AI predictions, stock/purchasing, FAC notifications/budgets/GIS/offline and EQ links.
 
