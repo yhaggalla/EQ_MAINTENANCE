@@ -42,15 +42,15 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 const actor = { profileId: ME, displayName: 'Test User' };
 const row = (over: object) => ({
-  equipment: { id: 'e1', code: 'SYN-QC01', type: 'QC', lifecycle: 'active', commissionedOn: null },
+  equipment: { id: 'e1', code: 'QC01', type: 'QC', lifecycle: 'active', commissionedOn: null },
   position: { id: 'p1', semanticKey: 'hoist.motor.a', displayName: 'Hoist motor A', mainCode: '01', subCode: '011', kind: 'serialized', uom: 'ea', state: 'active' },
   sparePartType: { id: 't1', code: 'motor', name: 'Motor' }, condition: 'original', brand: null, modelOrPartNumber: null, serialNumber: null, itemDescription: 'Motor',
   replacedOn: null, replacedPartial: false, expectedLifeMonths: 120, expectedLifeSource: 'type', nextPredictedReplacement: null, predictionUnavailableReason: 'commissioningDateUnknown',
   flag: null, predictionNote: '', remarks: null, currentInstallationId: 'i1', revision: 1, lastSource: 'registerAdd', updatedUtc: null, updatedBy: null, version: 'v1', ...over,
 });
 const job = (over: object) => ({
-  id: 'j1', number: 'EQJ-2026-000001', version: 'jv1', equipment: { id: 'e1', code: 'SYN-QC01', type: 'QC' }, equipmentTypeCode: null,
-  target: { level: 'equipment', mainInstanceId: null, subInstanceId: null, partPositionId: null, breadcrumb: [{ level: 'equipment', id: 'e1', code: 'SYN-QC01', name: 'SYN-QC01' }] },
+  id: 'j1', number: 'EQJ-2026-000001', version: 'jv1', equipment: { id: 'e1', code: 'QC01', type: 'QC' }, equipmentTypeCode: null,
+  target: { level: 'equipment', mainInstanceId: null, subInstanceId: null, partPositionId: null, breadcrumb: [{ level: 'equipment', id: 'e1', code: 'QC01', name: 'QC01' }] },
   kind: 'replacement', title: 'Replace hoist motor', workStatus: 'pending', isCancelled: false, priority: null, plannedOn: null, completedOn: null, responsiblePerson: null,
   createdBy: actor, createdUtc: '2026-11-21T03:00:00Z', createdOn: '2026-11-21', updatedUtc: '2026-11-21T03:00:00Z', lineCount: 0, committedLineCount: 0,
   progressPercent: 0, progressUpdatedOn: null, progressNote: null, showOnDashboard: true, reopenCount: 0,
@@ -59,7 +59,7 @@ const job = (over: object) => ({
 
 /** Row "Update" buttons of the EQ status board (accessible name "Update status of <code>"); found by their text for speed in jsdom. */
 async function statusButtons(): Promise<HTMLButtonElement[]> {
-  return (await screen.findAllByText(/^status of SYN-QC0\d$/)).map((span) => span.closest('button') as HTMLButtonElement);
+  return (await screen.findAllByText(/^status of QC0\d$/)).map((span) => span.closest('button') as HTMLButtonElement);
 }
 
 function client(routes: Record<string, unknown>, command = vi.fn(async () => ({}))): AdminClient {
@@ -113,7 +113,7 @@ describe('EQ Jobs: EQ status', () => {
   it('clears an unsaved choice when switching equipment and reuses only identical retry payloads', async () => {
     const command = vi.fn(async () => { throw new ApiError(503, 'database_unavailable', 'Try again'); });
     const status = { current: 'readyForOps', sinceUtc: '2026-11-20T00:00:00Z', currentChangeId: 'c1', reason: null, relatedJob: null, changedBy: actor, durationSeconds: 90000, source: 'manual' };
-    const items = ['01', '02'].map((n) => ({ equipment: { id: `e${n}`, code: `SYN-QC${n}`, name: null, type: 'QC' }, status, isolated: false }));
+    const items = ['01', '02'].map((n) => ({ equipment: { id: `e${n}`, code: `QC${n}`, name: null, type: 'QC' }, status, isolated: false }));
     mount('/eq/jobs/status', client({ '/status-board': { items, counts: { active: 2, readyForOps: 2, isolated: 0 }, generatedUtc: '' }, '/jobs': { items: [] } }, command));
     const buttons = await statusButtons();
     fireEvent.click(buttons[0]!);
@@ -141,7 +141,7 @@ describe('EQ Jobs: EQ status', () => {
 
   it('refreshes a stale board when the conflict panel is closed', async () => {
     const status = { current: 'readyForOps', sinceUtc: '2026-11-20T00:00:00Z', currentChangeId: 'c1', reason: null, relatedJob: null, changedBy: actor, durationSeconds: 90000, source: 'manual' };
-    const data = { items: [{ equipment: { id: 'e1', code: 'SYN-QC01', name: null, type: 'QC' }, status, isolated: false }], counts: { active: 1, readyForOps: 1, isolated: 0 }, generatedUtc: '' };
+    const data = { items: [{ equipment: { id: 'e1', code: 'QC01', name: null, type: 'QC' }, status, isolated: false }], counts: { active: 1, readyForOps: 1, isolated: 0 }, generatedUtc: '' };
     const command = vi.fn(async () => { throw new ApiError(409, 'status_changed', 'Reload'); });
     const work = client({ '/status-board': data, '/jobs': { items: [] } }, command);
     mount('/eq/jobs/status', work);
@@ -158,9 +158,9 @@ describe('EQ Jobs: EQ status', () => {
   it('offers no preselected status, needs a reason for Isolated and sends the expected current change', async () => {
     const command = vi.fn(async () => ({}));
     const status = { current: 'readyForOps', sinceUtc: '2026-11-20T00:00:00Z', currentChangeId: 'c1', reason: null, relatedJob: null, changedBy: actor, durationSeconds: 90000, source: 'manual' };
-    mount('/eq/jobs/status', client({ '/status-board': { items: [{ equipment: { id: 'e1', code: 'SYN-QC01', name: null, type: 'QC' }, status, isolated: false }], counts: { active: 1, readyForOps: 1, isolated: 0 }, generatedUtc: '' }, '/jobs': { items: [] } }, command));
+    mount('/eq/jobs/status', client({ '/status-board': { items: [{ equipment: { id: 'e1', code: 'QC01', name: null, type: 'QC' }, status, isolated: false }], counts: { active: 1, readyForOps: 1, isolated: 0 }, generatedUtc: '' }, '/jobs': { items: [] } }, command));
     fireEvent.click((await statusButtons())[0]!);
-    const form = screen.getByRole('dialog', { name: 'Update status - SYN-QC01' });
+    const form = screen.getByRole('dialog', { name: 'Update status - QC01' });
     const radios = within(form).getAllByRole('radio') as HTMLInputElement[];
     expect(radios).toHaveLength(1); // only the other status can be chosen
     expect(radios[0]!.checked).toBe(false);
@@ -176,12 +176,12 @@ describe('EQ Jobs: EQ status', () => {
 
   it('moves focus into the status dialog opened from its row and returns it to that row button on Cancel (P11 D-347, U1 dialog)', async () => {
     const status = { current: 'readyForOps', sinceUtc: '2026-11-20T00:00:00Z', currentChangeId: 'c1', reason: null, relatedJob: null, changedBy: actor, durationSeconds: 90000, source: 'manual' };
-    const items = ['e1', 'e2'].map((id, i) => ({ equipment: { id, code: `SYN-QC0${i + 1}`, name: null, type: 'QC' }, status, isolated: false }));
+    const items = ['e1', 'e2'].map((id, i) => ({ equipment: { id, code: `QC0${i + 1}`, name: null, type: 'QC' }, status, isolated: false }));
     mount('/eq/jobs/status', client({ '/status-board': { items, counts: { active: 2, readyForOps: 2, isolated: 0 }, generatedUtc: '' }, '/jobs': { items: [] } }, vi.fn()));
     const opener = (await statusButtons())[1]!;
     opener.focus();
     fireEvent.click(opener);
-    const dialog = await screen.findByRole('dialog', { name: 'Update status - SYN-QC02' });
+    const dialog = await screen.findByRole('dialog', { name: 'Update status - QC02' });
     await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(document.activeElement).toBe(opener));
@@ -191,7 +191,7 @@ describe('EQ Jobs: EQ status', () => {
 describe('EQ Jobs: special job record', () => {
   it('offers Cancel to the creator only, and completion sends the shown installation and reuses the dialog key on resubmission', async () => {
     const command = vi.fn(async () => { throw new ApiError(503, 'database_unavailable', 'Try again'); });
-    const selectable = { equipmentId: 'e1', code: 'SYN-QC01', lifecycle: 'active', mains: [{ instanceId: 'm1', code: '01', name: 'Main hoist', subs: [{ instanceId: 's1', code: '011', name: 'Drive', positions: [{ id: 'p1', semanticKey: 'hoist.motor.a', displayName: 'Hoist motor A', kind: 'serialized', uom: 'ea', nominalQuantity: 1, isMajorSparePart: true }] }] }] };
+    const selectable = { equipmentId: 'e1', code: 'QC01', lifecycle: 'active', mains: [{ instanceId: 'm1', code: '01', name: 'Main hoist', subs: [{ instanceId: 's1', code: '011', name: 'Drive', positions: [{ id: 'p1', semanticKey: 'hoist.motor.a', displayName: 'Hoist motor A', kind: 'serialized', uom: 'ea', nominalQuantity: 1, isMajorSparePart: true }] }] }] };
     const state = { position: selectable.mains[0]!.subs[0]!.positions[0], current: [{ id: 'inst-1', state: 'open', itemDescription: 'Old motor', manufacturer: null, modelOrPartNumber: null, serialNumber: null, installedQuantity: 1, remainingQuantity: 1, uom: 'ea', installedOn: '2020-01-01', closedOn: null, installedByJob: null }], newestOpenInstallationId: 'inst-1', knownInstalledQuantity: 1, latestEventDate: '2020-01-01', emptyState: null };
     mount('/eq/jobs/special/j1', client({ '/jobs/j1': job({}), '/catalog/selectable': selectable, '/equipment/e1/positions/p1/installations': state }, command));
     expect((await screen.findByRole('button', { name: 'Cancel...' })).getAttribute('aria-disabled')).toBeNull();

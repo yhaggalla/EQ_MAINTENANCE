@@ -22,7 +22,7 @@ try {
   fs.writeFileSync(path.join(process.env.U2_STATE_DIR ?? '.', 'u2-env.json'), JSON.stringify({ origin: env.ORIGIN, byCode: Object.fromEntries(Object.entries(byCode).map(([k, v]) => [k, v.id])) }));
   const facJobs = await env.need('fac', 'GET', '/fac/jobs?limit=5');
   const facJob = (facJobs.items ?? facJobs.jobs ?? [])[0]?.id ?? '';
-  const qc = byCode['SYN-QC01']?.id, rtg = Object.values(byCode).find((e) => e.code.startsWith('SYN-RTG'))?.id;
+  const qc = byCode['QC01']?.id, rtg = Object.values(byCode).find((e) => e.code.startsWith('RTG'))?.id;
   const shots = [
     ['fleet', 'eq', '/eq/fleet', 1440, 900],
     ['fleet-table', 'eq', '/eq/fleet?layout=table', 1440, 900],

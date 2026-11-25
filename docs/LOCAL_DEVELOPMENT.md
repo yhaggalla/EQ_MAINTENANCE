@@ -47,11 +47,31 @@ dotnet run --project src/Cict.EqMaintenance.AdminCli -- import-equipment-types
 dotnet run --project src/Cict.EqMaintenance.AdminCli -- import-mechanisms        # [--resolve 011=keep-admin|take-source]; exit 4 = conflicts left
 dotnet run --project src/Cict.EqMaintenance.AdminCli -- import-parameters
 dotnet run --project src/Cict.EqMaintenance.AdminCli -- register-scene-version   # [--dir artifacts/models/cict-j526a-sts-scene/1]
-dotnet run --project src/Cict.EqMaintenance.AdminCli -- seed-fixtures            # optional synthetic SYN-* set, disposable only
+dotnet run --project src/Cict.EqMaintenance.AdminCli -- seed-fixtures            # optional 67-asset development register
 ```
 
 Every command is idempotent and prints a JSON report; none runs at host startup. Reviewed migration SQL and rollback:
 `docs/evidence/P06/migration/`.
+
+### Local U1 demo data (U2-C05 and U2-C08)
+
+Use a dedicated, marked disposable database and a dedicated protected storage folder before starting the host. Set
+`ConnectionStrings__EqMaintenance` for that database and `EqStorage__RootPath` to an absolute folder outside this repository.
+Run the imports above. Then run both seed commands from the repository root on Windows.
+
+```powershell
+dotnet run --project src/Cict.EqMaintenance.AdminCli -- seed-fixtures
+dotnet run --project src/Cict.EqMaintenance.AdminCli -- seed-demo
+```
+
+`seed-demo` loads the U1 EQ and FAC records and generated proof images. The initial run requires the 67 active development
+assets and an empty EQ work/spare/technical and FAC job population. A second run prints `noChange` and leaves edits intact.
+Reuse the same protected storage root when starting the demo host. To display the QC model, follow the P10 promotion and activation
+steps below for QC01 and QC02. The demo command already runs FAC preview and confirm, so skip the separate FAC import for this database.
+In binding validation, acknowledge any reported unaccounted demo positions as **No visual** with the reason `U1 records-only position`.
+
+To validate with existing local packages while a preview is open, point `EQ_LOCALDB_INSTANCE` at a task-owned LocalDB instance,
+set `EQ_REQUIRE_SQL=1` and run `.\tools\validate.ps1 -IsolatedOutput tmp/<run>`. The backend and web build outputs go under that folder.
 
 `node tools/p06/admin-walkthrough.mjs <outDir>` (after a Debug build and `npm run build:host`) creates its own disposable database,
 starts the unchanged host on 127.0.0.1:5387 behind a test-only issuer stand-in on 5386, drives the Admin screens in headless Chrome
@@ -106,5 +126,5 @@ dotnet run --project src/Cict.EqMaintenance.AdminCli -- promote-scene-assets --s
 
 Without these steps the equipment page shows the honest "3D unavailable" reason and every record remains usable. The walkthrough `node tools/p10/viewer-walkthrough.mjs docs/evidence/P10/browser` performs all steps on its own marked disposable database (ports 5416/5417, Chrome CDP 9376-9378) and drops it at the end.
 
-The viewer walkthrough also exercises the C80 workbook navigation and all three scoped panel searches at desktop and phone widths. It binds two synthetic QCs and creates distinct work on each crane through the authorized API. Pass an evidence directory for the run. Repair-R04's Admin FAC and stale-activation commands and results are in [the repair report](evidence/Repair-R04/REPORT.md).
+The viewer walkthrough also exercises the C80 workbook navigation and all three scoped panel searches at desktop and phone widths. It binds QC01 and QC02 on a disposable database and creates distinct work on each crane through the authorized API. Pass an evidence directory for the run. Repair-R04's Admin FAC and stale-activation commands and results are in [the repair report](evidence/Repair-R04/REPORT.md).
 

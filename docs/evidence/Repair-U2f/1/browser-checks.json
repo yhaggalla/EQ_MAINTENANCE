@@ -1,0 +1,340 @@
+{
+  "checks": [
+    {
+      "name": "67 fixtures in QC, RTG and ES numeric order",
+      "ok": true
+    },
+    {
+      "name": "Only QC01/QC02 have distinct model positions",
+      "ok": true
+    },
+    {
+      "name": "Second seed reports noChange and identical counts",
+      "ok": true
+    },
+    {
+      "name": "All required demo populations",
+      "ok": true,
+      "details": {
+        "outcome": "applied",
+        "seedDate": "2026-11-25",
+        "equipment": 67,
+        "statusEvents": 75,
+        "jobsByState": {
+          "cancelled": 2,
+          "completed": 8,
+          "current": 7,
+          "pending": 6
+        },
+        "spareParts": 22,
+        "sparesByDueState": {
+          "none": 19,
+          "overdue": 2,
+          "dueSoon": 1
+        },
+        "sparesByCondition": {
+          "unrecorded": 9,
+          "original": 8,
+          "replaced": 5
+        },
+        "technicalValues": 3,
+        "eqEvidence": 1,
+        "facJobs": 114,
+        "facUpdates": 22,
+        "facCompletedCycles": 15,
+        "facHolds": 2,
+        "facProofPhotos": 15,
+        "facJobPictures": 29
+      }
+    },
+    {
+      "name": "Fleet API has 61 ready and six isolated with clean names and provenance",
+      "ok": true
+    },
+    {
+      "name": "Dashboard returns proof photos in the authenticated API",
+      "ok": true
+    },
+    {
+      "name": "Seeded EQ attachment reads through protected content with the seeded size",
+      "ok": true
+    },
+    {
+      "name": "fleet 1440px shows demo data with no page overflow or console errors",
+      "ok": true,
+      "details": {
+        "contentReady": true,
+        "ready": true,
+        "fits": true,
+        "cleanNames": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "U1 comparison uses all 67 assets and 114 FAC jobs",
+      "ok": true,
+      "details": {
+        "equipment": 67,
+        "jobs": 20,
+        "fac": 114
+      }
+    },
+    {
+      "name": "qc01 1440px shows demo data with no page overflow or console errors",
+      "ok": true,
+      "details": {
+        "contentReady": true,
+        "ready": true,
+        "fits": true,
+        "cleanNames": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "rtg01 1440px shows demo data with no page overflow or console errors",
+      "ok": true,
+      "details": {
+        "contentReady": true,
+        "ready": true,
+        "fits": true,
+        "cleanNames": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "eq-jobs 1440px shows demo data with no page overflow or console errors",
+      "ok": true,
+      "details": {
+        "contentReady": true,
+        "ready": true,
+        "fits": true,
+        "cleanNames": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "spares 1440px shows demo data with no page overflow or console errors",
+      "ok": true,
+      "details": {
+        "contentReady": true,
+        "ready": true,
+        "fits": true,
+        "cleanNames": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "fac-jobs 1440px shows demo data with no page overflow or console errors",
+      "ok": true,
+      "details": {
+        "contentReady": true,
+        "ready": true,
+        "fits": true,
+        "cleanNames": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "fac-dashboard 1440px shows demo data with no page overflow or console errors",
+      "ok": true,
+      "details": {
+        "contentReady": true,
+        "ready": true,
+        "fits": true,
+        "cleanNames": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "fleet 390px shows demo data with no page overflow or console errors",
+      "ok": true,
+      "details": {
+        "contentReady": true,
+        "ready": true,
+        "fits": true,
+        "cleanNames": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "qc01 390px shows demo data with no page overflow or console errors",
+      "ok": true,
+      "details": {
+        "contentReady": true,
+        "ready": true,
+        "fits": true,
+        "cleanNames": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "rtg01 390px shows demo data with no page overflow or console errors",
+      "ok": true,
+      "details": {
+        "contentReady": true,
+        "ready": true,
+        "fits": true,
+        "cleanNames": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "eq-jobs 390px shows demo data with no page overflow or console errors",
+      "ok": true,
+      "details": {
+        "contentReady": true,
+        "ready": true,
+        "fits": true,
+        "cleanNames": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "spares 390px shows demo data with no page overflow or console errors",
+      "ok": true,
+      "details": {
+        "contentReady": true,
+        "ready": true,
+        "fits": true,
+        "cleanNames": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "fac-jobs 390px shows demo data with no page overflow or console errors",
+      "ok": true,
+      "details": {
+        "contentReady": true,
+        "ready": true,
+        "fits": true,
+        "cleanNames": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "fac-dashboard 390px shows demo data with no page overflow or console errors",
+      "ok": true,
+      "details": {
+        "contentReady": true,
+        "ready": true,
+        "fits": true,
+        "cleanNames": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "Disposable database and protected store removed",
+      "ok": true
+    }
+  ],
+  "screens": [
+    {
+      "name": "fleet",
+      "width": 1440,
+      "app": "screens\\app\\fleet-1440.png",
+      "prototype": "screens\\u1\\fleet-1440.png",
+      "prototypeErrors": []
+    },
+    {
+      "name": "qc01",
+      "width": 1440,
+      "app": "screens\\app\\qc01-1440.png",
+      "prototype": "screens\\u1\\qc01-1440.png",
+      "prototypeErrors": []
+    },
+    {
+      "name": "rtg01",
+      "width": 1440,
+      "app": "screens\\app\\rtg01-1440.png",
+      "prototype": "screens\\u1\\rtg01-1440.png",
+      "prototypeErrors": []
+    },
+    {
+      "name": "eq-jobs",
+      "width": 1440,
+      "app": "screens\\app\\eq-jobs-1440.png",
+      "prototype": "screens\\u1\\eq-jobs-1440.png",
+      "prototypeErrors": []
+    },
+    {
+      "name": "spares",
+      "width": 1440,
+      "app": "screens\\app\\spares-1440.png",
+      "prototype": "screens\\u1\\spares-1440.png",
+      "prototypeErrors": []
+    },
+    {
+      "name": "fac-jobs",
+      "width": 1440,
+      "app": "screens\\app\\fac-jobs-1440.png",
+      "prototype": "screens\\u1\\fac-jobs-1440.png",
+      "prototypeErrors": []
+    },
+    {
+      "name": "fac-dashboard",
+      "width": 1440,
+      "app": "screens\\app\\fac-dashboard-1440.png",
+      "prototype": "screens\\u1\\fac-dashboard-1440.png",
+      "prototypeErrors": []
+    },
+    {
+      "name": "fleet",
+      "width": 390,
+      "app": "screens\\app\\fleet-390.png",
+      "prototype": "screens\\u1\\fleet-390.png",
+      "prototypeErrors": []
+    },
+    {
+      "name": "qc01",
+      "width": 390,
+      "app": "screens\\app\\qc01-390.png",
+      "prototype": "screens\\u1\\qc01-390.png",
+      "prototypeErrors": []
+    },
+    {
+      "name": "rtg01",
+      "width": 390,
+      "app": "screens\\app\\rtg01-390.png",
+      "prototype": "screens\\u1\\rtg01-390.png",
+      "prototypeErrors": []
+    },
+    {
+      "name": "eq-jobs",
+      "width": 390,
+      "app": "screens\\app\\eq-jobs-390.png",
+      "prototype": "screens\\u1\\eq-jobs-390.png",
+      "prototypeErrors": []
+    },
+    {
+      "name": "spares",
+      "width": 390,
+      "app": "screens\\app\\spares-390.png",
+      "prototype": "screens\\u1\\spares-390.png",
+      "prototypeErrors": []
+    },
+    {
+      "name": "fac-jobs",
+      "width": 390,
+      "app": "screens\\app\\fac-jobs-390.png",
+      "prototype": "screens\\u1\\fac-jobs-390.png",
+      "prototypeErrors": []
+    },
+    {
+      "name": "fac-dashboard",
+      "width": 390,
+      "app": "screens\\app\\fac-dashboard-390.png",
+      "prototype": "screens\\u1\\fac-dashboard-390.png",
+      "prototypeErrors": []
+    }
+  ],
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "browser": "Chrome/158.0.8127.88",
+  "u1": {
+    "equipment": 67,
+    "jobs": 20,
+    "fac": 114
+  }
+}

@@ -19,7 +19,7 @@ public class JobLifecycleTests(P07Database db) : IClassFixture<P07Database>
     {
         db.RequireDb();
         var w = await Work.StartAsync(db);
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
+        var qc1 = await db.EquipmentIdAsync("QC01");
         Guid jobA, jobB;
         string createdUtcB;
         using (w.Factory)
@@ -78,10 +78,10 @@ public class JobLifecycleTests(P07Database db) : IClassFixture<P07Database>
         db.RequireDb();
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
+        var qc1 = await db.EquipmentIdAsync("QC01");
         var job = await w.CreateJobAsync(qc1, "repair");
         var done = await w.CompletedAsync(await w.CreateJobAsync(qc1, "repair"), Today);
-        var pos = await db.Next("SYN-QC01");
+        var pos = await db.Next("QC01");
         var before = await db.ScalarAsync("SELECT COUNT(*) FROM eq.Job") + await db.ScalarAsync("SELECT COUNT(*) FROM eq.OperationalStatusChange") + await db.ScalarAsync("SELECT COUNT(*) FROM eq.SparePartConditionHistory");
         foreach (var role in new[] { EqRoles.Management, EqRoles.FacTeam })
         {
@@ -121,10 +121,10 @@ public class JobLifecycleTests(P07Database db) : IClassFixture<P07Database>
         db.RequireDb();
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
-        var other = await db.Next("SYN-QC02");
-        var own = await db.Next("SYN-QC01");
-        var mine = await db.SameKeyOn("SYN-QC01", other.Key);
+        var qc1 = await db.EquipmentIdAsync("QC01");
+        var other = await db.Next("QC02");
+        var own = await db.Next("QC01");
+        var mine = await db.SameKeyOn("QC01", other.Key);
         async Task Refused(object target, string code)
         {
             var (s, b, _) = await w.Api.Post($"{A}/jobs", new { equipmentId = qc1, target, kind = "repair", title = "Mismatch probe", initialStatus = "pending" });
@@ -154,7 +154,7 @@ public class JobLifecycleTests(P07Database db) : IClassFixture<P07Database>
         // A type-wide job: one record that both active QCs see once, and no copy per equipment.
         var (ts, tw, _) = await w.Api.Post($"{A}/jobs", new { equipmentId = (Guid?)null, equipmentTypeCode = "QC", target = new { level = "equipment" }, kind = "project", title = "Fleet-wide QC project (synthetic)", initialStatus = "current" });
         Assert.Equal(HttpStatusCode.Created, ts);
-        foreach (var code in new[] { "SYN-QC01", "SYN-QC02" })
+        foreach (var code in new[] { "QC01", "QC02" })
         {
             var list = await w.Api.Ok(w.Api.Get($"{A}/jobs?equipmentId={await db.EquipmentIdAsync(code)}&q={Uri.EscapeDataString(tw.GetProperty("number").GetString()!)}"));
             Assert.Single(list.GetProperty("items").EnumerateArray());
@@ -170,7 +170,7 @@ public class JobLifecycleTests(P07Database db) : IClassFixture<P07Database>
         db.RequireDb();
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
+        var qc1 = await db.EquipmentIdAsync("QC01");
         var eq2 = await db.AddUserAsync(EqRoles.EqTeam);
         var admin = await db.AddUserAsync(EqRoles.Admin);
         var mineJob = await w.CreateJobAsync(qc1, "repair", title: "Cancel by creator (synthetic)");
@@ -213,7 +213,7 @@ public class JobLifecycleTests(P07Database db) : IClassFixture<P07Database>
         db.RequireDb();
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
+        var qc1 = await db.EquipmentIdAsync("QC01");
         var eq2 = await db.AddUserAsync(EqRoles.EqTeam);
         var job = await w.CreateJobAsync(qc1, "replacement", title: "Two editors (synthetic)");
         object Edit(string title) => new { version = Version(job), target = new { level = "equipment" }, kind = "replacement", title, description = (string?)null, priority = "high", plannedOn = (string?)null, responsiblePerson = (string?)null };
@@ -226,7 +226,7 @@ public class JobLifecycleTests(P07Database db) : IClassFixture<P07Database>
         Assert.Equal(winner.GetProperty("title").GetString(), (await w.JobAsync(job)).GetProperty("title").GetString());
 
         // Two completions with different keys from the same version: exactly one completion and one installation event.
-        var pos = await db.Next("SYN-QC01");
+        var pos = await db.Next("QC01");
         var fresh = await w.JobAsync(job);
         var both = await Task.WhenAll(
             w.CompleteAsync(fresh, Today, [Line(pos.Id, Today, item: "Motor from user one")]),
@@ -245,8 +245,8 @@ public class JobLifecycleTests(P07Database db) : IClassFixture<P07Database>
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
         var admin = await db.AddUserAsync(EqRoles.Admin);
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
-        var pos = await db.Next("SYN-QC01");
+        var qc1 = await db.EquipmentIdAsync("QC01");
+        var pos = await db.Next("QC01");
         var job = await w.CreateJobAsync(qc1, "replacement", title: "Progressed replacement (synthetic)");
         var p40 = await w.Api.Ok(w.Api.Post($"{A}/jobs/{Id(job)}/progress", new { version = Version(job), percent = 40, workDate = DaysAgo(3), note = "Dismantled (synthetic)" }));
         Assert.Equal("current", p40.GetProperty("workStatus").GetString()); // positive progress starts Pending work

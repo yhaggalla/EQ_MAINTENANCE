@@ -25,7 +25,7 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function colomboToday(offsetDays = 0) { return new Date(Date.now() + 330 * 60000 + offsetDays * 86400000).toISOString().slice(0, 10); }
 
-export async function startEnv({ tag, portalPort, hostPort, hostEnv = {} }) {
+export async function startEnv({ tag, portalPort, hostPort, hostEnv = {}, displaySuffix = ' (synthetic)' }) {
   const run = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14);
   const ORIGIN = `http://127.0.0.1:${portalPort}`;
   const DB = `EqMaintenanceDisposable_P11${tag}_${run}`;
@@ -111,12 +111,13 @@ export async function startEnv({ tag, portalPort, hostPort, hostEnv = {} }) {
   const CREDENTIAL = b64(crypto.randomBytes(36));
   async function provision(name, roles) {
     const subject = crypto.randomUUID();
+    const displayName = name + displaySuffix;
     const body = { subjectId: subject, expectedLocalUserId: null, desiredRevision: 1, desiredStateHash: crypto.createHash('sha256').update(name + roles.join()).digest('hex'),
-      userName: name, displayName: `${name} (synthetic)`, email: null, appRoleCodes: [...roles].sort(), active: true, attributes: {} };
+      userName: name, displayName, email: null, appRoleCodes: [...roles].sort(), active: true, attributes: {} };
     const r = await fetch(`http://127.0.0.1:${hostPort}/eq-maintenance/internal/provisioning/users/${subject}`, { method: 'PUT', headers: { 'content-type': 'application/json', 'X-CICT-Provisioning-Credential': CREDENTIAL }, body: JSON.stringify(body) });
     const j = await r.json();
     if (r.status !== 200) throw new Error('Provisioning failed for ' + name);
-    users[name] = { subject, binding: j.localUserId, roles, userName: name, displayName: `${name} (synthetic)` };
+    users[name] = { subject, binding: j.localUserId, roles, userName: name, displayName };
   }
 
   async function startHost() {
@@ -199,20 +200,24 @@ export async function seedStandard(env) {
   const fleet = await env.need('mgmt', 'GET', '/fleet');
   const equipment = fleet.groups.flatMap((g) => g.items);
   const byCode = Object.fromEntries(equipment.map((e) => [e.code, e]));
-  // Admin binds SYN-QC01/02 to the registered J526A v1 scene through the real API (same steps as tools/p10/viewer-walkthrough.mjs).
+  await bindFixtureScenes(env, byCode);
+  return { equipment, byCode };
+}
+
+export async function bindFixtureScenes(env, byCode) {
+  // Admin binds QC01/02 to the registered J526A v1 scene through the real API (same steps as tools/p10/viewer-walkthrough.mjs).
   const versions = await env.need('admin', 'GET', '/admin/scene-models'); const v1 = versions.find((v) => v.version === 1).id;
-  for (const code of ['SYN-QC01', 'SYN-QC02']) {
+  for (const code of ['QC01', 'QC02']) {
     const e = byCode[code].id;
     let v = await env.need('admin', 'POST', `/admin/equipment/${e}/scene-binding/validate`, { sceneModelVersionId: v1 });
     if (v.report.unaccountedCount) {
       const structure = await env.need('admin', 'GET', `/admin/equipment/${e}/structure`);
       const all = structure.mains.flatMap((m) => m.subs.flatMap((s) => s.positions));
-      v = await env.need('admin', 'POST', `/admin/equipment/${e}/scene-binding/validate`, { sceneModelVersionId: v1, noVisual: all.filter((p) => v.report.unaccountedPositions.includes(p.semanticKey)).map((p) => ({ partPositionId: p.id, note: 'No scene node (synthetic P11)' })) });
+      v = await env.need('admin', 'POST', `/admin/equipment/${e}/scene-binding/validate`, { sceneModelVersionId: v1, noVisual: all.filter((p) => v.report.unaccountedPositions.includes(p.semanticKey)).map((p) => ({ partPositionId: p.id, note: 'Records-only position' })) });
     }
     if (!v.report.ok) throw new Error('binding not ok ' + JSON.stringify(v.report).slice(0, 300));
     await env.need('admin', 'POST', `/admin/equipment/${e}/scene-binding/activate`, { bindingId: v.bindingId, version: v.version });
   }
-  return { equipment, byCode };
 }
 
 export function writeJson(file, data) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(data, null, 2)); }

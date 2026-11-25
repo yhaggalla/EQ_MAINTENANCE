@@ -244,8 +244,8 @@ public sealed class FacPhotoAccessExportTests(P08BDatabase db) : IClassFixture<P
         await using (var context = db.NewContext())
             await new Infrastructure.Imports.FixtureSeeder(context, db.Clock).SeedAsync("P08B export test", default);
         var equipment = await f.Api.Ok(f.Api.Get($"{A}/equipment", f.EqTeam));
-        var qc = equipment.GetProperty("items").EnumerateArray().First(e => e.GetProperty("code").GetString() == "SYN-QC01");
-        var qc2 = equipment.GetProperty("items").EnumerateArray().First(e => e.GetProperty("code").GetString() == "SYN-QC02");
+        var qc = equipment.GetProperty("items").EnumerateArray().First(e => e.GetProperty("code").GetString() == "QC01");
+        var qc2 = equipment.GetProperty("items").EnumerateArray().First(e => e.GetProperty("code").GetString() == "QC02");
         foreach (var e in new[] { qc, qc2 })
             await f.Api.Ok(f.Api.Post($"{A}/jobs", new { equipmentId = Fac.Id(e), target = new { level = "equipment" }, kind = "repair", title = "P08B exported repair", initialStatus = "pending" }, asUser: f.EqTeam));
         var eq = await f.Client.SendAsync(Http.Req(HttpMethod.Get, $"{A}/exports/eq-special-jobs.xlsx", f.EqTeam));
@@ -253,7 +253,7 @@ public sealed class FacPhotoAccessExportTests(P08BDatabase db) : IClassFixture<P
         Assert.Equal(Infrastructure.Exports.ExportService.SpecialHeaders, Read(await eq.Content.ReadAsByteArrayAsync())[0]);
         var eqFiltered = await f.Client.SendAsync(Http.Req(HttpMethod.Get, $"{A}/exports/eq-special-jobs.xlsx?equipmentId={Fac.Id(qc)}&q=P08B", f.EqTeam));
         var eqRows = Read(await eqFiltered.Content.ReadAsByteArrayAsync());
-        Assert.Equal(2, eqRows.Count); Assert.Equal("SYN-QC01", eqRows[1][1]); Assert.Equal("P08B exported repair", eqRows[1][5]);
+        Assert.Equal(2, eqRows.Count); Assert.Equal("QC01", eqRows[1][1]); Assert.Equal("P08B exported repair", eqRows[1][5]);
         var spare = await f.Client.SendAsync(Http.Req(HttpMethod.Get, $"{A}/exports/spare-parts.xlsx", f.EqTeam));
         Assert.Equal(HttpStatusCode.OK, spare.StatusCode);
         Assert.Equal(Infrastructure.Exports.ExportService.SpareHeaders, Read(await spare.Content.ReadAsByteArrayAsync())[0]);
@@ -261,8 +261,9 @@ public sealed class FacPhotoAccessExportTests(P08BDatabase db) : IClassFixture<P
         Assert.Equal(HttpStatusCode.OK, statusExport.StatusCode);
         Assert.Equal(Infrastructure.Exports.ExportService.StatusHeaders, Read(await statusExport.Content.ReadAsByteArrayAsync())[0]);
         var statusRows = Read(await statusExport.Content.ReadAsByteArrayAsync());
-        Assert.Equal(4, statusRows.Count); // 3 synthetic QCs + header, excludes RTG and ES
-        Assert.Contains(statusRows.Skip(1), r => r[0] == "SYN-QC02" && r[3] == "Isolated");
+        Assert.Equal(15, statusRows.Count); // 14 QCs + header, excludes RTG and ES
+        Assert.Equal(Enumerable.Range(1, 14).Select(i => $"QC{i:00}"), statusRows.Skip(1).Select(r => r[0]).Order());
+        Assert.Contains(statusRows.Skip(1), r => r[0] == "QC02" && r[3] == "Isolated");
         _ = formula;
     }
 

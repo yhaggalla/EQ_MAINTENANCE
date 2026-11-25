@@ -199,7 +199,7 @@ Required initial fields are lifting capacities, rail gauge, outreach, backreach 
 
 The drawing's 63 m is total lift height, not overall crane height. General-arrangement gantry speed is 46 m/min while J526A0600 reports 45.5 m/min; keep this unresolved source conflict visible until an authorized technical decision records the intended value. It need not block unrelated features.
 
-The cover refers to 12 STS cranes. Do not infer current fleet counts, specific QC identifiers, service dates or compatibility of later crane models from it. Admin registers actual equipment and assigns a verified model template. Development examples must be clearly synthetic and isolated from production seed commands.
+The cover refers to 12 STS cranes. Do not infer current fleet counts, specific QC identifiers, service dates or compatibility of later crane models from it. Admin registers actual equipment and assigns a verified model template. U2-C05 uses QC01-QC14, RTG01-RTG46 and ES01-ES07 as the development register, with each name equal to its code and `developmentFixture` origin. U2-C08 adds `seed-demo` for the U1 EQ and FAC records through the application workflows. Both seed commands require a marked, local disposable database and stay outside production and release migrations.
 
 ## 6A FAC section
 

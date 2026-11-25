@@ -42,8 +42,8 @@
     },
     {
       "file": "APPROVED_REQUIREMENTS.md",
-      "bytes": 36696,
-      "sha256": "9f2efa577b500ba32282540abffef85c3dbf9e54928ca9b43525e350a8f266c9"
+      "bytes": 36953,
+      "sha256": "f4db555f011707dd720c633e740cd02ba0a6b6186d5dc25b2f0df4f842f17507"
     },
     {
       "file": "CHANGELOG.md",
@@ -52,8 +52,8 @@
     },
     {
       "file": "EQ_MAINTENANCE_IMPLEMENTATION_PROMPT_PACK.md",
-      "bytes": 81017,
-      "sha256": "4637d035325983d86ccae536cb349119cf9e22c0c8a43d327ad16f032564018d"
+      "bytes": 81186,
+      "sha256": "d0563aba8e5cd0745ea5a7991ef837e97b138ec463ff19fa41f82c5ce94729e5"
     },
     {
       "file": "MANAGEMENT_SCOPE_REVISION_20261028.md",
@@ -77,8 +77,8 @@
     },
     {
       "file": "README.md",
-      "bytes": 3828,
-      "sha256": "9cf00a0213d138e137f68ee248e5c68f04639671ea5a95baf1e2f16e3d3977f0"
+      "bytes": 4029,
+      "sha256": "7a3b2de12b807b5af17d384f10e4d899b8d400aa92f3bebdff3e97cca94d21a7"
     },
     {
       "file": "reference/drawing-register.json",

@@ -1,0 +1,23 @@
+Type Assets
+---- ------
+RTG 46
+ES 7
+QC 14
+CurrentStatus Assets
+------------- ------
+isolated 6
+readyForOps 61
+State Jobs
+----- ----
+cancelled 2
+completed 8
+current 7
+pending 6
+Kind State Jobs
+---- ----- ----
+continuous active 1
+recurring active 112
+oneTime closed 1
+AppliedDemoBatches
+------------------
+1

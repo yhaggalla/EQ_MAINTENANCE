@@ -20,8 +20,8 @@ add('R3', 'Runtime configuration files contain no credentials or concrete connec
 add('R3b', 'Placeholder/development example configuration is not part of the publish output (finding if present)', !settings.some((s) => /Example/i.test(s.file)), { present: settings.filter((s) => /Example/i.test(s.file)).map((s) => s.file), note: 'Placeholders only (no secret); exclude from the P12 release package.' });
 const web = files.filter((f) => /wwwroot\/.+\.(js|css|html)$/i.test(rel(f)));
 const webText = web.map((f) => ({ f: rel(f), t: fs.readFileSync(f, 'utf8') }));
-const proto = webText.filter((x) => /Prototype - synthetic data|prototype\.user|SYN-(QC|RTG|ES)\d/i.test(x.t)).map((x) => x.f);
-add('R4', 'SPA bundle has no prototype banner/user or SYN-* synthetic fleet data', web.length > 0 && proto.length === 0, { webFiles: web.length, flagged: proto });
+const proto = webText.filter((x) => /Prototype - synthetic data|prototype\.user|SYN-(QC|RTG|ES)\d|U1 development records|Duplicate trolley wheel replacement request/i.test(x.t)).map((x) => x.f);
+add('R4', 'SPA bundle has no prototype banner, prototype users or development seed data', web.length > 0 && proto.length === 0, { webFiles: web.length, flagged: proto });
 const ext = webText.flatMap((x) => [...x.t.matchAll(/(?:src|href)=["'](https?:\/\/[^"']+)/gi)].map((m) => `${x.f}: ${m[1]}`)).filter((u) => !/www\.w3\.org/.test(u));
 const fontFaces = webText.filter((x) => /@font-face/i.test(x.t)).map((x) => x.f);
 add('R5', 'No external script/style/image/font references in the shell or bundle', ext.length === 0 && fontFaces.length === 0, { external: ext.slice(0, 5), fontFaceFiles: fontFaces });

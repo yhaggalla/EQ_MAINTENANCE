@@ -1,8 +1,8 @@
 // P10 authenticated QC viewer walkthrough against the real EQ host and a dedicated marked disposable LocalDB database.
 // Run: node tools/p10/viewer-walkthrough.mjs docs/evidence/P10/browser
 // Test-only issuer stand-in on 5416 (also a fault/delay proxy for real HTTP responses), unchanged EQ host on 5417, headless Chrome
-// on 9376 (SwiftShader WebGL), 9377 (WebGL disabled) and 9378 (hardware GPU attempt for the FPS budget). Synthetic SYN-* fixtures;
-// the J526A version is registered and promoted to protected storage by AdminCli; Admin binds SYN-QC01/02 through the real API.
+// on 9376 (SwiftShader WebGL), 9377 (WebGL disabled) and 9378 (hardware GPU attempt for the FPS budget). U1 development equipment;
+// the J526A version is registered and promoted to protected storage by AdminCli; Admin binds QC01/02 through the real API.
 // Keys, tokens and runtime credentials stay in memory. Finally stops its processes, drops its database and deletes its own store.
 import { spawn, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -143,7 +143,7 @@ try {
   // ------------------------------------------------ Admin binds the two synthetic QCs (B1-B8) through the real API
   await h.signIn('admin', '/admin/eq/equipment');
   const fleet = await h.need('GET', '/fleet'); const items = fleet.groups.flatMap((g) => g.items); const id = (code) => items.find((e) => e.code === code).id;
-  const qc1 = id('SYN-QC01'), qc2 = id('SYN-QC02'), qc3 = id('SYN-QC03'), rtg = id('SYN-RTG01');
+  const qc1 = id('QC01'), qc2 = id('QC02'), qc3 = id('QC03'), rtg = id('RTG01');
   const versions = await h.need('GET', '/admin/scene-models'); const v1 = versions.find((v) => v.version === 1).id;
   for (const e of [qc1, qc2]) {
     let v = await h.need('POST', `/admin/equipment/${e}/scene-binding/validate`, { sceneModelVersionId: v1 });
@@ -160,8 +160,8 @@ try {
   const map1 = Object.fromEntries(scene1.entries.filter((x) => x.partPositionId).map((x) => [x.nodeKey, x.partPositionId]));
   const map2 = Object.fromEntries(scene2.entries.filter((x) => x.partPositionId).map((x) => [x.nodeKey, x.partPositionId]));
   const shared = Object.keys(map1).filter((k) => map2[k]);
-  check('B1', 'Admin validate/activate binds SYN-QC01 and SYN-QC02 by exact keys; shared node keys resolve to disjoint equipment-specific positions', shared.length >= 387 && shared.every((k) => map1[k] !== map2[k]), { sharedNodeKeys: shared.length, ...counters });
-  say(`Admin validated and activated bindings for SYN-QC01 and SYN-QC02 against version 1 through the Admin API. ${shared.length} node keys are bound on both; every one resolves to a different position ID on each crane.`);
+  check('B1', 'Admin validate/activate binds QC01 and QC02 by exact keys; shared node keys resolve to disjoint equipment-specific positions', shared.length >= 387 && shared.every((k) => map1[k] !== map2[k]), { sharedNodeKeys: shared.length, ...counters });
+  say(`Admin validated and activated bindings for QC01 and QC02 against version 1 through the Admin API. ${shared.length} node keys are bound on both; every one resolves to a different position ID on each crane.`);
 
   // ------------------------------------------------ Management: model load, overall view, status badge, legend
   await h.signIn('mgmt', `/eq/equipment/${qc1}`);
@@ -169,11 +169,11 @@ try {
   await h.go(`/eq/equipment/${qc1}`); const loaded = await h.ready(); const loadMs = Date.now() - t0;
   counters.initialLoadMs = loadMs; counters.overall = await h.probe('p.info()');
   const reqs = b.events.filter((e) => e.method === 'Network.requestWillBeSent').map((e) => e.params.request.url);
-  check('V1', 'Management opens SYN-QC01: one canvas, model usable from protected same-origin URLs', loaded && (await h.diag()).canvases === 1 && reqs.some((u) => /\/eq-maintenance\/api\/v1\/scene-model-versions\/[0-9a-f-]+\/asset$/.test(u)) && reqs.every((u) => u.startsWith(ORIGIN) || u.startsWith('data:') || u.startsWith('blob:')), { loadMs, overallFrame: counters.overall, modelRequests: reqs.filter((u) => u.includes('scene-model')).map((u) => u.replace(ORIGIN, '')) });
+  check('V1', 'Management opens QC01: one canvas, model usable from protected same-origin URLs', loaded && (await h.diag()).canvases === 1 && reqs.some((u) => /\/eq-maintenance\/api\/v1\/scene-model-versions\/[0-9a-f-]+\/asset$/.test(u)) && reqs.every((u) => u.startsWith(ORIGIN) || u.startsWith('data:') || u.startsWith('blob:')), { loadMs, overallFrame: counters.overall, modelRequests: reqs.filter((u) => u.includes('scene-model')).map((u) => u.replace(ORIGIN, '')) });
   await h.shot('01-overall-qc01-management');
   const legendText = await b.eval("document.querySelector('.vp-legend').textContent");
   check('V2', 'Status badge outside the geometry, separate legend for paint/selection/open work, no health score or live telemetry wording', await b.eval("!!document.querySelector('.eq-summary .badge') && !document.querySelector('.unified-qc-stage .badge')") && /Red: normal CICT crane paint/.test(legendText) && !/health score|live|telemetry|real-time/i.test((await h.text()).replace(/not live equipment state|It is not a health score/g, '')), { badge: await b.eval("document.querySelector('.eq-summary .badge')?.textContent") });
-  say(`Management opened SYN-QC01. The model became usable after ${loadMs} ms (SwiftShader software WebGL, local host). One canvas; the GLB and manifest came only from /eq-maintenance/api/v1/scene-model-versions/... The status badge sits outside the geometry; the legend separates red paint, blue selection and purple open-work numbers.`);
+  say(`Management opened QC01. The model became usable after ${loadMs} ms (SwiftShader software WebGL, local host). One canvas; the GLB and manifest came only from /eq-maintenance/api/v1/scene-model-versions/... The status badge sits outside the geometry; the legend separates red paint, blue selection and purple open-work numbers.`);
   const cspErrors = b.errors().filter((e) => /Content Security Policy/.test(e));
   check('V4', 'Embedded GLB decal textures (CICT logo, portal markings, ZPMC plate) decode under the host CSP', cspErrors.length === 0 && (await h.probe('p.memory()')).textures >= 4, { textures: (await h.probe('p.memory()')).textures, cspErrors: cspErrors.slice(0, 2) });
   check('V3', 'Management has no add-job action in the crane view', !(await h.text()).includes('Add special job'));
@@ -184,7 +184,7 @@ try {
   await h.click(pt.x, pt.y); await h.waitFor(`location.search.includes('part=')`);
   const pickedId = new URLSearchParams(await h.search()).get('part');
   await h.waitFor("document.querySelector('[role=tabpanel] .placeholder, [role=tabpanel] .current-spare, [role=tabpanel] .nonwork, [role=tabpanel] dl')");
-  check('P1', 'Real pointer pick resolves the hit node to SYN-QC01\'s own position through the binding', pickedId === map1[pt.key] && (await h.probe('p.selected()')).join() === pt.key && await b.eval(`document.querySelector('.equipment-record-view').dataset.targetId===${JSON.stringify(map1[pt.key])}`), { node: pt.key, positionId: pickedId, qc02SameNode: map2[pt.key] });
+  check('P1', 'Real pointer pick resolves the hit node to QC01\'s own position through the binding', pickedId === map1[pt.key] && (await h.probe('p.selected()')).join() === pt.key && await b.eval(`document.querySelector('.equipment-record-view').dataset.targetId===${JSON.stringify(map1[pt.key])}`), { node: pt.key, positionId: pickedId, qc02SameNode: map2[pt.key] });
   const crumbs = await b.eval("[...document.querySelectorAll('.breadcrumb > *')].map(e=>e.textContent)");
   check('P2', 'Breadcrumb shows main -> sub -> part for the picked position', crumbs.length >= 4, { crumbs });
   await h.shot('02-picked-part');
@@ -204,7 +204,7 @@ try {
   await b.key('Enter'); await h.waitFor(`location.search.includes(${JSON.stringify('part=' + pickedId)})`);
   await b.wait(1200);
   check('P3', 'Keyboard tree selection gives the same persisted identity, highlight and panel as the pick', treeBtn && new URLSearchParams(await h.search()).get('part') === pickedId && JSON.stringify(await h.probe('p.selected()')) === JSON.stringify(pickedSelection), { keyboardFocus: treeBtn, cameraAfterPick: pickedCamera.distance, cameraAfterTree: (await h.probe('p.camera()')).distance });
-  say(`A real mouse click on the canvas hit ${pt.key}; the binding resolved it to SYN-QC01 position ${pickedId} (SYN-QC02 has ${map2[pt.key]} for the same node). Selecting the same item from the Mechanisms tree with the keyboard (focus + Enter) produced the same URL, highlight and panel.`);
+  say(`A real mouse click on the canvas hit ${pt.key}; the binding resolved it to QC01 position ${pickedId} (QC02 has ${map2[pt.key]} for the same node). Selecting the same item from the Mechanisms tree with the keyboard (focus + Enter) produced the same URL, highlight and panel.`);
 
   // ------------------------------------------------ legacy catalogue deep link: scope, union focus and exact history
   await h.spa(`/eq/equipment/${qc1}?sub=${pickedSub.instanceId}`);
@@ -261,7 +261,7 @@ try {
   await h.shot('07-machinery-house-isolated');
   const overlaps = (ls) => ls.some((a, i) => ls.some((c, j) => j > i && a.x < c.x + c.w && a.x + a.w > c.x && a.y < c.y + c.h && a.y + a.h > c.y));
   check('L1', 'Labels are decluttered: no two placed labels overlap', !overlaps(isoLabels));
-  say(`Picking policy: at a screen point over the machinery house, Overall mode hits the opaque house shell, so the click selects the area only and the panel lists its positions grouped by their own mechanisms. In Technical mode the shell is transparent and not pickable, and the same click selects ${techPt.key} (SYN-QC01 position ${map1[techPt.key]}). Area isolation shows only the house with decluttered labels.`);
+  say(`Picking policy: at a screen point over the machinery house, Overall mode hits the opaque house shell, so the click selects the area only and the panel lists its positions grouped by their own mechanisms. In Technical mode the shell is transparent and not pickable, and the same click selects ${techPt.key} (QC01 position ${map1[techPt.key]}). Area isolation shows only the house with decluttered labels.`);
 
   // ------------------------------------------------ deep-link reload, hidden in Overall, thin bounds, unbound
   await h.go(`/eq/equipment/${qc1}?mode=technical&area=machinery-house&part=${map1[techPt.key]}`); await h.ready(); await b.wait(600);
@@ -333,14 +333,14 @@ try {
   await h.shot('11-installed-after-completion');
   const qc2Same = map2[pt.key];
   await h.go(`/eq/equipment/${qc2}?part=${qc2Same}&panel=technical`); await h.ready(); await h.waitFor("document.querySelector('[role=tabpanel] h3')");
-  check('W4', 'SYN-QC02 at the same visual position has its own identity and none of SYN-QC01\'s installation', !(await h.text()).includes('P10-WALK-001') && await b.eval(`document.querySelector('.equipment-record-view').dataset.targetId===${JSON.stringify(qc2Same)}`) && (await h.probe('p.selected()')).join() === pt.key);
+  check('W4', 'QC02 at the same visual position has its own identity and none of QC01\'s installation', !(await h.text()).includes('P10-WALK-001') && await b.eval(`document.querySelector('.equipment-record-view').dataset.targetId===${JSON.stringify(qc2Same)}`) && (await h.probe('p.selected()')).join() === pt.key);
   await h.shot('12-qc02-same-node-own-record');
   // Repair-U2: the U1 Technical tab carries no Jobs link; the scoped "Open in Jobs" sits on the Spare part status tab (prototype panel-tabs.js).
   await b.clickText('[role=tab]', 'Spare part status'); await h.waitFor("[...document.querySelectorAll('a')].some(a=>a.textContent.trim()==='Open in Jobs')");
   const histHref = await b.eval("[...document.querySelectorAll('a')].find(a=>a.textContent.trim()==='Open in Jobs')?.getAttribute('href')");
   const hist1 = await h.need('GET', `/equipment/${qc1}/history?scope=part&targetId=${pickedId}`); const hist2 = await h.need('GET', `/equipment/${qc2}/history?scope=part&targetId=${qc2Same}`);
-  check('W5', 'Exact-position history (via the API behind Open in Jobs) holds the job on SYN-QC01 only', JSON.stringify(hist1).includes(job.id) && !JSON.stringify(hist2).includes(job.id) && histHref.includes(qc2Same));
-  say(`EQ Team created a pending replacement job at ${pt.key} on SYN-QC01; the open-work overlay showed 1 on that label. Completing it through the real API installed "P10 walkthrough replacement item (synthetic)" serial P10-WALK-001; after reload the Technical tab showed it and the marker disappeared. SYN-QC02 at the same visual position shows its own position and none of this record; the exact-position history API returns the job for SYN-QC01 only.`);
+  check('W5', 'Exact-position history (via the API behind Open in Jobs) holds the job on QC01 only', JSON.stringify(hist1).includes(job.id) && !JSON.stringify(hist2).includes(job.id) && histHref.includes(qc2Same));
+  say(`EQ Team created a pending replacement job at ${pt.key} on QC01; the open-work overlay showed 1 on that label. Completing it through the real API installed "P10 walkthrough replacement item (synthetic)" serial P10-WALK-001; after reload the Technical tab showed it and the marker disappeared. QC02 at the same visual position shows its own position and none of this record; the exact-position history API returns the job for QC01 only.`);
   // Add-job form opens prefilled with a group target (no invented part).
   const subId = (await h.need('GET', `/equipment/${qc1}/hierarchy`)).mains.flatMap((m) => m.subs).find((s) => s.positions.some((p) => p.id === pickedId)).instanceId;
   await h.go(`/eq/equipment/${qc1}?sub=${subId}`); await h.ready();
@@ -369,7 +369,7 @@ try {
   const failed = b.events.filter((e) => e.method === 'Network.loadingFailed').map((e) => e.params.errorText);
   const d = await h.diag();
   check('R2', 'Rapid equipment switching aborts superseded model loads; one live viewer and canvas remain on the final equipment', d.active === 1 && d.canvases === 1 && failed.filter((t) => /ABORTED|canceled/i.test(t)).length >= 1 && (await h.probe('p.selected()')).join() === pt.key && await b.eval(`document.querySelector('.equipment-record-view').dataset.equipmentId===${JSON.stringify(qc2)}`), { diag: d, aborted: failed.length });
-  say('Out-of-order responses: a 2.5 s delayed current-state answer for SYN-QC01 arrived after the user had moved to SYN-QC02 and was never shown. With the model asset delayed, four quick equipment switches aborted the superseded downloads; exactly one viewer and one canvas remained, on the last equipment.');
+  say('Out-of-order responses: a 2.5 s delayed current-state answer for QC01 arrived after the user had moved to QC02 and was never shown. With the model asset delayed, four quick equipment switches aborted the superseded downloads; exactly one viewer and one canvas remained, on the last equipment.');
 
   // ------------------------------------------------ repeated navigation resource counts (VIS10)
   const cycles = [];
@@ -380,12 +380,12 @@ try {
     await h.spa(`/eq/equipment/${e}`); await h.waitFor(`document.querySelector('.equipment-record-view')?.dataset.equipmentId===${JSON.stringify(e)}`); await h.ready(); await b.wait(400);
     await b.send('HeapProfiler.collectGarbage');
     const m = await b.send('Performance.getMetrics'); const pm = Object.fromEntries(m.metrics.map((x) => [x.name, x.value]));
-    cycles.push({ i, equipment: i % 2 ? 'SYN-QC02' : 'SYN-QC01', ...(await h.diag()), memory: await h.probe('p.memory()'), heapMB: +(pm.JSHeapUsedSize / 1048576).toFixed(2), jsListeners: pm.JSEventListeners, nodes: pm.Nodes });
+    cycles.push({ i, equipment: i % 2 ? 'QC02' : 'QC01', ...(await h.diag()), memory: await h.probe('p.memory()'), heapMB: +(pm.JSHeapUsedSize / 1048576).toFixed(2), jsListeners: pm.JSEventListeners, nodes: pm.Nodes });
   }
   counters.navigationCycles = cycles;
   // Control: the same in-app navigation between two records without a viewer (RTG/ES), to attribute any listener/heap trend.
   const control = [];
-  const es = id('SYN-ES01');
+  const es = id('ES01');
   for (let i = 0; i < 20; i++) {
     const e = i % 2 ? es : rtg;
     await h.spa(`/eq/equipment/${e}`); await h.waitFor(`document.querySelector('.equipment-record-view')?.dataset.equipmentId===${JSON.stringify(e)}`); await b.wait(400);
@@ -404,13 +404,13 @@ try {
   const fleetDiag = await h.diag();
   check('M2', 'Fleet page has zero canvases and zero live viewers after leaving the equipment page', fleetDiag.canvases === 0 && fleetDiag.active === 0, { ...fleetDiag, afterGc: counters.fleetAfterViewers });
   const c0 = counters.controlCyclesWithoutViewer[1], cN = counters.controlCyclesWithoutViewer.at(-1);
-  say(`Sixty alternating in-app navigations between SYN-QC01 and SYN-QC02 each ended with exactly one live viewer and one canvas; every replaced viewer was disposed (created ${last.created}, disposed ${last.disposed}); viewer-owned listeners stayed ${last.listeners}; per-viewer GPU geometries (${first.memory.geometries}) and textures (${first.memory.textures}) stayed constant. Page totals after GC: JS listeners ${first.jsListeners} -> ${last.jsListeners}, heap ${first.heapMB} -> ${last.heapMB} MB. Control loop without any viewer (SYN-RTG01/SYN-ES01, 20 navigations): JS listeners ${c0.jsListeners} -> ${cN.jsListeners}, heap ${c0.heapMB} -> ${cN.heapMB} MB. Heap slope ${counters.heapSlopeKBPerNav.first30} KB per navigation over the first 30 and ${counters.heapSlopeKBPerNav.last30} KB over the last 30. Back on Fleet there were no canvases and no live viewer (heap after GC ${counters.fleetAfterViewers.JSHeapUsedSize} MB).`);
+  say(`Sixty alternating in-app navigations between QC01 and QC02 each ended with exactly one live viewer and one canvas; every replaced viewer was disposed (created ${last.created}, disposed ${last.disposed}); viewer-owned listeners stayed ${last.listeners}; per-viewer GPU geometries (${first.memory.geometries}) and textures (${first.memory.textures}) stayed constant. Page totals after GC: JS listeners ${first.jsListeners} -> ${last.jsListeners}, heap ${first.heapMB} -> ${last.heapMB} MB. Control loop without any viewer (RTG01/ES01, 20 navigations): JS listeners ${c0.jsListeners} -> ${cN.jsListeners}, heap ${c0.heapMB} -> ${cN.heapMB} MB. Heap slope ${counters.heapSlopeKBPerNav.first30} KB per navigation over the first 30 and ${counters.heapSlopeKBPerNav.last30} KB over the last 30. Back on Fleet there were no canvases and no live viewer (heap after GC ${counters.fleetAfterViewers.JSHeapUsedSize} MB).`);
 
   // ------------------------------------------------ failures: asset error + retry, context loss + retry, RTG/no-model fallbacks
   await b.eval(`fetch('/harness/control?fail=${encodeURIComponent('/scene-model-versions/.*/asset')}').then(()=>true)`);
   await h.go(`/eq/equipment/${qc1}?part=${pickedId}`); await h.waitFor("document.querySelector('.unified-qc')?.dataset.qcPhase==='error'");
   const errText = await b.eval("document.querySelector('.qc-notice.qc-error')?.textContent ?? ''");
-  check('F1', 'A failed authenticated model request names the equipment, keeps tree/panel usable and offers Retry', errText.includes('SYN-QC01') && /Retry viewer/.test(errText) && (await b.eval("!!document.querySelector('[role=tabpanel]')")), { errText });
+  check('F1', 'A failed authenticated model request names the equipment, keeps tree/panel usable and offers Retry', errText.includes('QC01') && /Retry viewer/.test(errText) && (await b.eval("!!document.querySelector('[role=tabpanel]')")), { errText });
   await h.shot('14-model-request-failed');
   await b.eval("fetch('/harness/control').then(()=>true)"); await b.clickText('.qc-notice button', 'Retry viewer');
   check('F2', 'Retry after the failure loads the model', await h.ready());
@@ -420,12 +420,12 @@ try {
   await h.shot('15-context-lost');
   await b.clickText('.qc-notice button', 'Retry viewer');
   check('F4', 'Retry after context loss recreates the viewer (one live viewer)', await h.ready() && (await h.diag()).active === 1);
-  for (const [code, eid] of [['SYN-RTG01', rtg], ['SYN-QC03', qc3]]) {
+  for (const [code, eid] of [['RTG01', rtg], ['QC03', qc3]]) {
     await h.go(`/eq/equipment/${eid}`); await h.waitFor("document.querySelector('.equipment-record-view')");
     // Repair-U2c F4 (D-373): U1 wording, "3D view not available in stage 1" with the type-icon tag for RTG/ES; a QC without a promoted
     // scene keeps "3D unavailable" (or "No verified model association" when it has no verified model).
     const t5 = await h.text();
-    check('F5-' + code, `${code}: honest 3D unavailable state, no canvas, no QC model request`, (code.startsWith('SYN-QC') ? /3D unavailable|No verified model association/.test(t5) : t5.includes('3D view not available in stage 1') && t5.includes('Type icon only, not a model')) && (await b.eval("document.querySelectorAll('canvas').length")) === 0);
+    check('F5-' + code, `${code}: honest 3D unavailable state, no canvas, no QC model request`, (code.startsWith('QC') ? /3D unavailable|No verified model association/.test(t5) : t5.includes('3D view not available in stage 1') && t5.includes('Type icon only, not a model')) && (await b.eval("document.querySelectorAll('canvas').length")) === 0);
   }
 
   // ------------------------------------------------ performance counters (OPS03, SwiftShader) and layout sizes

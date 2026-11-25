@@ -24,8 +24,8 @@ public class StatusAndSparePartTests(P07Database db) : IClassFixture<P07Database
         db.RequireDb();
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
-        var qc2 = await db.EquipmentIdAsync("SYN-QC02");
+        var qc1 = await db.EquipmentIdAsync("QC01");
+        var qc2 = await db.EquipmentIdAsync("QC02");
         var status = await StatusAsync(w, qc1);
         Assert.Equal("readyForOps", status.GetProperty("current").GetString());
         var expected = status.GetProperty("currentChangeId").GetGuid();
@@ -77,8 +77,8 @@ public class StatusAndSparePartTests(P07Database db) : IClassFixture<P07Database
         db.RequireDb();
         var w = await Work.StartAsync(db);
         var admin = await db.AddUserAsync(EqRoles.Admin);
-        var qc3 = await db.EquipmentIdAsync("SYN-QC03");
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
+        var qc3 = await db.EquipmentIdAsync("QC03");
+        var qc1 = await db.EquipmentIdAsync("QC01");
         Guid isolatedChange;
         Guid qc1Change;
         using (w.Factory)
@@ -132,11 +132,11 @@ public class StatusAndSparePartTests(P07Database db) : IClassFixture<P07Database
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
         var admin = await db.AddUserAsync(EqRoles.Admin);
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
-        var qc2 = await db.EquipmentIdAsync("SYN-QC02");
-        var a = await db.Next("SYN-QC01");
-        var b = await db.Next("SYN-QC01");
-        var twin = await db.SameKeyOn("SYN-QC02", a.Key);
+        var qc1 = await db.EquipmentIdAsync("QC01");
+        var qc2 = await db.EquipmentIdAsync("QC02");
+        var a = await db.Next("QC01");
+        var b = await db.Next("QC01");
+        var twin = await db.SameKeyOn("QC02", a.Key);
 
         // Not designated -> refused; designated through "Add spare part" by EQ Team with an Original item.
         var (nd, ndb, _) = await w.Api.Post($"{A}/equipment/{qc1}/positions/{a.Id}/spare-part/record-original", new { version = (string?)null, itemDescription = "x" });
@@ -158,7 +158,7 @@ public class StatusAndSparePartTests(P07Database db) : IClassFixture<P07Database
         // Admin records the commissioning date: the Original prediction uses it.
         var eq = await w.Api.Ok(w.Api.Get($"{A}/admin/equipment/{qc1}", admin));
         var commissioned = DateOnly.FromDateTime(DateTime.UtcNow.AddMinutes(330)).AddMonths(-121);
-        await w.Api.Ok(w.Api.Put($"{A}/admin/equipment/{qc1}", new { version = eq.GetProperty("version").GetString(), code = "SYN-QC01", name = eq.GetProperty("name").GetString(), serialNumber = (string?)null, manufacturer = (string?)null, commissionedOn = commissioned.ToString("yyyy-MM-dd") }, admin));
+        await w.Api.Ok(w.Api.Put($"{A}/admin/equipment/{qc1}", new { version = eq.GetProperty("version").GetString(), code = "QC01", name = eq.GetProperty("name").GetString(), serialNumber = (string?)null, manufacturer = (string?)null, commissionedOn = commissioned.ToString("yyyy-MM-dd") }, admin));
         var list = await w.Api.Ok(w.Api.Get($"{A}/spare-parts?equipmentId={qc1}"));
         var ra = list.GetProperty("rows").EnumerateArray().Single(r => r.GetProperty("position").GetProperty("id").GetGuid() == a.Id);
         Assert.Equal(commissioned.AddMonths(120).ToString("yyyy-MM-dd"), ra.GetProperty("nextPredictedReplacement").GetString());

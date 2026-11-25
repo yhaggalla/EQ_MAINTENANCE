@@ -47,7 +47,9 @@ if (command is "help" or "-h" or "--help")
           register-scene-version   register a generated scene version [--dir artifacts/models/cict-j526a-sts-scene/1]
           promote-scene-assets     copy a registered version's GLB + manifest into protected storage (checksums must match the
                                    registration) [--dir artifacts/models/cict-j526a-sts-scene/1] --storage-root ABSOLUTE_PATH
-          seed-fixtures            synthetic development fixture set (SYN-*), disposable databases only
+          seed-fixtures            67 development assets (QC01-QC14, RTG01-RTG46, ES01-ES07), disposable databases only
+          seed-demo                replay U1 EQ and FAC demo records after seed-fixtures, disposable databases only
+                                   --storage-root ABSOLUTE_PATH (or EqStorage__RootPath)
           import-drawings          register the supplied drawings, rasters and manuals listed in assets/reference/document-import.json
                                    --source "Drawings and manuals" (read only) --storage-root ABSOLUTE_PATH (or EqStorage__RootPath);
                                    checksums verified, Thumbs.db/~$* never imported, content stored once by sha256
@@ -147,6 +149,24 @@ try
             await DisposableGuard.EnsureDisposableAsync(connection, cts.Token);
             await using var db = NewContext();
             Console.WriteLine(JsonSerializer.Serialize(await new FixtureSeeder(db, clock).SeedAsync(runBy, cts.Token), json));
+            break;
+        }
+        case "seed-demo":
+        {
+            await DisposableGuard.EnsureDisposableAsync(connection, cts.Token);
+            if (!OperatingSystem.IsWindows())
+                throw new ImportRefusedException("Refused: seed-demo needs the Windows FAC image processor.");
+            var problems = Cict.EqMaintenance.Infrastructure.Storage.StoragePathValidator.Validate(storageRoot, root);
+            if (problems.Count > 0)
+            {
+                foreach (var problem in problems)
+                    Console.Error.WriteLine(problem.Replace("application content root and web root", "repository and web root"));
+                return 2;
+            }
+            await using var db = NewContext();
+            var store = new Cict.EqMaintenance.Infrastructure.Storage.FileSystemFileStore(storageRoot!);
+            var sourceBytes = await File.ReadAllBytesAsync(Ref("assets/demo/u1-records.json"), cts.Token);
+            Console.WriteLine(JsonSerializer.Serialize(await new DemoSeeder(db, clock, store).SeedAsync(sourceBytes, runBy, cts.Token), json));
             break;
         }
         case "import-drawings":

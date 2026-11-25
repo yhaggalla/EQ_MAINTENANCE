@@ -20,8 +20,8 @@ public class CorrectionTests(P07Database db) : IClassFixture<P07Database>
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
         var admin = await db.AddUserAsync(EqRoles.Admin);
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
-        var motor = await db.Next("SYN-QC01");
+        var qc1 = await db.EquipmentIdAsync("QC01");
+        var motor = await db.Next("QC01");
         var jobA = await w.CompletedAsync(await w.CreateJobAsync(qc1, "replacement", title: "Older replacement A (synthetic)"), DaysAgo(10), Line(motor.Id, DaysAgo(10), item: "Motor A (synthetic)", serial: "SYN-A"));
         var installedA = await w.CurrentInstallationAsync(qc1, motor.Id);
         var jobB = await w.CompletedAsync(await w.CreateJobAsync(qc1, "replacement", title: "Later replacement B (synthetic)"), DaysAgo(5), Line(motor.Id, DaysAgo(5), installedA, item: "Motor B (synthetic)", serial: "SYN-B"));
@@ -64,7 +64,7 @@ public class CorrectionTests(P07Database db) : IClassFixture<P07Database>
         var (e1, eb1, _) = await w.Api.Put($"{A}/jobs/{Id(reopened)}", edit);
         Assert.Equal(HttpStatusCode.Conflict, e1);
         Assert.Equal("job_has_committed_replacements", HttpApi.Code(eb1));
-        var other = await db.OtherSubAsync("SYN-QC01", motor.Sub);
+        var other = await db.OtherSubAsync("QC01", motor.Sub);
         var (e2, eb2, _) = await w.Api.Put($"{A}/jobs/{Id(reopened)}", new { version = Version(reopened), target = new { level = "sub", subInstanceId = other.Sub }, kind = "replacement", title = "x", description = (string?)null, priority = (string?)null, plannedOn = (string?)null, responsiblePerson = (string?)null });
         Assert.Equal(HttpStatusCode.Conflict, e2);
         Assert.Equal("committed_lines_outside_target", HttpApi.Code(eb2));
@@ -107,8 +107,8 @@ public class CorrectionTests(P07Database db) : IClassFixture<P07Database>
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
         var admin = await db.AddUserAsync(EqRoles.Admin);
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
-        var pos = await db.Next("SYN-QC01");
+        var qc1 = await db.EquipmentIdAsync("QC01");
+        var pos = await db.Next("QC01");
         var job = await w.CompletedAsync(await w.CreateJobAsync(qc1, "replacement"), Today, Line(pos.Id, Today));
         var reopened = await w.Api.Ok(w.Api.Post($"{A}/jobs/{Id(job)}/reopen", new { version = Version(job), reason = "Entered on the wrong job (synthetic)" }, asUser: admin));
         var line = reopened.GetProperty("lines")[0];

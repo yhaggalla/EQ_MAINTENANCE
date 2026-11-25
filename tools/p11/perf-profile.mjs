@@ -24,20 +24,11 @@ try {
   summary.database = env.DB; summary.localdbInstance = env.LOCALDB;
   summary.machine = { cpu: os.cpus()[0]?.model, logicalCores: os.cpus().length, memoryGB: +(os.totalmem() / 2 ** 30).toFixed(1), os: `${os.type()} ${os.release()}`, node: process.version };
   const seed = await seedStandard(env);
-  const qc1 = seed.byCode['SYN-QC01'], qc2 = seed.byCode['SYN-QC02'];
+  const qc1 = seed.byCode['QC01'], qc2 = seed.byCode['QC02'];
 
   // -------------------------------------------------------------- 1. representative synthetic data set
   const t0 = Date.now();
-  const types = (await env.need('admin', 'GET', '/equipment-types')).items ?? (await env.need('admin', 'GET', '/equipment-types'));
-  const typeId = (code) => (Array.isArray(types) ? types : types.items).find((t) => t.code === code).id;
-  const created = [];
-  const plan = [['QC', 9], ['RTG', 39], ['ES', 9]];
-  for (const [code, count] of plan) for (let i = 1; i <= count; i++) {
-    const isolated = i % 5 === 0;
-    const e = await env.need('admin', 'POST', '/admin/equipment', { code: `SYN-P11-${code}${String(i).padStart(2, '0')}`, name: `Synthetic P11 ${code} ${i}`, equipmentTypeId: typeId(code), initialStatus: isolated ? 'isolated' : 'readyForOps', initialStatusReason: isolated ? 'Synthetic P11 long-term isolation' : null }, 201);
-    created.push(e);
-  }
-  const fleetIds = [...seed.equipment.map((e) => e.id), ...created.map((e) => e.id)];
+  const fleetIds = seed.equipment.map((e) => e.id);
   let jobsCreated = 0, jobsCompleted = 0, statusChanges = 0;
   for (const [n, id] of fleetIds.entries()) {
     for (let j = 0; j < 30; j++) {
@@ -77,7 +68,7 @@ try {
   const scene = await env.need('mgmt', 'GET', `/equipment/${qc1.id}/scene`);
   const assetPath = (scene.modelVersion?.assetUrl ?? scene.assetUrl ?? '').replace(/^.*\/api\/v1/, '');
   const firstPos = positions[0];
-  const rtgBig = created.find((e) => e.code === 'SYN-P11-RTG01');
+  const rtgBig = seed.byCode['RTG01'];
   const endpoints = [
     ['fleet', 'mgmt', '/fleet'], ['fleet-rtg', 'mgmt', '/fleet?type=RTG'], ['equipment-detail', 'mgmt', `/equipment/${qc1.id}`],
     ['hierarchy', 'mgmt', `/equipment/${qc1.id}/hierarchy`], ['scene', 'mgmt', `/equipment/${qc1.id}/scene`],
@@ -176,7 +167,7 @@ try {
     let recovered;
     if (mode === 'missing') { await b.clickText('button', 'Retry'); recovered = await ready(); }
     else { await b.send('Page.reload', { ignoreCache: true }); recovered = await ready(); }
-    const expectText = mode === 'missing' ? /SYN-QC01/.test(txt) && usable : /SYN-QC01/.test(txt) && /checksum differs/.test(txt) && !usable && await b.eval("!!document.querySelector('[role=tabpanel]')");
+    const expectText = mode === 'missing' ? /QC01/.test(txt) && usable : /QC01/.test(txt) && /checksum differs/.test(txt) && !usable && await b.eval("!!document.querySelector('[role=tabpanel]')");
     check('M-' + mode, mode === 'missing' ? 'Model missing (404): actionable error naming the equipment, tree/tabs usable, Retry recovers' : 'Model corrupt: checksum mismatch detected before parsing, honest message without Retry, tree/tabs usable, reload after repair recovers', err && expectText && recovered && !/at \w+ \(|stack|[A-Z]:[\\/]/.test(txt), { text: txt.slice(0, 200), recovered });
   }
   await b.send('Network.setCacheDisabled', { cacheDisabled: false });

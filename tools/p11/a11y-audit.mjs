@@ -91,7 +91,7 @@ try {
   env = await startEnv({ tag: 'A11y', portalPort: 5440, hostPort: 5441 });
   summary.database = env.DB; summary.localdbInstance = env.LOCALDB;
   const seed = await seedStandard(env);
-  const qc = seed.byCode['SYN-QC01'], rtg = seed.byCode['SYN-RTG01'];
+  const qc = seed.byCode['QC01'], rtg = seed.byCode['RTG01'];
   const facJobs = (await env.need('mgmt', 'GET', '/fac/jobs?view=all&state=active&limit=200')).items;
   const facJob = facJobs.find((j) => j.currentCycle?.basis === 'rolling' && j.status !== 'onHold') ?? facJobs[0];
   const eqJob = await env.need('eq', 'POST', '/jobs', { equipmentId: qc.id, target: { level: 'equipment' }, kind: 'repair', title: 'Synthetic P11 accessibility job', initialStatus: 'pending' }, 201);

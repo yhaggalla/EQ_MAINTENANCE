@@ -27,11 +27,11 @@ public class HistoryTests(P08Database db) : IClassFixture<P08Database>
 
     private static List<string> Numbers(JsonElement h) => All(h).Select(j => j.GetProperty("number").GetString()!).ToList();
 
-    /// <summary>Unused serialized positions of SYN-QC01: two under one sub mechanism and one under another main mechanism.</summary>
+    /// <summary>Unused serialized positions of QC01: two under one sub mechanism and one under another main mechanism.</summary>
     private async Task<(PartPosition A1, PartPosition A2, PartPosition Other)> PickAsync()
     {
         await using var ctx = db.NewContext();
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
+        var qc1 = await db.EquipmentIdAsync("QC01");
         var positions = await ctx.PartPositions.AsNoTracking().Where(p => p.EquipmentId == qc1 && p.State == PositionStates.Active && p.PositionKind == PositionKinds.Serialized)
             .OrderByDescending(p => p.SemanticKey).ToListAsync();
         positions = positions.Where(p => !_used.Contains(p.Id)).ToList();
@@ -49,9 +49,9 @@ public class HistoryTests(P08Database db) : IClassFixture<P08Database>
         db.RequireDb();
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
-        var (qc1, qc2) = (await db.EquipmentIdAsync("SYN-QC01"), await db.EquipmentIdAsync("SYN-QC02"));
+        var (qc1, qc2) = (await db.EquipmentIdAsync("QC01"), await db.EquipmentIdAsync("QC02"));
         var (motor, _, _) = await PickAsync();
-        var twin = await db.SameKeyOn("SYN-QC02", motor.SemanticKey);
+        var twin = await db.SameKeyOn("QC02", motor.SemanticKey);
         var j1 = await w.CreateJobAsync(qc1, "replacement", new { level = "part", partPositionId = motor.Id }, "current", title: "QC01 motor replacement (synthetic)");
         await w.CompletedAsync(j1, DaysAgo(4), Line(motor.Id, DaysAgo(4), serial: "SYN-HIS01-QC01"));
         var j2 = await w.CreateJobAsync(qc2, "replacement", new { level = "part", partPositionId = twin.Id }, "current", title: "QC02 motor replacement (synthetic)");
@@ -85,7 +85,7 @@ public class HistoryTests(P08Database db) : IClassFixture<P08Database>
         db.RequireDb();
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
+        var qc1 = await db.EquipmentIdAsync("QC01");
         var (a1, a2, other) = await PickAsync();
 
         // One equipment-level multicomponent job with three lines (two under one sub, one under another main).
@@ -137,7 +137,7 @@ public class HistoryTests(P08Database db) : IClassFixture<P08Database>
         db.RequireDb();
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
+        var qc1 = await db.EquipmentIdAsync("QC01");
         await using var ctx = db.NewContext();
         var ropes = await (from p in ctx.PartPositions join s in ctx.SubMechanismInstances on p.SubInstanceId equals s.Id join d in ctx.SubMechanismDefinitions on s.SubDefinitionId equals d.Id
                            where p.EquipmentId == qc1 && (d.Code == "015" || d.Code == "024") && p.PositionKind == PositionKinds.QuantityLot
@@ -162,7 +162,7 @@ public class HistoryTests(P08Database db) : IClassFixture<P08Database>
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
         var admin = await db.AddUserAsync(EqRoles.Admin);
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
+        var qc1 = await db.EquipmentIdAsync("QC01");
         var (motor, _, _) = await PickAsync();
         var target = new { level = "part", partPositionId = motor.Id };
 
@@ -221,7 +221,7 @@ public class HistoryTests(P08Database db) : IClassFixture<P08Database>
         db.RequireDb();
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
-        var qc3 = await db.EquipmentIdAsync("SYN-QC03");
+        var qc3 = await db.EquipmentIdAsync("QC03");
         await using var ctx = db.NewContext();
         var untouched = await ctx.PartPositions.AsNoTracking().Where(p => p.EquipmentId == qc3 && p.State == PositionStates.Active).OrderBy(p => p.SemanticKey).FirstOrDefaultAsync();
         var (scope, target) = untouched is null ? ("equipment", (Guid?)null) : ("part", untouched.Id);

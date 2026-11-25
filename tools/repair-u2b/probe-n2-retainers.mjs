@@ -12,7 +12,7 @@ let env;
 try {
   env = await startEnv({ tag: 'U2BRET', portalPort: 5387, hostPort: 5388 });
   const seed = await seedStandard(env);
-  const qc1 = seed.byCode['SYN-QC01'], qc2 = seed.byCode['SYN-QC02'];
+  const qc1 = seed.byCode['QC01'], qc2 = seed.byCode['QC02'];
   const b = await env.browser({ port: 9414, gpu: 'hardware', width: 1920, height: 1080 });
   const h = env.helpers(b);
   const ready = (id) => h.waitFor(`document.querySelector('.unified-qc')?.dataset.qcPhase==='ready' && document.querySelector('.equipment-record-view')?.dataset.equipmentId===${JSON.stringify(id)}`, 60000);

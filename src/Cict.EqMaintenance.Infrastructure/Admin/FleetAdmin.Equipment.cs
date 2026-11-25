@@ -3,6 +3,7 @@ using Cict.EqMaintenance.Application.Abstractions;
 using Cict.EqMaintenance.Domain.Catalogue;
 using Cict.EqMaintenance.Domain.Common;
 using Cict.EqMaintenance.Domain.Fleet;
+using Cict.EqMaintenance.Infrastructure.Work;
 using Microsoft.EntityFrameworkCore;
 
 namespace Cict.EqMaintenance.Infrastructure.Admin;
@@ -47,7 +48,7 @@ public sealed partial class FleetAdmin
                 serialNumber = e.SerialNumber, manufacturer = e.Manufacturer, commissionedOn = e.CommissionedOn?.ToString("yyyy-MM-dd"),
                 status = new
                 {
-                    current = e.CurrentStatus, sinceUtc = e.CurrentStatusSinceUtc, currentChangeId = e.CurrentStatusChangeId, reason = change?.Reason,
+                    current = e.CurrentStatus, sinceUtc = e.CurrentStatusSinceUtc, currentChangeId = e.CurrentStatusChangeId, reason = StatusWork.DisplayReason(change),
                     changedBy = change?.RecordedByProfileId is { } by ? new { profileId = by, displayName = names.GetValueOrDefault(by, "Unknown profile") } : null,
                     source = "manual",
                 },

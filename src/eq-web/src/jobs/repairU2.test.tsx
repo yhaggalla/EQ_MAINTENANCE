@@ -84,8 +84,8 @@ describe('EQ Jobs > Technical data (U2-C02)', () => {
 });
 
 describe('Add special job dialog (U1-C51, U2-C03)', () => {
-  const equipment = { items: [{ id: 'q1', code: 'SYN-QC01', name: null, type: 'QC', lifecycle: 'active', model: 'CICT-J526A-STS' }, { id: 'q2', code: 'SYN-QC02', name: null, type: 'QC', lifecycle: 'active', model: null }, { id: 'r1', code: 'SYN-RTG01', name: null, type: 'RTG', lifecycle: 'active', model: null }] };
-  const routes = { '/jobs/board-counts': { pending: 0, current: 0, completed: 0, cancelled: 0 }, '/jobs': { items: [], total: 0 }, '/equipment': equipment, '/catalog/selectable': { equipmentId: 'q1', code: 'SYN-QC01', lifecycle: 'active', mains: [] } };
+  const equipment = { items: [{ id: 'q1', code: 'QC01', name: null, type: 'QC', lifecycle: 'active', model: 'CICT-J526A-STS' }, { id: 'q2', code: 'QC02', name: null, type: 'QC', lifecycle: 'active', model: null }, { id: 'r1', code: 'RTG01', name: null, type: 'RTG', lifecycle: 'active', model: null }] };
+  const routes = { '/jobs/board-counts': { pending: 0, current: 0, completed: 0, cancelled: 0 }, '/jobs': { items: [], total: 0 }, '/equipment': equipment, '/catalog/selectable': { equipmentId: 'q1', code: 'QC01', lifecycle: 'active', mains: [] } };
 
   it('EQ type then Equipment with "All <type> equipment" creates one type-wide Project', async () => {
     const command = vi.fn(async () => ({ id: 'new' }));
@@ -94,7 +94,7 @@ describe('Add special job dialog (U1-C51, U2-C03)', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Add special job' });
     fireEvent.change(within(dialog).getByLabelText(/^EQ type/), { target: { value: 'QC' } });
     const eq = within(dialog).getByLabelText(/^Equipment/) as HTMLSelectElement;
-    expect([...eq.options].map((o) => o.textContent)).toEqual(['Choose equipment', 'All QC equipment', 'SYN-QC01', 'SYN-QC02 (no verified model)']); // Repair-U2c F7
+    expect([...eq.options].map((o) => o.textContent)).toEqual(['Choose equipment', 'All QC equipment', 'QC01', 'QC02 (no verified model)']); // Repair-U2c F7
     fireEvent.change(eq, { target: { value: 'all' } });
     fireEvent.click(within(dialog).getByRole('radio', { name: 'Project' }));
     fireEvent.change(within(dialog).getByLabelText(/^Title/), { target: { value: 'LED floodlight upgrade' } });

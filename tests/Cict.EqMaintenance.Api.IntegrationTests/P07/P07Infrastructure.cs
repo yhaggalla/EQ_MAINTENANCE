@@ -15,7 +15,7 @@ namespace Cict.EqMaintenance.Api.IntegrationTests.P07;
 
 /// <summary>
 /// A disposable LocalDB database (EqMaintenanceDisposable_P06Test_*, created and dropped by the P06 fixture) with the reference
-/// imports plus the synthetic fixture set (SYN-QC01/02 with 388 distinct confirmed positions each, SYN-QC03, SYN-RTG01, SYN-ES01)
+/// imports plus the 67-member development register (QC01 and QC02 with 388 distinct confirmed positions each)
 /// and one Admin-created spare-part type. Tests in a class share it and use distinct positions through <see cref="Next"/>.
 /// </summary>
 public class P07Database : P06Database

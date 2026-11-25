@@ -53,7 +53,7 @@ if (mode === 'proto') {
     const facJobs = (await env.need('admin', 'GET', '/fac/jobs?view=all&state=active&limit=200')).items.filter((j) => j.currentCycle?.basis === 'rolling' && j.quantity > 1 && j.status !== 'onHold');
     const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
     for (const j of facJobs.slice(0, 5)) { const c = j.currentCycle; await env.need('admin', 'POST', `/fac/jobs/${j.id}/progress`, { cycleId: c.id, cycleVersion: c.version, periodStart: c.periodStart, quantity: 1, allDone: false, workDate: today, note: 'Synthetic Repair-U2c capture update', photoUploadIds: [], confirmCompletion: false }, 201); }
-    const ids = { qc: byCode['SYN-QC01'].id, rtg: byCode['SYN-RTG01'].id, es: byCode['SYN-ES01'].id };
+    const ids = { qc: byCode['QC01'].id, rtg: byCode['RTG01'].id, es: byCode['ES01'].id };
     const b = await env.browser({ port: 9454, gpu: 'swiftshader' });
     const { signIn, waitFor } = env.helpers(b);
     let user = null;

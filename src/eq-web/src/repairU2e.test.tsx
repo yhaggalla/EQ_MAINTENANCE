@@ -97,8 +97,8 @@ describe('shared Dialog Escape handling (N1)', () => {
 });
 
 describe('Add special job: consecutive Escape never bypasses the unsaved-changes guard (N1)', () => {
-  const eqItems = { items: [{ id: 'q1', code: 'SYN-QC01', name: null, type: 'QC', lifecycle: 'active', model: 'CICT-J526A-STS' }] };
-  const routes = { '/jobs/board-counts': { pending: 0, current: 0, completed: 0, cancelled: 0 }, '/jobs': { items: [], total: 0 }, '/equipment': eqItems, '/catalog/selectable': { equipmentId: 'q1', code: 'SYN-QC01', lifecycle: 'active', mains: [] } };
+  const eqItems = { items: [{ id: 'q1', code: 'QC01', name: null, type: 'QC', lifecycle: 'active', model: 'CICT-J526A-STS' }] };
+  const routes = { '/jobs/board-counts': { pending: 0, current: 0, completed: 0, cancelled: 0 }, '/jobs': { items: [], total: 0 }, '/equipment': eqItems, '/catalog/selectable': { equipmentId: 'q1', code: 'QC01', lifecycle: 'active', mains: [] } };
 
   it('Escape x4 alternates guard / form, the guard is a sibling of the form dialog, and Add special job opens again', async () => {
     const ds: EqDataSource = { getSession: async () => session(), work: stub(routes) };

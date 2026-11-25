@@ -1296,3 +1296,11 @@ User: "read documents and update and do following U2 adjustments with CLI agents
 | D-389 | AdminCli `seed-demo` ports the U1 prototype data via application workflows into local/disposable databases only. | U2-C08 user decision. |
 
 U2 remains NOT APPROVED. Next: Repair-U2f-1.
+
+### 2026-11-25 Repair-U2f-1 implementation decisions
+
+| ID | Decision | Reason |
+| --- | --- | --- |
+| D-390 | `seed-fixtures` creates the 67 development assets in type and numeric order with explicit manual status initialization. Matching legacy fixture codes are renamed through the Admin equipment workflow, preserving IDs and history. Status reads display a clean version of the former initializer's exact boilerplate reason. QC01 and QC02 retain their distinct J526A positions. | U2-C05, D-385. Preserves the two existing QC model associations and supports separate model expansion in U2-C07. |
+| D-391 | `seed-demo` replays the U1 data with the ordinary application services on a marked local disposable database. It uses one transactional import ledger marker and an inactive attribution profile with zero roles. The repeat returns `noChange`. | U2-C08, D-389. Keeps work, protected files and idempotence within the existing workflow and storage rules. |
+| D-392 | U1 position keys with no identical scene key use confirmed records-only positions. Dates are relative to the Colombo seed date. EQ and FAC additions cover the requested project, cancelled replacement and one-time completion cases. The images are labelled demo placeholders. | Covers the requested working-app demonstration while retaining the scene catalogue, existing semantic keys and source observations. |

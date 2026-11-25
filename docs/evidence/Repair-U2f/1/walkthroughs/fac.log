@@ -1,0 +1,34 @@
+PASS D1 Dedicated disposable SQL Server migrated with synthetic EQ fixtures
+PASS H1 Real EQ host ready
+PASS I1 Admin UI previews every supplied row, all seven source issues and source checksum
+PASS I2 Preview writes no jobs
+PASS I3 Admin confirmation persists 114 jobs with blank/split/hold opening rules
+PASS I4 Safe repeat creates no duplicate or opening-history reset
+PASS I5 Master edit is persisted with stable source identity
+PASS I6 Revised source conflict keepAdmin preserves Admin values
+PASS I7 Explicit takeSource updates existing identity and records source metadata
+PASS B1 Phone update offers camera capture and staged resized image
+PASS B2 Phone page fits viewport without horizontal overflow
+PASS B3 Partial progress and protected thumbnail persist after reopening
+PASS B3-picture Phone job picture persists beside five completion photos
+PASS B4 Completion requires a visible confirmation
+PASS B5 Recurring completion records last done, next due, previous cycle
+PASS B6 Next-cycle form starts with the new cycle remainder
+PASS B7 Same-day own completion undo restores partial progress and original due
+PASS B8 Hold requires and persists reason
+PASS B9-daily Done today persists exactly once
+PASS B9-weekly Done this week persists exactly once
+PASS B10 FAC Team creates and completes one-time job; it closes
+PASS B11 Filters/search remain in the URL after reload
+PASS B12 UI Excel link exports exactly the filtered rows
+PASS A1-mgmt FAC writes denied for mgmt
+PASS A1-eq FAC writes denied for eq
+PASS A2 FAC Team Admin page and import API denied
+PASS E1 Manual status export includes all 14 QC fixture records
+PASS B13-editor One master editor remains after an Admin version refresh
+PASS B13 Admin correction preserves old/new quantity in timeline
+PASS I8 Import refusal persists after first progress even when completion undone
+PASS A3 Protected photo streams only through authorized endpoint
+PASS A4 Photo content denied after sign-out
+PASS B14 No unexpected browser console exceptions
+33/33 PASS; database dropped: true

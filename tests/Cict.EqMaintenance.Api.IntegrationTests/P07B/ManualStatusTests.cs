@@ -4,7 +4,9 @@ using Cict.EqMaintenance.Api.IntegrationTests.P06;
 using Cict.EqMaintenance.Api.IntegrationTests.P07;
 using Cict.EqMaintenance.Application.Abstractions;
 using Cict.EqMaintenance.Domain.Access;
+using Cict.EqMaintenance.Domain.Common;
 using Cict.EqMaintenance.Domain.Fleet;
+using Cict.EqMaintenance.Infrastructure.Admin;
 using Cict.EqMaintenance.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -24,6 +26,33 @@ public sealed class ManualStatusTests(P07Database db) : IClassFixture<P07Databas
     private static object Change(string? status, Guid previous, string? reason = "P07B synthetic isolation") => new { status, reason, expectedCurrentStatusChangeId = previous };
 
     [Fact]
+    public async Task Former_fixture_initialization_reason_is_displayed_without_rewriting_status_history()
+    {
+        db.RequireDb();
+        const string recorded = "Synthetic fixture: isolated for development tests";
+        const string display = "Isolated for development testing";
+        const string code = "P07B-LEGACY-REASON";
+        await using var context = db.NewContext();
+        var type = await context.EquipmentTypes.SingleAsync(t => t.Code == "ES");
+        var fleet = new FleetAdmin(context, new SystemClock());
+        await fleet.CreateEquipmentAsync(Actors.System("previous-fixture"), new CreateEquipment(code, code, type.Id,
+            null, null, null, "isolated", recorded), default, DataOrigins.DevelopmentFixture);
+        var id = await db.EquipmentIdAsync(code);
+        var work = await Work.StartAsync(db, role: EqRoles.Admin);
+        using var factory = work.Factory;
+        var history = await History(work.Api, id);
+        var historyRow = Assert.Single(history.GetProperty("events").EnumerateArray());
+        Assert.Equal(display, historyRow.GetProperty("reason").GetString());
+        Assert.Equal(display, history.GetProperty("status").GetProperty("reason").GetString());
+        var board = await work.Api.Ok(work.Api.Get($"{A}/fleet?q={code}"));
+        var card = Assert.Single(board.GetProperty("groups").EnumerateArray().SelectMany(g => g.GetProperty("items").EnumerateArray()));
+        Assert.Equal(display, card.GetProperty("status").GetProperty("reason").GetString());
+        var row = await context.OperationalStatusChanges.AsNoTracking().SingleAsync(c => c.EquipmentId == id);
+        Assert.Equal(historyRow.GetProperty("id").GetGuid(), row.Id);
+        Assert.Equal(recorded, row.Reason);
+    }
+
+    [Fact]
     public async Task Both_statuses_survive_Colombo_midnight_D142_sync_times_due_flags_work_and_host_restart()
     {
         db.RequireDb();
@@ -41,8 +70,8 @@ public sealed class ManualStatusTests(P07Database db) : IClassFixture<P07Databas
             Assert.Equal(0, firstHistory.GetProperty("status").GetProperty("durationSeconds").GetInt64());
 
             // Real persisted spare record changes from due soon to overdue as the injected business clock crosses midnight.
-            var qc = await db.EquipmentIdAsync("SYN-QC01");
-            var pos = await db.Next("SYN-QC01");
+            var qc = await db.EquipmentIdAsync("QC01");
+            var pos = await db.Next("QC01");
             var qcBefore = (await History(api, qc)).GetProperty("status").GetProperty("currentChangeId").GetGuid();
             await api.Ok(api.Post($"{A}/equipment/{qc}/spare-parts", new { positionId = pos.Id, sparePartTypeId = db.SpareTypeId,
                 expectedLifeMonthsOverride = 1, condition = "replaced", replacedOn = "2026-10-22", itemDescription = "P07B synthetic motor" }));

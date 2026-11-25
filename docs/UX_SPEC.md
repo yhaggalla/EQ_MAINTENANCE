@@ -1,5 +1,9 @@
 # UX specification
 
+For the disposable U2 demo, Fleet displays the 67 U1 asset codes as equipment names. The Admin equipment record can
+show Development fixture as the data origin. The demo uses the existing equipment and work screens, including
+records-only RTG and ES pages at this stage (D-385, D-389).
+
 **Current U1-C64 override (28 October 2026):** D-212 explicitly authorizes the Isolated card pulse described in section 57. It supersedes only earlier blanket no-blinking language. C63 implementation is confirmed and complete in the local prototype; its dated documentation-only notes below are historical. U1 remains NOT APPROVED; fresh independent C64 review and TD07-TD08 are pending.
 
 ## Current management scope 28 October 2026
@@ -310,7 +314,7 @@ This section supersedes the SVG viewport and separate P03 page descriptions in s
 
 The four tabs remain Maintenance, Projects/Special, Technical and Spare parts. Reset clears selection/isolation, restores labels and folds the tree, keeping the current Flat/3D camera mode (U1-C34 / section 28), Overall/Technical and the active tab. Zoom and Fit are explicit buttons as well as pointer gestures. The mode is addressable as `view=flat` or `view=3d` in the equipment route; reload and saved links preserve it. The Isolate area dropdown opens a physical area with its manifest descendants (section 27); these containers are separate from the maintenance mechanism hierarchy.
 
-Only the two reviewed synthetic QC bindings offer the model. Unverified/other equipment retains its records-only fallback. Both camera modes need WebGL; unavailable graphics, failed model loading and context loss retain tree/panel access, with Retry for load/context failures. No second drawing is loaded as a fallback. The model and renderer are disposed on leaving the equipment page. No canvas is allocated for fleet/FAC/jobs routes. Legacy P03 links redirect into the shared detail using exact semantic keys.
+The disposable development register offers the reviewed model on QC01 and QC02 after binding activation. Unverified/other equipment retains its records-only fallback. Both camera modes need WebGL; unavailable graphics, failed model loading and context loss retain tree/panel access, with Retry for load/context failures. No second drawing is loaded as a fallback. The model and renderer are disposed on leaving the equipment page. No canvas is allocated for fleet/FAC/jobs routes. Legacy P03 links redirect into the shared detail using exact semantic keys.
 
 Local prototype only; existing drawing approximations and synthetic fixture notices apply. Production acceptance remains NOT RUN.
 

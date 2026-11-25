@@ -21,6 +21,12 @@ public sealed class StatusWork(EqDbContext db, IClock clock)
 
     private static long Seconds(DateTime from, DateTime to) => (long)Math.Max(0, (to - from).TotalSeconds);
 
+    // The former fixture initializer wrote this exact system reason. Keep the event and its audit intact.
+    internal static string? DisplayReason(OperationalStatusChange? change) =>
+        change is { Kind: "initialization", RecordedByProfileId: null, Reason: "Synthetic fixture: isolated for development tests" }
+            ? "Isolated for development testing"
+            : change?.Reason;
+
     public async Task<CommandOutcome> ChangeAsync(ActorContext actor, Guid equipmentId, ChangeStatus body, CancellationToken ct)
     {
         var e = await db.Equipment.SingleOrDefaultAsync(x => x.Id == equipmentId, ct) ?? throw EqProblemException.NotFound("Unknown equipment.");
@@ -71,7 +77,7 @@ public sealed class StatusWork(EqDbContext db, IClock clock)
 
     private object Summary(Equipment e, OperationalStatusChange? change, string? changedBy, object? relatedJob) => new
     {
-        current = e.CurrentStatus, sinceUtc = e.CurrentStatusSinceUtc, currentChangeId = e.CurrentStatusChangeId, reason = change?.Reason, relatedJob,
+        current = e.CurrentStatus, sinceUtc = e.CurrentStatusSinceUtc, currentChangeId = e.CurrentStatusChangeId, reason = DisplayReason(change), relatedJob,
         changedBy = change?.RecordedByProfileId is { } by ? new { profileId = by, displayName = changedBy ?? "Unknown profile" } : null,
         durationSeconds = Seconds(e.CurrentStatusSinceUtc, clock.UtcNow), source = "manual",
     };
@@ -85,7 +91,7 @@ public sealed class StatusWork(EqDbContext db, IClock clock)
 
     private object EventView(OperationalStatusChange c, DateTime? until, string? actorName, object? job) => new
     {
-        id = c.Id, sequence = c.Sequence, kind = c.Kind, status = c.Status, previousStatus = c.PreviousStatus, reason = c.Reason, relatedJob = job,
+        id = c.Id, sequence = c.Sequence, kind = c.Kind, status = c.Status, previousStatus = c.PreviousStatus, reason = DisplayReason(c), relatedJob = job,
         effectiveUtc = c.EffectiveUtc, effectiveOn = BusinessDate.Text(BusinessDate.Of(c.EffectiveUtc)),
         recordedBy = c.RecordedByProfileId is { } by ? new { profileId = by, displayName = actorName ?? "Unknown profile" } : null,
         current = until is null, endedUtc = until, durationSeconds = Seconds(c.EffectiveUtc, until ?? clock.UtcNow),

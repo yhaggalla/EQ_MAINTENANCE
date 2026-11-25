@@ -145,7 +145,7 @@ describe('FAC Dashboard hover and ticker (F2)', () => {
 
 // ------------------------------------------------------------------ Equipment page (F3, F4, F7 spare names, Q2)
 const E = ID(10), P1 = ID(11), P2 = ID(12);
-const equipment = (type: string, model: unknown) => ({ id: E, code: type === 'QC' ? 'SYN-QC09' : 'SYN-RTG01', name: null, type, lifecycle: 'active', dataOrigin: 'developmentFixture', model, lastActivityUtc: '2026-11-24T00:00:00Z',
+const equipment = (type: string, model: unknown) => ({ id: E, code: type === 'QC' ? 'QC09' : 'RTG01', name: null, type, lifecycle: 'active', dataOrigin: 'developmentFixture', model, lastActivityUtc: '2026-11-24T00:00:00Z',
   status: { current: 'readyForOps', sinceUtc: '2026-11-20T00:00:00Z', currentChangeId: ID(13), reason: null, durationSeconds: 100 },
   scene: { available: false, bindingId: null, versionId: null, reason: type === 'QC' ? 'No verified model binding. Equipment records remain available.' : 'Stage 1: 3D is unavailable for this equipment type.' } });
 const spareRow = (id: string, displayName: string, flag: string | null) => ({ position: { id, displayName, semanticKey: 'k', mainCode: '01', subCode: '011' }, flag, condition: 'original', sparePartType: { name: 'Motor' }, nextPredictedReplacement: '2027-01-01' });
@@ -187,11 +187,11 @@ describe('Equipment page', () => {
     await screen.findByText('3D view not available in stage 1');
     expect(screen.getByText(/RTG has no 3D model in stage 1/)).toBeTruthy(); expect(screen.getByText('Type icon only, not a model')).toBeTruthy();
     const card = screen.getByRole('region', { name: 'Records summary' });
-    expect(within(card).getByRole('heading', { name: 'Records for SYN-RTG01' })).toBeTruthy();
+    expect(within(card).getByRole('heading', { name: 'Records for RTG01' })).toBeTruthy();
     expect(within(card).getByText(/History is in Jobs; 3D is not available for this equipment type/)).toBeTruthy();
     await within(card).findByRole('link', { name: 'Open repair' });
     expect(within(card).queryByText('Done project')).toBeNull(); // open jobs only
-    expect(card.querySelector('.current-job-meta')!.textContent).toBe('Repair · Whole equipment (SYN-RTG01)'); // U1 target wording
+    expect(card.querySelector('.current-job-meta')!.textContent).toBe('Repair · Whole equipment (RTG01)'); // U1 target wording
   });
 
   it('F4: a QC without a verified model says so; Admin gets the Associate link', async () => {
@@ -257,8 +257,8 @@ describe('Jobs > Technical data Admin decision (F5)', () => {
 });
 
 describe('Add special job dialog (F7)', () => {
-  const eqItems = { items: [{ id: 'q1', code: 'SYN-QC01', name: null, type: 'QC', lifecycle: 'active', model: 'CICT-J526A-STS' }, { id: 'q2', code: 'SYN-QC02', name: null, type: 'QC', lifecycle: 'active', model: null }] };
-  const routes = { '/jobs/board-counts': { pending: 0, current: 0, completed: 0, cancelled: 0 }, '/jobs': { items: [], total: 0 }, '/equipment': eqItems, '/catalog/selectable': { equipmentId: 'q1', code: 'SYN-QC01', lifecycle: 'active', mains: [] } };
+  const eqItems = { items: [{ id: 'q1', code: 'QC01', name: null, type: 'QC', lifecycle: 'active', model: 'CICT-J526A-STS' }, { id: 'q2', code: 'QC02', name: null, type: 'QC', lifecycle: 'active', model: null }] };
+  const routes = { '/jobs/board-counts': { pending: 0, current: 0, completed: 0, cancelled: 0 }, '/jobs': { items: [], total: 0 }, '/equipment': eqItems, '/catalog/selectable': { equipmentId: 'q1', code: 'QC01', lifecycle: 'active', mains: [] } };
 
   it('keeps Create job enabled; a submit with missing fields shows field errors and a focused error summary and sends nothing', async () => {
     const command = vi.fn(async () => ({ id: 'new' }));
@@ -277,7 +277,7 @@ describe('Add special job dialog (F7)', () => {
     expect(command).not.toHaveBeenCalled();
     fireEvent.click(within(summary).getByRole('link', { name: 'Enter a title.' }));
     expect(document.activeElement).toBe(title);
-    expect([...(within(dialog).getByLabelText(/^Equipment/) as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(['Choose equipment', 'SYN-QC01', 'SYN-QC02 (no verified model)']);
+    expect([...(within(dialog).getByLabelText(/^Equipment/) as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(['Choose equipment', 'QC01', 'QC02 (no verified model)']);
   });
 
   it('asks before discarding unsaved input (Cancel, close and Escape) and closes at once when nothing was entered', async () => {

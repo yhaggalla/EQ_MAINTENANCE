@@ -78,7 +78,7 @@ async function sequence(t, prefix, formTitle, openerExpr, openerText, typed, rec
 const env = await startEnv({ tag: 'U2eEsc', portalPort: 5487, hostPort: 5488 });
 try {
   const { byCode } = await seedStandard(env);
-  const job = await env.need('eq', 'POST', '/jobs', { equipmentId: byCode['SYN-QC01'].id, target: { level: 'equipment' }, kind: 'repair', title: 'Synthetic Repair-U2e job', initialStatus: 'pending' }, 201);
+  const job = await env.need('eq', 'POST', '/jobs', { equipmentId: byCode['QC01'].id, target: { level: 'equipment' }, kind: 'repair', title: 'Synthetic Repair-U2e job', initialStatus: 'pending' }, 201);
   const b = await env.browser({ port: 9487, gpu: 'swiftshader' }); const { waitFor, signIn } = env.helpers(b); const t = tools(b);
   await b.viewport(1440, 900);
   await signIn('eq', '/eq/jobs/special'); await waitFor("document.querySelector('h1')"); await sleep(1200);

@@ -41,7 +41,6 @@ export function FleetPage() {
   const d = data.data;
   const table = !tv && (params.get('layout') === 'table' || params.get('display') === 'rows');
   const refresh = d.refreshSeconds ?? session.settings.fleetRefreshSeconds ?? 60;
-  const fixtures = d.groups.some((g) => g.items.some((e) => e.dataOrigin === 'developmentFixture'));
   const pauseLabel = motionOff ? 'Motion off' : paused ? 'Resume' : 'Pause';
   const pauseButton = <button type="button" className="btn-sm pa-btn" aria-pressed={stopped} disabled={motionOff} title={motionOff ? 'Motion is off' : 'Pause or resume Isolated card pulses and TV page rotation'} onClick={() => setPaused(!paused)}><Icon name={stopped && !motionOff ? 'play' : 'pause'} />{pauseLabel}</button>;
 
@@ -95,7 +94,6 @@ export function FleetPage() {
     return <section className={`page fleet-page pa tv-fleet ${stopped ? 'fleet-motion-paused motion-paused' : ''}`} aria-labelledby="page-title">
       <header className="tvf-head">
         <h1 id="page-title">EQ Fleet</h1>
-        {fixtures ? <span className="tag syn">Synthetic development fixtures</span> : null}
         <span className={`tvf-updated ${data.isError ? 'stale is-stale' : ''}`} role="status"><Icon name="clock" />Updated {data.dataUpdatedAt ? fmtTime(data.dataUpdatedAt).slice(0, 5) : '—'} Asia/Colombo · refreshes every {refresh} s{data.isError ? ' · STALE — refresh failed, last good values shown' : ''}</span>
         <span className="tvf-tools">{pauseButton}<button type="button" className="btn-sm pa-btn primary" onClick={exitTv}><Icon name="x" />Exit TV mode</button></span>
       </header>
@@ -108,7 +106,6 @@ export function FleetPage() {
     <h1 id="page-title" className="sr-only">EQ Fleet</h1>
     <div className="fleet-bar">
       <Freshness updated={data.dataUpdatedAt} stale={data.isError} fetching={data.isFetching} every={refresh} />
-      {fixtures ? <span className="tag syn" title="Development fixtures, not real equipment">Synthetic development fixtures</span> : null}
       <span className="fb-tools">
         <button type="button" className="btn-sm pa-btn" onClick={() => void data.refetch()}><Icon name="refresh" />Refresh</button>
         {pauseButton}
@@ -207,7 +204,7 @@ function EquipmentCard({ item: e, type, tv }: { item: FleetItem; type: string; t
   const durTxt = `For ${duration(e.status.durationSeconds)}`;
   const label = `${e.code}, ${statusLabel(e.status.current)}${over ? `, ${partsTxt(over)} overdue` : ''}${e.lifecycle === 'retired' ? ', retired' : ''}`;
   const title = [e.name ?? e.code, `Since ${fmtInstant(e.status.sinceUtc)}`, e.status.reason ? `Reason: ${e.status.reason}` : null, `Updated ${fmtInstant(e.lastActivityUtc)}`,
-    e.has3dView ? 'Verified QC model binding' : type === 'QC' ? 'No verified model' : 'No 3D in stage 1', e.dataOrigin === 'developmentFixture' ? 'Synthetic development fixture' : null].filter(Boolean).join(' · ');
+    e.has3dView ? 'Verified QC model binding' : type === 'QC' ? 'No verified model' : 'No 3D in stage 1'].filter(Boolean).join(' · ');
   const cls = `eq-card equipment-card st-card-${e.status.current}${e.lifecycle === 'retired' ? ' retired' : ''}${isolatedActive ? ' active-isolated' : ''}`;
   const overTag = over ? <span className="tag red spare-over" data-spare-overdue={over} title={`${partsTxt(over)} overdue for replacement`}><Icon name="alert" /> Overdue {over}</span> : null;
   const thumb = <span className="thumb" aria-hidden="true" title={`${fleetArtName(type)} (illustration, not a model)`}><FleetArt type={type} /></span>;

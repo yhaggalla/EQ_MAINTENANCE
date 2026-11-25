@@ -150,15 +150,15 @@ public class DrawingLinkTests(P08Database db) : IClassFixture<P08Database>
         var api = new HttpApi(client, reader);
 
         // Equipment without a verified model shows no family documents (SRC06).
-        var noModel = await db.EquipmentIdAsync("SYN-QC03");
+        var noModel = await db.EquipmentIdAsync("QC03");
         var none = await api.Ok(api.Get($"{A}/equipment/{noModel}/documents"));
         Assert.False(none.GetProperty("available").GetBoolean());
         Assert.Equal("noVerifiedModel", none.GetProperty("reason").GetString());
         Assert.Empty(none.GetProperty("family").EnumerateArray());
 
-        var id = await db.EquipmentIdAsync("SYN-QC01");
+        var id = await db.EquipmentIdAsync("QC01");
         await using var ctx = db.NewContext();
-        // An installed position of SYN-QC01 whose template cites J526A0300 (scene nodes can also be hotspots or areas).
+        // An installed position of QC01 whose template cites J526A0300 (scene nodes can also be hotspots or areas).
         var position = await (from p in ctx.PartPositions join l in ctx.DocumentLinks on p.PositionTemplateId equals l.TargetId join d in ctx.Documents on l.DocumentId equals d.Id
                               where p.EquipmentId == id && l.TargetType == "positionTemplate" && d.DrawingNumber == "J526A0300" select p.Id).FirstAsync();
         var docs = await api.Ok(api.Get($"{A}/equipment/{id}/documents?positionId={position}"));
@@ -168,7 +168,7 @@ public class DrawingLinkTests(P08Database db) : IClassFixture<P08Database>
         Assert.NotEmpty(cite.GetProperty("pages").EnumerateArray());
 
         // A position of another equipment item is refused for this equipment (target mismatch).
-        var foreign = await db.Next("SYN-QC02");
+        var foreign = await db.Next("QC02");
         var (st, body, _) = await api.Get($"{A}/equipment/{id}/documents?positionId={foreign.Id}");
         Assert.Equal(HttpStatusCode.UnprocessableEntity, st);
         Assert.Equal("target_not_in_equipment", HttpApi.Code(body));

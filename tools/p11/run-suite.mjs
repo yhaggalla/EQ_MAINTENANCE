@@ -21,6 +21,7 @@ const provenance = [];
 const bs2 = String.fromCharCode(92, 92);
 for (const [file, from, to] of [['fac.mjs', 'RepeatR04Fac', 'P11R04Fac'], ['guards.mjs', 'RepeatR04Guard', 'P11R04Guard'], ['history-race.mjs', 'RepeatR04History', 'P11R04History']]) {
   const src = path.join(archive, file); let s = fs.readFileSync(src, 'utf8');
+  s = s.replace(/SYN-(?=(?:QC|RTG|ES)\d)/g, '');
   s = s.replaceAll(`EqMaintenanceDisposable_${from}_`, `EqMaintenanceDisposable_${to}_`).replaceAll('eq-repeat-r04-', 'eq-p11-r04-');
   s = s.replace('Server=(localdb)' + bs2 + 'MSSQLLocalDB;', 'Server=(localdb)' + bs2 + '${/^[A-Za-z0-9_.-]{1,64}$/.test(process.env.EQ_LOCALDB_INSTANCE ?? "") ? process.env.EQ_LOCALDB_INSTANCE : "MSSQLLocalDB"};');
   if (process.env.EQ_ARTIFACTS) {
@@ -52,7 +53,7 @@ for (const [file, from, to] of [['fac.mjs', 'RepeatR04Fac', 'P11R04Fac'], ['guar
     s = s.replace(first, '').replace(second, viaEq);
   }
   const dst = path.join(probes, file); fs.writeFileSync(dst, s);
-  provenance.push({ source: path.relative(root, src).replaceAll('\\', '/'), sha256: sha(src), copy: path.relative(root, dst).replaceAll('\\', '/'), copySha256: sha(dst), changes: 'Disposable DB/store prefixes and optional LocalDB instance, host/CLI and webroot paths' + (file === 'history-race.mjs' ? '; Repair-U2 U1-C78 adaptation: per-QC Open in Jobs links read as EQ Team on the Spare part status tab (Management has none, D-357).' : '.') });
+  provenance.push({ source: path.relative(root, src).replaceAll('\\', '/'), sha256: sha(src), copy: path.relative(root, dst).replaceAll('\\', '/'), copySha256: sha(dst), changes: 'Disposable DB/store prefixes, LocalDB instance, host/CLI paths, webroot and U1 asset codes' + (file === 'history-race.mjs' ? '; Repair-U2 U1-C78 adaptation: per-QC Open in Jobs links read as EQ Team on the Spare part status tab (Management has none, D-357).' : '.') });
 }
 writeJson(path.join(outDir, 'probe-provenance.json'), provenance);
 

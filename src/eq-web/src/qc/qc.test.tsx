@@ -126,7 +126,7 @@ function mount(path: string, get: (path: string, signal?: AbortSignal) => Promis
   render(<DataSourceContext.Provider value={ds}><QueryClientProvider client={createEqQueryClient()}><RouterProvider router={router} /></QueryClientProvider></DataSourceContext.Provider>);
   return { router };
 }
-const detail = { id: E, code: 'SYN-QC01', name: null, type: 'QC', lifecycle: 'active', dataOrigin: 'developmentFixture', status: { current: 'readyForOps', sinceUtc: '2026-11-21T00:00:00Z', currentChangeId: E, reason: null, durationSeconds: 60 }, lastActivityUtc: '2026-11-22T00:00:00Z', model: { id: E, code: 'CICT-J526A-STS', name: 'J526A' }, scene: { available: true, bindingId: E, versionId: 'v1', reason: 'Verified model binding active.' } };
+const detail = { id: E, code: 'QC01', name: null, type: 'QC', lifecycle: 'active', dataOrigin: 'developmentFixture', status: { current: 'readyForOps', sinceUtc: '2026-11-21T00:00:00Z', currentChangeId: E, reason: null, durationSeconds: 60 }, lastActivityUtc: '2026-11-22T00:00:00Z', model: { id: E, code: 'CICT-J526A-STS', name: 'J526A' }, scene: { available: true, bindingId: E, versionId: 'v1', reason: 'Verified model binding active.' } };
 function get(path: string): unknown {
   if (path.endsWith('/scene')) return binding(E);
   if (path.endsWith('/hierarchy')) return tree(E);

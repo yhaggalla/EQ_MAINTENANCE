@@ -1,0 +1,2 @@
+PASS Updated 5 legacy fixture codes in place. Equipment IDs, status event IDs and position counts reconciled. Register contains 67 assets.
+Dropped disposable database.

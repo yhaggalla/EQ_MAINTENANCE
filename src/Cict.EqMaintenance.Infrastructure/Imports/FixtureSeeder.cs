@@ -4,7 +4,9 @@ using Cict.EqMaintenance.Domain.Common;
 using Cict.EqMaintenance.Domain.Fleet;
 using Cict.EqMaintenance.Domain.Scene;
 using Cict.EqMaintenance.Infrastructure.Admin;
+using Cict.EqMaintenance.Infrastructure.Fac;
 using Cict.EqMaintenance.Infrastructure.Persistence;
+using Cict.EqMaintenance.Infrastructure.Work;
 using Microsoft.EntityFrameworkCore;
 
 namespace Cict.EqMaintenance.Infrastructure.Imports;
@@ -13,24 +15,32 @@ public sealed record FixtureReport(Guid BatchId, string Outcome, IReadOnlyList<s
     bool SharedPositionIds, IReadOnlyList<string> Steps);
 
 /// <summary>
-/// Development/test fixture set (DATA_CONTRACT s12 seed-fixtures). Disposable databases only: the AdminCli proves the target
-/// with DisposableGuard before calling this. Every equipment row is conspicuously synthetic (codes SYN-*, names "(synthetic
-/// fixture)") with DataOrigin developmentFixture and a deliberately authored manual status; no real equipment code, fleet count,
-/// serial, commissioning date or work history is invented. Two QCs share the J526A template and geometry but receive distinct
-/// position IDs. When the J526A family is not yet active, the seeder performs the documented Admin template workflow on the
-/// disposable database (generate from the registered scene, mark the manifest's classified subs applicable, confirm, activate).
-/// Never part of a reference import or a release migration.
+/// Disposable U1 equipment register (DATA_CONTRACT s12). The AdminCli proves the target with DisposableGuard.
+/// Each equipment row has developmentFixture origin and an explicit initial manual status.
+/// Selected QCs share the J526A template and receive their own position IDs. Work records are seeded separately.
 /// </summary>
 public sealed class FixtureSeeder(EqDbContext db, IClock clock)
 {
+    // U2-C07 can expand this selection without changing the register or its equipment identities.
+    private static readonly HashSet<string> J526aFixtures = ["QC01", "QC02"];
+    private static readonly HashSet<string> InitiallyIsolated = ["QC02", "ES01"];
+    private static readonly HashSet<string> LegacySet = ["QC01", "QC02", "QC03", "RTG01", "ES01"];
+    private const string SourceName = "U1 development equipment register";
+    internal const string SeedLock = "development-seed";
+
     public static readonly IReadOnlyList<(string Code, string Type, string Name, string Status, string? Reason, bool Bind)> Set =
-    [
-        ("SYN-QC01", "QC", "Synthetic QC 01 (synthetic fixture)", OperationalStatuses.ReadyForOps, null, true),
-        ("SYN-QC02", "QC", "Synthetic QC 02 (synthetic fixture)", OperationalStatuses.Isolated, "Synthetic fixture: isolated for development tests", true),
-        ("SYN-QC03", "QC", "Synthetic QC 03, no model (synthetic fixture)", OperationalStatuses.ReadyForOps, null, false),
-        ("SYN-RTG01", "RTG", "Synthetic RTG 01 (synthetic fixture)", OperationalStatuses.ReadyForOps, null, false),
-        ("SYN-ES01", "ES", "Synthetic ES 01 (synthetic fixture)", OperationalStatuses.Isolated, "Synthetic fixture: isolated for development tests", false),
-    ];
+        [.. RegisterRange("QC", 14), .. RegisterRange("RTG", 46), .. RegisterRange("ES", 7)];
+
+    private static IEnumerable<(string, string, string, string, string?, bool)> RegisterRange(string type, int count)
+    {
+        for (var number = 1; number <= count; number++)
+        {
+            var code = FormattableString.Invariant($"{type}{number:D2}");
+            var isolated = InitiallyIsolated.Contains(code);
+            yield return (code, type, code, isolated ? OperationalStatuses.Isolated : OperationalStatuses.ReadyForOps,
+                isolated ? "Isolated for a planned inspection" : null, J526aFixtures.Contains(code));
+        }
+    }
 
     public async Task<FixtureReport> SeedAsync(string runBy, CancellationToken ct)
     {
@@ -44,7 +54,8 @@ public sealed class FixtureSeeder(EqDbContext db, IClock clock)
             steps.Clear();
             db.ChangeTracker.Clear();
             await using var tx = await db.Database.BeginTransactionAsync(ct);
-            if (await db.Equipment.AnyAsync(e => e.DataOrigin == DataOrigins.DevelopmentFixture, ct))
+            await FacData.AppLockAsync(db, SeedLock, ct);
+            if (await db.ReferenceImportBatches.AnyAsync(b => b.Kind == "fixtures" && b.SourceName == SourceName && b.Outcome == "applied", ct))
             {
                 var existing = await ReportAsync(started, runBy, "noChange", ["fixture equipment already present; nothing changed"], ct);
                 await tx.CommitAsync(ct);
@@ -76,11 +87,21 @@ public sealed class FixtureSeeder(EqDbContext db, IClock clock)
                 steps.Add("activated CICT-J526A-STS");
             }
             var types = await db.EquipmentTypes.ToDictionaryAsync(t => t.Code, ct);
-            var codes = new List<string>();
+            var registration = new FleetAdmin(db, new FixtureRegistrationClock(clock.UtcNow.AddDays(-40)));
             foreach (var f in Set)
             {
-                var created = await fleet.CreateEquipmentAsync(actor, new CreateEquipment(f.Code, f.Name, types[f.Type].Id, null, null, null, f.Status, f.Reason), ct, DataOrigins.DevelopmentFixture);
-                codes.Add(f.Code);
+                var legacy = LegacySet.Contains(f.Code)
+                    ? await db.Equipment.SingleOrDefaultAsync(e => e.NormalizedCode == "SYN-" + f.Code
+                        && e.EquipmentTypeId == types[f.Type].Id && e.DataOrigin == DataOrigins.DevelopmentFixture, ct)
+                    : null;
+                if (legacy is not null)
+                {
+                    await fleet.EditEquipmentAsync(actor, legacy.Id, new EditEquipment(Versions.Token(legacy.RowVersion),
+                        f.Code, f.Name, legacy.SerialNumber, legacy.Manufacturer, BusinessDate.Text(legacy.CommissionedOn)), ct);
+                    steps.Add($"{f.Code}: updated the previous fixture code in place");
+                    continue;
+                }
+                await registration.CreateEquipmentAsync(actor, new CreateEquipment(f.Code, f.Name, types[f.Type].Id, null, null, null, f.Status, f.Reason), ct, DataOrigins.DevelopmentFixture);
                 if (!f.Bind) continue;
                 var e = await db.Equipment.SingleAsync(x => x.Code == f.Code, ct);
                 await fleet.SetModelAssociationAsync(actor, e.Id, new ModelAssociation(Versions.Token(e.RowVersion), model.Id, "Development fixture association"), ct);
@@ -98,12 +119,14 @@ public sealed class FixtureSeeder(EqDbContext db, IClock clock)
 
     private async Task<FixtureReport> ReportAsync(DateTime started, string runBy, string outcome, List<string> steps, CancellationToken ct)
     {
-        var fixtures = await db.Equipment.AsNoTracking().Where(e => e.DataOrigin == DataOrigins.DevelopmentFixture).OrderBy(e => e.Code).ToListAsync(ct);
+        var codes = Set.Select(f => f.Code).ToArray();
+        var rows = await db.Equipment.AsNoTracking().Where(e => codes.Contains(e.Code) && e.DataOrigin == DataOrigins.DevelopmentFixture).ToDictionaryAsync(e => e.Code, ct);
+        var fixtures = codes.Where(rows.ContainsKey).Select(code => rows[code]).ToList();
         var ids = fixtures.Select(f => f.Id).ToList();
         var positions = await db.PartPositions.AsNoTracking().Where(p => ids.Contains(p.EquipmentId)).Select(p => new { p.Id, p.EquipmentId }).ToListAsync(ct);
         var perEquipment = fixtures.ToDictionary(f => f.Code, f => positions.Count(p => p.EquipmentId == f.Id));
         var shared = positions.GroupBy(p => p.Id).Any(g => g.Select(x => x.EquipmentId).Distinct().Count() > 1);
-        var batch = new ReferenceImportBatch { Id = Guid.CreateVersion7(), Kind = "fixtures", SourceName = "FixtureSeeder (synthetic development set)", SourceSha256 = Hashing.Sha256Hex(Json.Serialize(Set)), Outcome = outcome, StartedUtc = started, CompletedUtc = clock.UtcNow, RunBy = runBy };
+        var batch = new ReferenceImportBatch { Id = Guid.CreateVersion7(), Kind = "fixtures", SourceName = SourceName, SourceSha256 = Hashing.Sha256Hex(string.Join(",", codes)), Outcome = outcome, StartedUtc = started, CompletedUtc = clock.UtcNow, RunBy = runBy };
         var report = new FixtureReport(batch.Id, outcome, fixtures.Select(f => f.Code).ToList(), perEquipment, shared, [.. steps]);
         batch.ReportJson = Json.Serialize(report);
         db.ReferenceImportBatches.Add(batch);
@@ -111,4 +134,6 @@ public sealed class FixtureSeeder(EqDbContext db, IClock clock)
         await db.SaveChangesAsync(ct);
         return report;
     }
+
+    private sealed record FixtureRegistrationClock(DateTime UtcNow) : IClock;
 }

@@ -20,7 +20,7 @@ public class EvidenceFileTests(P08Database db) : IClassFixture<P08Database>
         var team = await db.AddUserAsync(EqRoles.EqTeam);
         var host = db.Host(maxEvidenceBytes: maxEvidence);
         var client = host.CreateClient();
-        return (host, new HttpApi(client, team), new Files(client), team, await db.EquipmentIdAsync("SYN-QC01"));
+        return (host, new HttpApi(client, team), new Files(client), team, await db.EquipmentIdAsync("QC01"));
     }
 
     private static async Task<JsonElement> JobAsync(HttpApi api, Guid equipmentId, string kind = "repair", object? target = null) =>
@@ -180,8 +180,8 @@ public class EvidenceFileTests(P08Database db) : IClassFixture<P08Database>
         Assert.EndsWith(first.Body.GetProperty("documentId").GetString()!.Replace("-", ""), added, StringComparison.Ordinal);
 
         // A replacement line of another job (another equipment's job included) cannot be named; guessed job ids are 404.
-        var motor = await db.Next("SYN-QC02");
-        var qc2 = await db.EquipmentIdAsync("SYN-QC02");
+        var motor = await db.Next("QC02");
+        var qc2 = await db.EquipmentIdAsync("QC02");
         var other = await api.Ok(api.Post($"{A}/jobs", new { equipmentId = qc2, target = new { level = "part", partPositionId = motor.Id }, kind = "replacement", title = "Other job (synthetic)", initialStatus = "current" }));
         var otherDone = await api.Ok(api.Post($"{A}/jobs/{Id(other)}/complete", new { version = Version(other), completedOn = DaysAgo(1), completionNote = "Done (synthetic)", lines = new[] { Line(motor.Id, DaysAgo(1)) } }));
         var foreignLine = otherDone.GetProperty("lines")[0].GetProperty("id").GetString();

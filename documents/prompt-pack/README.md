@@ -15,6 +15,8 @@ Management's eight changes (U1-C63) were confirmed and are implemented in the U1
 
 Complete change matrix and confirmation/initialization/legacy-history rules: [management scope revision](MANAGEMENT_SCOPE_REVISION_20261028.md).
 
+- U2-C05 and U2-C08 use a guarded development register of 67 U1 asset codes and a separate `seed-demo` command for U1 EQ and FAC work data. See [local development](../../docs/LOCAL_DEVELOPMENT.md).
+
 ## Run controls
 
 Read [requirements](APPROVED_REQUIREMENTS.md), [implementation prompts](EQ_MAINTENANCE_IMPLEMENTATION_PROMPT_PACK.md), [acceptance](ACCEPTANCE_CHECKLIST.md), [model guide](MODEL_AND_EFFORT_GUIDE.md) and current project records. One phase per run, after its gates. Bootstrap/Master apply to extracted phases; Resume repeats the confirmation gate.

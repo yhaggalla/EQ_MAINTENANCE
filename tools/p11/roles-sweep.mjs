@@ -15,7 +15,7 @@ let env; const summary = {};
 try {
   env = await startEnv({ tag: 'Roles', portalPort: 5422, hostPort: 5423 });
   summary.database = env.DB; summary.localdbInstance = env.LOCALDB;
-  const seed = await seedStandard(env); const qc = seed.byCode['SYN-QC01'];
+  const seed = await seedStandard(env); const qc = seed.byCode['QC01'];
   const b = await env.browser({ port: 9406, gpu: 'none', width: 1366, height: 768 }); const h = env.helpers(b);
   for (const role of ['admin', 'mgmt', 'eq', 'fac', 'eqfac']) {
     await h.signIn(role, '/'); await h.waitFor("document.querySelector('main h1')", 20000); await b.wait(500);

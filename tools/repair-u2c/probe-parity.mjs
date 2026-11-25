@@ -18,7 +18,7 @@ let cleanup;
 try {
   const { byCode } = await seedStandard(env);
   await seedShowcase(env, byCode);
-  const qc1 = byCode['SYN-QC01'].id, rtg = byCode['SYN-RTG01'].id;
+  const qc1 = byCode['QC01'].id, rtg = byCode['RTG01'].id;
   const b = await env.browser({ port: 9452, gpu: 'swiftshader' });
   const { waitFor, signIn } = env.helpers(b);
   // F2(c) first, on the review's data (few updates): the loop copy must not show the updates twice when they fit the ticker.

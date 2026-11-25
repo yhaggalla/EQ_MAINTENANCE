@@ -64,8 +64,8 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 const actor = { profileId: ME, displayName: 'Test User' };
 const attachment = { id: 'a1', jobId: 'j1', documentId: DOC, fileName: 'report.pdf', contentType: 'application/pdf', byteLength: 2048, sha256: 'ab'.repeat(32), caption: 'Inspection', replacementLineId: null, uploadedBy: actor, uploadedUtc: '2026-11-21T03:00:00Z', state: 'active', removal: null };
 const job = (over: object = {}) => ({
-  id: 'j1', number: 'EQJ-2026-000001', version: 'jv1', equipment: { id: E1, code: 'SYN-QC01', type: 'QC' }, equipmentTypeCode: null,
-  target: { level: 'equipment', mainInstanceId: null, subInstanceId: null, partPositionId: null, breadcrumb: [{ level: 'equipment', id: E1, code: 'SYN-QC01', name: 'SYN-QC01' }] },
+  id: 'j1', number: 'EQJ-2026-000001', version: 'jv1', equipment: { id: E1, code: 'QC01', type: 'QC' }, equipmentTypeCode: null,
+  target: { level: 'equipment', mainInstanceId: null, subInstanceId: null, partPositionId: null, breadcrumb: [{ level: 'equipment', id: E1, code: 'QC01', name: 'QC01' }] },
   kind: 'repair', title: 'Gearbox check', workStatus: 'current', isCancelled: false, priority: null, plannedOn: null, completedOn: null, responsiblePerson: null,
   createdBy: actor, createdUtc: '2026-11-21T03:00:00Z', createdOn: '2026-11-21', updatedUtc: '2026-11-21T03:00:00Z', lineCount: 0, committedLineCount: 0,
   progressPercent: null, progressUpdatedOn: null, progressNote: null, showOnDashboard: true, reopenCount: 0,
@@ -109,8 +109,8 @@ describe('Work evidence on the job record', () => {
 });
 
 const emptyHistory = (over: object = {}) => ({
-  equipmentId: E1, scope: 'equipment', targetId: null, equipment: { id: E1, code: 'SYN-QC01', name: null, type: 'QC', lifecycle: 'active' },
-  target: { level: 'equipment', breadcrumb: [{ level: 'equipment', id: E1, code: 'SYN-QC01', name: 'SYN-QC01' }], isMajorSparePart: false, positionState: null },
+  equipmentId: E1, scope: 'equipment', targetId: null, equipment: { id: E1, code: 'QC01', name: null, type: 'QC', lifecycle: 'active' },
+  target: { level: 'equipment', breadcrumb: [{ level: 'equipment', id: E1, code: 'QC01', name: 'QC01' }], isMajorSparePart: false, positionState: null },
   counts: { openJobs: 0, completedJobs: 0, installationEvents: 0 }, openJobs: [], completedJobs: { items: [], nextCursor: null, total: 0 },
   position: null, installationEvents: null, statusChanges: [], status: null, emptyState: 'noWorkRecorded', ...over,
 });
@@ -120,8 +120,8 @@ describe('Scoped history in EQ Jobs', () => {
     mount(`/eq/jobs/special/history?equipment=${E1}`, client({
       [`/equipment/${E1}/history`]: emptyHistory(),
       [`/equipment/${E1}/documents`]: { available: false, reason: 'noVerifiedModel', family: [], position: [] },
-      '/catalog/selectable': { equipmentId: E1, code: 'SYN-QC01', lifecycle: 'active', mains: [] },
-      '/equipment': { items: [{ id: E1, code: 'SYN-QC01', name: null, type: 'QC', lifecycle: 'active', model: null, commissionedOn: null, status: { current: 'readyForOps', sinceUtc: '2026-11-21T00:00:00Z', currentChangeId: null } }] },
+      '/catalog/selectable': { equipmentId: E1, code: 'QC01', lifecycle: 'active', mains: [] },
+      '/equipment': { items: [{ id: E1, code: 'QC01', name: null, type: 'QC', lifecycle: 'active', model: null, commissionedOn: null, status: { current: 'readyForOps', sinceUtc: '2026-11-21T00:00:00Z', currentChangeId: null } }] },
     }));
     const empty = await screen.findByTestId('history-empty');
     expect(empty.textContent).toContain('No work recorded');
@@ -134,7 +134,7 @@ describe('Scoped history in EQ Jobs', () => {
     mount(`/eq/jobs/special/history?equipment=${E1}`, client({
       [`/equipment/${E1}/history`]: emptyHistory({ equipmentId: '55555555-5555-4555-8555-555555555555' }),
       [`/equipment/${E1}/documents`]: { available: false, reason: 'noVerifiedModel', family: [], position: [] },
-      '/catalog/selectable': { equipmentId: E1, code: 'SYN-QC01', lifecycle: 'active', mains: [] },
+      '/catalog/selectable': { equipmentId: E1, code: 'QC01', lifecycle: 'active', mains: [] },
       '/equipment': { items: [] },
     }));
     expect(await screen.findByText('Loading history for the current selection')).toBeTruthy();

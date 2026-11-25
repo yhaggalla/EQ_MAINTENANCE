@@ -4,7 +4,7 @@
 //   F0 the Fleet heap BEFORE any navigation (3 GC'd samples), F1 the Fleet heap after returning (3 samples), F2 after the TanStack Query
 //   default gcTime (5 min) has evicted the visited equipment queries, plus heap snapshots at F0/F1/F2 aggregated by constructor, with
 //   detached DOM nodes, so a retained viewer/listener/DOM leak would show up by class.
-// Data: seedStandard + the perf driver's 57 extra synthetic equipment and 30 jobs (20 completed) on SYN-QC01/02 (the equipment pages visited).
+// Data: seedStandard + 30 jobs (20 completed) on QC01/02 (the equipment pages visited).
 // Usage: EQ_ARTIFACTS=... EQ_WEBROOT=... EQ_LOCALDB_INSTANCE=<task instance> EQ_CHROME_LOCAL_ONLY=1 node tools/repair-u2b/probe-n2.mjs <out.json>
 import path from 'node:path';
 import { startEnv, seedStandard, writeJson, colomboToday } from '../p11/harness.mjs';
@@ -17,12 +17,7 @@ let env;
 try {
   env = await startEnv({ tag: 'U2BN2', portalPort: 5383, hostPort: 5384 });
   const seed = await seedStandard(env);
-  const qc1 = seed.byCode['SYN-QC01'], qc2 = seed.byCode['SYN-QC02'];
-  const types = await env.need('admin', 'GET', '/equipment-types'); const list = Array.isArray(types) ? types : types.items;
-  for (const [code, count] of [['QC', 9], ['RTG', 39], ['ES', 9]]) for (let i = 1; i <= count; i++) {
-    const isolated = i % 5 === 0;
-    await env.need('admin', 'POST', '/admin/equipment', { code: `SYN-P11-${code}${String(i).padStart(2, '0')}`, name: `Synthetic P11 ${code} ${i}`, equipmentTypeId: list.find((t) => t.code === code).id, initialStatus: isolated ? 'isolated' : 'readyForOps', initialStatusReason: isolated ? 'Synthetic P11 long-term isolation' : null }, 201);
-  }
+  const qc1 = seed.byCode['QC01'], qc2 = seed.byCode['QC02'];
   for (const [n, q] of [qc1, qc2].entries()) for (let j = 0; j < 30; j++) {
     const job = await env.need('eq', 'POST', '/jobs', { equipmentId: q.id, target: { level: 'equipment' }, kind: j % 3 === 0 ? 'project' : 'repair', title: `Synthetic P11 work ${n}-${j}`, description: 'Synthetic profiling record. '.repeat(4), initialStatus: j % 2 ? 'current' : 'pending' }, 201);
     if (j < 20) await env.need('eq', 'POST', `/jobs/${job.id}/complete`, { version: job.version, completedOn: colomboToday(-1 - j), completionNote: 'Synthetic completion', lines: [] });

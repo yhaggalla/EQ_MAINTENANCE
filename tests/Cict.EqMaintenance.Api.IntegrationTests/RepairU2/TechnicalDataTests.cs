@@ -138,7 +138,7 @@ public class TechnicalDataTests(P07Database db) : IClassFixture<P07Database>
             Assert.Equal(JsonValueKind.String, row.GetProperty("effective").GetProperty("condition").ValueKind); // the stated condition is shown
         }
         Assert.True(specItems.Single(i => i.GetProperty("code").GetString() == "gantry-speed").GetProperty("conflict").GetBoolean());
-        var qc = await db.EquipmentIdAsync("SYN-QC01");
+        var qc = await db.EquipmentIdAsync("QC01");
         var panel = await w.Api.Ok(w.Api.Get($"{A}/equipment/{qc}/current-state/technical?scope=equipment"));
         var hoist = panel.GetProperty("parameters").EnumerateArray().Single(p => p.GetProperty("code").GetString() == "hoist-speed-65t");
         Assert.Equal(75m, hoist.GetProperty("value").GetDecimal());
@@ -226,7 +226,7 @@ public class TechnicalDataTests(P07Database db) : IClassFixture<P07Database>
 
         var jobs = await w.Api.Ok(w.Api.Get($"{A}/eq/technical-data"));
         var spec = (await w.Api.Ok(w.Api.Get($"{A}/equipment-models/{model}/parameters"))).GetProperty("items").EnumerateArray().ToList();
-        var qc = await db.EquipmentIdAsync("SYN-QC01");
+        var qc = await db.EquipmentIdAsync("QC01");
         var panel = (await w.Api.Ok(w.Api.Get($"{A}/equipment/{qc}/current-state/technical?scope=equipment"))).GetProperty("parameters").EnumerateArray().ToList();
         foreach (var (code, conflict, obs) in cases)
         {

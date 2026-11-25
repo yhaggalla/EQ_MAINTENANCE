@@ -3,7 +3,7 @@
 //   node tools/p07/work-walkthrough.mjs <outDir>
 //
 // Same task-owned harness as tools/p06/admin-walkthrough.mjs (D-283): AdminCli creates EqMaintenanceDisposable_P07Walk_<run>,
-// migrates, imports the reference data and seeds the synthetic fixture set (SYN-*); a test-only issuer stand-in ("mini Portal",
+// migrates, imports the reference data and seeds the U1 development register; a test-only issuer stand-in ("mini Portal",
 // 127.0.0.1:5386) signs synthetic users in with the shared HttpOnly cookie and proxies /eq-maintenance to the unchanged EQ host
 // (127.0.0.1:5387); headless Chrome (CDP 9346) drives the EQ Jobs screens. API checks run as fetches inside the signed-in page
 // (real cookie, CSRF and Origin). At the end the host stops and the database is dropped. Secrets are never printed or written.
@@ -130,8 +130,8 @@ try {
   summary.scene = { status: scene.status, nodes: scene.nodes, errors: scene.errors.length };
   const fixtures = cli('seed-fixtures');
   summary.fixtures = { outcome: fixtures.outcome, equipment: fixtures.equipment, positions: fixtures.positionsPerEquipment };
-  check('D1', 'Disposable database with the reference imports and the synthetic fixture set (SYN-QC01/02 with 388 confirmed positions each)',
-    mech.referenceMainCount === 16 && scene.status === 'validated' && fixtures.outcome === 'applied' && fixtures.positionsPerEquipment['SYN-QC01'] === 388, summary);
+  check('D1', 'Disposable database with the reference imports and the synthetic fixture set (QC01/02 with 388 confirmed positions each)',
+    mech.referenceMainCount === 16 && scene.status === 'validated' && fixtures.outcome === 'applied' && fixtures.positionsPerEquipment['QC01'] === 388, summary);
 
   // 2-3. mini Portal and host
   await new Promise((r) => portal.listen(PORTAL_PORT, '127.0.0.1', r));
@@ -172,7 +172,7 @@ try {
     await waitFor(`location.pathname.endsWith('/eq/jobs/spare-parts') && document.querySelector('h1')?.textContent==='Spare parts condition'`) &&
     (await b.eval(`[...document.querySelectorAll('nav[aria-label="EQ Jobs parts"] a')].map(a=>a.textContent.trim()).join('|')`)) === 'Spare parts condition|Special/Projects|EQ status|Technical data');
   const equipment = (await api('GET', '/equipment')).body.items;
-  const qc1 = equipment.find((e) => e.code === 'SYN-QC01'), qc2 = equipment.find((e) => e.code === 'SYN-QC02');
+  const qc1 = equipment.find((e) => e.code === 'QC01'), qc2 = equipment.find((e) => e.code === 'QC02');
   const sel = (await api('GET', `/catalog/selectable?equipmentId=${qc1.id}`)).body;
   const allPositions = sel.mains.flatMap((m) => m.subs.flatMap((s) => s.positions.map((p) => ({ ...p, main: m.instanceId, sub: s.instanceId }))));
   const motor = allPositions.find((p) => p.kind === 'serialized');
@@ -251,7 +251,7 @@ try {
   // ---------------------------------------------------------------- EQ status (UI)
   await b.goto(`${ORIGIN}/eq-maintenance/eq/jobs/status`);
   await waitFor(`document.querySelector('[data-testid=status-board]')`);
-  await b.clickIn('tr', 'SYN-QC01', 'Update status');
+  await b.clickIn('tr', 'QC01', 'Update status');
   const noPreselect = await b.eval(`[...document.querySelectorAll('input[name=new-status]')].every(x=>!x.checked)`);
   await b.eval(`document.querySelector('input[name=new-status][value=isolated]').click()`); await b.wait(150);
   const saveDisabled = await b.eval(`[...document.querySelectorAll('button')].find(x=>x.textContent==='Save status').disabled`);
@@ -260,10 +260,10 @@ try {
   await setLabelled('Related special job (optional)', jobId);
   await shot('05-status-form');
   await b.clickText('button', 'Save status');
-  check('B5', 'Status form has no preselected value and needs a reason for Isolated; SYN-QC01 is set Isolated with the related job',
-    noPreselect && saveDisabled && await waitFor(`[...document.querySelectorAll('[data-testid=status-board] tr')].some(r=>r.textContent.includes('SYN-QC01') && r.textContent.includes('Isolated') && r.textContent.includes('awaiting load test'))`));
+  check('B5', 'Status form has no preselected value and needs a reason for Isolated; QC01 is set Isolated with the related job',
+    noPreselect && saveDisabled && await waitFor(`[...document.querySelectorAll('[data-testid=status-board] tr')].some(r=>r.textContent.includes('QC01') && r.textContent.includes('Isolated') && r.textContent.includes('awaiting load test'))`));
   await b.clickText('summary', 'Status history');
-  check('B6', 'Status history shows the manual change with actor and reason above the initialization event', await waitFor(`[...document.querySelectorAll('[data-testid=status-history] tbody tr')].filter(r=>r.textContent.includes('SYN-QC01')).length === 2`) && (await text()).includes('First:'));
+  check('B6', 'Status history shows the manual change with actor and reason above the initialization event', await waitFor(`[...document.querySelectorAll('[data-testid=status-history] tbody tr')].filter(r=>r.textContent.includes('QC01')).length === 2`) && (await text()).includes('First:'));
   await shot('06-status-history');
   const st = (await api('GET', `/equipment/${qc1.id}/status-history`)).body.status;
   const job4 = (await api('POST', '/jobs', { equipmentId: qc1.id, target: { level: 'equipment' }, kind: 'repair', title: 'Repair while isolated (synthetic API)', initialStatus: 'current' })).body;
@@ -271,7 +271,7 @@ try {
   const job5 = (await api('POST', '/jobs', { equipmentId: qc1.id, target: { level: 'equipment' }, kind: 'repair', title: 'To cancel (synthetic API)', initialStatus: 'pending' })).body;
   const cancel5 = await api('POST', `/jobs/${job5.id}/cancel`, { version: job5.version, reason: 'Not needed (synthetic)' });
   const st2 = (await api('GET', `/equipment/${qc1.id}/status-history`)).body.status;
-  w('W6', 'Completing and cancelling jobs leaves SYN-QC01 Isolated with the same status event (no job-driven change)', cancel5, cancel5.status === 200 && st2.current === 'isolated' && st2.currentChangeId === st.currentChangeId);
+  w('W6', 'Completing and cancelling jobs leaves QC01 Isolated with the same status event (no job-driven change)', cancel5, cancel5.status === 200 && st2.current === 'isolated' && st2.currentChangeId === st.currentChangeId);
   const qc2Status = (await api('GET', `/equipment/${qc2.id}/status-history`)).body.status;
   const wrongJob = await api('POST', `/equipment/${qc2.id}/status`, { status: qc2Status.current === 'isolated' ? 'readyForOps' : 'isolated', reason: 'Wrong related job probe', relatedJobId: job4.id, expectedCurrentStatusChangeId: qc2Status.currentChangeId });
   w('W7', 'A related job of another equipment item is refused (422 validation_failed relatedJobId)', wrongJob, wrongJob.status === 422 && !!wrongJob.body?.errors?.relatedJobId);

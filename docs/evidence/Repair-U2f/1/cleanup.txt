@@ -1,0 +1,5 @@
+Dropped the direct seed database and verified zero user databases remained on EqU2f1Repair.
+Stopped and deleted the task LocalDB instance.
+Removed the direct seed protected store. The seeded browser and walkthrough drivers reported cleanup for their own stores.
+No listeners on the task ports: 5386, 5387, 9346, 5396, 5397, 9356, 5406, 5407, 9366, 5416, 5417, 9376, 9377, 9378, 5461, 5462, 5463, 9461
+Application build outputs went under tmp/repair-u2f-1/out.

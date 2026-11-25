@@ -200,7 +200,7 @@ export function EquipmentDetailPage() {
       <h1 id="eqd-title">{e.code} <StatusBadge status={e.status.current} /> {e.lifecycle === 'retired' ? <Pill tone="muted">retired</Pill> : null}</h1>
       <p className="muted">
         {e.type.name}. Status since {colombo(e.status.sinceUtc)}{e.status.changedBy ? ` by ${e.status.changedBy.displayName}` : ''}{e.status.reason ? ` - ${e.status.reason}` : ''}.
-        {e.dataOrigin === 'developmentFixture' ? ' Synthetic development fixture.' : ''}
+        {e.dataOrigin === 'developmentFixture' ? ' Development fixture.' : ''}
       </p>
       <EquipmentDetails e={e} />
       <Lifecycle e={e} />

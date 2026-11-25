@@ -46,7 +46,8 @@ public sealed class UserProfileProvisioner(EqDbContext db, IClock clock) : IUser
         });
     }
 
-    private async Task<ProvisioningResult> ConvergeCoreAsync(DesiredProfile desired, string correlationId, CancellationToken ct)
+    // Also used by the guarded development seed, which owns the transaction for all replayed records.
+    internal async Task<ProvisioningResult> ConvergeCoreAsync(DesiredProfile desired, string correlationId, CancellationToken ct)
     {
         var now = clock.UtcNow;
         var profile = await db.UserProfiles.Include(p => p.Roles).SingleOrDefaultAsync(p => p.PortalSubjectId == desired.SubjectId, ct);

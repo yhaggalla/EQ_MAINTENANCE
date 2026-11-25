@@ -93,7 +93,7 @@ export async function checkWorkbook({ b, h, check, qc1, qc2, hierarchy, map1 }) 
     const fits = await h.fits();
     const hasWriterAction = (await h.text()).includes('Add special job');
     check(`AM09-GROUP-${device}`, 'Selecting a workbook subassembly updates the URL, breadcrumb and bound highlights; Management has no Jobs link or writer action (D-357)',
-      groupUrl === group && crumbs.join('|') === 'SYN-QC01|Trolley|Trolley|Trolley wheel'
+      groupUrl === group && crumbs.join('|') === 'QC01|Trolley|Trolley|Trolley wheel'
       && highlighted && mgmtLinks.length === 0
       && !hasWriterAction && fits, { selectedKeys, crumbs, mgmtLinks, groupUrl, hasWriterAction, fits });
     await b.eval("document.querySelector('.mechanism-drawer .mech-tree')?.scrollTo?.(0,0); window.scrollTo(0,0)");
@@ -137,20 +137,23 @@ export async function checkWorkbook({ b, h, check, qc1, qc2, hierarchy, map1 }) 
     await search(a.name);
 
     await b.clickText('.technical-components button', a.name);
-    await h.waitFor(`new URL(location.href).searchParams.get('part') === ${JSON.stringify(a.positionId)} && document.querySelector('#current-state input, .current-panel input[type=search]')`);
+    const partRoute = `new URL(location.href).searchParams.get('part') === ${JSON.stringify(a.positionId)}`;
+    const returnedToSpare = await h.waitFor(`${partRoute} && document.querySelector('.current-tabs [aria-selected=true]')?.textContent.trim() === 'Spare part status'`);
     const partPath = new URLSearchParams(await h.search());
-    const returnedToSpare = (await counts()).active === 'Spare part status';
+    if (device === 'phone' && !await b.eval("!!document.querySelector('.side-panel.open')"))
+      await b.click('button.drawer-btns[aria-controls=equipment-details]');
+    const partPanelOpen = device !== 'phone' || await h.waitFor("document.querySelector('.side-panel.open')");
     await b.clickText('button[role=tab]', 'Technical');
-    await h.waitFor("document.querySelector('#current-state').innerText.includes('R04-WHEEL-ALPHA')");
-    const partPanelOpen = device !== 'phone' || await b.eval("!!document.querySelector('.side-panel.open') || (document.querySelector('button.drawer-btns[aria-controls=equipment-details]')?.click(), true)");
-    const partSelected = partPanelOpen && partPath.get('part') === a.positionId && !partPath.has('grp') && (await h.probe('p.selected()')).join() === a.key && (await panelText()).includes('R04-WHEEL-ALPHA');
+    const partDataReady = await h.waitFor(`globalThis.__EQ_QC_DIAG__?.probe?.selected()?.join() === ${JSON.stringify(a.key)} &&
+      document.querySelector('#current-state')?.innerText.includes('R04-WHEEL-ALPHA')`);
+    const partSelected = partPanelOpen && partPath.get('part') === a.positionId && !partPath.has('grp') && partDataReady;
     // The exact-history link for the part, read as EQ Team on the Spare part status tab (Management has none, D-357).
     await h.signIn('eq', `/eq/equipment/${qc1}?part=${a.positionId}&panel=spare-parts`); await h.ready();
     await h.waitFor("[...document.querySelectorAll('.current-panel a')].some(a=>a.textContent.trim()==='Open in Jobs')");
     const partLink = (await jobsLinks())[0] ?? '';
     check(`AM09-PART-${device}`, 'Group drill-down selects the installed position and routes to exact Jobs history',
       partSelected && partLink.includes(`scope=part&target=${a.positionId}`) && returnedToSpare,
-      { url: partPath.toString(), partLink, returnedToSpare });
+      { url: partPath.toString(), partLink, returnedToSpare, partPanelOpen, partDataReady });
     await h.signIn('mgmt', groupPath);
     await h.waitFor(`document.querySelector('.equipment-record-view')?.dataset.targetId===${JSON.stringify(group)}`);
     await showTree();

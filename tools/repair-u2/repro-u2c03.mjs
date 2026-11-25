@@ -38,14 +38,14 @@ for (const user of ['admin', 'eq', 'mgmt', 'fac', 'eqfac']) {
       if (mode === 'old') {
         await clickRadio(scope === 'type' ? 'All active equipment of one type' : 'One equipment item'); await b.wait(300);
         if (scope === 'type') r[`${scope}Type`] = await setSelect(byLabel('Equipment type'), 'QC');
-        else r[`${scope}Eq`] = await setSelect(byLabel('Equipment'), 'SYN-QC01');
+        else r[`${scope}Eq`] = await setSelect(byLabel('Equipment'), 'QC01');
         await b.wait(300);
         r[`${scope}Kind`] = await setSelect(byLabel('Kind'), 'Project'); await b.wait(400);
         await setInput(byLabel('Title', 'input'), title); await b.wait(400);
         r[`${scope}Submit`] = await clickButton('Create job');
       } else {
         r[`${scope}Type`] = await setSelect(byLabel('EQ type'), 'QC'); await b.wait(400);
-        r[`${scope}Eq`] = await setSelect(byLabel('Equipment'), scope === 'type' ? 'All QC equipment' : 'SYN-QC01'); await b.wait(400);
+        r[`${scope}Eq`] = await setSelect(byLabel('Equipment'), scope === 'type' ? 'All QC equipment' : 'QC01'); await b.wait(400);
         r[`${scope}Kind`] = await clickRadio('Project'); await b.wait(400);
         await setInput(byLabel('Title', 'input'), title); await b.wait(400);
         r[`${scope}Submit`] = await clickButton('Create job');
@@ -65,6 +65,6 @@ await b.close();
 fs.writeFileSync(outFile, JSON.stringify({ origin: '(task-owned harness)', mode, results }, null, 2));
 const ok = results.every(r => r.path.endsWith('/eq/jobs/special') && (['admin', 'eq', 'eqfac'].includes(r.user)
   ? r.addOffered && r.typeCreated?.length === 1 && r.typeCreated[0].type === 'QC' && !r.typeCreated[0].equipment
-    && r.oneCreated?.length === 1 && r.oneCreated[0].equipment === 'SYN-QC01'
+    && r.oneCreated?.length === 1 && r.oneCreated[0].equipment === 'QC01'
   : !r.addOffered && r.directPost?.status === 403));
 if (!ok) process.exitCode = 1;

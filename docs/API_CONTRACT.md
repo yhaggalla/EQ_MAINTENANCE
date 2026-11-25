@@ -1,5 +1,9 @@
 # API contract
 
+The disposable `seed-fixtures` and `seed-demo` commands are AdminCli operations (DATA_CONTRACT s12). They use
+the existing application services. HTTP endpoints and permissions retain their current contracts. Status reads and exports
+display the former fixture initializer's boilerplate as "Isolated for development testing". The stored event keeps its original reason.
+
 ## Current management scope 28 October 2026
 
 **U1-C63 / SOW V2 revision 7 / prompt pack 2.3: documentation only; implementation awaits the user's confirmation. U1 remains IN PROGRESS / NOT COMPLETE / NOT APPROVED; P04/P05 Not started.** Read `docs/MANAGEMENT_SCOPE_REVISION_20261028.md` for all eight outcomes. This section and the revision-7 contracts supersede conflicting earlier descriptions throughout this file. Earlier dated reviews/addenda/evidence describe their snapshots and do not validate the new scope.

@@ -16,21 +16,21 @@ public sealed class FleetReadTests(P07Database db) : IClassFixture<P07Database>
     public async Task Counts_are_equipment_based_status_filters_leave_base_and_overdue_counts_positions()
     {
         db.RequireDb(); var w = await Work.StartAsync(db, role: EqRoles.Admin); using var factory = w.Factory;
-        var id = await db.EquipmentIdAsync("SYN-QC01");
-        var baseline = await w.Api.Ok(w.Api.Get(A + "/fleet?type=QC&q=SYN-QC"));
+        var id = await db.EquipmentIdAsync("QC01");
+        var baseline = await w.Api.Ok(w.Api.Get(A + "/fleet?type=QC&q=QC"));
         var initial = baseline.GetProperty("totals").GetProperty("all").GetInt32();
         for (var i = 0; i < 3; i++) await w.CreateJobAsync(id, "repair");
-        var ps = new[] { await db.Next("SYN-QC01"), await db.Next("SYN-QC01") };
+        var ps = new[] { await db.Next("QC01"), await db.Next("QC01") };
         foreach (var p in ps) await w.Api.Ok(w.Api.Post($"{A}/equipment/{id}/spare-parts", new { positionId = p.Id, sparePartTypeId = db.SpareTypeId, expectedLifeMonthsOverride = 12, condition = "replaced", replacedOn = "2020-01-01", itemDescription = "P09 synthetic overdue motor" }));
         var job = await w.CreateJobAsync(id);
         var lines = new List<object>(); foreach (var p in ps) lines.Add(Work.Line(p.Id, Work.DaysAgo(3), await w.CurrentInstallationAsync(id, p.Id)));
         await w.CompletedAsync(job, Work.DaysAgo(3), lines.ToArray());
         // Replacement updates the same register rows, then use original old dates on two different positions for overdue population.
-        foreach (var p in new[] { await db.Next("SYN-QC01"), await db.Next("SYN-QC01") }) await w.Api.Ok(w.Api.Post($"{A}/equipment/{id}/spare-parts", new { positionId = p.Id, sparePartTypeId = db.SpareTypeId, expectedLifeMonthsOverride = 12, condition = "replaced", replacedOn = "2020-01-01", itemDescription = "P09 synthetic overdue motor" }));
-        var fleet = await w.Api.Ok(w.Api.Get(A + "/fleet?type=QC&q=SYN-QC&status=isolated"));
+        foreach (var p in new[] { await db.Next("QC01"), await db.Next("QC01") }) await w.Api.Ok(w.Api.Post($"{A}/equipment/{id}/spare-parts", new { positionId = p.Id, sparePartTypeId = db.SpareTypeId, expectedLifeMonthsOverride = 12, condition = "replaced", replacedOn = "2020-01-01", itemDescription = "P09 synthetic overdue motor" }));
+        var fleet = await w.Api.Ok(w.Api.Get(A + "/fleet?type=QC&q=QC&status=isolated"));
         var totals = fleet.GetProperty("totals"); Assert.Equal(initial, totals.GetProperty("all").GetInt32());
         Assert.Equal(initial, totals.GetProperty("readyForOps").GetInt32() + totals.GetProperty("isolated").GetInt32());
-        var overdue = await w.Api.Ok(w.Api.Get(A + "/fleet?type=QC&q=SYN-QC&flag=overdue"));
+        var overdue = await w.Api.Ok(w.Api.Get(A + "/fleet?type=QC&q=QC&flag=overdue"));
         Assert.Equal(2, overdue.GetProperty("totals").GetProperty("sparePartsOverdue").GetInt32());
         var item = overdue.GetProperty("groups")[0].GetProperty("items").EnumerateArray().Single();
         Assert.Equal(id, item.GetProperty("id").GetGuid()); Assert.Equal(2, item.GetProperty("overdueParts").GetInt32());
@@ -41,7 +41,7 @@ public sealed class FleetReadTests(P07Database db) : IClassFixture<P07Database>
     public async Task Hierarchy_and_current_state_keep_identity_and_allowlists_even_with_jobs_access()
     {
         db.RequireDb(); var w = await Work.StartAsync(db); using var factory = w.Factory;
-        var id = await db.EquipmentIdAsync("SYN-QC02"); var p = await db.Next("SYN-QC02");
+        var id = await db.EquipmentIdAsync("QC02"); var p = await db.Next("QC02");
         var job = await w.CreateJobAsync(id, target: new { level = "part", partPositionId = p.Id });
         await w.CompletedAsync(job, Work.DaysAgo(2), Work.Line(p.Id, Work.DaysAgo(2)));
         var hierarchy = await w.Api.Ok(w.Api.Get($"{A}/equipment/{id}/hierarchy"));
@@ -54,7 +54,7 @@ public sealed class FleetReadTests(P07Database db) : IClassFixture<P07Database>
         foreach (var forbidden in new[] { "progress", "description", "completionNote", "corrections", "attachments", "completedBy", "lines" }) Assert.False(projected.TryGetProperty(forbidden, out _), forbidden);
         var tech = await w.Api.Ok(w.Api.Get($"{A}/equipment/{id}/current-state/technical?scope=part&targetId={p.Id}"));
         Assert.Single(tech.GetProperty("currentInstallations").EnumerateArray()); Assert.False(tech.TryGetProperty("latestEvent", out _));
-        var foreign = await db.SameKeyOn("SYN-QC01", p.Key);
+        var foreign = await db.SameKeyOn("QC01", p.Key);
         var denied = await w.Api.Get($"{A}/equipment/{id}/current-state/technical?scope=part&targetId={foreign.Id}");
         Assert.Equal(HttpStatusCode.UnprocessableEntity, denied.Status); Assert.Equal("target_not_in_equipment", P06.Api.Code(denied.Body));
     }
@@ -78,7 +78,7 @@ public sealed class FleetReadTests(P07Database db) : IClassFixture<P07Database>
     }
 
     [Theory]
-    [InlineData("SYN-RTG01")][InlineData("SYN-ES01")][InlineData("SYN-QC03")]
+    [InlineData("RTG01")][InlineData("ES01")][InlineData("QC03")]
     public async Task Unverified_models_and_stage_one_types_are_honest_record_fallbacks(string code)
     {
         db.RequireDb(); var w = await Work.StartAsync(db); using var factory = w.Factory;

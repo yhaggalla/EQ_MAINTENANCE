@@ -195,9 +195,9 @@ public sealed class SceneViewerTests(P10Database db) : IClassFixture<P10Database
         var management = await db.AddUserAsync(EqRoles.Management);
         var team = await db.AddUserAsync(EqRoles.EqTeam);
         var writer = new Work(db, host, new HttpApi(host.CreateClient(), team));
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
-        var qc2 = await db.EquipmentIdAsync("SYN-QC02");
-        var rtg = await db.EquipmentIdAsync("SYN-RTG01");
+        var qc1 = await db.EquipmentIdAsync("QC01");
+        var qc2 = await db.EquipmentIdAsync("QC02");
+        var rtg = await db.EquipmentIdAsync("RTG01");
         const string groupId = "s-trolley-trolley-trolley-wheel";
         const string key = "trolley.wheel.ls-b.1";
         static IEnumerable<JsonElement> Leaves(JsonElement branch) =>
@@ -316,8 +316,8 @@ public sealed class SceneViewerTests(P10Database db) : IClassFixture<P10Database
         var (host, admin) = await StartAsync();
         using var hostScope = host;
         var versionId = await SceneTest.VersionIdAsync(admin);
-        var qc1 = (await db.EquipmentIdAsync("SYN-QC01")).ToString();
-        var qc2 = (await db.EquipmentIdAsync("SYN-QC02")).ToString();
+        var qc1 = (await db.EquipmentIdAsync("QC01")).ToString();
+        var qc2 = (await db.EquipmentIdAsync("QC02")).ToString();
         foreach (var id in new[] { qc1, qc2 })
         {
             var current = await admin.Get($"{A}/equipment/{id}/scene");
@@ -344,9 +344,9 @@ public sealed class SceneViewerTests(P10Database db) : IClassFixture<P10Database
 
         // VIS07: RTG/ES and QCs without a verified model or without an active binding are never given a QC model.
         async Task<string> Reason(string code) => (await admin.Ok(admin.Get($"{A}/equipment/{await db.EquipmentIdAsync(code)}/scene", team))).GetProperty("reason").GetString()!;
-        Assert.Equal("notAvailableStage1", await Reason("SYN-RTG01"));
-        Assert.Equal("notAvailableStage1", await Reason("SYN-ES01"));
-        Assert.Equal("noVerifiedModel", await Reason("SYN-QC03"));
+        Assert.Equal("notAvailableStage1", await Reason("RTG01"));
+        Assert.Equal("notAvailableStage1", await Reason("ES01"));
+        Assert.Equal("noVerifiedModel", await Reason("QC03"));
         var family = await admin.FamilyAsync();
         var fresh = await admin.CreateEquipmentAsync("SYN-P10-UNBOUND");
         await admin.AssociateAndInstantiateAsync(fresh, family);
@@ -366,11 +366,11 @@ public sealed class SceneViewerTests(P10Database db) : IClassFixture<P10Database
         var (host, admin) = await StartAsync();
         using var hostScope = host;
         var versionId = await SceneTest.VersionIdAsync(admin);
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01"); var qc2 = await db.EquipmentIdAsync("SYN-QC02");
+        var qc1 = await db.EquipmentIdAsync("QC01"); var qc2 = await db.EquipmentIdAsync("QC02");
         foreach (var id in new[] { qc1, qc2 })
             if (!(await admin.Ok(admin.Get($"{A}/equipment/{id}/scene"))).GetProperty("available").GetBoolean()) await SceneTest.BindAsync(admin, id.ToString(), versionId);
         var before = await admin.Ok(admin.Get($"{A}/equipment/{qc1}/scene"));
-        var p = await db.Next("SYN-QC01");
+        var p = await db.Next("QC01");
         var team = await db.AddUserAsync(EqRoles.EqTeam);
         var w = new Work(db, host, new HttpApi(host.CreateClient(), team));
         var job = await w.CreateJobAsync(qc1, target: new { level = "part", partPositionId = p.Id }, title: "P10 synthetic motor replacement");

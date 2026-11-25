@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { launch } from '../p03/cdp.mjs';
 const [origin, out] = process.argv.slice(2);
 const env = JSON.parse(fs.readFileSync('tmp/repair-u2/state/u2-env.json', 'utf8'));
-const qc = env.byCode['SYN-QC01'];
+const qc = env.byCode['QC01'];
 const b = await launch({ port: 9397, gpu: 'swiftshader' });
 await b.viewport(1920, 1080);
 const ready = async () => { for (let i = 0; i < 120; i++) { if (await b.eval("document.querySelector('.unified-qc')?.dataset.qcPhase === 'ready'")) return true; await b.wait(250); } return false; };

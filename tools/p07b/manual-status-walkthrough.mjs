@@ -3,7 +3,7 @@
 //   node tools/p07b/manual-status-walkthrough.mjs <outDir>
 //
 // Same task-owned harness as tools/p06/admin-walkthrough.mjs (D-283): AdminCli creates EqMaintenanceDisposable_P07BWalk_<run>,
-// migrates, imports the reference data and seeds the synthetic fixture set (SYN-*); a test-only issuer stand-in ("mini Portal",
+// migrates, imports the reference data and seeds the U1 development register; a test-only issuer stand-in ("mini Portal",
 // 127.0.0.1:5386) signs synthetic users in with the shared HttpOnly cookie and proxies /eq-maintenance to the unchanged EQ host
 // (127.0.0.1:5387); headless Chrome (CDP 9346) drives the EQ Jobs screens. API checks run as fetches inside the signed-in page
 // (real cookie, CSRF and Origin). At the end the host stops and the database is dropped. Secrets are never printed or written.
@@ -130,8 +130,8 @@ try {
   summary.scene = { status: scene.status, nodes: scene.nodes, errors: scene.errors.length };
   const fixtures = cli('seed-fixtures');
   summary.fixtures = { outcome: fixtures.outcome, equipment: fixtures.equipment, positions: fixtures.positionsPerEquipment };
-  check('D1', 'Disposable database with the reference imports and the synthetic fixture set (SYN-QC01/02 with 388 confirmed positions each)',
-    mech.referenceMainCount === 16 && scene.status === 'validated' && fixtures.outcome === 'applied' && fixtures.positionsPerEquipment['SYN-QC01'] === 388, summary);
+  check('D1', 'Disposable database with the reference imports and the synthetic fixture set (QC01/02 with 388 confirmed positions each)',
+    mech.referenceMainCount === 16 && scene.status === 'validated' && fixtures.outcome === 'applied' && fixtures.positionsPerEquipment['QC01'] === 388, summary);
 
   // 2-3. mini Portal and host
   await new Promise((r) => portal.listen(PORTAL_PORT, '127.0.0.1', r));
@@ -172,18 +172,18 @@ try {
     await waitFor(`document.querySelector('[data-testid=status-board]')`) &&
     (await b.eval(`[...document.querySelectorAll('nav[aria-label="EQ Jobs parts"] a')].map(a=>a.textContent).join('|')`)) === 'Spare parts condition|Special/Projects|EQ status|Technical data');
   const equipment = (await api('GET', '/equipment')).body.items;
-  const qc1 = equipment.find(e => e.code === 'SYN-QC01'), qc2 = equipment.find(e => e.code === 'SYN-QC02');
+  const qc1 = equipment.find(e => e.code === 'QC01'), qc2 = equipment.find(e => e.code === 'QC02');
   const history = async id => (await api('GET', `/equipment/${id}/status-history`)).body;
   const initial1 = await history(qc1.id), initial2 = await history(qc2.id);
-  await b.clickIn('tr', 'SYN-QC01', 'Update status');
+  await b.clickIn('tr', 'QC01', 'Update status');
   check('B2', 'Manual form has no preselected status', !(await b.eval(`!!document.querySelector('input[name="new-status"]:checked')`)));
   await b.click('input[name="new-status"][value=isolated]');
   await setLabelled('Reason for Isolated (required)', 'Do not carry this QC01 reason into QC02');
   await b.clickText('dialog[open] button', 'Cancel');
-  await b.clickIn('tr', 'SYN-QC02', 'Update status');
+  await b.clickIn('tr', 'QC02', 'Update status');
   check('B3', 'Switching equipment clears the status choice and reason', await b.eval(`!document.querySelector('input[name="new-status"]:checked') && document.querySelector('dialog[open] textarea').value === ''`));
   await b.clickText('dialog[open] button', 'Cancel');
-  await b.clickIn('tr', 'SYN-QC01', 'Update status');
+  await b.clickIn('tr', 'QC01', 'Update status');
   await b.click('input[name="new-status"][value=isolated]');
   check('B4', 'Isolated cannot be saved without a reason', await b.eval(`document.querySelector('dialog[open] .dlg-foot button.primary').disabled`));
   await setLabelled('Reason for Isolated (required)', 'P07B synthetic inspection isolation');

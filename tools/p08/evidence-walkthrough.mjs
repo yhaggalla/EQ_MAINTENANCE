@@ -4,7 +4,7 @@
 //   node tools/p08/evidence-walkthrough.mjs <outDir>
 //
 // Same task-owned harness as tools/p07/work-walkthrough.mjs (D-283): AdminCli creates EqMaintenanceDisposable_P08Walk_<run>,
-// migrates, imports the reference data, seeds the synthetic fixture set (SYN-*) and runs import-drawings over the supplied
+// migrates, imports the reference data, seeds the U1 development register and runs import-drawings over the supplied
 // "Drawings and manuals" folder (read only) into a temporary protected-storage root outside the repository; a test-only issuer
 // stand-in ("mini Portal", 127.0.0.1:5386) signs synthetic users in with the shared HttpOnly cookie and proxies /eq-maintenance to
 // the unchanged EQ host (127.0.0.1:5387); headless Chrome (CDP 9346) drives the job record, evidence upload, file preview and the
@@ -139,8 +139,8 @@ try {
   summary.scene = { status: scene.status, nodes: scene.nodes, errors: scene.errors.length };
   const fixtures = cli('seed-fixtures');
   summary.fixtures = { outcome: fixtures.outcome, equipment: fixtures.equipment, positions: fixtures.positionsPerEquipment };
-  check('D1', 'Disposable database with the reference imports and the synthetic fixture set (SYN-QC01/02 with 388 confirmed positions each)',
-    mech.referenceMainCount === 16 && scene.status === 'validated' && fixtures.outcome === 'applied' && fixtures.positionsPerEquipment['SYN-QC01'] === 388, summary);
+  check('D1', 'Disposable database with the reference imports and the synthetic fixture set (QC01/02 with 388 confirmed positions each)',
+    mech.referenceMainCount === 16 && scene.status === 'validated' && fixtures.outcome === 'applied' && fixtures.positionsPerEquipment['QC01'] === 388, summary);
   // P08: controlled import of the supplied reference set into protected storage (the supplied folder is only read).
   fs.mkdirSync(storage, { recursive: true });
   const supplied = path.join(root, 'Drawings and manuals');
@@ -207,11 +207,11 @@ try {
   const raw = (url, init = '{}') => b.eval(`(async()=>{const r=await fetch(${JSON.stringify(url)},${init});const t=await r.text();return {status:r.status,type:r.headers.get('content-type'),range:r.headers.get('content-range'),cache:r.headers.get('cache-control'),nosniff:r.headers.get('x-content-type-options'),head:t.slice(0,5),length:t.length,code:(()=>{try{return JSON.parse(t).code}catch{return null}})()}})()`);
   const PDF = `'%PDF-1.4\\n% P08 synthetic walkthrough evidence\\n' + 'x'.repeat(4000) + '\\n%%EOF\\n'`;
 
-  // ---------------------------------------------------------------- set-up: two replacements at one exact position of SYN-QC01 (API)
+  // ---------------------------------------------------------------- set-up: two replacements at one exact position of QC01 (API)
   await signIn('p08-eqteam', '/eq/jobs/special');
   await waitFor(`document.querySelector('h1')?.textContent==='Projects / Special'`);
   const equipment = (await api('GET', '/equipment')).body.items;
-  const qc1 = equipment.find((e) => e.code === 'SYN-QC01'), qc2 = equipment.find((e) => e.code === 'SYN-QC02');
+  const qc1 = equipment.find((e) => e.code === 'QC01'), qc2 = equipment.find((e) => e.code === 'QC02');
   const sel = (await api('GET', `/catalog/selectable?equipmentId=${qc1.id}`)).body;
   const positions = sel.mains.flatMap((m) => m.subs.flatMap((s) => s.positions.map((p) => ({ ...p, main: m.instanceId, sub: s.instanceId, subCode: s.code }))));
   const serialized = positions.filter((p) => p.kind === 'serialized');
@@ -222,7 +222,7 @@ try {
   const instA = (await api('GET', `/equipment/${qc1.id}/positions/${brake.id}/installations`)).body.newestOpenInstallationId;
   const jobB = (await api('POST', '/jobs', { equipmentId: qc1.id, target: { level: 'part', partPositionId: brake.id }, kind: 'replacement', title: 'Second brake replacement (synthetic walkthrough)', initialStatus: 'current' })).body;
   const doneB = await api('POST', `/jobs/${jobB.id}/complete`, { version: jobB.version, completedOn: daysAgo(3), completionNote: 'Brake replaced again (synthetic)', lines: [line(brake.id, daysAgo(3), instA, 'SYN-P08-B')] });
-  check('H3', 'Two completed replacements at one exact position of SYN-QC01 (API set-up)', doneA.status === 200 && doneB.status === 200);
+  check('H3', 'Two completed replacements at one exact position of QC01 (API set-up)', doneA.status === 200 && doneB.status === 200);
 
   // ---------------------------------------------------------------- EQ Team attaches evidence in the job record (UI)
   await b.goto(`${ORIGIN}/eq-maintenance/eq/jobs/special/${jobB.id}`);
@@ -288,11 +288,11 @@ try {
   await b.goto(`${ORIGIN}/eq-maintenance/eq/jobs/special/history?equipment=${qc2.id}`);
   await waitFor(`document.querySelector('[data-testid=status-history]')`, 20000);
   const qc2Text = await text();
-  check('B5', 'SYN-QC02 equipment history shows its own manual status history and none of SYN-QC01\'s jobs', !qc2Text.includes(jobA.number) && !qc2Text.includes(jobB.number));
+  check('B5', 'QC02 equipment history shows its own manual status history and none of QC01\'s jobs', !qc2Text.includes(jobA.number) && !qc2Text.includes(jobB.number));
   await shot('06-equipment-history-qc2');
   const qc2Pos = (await api('GET', `/catalog/selectable?equipmentId=${qc2.id}`)).body.mains[0].subs[0].positions[0];
   const foreign = await api('GET', `/equipment/${qc1.id}/history?scope=part&targetId=${qc2Pos.id}`);
-  w('W8', 'A part of another equipment item under SYN-QC01 is refused (422 target_not_in_equipment)', foreign, foreign.status === 422 && foreign.body?.code === 'target_not_in_equipment');
+  w('W8', 'A part of another equipment item under QC01 is refused (422 target_not_in_equipment)', foreign, foreign.status === 422 && foreign.body?.code === 'target_not_in_equipment');
   await b.goto(`${ORIGIN}/eq-maintenance/eq/jobs/special/history?equipment=${qc1.id}&scope=part&target=${untouched.id}`);
   check('B6', 'A part with no work shows No work recorded, with the explicit not-original/not-healthy statement and Installed item unknown',
     await waitFor(`document.querySelector('[data-testid=history-empty]')`, 20000) && (await text()).includes('does not mean the component is original, healthy or never replaced') && (await text()).includes('Installed item unknown'));

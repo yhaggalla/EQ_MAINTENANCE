@@ -1,5 +1,9 @@
 # Test report — EQ & FAC Asset Management (eq-maintenance)
 
+## Repair-U2f-1 local regression evidence · 25 November 2026
+
+Full isolated validation passed with 404 backend tests (277 strict SQL), one optional live-issuer skip, 186 web tests, typecheck, lint, build and bundle guard. The six affected walkthroughs passed 244/244. The seeded Chrome probe passed 23/23 with all seven app screens captured at desktop and phone widths beside U1. U2 remains **NOT APPROVED**. [Report](evidence/Repair-U2f/1/REPORT.md)
+
 Stage 1 local acceptance, P11, 23 November 2026. Candidate: `main` at `cfb8918` plus the uncommitted P11 changes (`docs/evidence/P11/changed-files.txt`). Contract: `documents/prompt-pack/ACCEPTANCE_CHECKLIST.md` (97 permanent cases, pack 2.4 / SOW V2 rev 8). Full detail: [P11 REPORT](evidence/P11/REPORT.md).
 
 **Summary.** Required local behaviour works. Acceptance table (97 permanent cases): PASS 89, BLOCKED 6, NOT RUN 2; 0 FAIL. BLOCKED and NOT RUN rows are wider target-environment, device, manual or release work, and are **not** passed. This report is not independent review, target-environment, production or user acceptance. Next: **U2** (user walkthrough of the minimum demonstration script), then P12.

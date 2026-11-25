@@ -50,7 +50,7 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
                 items = shown.Where(e => e.EquipmentTypeId == t.Id).Select(e => new
                 {
                     id = e.Id, code = e.Code, name = e.Name, lifecycle = e.Lifecycle, dataOrigin = e.DataOrigin,
-                    status = new { current = e.CurrentStatus, sinceUtc = e.CurrentStatusSinceUtc, currentChangeId = e.CurrentStatusChangeId, reason = changes.GetValueOrDefault(e.Id)?.Reason, durationSeconds = (long)Math.Max(0, (now - e.CurrentStatusSinceUtc).TotalSeconds) },
+                    status = new { current = e.CurrentStatus, sinceUtc = e.CurrentStatusSinceUtc, currentChangeId = e.CurrentStatusChangeId, reason = StatusWork.DisplayReason(changes.GetValueOrDefault(e.Id)), durationSeconds = (long)Math.Max(0, (now - e.CurrentStatusSinceUtc).TotalSeconds) },
                     lastActivityUtc = e.LastActivityUtc, overdueParts = overdue.GetValueOrDefault(e.Id),
                     openJobs = new { pending = work.Count(j => (j.EquipmentId == e.Id || (e.Lifecycle == Lifecycles.Active && j.EquipmentTypeCode == t.Code)) && j.WorkStatus == WorkStatuses.Pending), current = work.Count(j => (j.EquipmentId == e.Id || (e.Lifecycle == Lifecycles.Active && j.EquipmentTypeCode == t.Code)) && j.WorkStatus == WorkStatuses.Current) },
                     has3dView = t.Code == "QC" && e.ModelAssociationState == ModelAssociationStates.Verified && bindings.Contains(e.Id),

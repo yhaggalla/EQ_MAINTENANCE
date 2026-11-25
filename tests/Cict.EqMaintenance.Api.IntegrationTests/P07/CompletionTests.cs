@@ -21,10 +21,10 @@ public class CompletionTests(P07Database db) : IClassFixture<P07Database>
         db.RequireDb();
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
-        var qc2 = await db.EquipmentIdAsync("SYN-QC02");
-        var motor = await db.Next("SYN-QC01");
-        var twin = await db.SameKeyOn("SYN-QC02", motor.Key);
+        var qc1 = await db.EquipmentIdAsync("QC01");
+        var qc2 = await db.EquipmentIdAsync("QC02");
+        var motor = await db.Next("QC01");
+        var twin = await db.SameKeyOn("QC02", motor.Key);
         var empty = await w.InstallationsAsync(qc1, motor.Id);
         Assert.Equal("noWorkRecorded", empty.GetProperty("emptyState").GetString());
         Assert.Empty(empty.GetProperty("current").EnumerateArray());
@@ -55,15 +55,15 @@ public class CompletionTests(P07Database db) : IClassFixture<P07Database>
         db.RequireDb();
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
-        var (m1, m2, rope) = (await db.Next("SYN-QC01"), await db.Next("SYN-QC01"), await db.Next("SYN-QC01", PositionKinds.QuantityLot));
+        var qc1 = await db.EquipmentIdAsync("QC01");
+        var (m1, m2, rope) = (await db.Next("QC01"), await db.Next("QC01"), await db.Next("QC01", PositionKinds.QuantityLot));
         var job = await w.CreateJobAsync(qc1, "replacement", title: "Multicomponent replacement (synthetic)");
         var done = await w.CompletedAsync(job, Today, Line(m1.Id, Today), Line(m2.Id, DaysAgo(1)), Line(rope.Id, Today, quantity: 4, uom: rope.Uom));
         Assert.Equal(3, done.GetProperty("committedLineCount").GetInt32());
         Assert.Equal(3, await CountAsync("InstallationEvent", $"ReplacementLineId IN (SELECT Id FROM eq.ReplacementLine WHERE JobId = '{Id(job)}')"));
 
-        var (n1, n2) = (await db.Next("SYN-QC01"), await db.Next("SYN-QC01"));
-        var other = await db.Next("SYN-QC02");
+        var (n1, n2) = (await db.Next("QC01"), await db.Next("QC01"));
+        var other = await db.Next("QC02");
         var bad = await w.CreateJobAsync(qc1, "replacement", title: "Refused line sets (synthetic)");
         var lines0 = await CountAsync("ReplacementLine", "1=1");
         var events0 = await CountAsync("InstallationEvent", "1=1");
@@ -86,7 +86,7 @@ public class CompletionTests(P07Database db) : IClassFixture<P07Database>
 
         // A line outside the job's target subtree, and lines on a repair job.
         var subJob = await w.CreateJobAsync(qc1, "replacement", new { level = "sub", subInstanceId = n1.Sub });
-        var outside = await db.OtherSubAsync("SYN-QC01", n1.Sub);
+        var outside = await db.OtherSubAsync("QC01", n1.Sub);
         var (os, ob, _) = await w.CompleteAsync(subJob, Today, [Line(outside.Id, Today)]);
         Assert.Equal((HttpStatusCode)422, os);
         Assert.Equal("position_outside_job_target", HttpApi.Code(ob));
@@ -102,8 +102,8 @@ public class CompletionTests(P07Database db) : IClassFixture<P07Database>
         db.RequireDb();
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
-        var pos = await db.Next("SYN-QC01");
+        var qc1 = await db.EquipmentIdAsync("QC01");
+        var pos = await db.Next("QC01");
         var job = await w.CreateJobAsync(qc1, "replacement");
         var key = Guid.NewGuid();
         var lines = new[] { Line(pos.Id, Today, item: "Retry-safe item (synthetic)") };
@@ -138,8 +138,8 @@ public class CompletionTests(P07Database db) : IClassFixture<P07Database>
         var faults = new SwitchableFaults();
         var w = await Work.StartAsync(db, faults);
         using var host = w.Factory;
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
-        var pos = await db.Next("SYN-QC01");
+        var qc1 = await db.EquipmentIdAsync("QC01");
+        var pos = await db.Next("QC01");
         // Designate the position as a major spare part (EQ Team "Add spare part", keep nothing recorded yet -> original baseline).
         await w.Api.Ok(w.Api.Post($"{A}/equipment/{qc1}/spare-parts", new { positionId = pos.Id, sparePartTypeId = db.SpareTypeId, expectedLifeMonthsOverride = (int?)null, condition = "original", itemDescription = "Original motor (synthetic)" }));
         var history0 = await CountAsync("SparePartConditionHistory", $"PartPositionId = '{pos.Id}'");
@@ -186,8 +186,8 @@ public class CompletionTests(P07Database db) : IClassFixture<P07Database>
         db.RequireDb();
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
-        var rope = await db.Next("SYN-QC01", PositionKinds.QuantityLot);
+        var qc1 = await db.EquipmentIdAsync("QC01");
+        var rope = await db.Next("QC01", PositionKinds.QuantityLot);
         await db.ExecAsync("UPDATE eq.PartPosition SET NominalQuantity = 4 WHERE Id = {0}", rope.Id); // test setup: a known nominal of 4 (illustrative, not a drawing fact)
 
         var a = await w.CreateJobAsync(qc1, "replacement", title: "Full rope set (synthetic)");
@@ -215,7 +215,7 @@ public class CompletionTests(P07Database db) : IClassFixture<P07Database>
         await Refused("quantity_invalid", Line(rope.Id, Today, lotA, quantity: 2, uom: rope.Uom, mode: "partial", removedQuantity: 1)); // 3 + 1 - 1 + 2 = 5 > 4
         await Refused("quantity_invalid", Line(rope.Id, Today, lotA, quantity: 1, uom: rope.Uom, mode: "partial", removedQuantity: 4)); // more than the lot holds
         await Refused("quantity_invalid", Line(rope.Id, Today, newest, quantity: 4, uom: "ea"));
-        var motor = await db.Next("SYN-QC01");
+        var motor = await db.Next("QC01");
         await Refused("quantity_invalid", Line(motor.Id, Today, quantity: 2));
         await Refused("quantity_invalid", Line(motor.Id, Today, mode: "partial", removedQuantity: 1));
         // R01 N1: a full replacement of a multi-lot position names the newest open lot; a stale view (older lot) is refused.
@@ -236,8 +236,8 @@ public class CompletionTests(P07Database db) : IClassFixture<P07Database>
         db.RequireDb();
         var w = await Work.StartAsync(db);
         using var host = w.Factory;
-        var qc1 = await db.EquipmentIdAsync("SYN-QC01");
-        var pos = await db.Next("SYN-QC01");
+        var qc1 = await db.EquipmentIdAsync("QC01");
+        var pos = await db.Next("QC01");
         var first = await w.CreateJobAsync(qc1, "replacement");
         var second = await w.CreateJobAsync(qc1, "replacement");
         await w.CompletedAsync(first, DaysAgo(2), Line(pos.Id, DaysAgo(2), item: "Installed first (synthetic)"));

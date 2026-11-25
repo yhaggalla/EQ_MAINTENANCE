@@ -452,7 +452,7 @@ Implement Admin APIs/UI for equipment types/models, equipment, applicability, ma
 
 Import drawing-family parameter observations only as unassigned model-reference data. Admin explicitly associates a validated model/template to an equipment item. Require explicit initial Ready for OPS or Isolated without inferring a value; preserve the 46/45.5 gantry-speed conflict and label 63 m as total lift. Do not seed public website fleet counts or infer real equipment codes.
 
-Populate a separate development/test fixture set with conspicuously synthetic QCs, RTG and ES, including two QCs sharing geometry but with distinct position IDs. Keep example status and history out of normal reference imports and release migrations.
+For the separate development/test seed, follow U2-C05 (D-385): the 67-member U1 register uses QC01-QC14, RTG01-RTG46 and ES01-ES07 as codes and names, with `developmentFixture` origin and two QCs sharing geometry with distinct position IDs. U2-C08 (D-389) adds a separate disposable-only `seed-demo` through application workflows. Keep example status and history out of normal reference imports and release migrations.
 
 Test taxonomy import/retry, deactivation, applicability, duplicate codes, forged cross-equipment parent IDs, preserving existing instances after template updates, source-conflict display, reserved-code rejection and Admin-only writes. Exercise the Admin screens against the real disposable SQL Server database.
 

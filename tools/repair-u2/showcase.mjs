@@ -2,7 +2,7 @@
 // show populated EQ Jobs and crane panels: registered spare parts, special jobs in every column and one type-wide Project.
 // Every record is created by the normal authorized endpoints on a task-owned disposable database.
 export async function seedShowcase(env, byCode) {
-  const qc1 = byCode['SYN-QC01'], qc2 = byCode['SYN-QC02'];
+  const qc1 = byCode['QC01'], qc2 = byCode['QC02'];
   // Spare-part types are an Admin setting; a fresh disposable database has none.
   for (const [code, name, life] of [['gearbox', 'Gearbox', 180], ['motor', 'Motor', 120], ['brake', 'Brake', 96], ['wire-rope', 'Wire rope', 36]]) {
     await env.api('admin', 'POST', '/admin/spare-part-types', { code, name, defaultExpectedLifeMonths: life, sortOrder: null });
