@@ -166,24 +166,7 @@ try
             await using var db = NewContext();
             var store = new Cict.EqMaintenance.Infrastructure.Storage.FileSystemFileStore(storageRoot!);
             var sourceBytes = await File.ReadAllBytesAsync(Ref("assets/demo/u1-records.json"), cts.Token);
-            var demo = new DemoSeeder(db, clock, store);
-            await demo.CheckTargetAsync(cts.Token);
-            var registrar = new SceneRegistrar(db, clock);
-            var promoter = new Cict.EqMaintenance.Infrastructure.Files.SceneAssetPromoter(db, store, clock);
-            foreach (var modelDir in new[] { "artifacts/models/cict-j526a-sts-scene/1", RtgModelReference.Directory })
-            {
-                var manifestSha = Cict.EqMaintenance.Infrastructure.Admin.Hashing.Sha256Hex(
-                    await File.ReadAllBytesAsync(Path.Combine(Ref(modelDir), "manifest.json"), cts.Token));
-                var version = await db.SceneModelVersions.AsNoTracking().SingleOrDefaultAsync(v => v.ManifestSha256 == manifestSha, cts.Token);
-                if (version is null)
-                {
-                    var registration = await registrar.RegisterAsync(Ref(modelDir), modelDir, runBy, cts.Token);
-                    if (registration.Status != "validated")
-                        throw new ImportRefusedException($"Refused: {modelDir} did not pass registration: {string.Join(", ", registration.Errors)}.");
-                }
-                await promoter.PromoteAsync(Ref(modelDir), modelDir, runBy, cts.Token);
-            }
-            Console.WriteLine(JsonSerializer.Serialize(await demo.SeedAsync(sourceBytes, runBy, cts.Token), json));
+            Console.WriteLine(JsonSerializer.Serialize(await new DemoSeeder(db, clock, store).SeedAsync(sourceBytes, root, runBy, cts.Token), json));
             break;
         }
         case "import-drawings":

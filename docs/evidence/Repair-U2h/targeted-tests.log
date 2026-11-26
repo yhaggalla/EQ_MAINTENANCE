@@ -1,0 +1,7 @@
+xUnit.net v3 In-Process Runner v4.0.2+0c7aa4991f (64-bit .NET 10.0.15)
+  Discovering: Cict.EqMaintenance.Api.IntegrationTests
+  Discovered:  Cict.EqMaintenance.Api.IntegrationTests
+  Starting:    Cict.EqMaintenance.Api.IntegrationTests
+  Finished:    Cict.EqMaintenance.Api.IntegrationTests (ID = '29022b84e8cf80e608720f2c73922aa7cc425310c4b390bda14b14b80105c8d5')
+=== TEST EXECUTION SUMMARY ===
+   Cict.EqMaintenance.Api.IntegrationTests  Total: 3, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 87.412s

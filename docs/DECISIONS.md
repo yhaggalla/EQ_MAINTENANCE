@@ -1352,3 +1352,10 @@ U2 remains NOT APPROVED. Next: Repair-U2g.
 ### 2026-11-26 Local preview reseed: legacy upgrade defect (user decision)
 
 On the user's instruction the orchestrator migrated the user's preview database `EqMaintenanceDisposable_Local` (now at `20261125170219_EngineeringApprovals`) and ran the imports and `seed-fixtures` (legacy SYN-* rows upgraded in place to the 67-asset register; 0 EQ jobs, 0 FAC jobs). `seed-demo` then refused with exit 5: "QC03 could not bind every scene position and hotspot ... unboundPositionNodes 388": the legacy SYN-QC03 fixture was created without instantiated positions (D-53/legacy "no model" QC), so the upgraded QC03 cannot be bound. The user decided: **fix the bug first** (Repair-U2h, Codex CLI), then reseed this database in place; the preview stays stopped until then.
+
+### 2026-11-26 Repair-U2h implementation
+
+| ID | Decision | Reason |
+| --- | --- | --- |
+| D-406 | **Complete empty scene structures independently of model association.** In the disposable demo, associate unassigned QC/RTG fixtures and instantiate/confirm the selected model's templates when there are no confirmed scene or template positions, even when the model was already verified. Keep existing confirmed position IDs, model associations, equipment IDs and opening status history; records-only positions do not substitute for scene positions. ES remains unbound. A partially confirmed scene is still validated, not automatically rewritten. | An unassigned QC03 takes the normal association path; a verified J526A association without positions skipped it and failed with 388 unbound nodes. |
+| D-407 | **Seed the entire demo atomically.** Include scene registration and protected-asset promotion in the locked replay transaction. A pre-commit refusal rolls back rows and removes only files created by that attempt. A completed demo returns `noChange` without rewriting seed or promotion records. Explicit scene registration/promotion commands remain separate operations. | Keep the prior fixture/database and protected-store state intact after a refusal, including existing promoted assets. |

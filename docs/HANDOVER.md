@@ -1,5 +1,13 @@
 # Handover
 
+## Repair-U2h (legacy demo seed upgrade) · 26 November 2026
+
+**Outcome:** Complete locally (D-406–D-407). A verified model association no longer skips instantiation for a legacy QC/RTG lacking confirmed scene positions. Existing confirmed IDs and opening status history are preserved. Scene registration/promotion and the demo replay now commit together or roll back together, including cleanup of newly written protected files on refusal.
+
+**Runtime:** Codex CLI exec (terminal tab), `gpt-6.2-sol` / `high`. Full isolated validation with required SQL passed. Historical-upgrade tests passed 3/3; upgraded scene and demo walkthroughs passed 44/44 and 25/25; Admin and viewer walkthroughs passed 23/23 and 72/72. See [Repair-U2h evidence](evidence/Repair-U2h/REPORT.md).
+
+**Next:** The orchestrator reseeds the untouched preview, then runs the focused independent Claude re-check and U2 repeat. **U2 NOT APPROVED.** P12 has not started; deployed G1 stays in P12/R05 under D-269.
+
 ## Repair-U2g (Repair-U2f review findings) · 26 November 2026
 
 **Outcome:** Complete locally with builder evidence for F1–F7 and Q1–Q5 (D-401–D-405). EQ due-date clears/extensions, FAC due-date extensions and recurring-to-one-time conversion are gated; first technical values are immediate and leadership assignment checks the matching Portal role. The demo history upgrade is idempotent. ES alone retains the stage-1 Fleet label; the two Word copies and prompt-pack hashes are reconciled.

@@ -3,12 +3,31 @@ using Cict.EqMaintenance.Application.Abstractions;
 using Cict.EqMaintenance.Domain.Fleet;
 using Cict.EqMaintenance.Domain.Scene;
 using Cict.EqMaintenance.Infrastructure.Admin;
+using Cict.EqMaintenance.Infrastructure.Files;
 using Microsoft.EntityFrameworkCore;
 
 namespace Cict.EqMaintenance.Infrastructure.Imports;
 
 public sealed partial class DemoSeeder
 {
+    private async Task PrepareSceneAssetsAsync(string root, string runBy, List<string> keys, CancellationToken ct)
+    {
+        var registrar = new SceneRegistrar(db, clock);
+        var promoter = new SceneAssetPromoter(db, store, clock);
+        foreach (var source in new[] { "artifacts/models/cict-j526a-sts-scene/1", RtgModelReference.Directory })
+        {
+            var directory = Path.Combine(root, source);
+            var manifestSha = Hashing.Sha256Hex(await File.ReadAllBytesAsync(Path.Combine(directory, "manifest.json"), ct));
+            if (!await db.SceneModelVersions.AnyAsync(version => version.ManifestSha256 == manifestSha, ct))
+            {
+                var registration = await registrar.RegisterAsync(directory, source, runBy, ct);
+                if (registration.Status != SceneVersionStatuses.Validated)
+                    throw new ImportRefusedException($"Refused: {source} did not pass registration: {string.Join(", ", registration.Errors)}.");
+            }
+            await promoter.PromoteAsync(directory, source, runBy, ct, keys.Add);
+        }
+    }
+
     private async Task<IReadOnlyDictionary<string, int>> BindScenesAsync(Dictionary<string, Equipment> equipment, CancellationToken ct)
     {
         var actor = Actors.System("demo-scene-seed");
@@ -27,6 +46,7 @@ public sealed partial class DemoSeeder
             var nodes = await db.SceneNodes.AsNoTracking().Where(n => n.SceneModelVersionId == scene.VersionId).ToListAsync(ct);
             if (type == "RTG" && scene.Model.Status == ModelStatuses.Draft)
                 await PrepareRtgTemplatesAsync(actor, fleet, scene.Model, scene.VersionId, nodes, ct);
+            var positionKeys = nodes.Where(n => n.Kind == SceneNodeKinds.Position).Select(n => n.NodeKey).ToArray();
             var hotspotCodes = nodes.Where(n => n.Kind == SceneNodeKinds.Hotspot).Select(n => n.SubCode).Distinct().ToArray();
             var hotspotSubs = await db.SubMechanismDefinitions.Where(s => hotspotCodes.Contains(s.Code)).Select(s => s.Id).ToListAsync(ct);
 
@@ -35,16 +55,21 @@ public sealed partial class DemoSeeder
             {
                 var asset = await db.Equipment.SingleAsync(e => e.Id == assetId, ct);
                 if (asset.EquipmentModelId is null)
-                {
                     await fleet.SetModelAssociationAsync(actor, asset.Id, new ModelAssociation(Versions.Token(asset.RowVersion),
                         scene.Model.Id, "U1 development demo scene association"), ct);
-                    await fleet.InstantiateAsync(actor, asset.Id, new Instantiation(scene.Model.TemplateRevision, []), ct);
-                    var drafts = await db.PartPositions.Where(p => p.EquipmentId == asset.Id && p.State == PositionStates.Draft)
-                        .Select(p => p.Id).ToListAsync(ct);
-                    await fleet.ConfirmPositionsAsync(actor, asset.Id, new ConfirmPositions(drafts), ct);
-                }
                 if (asset.EquipmentModelId != scene.Model.Id || asset.ModelAssociationState != ModelAssociationStates.Verified)
                     throw new ImportRefusedException($"Refused: {asset.Code} already has a different model association.");
+                if (!await db.PartPositions.AnyAsync(p => p.EquipmentId == asset.Id && p.State == PositionStates.Active
+                    && (p.PositionTemplateId != null || positionKeys.Contains(p.SemanticKey)), ct))
+                {
+                    await fleet.InstantiateAsync(actor, asset.Id, new Instantiation(scene.Model.TemplateRevision, []), ct);
+                    var drafts = await (from p in db.PartPositions
+                                        join template in db.PositionTemplates on p.PositionTemplateId equals template.Id
+                                        where p.EquipmentId == asset.Id && p.State == PositionStates.Draft
+                                            && template.EquipmentModelId == scene.Model.Id && template.Status == TemplateStatuses.Confirmed
+                                        select p.Id).ToListAsync(ct);
+                    await fleet.ConfirmPositionsAsync(actor, asset.Id, new ConfirmPositions(drafts), ct);
+                }
                 var currentSubs = await db.SubMechanismInstances.Where(s => s.EquipmentId == asset.Id).Select(s => s.SubDefinitionId).ToListAsync(ct);
                 foreach (var missing in hotspotSubs.Except(currentSubs))
                     await fleet.AddMechanismInstanceAsync(actor, asset.Id, new AddMechanismInstance(missing, "Scene area marker classification"), ct);

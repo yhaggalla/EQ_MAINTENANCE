@@ -25,7 +25,7 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function colomboToday(offsetDays = 0) { return new Date(Date.now() + 330 * 60000 + offsetDays * 86400000).toISOString().slice(0, 10); }
 
-export async function startEnv({ tag, portalPort, hostPort, hostEnv = {}, displaySuffix = ' (synthetic)' }) {
+export async function startEnv({ tag, portalPort, hostPort, hostEnv = {}, displaySuffix = ' (synthetic)', beforeMigrate }) {
   const run = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14);
   const ORIGIN = `http://127.0.0.1:${portalPort}`;
   const DB = `EqMaintenanceDisposable_P11${tag}_${run}`;
@@ -191,7 +191,12 @@ export async function startEnv({ tag, portalPort, hostPort, hostEnv = {}, displa
   }
 
   fs.mkdirSync(storage, { recursive: true });
-  cli('create-disposable'); cli('migrate');
+  cli('create-disposable');
+  if (beforeMigrate) {
+    try { await beforeMigrate({ connection: CONNECTION, storage }); }
+    catch (error) { await stop(); throw error; }
+  }
+  cli('migrate');
   cli('import-equipment-types'); cli('import-mechanisms'); cli('import-parameters'); cli('register-scene-version');
   await new Promise((resolve) => portal.listen(portalPort, '127.0.0.1', resolve));
   if (!await startHost()) throw new Error('EQ host did not become ready');

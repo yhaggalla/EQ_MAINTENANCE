@@ -1,0 +1,5 @@
+PASS guarded drop: EqMaintenanceDisposable_U2hLegacy
+PASS guarded drop: EqMaintenanceDisposable_U2hAssociated
+PASS no user databases remained on the task instance
+PASS task LocalDB instance stopped and deleted: EqU2hRepair
+Manual synthetic stores remain under the user TEMP directory; recursive removal was blocked by the terminal policy.

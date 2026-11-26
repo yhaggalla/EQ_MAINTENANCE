@@ -1,5 +1,9 @@
 # Test report — EQ & FAC Asset Management (eq-maintenance)
 
+## Repair-U2h legacy seed regression · 26 November 2026
+
+Isolated validation with required SQL: 413 backend passed, zero failed, one optional live-issuer skip; 190/190 web tests; build, typecheck, lint and bundle guard passed. The targeted SQL cases passed 3/3, including late-refusal rollback of scene metadata and protected files. On separately upgraded historical databases, scene verification passed 44/44 and demo verification passed 25/25. Authenticated Chrome checks at 1440px and 390px showed no unexpected console errors on the upgraded screens. See [Repair-U2h evidence](evidence/Repair-U2h/REPORT.md). The user preview was not tested; U2 is not approved.
+
 ## Repair-U2g local regression evidence · 26 November 2026
 
 Isolated validation with required SQL passed (410 backend passed, zero failed, one optional live-issuer skip; 190/190 web, typecheck, lint, build and bundle guard). The review matrix had 20 passing operation rows, with 49/49 additional checks and 46/46 in the supplemental probe. Fresh demo/browser: 31/31, across 74 page visits at 1440/390 px with no console errors or document overflow. Pre-repair demo upgrade: 6/6, including an unchanged repeat. P06/P07/P07B/P08B/P09 walkthroughs: 167/167. Both Word copies and the 25 manifest entries verified. [Evidence](evidence/Repair-U2g/REPORT.md). U2 remains **NOT APPROVED**.

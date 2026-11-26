@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { startEnv, root, writeJson } from '../p11/harness.mjs';
+import { associateLegacyQc03, legacyMode, seedLegacyBeforeMigrate } from './legacy-fixtures.mjs';
 
 const out = process.argv[2];
 assert(out && process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && process.env.EQ_LOCALDB_INSTANCE
@@ -18,8 +19,10 @@ const viewerError = "document.querySelector('.unified-qc')?.dataset.qcPhase === 
 const probe = expression => `(()=>{const p=globalThis.__EQ_QC_DIAG__?.probe; return p ? (${expression}) : null})()`;
 let env;
 try {
-  env = await startEnv({ tag: 'U2f3Scenes', portalPort: 5471, hostPort: 5472, displaySuffix: '' });
+  env = await startEnv({ tag: 'U2f3Scenes', portalPort: 5471, hostPort: 5472, displaySuffix: '',
+    beforeMigrate: legacyMode ? seedLegacyBeforeMigrate : undefined });
   env.cli('seed-fixtures');
+  const legacyQc03 = legacyMode ? await associateLegacyQc03(env) : null;
   let previous;
   if (process.env.EQ_PREVIOUS_DEMO_ARTIFACTS) {
     const oldCli = path.resolve(process.env.EQ_PREVIOUS_DEMO_ARTIFACTS, 'bin/Cict.EqMaintenance.AdminCli/debug/Cict.EqMaintenance.AdminCli.dll');
@@ -189,6 +192,17 @@ try {
   await screen('qc14-desktop');
   results.console.qcDesktop = b.errors();
   check('QC14 operated without console errors', results.console.qcDesktop.length === 0, results.console.qcDesktop);
+  if (legacyQc03) {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      await b.viewport(width, height, width === 390);
+      b.clearEvents();
+      await h.go(`/eq/equipment/${legacyQc03}`);
+      const usable = await h.waitFor(ready, 30000) && await fits();
+      await screen(`qc03-upgraded-${width}`);
+      check(`Upgraded QC03 renders at ${width}px without overflow or console errors`, usable && b.errors().length === 0, b.errors());
+    }
+    await b.viewport(1440, 900);
+  }
 
   const types = await env.need('admin', 'GET', '/equipment-types');
   const rtgType = types.find(type => type.code === 'RTG');

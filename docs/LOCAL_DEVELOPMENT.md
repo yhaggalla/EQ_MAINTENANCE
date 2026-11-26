@@ -67,8 +67,10 @@ dotnet run --project src/Cict.EqMaintenance.AdminCli -- seed-demo
 `seed-demo` loads the U1 EQ and FAC records, generates proof images, and promotes the two checksummed scenes into protected storage.
 The initial run requires the 67 active development assets and an empty EQ work, recorded specifications, spare and FAC job population.
 It validates and activates J526A on QC01–QC14 and draft ZP12-1874 on RTG01–RTG46. Previous demo databases gain the bindings on their
-next run. Repeat runs report `noChange` for the demo records and bindings. Reuse the same protected storage root when starting the host.
-The demo runs FAC preview and confirm already.
+next run. For upgraded five-fixture databases, a verified model association without confirmed scene/template positions is filled from the
+confirmed templates. Existing confirmed positions and historical IDs are preserved. A refused seed leaves no partial demo rows or new files.
+Completed repeats report `noChange` without writes. Reuse the same protected storage root when starting the host; use `promote-scene-assets`
+explicitly to restore missing model files. The demo runs FAC preview and confirm already.
 
 To validate with existing local packages while a preview is open, point `EQ_LOCALDB_INSTANCE` at a task-owned LocalDB instance,
 set `EQ_REQUIRE_SQL=1` and run `.\tools\validate.ps1 -IsolatedOutput tmp/<run>`. The backend and web build outputs go under that folder.

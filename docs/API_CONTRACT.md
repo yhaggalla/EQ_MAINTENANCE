@@ -20,8 +20,10 @@ For affected operations, this section supplements the command tables below: thei
 | Management only | No | No | No; cannot raise requests |
 
 The disposable `seed-fixtures` and `seed-demo` commands are AdminCli operations (DATA_CONTRACT s12). They use
-the existing application services and do not alter HTTP permissions. Status reads and exports
-display the former fixture initializer's boilerplate as "Isolated for development testing". The stored event keeps its original reason.
+the existing application services and do not alter HTTP permissions or payloads. `seed-demo` uses the existing
+association, instantiation, confirmation and binding workflows; a refusal (exit `5`) does not persist partial demo data.
+Status reads and exports display the former fixture initializer's boilerplate as "Isolated for development testing".
+The stored event keeps its original reason.
 
 ## Current management scope 28 October 2026
 

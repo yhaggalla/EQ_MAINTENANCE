@@ -149,8 +149,8 @@ public sealed class SceneRegistrar(EqDbContext db, IClock clock)
         var strategy = db.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async () =>
         {
-            db.ChangeTracker.Clear();
-            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            await using var tx = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
+            if (tx is not null) db.ChangeTracker.Clear();
             var now = clock.UtcNow;
             if (workbenchRtg) await Fac.FacData.AppLockAsync(db, FixtureSeeder.SeedLock, ct);
             var family = await db.EquipmentModels.SingleOrDefaultAsync(x => x.Code == familyCode, ct);
@@ -219,7 +219,7 @@ public sealed class SceneRegistrar(EqDbContext db, IClock clock)
             if (rtgSheet is not null && report.Outcome == "applied")
                 RtgModelReference.AddObservations(db, rtgSheet, family.Id, batch.Id, now);
             await db.SaveChangesAsync(ct);
-            await tx.CommitAsync(ct);
+            if (tx is not null) await tx.CommitAsync(ct);
             return report;
         });
     }

@@ -25,7 +25,8 @@ public sealed class SceneAssetPromoter(EqDbContext db, IFileStore store, IClock 
     public const string GlbContentType = "model/gltf-binary";
     public const string ManifestContentType = "application/json";
 
-    public async Task<ScenePromotionReport> PromoteAsync(string versionDirectory, string sourcePathForRecord, string runBy, CancellationToken ct)
+    public async Task<ScenePromotionReport> PromoteAsync(string versionDirectory, string sourcePathForRecord, string runBy, CancellationToken ct,
+        Action<string>? trackNewFile = null)
     {
         var started = clock.UtcNow;
         var manifestBytes = await File.ReadAllBytesAsync(Path.Combine(versionDirectory, "manifest.json"), ct);
@@ -49,19 +50,20 @@ public sealed class SceneAssetPromoter(EqDbContext db, IFileStore store, IClock 
             (Role: "asset", Name: $"{version.s.Code}-v{version.v.Version}.glb", Bytes: glbBytes, Sha: glbSha, Type: GlbContentType),
             (Role: "manifest", Name: $"{version.s.Code}-v{version.v.Version}.manifest.json", Bytes: manifestBytes, Sha: manifestSha, Type: ManifestContentType),
         };
-        foreach (var f in files)
-        {
-            var key = ProtectedFiles.SourceKey(f.Sha);
-            if (await store.ExistsAsync(key, ct)) continue;
-            await using var ms = new MemoryStream(f.Bytes, writable: false);
-            await store.WriteAsync(key, ms, ct);
-        }
-
         var strategy = db.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async () =>
         {
-            db.ChangeTracker.Clear();
-            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            await using var tx = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
+            if (tx is not null) db.ChangeTracker.Clear();
+            await Fac.FacData.AppLockAsync(db, FixtureSeeder.SeedLock, ct);
+            foreach (var file in files)
+            {
+                var key = ProtectedFiles.SourceKey(file.Sha);
+                if (await store.ExistsAsync(key, ct)) continue;
+                await using var content = new MemoryStream(file.Bytes, writable: false);
+                await store.WriteAsync(key, content, ct);
+                trackNewFile?.Invoke(key);
+            }
             var now = clock.UtcNow;
             // The batch kind is the scene registration kind (no schema change, D-333); the source name says what ran.
             var batch = new ReferenceImportBatch
@@ -91,7 +93,7 @@ public sealed class SceneAssetPromoter(EqDbContext db, IFileStore store, IClock 
             var report = new ScenePromotionReport(batch.Id, version.v.Id, version.s.Code, version.v.Version, outcome, items);
             batch.Outcome = outcome; batch.CompletedUtc = clock.UtcNow; batch.ReportJson = Json.Serialize(report);
             await db.SaveChangesAsync(ct);
-            await tx.CommitAsync(ct);
+            if (tx is not null) await tx.CommitAsync(ct);
             return report;
         });
     }

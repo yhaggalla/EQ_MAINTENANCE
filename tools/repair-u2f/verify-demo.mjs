@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { root, sleep, startEnv, writeJson } from '../p11/harness.mjs';
+import { associateLegacyQc03, legacyMode, seedLegacyBeforeMigrate } from './legacy-fixtures.mjs';
 
 const out = process.argv[2];
 assert(out && process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && process.env.EQ_LOCALDB_INSTANCE &&
@@ -32,13 +33,15 @@ try {
     try { if ((await fetch(`http://127.0.0.1:${PROTO}/`)).ok) break; } catch { /* starting */ }
     await sleep(200);
   }
-  env = await startEnv({ tag: 'U2F1Demo', portalPort: PORTAL, hostPort: HOST, displaySuffix: '' });
+  env = await startEnv({ tag: 'U2F1Demo', portalPort: PORTAL, hostPort: HOST, displaySuffix: '',
+    beforeMigrate: legacyMode ? seedLegacyBeforeMigrate : undefined });
   const fixture = env.cli('seed-fixtures');
   check('67 fixtures in QC, RTG and ES numeric order', fixture.outcome === 'applied' &&
     fixture.equipment.join(',') === [['QC', 14], ['RTG', 46], ['ES', 7]].flatMap(([type, n]) =>
       Array.from({ length: n }, (_, i) => type + String(i + 1).padStart(2, '0'))).join(','));
   check('Only QC01/QC02 have distinct model positions', Object.entries(fixture.positionsPerEquipment)
     .filter(([, n]) => n > 0).map(([code]) => code).join(',') === 'QC01,QC02' && !fixture.sharedPositionIds);
+  if (legacyMode) await associateLegacyQc03(env);
 
   env.cli('promote-scene-assets');
   const first = env.cli('seed-demo');

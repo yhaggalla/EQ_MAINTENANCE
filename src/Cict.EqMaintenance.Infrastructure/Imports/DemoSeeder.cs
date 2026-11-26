@@ -56,8 +56,6 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
         public DateTime UtcNow { get; set; } = now;
     }
 
-    public async Task CheckTargetAsync(CancellationToken ct) => _ = await LoadFixturesAsync(ct);
-
     private async Task<Dictionary<string, Equipment>> LoadFixturesAsync(CancellationToken ct)
     {
         var equipment = await db.Equipment.OrderBy(e => e.Code).ToDictionaryAsync(e => e.Code, ct);
@@ -67,7 +65,7 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
         return equipment;
     }
 
-    public async Task<DemoSeedReport> SeedAsync(byte[] source, string runBy, CancellationToken ct)
+    public async Task<DemoSeedReport> SeedAsync(byte[] source, string root, string runBy, CancellationToken ct)
     {
         var data = JsonSerializer.Deserialize<SeedData>(source, SeedJson)
             ?? throw new ImportRefusedException("Refused: the U1 demo records are missing.");
@@ -82,60 +80,67 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
             var equipment = await LoadFixturesAsync(ct);
             var recorded = await db.ReferenceImportBatches.AsNoTracking().SingleOrDefaultAsync(
                 b => b.Kind == Kind && b.SourceName == SourceName && b.Outcome == "applied", ct);
-            if (recorded is not null)
-            {
-                var saved = JsonSerializer.Deserialize<DemoSeedReport>(recorded.ReportJson, SeedJson)!;
-                if (saved.DemoApprovalHistoryRecorded && saved.SceneBindings is not null) return saved with { Outcome = "noChange" };
-                var backfilled = saved;
-                if (!saved.DemoApprovalHistoryRecorded)
-                {
-                    var seedProfile = await db.UserProfiles.AsNoTracking().SingleAsync(profile => profile.PortalSubjectId == Subject, ct);
-                    var seed = new ActorContext(seedProfile.ProfileId, Subject, "seed-demo");
-                    var demoActors = await EnsureDemoActorsAsync(seed, ct);
-                    if (saved.DemoApprovals is null) await ReplayApprovalsAsync(demoActors, ct);
-                    await BackfillDemoApprovalHistoryAsync(seed, demoActors, ct);
-                    backfilled = await WithDemoApprovalCountsAsync(saved, demoActors, ct);
-                }
-                if (saved.SceneBindings is null)
-                    backfilled = backfilled with { SceneBindings = await BindScenesAsync(equipment, ct) };
-                var batchRow = await db.ReferenceImportBatches.SingleAsync(batch => batch.Id == recorded.Id, ct);
-                batchRow.ReportJson = Json.Serialize(backfilled);
-                await db.SaveChangesAsync(ct);
-                await tx.CommitAsync(ct);
-                return backfilled;
-            }
+            var saved = recorded is null ? null : JsonSerializer.Deserialize<DemoSeedReport>(recorded.ReportJson, SeedJson)!;
+            if (saved is { DemoApprovalHistoryRecorded: true, SceneBindings: not null }) return saved with { Outcome = "noChange" };
 
-            if (await db.Jobs.AnyAsync(ct) || await db.SparePartConditions.AnyAsync(ct) || await db.ParameterValues.AnyAsync(ct)
-                || await db.FacJobs.AnyAsync(ct))
+            if (saved is null && (await db.Jobs.AnyAsync(ct) || await db.SparePartConditions.AnyAsync(ct) || await db.ParameterValues.AnyAsync(ct)
+                || await db.FacJobs.AnyAsync(ct)))
                 throw new ImportRefusedException("Refused: seed-demo needs a development database with no EQ work, spare records, recorded values or FAC jobs.");
 
-            var replayClock = new ReplayClock(started.AddDays(-30));
-            var profile = await new UserProfileProvisioner(db, replayClock).ConvergeCoreAsync(
-                new DesiredProfile(Subject, null, 1, Hashing.Sha256Hex(SourceName), "eq-demo-seed", "EQ-DEMO-SEED",
-                    "Demo records", null, [], false), "seed-demo", ct);
-            var actor = new ActorContext(profile.LocalUserId, Subject, "seed-demo");
             var keys = new List<string>();
             DemoSeedReport report;
-            var step = "FAC replay";
+            var step = "scene source preparation";
             try
             {
-                await ReplayFacAsync(data.Fac, replayClock, actor, started, today, keys, ct);
-                step = "approval profiles";
-                var demoActors = await EnsureDemoActorsAsync(actor, ct);
-                step = "EQ replay";
-                await ReplayEqAsync(data, equipment, replayClock, actor, demoActors, started, today, keys, ct);
-                step = "approval examples";
-                await ReplayApprovalsAsync(demoActors, ct);
-                report = await WithDemoApprovalCountsAsync(await ReportAsync(today, equipment.Count, ct), demoActors, ct);
-                step = "scene bindings";
-                report = report with { SceneBindings = await BindScenesAsync(equipment, ct) };
-                var batch = new ReferenceImportBatch
+                if (saved?.SceneBindings is null) await PrepareSceneAssetsAsync(root, runBy, keys, ct);
+                if (saved is not null)
                 {
-                    Id = Guid.CreateVersion7(), Kind = Kind, SourceName = SourceName, SourceSha256 = Hashing.Sha256Hex(source),
-                    Outcome = report.Outcome, ReportJson = Json.Serialize(report), StartedUtc = started, CompletedUtc = clock.UtcNow, RunBy = runBy,
-                };
-                db.ReferenceImportBatches.Add(batch);
-                AuditLog.Add(db, actor, clock.UtcNow, "import.demo", nameof(ReferenceImportBatch), batch.Id.ToString(), after: report);
+                    report = saved;
+                    if (!saved.DemoApprovalHistoryRecorded)
+                    {
+                        step = "approval history backfill";
+                        var seedProfile = await db.UserProfiles.AsNoTracking().SingleAsync(profile => profile.PortalSubjectId == Subject, ct);
+                        var seed = new ActorContext(seedProfile.ProfileId, Subject, "seed-demo");
+                        var demoActors = await EnsureDemoActorsAsync(seed, ct);
+                        if (saved.DemoApprovals is null) await ReplayApprovalsAsync(demoActors, ct);
+                        await BackfillDemoApprovalHistoryAsync(seed, demoActors, ct);
+                        report = await WithDemoApprovalCountsAsync(report, demoActors, ct);
+                    }
+                    if (saved.SceneBindings is null)
+                    {
+                        step = "scene bindings";
+                        report = report with { SceneBindings = await BindScenesAsync(equipment, ct) };
+                    }
+                    var batchRow = await db.ReferenceImportBatches.SingleAsync(batch => batch.Id == recorded!.Id, ct);
+                    batchRow.ReportJson = Json.Serialize(report);
+                }
+                else
+                {
+                    step = "seed profile";
+                    var replayClock = new ReplayClock(started.AddDays(-30));
+                    var profile = await new UserProfileProvisioner(db, replayClock).ConvergeCoreAsync(
+                        new DesiredProfile(Subject, null, 1, Hashing.Sha256Hex(SourceName), "eq-demo-seed", "EQ-DEMO-SEED",
+                            "Demo records", null, [], false), "seed-demo", ct);
+                    var actor = new ActorContext(profile.LocalUserId, Subject, "seed-demo");
+                    step = "FAC replay";
+                    await ReplayFacAsync(data.Fac, replayClock, actor, started, today, keys, ct);
+                    step = "approval profiles";
+                    var demoActors = await EnsureDemoActorsAsync(actor, ct);
+                    step = "EQ replay";
+                    await ReplayEqAsync(data, equipment, replayClock, actor, demoActors, started, today, keys, ct);
+                    step = "approval examples";
+                    await ReplayApprovalsAsync(demoActors, ct);
+                    report = await WithDemoApprovalCountsAsync(await ReportAsync(today, equipment.Count, ct), demoActors, ct);
+                    step = "scene bindings";
+                    report = report with { SceneBindings = await BindScenesAsync(equipment, ct) };
+                    var batch = new ReferenceImportBatch
+                    {
+                        Id = Guid.CreateVersion7(), Kind = Kind, SourceName = SourceName, SourceSha256 = Hashing.Sha256Hex(source),
+                        Outcome = report.Outcome, ReportJson = Json.Serialize(report), StartedUtc = started, CompletedUtc = clock.UtcNow, RunBy = runBy,
+                    };
+                    db.ReferenceImportBatches.Add(batch);
+                    AuditLog.Add(db, actor, clock.UtcNow, "import.demo", nameof(ReferenceImportBatch), batch.Id.ToString(), after: report);
+                }
                 await db.SaveChangesAsync(ct);
             }
             catch (Exception ex)

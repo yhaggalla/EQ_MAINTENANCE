@@ -1,0 +1,198 @@
+== Historical 7f65067 -> baseline 177233b: exact five-fixture state
+== drop
+exit=0
+== create-disposable
+exit=0
+== migrate
+exit=0
+== import-equipment-types
+  "outcome": "applied",
+exit=0
+== import-mechanisms
+exit=-1
+== import-mechanisms
+  "outcome": "applied",
+exit=0
+== import-parameters
+  "outcome": "applied",
+exit=0
+== register-scene-version
+  "outcome": "applied",
+exit=0
+== seed-fixtures
+  "outcome": "applied",
+  "equipment": [
+exit=0
+== migrate
+exit=0
+== import-equipment-types
+  "outcome": "noChange",
+exit=0
+== import-mechanisms
+  "outcome": "noChange",
+exit=0
+== import-parameters
+  "outcome": "noChange",
+exit=0
+== register-scene-version
+  "outcome": "noChange",
+exit=0
+== seed-fixtures
+  "outcome": "applied",
+  "equipment": [
+exit=0
+== seed-demo
+  "outcome": "applied",
+  "equipment": 67,
+  "facJobs": 114,
+    "QC": 14,
+    "RTG": 46
+exit=0
+== Historical 7f65067 -> baseline 177233b: QC03 already verified, no positions
+== create-disposable
+exit=0
+== migrate
+exit=0
+== import-equipment-types
+exit=0
+== import-mechanisms
+exit=0
+== import-parameters
+exit=0
+== register-scene-version
+  "versionId": "01a218c6-5814-7b9b-ba45-06f05da664cd",
+exit=0
+== seed-fixtures
+exit=0
+== migrate
+exit=0
+== import-equipment-types
+exit=0
+== import-mechanisms
+exit=0
+== import-parameters
+exit=0
+== register-scene-version
+  "versionId": "01a218c6-5814-7b9b-ba45-06f05da664cd",
+exit=0
+== seed-fixtures
+exit=0
+== seed-demo
+Cict.EqMaintenance.AdminCli.exe : Refused: QC03 could not bind every scene position and hotspot: {"ok":true,"sceneModel
+VersionId":"01a218c6-5814-7b9b-ba45-06f05da664cd","exactKeyProposals":0,"adminMappings":0,"noVisual":0,"hotspots":19,"u
+naccountedPositions":[],"unaccountedCount":0,"orphans":[],"changed":[],"unboundPositionNodes":388,"errors":[],"errorCou
+exit=5
+== before-associated-counts
+   
+- -
+EQ jobs 0
+   
+- -
+FAC jobs 0
+   
+- -
+scene documents 4
+   
+- -
+active bindings 0
+== candidate-associated-apply
+{
+  "outcome": "applied",
+  "seedDate": "2026-11-26",
+  "equipment": 67,
+  "statusEvents": 75,
+  "jobsByState": {
+    "cancelled": 2,
+    "completed": 8,
+    "current": 7,
+    "pending": 6
+  },
+  "spareParts": 22,
+  "sparesByDueState": {
+    "none": 19,
+    "overdue": 2,
+    "dueSoon": 1
+  },
+  "sparesByCondition": {
+    "original": 8,
+    "unrecorded": 9,
+    "replaced": 5
+  },
+  "technicalValues": 3,
+  "eqEvidence": 1,
+  "facJobs": 114,
+  "facUpdates": 22,
+  "facCompletedCycles": 15,
+  "facHolds": 2,
+  "facProofPhotos": 15,
+  "facJobPictures": 29,
+  "demoHierarchyProfiles": 5,
+  "demoApprovals": {
+    "approved": 1,
+    "pending": 1,
+    "rejected": 1,
+    "selfAuthorised": 9
+  },
+  "demoApprovalHistoryRecorded": true,
+  "sceneBindings": {
+    "QC": 14,
+    "RTG": 46
+  }
+}
+== candidate-associated-repeat
+{
+  "outcome": "noChange",
+  "seedDate": "2026-11-26",
+  "equipment": 67,
+  "statusEvents": 75,
+  "jobsByState": {
+    "cancelled": 2,
+    "completed": 8,
+    "current": 7,
+    "pending": 6
+  },
+  "spareParts": 22,
+  "sparesByDueState": {
+    "none": 19,
+    "overdue": 2,
+    "dueSoon": 1
+  },
+  "sparesByCondition": {
+    "original": 8,
+    "unrecorded": 9,
+    "replaced": 5
+  },
+  "technicalValues": 3,
+  "eqEvidence": 1,
+  "facJobs": 114,
+  "facUpdates": 22,
+  "facCompletedCycles": 15,
+  "facHolds": 2,
+  "facProofPhotos": 15,
+  "facJobPictures": 29,
+  "demoHierarchyProfiles": 5,
+  "demoApprovals": {
+    "approved": 1,
+    "pending": 1,
+    "rejected": 1,
+    "selfAuthorised": 9
+  },
+  "demoApprovalHistoryRecorded": true,
+  "sceneBindings": {
+    "QC": 14,
+    "RTG": 46
+  }
+}
+== candidate-associated-counts
+   
+- -
+EQ jobs 23
+   
+- -
+FAC jobs 114
+   
+- -
+scene documents 4
+   
+- -
+active bindings 60
