@@ -1,5 +1,15 @@
 # Handover
 
+## Repair-U2i (U2 viewer adjustments U2-C09..C12) · 26-27 November 2026
+
+**Outcome:** Complete locally (D-408–D-411). U2-C09: the J526A "M House (Machinery House)" label sits on the machinery-house enclosure in Overall and Technical; the check of every other label also moved the RTG "04 Gantry" label from mid-span onto the front stair-side bogie (display-only anchors; no manifest, GLB, checksum or binding change). U2-C10: with a 3D view, a spare line, a spare-register link or a job replacement-line link selects the part and frames it exactly like the mechanism tree ("At unit" items frame their unit; No visual keeps the camera and now keeps its notice); internal parts open Technical. U2-C11: Reset after a label, pick, spare, tree selection or isolation clears the selection and returns to the whole equipment, keeping tab, Overall/Technical and RTG Flat/3D. U2-C12: the RTG stands on an illustrative yard at tyre contact level in 3D and Flat; QC quay/sea and `rtg-workbench/` unchanged.
+
+**Runtime:** started as Codex CLI exec `gpt-6.2-sol` / xhigh, stopped at the Codex usage limit with uncommitted work ([handover](evidence/Repair-U2i/handover-20261126-2347.md)); completed by client "Claude Code subagent eq-build-opus-xhigh", model `claude-opus-5-5`, effort xhigh (per agent definition), which reviewed and corrected the Codex edits and ran all checks. [Run prompt](runs/Repair-U2i-viewer-20261126.md).
+
+**Checks:** isolated validation with required SQL: backend 414 (413 passed, 1 optional live-issuer skip, 0 failed), web 199/199, typecheck, lint, build, bundle guard; viewer walkthrough before 13/13 (reproduced) and after 97/97 (QC01/RTG01, 1440/390 px); P10 bound-QC viewer 74/74; scene walkthrough 42/42. Evidence in `docs/evidence/Repair-U2i/` (the builder could not create `REPORT.md` there; its text is in the builder's final report for the orchestrator to save).
+
+**Open for the orchestrator:** `documents/SOW_V2.md` carries a Codex paragraph without a documents authorisation for U2-C09..C12 (revert recommended; the Claude session cannot write `documents/`); update the `CLAUDE.md` / `AGENTS.md` status line; refresh the user's preview. **Next:** focused independent Claude check of Repair-U2i, then the U2 repeat. **U2 NOT APPROVED.** P12 has not started; deployed G1 stays P12/R05 under D-269. No commit, push or deployment by the builder.
+
 ## Repair-U2h (legacy demo seed upgrade) · 26 November 2026
 
 **Outcome:** Complete locally (D-406–D-407). A verified model association no longer skips instantiation for a legacy QC/RTG lacking confirmed scene positions. Existing confirmed IDs and opening status history are preserved. Scene registration/promotion and the demo replay now commit together or roll back together, including cleanup of newly written protected files on refusal.

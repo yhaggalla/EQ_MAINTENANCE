@@ -6,20 +6,21 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import type { Manifest, ManifestNode } from './sceneIndex';
+import type { Manifest, ManifestBounds, ManifestNode } from './sceneIndex';
 
 const SEL_COLOR = new THREE.Color('#1677ff'); // selection overlay: never red, so it cannot read as paint or as Isolated
 const MIN_EXTENT = 0.5; // DATA_CONTRACT s10.8: thin items (ropes) are padded before fitting
 
 export interface PickHit { key: string; nodeKind: string; viaInstance?: boolean }
 export interface LabelCandidate {
-  id: string; keys: string[]; text: string; priority: number; tier?: number; selected?: boolean; allowHidden?: boolean;
+  id: string; keys: string[]; anchorKey?: string; text: string; priority: number; tier?: number; selected?: boolean; allowHidden?: boolean;
   badge?: string | null; work?: number; hint?: string; next: Record<string, string>;
 }
 export interface FrameInfo { calls: number; triangles: number; geometries: number; textures: number; programs: number | null }
 export interface ViewerOptions {
   reducedMotion?: boolean;
   homeDirection?: [number, number, number];
+  rtgYard?: boolean;
   onPick?: (hit: PickHit) => void;
   onBackground?: () => void;
   onLabel?: (c: LabelCandidate) => void;
@@ -33,6 +34,8 @@ export interface ViewerOptions {
 export interface ViewerProbe {
   project(key: string): { x: number; y: number } | null; pick(clientX: number, clientY: number): PickHit | null; selected(): string[]; container(): string | null; mode(): string; isolate(): string | null;
   camera(): { distance: number; position: number[]; target: number[]; orthographic: boolean }; transitioning(): boolean; labels(): Array<{ text: string; x: number; y: number; w: number; h: number; selected: boolean }>;
+  bounds(key: string): ManifestBounds | null; yard(): ManifestBounds | null; screenRect(key: string): { x0: number; y0: number; x1: number; y1: number } | null;
+  labelAnchors(): Array<{ id: string; keys: string[]; world: [number, number, number]; x: number; y: number }>;
   memory(): { geometries: number; textures: number; programs: number | null }; info(): FrameInfo | null; missing(): string[];
   orbit(seconds: number): Promise<{ frames: number; seconds: number; fps: number }>;
 }
@@ -137,6 +140,8 @@ export class QcViewer {
     this.controls.enableDamping = false;
     this.controls.screenSpacePanning = true;
     this.controls.maxDistance = 600; this.controls.minDistance = 2;
+    // U2-C12: the RTG camera never orbits below the horizontal through its target, so it cannot look up at the crane from under the yard.
+    if (opts.rtgYard) this.controls.maxPolarAngle = Math.PI / 2;
     this.on(this.controls as unknown as EventTarget, 'change', () => this.requestRender());
     // A drag cancels a running focus transition, so the camera never fights the user (VIS04).
     this.on(this.controls as unknown as EventTarget, 'start', () => { if (this.tween) { this.cancelTransition(); this.opts.onUserCamera?.(); } });
@@ -165,6 +170,17 @@ export class QcViewer {
       camera: () => ({ distance: this.camera.position.distanceTo(this.controls.target), position: this.camera.position.toArray(), target: this.controls.target.toArray(), orthographic: this.camera === this.orthographic }),
       transitioning: () => this.transitioning,
       labels: () => { const r = this.renderer.domElement.getBoundingClientRect(); return this.placedLabels.map((p) => ({ text: p.c.text, x: r.left + p.r.x, y: r.top + p.r.y, w: p.r.w, h: p.r.h, selected: !!p.c.selected })); },
+      bounds: (key) => this.describeBounds(this.boundsOf([key])),
+      yard: () => this.describeBounds(this.context?.visible && this.context.name === 'rtg-yard' ? new THREE.Box3().setFromObject(this.context) : null),
+      screenRect: (key) => {
+        const b = this.boundsOf([key]); if (!b) return null;
+        const pts = [b.min.x, b.max.x].flatMap((x) => [b.min.y, b.max.y].flatMap((y) => [b.min.z, b.max.z].map((z) => this.projectPoint(new THREE.Vector3(x, y, z)))));
+        return { x0: Math.min(...pts.map((p) => p.x)), y0: Math.min(...pts.map((p) => p.y)), x1: Math.max(...pts.map((p) => p.x)), y1: Math.max(...pts.map((p) => p.y)) };
+      },
+      labelAnchors: () => this.placedLabels.flatMap(({ c }) => {
+        const anchor = this.worldAnchor(c);
+        return anchor ? [{ id: c.id, keys: c.anchorKey ? [c.anchorKey] : [...c.keys], world: anchor.p.toArray(), ...this.projectPoint(anchor.p) }] : [];
+      }),
       memory: () => ({ geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, programs: this.renderer.info.programs?.length ?? null }),
       info: () => this.lastInfo, missing: () => [...this.missing],
       orbit: (seconds) => new Promise((resolve) => {
@@ -181,6 +197,10 @@ export class QcViewer {
     };
   }
 
+  private describeBounds(box: THREE.Box3 | null): ManifestBounds | null {
+    return box ? { min: box.min.toArray(), max: box.max.toArray() } : null;
+  }
+
   private on(target: EventTarget, ev: string, fn: EventListener) { target.addEventListener(ev, fn); this.listeners.push([target, ev, fn]); diag.listeners++; }
 
   /** Parse the already fetched (and checksum-checked) GLB. */
@@ -192,6 +212,7 @@ export class QcViewer {
     this.scene.add(this.root);
     this.index();
     if (manifest.equipmentModelCode === 'CICT-J526A-STS') this.addContext();
+    else if (this.opts.rtgYard) this.addRtgYard(manifest);
     this.setMode('overall');
     this.resetView(true);
   }
@@ -303,6 +324,26 @@ export class QcViewer {
     });
     const depth = new THREE.MeshStandardMaterial({ color: '#39748b', roughness: 1 });
     box('Sea', [1000, 1000, 2000], [505.3, -505, 0], [depth, depth, water, depth, depth, depth]);
+    group.visible = !this.isolate;
+  }
+
+  /**
+   * U2-C12 (D-411): illustrative container-yard slab for the RTG family, top face at the tyre contact level read from the manifest (the
+   * lowest tyre bound; the model's overall minimum includes a stair foot slightly below it). Same display rules as the QC context: world
+   * space, not pickable (outside this.meshes), excluded from fitting (craneBox) and hidden while an area is isolated. Both faces render
+   * so the Flat elevation (camera inside the slab's horizontal extent, looking along it) shows the ground below the tyres. The RTG
+   * workbench files and the scene asset are not changed.
+   */
+  private addRtgYard(manifest: Manifest) {
+    const contacts = manifest.nodes.flatMap((node) => node.kind === 'position' && node.key.startsWith('gantry.tyre.') && node.bounds ? [node.bounds.min[1]] : []);
+    const level = contacts.length ? Math.min(...contacts) : manifest.bounds.min[1];
+    const depth = 80;
+    const yard = new THREE.Mesh(new THREE.BoxGeometry(1800, depth, 1800),
+      new THREE.MeshStandardMaterial({ color: '#c3c5c0', roughness: 0.9, side: THREE.DoubleSide }));
+    yard.name = 'Yard';
+    yard.position.set((manifest.bounds.min[0] + manifest.bounds.max[0]) / 2, level - depth / 2, (manifest.bounds.min[2] + manifest.bounds.max[2]) / 2);
+    const group = new THREE.Group(); group.name = 'rtg-yard'; group.add(yard);
+    this.context = group; this.scene.add(group);
     group.visible = !this.isolate;
   }
 
@@ -612,7 +653,11 @@ export class QcViewer {
   /** Test/diagnostic helper: CSS-pixel centre of a node's visible bounds (null if not visible). */
   projectCenter(key: string): { x: number; y: number } | null {
     const b = this.boundsOf([key]); if (!b) return null;
-    const p = b.getCenter(new THREE.Vector3()).project(this.camera);
+    return this.projectPoint(b.getCenter(new THREE.Vector3()));
+  }
+
+  private projectPoint(world: THREE.Vector3): { x: number; y: number } {
+    const p = world.clone().project(this.camera);
     const r = this.renderer.domElement.getBoundingClientRect();
     return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height };
   }
@@ -621,10 +666,11 @@ export class QcViewer {
     const ck = c.id + '|' + this.mode + '|' + (this.isolate ?? '');
     if (this.anchorCache.has(ck)) return this.anchorCache.get(ck)!;
     const boxes: THREE.Box3[] = []; let hidden = false;
-    for (const k of c.keys) { const b = this.boundsOf([k]); if (b) boxes.push(b); }
+    const keys = c.anchorKey ? [c.anchorKey] : c.keys;
+    for (const k of keys) { const b = this.boundsOf([k]); if (b) boxes.push(b); }
     if (!boxes.length && c.allowHidden) {
       // Hidden in this mode (internals in Overall): anchor on the manifest bounds, unless isolation hides it.
-      for (const k of c.keys) {
+      for (const k of keys) {
         const n = this.nodeByKey.get(k); if (!n?.bounds) continue;
         const o = this.objByKey.get(k) ?? (n.instancing ? this.carriers.get(n.instancing.gltfNodeName) : undefined);
         if (this.isolate && o && !this.isoVisible(o)) continue;

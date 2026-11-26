@@ -9,7 +9,7 @@ import type { EquipmentData, Hierarchy, Selection } from '../fleet/types';
 import { workbookPath } from '../fleet/workbook';
 import { QcViewer, sha256Hex, webglAvailable, type LabelCandidate } from './viewerCore';
 import {
-  SceneVersionMismatch, buildIndex, checkManifest, containerContents, keysForSelection, labelCandidates, representation, resolvePick, workMarkers,
+  SceneVersionMismatch, buildIndex, checkManifest, containerContents, isDescendant, keysForSelection, labelCandidates, representation, resolvePick, workMarkers,
   type LabelMode, type Manifest, type SceneBinding, type SceneIndex, type SceneInfo,
 } from './sceneIndex';
 import { workbookGroupKeys, workbookItemNode, workbookLabels } from './workbookScene';
@@ -20,11 +20,13 @@ export interface QcViewProps {
   selection: Selection;
   mode: 'overall' | 'technical';
   flat?: boolean;
+  focusPart?: boolean;
   area: string | null;
   container: string | null;
   excelOnly: boolean;
   onSelect: (scope: Selection['scope'], targetId: string | null, patch?: Record<string, string | null>) => void;
   onView: (patch: Record<string, string | null>) => void;
+  onReset: () => void;
 }
 
 /** Protected model file through the API client (Portal session recovery, ETag revalidation, D-39); raw fetch only without one. */
@@ -56,7 +58,7 @@ type Phase = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; message:
  * mechanism tree: a pick or a label click calls the same onSelect as a tree button. The viewer is recreated for another equipment
  * item (the component is keyed by equipment) and disposes every GPU resource and listener on unmount.
  */
-export function QcView({ equipment, hierarchy, selection, mode, flat = false, area, container, excelOnly, onSelect, onView }: QcViewProps) {
+export function QcView({ equipment, hierarchy, selection, mode, flat = false, focusPart = false, area, container, excelOnly, onSelect, onView, onReset }: QcViewProps) {
   const work = useWork();
   const reduced = useReducedMotion();
   const scene = useQuery({ queryKey: [...WORK_KEY, 'scene', equipment.id], queryFn: ({ signal }) => work!.get<SceneInfo>(`/equipment/${equipment.id}/scene`, signal), enabled: !!work, retry: false, staleTime: 60_000 });
@@ -127,6 +129,7 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, ar
       viewer = new QcViewer(hostRef.current, {
         reducedMotion: reduced,
         homeDirection: equipment.type === 'RTG' ? [0.68, 0.24, 0.92] : [0.55, 0.22, 0.8],
+        rtgYard: equipment.type === 'RTG',
         onPick: (hit) => {
           const { index: ix, onSelect: select } = latest.current; const say = setNotice; if (!ix) return;
           const r = resolvePick(ix, hit.key);
@@ -185,6 +188,8 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, ar
   const workbook = hierarchy?.workbook;
   const branch = workbook ? workbookPath(workbook, selection).at(-1) : undefined;
   const workbookPart = selection.scope === 'part' ? branch?.items.find(item => item.positionId === selection.targetId) : undefined;
+  // A spare opened from the panel or from Jobs (focusPart, U2-C10 / D-409) resolves exactly as a tree selection of the same part: its
+  // bound node, else its approved workbook unit anchor ("At unit"), else nothing (records only, the camera stays where it is).
   const keys = useMemo(() => {
     if (!index) return [];
     if (selection.scope === 'group' && branch) return workbookGroupKeys(index, branch, excelOnly);
@@ -199,21 +204,28 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, ar
     if (v.isolate !== isoKey) v.setIsolate(isoKey);
     const quay = v.objByKey.get('gantry.quay.reference'); if (quay) quay.visible = false;
     v.setSelection(keys, { container: containerKey, focus: false });
-    const sig = JSON.stringify([equipment.id, selection.scope, selection.targetId, containerKey, mode, flat, isoKey, keys]);
+    const sig = JSON.stringify([equipment.id, selection.scope, selection.targetId, containerKey, mode, flat, isoKey, keys, focusPart]);
     let message = '';
     if (sig !== signature.current) {
       signature.current = sig;
       // A newer selection cancels any running transition inside fitKeys/resetView.
       if (containerKey || keys.length) {
+        // An opened spare outside the isolated area leaves the isolation (Technical stays, as the area had it) and is then framed.
+        if (focusPart && isoKey && keys.length && keys.every((key) => !isDescendant(index, key, isoKey))) {
+          latest.current.onView({ area: null, mode: 'technical' });
+          return;
+        }
         if (!v.fitKeys(containerKey ? [containerKey] : keys)) {
           message = 'hidden';
-          if (selection.scope === 'group' && mode === 'overall' && !isoKey) latest.current.onView({ mode: 'technical' });
+          if ((selection.scope === 'group' || focusPart) && mode === 'overall' && !isoKey) latest.current.onView({ mode: 'technical' });
         }
       }
-      else if (selection.targetId) message = 'unbound';
+      else if (selection.targetId) { v.cancelTransition(); message = 'unbound'; }
       else if (!isoKey) v.resetView();
     }
+    // Both notices are recomputed on every pass, so a re-render (new data for the same selection) never clears them (U2-C10).
     if (!message && (keys.length || containerKey) && !v.boundsOf(containerKey ? [containerKey] : keys)) message = 'hidden';
+    if (!message && !keys.length && !containerKey && selection.targetId) message = 'unbound';
     // The notice mirrors the imperative Three.js scene (an external system): set it after reading the viewer's bounds.
     setNotice(message === 'hidden' ? (mode === 'overall' ? 'hidden-overall' : 'hidden') : message === 'unbound' ? 'unbound' : '');
     const work = showWork ? workMarkers(index) : new Map<string, number>();
@@ -222,7 +234,16 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, ar
     v.setLabelCandidates(useWorkbook
       ? workbookLabels(index, workbook, selection, excelOnly, labelMode, work)
       : labelCandidates(index, selection, { mode, labelMode, area: isoKey ? area : null, work, showWork }));
-  }, [phase.kind, index, keys, selection, containerKey, mode, flat, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, excelOnly]);
+  }, [phase.kind, index, keys, selection, containerKey, mode, flat, focusPart, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, excelOnly]);
+
+  // U2-C11 (D-410, restoring D-177): Reset clears the selection, area and isolation through the page (URL), restores Key parts and returns
+  // to the whole-equipment home framing of the active representation. With nothing selected the URL does not change, so the camera is
+  // reset here; otherwise the selection effect resets it once the cleared URL arrives.
+  function reset() {
+    setLabelMode('key');
+    if (!selection.targetId && !containerKey && !isoKey) viewerRef.current?.resetView();
+    onReset();
+  }
 
   if (!work) return null;
   if (scene.isError) return <div className="equipment-record-view" role="status"><TypeThumbnail type={equipment.type} /><h2>3D unavailable</h2><p>{describe(scene.error, 'model binding')}</p><button className="btn" onClick={() => void scene.refetch()}>Retry</button></div>;
@@ -249,7 +270,7 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, ar
           <button type="button" aria-pressed={!flat} onClick={() => onView({ view: null })}>3D</button>
         </div> : null}
         <div className="seg" role="group" aria-label="Display mode">
-          <button type="button" aria-pressed={mode === 'overall'} onClick={() => onView({ mode: null, area: null, container: null })}>Overall</button>
+          <button type="button" aria-pressed={mode === 'overall'} onClick={() => onView({ mode: null, area: null, container: null, focus: null })}>Overall</button>
           <button type="button" aria-pressed={mode === 'technical'} onClick={() => onView({ mode: 'technical' })}>Technical</button>
         </div>
         <label className="qc-area"><span>Area</span>
@@ -275,7 +296,7 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, ar
           <button type="button" title="Fit selection" onClick={() => { const v = viewerRef.current; if (!v?.root) return; const k = containerKey ? [containerKey] : keys; if (!k.length || !v.fitKeys(k)) v.resetView(); }}>Fit</button>
           <button type="button" data-fk="zoom-out" aria-label="Zoom out" title="Zoom out" onClick={() => viewerRef.current?.zoom(0.8)}>−</button>
           <button type="button" data-fk="zoom-in" aria-label="Zoom in" title="Zoom in" onClick={() => viewerRef.current?.zoom(1.25)}>+</button>
-          <button type="button" title="Reset view" onClick={() => { signature.current = null; viewerRef.current?.resetView(); }}>Reset</button>
+          <button type="button" title="Reset view" onClick={reset}>Reset</button>
           <button type="button" data-fk="fullscreen" aria-pressed={full} title={full ? 'Return the 3D model to the normal view (Esc)' : 'Show the 3D model in full screen'} onClick={() => setFull(!full)}>{full ? 'Exit full screen' : 'Full screen'}</button>
         </div>
       </div> : null}

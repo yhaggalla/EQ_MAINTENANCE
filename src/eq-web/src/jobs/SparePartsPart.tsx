@@ -99,7 +99,7 @@ export function SparePartsPart() {
                         const rowEls = [
                           <tr key={r.position.id} className={r.flag === 'overdue' ? 'overdue-row' : ''} data-pos={r.position.id}>
                             <th scope="row" title={tip}>
-                              <Link to={`/eq/equipment/${r.equipment.id}?part=${r.position.id}&panel=spareParts`}>{r.position.displayName}</Link> <ApprovalBadge target={`position:${r.position.id}`} />
+                              <Link to={`/eq/equipment/${r.equipment.id}?part=${r.position.id}&panel=spareParts&focus=part`}>{r.position.displayName}</Link> <ApprovalBadge target={`position:${r.position.id}`} />
                               {r.remarks ? <span className="rem-ic" tabIndex={0} role="img" aria-label={`Remarks: ${r.remarks}`} title={r.remarks}><Icon name="file" /></span> : null}
                             </th>
                             <td>{r.condition ? <span className={`tag ${r.condition === 'replaced' ? 'green' : ''}`}>{r.condition === 'replaced' ? (r.replacedPartial ? 'Replaced (partial)' : 'Replaced') : 'Original'}</span> : <span className="tag dashed">Not recorded</span>}</td>

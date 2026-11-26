@@ -1,0 +1,684 @@
+{
+  "stage": "before",
+  "checks": [
+    {
+      "name": "Demo seed binds 14 QC and 46 RTG",
+      "pass": true,
+      "detail": {
+        "QC": 14,
+        "RTG": 46
+      }
+    },
+    {
+      "name": "qc01-1440 overall: overview labels render without page overflow",
+      "pass": true
+    },
+    {
+      "name": "qc01-1440 overall: reproduced, the M House label is 188 px from the machinery house",
+      "pass": true,
+      "detail": {
+        "labels": [
+          {
+            "text": "Trolley",
+            "x": 895.6739261125925,
+            "y": 444.6291386024707,
+            "w": 47,
+            "h": 23,
+            "selected": false
+          },
+          {
+            "text": "M House (Machinery House)",
+            "x": 450.7261354997905,
+            "y": 398.65387199094414,
+            "w": 157,
+            "h": 23,
+            "selected": false
+          },
+          {
+            "text": "Gantry",
+            "x": 484.69010077278955,
+            "y": 670.8847377854282,
+            "w": 48,
+            "h": 23,
+            "selected": false
+          },
+          {
+            "text": "Boom & Apex",
+            "x": 458.4122591086644,
+            "y": 369.4268868848553,
+            "w": 83,
+            "h": 23,
+            "selected": false
+          }
+        ],
+        "areaKey": "container.machinery-house",
+        "areaCentre": {
+          "x": 343.0347525568148,
+          "y": 395.2635832025346
+        },
+        "areaLabel": {
+          "text": "M House (Machinery House)",
+          "x": 450.7261354997905,
+          "y": 398.65387199094414,
+          "w": 157,
+          "h": 23,
+          "selected": false
+        },
+        "labelToAreaPx": 188
+      }
+    },
+    {
+      "name": "qc01-1440 technical: overview labels render without page overflow",
+      "pass": true
+    },
+    {
+      "name": "rtg01-1440 overall: overview labels render without page overflow",
+      "pass": true
+    },
+    {
+      "name": "rtg01-1440 technical: overview labels render without page overflow",
+      "pass": true
+    },
+    {
+      "name": "1440px: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "qc01-390 overall: overview labels render without page overflow",
+      "pass": true
+    },
+    {
+      "name": "qc01-390 technical: overview labels render without page overflow",
+      "pass": true
+    },
+    {
+      "name": "rtg01-390 overall: overview labels render without page overflow",
+      "pass": true
+    },
+    {
+      "name": "rtg01-390 technical: overview labels render without page overflow",
+      "pass": true
+    },
+    {
+      "name": "390px: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Dedicated database and protected store removed",
+      "pass": true
+    }
+  ],
+  "overviews": {
+    "qc01-1440-overall": {
+      "labels": [
+        {
+          "text": "Trolley",
+          "x": 895.6739261125925,
+          "y": 444.6291386024707,
+          "w": 47,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "M House (Machinery House)",
+          "x": 450.7261354997905,
+          "y": 398.65387199094414,
+          "w": 157,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "Gantry",
+          "x": 484.69010077278955,
+          "y": 670.8847377854282,
+          "w": 48,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "Boom & Apex",
+          "x": 458.4122591086644,
+          "y": 369.4268868848553,
+          "w": 83,
+          "h": 23,
+          "selected": false
+        }
+      ],
+      "areaKey": "container.machinery-house",
+      "areaCentre": {
+        "x": 343.0347525568148,
+        "y": 395.2635832025346
+      },
+      "areaLabel": {
+        "text": "M House (Machinery House)",
+        "x": 450.7261354997905,
+        "y": 398.65387199094414,
+        "w": 157,
+        "h": 23,
+        "selected": false
+      },
+      "labelToAreaPx": 188
+    },
+    "qc01-1440-technical": {
+      "labels": [
+        {
+          "text": "Trolley",
+          "x": 878.6167618708489,
+          "y": 442.9087866248349,
+          "w": 47,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "M House (Machinery House)",
+          "x": 258.624483008159,
+          "y": 374.5426780792446,
+          "w": 157,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "Gantry",
+          "x": 484.69010077278955,
+          "y": 670.8847377854282,
+          "w": 48,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "Boom & Apex",
+          "x": 458.4122591086644,
+          "y": 395.4268868848553,
+          "w": 83,
+          "h": 23,
+          "selected": false
+        }
+      ],
+      "areaKey": "container.machinery-house",
+      "areaCentre": {
+        "x": 343.0347525568148,
+        "y": 395.2635832025346
+      },
+      "areaLabel": {
+        "text": "M House (Machinery House)",
+        "x": 258.624483008159,
+        "y": 374.5426780792446,
+        "w": 157,
+        "h": 23,
+        "selected": false
+      },
+      "labelToAreaPx": 6
+    },
+    "rtg01-1440-overall": {
+      "labels": [
+        {
+          "text": "01 Hoist",
+          "x": 532.8566096303566,
+          "y": 278.7598242349263,
+          "w": 54,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "02 Trolley",
+          "x": 550.3070037905733,
+          "y": 309.0451534023649,
+          "w": 62,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "04 Gantry",
+          "x": 524.6496489568876,
+          "y": 586.6354562476176,
+          "w": 63,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "06 Spreader",
+          "x": 522.5528682350762,
+          "y": 543.1438119536037,
+          "w": 74,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "14 Cabin",
+          "x": 556.2787324421573,
+          "y": 243.22827267780022,
+          "w": 56,
+          "h": 23,
+          "selected": false
+        }
+      ],
+      "areaKey": "container.bogie.right.front",
+      "areaCentre": {
+        "x": 662.2440181962792,
+        "y": 698.5665650681158
+      },
+      "areaLabel": {
+        "text": "04 Gantry",
+        "x": 524.6496489568876,
+        "y": 586.6354562476176,
+        "w": 63,
+        "h": 23,
+        "selected": false
+      },
+      "labelToAreaPx": 138
+    },
+    "rtg01-1440-technical": {
+      "labels": [
+        {
+          "text": "01 Hoist",
+          "x": 532.8566096303566,
+          "y": 278.7598242349263,
+          "w": 54,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "02 Trolley",
+          "x": 550.3070037905733,
+          "y": 309.0451534023649,
+          "w": 62,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "04 Gantry",
+          "x": 524.6496489568876,
+          "y": 586.6354562476176,
+          "w": 63,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "05 Control Power",
+          "x": 674.0176145076052,
+          "y": 584.7498882110636,
+          "w": 100,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "06 Spreader",
+          "x": 522.5528682350762,
+          "y": 543.1438119536037,
+          "w": 74,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "07 Driver System",
+          "x": 650.697223102582,
+          "y": 618.3617376973859,
+          "w": 98,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "08 PLC",
+          "x": 668.0194414675603,
+          "y": 544.8026715579133,
+          "w": 48,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "09 Engine",
+          "x": 417.9295669076157,
+          "y": 540.3618325687798,
+          "w": 63,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "11 Skew system",
+          "x": 502.1603306069081,
+          "y": 511.62269671394046,
+          "w": 89,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "13 Lighting",
+          "x": 543.0954769920679,
+          "y": 244.42814642154744,
+          "w": 69,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "14 Cabin",
+          "x": 556.2787324421573,
+          "y": 347.2282726778002,
+          "w": 56,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "15 Auxiliary system",
+          "x": 546.3638505941676,
+          "y": 389.62973213118676,
+          "w": 109,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "16 Emergency mechanism",
+          "x": 343.45357920594574,
+          "y": 586.438453751621,
+          "w": 142,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "17 Other",
+          "x": 475.0054508632806,
+          "y": 322.3823134111138,
+          "w": 56,
+          "h": 23,
+          "selected": false
+        }
+      ],
+      "areaKey": "container.bogie.right.front",
+      "areaCentre": {
+        "x": 662.2440181962792,
+        "y": 698.5665650681158
+      },
+      "areaLabel": {
+        "text": "04 Gantry",
+        "x": 524.6496489568876,
+        "y": 586.6354562476176,
+        "w": 63,
+        "h": 23,
+        "selected": false
+      },
+      "labelToAreaPx": 138
+    },
+    "qc01-390-overall": {
+      "labels": [
+        {
+          "text": "Trolley",
+          "x": 305.5009470812531,
+          "y": 671.6217720788344,
+          "w": 47,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "M House (Machinery House)",
+          "x": 104.83111403073309,
+          "y": 652.4431900208109,
+          "w": 157,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "Gantry",
+          "x": 150.2572157897735,
+          "y": 766.0310624627243,
+          "w": 48,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "Boom & Apex",
+          "x": 129.77685920437574,
+          "y": 624.9493085220873,
+          "w": 83,
+          "h": 23,
+          "selected": false
+        }
+      ],
+      "areaKey": "container.machinery-house",
+      "areaCentre": {
+        "x": 103.7189242499501,
+        "y": 666.5161042157634
+      },
+      "areaLabel": {
+        "text": "M House (Machinery House)",
+        "x": 104.83111403073309,
+        "y": 652.4431900208109,
+        "w": 157,
+        "h": 23,
+        "selected": false
+      },
+      "labelToAreaPx": 80
+    },
+    "qc01-390-technical": {
+      "labels": [
+        {
+          "text": "Trolley",
+          "x": 300.06496890190994,
+          "y": 670.9389255284402,
+          "w": 47,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "M House (Machinery House)",
+          "x": 22.63489501685109,
+          "y": 641.0028767487282,
+          "w": 157,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "Gantry",
+          "x": 150.2572157897735,
+          "y": 766.0310624627243,
+          "w": 48,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "Boom & Apex",
+          "x": 129.77685920437574,
+          "y": 676.9493085220873,
+          "w": 83,
+          "h": 23,
+          "selected": false
+        }
+      ],
+      "areaKey": "container.machinery-house",
+      "areaCentre": {
+        "x": 103.7189242499501,
+        "y": 666.5161042157634
+      },
+      "areaLabel": {
+        "text": "M House (Machinery House)",
+        "x": 22.63489501685109,
+        "y": 641.0028767487282,
+        "w": 157,
+        "h": 23,
+        "selected": false
+      },
+      "labelToAreaPx": 4
+    },
+    "rtg01-390-overall": {
+      "labels": [
+        {
+          "text": "01 Hoist",
+          "x": 169.12332683517383,
+          "y": 575.6447308396192,
+          "w": 54,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "02 Trolley",
+          "x": 178.10171657917036,
+          "y": 604.237535041767,
+          "w": 62,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "04 Gantry",
+          "x": 162.38045987307493,
+          "y": 735.9224241582224,
+          "w": 63,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "06 Spreader",
+          "x": 158.9395505287856,
+          "y": 699.3392444173064,
+          "w": 74,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "14 Cabin",
+          "x": 182.89973727592715,
+          "y": 637.6088340991732,
+          "w": 56,
+          "h": 23,
+          "selected": false
+        }
+      ],
+      "areaKey": "container.bogie.right.front",
+      "areaCentre": {
+        "x": 258.0720110095134,
+        "y": 815.0992294949945
+      },
+      "areaLabel": {
+        "text": "04 Gantry",
+        "x": 162.38045987307493,
+        "y": 735.9224241582224,
+        "w": 63,
+        "h": 23,
+        "selected": false
+      },
+      "labelToAreaPx": 85
+    },
+    "rtg01-390-technical": {
+      "labels": [
+        {
+          "text": "01 Hoist",
+          "x": 169.12332683517383,
+          "y": 575.6447308396192,
+          "w": 54,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "02 Trolley",
+          "x": 178.10171657917036,
+          "y": 604.237535041767,
+          "w": 62,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "04 Gantry",
+          "x": 162.38045987307493,
+          "y": 735.9224241582224,
+          "w": 63,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "05 Control Power",
+          "x": 245.4476323071225,
+          "y": 734.7815762705595,
+          "w": 100,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "06 Spreader",
+          "x": 158.9395505287856,
+          "y": 699.3392444173064,
+          "w": 74,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "07 Driver System",
+          "x": 231.73277364189835,
+          "y": 765.3870650353932,
+          "w": 98,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "08 PLC",
+          "x": 252.08739315684318,
+          "y": 690.0740166148719,
+          "w": 48,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "09 Engine",
+          "x": 60.31032619620446,
+          "y": 681.9249375626232,
+          "w": 63,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "11 Skew system",
+          "x": 143.63902356048217,
+          "y": 669.9987377176783,
+          "w": 89,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "13 Lighting",
+          "x": 172.35608691957046,
+          "y": 638.3348081290035,
+          "w": 69,
+          "h": 23,
+          "selected": false
+        },
+        {
+          "text": "16 Emergency mechanism",
+          "x": 83.73661935149659,
+          "y": 772.0721369337539,
+          "w": 142,
+          "h": 23,
+          "selected": false
+        }
+      ],
+      "areaKey": "container.bogie.right.front",
+      "areaCentre": {
+        "x": 258.0720110095134,
+        "y": 815.0992294949945
+      },
+      "areaLabel": {
+        "text": "04 Gantry",
+        "x": 162.38045987307493,
+        "y": 735.9224241582224,
+        "w": 63,
+        "h": 23,
+        "selected": false
+      },
+      "labelToAreaPx": 85
+    }
+  },
+  "camera": {},
+  "ground": {},
+  "console": [
+    {
+      "width": 1440,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "errors": []
+    }
+  ],
+  "browser": "Chrome/158.0.8127.88",
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

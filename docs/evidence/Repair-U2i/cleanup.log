@@ -1,0 +1,13 @@
+Repair-U2i cleanup 2026-11-27 00:54 +0530
+Databases on (localdb)\EqU2iViewer before cleanup:
+(none listed = all task databases already dropped by the walkthrough harnesses and the integration tests)
+Earlier: dropped leftover EqMaintenanceDisposable_P11U2iViewer_20261126181546 (Codex run) with AdminCli drop; removed its storage %TEMP%\eq-p11-u2iviewer-storage-20261126181546 (14 MB synthetic).
+LocalDB instance "EqU2iViewer" stopped.
+LocalDB instance "EqU2iViewer" deleted.
+Instances now:
+EqU2ParityRpt
+EqU2RepairCodex
+MSSQLLocalDB
+ProjectsV13
+Remaining task storage folders in TEMP:
+none

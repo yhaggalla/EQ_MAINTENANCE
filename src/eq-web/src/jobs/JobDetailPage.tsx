@@ -104,7 +104,7 @@ export function JobDetailPage() {
               <thead><tr>{['Position', 'Installed', 'Serial', 'Quantity', 'Replaced on', 'Removed', 'State', 'Register'].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
               <tbody>{j.lines.map((l) => (
                 <tr key={l.id} className={l.state === 'voided' ? 'inactive' : ''}>
-                  <th scope="row"><Link to={`/eq/equipment/${l.position.equipment.id}?part=${l.position.id}`}>{j.equipment ? '' : `${l.position.equipment.code} · `}{l.position.displayName}</Link><div className="muted small">{l.position.mainCode} / {l.position.subCode}</div></th>
+                  <th scope="row"><Link to={`/eq/equipment/${l.position.equipment.id}?part=${l.position.id}&focus=part`}>{j.equipment ? '' : `${l.position.equipment.code} · `}{l.position.displayName}</Link><div className="muted small">{l.position.mainCode} / {l.position.subCode}</div></th>
                   <td>{l.itemDescription}{l.manufacturer ? ` · ${l.manufacturer}` : ''}</td><td>{l.serialNumber ?? 'Unknown'}</td>
                   <td>{l.quantity} {l.uom}{l.mode === 'partial' ? ' (partial)' : ''}</td><td>{fmtDate(l.replacedOn)}</td>
                   <td className="small">{l.removed.installation ? `${l.removed.installation.itemDescription}${l.removed.installation.serialNumber ? ` (serial ${l.removed.installation.serialNumber})` : ''}` : l.removed.itemKnown ? `${l.removed.description ?? ''} ${l.removed.serial ?? ''}`.trim() : 'Unknown'}</td>

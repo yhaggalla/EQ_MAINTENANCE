@@ -1,0 +1,14 @@
+PASS Demo seed binds 14 QC and 46 RTG
+PASS qc01-1440 overall: overview labels render without page overflow
+PASS qc01-1440 overall: reproduced, the M House label is 188 px from the machinery house
+PASS qc01-1440 technical: overview labels render without page overflow
+PASS rtg01-1440 overall: overview labels render without page overflow
+PASS rtg01-1440 technical: overview labels render without page overflow
+PASS 1440px: no browser console errors
+PASS qc01-390 overall: overview labels render without page overflow
+PASS qc01-390 technical: overview labels render without page overflow
+PASS rtg01-390 overall: overview labels render without page overflow
+PASS rtg01-390 technical: overview labels render without page overflow
+PASS 390px: no browser console errors
+PASS Dedicated database and protected store removed
+exit 0

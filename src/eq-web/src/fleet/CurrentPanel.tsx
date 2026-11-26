@@ -82,9 +82,10 @@ export function CurrentJobCard({ job: j, canJobs, target }: { job: CurrentJob; c
  * opening to its full record with Update condition and History, compact special-job cards with All / Open / Completed filters, and the
  * technical summary. The panel search (term) filters the rendered selection only.
  */
-export function CurrentPanel({ data, term, spareFlag = 'all', canJobs, canWrite, managementOnly, today, jobsLink, onPart, onAddJob, onHistory, historyOpen, jobTarget }: {
+export function CurrentPanel({ data, term, spareFlag = 'all', canJobs, canWrite, managementOnly, today, jobsLink, onPart, onSelectSpare, onAddJob, onHistory, historyOpen, jobTarget }: {
   data: CurrentState; term: string; spareFlag?: SpareFlag; canJobs: boolean; canWrite: boolean; managementOnly: boolean; today: string; jobTarget?: (job: CurrentJob) => string | null;
   jobsLink: (tab: 'spare-parts' | 'special') => string; onPart: (id: string) => void; onAddJob: (() => void) | null;
+  onSelectSpare?: (id: string) => void;
   onHistory: (row: SparePartRow) => void; historyOpen: string | null;
 }) {
   const searching = !!term.trim();
@@ -93,7 +94,7 @@ export function CurrentPanel({ data, term, spareFlag = 'all', canJobs, canWrite,
     ? <Link className="btn btn-sm" to={jobsLink(tab)}><Icon name="ext" />{data.scope === 'group' ? 'Open equipment in Jobs' : 'Open in Jobs'}</Link>
     : <p className="small muted" style={{ margin: 0 }}>The EQ Jobs tab is not available for your role, so earlier work and job records are not shown.</p>;
 
-  if (data.tab === 'spare-parts') return <SparePanel data={data} term={term} flag={spareFlag} canJobs={canJobs} canWrite={canWrite} today={today} footer={openInJobs('spare-parts')} onHistory={onHistory} historyOpen={historyOpen} noMatches={noMatches} />;
+  if (data.tab === 'spare-parts') return <SparePanel data={data} term={term} flag={spareFlag} canJobs={canJobs} canWrite={canWrite} today={today} footer={openInJobs('spare-parts')} onSelectSpare={onSelectSpare} onHistory={onHistory} historyOpen={historyOpen} noMatches={noMatches} />;
 
   if (data.tab === 'special') return <SpecialPanel data={data} term={term} canJobs={canJobs} managementOnly={managementOnly} jobsLink={jobsLink('special')} onAddJob={onAddJob} noMatches={noMatches} jobTarget={jobTarget} />;
 
@@ -147,8 +148,9 @@ export function CurrentPanel({ data, term, spareFlag = 'all', canJobs, canWrite,
   );
 }
 
-function SparePanel({ data, term, flag, canJobs, canWrite, today, footer, onHistory, historyOpen, noMatches }: {
+function SparePanel({ data, term, flag, canJobs, canWrite, today, footer, onSelectSpare, onHistory, historyOpen, noMatches }: {
   data: CurrentState; term: string; flag: SpareFlag; canJobs: boolean; canWrite: boolean; today: string; footer: ReactNode; onHistory: (row: SparePartRow) => void; historyOpen: string | null; noMatches: ReactNode;
+  onSelectSpare?: (id: string) => void;
 }) {
   const all = [...(data.rows ?? [])].map((r, i) => [r, i] as const).sort((a, b) => (RANK[a[0].flag ?? ''] ?? 2) - (RANK[b[0].flag ?? ''] ?? 2) || a[1] - b[1]).map(([r]) => r);
   const selectedPart = data.scope === 'part' ? data.targetId : null;
@@ -174,7 +176,12 @@ function SparePanel({ data, term, flag, canJobs, canWrite, today, footer, onHist
                 const label = spareLineName(r.position.displayName);
                 return (
                   <li key={r.position.id} className={`sp-row current-spare${RANK[r.flag ?? ''] != null ? ' sp-attention' : ''}${open ? ' is-open' : ''}`} data-pos={r.position.id} data-flag={r.flag ?? 'none'} data-panel-search-item="">
-                    <button type="button" className="sp-line" aria-expanded={open} aria-controls={id} onClick={() => setOpenPos(open ? '' : r.position.id)}>
+                    {/* U2-C10 (D-409): with a 3D view, opening a line selects that part (as the tree does) so the view frames it; the
+                        part's own panel then opens this line. A line of the part already selected just folds and unfolds. */}
+                    <button type="button" className="sp-line" aria-expanded={open} aria-controls={id} onClick={() => {
+                      if (!open && onSelectSpare && selectedPart !== r.position.id) onSelectSpare(r.position.id);
+                      else setOpenPos(open ? '' : r.position.id);
+                    }}>
                       {label.path ? <span className="sp-line-label"><strong className="sp-line-name">{label.name}</strong><span className="sp-line-path"> {label.path}</span></span> : <strong className="sp-line-name">{label.name}</strong>}
                       <span className={`sp-state ${cls}`}><span className="sp-dot" aria-hidden="true" />{word}</span>
                       <Icon name="chevron-r" className="sp-chev" />

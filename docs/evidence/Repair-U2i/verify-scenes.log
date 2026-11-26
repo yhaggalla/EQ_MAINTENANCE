@@ -1,0 +1,43 @@
+PASS Demo binds 14 QC and 46 RTG and repeats with noChange
+PASS QC fleet and scene API agree for every unit; equipment positions and sub-instance IDs stay distinct
+PASS RTG fleet and scene API agree for every unit; equipment positions and sub-instance IDs stay distinct
+PASS ES fleet and scene API agree for every unit; equipment positions and sub-instance IDs stay distinct
+PASS RTG Technical API retains 89 sourced workbench values and has no QC gauge or outreach
+PASS RTG01 keeps its two original records-only positions
+PASS RTG recorded installation stays on its original position and foreign history is denied
+PASS cict-j526a-sts-scene asset enforces protected access and checksum ETag
+PASS cict-j526a-sts-scene manifest enforces protected access and checksum ETag
+PASS cict-zp12-1874-rtg-provisional asset enforces protected access and checksum ETag
+PASS cict-zp12-1874-rtg-provisional manifest enforces protected access and checksum ETag
+PASS Restoring the FAC Fleet view cell restores model access
+PASS RTG01 desktop loads one bound 3D canvas, draft label and no page overflow
+PASS Mechanism tree selects the exact RTG part and highlights its bound node
+PASS Flat retains the selected RTG part and uses the fixed elevation camera
+PASS Switching back to 3D restores selection
+PASS Isolation keeps the nested left bogie visible and switches to Technical
+PASS RTG specifications and source provenance are visible
+PASS RTG performance spot check renders frames and reports geometry
+PASS RTG desktop operated without console errors
+PASS RTG phone shows the scene and draft label without page overflow
+PASS RTG phone opens its Technical drawer
+PASS RTG phone operated without console errors
+PASS QC14 uses the bound J526A viewer without an RTG label
+PASS QC14 operated without console errors
+PASS Verified RTG without an active binding keeps the records fallback
+PASS QC14 unauthenticated keeps its records usable
+PASS QC14 forbidden keeps its records usable
+PASS QC14 missing keeps its records usable
+PASS QC14 corrupt keeps its records usable
+PASS QC14 schema keeps its records usable
+PASS QC14 context loss keeps the Technical sheet and retry restores the viewer
+PASS RTG01 unauthenticated keeps its records usable
+PASS RTG01 forbidden keeps its records usable
+PASS RTG01 missing keeps its records usable
+PASS RTG01 corrupt keeps its records usable
+PASS RTG01 schema keeps its records usable
+PASS RTG01 context loss keeps the Technical sheet and retry restores the viewer
+PASS RTG01 without WebGL keeps the records and Technical sheet and offers no Flat/3D control
+PASS Hardware-GPU RTG01 and QC14 load, renderer counts and ten-second orbit recorded as found
+PASS ES keeps the 3D unavailable type icon and records
+PASS Task database and protected store removed
+exit 0

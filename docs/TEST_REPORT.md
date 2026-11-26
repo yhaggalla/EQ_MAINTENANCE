@@ -1,5 +1,9 @@
 # Test report — EQ & FAC Asset Management (eq-maintenance)
 
+## Repair-U2i viewer adjustments · 27 November 2026
+
+U2-C09..C12 (D-408–D-411), task LocalDB `EqU2iViewer`, isolated outputs under `tmp/repair-u2i/`. `tools/validate.ps1` with `EQ_REQUIRE_SQL=1`: backend 414 (413 passed, one optional live-issuer skip, 0 failed), build 0 warnings; web 199/199 (new: area-label anchors, spare framing for QC and RTG including a workbook "At unit" part, persistent No visual notice, Reset after label/pick/container/spare/isolation and with nothing selected, RTG-only yard), typecheck, lint, isolated build and bundle guard. New real-browser walkthrough `tools/repair-u2i/verify-viewer.mjs`: before (HEAD build) 13/13 with the M House label 188 px from the house reproduced; after **97/97** for QC01 and RTG01 at 1440 and 390 px (label anchors by screen position, spare-line and Jobs-link framing equal to the tree fit, No visual without camera move, Reset semantics in 3D and RTG Flat, eight RTG tyres on the yard in 3D, low orbit and Flat, no console errors). P10 bound-QC viewer walkthrough 74/74 (its R04 spare-line step now asserts the U2-C10 selection and returns to the group); scene walkthrough 42/42. Local SwiftShader Chrome only; the user preview was not tested. U2 remains **NOT APPROVED**.
+
 ## Repair-U2h legacy seed regression · 26 November 2026
 
 Isolated validation with required SQL: 413 backend passed, zero failed, one optional live-issuer skip; 190/190 web tests; build, typecheck, lint and bundle guard passed. The targeted SQL cases passed 3/3, including late-refusal rollback of scene metadata and protected files. On separately upgraded historical databases, scene verification passed 44/44 and demo verification passed 25/25. Authenticated Chrome checks at 1440px and 390px showed no unexpected console errors on the upgraded screens. See [Repair-U2h evidence](evidence/Repair-U2h/REPORT.md). The user preview was not tested; U2 is not approved.

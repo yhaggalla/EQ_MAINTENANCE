@@ -9,7 +9,8 @@ import { DataSourceContext } from '../app/DataSourceContext';
 import { buildRoutes } from '../app/routes';
 import { addJobLink } from '../fleet/EquipmentPage';
 import type { Hierarchy, TreePosition, WorkbookGroup } from '../fleet/types';
-import { SceneVersionMismatch, buildIndex, checkManifest, containerContents, keysForSelection, labelCandidates, representation, resolvePick, workMarkers, type Manifest, type ManifestNode, type SceneBinding } from './sceneIndex';
+import { SceneVersionMismatch, areaLabelAnchor, buildIndex, checkManifest, containerContents, keysForSelection, labelCandidates, representation, resolvePick, workMarkers, type Manifest, type ManifestNode, type SceneBinding } from './sceneIndex';
+import { workbookLabels } from './workbookScene';
 
 // Two synthetic QCs share one model version (same node keys) but have their own position/sub IDs (HIS01, B8).
 const node = (key: string, kind: ManifestNode['kind'], extra: Partial<ManifestNode> = {}): ManifestNode => ({ key, kind, label: key, parentKey: null, classification: null, instancing: null, pickable: true, modes: ['overall', 'technical'], bounds: { min: [0, 0, 0], max: [1, 1, 1] }, ...extra });
@@ -100,6 +101,39 @@ describe('scene identity mapping', () => {
     const key = labelCandidates(ix, { scope: 'equipment', targetId: null }, { ...opts, mode: 'overall', labelMode: 'key' });
     expect(key.map((c) => c.text)).toEqual(['01 Hoist']); // Overall: key assemblies only; 05 is in Technical
     expect(labelCandidates(ix, { scope: 'equipment', targetId: null }, { ...opts, labelMode: 'key' }).map((c) => c.text)).toEqual(['01 Hoist', '05 Electrical']);
+  });
+  it('U2-C09: the spread M House and RTG Gantry labels sit on their own area containers; navigation and fit keys are unchanged', () => {
+    const ix = buildIndex(binding('qc1'), manifest, tree('qc1'));
+    const item = (key: string, positionId: string) => ({ key, name: key, positionId, excel: true, major: true, tag: null, workbookRow: 1, anchorKey: null });
+    const groups: WorkbookGroup[] = [
+      { id: 'm-mhouse', name: 'M House (Machinery House)', groups: [], items: [item('hoist.drive.motor.a', 'qc1-pa'), item('hoist.rope.main', 'qc1-rope')] },
+      { id: 'm-trolley', name: 'Trolley', groups: [], items: [item('hoist.drive.motor.b', 'qc1-pb')] },
+    ];
+    const labels = workbookLabels(ix, groups, { scope: 'equipment', targetId: null }, true, 'key', new Map());
+    const house = labels.find((label) => label.id === 'm-mhouse')!;
+    expect(house.anchorKey).toBe('container.machinery-house'); // U1-C90 / D-244: the enclosure, not the 40 m rope or a motor
+    expect(house.keys).toEqual(['hoist.drive.motor.a', 'hoist.rope.main']);
+    expect(house.next).toEqual({ grp: 'm-mhouse' });
+    expect(labels.find((label) => label.id === 'm-trolley')!.anchorKey).toBeUndefined();
+    expect(areaLabelAnchor(ix, 'main:04')).toBeUndefined(); // the J526A gantry label keeps its member placement
+
+    const rtgManifest: Manifest = { ...manifest, modelCode: 'cict-zp12-1874-rtg-provisional', equipmentModelCode: 'CICT-ZP12-1874-RTG-PROVISIONAL',
+      nodes: [node('container.bogie.right.front', 'container'), node('gantry.tyre.right.front.outer', 'position', { parentKey: 'container.bogie.right.front', classification: { main: '04', sub: '044' } }),
+        node('gantry.hydraulic-station.main', 'position', { classification: { main: '04', sub: '043' }, bounds: { min: [-12.9, 3.3, -4.1], max: [12.2, 4.3, 4.1] } })] };
+    const pos = (id: string, key: string): TreePosition => ({ id, semanticKey: key, displayName: key, kind: 'serialized', state: 'active', visual: 'bound', nodeKey: key, openJobCount: 0, current: { summary: '', unknown: true } });
+    const rtgTree: Hierarchy = { equipmentId: 'rtg1', mains: [{ instanceId: 'rtg1-m04', code: '04', name: 'Gantry', openJobCount: 0, subs: [
+      { instanceId: 'rtg1-s044', code: '044', name: 'Tyres', openJobCount: 0, positions: [pos('rtg1-t', 'gantry.tyre.right.front.outer')] },
+      { instanceId: 'rtg1-s043', code: '043', name: 'Steering', openJobCount: 0, positions: [pos('rtg1-h', 'gantry.hydraulic-station.main')] }] }] };
+    const rtgBinding = binding('rtg1', { modelCode: rtgManifest.modelCode, entries: [
+      { nodeKey: 'gantry.tyre.right.front.outer', partPositionId: 'rtg1-t', subInstanceId: null, source: 'exactKey' },
+      { nodeKey: 'gantry.hydraulic-station.main', partPositionId: 'rtg1-h', subInstanceId: null, source: 'exactKey' }] });
+    const rtg = buildIndex(rtgBinding, rtgManifest, rtgTree);
+    const gantry = labelCandidates(rtg, { scope: 'equipment', targetId: null }, { mode: 'overall', labelMode: 'key', area: null, work: new Map(), showWork: true })
+      .find((label) => label.text === '04 Gantry')!;
+    expect(gantry.anchorKey).toBe('container.bogie.right.front'); // not mid-span above the yard (the hydraulic pipework spans the crane)
+    expect(gantry.keys).toEqual(['gantry.tyre.right.front.outer', 'gantry.hydraulic-station.main']);
+    expect(gantry.next).toEqual({ main: 'rtg1-m04' });
+    expect(areaLabelAnchor(rtg, 'group:m-mhouse')).toBeUndefined();
   });
   it('qualifies estimated and approximate geometry honestly', () => {
     expect(representation(manifest.nodes[1]).text).toMatch(/Estimated geometry.*J526A0300 p\.1/);

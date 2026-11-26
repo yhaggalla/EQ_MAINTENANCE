@@ -66,6 +66,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const [excelOnly, setExcelOnly] = useState(true);
   // U1-C89: the Mechanisms panel starts collapsed behind its toggle; U1-C39: one compact search below the tabs.
   const [treeOpen, setTreeOpen] = useState(false);
+  const [treeReset, setTreeReset] = useState(0);
   const treeToggle = useRef<HTMLButtonElement>(null);
   function closeMechanisms() {
     setTreeOpen(false);
@@ -135,12 +136,20 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   };
   const select: Select = (scope, targetId, patch = {}) => {
     const next = new URLSearchParams(params);
-    for (const key of ['main', 'sub', 'part', 'grp', 'container', 'panel']) next.delete(key);
+    for (const key of ['main', 'sub', 'part', 'grp', 'container', 'panel', 'focus']) next.delete(key);
     if (scope !== 'equipment' && targetId) next.set(scope === 'group' ? 'grp' : scope, targetId);
     updateParams(next, patch);
   };
   const setView = (patch: Record<string, string | null>) => updateParams(new URLSearchParams(params), patch);
   const viewMode = params.get('mode') === 'technical' || params.get('area') ? 'technical' : 'overall';
+  // U2-C11 (D-410): the viewer's Reset returns the whole page to the whole equipment: no selection, area, isolation or focus, Key parts
+  // labels (in the viewer), initial tree folds and filter, spare history closed. The active tab, Overall/Technical and Flat/3D are kept.
+  function resetView() {
+    setSearch('');
+    setSpareHistory(null);
+    setTreeReset((previous) => previous + 1);
+    select('equipment', null, { area: null, panel: params.get('panel'), mode: viewMode === 'technical' ? 'technical' : null });
+  }
 
   if (!work) return <section className="page"><h1>Equipment</h1><WorkUnavailable /></section>;
   if (!detail.data) return detail.isError
@@ -176,7 +185,8 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const viewer = hasViewer ? (
     <Suspense fallback={<p className="small muted" role="status">Loading the {e.type} view… The tree and records remain available.</p>}>
       <QcView equipment={e} hierarchy={tree.data} selection={selection} mode={viewMode} flat={flat} excelOnly={excelOnly}
-        area={params.get('area')} container={params.get('container')} onSelect={select} onView={setView} />
+        area={params.get('area')} container={params.get('container')} focusPart={selection.scope === 'part' && params.get('focus') === 'part'}
+        onSelect={select} onView={setView} onReset={resetView} />
     </Suspense>
   ) : e.type !== 'QC' && e.type !== 'RTG' ? (
     <section className="panel viewport record-view" aria-label="Model area">
@@ -249,7 +259,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
               {workbook ? <WorkbookFilter groups={workbook} excelOnly={excelOnly} onChange={setExcelOnly} /> : null}
             </div>
             {tree.isError ? <ErrorState error={tree.error} onRetry={() => void tree.refetch()} />
-              : <MechanismTree equipmentCode={e.code} hierarchy={tree.data} selection={selection} excelOnly={excelOnly} search={search} onSelect={select} />}
+              : <MechanismTree key={treeReset} equipmentCode={e.code} hierarchy={tree.data} selection={selection} excelOnly={excelOnly} search={search} onSelect={select} />}
             {tree.data?.mains.length === 0 ? <p className="panel-pad small muted">No mechanism instances: this equipment has no verified model association or instantiated template.</p> : null}
           </aside>
         </div>
@@ -284,6 +294,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
               : valid ? <CurrentPanel key={`${selection.scope}:${selection.targetId}:${tab}`} data={data} term={term} spareFlag={spareFlag} canJobs={canJobs} canWrite={writer} managementOnly={managementOnly} today={session.businessDate}
                 jobsLink={() => historyLink(equipmentId, jobScope, selection.targetId)}
                 onPart={selectPart} onAddJob={writer && canJobs && jobScope !== 'equipment' ? () => setDialog('jobHere') : null}
+                onSelectSpare={hasViewer ? (id) => select('part', id, { focus: 'part' }) : undefined}
                 onHistory={(row) => setSpareHistory(spareHistory?.position.id === row.position.id ? null : row)} historyOpen={historyRow?.position.id ?? null} jobTarget={jobTarget} />
               : <LoadingState label="Loading current selection" />}
           </div>

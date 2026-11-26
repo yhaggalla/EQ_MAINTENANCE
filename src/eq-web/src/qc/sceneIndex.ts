@@ -30,6 +30,8 @@ export type SceneInfo = SceneBinding | SceneUnavailable;
 export interface PositionRef { position: TreePosition; main: TreeMain; sub: TreeSub }
 export interface SceneIndex {
   equipmentId: string;
+  /** Equipment model code of the bound manifest (selects the display-only label anchors below). */
+  equipmentModelCode: string;
   nodes: Map<string, ManifestNode>;
   /** node key -> this equipment's position (bound entries only). */
   nodeToPosition: Map<string, PositionRef>;
@@ -90,7 +92,22 @@ export function buildIndex(binding: SceneBinding, manifest: Manifest, hierarchy:
       nodeToSub.set(e.nodeKey, ref); subHotspots.set(e.subInstanceId, [...(subHotspots.get(e.subInstanceId) ?? []), e.nodeKey]);
     }
   }
-  return { equipmentId: binding.equipmentId, nodes, nodeToPosition, nodeToSub, positionToNode, subHotspots, positions, mains, subs, issues };
+  return { equipmentId: binding.equipmentId, equipmentModelCode: manifest.equipmentModelCode, nodes, nodeToPosition, nodeToSub, positionToNode, subHotspots, positions, mains, subs, issues };
+}
+
+/**
+ * Display-only anchors of area labels whose members are spread out (U2-C09, D-408). A multi-member label otherwise sits on its most
+ * central member; a member that spans the whole area (ropes, pipework) then puts it on empty space. J526A: the M House label sits on the
+ * machinery-house enclosure (U1-C90 / D-244). RTG: the 04 Gantry label sits on the front stair-side bogie, the one facing the home view,
+ * instead of mid-span above the yard. Anchors are existing manifest container keys: placement only, never a selection, fit or identity.
+ */
+const AREA_LABEL_ANCHORS: Record<string, Record<string, string>> = {
+  'CICT-J526A-STS': { 'group:m-mhouse': 'container.machinery-house' },
+  'CICT-ZP12-1874-RTG-PROVISIONAL': { 'main:04': 'container.bogie.right.front' },
+};
+export function areaLabelAnchor(index: SceneIndex, label: `group:${string}` | `main:${string}`): string | undefined {
+  const key = AREA_LABEL_ANCHORS[index.equipmentModelCode]?.[label];
+  return key && index.nodes.get(key)?.kind === 'container' ? key : undefined;
 }
 
 /** Node keys representing a sub instance: its bound positions plus its bound hotspots (s10.8). */
@@ -168,7 +185,7 @@ export function representation(node: ManifestNode | undefined): { text: string; 
 }
 
 export type LabelMode = 'key' | 'selection' | 'selected';
-export interface Candidate { id: string; text: string; keys: string[]; next: Record<string, string>; tier: number; allowHidden: boolean; priority: number; selected: boolean; work: number; badge?: string | null }
+export interface Candidate { id: string; text: string; keys: string[]; anchorKey?: string; next: Record<string, string>; tier: number; allowHidden: boolean; priority: number; selected: boolean; work: number; badge?: string | null }
 const OVERVIEW_MAINS = ['01', '02', '03', '04', '06', '14'];
 
 /**
@@ -184,7 +201,7 @@ export function labelCandidates(index: SceneIndex, selection: Selection, opts: {
   };
   const hotspotLabel = (key: string, sub: TreeSub): Candidate => ({ id: key, text: `${sub.code} ${sub.name}`, keys: [key], next: { sub: sub.instanceId }, tier: 3, allowHidden: true, priority: 45, selected: false, work: 0, badge: 'Approx.' });
   const subLabel = (sub: TreeSub, selected: boolean): Candidate => ({ id: sub.instanceId, text: `${sub.code} ${sub.name}`, keys: subKeys(index, sub.instanceId), next: { sub: sub.instanceId }, tier: 2, allowHidden: true, priority: selected ? 100 : 50, selected, work: opts.showWork ? sub.openJobCount : 0 });
-  const mainLabel = (main: TreeMain, selected: boolean): Candidate => ({ id: main.instanceId, text: `${main.code} ${main.name}`, keys: mainKeys(index, main.instanceId), next: { main: main.instanceId }, tier: 1, allowHidden: true, priority: selected ? 100 : 50, selected, work: opts.showWork ? main.openJobCount : 0 });
+  const mainLabel = (main: TreeMain, selected: boolean): Candidate => ({ id: main.instanceId, text: `${main.code} ${main.name}`, keys: mainKeys(index, main.instanceId), anchorKey: areaLabelAnchor(index, `main:${main.code}`), next: { main: main.instanceId }, tier: 1, allowHidden: true, priority: selected ? 100 : 50, selected, work: opts.showWork ? main.openJobCount : 0 });
   const nonEmpty = (c: Candidate | null): c is Candidate => !!c && c.keys.length > 0;
 
   const partRef = selection.scope === 'part' && selection.targetId ? index.positions.get(selection.targetId) : undefined;

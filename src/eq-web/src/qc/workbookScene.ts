@@ -1,6 +1,6 @@
 import type { Selection, WorkbookGroup, WorkbookItem } from '../fleet/types';
 import { workbookItems, workbookPath } from '../fleet/workbook';
-import { representation, type Candidate, type LabelMode, type SceneIndex } from './sceneIndex';
+import { areaLabelAnchor, representation, type Candidate, type LabelMode, type SceneIndex } from './sceneIndex';
 
 /** An approved visual anchor can focus a unit. Picks from that unit still resolve through its active binding. */
 export function workbookItemNode(index: SceneIndex, item: WorkbookItem): string | undefined {
@@ -20,7 +20,7 @@ export function workbookLabels(index: SceneIndex, groups: WorkbookGroup[], selec
   const selectedItem = selection.scope === 'part' ? branch?.items.find(item => item.positionId === selection.targetId) : undefined;
   const groupLabel = (group: WorkbookGroup): Candidate => ({
     id: group.id, text: group.name, keys: workbookGroupKeys(index, group, excelOnly), next: { grp: group.id },
-    tier: 1, allowHidden: true, priority: 50, selected: group.id === selection.targetId, work: 0,
+    anchorKey: areaLabelAnchor(index, `group:${group.id}`), tier: 1, allowHidden: true, priority: 50, selected: group.id === selection.targetId, work: 0,
   });
   const partLabel = (item: WorkbookItem): Candidate | null => {
     if (!item.positionId) return null;

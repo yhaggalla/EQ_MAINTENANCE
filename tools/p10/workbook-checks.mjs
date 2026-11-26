@@ -107,8 +107,17 @@ export async function checkWorkbook({ b, h, check, qc1, qc2, hierarchy, map1 }) 
     const spare = await b.eval("[...document.querySelectorAll('#current-state .current-spare')].map(r=>r.textContent)");
     check(`AM08-SPARE-${device}`, 'Spare-parts search matches the recorded serial inside the selected group',
       spare.length === 1 && spare[0].includes('R04-WHEEL-ALPHA') && !spare[0].includes('R04-WHEEL-BETA'), { count: spare.length });
+    // U2-C10 (D-409, Repair-U2i): with a 3D view, opening a spare line selects that part (as the tree does), frames it and opens its
+    // record; Back returns to the group scope with its search, where the remaining group checks continue unchanged.
     await b.eval("(()=>{const l=document.querySelector('.current-spare .sp-line');if(l&&l.getAttribute('aria-expanded')!=='true')l.click();})()");
+    const spareOpened = await h.waitFor(`new URL(location.href).searchParams.get('part') === ${JSON.stringify(a.positionId)} && new URL(location.href).searchParams.get('focus') === 'part'
+      && document.querySelector('#current-state .current-spare .sp-line')?.getAttribute('aria-expanded') === 'true'
+      && (globalThis.__EQ_QC_DIAG__?.probe?.selected() ?? []).join() === ${JSON.stringify(a.key)}`);
     await h.shot(`r04-${device}-spare-search`);
+    check(`AM08-SPARE-OPEN-${device}`, 'Opening the matching spare line selects and frames that part and opens its record (U2-C10)', spareOpened,
+      { search: await h.search(), selected: await h.probe('p.selected()') });
+    await b.eval('history.back()');
+    await h.waitFor(`new URL(location.href).searchParams.get('grp') === ${JSON.stringify(group)} && document.querySelector('#current-state .current-spare')`);
     await search('R04 missing serial');
     const noSpare = (await panelText()).includes('No matches in this selection.');
 
