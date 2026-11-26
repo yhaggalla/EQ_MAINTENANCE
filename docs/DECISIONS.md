@@ -1359,3 +1359,14 @@ On the user's instruction the orchestrator migrated the user's preview database 
 | --- | --- | --- |
 | D-406 | **Complete empty scene structures independently of model association.** In the disposable demo, associate unassigned QC/RTG fixtures and instantiate/confirm the selected model's templates when there are no confirmed scene or template positions, even when the model was already verified. Keep existing confirmed position IDs, model associations, equipment IDs and opening status history; records-only positions do not substitute for scene positions. ES remains unbound. A partially confirmed scene is still validated, not automatically rewritten. | An unassigned QC03 takes the normal association path; a verified J526A association without positions skipped it and failed with 388 unbound nodes. |
 | D-407 | **Seed the entire demo atomically.** Include scene registration and protected-asset promotion in the locked replay transaction. A pre-commit refusal rolls back rows and removes only files created by that attempt. A completed demo returns `noChange` without rewriting seed or promotion records. Explicit scene registration/promotion commands remain separate operations. | Keep the prior fixture/database and protected-store state intact after a refusal, including existing promoted assets. |
+
+### 2026-11-26 U2 viewer adjustments requested by the user (U2-C09..C12)
+
+User (with a screenshot of QC01 in Overall mode, `docs/runs/Repair-U2i-user-screenshot-20261126.png`): "do below adjustments in cli agents.. move machine house label to correct location; when click on spare part, 3D model should show it close view (like in left side mechanism card); when press reset after selecting a label on 3d model, its not resetting the selection (QC, RTG); need to re arrange the floor area of RTG, its like flooting".
+
+- **U2-C09:** the "M House (Machinery House)" area label must sit on the machinery house (the screenshot arrow points from the label's current place, near the boom hinge / portal top, to the machinery house on the landside end of the girder).
+- **U2-C10:** selecting a spare part (spare-part status panel, spare register rows that open the equipment page, and spare-part cards) frames the part in the 3D view in a close view, the same fly-to/fit behaviour as selecting a mechanism in the left tree.
+- **U2-C11:** Reset after selecting an area label (or a part) in the 3D view clears the selection and returns to the whole-equipment view, on QC and RTG.
+- **U2-C12:** the RTG scene's ground/yard must sit under the RTG wheels (no floating crane or floating floor).
+
+Runtime: Codex CLI (Repair-U2i), then a short Claude check. U2 remains NOT APPROVED.
