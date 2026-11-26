@@ -1,0 +1,28 @@
+PASS D1 Disposable database with the reference imports and the synthetic fixture set (QC01/02 with 388 confirmed positions each)
+PASS H1 Unchanged EQ host started against the disposable database (health ready)
+PASS H2 Five synthetic users created through the real provisioning endpoint
+PASS B1 EQ Team signs in (shared cookie); EQ Jobs opens on Spare parts condition with the four U1 parts in order
+PASS B2 EQ Team creates a part-level Replacement job in the form; it opens as Pending with the main > sub > part target
+PASS B3 Start moves the job to Current; a 40% progress update with its note is saved
+PASS B4 Completion with one replacement line at the specific position: Completed, line committed, removed item Unknown (not tracked)
+PASS W1 The completed job and the installation persist (one event, current item = the new motor; no invented opening history)
+PASS W2 Same Idempotency-Key twice: 200 then 200 replayed; exactly one more installation event
+PASS W3 A completion prepared against the replaced item is refused (409 installation_changed); the later installation is not overwritten
+PASS W4 A line naming a position of another equipment item is refused (422 target_not_in_equipment)
+PASS W5 A future completion date is refused (422 date_in_future)
+PASS B5 Status form has no preselected value and needs a reason for Isolated; QC01 is set Isolated with the related job
+PASS B6 Status history shows the manual change with actor and reason above the initialization event
+PASS W6 Completing and independently approving a cancellation leaves QC01 Isolated with the same status event
+PASS W7 A related job of another equipment item is refused (422 validation_failed relatedJobId)
+PASS W8 A legacy status value is refused (422 invalid_status)
+PASS H3 Admin creates a spare-part type with a default life of 120 months
+PASS B7 EQ Team adds a major spare part as Original; with no commissioning date the row shows no prediction (never a fabricated date)
+PASS B8 Register history keeps both entries (registerAdd, registerRemarks) with before/after values
+PASS W9 Another EQ Team user sees no Cancel action and the API refuses (403 not_job_creator)
+PASS B9 Admin reopens the completed job with a reason; the installations stay as recorded (2 events, later motor current)
+PASS W10 Admin cancels the uncompleted job of another user (200); completed work cannot be cancelled (409 job_completed)
+PASS W11 Voiding the older line while a later installation exists is refused (409 later_installation_exists)
+PASS W12 Management sees the board read-only (no Add special job) and every write is refused (403 forbidden_role)
+PASS W13 FAC Team cannot write EQ work (403 forbidden_role)
+PASS B10 No unexpected browser console errors (network lines of the deliberately refused requests excluded)
+27/27 PASS (database dropped: true)

@@ -40,7 +40,7 @@ export function HierarchyPanel() {
   const close = () => { if (!save.isPending) setEdit(null); };
   return <section className="admin-card approval-hierarchy" aria-labelledby="engineering-hierarchy-title">
     <div className="row between"><h2 id="engineering-hierarchy-title">{data.data.department} hierarchy</h2><Link to="/admin/eq/audit?action=access.hierarchy.assign">Assignment history</Link></div>
-    <p className="muted">Assign a section and approval level. Portal roles and existing work permissions do not change.</p>
+    <p className="muted">Section Heads need their section’s Portal Team role or Admin. The HOD can hold either Team role or Admin. Assignments do not change Portal roles or work permissions.</p>
     <Field label="Find a profile"><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></Field>
     <ul className="hierarchy-people">{selected.map((person) => <li key={person.profileId} className="row between">
       <div><strong>{person.displayName}</strong> <span className="small muted">{person.userName}</span>

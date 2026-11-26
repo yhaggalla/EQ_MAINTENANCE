@@ -90,19 +90,31 @@ public sealed class FacWork(EqDbContext db, IClock clock, FacQuery query, FacPho
     public static FacCycle? NewRollingCycle(FacJob job, FacFrequency? f, int sequence, string reason, DateTime now, DateOnly? dueFrom, string dueBasisIfDue = FacDueBases.LastDonePlusInterval)
     {
         if (FacQuery.IsPeriod(f, job.Kind)) return null;
-        DateOnly? due = null;
-        var basis = FacDueBases.None;
-        if (job.Kind == FacKinds.Recurring && f is { Kind: FacFrequencyKinds.Interval } && dueFrom is { } from)
-        {
-            due = FacRules.AddInterval(from, f.IntervalMonths, f.IntervalDays);
-            basis = dueBasisIfDue;
-        }
+        var due = RollingDue(job.Kind, f, dueFrom);
+        var basis = due.HasValue ? dueBasisIfDue : FacDueBases.None;
         return new FacCycle
         {
             Id = Guid.CreateVersion7(), FacJobId = job.Id, Sequence = sequence, Basis = FacCycleBases.Rolling, DueOn = due, DueBasis = basis,
             IntervalMonths = f?.IntervalMonths, IntervalDays = f?.IntervalDays, TargetQuantity = job.Quantity, CompletedQuantity = 0,
             WorkState = FacWorkStates.Pending, OpenedReason = reason, OpenedUtc = now,
         };
+    }
+
+    private static DateOnly? RollingDue(string kind, FacFrequency? frequency, DateOnly? lastDone) =>
+        kind == FacKinds.Recurring && frequency is { Kind: FacFrequencyKinds.Interval } && lastDone is { } from
+            ? FacRules.AddInterval(from, frequency.IntervalMonths, frequency.IntervalDays) : null;
+
+    private async Task<bool> HasProgressAsync(FacCycle cycle, CancellationToken ct) => cycle.CompletedQuantity > 0
+        || await db.FacProgressUpdates.AnyAsync(update => update.FacCycleId == cycle.Id && update.State == FacUpdateStates.Active, ct);
+
+    public async Task<(DateOnly? Current, DateOnly? Proposed)> InspectRollingEditAsync(FacJob job, EditFacJob edit, FacFrequency? frequency, CancellationToken ct)
+    {
+        var open = await db.FacCycles.AsNoTracking().SingleOrDefaultAsync(cycle => cycle.FacJobId == job.Id && cycle.Basis == FacCycleBases.Rolling
+            && (cycle.WorkState == FacWorkStates.Pending || cycle.WorkState == FacWorkStates.InProgress), ct);
+        if (open?.DueOn is null || open.DueBasis == FacDueBases.AdminEntered || await HasProgressAsync(open, ct)) return (open?.DueOn, null);
+        var anyCompleted = await db.FacCycles.AnyAsync(cycle => cycle.FacJobId == job.Id && cycle.WorkState == FacWorkStates.Completed, ct);
+        var lastDone = anyCompleted ? job.LastDoneOn : BusinessDate.Optional(edit.LastDoneOn, "lastDoneOn");
+        return (open.DueOn, RollingDue(edit.Kind ?? FacKinds.Recurring, frequency, lastDone));
     }
 
     // ================================================================ create (S23, ACC04)
@@ -157,7 +169,7 @@ public sealed class FacWork(EqDbContext db, IClock clock, FacQuery query, FacPho
         var cycles = await db.FacCycles.Where(c => c.FacJobId == id && c.WorkState != FacWorkStates.Voided).ToListAsync(ct);
         var open = cycles.FirstOrDefault(c => c.Basis == FacCycleBases.Rolling && (c.WorkState == FacWorkStates.Pending || c.WorkState == FacWorkStates.InProgress));
         var anyCompleted = cycles.Any(c => c.WorkState == FacWorkStates.Completed);
-        var openHasProgress = open is not null && (open.CompletedQuantity > 0 || await db.FacProgressUpdates.AnyAsync(u => u.FacCycleId == open.Id && u.State == FacUpdateStates.Active, ct));
+        var openHasProgress = open is not null && await HasProgressAsync(open, ct);
 
         if (x.Kind != job.Kind && hasProgress) throw EqProblemException.Conflict("job_has_progress", "The job kind can change only before any progress (F6).");
         if (x.LastDoneOn != job.OpeningLastDoneOn && anyCompleted)

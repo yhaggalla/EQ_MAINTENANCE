@@ -1,0 +1,377 @@
+{
+  "started": "2026-11-26T16:26:16.146Z",
+  "checks": [
+    {
+      "id": "G1 seed-demo refuses a database without the 67 fixtures (exit 5)",
+      "pass": true,
+      "details": {
+        "exit": 5
+      }
+    },
+    {
+      "id": "G2 seed-demo refuses master (DisposableGuard exit 3)",
+      "pass": true,
+      "details": {
+        "exit": 3
+      }
+    },
+    {
+      "id": "I1 seed-demo applied then repeat returns noChange with identical counts",
+      "pass": true,
+      "details": {
+        "r1": "applied",
+        "r2": "noChange"
+      }
+    },
+    {
+      "id": "F7 seeded approval records have the correct actors, audit and counts",
+      "pass": true,
+      "details": {
+        "job.cancel": 2,
+        "job.correct": 1,
+        "parameter.record": 3,
+        "sparepart.amend": 1,
+        "status.change": 2
+      }
+    },
+    {
+      "id": "C05-1 67 assets with the exact U1 codes, name = code, developmentFixture origin",
+      "pass": true,
+      "details": {
+        "count": 67
+      }
+    },
+    {
+      "id": "C07-1 J526A bound to QC01-QC14, draft RTG to RTG01-RTG46, ES unavailable",
+      "pass": true,
+      "details": {
+        "qcOk": true,
+        "rtgOk": true,
+        "esOk": true,
+        "bad": []
+      }
+    },
+    {
+      "id": "C07-2 every unit has its own position and sub-instance IDs (no ID shared between units)",
+      "pass": true,
+      "details": {
+        "shared": 0,
+        "distinctIds": 19363
+      }
+    },
+    {
+      "id": "C07-3 RTG manifest served is the draft workbench export",
+      "pass": true,
+      "details": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "C07-4 RTG asset protected: 200 authorised, 401 anonymous, 403 without Fleet view",
+      "pass": true,
+      "details": {
+        "authed": 200,
+        "anon": 401,
+        "denied": 403,
+        "deniedScene": 403
+      }
+    },
+    {
+      "id": "C07-5 ES binding refused (422 scene_type_unavailable); RTG scene cannot be bound to a QC",
+      "pass": true,
+      "details": {
+        "es": [
+          422,
+          "scene_type_unavailable"
+        ],
+        "cross": [
+          422,
+          "model_not_verified"
+        ]
+      }
+    },
+    {
+      "id": "C08-1 demo volumes comparable to U1 (jobs 23 incl. 6/7/8/2; spares 22 with overdue and due soon; FAC 114)",
+      "pass": true,
+      "details": {
+        "jobsByState": {
+          "pending": 6,
+          "current": 7,
+          "completed": 8,
+          "cancelled": 2
+        },
+        "spareRows": 22,
+        "spareFlags": {
+          "dueSoon": 1,
+          "none": 19,
+          "overdue": 2
+        },
+        "facJobs": 113,
+        "facHasMore": false,
+        "approvalsPendingForAdmin": 1,
+        "spareKeys": [
+          "rows",
+          "counts",
+          "businessDate",
+          "dueSoonDays"
+        ]
+      }
+    },
+    {
+      "id": "F3 only ES shows its stage-1 label (admin:1440)",
+      "pass": true,
+      "details": [
+        "ES equipment\n7\n6\n1\n3D not available in stage 1"
+      ]
+    },
+    {
+      "id": "Approval dialog and guidance: special at 1440",
+      "pass": true,
+      "details": "Edit job EQJ-2026-000005\n\nEditing EQJ-2026-000005. Equipment scope, number and creator cannot change.\n\nEQ type *\nQC\nEquipment *\nQC01\nKind *\nRepair\nReplacement\nProject\nTitle *\nWhat will be done, in a few words.\nDescription\nOptional. Do not enter secrets or personal data.\nScope target\nWhole equipment\nMain mechanism\nSubmechanism\nPart position\nMain mechanism\nChoose main mechanism\nSubmechanism\nChoose s"
+    },
+    {
+      "id": "Approval dialog and guidance: facJobs at 1440",
+      "pass": true,
+      "details": "Edit job - Caisson joint Inspection\nDiscipline\nElectrical\nMechanical\nCivil\nType\nInspection\nService\nJob name\nFrequency\nNot set\nDaily\nWeekly\nMonthly\nQuarterly\nTri-annually\nBi-annually\nAnnually\nOnce in 2 years\nOnce in 3 years\nOnce in 5 years\nRunning hours (next due entered at completion)\nAs required\nApplies to cycles opened afterwards\nQuantity\nJob kind\nRecurring\nOne time\nContinuous\nChanges only befor"
+    },
+    {
+      "id": "Approval dialog and guidance: adminAccess at 1440",
+      "pass": true,
+      "details": "Assign hierarchy: admin\nSection\nChoose a section\nEQ\nFAC\nLevel\nUser\nSection Head\nHOD\nReason\nCancel\nSave assignment"
+    },
+    {
+      "id": "F3 only ES shows its stage-1 label (eq:1440)",
+      "pass": true,
+      "details": [
+        "ES equipment\n7\n6\n1\n3D not available in stage 1"
+      ]
+    },
+    {
+      "id": "F3 only ES shows its stage-1 label (mgmt:1440)",
+      "pass": true,
+      "details": [
+        "ES equipment\n7\n6\n1\n3D not available in stage 1"
+      ]
+    },
+    {
+      "id": "F3 only ES shows its stage-1 label (fac:1440)",
+      "pass": true,
+      "details": [
+        "ES equipment\n7\n6\n1\n3D not available in stage 1"
+      ]
+    },
+    {
+      "id": "F3 only ES shows its stage-1 label (admin:390)",
+      "pass": true,
+      "details": [
+        "ES equipment\n7\n6\n1\n3D not available in stage 1"
+      ]
+    },
+    {
+      "id": "Approval dialog and guidance: special at 390",
+      "pass": true,
+      "details": "Edit job EQJ-2026-000005\n\nEditing EQJ-2026-000005. Equipment scope, number and creator cannot change.\n\nEQ type *\nQC\nEquipment *\nQC01\nKind *\nRepair\nReplacement\nProject\nTitle *\nWhat will be done, in a few words.\nDescription\nOptional. Do not enter secrets or personal data.\nScope target\nWhole equipment\nMain mechanism\nSubmechanism\nPart position\nMain mechanism\nChoose main mechanism\n01 Hoist\n02 Trolley\n0"
+    },
+    {
+      "id": "Approval dialog and guidance: facJobs at 390",
+      "pass": true,
+      "details": "Edit job - Caisson joint Inspection\nDiscipline\nElectrical\nMechanical\nCivil\nType\nInspection\nService\nJob name\nFrequency\nNot set\nDaily\nWeekly\nMonthly\nQuarterly\nTri-annually\nBi-annually\nAnnually\nOnce in 2 years\nOnce in 3 years\nOnce in 5 years\nRunning hours (next due entered at completion)\nAs required\nApplies to cycles opened afterwards\nQuantity\nJob kind\nRecurring\nOne time\nContinuous\nChanges only befor"
+    },
+    {
+      "id": "Approval dialog and guidance: adminAccess at 390",
+      "pass": true,
+      "details": "Assign hierarchy: admin\nSection\nChoose a section\nEQ\nFAC\nLevel\nUser\nSection Head\nHOD\nReason\nCancel\nSave assignment"
+    },
+    {
+      "id": "F3 only ES shows its stage-1 label (eq:390)",
+      "pass": true,
+      "details": [
+        "ES equipment\n7\n6\n1\n3D not available in stage 1"
+      ]
+    },
+    {
+      "id": "F3 only ES shows its stage-1 label (mgmt:390)",
+      "pass": true,
+      "details": [
+        "ES equipment\n7\n6\n1\n3D not available in stage 1"
+      ]
+    },
+    {
+      "id": "F3 only ES shows its stage-1 label (fac:390)",
+      "pass": true,
+      "details": [
+        "ES equipment\n7\n6\n1\n3D not available in stage 1"
+      ]
+    },
+    {
+      "id": "C05-2 no SYN / synthetic text on any scanned page or API payload (desktop and phone)",
+      "pass": true,
+      "details": []
+    },
+    {
+      "id": "C07-6 no horizontal overflow at 390 px on scanned pages",
+      "pass": true,
+      "details": []
+    },
+    {
+      "id": "C07-7 RTG01 shows the 3D viewer with Draft model tag and Flat/3D controls",
+      "pass": true,
+      "details": {
+        "phase": "ready",
+        "draft": true,
+        "flat": [
+          "Flat",
+          "3D"
+        ],
+        "label": "RTG interactive view for RTG01"
+      }
+    },
+    {
+      "id": "C07-8 RTG technical sheet has no QC rail gauge/outreach/backreach fields",
+      "pass": true,
+      "details": {
+        "sample": "Equipment\nCommissioned\n26 Jan 2016\nManufacturer\nUnknown\nSerial\nUnknown\nSpecifications\n89 items\nRated load under spreader\n40.5 t · Manual nominal · Draft model\nM14 p15: 40.5 t Manual nominal · Draft mo"
+      }
+    },
+    {
+      "id": "C07-9 RTG Flat view via URL; QC14 keeps 3D-only (saved Flat link opens 3D, no Draft tag)",
+      "pass": true,
+      "details": {
+        "flatOn": "flat",
+        "qcInfo": {
+          "view": "3d",
+          "flatButtons": 0,
+          "draft": false
+        }
+      }
+    },
+    {
+      "id": "C07-10 consoles clean on scanned pages",
+      "pass": true,
+      "details": []
+    }
+  ],
+  "notes": {
+    "seedFirst": {
+      "outcome": "applied",
+      "seedDate": "2026-11-26",
+      "equipment": 67,
+      "statusEvents": 75,
+      "jobsByState": {
+        "cancelled": 2,
+        "completed": 8,
+        "current": 7,
+        "pending": 6
+      },
+      "spareParts": 22,
+      "sparesByDueState": {
+        "none": 19,
+        "overdue": 2,
+        "dueSoon": 1
+      },
+      "sparesByCondition": {
+        "unrecorded": 9,
+        "replaced": 5,
+        "original": 8
+      },
+      "technicalValues": 3,
+      "eqEvidence": 1,
+      "facJobs": 114,
+      "facUpdates": 22,
+      "facCompletedCycles": 15,
+      "facHolds": 2,
+      "facProofPhotos": 15,
+      "facJobPictures": 29,
+      "demoHierarchyProfiles": 5,
+      "demoApprovals": {
+        "approved": 1,
+        "pending": 1,
+        "rejected": 1,
+        "selfAuthorised": 9
+      },
+      "demoApprovalHistoryRecorded": true,
+      "sceneBindings": {
+        "QC": 14,
+        "RTG": 46
+      }
+    },
+    "seedSecondOutcome": "noChange",
+    "seedSeconds": 30,
+    "fleetCounts": {
+      "ready": 61,
+      "isolated": 6,
+      "overdueParts": 2,
+      "has3d": 60
+    },
+    "scenePerUnitSample": {
+      "QC01": {
+        "model": "cict-j526a-sts-scene",
+        "version": 1,
+        "positions": 391,
+        "subInstances": 12,
+        "versionId": "01a218ae-1eb0-75aa-9edc-f5e3c6066702"
+      },
+      "QC14": {
+        "model": "cict-j526a-sts-scene",
+        "version": 1,
+        "positions": 388,
+        "subInstances": 12,
+        "versionId": "01a218ae-1eb0-75aa-9edc-f5e3c6066702"
+      },
+      "RTG01": {
+        "model": "cict-zp12-1874-rtg-provisional",
+        "version": 1,
+        "positions": 293,
+        "subInstances": 8,
+        "versionId": "01a218ae-5fea-7c34-994a-24ec3f3ba7f6"
+      },
+      "RTG46": {
+        "model": "cict-zp12-1874-rtg-provisional",
+        "version": 1,
+        "positions": 291,
+        "subInstances": 8,
+        "versionId": "01a218ae-5fea-7c34-994a-24ec3f3ba7f6"
+      },
+      "ES01": "notAvailableStage1"
+    },
+    "distinctIds": 19363,
+    "c08": {
+      "jobsByState": {
+        "pending": 6,
+        "current": 7,
+        "completed": 8,
+        "cancelled": 2
+      },
+      "spareRows": 22,
+      "spareFlags": {
+        "dueSoon": 1,
+        "none": 19,
+        "overdue": 2
+      },
+      "facJobs": 113,
+      "facHasMore": false,
+      "approvalsPendingForAdmin": 1,
+      "spareKeys": [
+        "rows",
+        "counts",
+        "businessDate",
+        "dueSoonDays"
+      ]
+    },
+    "pagesScanned": 74,
+    "rtgTechnicalSample": "Equipment\nCommissioned\n26 Jan 2016\nManufacturer\nUnknown\nSerial\nUnknown\nSpecifications\n89 items\nRated load under spreader\n40.5 t · Manual nominal · Draft model\nM14 p15: 40.5 t Manual nominal · Draft model\nSpan / equalizer wheelbase\n23.47 m / 7.90 m · Manual nominal · Draft model\nM14 p20: 23.47 m / 7.90 m Manual nominal · Draft model\nMaximum lift interface\n21.20 m · Manual nominal · Draft model\nM14 p15: 21.20 m Manual nominal · Draft model\nConfiguration\n8 tyres · 4 driven · 8 ropes · 4 trolley wheels · Manual nominal · Draft model\nM14 p12: 8 tyres · 4 driven · 8 ropes · 4 trolley wheels Manual n"
+  },
+  "textHits": [],
+  "overflow": [],
+  "consoleErrors": [],
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "finished": "2026-11-26T16:30:56.235Z",
+  "summary": {
+    "checks": 31,
+    "passed": 31,
+    "failed": []
+  }
+}

@@ -33,7 +33,7 @@ export function EquipmentListPage() {
   if (!admin) return <AdminUnavailable />;
 
   return (
-    <section className="admin-page" aria-labelledby="eq-title">
+    <section className="admin-page admin-equipment-register" aria-labelledby="eq-title">
       {/* U1 prototype (views-admin.js): "Equipment register" header with the primary action at the right and an information notice. */}
       <div className="row between admin-head">
         <h1 id="eq-title">Equipment register</h1>

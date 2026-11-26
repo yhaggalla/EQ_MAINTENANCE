@@ -44,6 +44,7 @@ input[type='date']:focus-within { outline: 2px solid var(--navy-900); box-shadow
 /* Admin and other working-app forms, mapped onto the prototype's panels, tables and fields (U2-C01). */
 .admin-shell .admin-title { margin: 0; font-size: 1.55rem; font-weight: 800; letter-spacing: -.02em; color: var(--navy-900); line-height: 1.2; }
 .admin-page { display: grid; gap: .75rem; min-width: 0; }
+.admin-equipment-register .table-wrap { position: relative; }
 .admin-page h1 { font-size: 1.12rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .admin-page h2 { font-size: 1.02rem; margin: 0; }
 .admin-page h3 { font-size: .92rem; margin: 0; }

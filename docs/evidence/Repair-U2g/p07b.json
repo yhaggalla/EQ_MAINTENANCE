@@ -1,0 +1,722 @@
+{
+  "generatedUtc": "2026-11-26T16:22:05.328Z",
+  "summary": {
+    "database": "EqMaintenanceDisposable_P07BWalk_20261126162109",
+    "ports": {
+      "portal": 5386,
+      "host": 5387,
+      "cdp": 9346
+    },
+    "importTypes": "applied",
+    "importMechanisms": {
+      "outcome": "applied",
+      "created": 59,
+      "refMain": 16,
+      "refSub": 43,
+      "refActive": 41
+    },
+    "importParameters": "applied",
+    "scene": {
+      "status": "validated",
+      "nodes": 423,
+      "errors": 0
+    },
+    "fixtures": {
+      "outcome": "applied",
+      "equipment": [
+        "QC01",
+        "QC02",
+        "QC03",
+        "QC04",
+        "QC05",
+        "QC06",
+        "QC07",
+        "QC08",
+        "QC09",
+        "QC10",
+        "QC11",
+        "QC12",
+        "QC13",
+        "QC14",
+        "RTG01",
+        "RTG02",
+        "RTG03",
+        "RTG04",
+        "RTG05",
+        "RTG06",
+        "RTG07",
+        "RTG08",
+        "RTG09",
+        "RTG10",
+        "RTG11",
+        "RTG12",
+        "RTG13",
+        "RTG14",
+        "RTG15",
+        "RTG16",
+        "RTG17",
+        "RTG18",
+        "RTG19",
+        "RTG20",
+        "RTG21",
+        "RTG22",
+        "RTG23",
+        "RTG24",
+        "RTG25",
+        "RTG26",
+        "RTG27",
+        "RTG28",
+        "RTG29",
+        "RTG30",
+        "RTG31",
+        "RTG32",
+        "RTG33",
+        "RTG34",
+        "RTG35",
+        "RTG36",
+        "RTG37",
+        "RTG38",
+        "RTG39",
+        "RTG40",
+        "RTG41",
+        "RTG42",
+        "RTG43",
+        "RTG44",
+        "RTG45",
+        "RTG46",
+        "ES01",
+        "ES02",
+        "ES03",
+        "ES04",
+        "ES05",
+        "ES06",
+        "ES07"
+      ],
+      "positions": {
+        "QC01": 388,
+        "QC02": 388,
+        "QC03": 0,
+        "QC04": 0,
+        "QC05": 0,
+        "QC06": 0,
+        "QC07": 0,
+        "QC08": 0,
+        "QC09": 0,
+        "QC10": 0,
+        "QC11": 0,
+        "QC12": 0,
+        "QC13": 0,
+        "QC14": 0,
+        "RTG01": 0,
+        "RTG02": 0,
+        "RTG03": 0,
+        "RTG04": 0,
+        "RTG05": 0,
+        "RTG06": 0,
+        "RTG07": 0,
+        "RTG08": 0,
+        "RTG09": 0,
+        "RTG10": 0,
+        "RTG11": 0,
+        "RTG12": 0,
+        "RTG13": 0,
+        "RTG14": 0,
+        "RTG15": 0,
+        "RTG16": 0,
+        "RTG17": 0,
+        "RTG18": 0,
+        "RTG19": 0,
+        "RTG20": 0,
+        "RTG21": 0,
+        "RTG22": 0,
+        "RTG23": 0,
+        "RTG24": 0,
+        "RTG25": 0,
+        "RTG26": 0,
+        "RTG27": 0,
+        "RTG28": 0,
+        "RTG29": 0,
+        "RTG30": 0,
+        "RTG31": 0,
+        "RTG32": 0,
+        "RTG33": 0,
+        "RTG34": 0,
+        "RTG35": 0,
+        "RTG36": 0,
+        "RTG37": 0,
+        "RTG38": 0,
+        "RTG39": 0,
+        "RTG40": 0,
+        "RTG41": 0,
+        "RTG42": 0,
+        "RTG43": 0,
+        "RTG44": 0,
+        "RTG45": 0,
+        "RTG46": 0,
+        "ES01": 0,
+        "ES02": 0,
+        "ES03": 0,
+        "ES04": 0,
+        "ES05": 0,
+        "ES06": 0,
+        "ES07": 0
+      }
+    },
+    "network": {
+      "requests": 173,
+      "origins": [
+        "http://127.0.0.1:5386"
+      ],
+      "externalRequests": 0,
+      "cmmsRequests": 0,
+      "preventiveBlock": "CMMS domains blocked before navigation; attempted requests still counted"
+    },
+    "http": [
+      {
+        "id": "X/cmms/daily-jobs",
+        "name": "Removed API unavailable: /cmms/daily-jobs",
+        "status": 404,
+        "code": "not_found",
+        "replayed": null
+      },
+      {
+        "id": "X/cmms/freshness",
+        "name": "Removed API unavailable: /cmms/freshness",
+        "status": 404,
+        "code": "not_found",
+        "replayed": null
+      },
+      {
+        "id": "X/admin/cmms",
+        "name": "Removed API unavailable: /admin/cmms",
+        "status": 404,
+        "code": "not_found",
+        "replayed": null
+      },
+      {
+        "id": "X/exports/cmms/daily-jobs",
+        "name": "Removed API unavailable: /exports/cmms/daily-jobs",
+        "status": 404,
+        "code": "not_found",
+        "replayed": null
+      },
+      {
+        "id": "X/equipment/01a218a9-82e2-73f9-ac62-31f9ff03662f/status/back-to-automatic",
+        "name": "Removed API unavailable: /equipment/01a218a9-82e2-73f9-ac62-31f9ff03662f/status/back-to-automatic",
+        "status": 404,
+        "code": "not_found",
+        "replayed": null
+      },
+      {
+        "id": "p07b-management",
+        "name": "Read-only role has no status action and API refuses the write",
+        "status": 403,
+        "code": "forbidden_role",
+        "replayed": null
+      },
+      {
+        "id": "p07b-facteam",
+        "name": "Read-only role has no status action and API refuses the write",
+        "status": 403,
+        "code": "forbidden_role",
+        "replayed": null
+      },
+      {
+        "id": "B9",
+        "name": "Only an explicit authorized command restores Ready for OPS",
+        "status": 201,
+        "code": null,
+        "replayed": null
+      }
+    ],
+    "dropped": true
+  },
+  "cli": [
+    {
+      "command": "create-disposable",
+      "exit": 0
+    },
+    {
+      "command": "migrate",
+      "exit": 0
+    },
+    {
+      "command": "import-equipment-types",
+      "exit": 0
+    },
+    {
+      "command": "import-mechanisms",
+      "exit": 0
+    },
+    {
+      "command": "import-parameters",
+      "exit": 0
+    },
+    {
+      "command": "register-scene-version",
+      "exit": 0
+    },
+    {
+      "command": "seed-fixtures",
+      "exit": 0
+    },
+    {
+      "command": "drop",
+      "exit": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "D1",
+      "name": "Disposable database with the reference imports and the synthetic fixture set (QC01/02 with 388 confirmed positions each)",
+      "result": "PASS",
+      "detail": {
+        "database": "EqMaintenanceDisposable_P07BWalk_20261126162109",
+        "ports": {
+          "portal": 5386,
+          "host": 5387,
+          "cdp": 9346
+        },
+        "importTypes": "applied",
+        "importMechanisms": {
+          "outcome": "applied",
+          "created": 59,
+          "refMain": 16,
+          "refSub": 43,
+          "refActive": 41
+        },
+        "importParameters": "applied",
+        "scene": {
+          "status": "validated",
+          "nodes": 423,
+          "errors": 0
+        },
+        "fixtures": {
+          "outcome": "applied",
+          "equipment": [
+            "QC01",
+            "QC02",
+            "QC03",
+            "QC04",
+            "QC05",
+            "QC06",
+            "QC07",
+            "QC08",
+            "QC09",
+            "QC10",
+            "QC11",
+            "QC12",
+            "QC13",
+            "QC14",
+            "RTG01",
+            "RTG02",
+            "RTG03",
+            "RTG04",
+            "RTG05",
+            "RTG06",
+            "RTG07",
+            "RTG08",
+            "RTG09",
+            "RTG10",
+            "RTG11",
+            "RTG12",
+            "RTG13",
+            "RTG14",
+            "RTG15",
+            "RTG16",
+            "RTG17",
+            "RTG18",
+            "RTG19",
+            "RTG20",
+            "RTG21",
+            "RTG22",
+            "RTG23",
+            "RTG24",
+            "RTG25",
+            "RTG26",
+            "RTG27",
+            "RTG28",
+            "RTG29",
+            "RTG30",
+            "RTG31",
+            "RTG32",
+            "RTG33",
+            "RTG34",
+            "RTG35",
+            "RTG36",
+            "RTG37",
+            "RTG38",
+            "RTG39",
+            "RTG40",
+            "RTG41",
+            "RTG42",
+            "RTG43",
+            "RTG44",
+            "RTG45",
+            "RTG46",
+            "ES01",
+            "ES02",
+            "ES03",
+            "ES04",
+            "ES05",
+            "ES06",
+            "ES07"
+          ],
+          "positions": {
+            "QC01": 388,
+            "QC02": 388,
+            "QC03": 0,
+            "QC04": 0,
+            "QC05": 0,
+            "QC06": 0,
+            "QC07": 0,
+            "QC08": 0,
+            "QC09": 0,
+            "QC10": 0,
+            "QC11": 0,
+            "QC12": 0,
+            "QC13": 0,
+            "QC14": 0,
+            "RTG01": 0,
+            "RTG02": 0,
+            "RTG03": 0,
+            "RTG04": 0,
+            "RTG05": 0,
+            "RTG06": 0,
+            "RTG07": 0,
+            "RTG08": 0,
+            "RTG09": 0,
+            "RTG10": 0,
+            "RTG11": 0,
+            "RTG12": 0,
+            "RTG13": 0,
+            "RTG14": 0,
+            "RTG15": 0,
+            "RTG16": 0,
+            "RTG17": 0,
+            "RTG18": 0,
+            "RTG19": 0,
+            "RTG20": 0,
+            "RTG21": 0,
+            "RTG22": 0,
+            "RTG23": 0,
+            "RTG24": 0,
+            "RTG25": 0,
+            "RTG26": 0,
+            "RTG27": 0,
+            "RTG28": 0,
+            "RTG29": 0,
+            "RTG30": 0,
+            "RTG31": 0,
+            "RTG32": 0,
+            "RTG33": 0,
+            "RTG34": 0,
+            "RTG35": 0,
+            "RTG36": 0,
+            "RTG37": 0,
+            "RTG38": 0,
+            "RTG39": 0,
+            "RTG40": 0,
+            "RTG41": 0,
+            "RTG42": 0,
+            "RTG43": 0,
+            "RTG44": 0,
+            "RTG45": 0,
+            "RTG46": 0,
+            "ES01": 0,
+            "ES02": 0,
+            "ES03": 0,
+            "ES04": 0,
+            "ES05": 0,
+            "ES06": 0,
+            "ES07": 0
+          }
+        },
+        "network": {
+          "requests": 173,
+          "origins": [
+            "http://127.0.0.1:5386"
+          ],
+          "externalRequests": 0,
+          "cmmsRequests": 0,
+          "preventiveBlock": "CMMS domains blocked before navigation; attempted requests still counted"
+        },
+        "http": [
+          {
+            "id": "X/cmms/daily-jobs",
+            "name": "Removed API unavailable: /cmms/daily-jobs",
+            "status": 404,
+            "code": "not_found",
+            "replayed": null
+          },
+          {
+            "id": "X/cmms/freshness",
+            "name": "Removed API unavailable: /cmms/freshness",
+            "status": 404,
+            "code": "not_found",
+            "replayed": null
+          },
+          {
+            "id": "X/admin/cmms",
+            "name": "Removed API unavailable: /admin/cmms",
+            "status": 404,
+            "code": "not_found",
+            "replayed": null
+          },
+          {
+            "id": "X/exports/cmms/daily-jobs",
+            "name": "Removed API unavailable: /exports/cmms/daily-jobs",
+            "status": 404,
+            "code": "not_found",
+            "replayed": null
+          },
+          {
+            "id": "X/equipment/01a218a9-82e2-73f9-ac62-31f9ff03662f/status/back-to-automatic",
+            "name": "Removed API unavailable: /equipment/01a218a9-82e2-73f9-ac62-31f9ff03662f/status/back-to-automatic",
+            "status": 404,
+            "code": "not_found",
+            "replayed": null
+          },
+          {
+            "id": "p07b-management",
+            "name": "Read-only role has no status action and API refuses the write",
+            "status": 403,
+            "code": "forbidden_role",
+            "replayed": null
+          },
+          {
+            "id": "p07b-facteam",
+            "name": "Read-only role has no status action and API refuses the write",
+            "status": 403,
+            "code": "forbidden_role",
+            "replayed": null
+          },
+          {
+            "id": "B9",
+            "name": "Only an explicit authorized command restores Ready for OPS",
+            "status": 201,
+            "code": null,
+            "replayed": null
+          }
+        ],
+        "dropped": true
+      }
+    },
+    {
+      "id": "H1",
+      "name": "Unchanged EQ host started against the disposable database (health ready)",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "H2",
+      "name": "Five synthetic users created through the real provisioning endpoint",
+      "result": "PASS",
+      "detail": {
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "id": "B1",
+      "name": "Authenticated status board loads with exactly the retained Jobs tabs",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B2",
+      "name": "Manual form has no preselected status",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B3",
+      "name": "Switching equipment clears the status choice and reason",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B4",
+      "name": "Isolated cannot be saved without a reason",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B5",
+      "name": "Explicit Isolated change persists with bound actor, UTC instant, reason and one new event",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B6",
+      "name": "Reload retains manual Isolated and Long term isolated EQ category",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B7",
+      "name": "Host process restart preserves both equipment states and histories independently",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "L/eq/jobs/daily",
+      "name": "Removed link resolves to a permitted retained view: /eq/jobs/daily",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "L/eq/jobs/daily-work",
+      "name": "Removed link resolves to a permitted retained view: /eq/jobs/daily-work",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "L/jobs/daily",
+      "name": "Removed link resolves to a permitted retained view: /jobs/daily",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "L/admin/eq/cmms/mappings",
+      "name": "Removed link resolves to a permitted retained view: /admin/eq/cmms/mappings",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "B8",
+      "name": "Admin obsolete connector link resolves to equipment register",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "X/cmms/daily-jobs",
+      "name": "Removed API unavailable: /cmms/daily-jobs",
+      "result": "PASS",
+      "detail": {
+        "status": 404,
+        "code": "not_found"
+      }
+    },
+    {
+      "id": "X/cmms/freshness",
+      "name": "Removed API unavailable: /cmms/freshness",
+      "result": "PASS",
+      "detail": {
+        "status": 404,
+        "code": "not_found"
+      }
+    },
+    {
+      "id": "X/admin/cmms",
+      "name": "Removed API unavailable: /admin/cmms",
+      "result": "PASS",
+      "detail": {
+        "status": 404,
+        "code": "not_found"
+      }
+    },
+    {
+      "id": "X/exports/cmms/daily-jobs",
+      "name": "Removed API unavailable: /exports/cmms/daily-jobs",
+      "result": "PASS",
+      "detail": {
+        "status": 404,
+        "code": "not_found"
+      }
+    },
+    {
+      "id": "X/equipment/01a218a9-82e2-73f9-ac62-31f9ff03662f/status/back-to-automatic",
+      "name": "Removed API unavailable: /equipment/01a218a9-82e2-73f9-ac62-31f9ff03662f/status/back-to-automatic",
+      "result": "PASS",
+      "detail": {
+        "status": 404,
+        "code": "not_found"
+      }
+    },
+    {
+      "id": "p07b-management",
+      "name": "Read-only role has no status action and API refuses the write",
+      "result": "PASS",
+      "detail": {
+        "status": 403,
+        "code": "forbidden_role"
+      }
+    },
+    {
+      "id": "p07b-facteam",
+      "name": "Read-only role has no status action and API refuses the write",
+      "result": "PASS",
+      "detail": {
+        "status": 403,
+        "code": "forbidden_role"
+      }
+    },
+    {
+      "id": "B9",
+      "name": "Only an explicit authorized command restores Ready for OPS",
+      "result": "PASS",
+      "detail": {
+        "status": 201,
+        "code": null
+      }
+    },
+    {
+      "id": "V/eq/fleet",
+      "name": "Retained route has no removed controls: /eq/fleet",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "V/eq/equipment/01a218a9-82e2-73f9-ac62-31f9ff03662f",
+      "name": "Retained route has no removed controls: /eq/equipment/01a218a9-82e2-73f9-ac62-31f9ff03662f",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "V/fac/dashboard",
+      "name": "Retained route has no removed controls: /fac/dashboard",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "V/fac/jobs",
+      "name": "Retained route has no removed controls: /fac/jobs",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "V/admin/eq/spare-parts",
+      "name": "Retained route has no removed controls: /admin/eq/spare-parts",
+      "result": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "N1",
+      "name": "Browser network across EQ/Admin/FAC contains no CMMS or other external request",
+      "result": "PASS",
+      "detail": {
+        "requests": 173,
+        "origins": [
+          "http://127.0.0.1:5386"
+        ],
+        "externalRequests": 0,
+        "cmmsRequests": 0,
+        "preventiveBlock": "CMMS domains blocked before navigation; attempted requests still counted"
+      }
+    },
+    {
+      "id": "N2",
+      "name": "No unexpected browser errors",
+      "result": "PASS",
+      "detail": {
+        "errors": []
+      }
+    }
+  ]
+}

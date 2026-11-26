@@ -1,5 +1,13 @@
 # Handover
 
+## Repair-U2g (Repair-U2f review findings) · 26 November 2026
+
+**Outcome:** Complete locally with builder evidence for F1–F7 and Q1–Q5 (D-401–D-405). EQ due-date clears/extensions, FAC due-date extensions and recurring-to-one-time conversion are gated; first technical values are immediate and leadership assignment checks the matching Portal role. The demo history upgrade is idempotent. ES alone retains the stage-1 Fleet label; the two Word copies and prompt-pack hashes are reconciled.
+
+**Runtime:** Codex CLI exec (terminal tab), `gpt-6.2-sol` / `xhigh`. [Run prompt](runs/Repair-U2g-review-fixes-20261126.md) · [Builder report](evidence/Repair-U2g/REPORT.md).
+
+**Checks:** 410 backend passed (strict SQL, one optional live-issuer skip), 190 web passed, 167 walkthrough assertions passed, approval review probes 49/49 and 46/46, demo/browser 31/31 and upgrade 6/6. U2 **NOT APPROVED**; next is the focused independent Claude re-check, then the U2 repeat. P12 and deployed G1 remain gated (D-269). No commit, push, or deployment from the builder.
+
 ## Repair-U2f-3 (U2-C07 QC and draft RTG 3D for all units) · 25-26 November 2026
 
 **Outcome** Complete locally with builder evidence. The U1-approved J526A scene binds to QC01-QC14 and the draft RTG workbench scene (revision 2.8, 300 parts) to RTG01-RTG46 through the existing Admin workflows in `seed-demo`; the RTG renders in the same viewer and route with Flat/3D, Overall/Technical, isolation, its own technical sheet and a "Draft model" tag. ES keeps "3D view not available in stage 1". U2 remains **NOT APPROVED**; P12 has not started. Next: independent Claude review of Repair-U2f (U2f-1 to U2f-3), then the U2 repeat.

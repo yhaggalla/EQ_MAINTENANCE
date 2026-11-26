@@ -1,0 +1,469 @@
+{
+  "started": "2026-11-26T16:13:42.018Z",
+  "checks": [
+    {
+      "id": "assign eqUser EQ/user",
+      "pass": true
+    },
+    {
+      "id": "assign eqUser2 EQ/user",
+      "pass": true
+    },
+    {
+      "id": "assign eqHead EQ/sectionHead",
+      "pass": true
+    },
+    {
+      "id": "assign facUser FAC/user",
+      "pass": true
+    },
+    {
+      "id": "assign facHead FAC/sectionHead",
+      "pass": true
+    },
+    {
+      "id": "assign hod EQ/hod",
+      "pass": true
+    },
+    {
+      "id": "H1 second EQ Section Head refused (slot taken)",
+      "pass": true
+    },
+    {
+      "id": "H2 second HOD refused",
+      "pass": true
+    },
+    {
+      "id": "H3 Management cannot hold HOD",
+      "pass": true
+    },
+    {
+      "id": "H4 non-Admin cannot assign",
+      "pass": true
+    },
+    {
+      "id": "S1 session exposes engineering section/level",
+      "pass": true,
+      "details": {
+        "department": "Engineering",
+        "section": "EQ",
+        "level": "sectionHead",
+        "approvals": true
+      }
+    },
+    {
+      "id": "S2 Management session has approvals=false",
+      "pass": true
+    },
+    {
+      "id": "N Ready for OPS -> Isolated by EQ User immediate (201)",
+      "pass": true,
+      "details": {
+        "status": 201,
+        "body": "{\"status\":{\"current\":\"isolated\",\"sinceUtc\":\"2026-11-26T16:14:23.5550901Z\",\"currentChangeId\":\"01a218a2-f961-7f87-8803-a632868ef9fd\",\"reason\":\"Review status\",\"relatedJob\":null,\"changedBy\":{\"profileId\":\""
+      }
+    },
+    {
+      "id": "N isolated status applied",
+      "pass": true
+    },
+    {
+      "id": "N EQ job due date earlier immediate (200)",
+      "pass": true,
+      "details": {
+        "status": 200,
+        "body": "{\"id\":\"01a218a2-f9d0-7e15-9184-21a18ddb0e6a\",\"number\":\"EQJ-2026-000001\",\"version\":\"AAAAAAAAcCs=\",\"equipment\":{\"id\":\"01a218a2-d4cb-7fb8-bbdd-8ebc695f0837\",\"code\":\"QC01\",\"type\":\"QC\"},\"equipmentTypeCode\""
+      }
+    },
+    {
+      "id": "N EQ job title edit, same date immediate (200)",
+      "pass": true,
+      "details": {
+        "status": 200,
+        "body": "{\"id\":\"01a218a2-f9d0-7e15-9184-21a18ddb0e6a\",\"number\":\"EQJ-2026-000001\",\"version\":\"AAAAAAAAcCw=\",\"equipment\":{\"id\":\"01a218a2-d4cb-7fb8-bbdd-8ebc695f0837\",\"code\":\"QC01\",\"type\":\"QC\"},\"equipmentTypeCode\""
+      }
+    },
+    {
+      "id": "N EQ job start immediate (200)",
+      "pass": true,
+      "details": {
+        "status": 200,
+        "body": "{\"id\":\"01a218a2-f9d0-7e15-9184-21a18ddb0e6a\",\"number\":\"EQJ-2026-000001\",\"version\":\"AAAAAAAAcC4=\",\"equipment\":{\"id\":\"01a218a2-d4cb-7fb8-bbdd-8ebc695f0837\",\"code\":\"QC01\",\"type\":\"QC\"},\"equipmentTypeCode\""
+      }
+    },
+    {
+      "id": "N EQ job progress immediate (200)",
+      "pass": true,
+      "details": {
+        "status": 200,
+        "body": "{\"id\":\"01a218a2-f9d0-7e15-9184-21a18ddb0e6a\",\"number\":\"EQJ-2026-000001\",\"version\":\"AAAAAAAAcDA=\",\"equipment\":{\"id\":\"01a218a2-d4cb-7fb8-bbdd-8ebc695f0837\",\"code\":\"QC01\",\"type\":\"QC\"},\"equipmentTypeCode\""
+      }
+    },
+    {
+      "id": "N EQ job return to pending immediate (200)",
+      "pass": true,
+      "details": {
+        "status": 200,
+        "body": "{\"id\":\"01a218a2-f9d0-7e15-9184-21a18ddb0e6a\",\"number\":\"EQJ-2026-000001\",\"version\":\"AAAAAAAAcDI=\",\"equipment\":{\"id\":\"01a218a2-d4cb-7fb8-bbdd-8ebc695f0837\",\"code\":\"QC01\",\"type\":\"QC\"},\"equipmentTypeCode\""
+      }
+    },
+    {
+      "id": "N EQ job completion immediate (200)",
+      "pass": true,
+      "details": {
+        "status": 200,
+        "body": "{\"id\":\"01a218a2-f9d0-7e15-9184-21a18ddb0e6a\",\"number\":\"EQJ-2026-000001\",\"version\":\"AAAAAAAAcDY=\",\"equipment\":{\"id\":\"01a218a2-d4cb-7fb8-bbdd-8ebc695f0837\",\"code\":\"QC01\",\"type\":\"QC\"},\"equipmentTypeCode\""
+      }
+    },
+    {
+      "id": "N Spare-part remarks immediate (200)",
+      "pass": true,
+      "details": {
+        "status": 200,
+        "body": "{\"equipment\":{\"id\":\"01a218a2-d4cb-7fb8-bbdd-8ebc695f0837\",\"code\":\"QC01\",\"type\":\"QC\",\"lifecycle\":\"active\",\"commissionedOn\":null},\"position\":{\"id\":\"01a218a2-d704-7fba-90de-7ee77f48fbde\",\"semanticKey\":\"h"
+      }
+    },
+    {
+      "id": "N Spare-part replacement recorded (normal replacement) immediate (200)",
+      "pass": true,
+      "details": {
+        "status": 200,
+        "body": "{\"equipment\":{\"id\":\"01a218a2-d4cb-7fb8-bbdd-8ebc695f0837\",\"code\":\"QC01\",\"type\":\"QC\",\"lifecycle\":\"active\",\"commissionedOn\":null},\"position\":{\"id\":\"01a218a2-d704-7fba-90de-7ee77f48fbde\",\"semanticKey\":\"h"
+      }
+    },
+    {
+      "id": "N FAC progress immediate (201)",
+      "pass": true,
+      "details": {
+        "status": 201,
+        "body": "null"
+      }
+    },
+    {
+      "id": "N FAC hold immediate (200)",
+      "pass": true,
+      "details": {
+        "status": 200,
+        "body": "{\"id\":\"01a218a3-0095-7f03-9ce9-878269d4e3e3\",\"number\":\"FAC-00115\",\"version\":\"AAAAAAAAcEg=\",\"discipline\":{\"code\":\"electrical\",\"name\":\"Electrical\"},\"type\":{\"code\":\"inspection\",\"name\":\"Inspection\",\"icon\""
+      }
+    },
+    {
+      "id": "N FAC release immediate (200)",
+      "pass": true,
+      "details": {
+        "status": 200,
+        "body": "{\"id\":\"01a218a3-0095-7f03-9ce9-878269d4e3e3\",\"number\":\"FAC-00115\",\"version\":\"AAAAAAAAcEk=\",\"discipline\":{\"code\":\"electrical\",\"name\":\"Electrical\"},\"type\":{\"code\":\"inspection\",\"name\":\"Inspection\",\"icon\""
+      }
+    },
+    {
+      "id": "N FAC quantity edit (no frequency change) immediate (200)",
+      "pass": true,
+      "details": {
+        "status": 200,
+        "body": "{\"id\":\"01a218a3-0095-7f03-9ce9-878269d4e3e3\",\"number\":\"FAC-00115\",\"version\":\"AAAAAAAAcEs=\",\"discipline\":{\"code\":\"electrical\",\"name\":\"Electrical\"},\"type\":{\"code\":\"inspection\",\"name\":\"Inspection\",\"icon\""
+      }
+    },
+    {
+      "id": "N FAC job reactivate (not listed) immediate (200)",
+      "pass": true,
+      "details": {
+        "status": 200,
+        "body": "{\"id\":\"01a218a3-049c-7cb7-b265-414c844be33d\",\"number\":\"FAC-00116\",\"version\":\"AAAAAAAAcE8=\",\"discipline\":{\"code\":\"electrical\",\"name\":\"Electrical\"},\"type\":{\"code\":\"inspection\",\"name\":\"Inspection\",\"icon\""
+      }
+    },
+    {
+      "id": "N no request queued by the non-listed actions",
+      "pass": true,
+      "details": {
+        "queuedBefore": 0,
+        "queuedAfter": 0
+      }
+    },
+    {
+      "id": "B1 EQ due date cannot move later without approval via clear-then-set",
+      "pass": true,
+      "details": {
+        "clear": 422,
+        "later": 422,
+        "before": "2026-12-01",
+        "final": "2026-12-01",
+        "approvalRows": 0
+      }
+    },
+    {
+      "id": "B2 FAC due date cannot move later without approval via last-done edit",
+      "pass": true,
+      "details": {
+        "status": 422,
+        "dueBefore": "2026-12-06",
+        "dueAfter": "2026-12-06",
+        "approvalRows": 0
+      }
+    },
+    {
+      "id": "X1 FAC Section Head (with EQ Team role) raising an EQ item is queued, not applied",
+      "pass": true,
+      "details": {
+        "status": 202
+      }
+    },
+    {
+      "id": "X2 HOD approves an EQ request",
+      "pass": true,
+      "details": {
+        "status": 200
+      }
+    },
+    {
+      "id": "X3 unassigned EQ Team profile keeps its rights and is queued",
+      "pass": true,
+      "details": {
+        "status": 202
+      }
+    },
+    {
+      "id": "X4 reject needs a reason; rejected request leaves the live value",
+      "pass": true,
+      "details": {
+        "rej0": 422,
+        "rej": 200
+      }
+    },
+    {
+      "id": "X5 decided request cannot be decided again",
+      "pass": true,
+      "details": {
+        "status": 409,
+        "code": "approval_already_decided"
+      }
+    },
+    {
+      "id": "X6 only the requester withdraws",
+      "pass": true,
+      "details": {
+        "other": 403,
+        "own": 200
+      }
+    },
+    {
+      "id": "X7 HOD (EQ section, department-wide) approves a FAC request",
+      "pass": true,
+      "details": {
+        "raise": 202,
+        "approve": 200
+      }
+    },
+    {
+      "id": "X8 Management cannot read the inbox",
+      "pass": true
+    },
+    {
+      "id": "X9 Management sees pending markers read-only",
+      "pass": true
+    },
+    {
+      "id": "T job.edit stale approval refused, request stays pending, live keeps the interfering change",
+      "pass": true,
+      "details": {
+        "raise": 202,
+        "approve": 409,
+        "code": "approval_stale",
+        "state": "pending",
+        "before": [
+          "2026-12-01",
+          "Review job 3"
+        ],
+        "mid": [
+          "2026-12-01",
+          "Interfering title"
+        ],
+        "after": [
+          "2026-12-01",
+          "Interfering title"
+        ]
+      }
+    },
+    {
+      "id": "T fac.job.deactivate stale approval refused, request stays pending, live keeps the interfering change",
+      "pass": true,
+      "details": {
+        "raise": 202,
+        "approve": 409,
+        "code": "approval_stale",
+        "state": "pending",
+        "before": [
+          "active",
+          3
+        ],
+        "mid": [
+          "active",
+          7
+        ],
+        "after": [
+          "active",
+          7
+        ]
+      }
+    },
+    {
+      "id": "T sparepart.amend stale approval refused, request stays pending, live keeps the interfering change",
+      "pass": true,
+      "details": {
+        "raise": 202,
+        "approve": 409,
+        "code": "approval_stale",
+        "state": "pending",
+        "before": "-/-",
+        "mid": "-/Interfering remark",
+        "after": "-/Interfering remark"
+      }
+    },
+    {
+      "id": "N first technical value is written immediately without an approval row",
+      "pass": true,
+      "details": {
+        "code": "machinery-house-size"
+      }
+    },
+    {
+      "id": "T parameter.record stale approval refused, request stays pending, live keeps the interfering change",
+      "pass": true,
+      "details": {
+        "raise": 202,
+        "approve": 409,
+        "code": "approval_stale",
+        "state": "pending",
+        "before": "10",
+        "mid": "78",
+        "after": "78"
+      }
+    },
+    {
+      "id": "A1 every approval request has an audit entry",
+      "pass": true,
+      "details": {
+        "requestsWithoutAudit": 0
+      }
+    },
+    {
+      "id": "A2 Admin audit API lists approval entries",
+      "pass": true,
+      "details": {
+        "status": 200
+      }
+    }
+  ],
+  "matrix": [],
+  "notes": [
+    {
+      "fleetCount": 67
+    },
+    {
+      "qc01FreeSerializedPositions": 366
+    },
+    {
+      "spareTypeCreate": 201
+    },
+    {
+      "spareType": {
+        "id": "01a218a2-f676-75b4-b05a-bba4610dc37b",
+        "code": "review-rope",
+        "name": "Review rope",
+        "defaultExpectedLifeMonths": 24,
+        "active": true,
+        "sortOrder": 1,
+        "version": "AAAAAAAAcCc="
+      }
+    },
+    {
+      "technicalModel": "CICT-J526A-STS",
+      "technicalCodes": 230,
+      "usable": 228
+    },
+    {
+      "facFrequencies": [
+        "daily",
+        "weekly",
+        "monthly",
+        "quarterly",
+        "tri-annually",
+        "bi-annually",
+        "annually",
+        "2-years",
+        "3-years",
+        "5-years",
+        "running-hours",
+        "as-required"
+      ],
+      "monthly": "monthly",
+      "quarterly": "quarterly",
+      "discipline": "electrical",
+      "ftype": "inspection"
+    },
+    {
+      "remarksBodyKeys": [
+        "equipment",
+        "position",
+        "sparePartType",
+        "condition",
+        "brand",
+        "modelOrPartNumber",
+        "serialNumber",
+        "itemDescription",
+        "replacedOn",
+        "replacedPartial",
+        "expectedLifeMonths",
+        "expectedLifeSource",
+        "nextPredictedReplacement",
+        "predictionUnavailableReason",
+        "flag",
+        "predictionNote",
+        "remarks",
+        "currentInstallationId",
+        "revision",
+        "lastSource",
+        "updatedUtc",
+        "updatedBy",
+        "version"
+      ]
+    }
+  ],
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "bypassEqDueDate": {
+    "clear": 422,
+    "later": 422,
+    "before": "2026-12-01",
+    "final": "2026-12-01",
+    "approvalRows": 0
+  },
+  "bypassFacLastDone": {
+    "status": 422,
+    "dueBefore": "2026-12-06",
+    "dueAfter": "2026-12-06",
+    "approvalRows": 0
+  },
+  "audit": [
+    "access.hierarchy.assign:6",
+    "approval.approved:2",
+    "approval.pending:8",
+    "approval.rejected:1",
+    "approval.selfAuthorised:2",
+    "approval.withdrawn:1"
+  ],
+  "requestStates": [
+    "approved:2",
+    "pending:4",
+    "rejected:1",
+    "selfAuthorised:2",
+    "withdrawn:1"
+  ],
+  "finished": "2026-11-26T16:14:36.853Z",
+  "summary": {
+    "checks": 46,
+    "passed": 46,
+    "failed": []
+  }
+}

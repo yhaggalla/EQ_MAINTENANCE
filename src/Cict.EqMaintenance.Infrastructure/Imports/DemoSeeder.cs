@@ -23,6 +23,7 @@ public sealed record DemoSeedReport(string Outcome, DateOnly SeedDate, int Equip
 {
     public int DemoHierarchyProfiles { get; init; }
     public IReadOnlyDictionary<string, int>? DemoApprovals { get; init; }
+    public bool DemoApprovalHistoryRecorded { get; init; }
     public IReadOnlyDictionary<string, int>? SceneBindings { get; init; }
 }
 
@@ -84,12 +85,16 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
             if (recorded is not null)
             {
                 var saved = JsonSerializer.Deserialize<DemoSeedReport>(recorded.ReportJson, SeedJson)!;
-                if (saved.DemoApprovals is not null && saved.SceneBindings is not null) return saved with { Outcome = "noChange" };
+                if (saved.DemoApprovalHistoryRecorded && saved.SceneBindings is not null) return saved with { Outcome = "noChange" };
                 var backfilled = saved;
-                if (saved.DemoApprovals is null)
+                if (!saved.DemoApprovalHistoryRecorded)
                 {
                     var seedProfile = await db.UserProfiles.AsNoTracking().SingleAsync(profile => profile.PortalSubjectId == Subject, ct);
-                    backfilled = await ReplayApprovalsAsync(new ActorContext(seedProfile.ProfileId, Subject, "seed-demo"), saved, ct);
+                    var seed = new ActorContext(seedProfile.ProfileId, Subject, "seed-demo");
+                    var demoActors = await EnsureDemoActorsAsync(seed, ct);
+                    if (saved.DemoApprovals is null) await ReplayApprovalsAsync(demoActors, ct);
+                    await BackfillDemoApprovalHistoryAsync(seed, demoActors, ct);
+                    backfilled = await WithDemoApprovalCountsAsync(saved, demoActors, ct);
                 }
                 if (saved.SceneBindings is null)
                     backfilled = backfilled with { SceneBindings = await BindScenesAsync(equipment, ct) };
@@ -115,10 +120,13 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
             try
             {
                 await ReplayFacAsync(data.Fac, replayClock, actor, started, today, keys, ct);
+                step = "approval profiles";
+                var demoActors = await EnsureDemoActorsAsync(actor, ct);
                 step = "EQ replay";
-                await ReplayEqAsync(data, equipment, replayClock, actor, started, today, keys, ct);
+                await ReplayEqAsync(data, equipment, replayClock, actor, demoActors, started, today, keys, ct);
                 step = "approval examples";
-                report = await ReplayApprovalsAsync(actor, await ReportAsync(today, equipment.Count, ct), ct);
+                await ReplayApprovalsAsync(demoActors, ct);
+                report = await WithDemoApprovalCountsAsync(await ReportAsync(today, equipment.Count, ct), demoActors, ct);
                 step = "scene bindings";
                 report = report with { SceneBindings = await BindScenesAsync(equipment, ct) };
                 var batch = new ReferenceImportBatch

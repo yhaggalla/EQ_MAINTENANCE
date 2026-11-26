@@ -2,10 +2,11 @@
 
 ## Engineering hierarchy and approval ledger (U2-C06)
 
-- `eq.UserProfile` stores nullable `EngineeringSection`, default `EngineeringLevel = user`, and `HierarchyVersion`. Filtered unique indexes enforce one active Engineering HOD and one active head per section. Assignment changes are version-checked and audit both values; the Portal projection does not assign these fields.
+- `eq.UserProfile` stores nullable `EngineeringSection`, default `EngineeringLevel = user`, and `HierarchyVersion`. Filtered unique indexes enforce one active Engineering HOD and one active head per section. Assignment changes are version-checked and audit both values; the Portal projection does not assign these fields. Approval authority requires the matching Portal Team role (either team for HOD) or Admin; an assignment alone does not confer authority after a role is removed.
 - `eq.ApprovalRequest` records section, operation, stable target key/IDs, version at request time, old and requested JSON, reason, requester, and UTC request time. States are `pending`, `approved`, `rejected`, `withdrawn`, and `selfAuthorised`; decision states preserve actor, UTC time, and reason when supplied. Work history is unchanged until the original domain write applies; the request ledger and audit retain all decisions, including rejected and withdrawn requests.
 - Approved changes apply through the original command as the original requester, recording the independent decider in the approval audit. A stale or refused approval rolls back the domain write and the decision together. Pending requests do not reserve equipment, spare, job, or FAC operational state.
-- The marked-disposable-only `seed-demo` creates five deterministic hierarchy profiles and demonstration pending, approved and rejected requests. No accounts, passwords or sessions are created in the Portal.
+- A cleared EQ due date retains the last nonblank date from the job audit as the approval comparison baseline. For FAC rolling jobs, edit approval uses the same schedule calculation and progress/Admin-date protection as the write. Technical source observations are not recorded values for first-entry approval.
+- The marked-disposable-only `seed-demo` creates five deterministic hierarchy profiles, a local demo Admin, and pending, approved, rejected and self-authorised examples. Seeded cancellations, job corrections, spare amendments, technical decisions and returns to service carry approval records. For existing demo databases, `seed-demo` records a one-time, audit-linked attestation of those changes without applying them again. No accounts, passwords or sessions are created in the Portal.
 
 ## Current management scope 28 October 2026
 

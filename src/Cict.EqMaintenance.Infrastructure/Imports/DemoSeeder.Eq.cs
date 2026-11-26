@@ -26,7 +26,7 @@ public sealed partial class DemoSeeder
     ];
 
     private async Task ReplayEqAsync(SeedData data, Dictionary<string, Equipment> equipment, ReplayClock replayClock,
-        ActorContext actor, DateTime started, DateOnly today, List<string> keys, CancellationToken ct)
+        ActorContext actor, DemoActors actors, DateTime started, DateOnly today, List<string> keys, CancellationToken ct)
     {
         replayClock.UtcNow = started.AddDays(-20);
         var fleet = new FleetAdmin(db, replayClock);
@@ -34,6 +34,7 @@ public sealed partial class DemoSeeder
         var register = new SparePartRegister(db, replayClock, engine);
         var evidence = new EvidenceWork(db, replayClock);
         var work = new JobWork(db, replayClock, engine, register, new NoCompletionFaults(), evidence);
+        var approvals = new ApprovalWork(db, replayClock);
         var baseDates = new (string Code, DateOnly Date)[]
         {
             ("QC01", today.AddDays(50).AddMonths(-data.Spares.Single(s => s.Equipment == "QC01" && s.Position == "boom.rope.set.main").Life!.Value)),
@@ -95,12 +96,18 @@ public sealed partial class DemoSeeder
             };
             var create = new CreateJob(eqId, seed.EquipmentType, target, seed.Kind, seed.Title, seed.Description, seed.Priority,
                 RelativeDate(today, seed.Planned), seed.Responsible, seed.State == "current" ? "current" : "pending");
-            var result = await work.CreateAsync(actor, create, ct);
+            var author = seed.State == "cancelled" ? actors.EqHead : actor;
+            var result = await work.CreateAsync(author, create, ct);
             var id = FromOutcome<Guid>(result, "id");
             var version = FromOutcome<string>(result, "version");
             jobIds.Add(seed.Key, id);
             if (seed.State == "cancelled")
-                await work.CancelAsync(actor, id, new JobVersionReason(version, seed.Reason), false, ct);
+            {
+                var cancel = new JobVersionReason(version, seed.Reason);
+                await RecordDemoApprovalAsync(approvals, author, "job.cancel", $"job:{id}", id, eqId, version, $"Cancel job: {seed.Title}",
+                    new { isCancelled = false, workStatus = WorkStatuses.Pending }, cancel, cancel.Reason,
+                    token => work.CancelAsync(author, id, cancel, false, token), ct);
+            }
             if (seed.State != "completed") continue;
 
             var lines = new List<CompleteLine>();
@@ -115,7 +122,7 @@ public sealed partial class DemoSeeder
             await work.CompleteAsync(actor, id, new CompleteJob(version, RelativeDate(today, seed.Complete), seed.Note, lines), ct);
         }
 
-        await ReplayStatusesAsync(equipment, jobIds, replayClock, actor, started, ct);
+        await ReplayStatusesAsync(equipment, jobIds, replayClock, actor, actors.EqHead, started, ct);
         replayClock.UtcNow = started;
         var progress = await db.Jobs.SingleAsync(j => j.Id == jobIds["job-104"], ct);
         await work.ProgressAsync(actor, progress.Id, new JobProgress(Versions.Token(progress.RowVersion), 60,
@@ -126,15 +133,20 @@ public sealed partial class DemoSeeder
 
         var corrected = await db.Jobs.SingleAsync(j => j.Id == jobIds["job-202"], ct);
         var lineToCorrect = await db.ReplacementLines.SingleAsync(l => l.JobId == corrected.Id, ct);
-        await work.CorrectAsync(actor, corrected.Id, new CorrectJob(Versions.Token(corrected.RowVersion),
+        var correction = new CorrectJob(Versions.Token(corrected.RowVersion),
             "Serial transcribed incorrectly from the nameplate photo.", null,
             [new LineAmendment(lineToCorrect.Id, Versions.Token(lineToCorrect.RowVersion), null, null, null,
-                "DEMO-0017", null, null, null, null, null)], [], []), ct);
+                "DEMO-0017", null, null, null, null, null)], [], []);
+        await RecordDemoApprovalAsync(approvals, actors.Admin, "job.correct", $"job:{corrected.Id}", corrected.Id, corrected.EquipmentId,
+            Versions.Token(corrected.RowVersion), $"Correct job: {corrected.Number}", new { lineToCorrect.Id, lineToCorrect.SerialNumber },
+            correction, correction.Reason, token => work.CorrectAsync(actors.Admin, corrected.Id, correction, token), ct);
 
         var notePosition = positions[(equipment["QC01"].Id, "hoist.drive.motor.a")];
         var spareRow = await db.SparePartConditions.SingleAsync(r => r.PartPositionId == notePosition.Id, ct);
-        await register.AmendAsync(actor, notePosition.EquipmentId, notePosition.Id,
-            new AmendCurrent(Versions.Token(spareRow.RowVersion), null, null, "DEMO-HM-450-R2", null, "Part number corrected from the nameplate."), ct);
+        var amend = new AmendCurrent(Versions.Token(spareRow.RowVersion), null, null, "DEMO-HM-450-R2", null, "Part number corrected from the nameplate.");
+        await RecordDemoApprovalAsync(approvals, actors.EqHead, "sparepart.amend", $"position:{notePosition.Id}", notePosition.Id, notePosition.EquipmentId,
+            Versions.Token(spareRow.RowVersion), "Amend spare-part record", new { spareRow.ModelOrPartNumber }, amend, amend.Reason,
+            token => register.AmendAsync(actors.EqHead, notePosition.EquipmentId, notePosition.Id, amend, token), ct);
 
         var document = Guid.CreateVersion7();
         var key = ProtectedFiles.EvidenceKey(document, started);
@@ -146,8 +158,11 @@ public sealed partial class DemoSeeder
         var technical = new TechnicalDataWork(db, replayClock);
         var modelId = equipment["QC01"].EquipmentModelId;
         foreach (var (parameter, value) in new[] { ("rail-gauge", "30"), ("trolley-speed", "244"), ("supply-frequency", "50") })
-            await technical.RecordAsync(actor, new RecordTechnicalValue(modelId, parameter, value,
-                "U1 drawing observation", "Demonstrate a reviewed technical value.", null), ct);
+        {
+            var record = new RecordTechnicalValue(modelId, parameter, value, "U1 drawing observation", "Demonstrate a reviewed technical value.", null);
+            await RecordDemoApprovalAsync(approvals, actors.EqHead, "parameter.record", $"parameter:{modelId}:{parameter}", null, null, "none",
+                $"Record technical value: {parameter}", null, record, record.Reason, token => technical.RecordAsync(actors.EqHead, record, token), ct);
+        }
     }
 
     private async Task CreateLoosePositionsAsync(FleetAdmin fleet, Dictionary<string, Equipment> equipment,
@@ -177,7 +192,7 @@ public sealed partial class DemoSeeder
     }
 
     private async Task ReplayStatusesAsync(Dictionary<string, Equipment> equipment, Dictionary<string, Guid> jobs,
-        ReplayClock replayClock, ActorContext actor, DateTime started, CancellationToken ct)
+        ReplayClock replayClock, ActorContext actor, ActorContext head, DateTime started, CancellationToken ct)
     {
         var status = new StatusWork(db, replayClock);
         var changes = new (string Code, int HoursAgo, string Status, string Reason, string? Job)[]
@@ -196,7 +211,16 @@ public sealed partial class DemoSeeder
             var e = equipment[c.Code];
             if (c.Status == e.CurrentStatus) continue;
             var related = c.Job is { } job ? jobs[job] : (Guid?)null;
-            await RecordStatusAsync(status, e, replayClock, actor, started.AddHours(-c.HoursAgo), c.Status, c.Reason, related, ct);
+            var at = started.AddHours(-c.HoursAgo);
+            if (c.Status == OperationalStatuses.ReadyForOps && e.CurrentStatus == OperationalStatuses.Isolated)
+            {
+                replayClock.UtcNow = at > e.CurrentStatusSinceUtc ? at : e.CurrentStatusSinceUtc.AddTicks(1);
+                var change = new ChangeStatus(c.Status, c.Reason, related, e.CurrentStatusChangeId);
+                await RecordDemoApprovalAsync(new ApprovalWork(db, replayClock), head, "status.change", $"equipment:{e.Id}", e.Id, e.Id,
+                    e.CurrentStatusChangeId?.ToString() ?? "none", $"Set Ready for OPS: {e.Code}", new { e.CurrentStatus, e.Lifecycle }, change, change.Reason,
+                    token => status.ChangeAsync(head, e.Id, change, token), ct);
+            }
+            else await RecordStatusAsync(status, e, replayClock, actor, at, c.Status, c.Reason, related, ct);
         }
     }
 }

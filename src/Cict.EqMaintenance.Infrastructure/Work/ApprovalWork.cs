@@ -150,8 +150,13 @@ public sealed class ApprovalWork(EqDbContext db, IClock clock)
         if (body.Version != profile.HierarchyVersion)
             throw EqProblemException.Conflict("version_conflict", "This assignment changed. Reload and review.");
         if (!profile.IsActive) throw EqProblemException.Conflict("profile_inactive", "Only active profiles can be assigned.");
-        if (ManagementOnly(Roles(profile)) && body.Level != EngineeringHierarchy.User)
+        var roles = Roles(profile);
+        if (ManagementOnly(roles) && body.Level != EngineeringHierarchy.User)
             throw EqProblemException.Validation("level", "Management is read-only and cannot hold approval authority.");
+        if (body.Level != EngineeringHierarchy.User && !EligibleForLeadership(roles, body.Section, body.Level))
+            throw EqProblemException.Validation("level", body.Level == EngineeringHierarchy.Hod
+                ? "HOD requires the EQ Team, FAC Team or Admin Portal role."
+                : $"{body.Section} Section Head requires the {body.Section} Team or Admin Portal role.");
         if (body.Level != EngineeringHierarchy.User && await db.UserProfiles.AnyAsync(item => item.ProfileId != id && item.IsActive &&
             item.EngineeringLevel == body.Level && (body.Level == EngineeringHierarchy.Hod || item.EngineeringSection == body.Section), ct))
             throw EqProblemException.Conflict("hierarchy_slot_taken", "An active profile already holds this leadership assignment.");
@@ -183,8 +188,13 @@ public sealed class ApprovalWork(EqDbContext db, IClock clock)
         _ => JsonSerializer.Deserialize<JsonElement>(request.RequestedJson),
     };
 
+    private static bool EligibleForLeadership(IReadOnlyCollection<string> roles, string? section, string level) => roles.Contains(EqRoles.Admin)
+        || ((level == EngineeringHierarchy.Hod || section == EngineeringHierarchy.Eq) && roles.Contains(EqRoles.EqTeam))
+        || ((level == EngineeringHierarchy.Hod || section == EngineeringHierarchy.Fac) && roles.Contains(EqRoles.FacTeam));
+
     private static bool CanDecide(UserProfile profile, IReadOnlyCollection<string> roles, string section) =>
-        roles.Count > 0 && EngineeringHierarchy.CanDecide(profile, roles.Contains(EqRoles.Admin), ManagementOnly(roles), section);
+        EligibleForLeadership(roles, profile.EngineeringSection, profile.EngineeringLevel)
+        && EngineeringHierarchy.CanDecide(profile, roles.Contains(EqRoles.Admin), ManagementOnly(roles), section);
 
     private static EqProblemException Forbidden() => new(403, "approval_forbidden", "You do not have authority for this approval action.");
 

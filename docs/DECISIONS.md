@@ -1338,3 +1338,13 @@ The independent Claude review of `2513aa1` (`docs/evidence/U2f-review/review-202
 - **Runtime:** Repair-U2g by Codex CLI `gpt-6.2-sol` / xhigh; then a short focused Claude re-check.
 
 U2 remains NOT APPROVED. Next: Repair-U2g.
+
+### 2026-11-26 Repair-U2g implementation
+
+| ID | Decision | Reason |
+| --- | --- | --- |
+| D-401 | **EQ due-date clears and later dates require approval (F1).** After a clear, the latest nonblank date in job edit/correction audit remains the comparison baseline. An earlier or equal restoration is immediate; corrections retain their Admin-only ceiling. | Clearing the date must not bypass the existing Section Head approval rule. |
+| D-402 | **FAC later rolling due dates and recurring-to-one-time conversions require approval (F2, Q4).** Compare the current and proposed due dates with the same calculation as the edit, under the job lock. Opening last-done edits are included; eligibility and cycle/history constraints stay unchanged. | Approval protects the actual due date and conversion, not just a changed frequency code. |
+| D-403 | **A first measured technical value is immediate; leadership requires the right Portal role (Q1, Q2, Q5).** Subsequent value changes are gated; resolving conflicts and other Admin-only commands retain existing ceilings and self-authorisation. Admin > Access rejects ineligible leadership with a field-specific 422. HOD can hold either Team role or Admin, and active Section Head authority must match its section. | Keep valid user rights and preserve the four Portal roles without conferring cross-section authority. |
+| D-404 | **Demo seed records decision history (F7).** Seed nine self-authorised operations through the application approval gate. On an existing demo DB, add missing history from the original seed audit records under the authorized demo actors; do not replay mutations, overwrite original audit records or create duplicates. | Demo history reflects the same approval trail while preserving existing work data. |
+| D-405 | **Correct Fleet wording and source documents (F3–F6, Q3).** Only ES retains the stage-1 Fleet label; the RTG draft marker remains in its viewer. Restore full RTG/ES 3D authoring to the deferral, add identical U2-C06 text to both Word copies, and refresh the manifest without changing the retained authority edits. | Reflect draft RTG availability without widening Stage 1 or introducing drift across source copies. |

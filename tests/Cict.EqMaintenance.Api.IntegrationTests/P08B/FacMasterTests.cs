@@ -1,11 +1,51 @@
 using System.Net;
 using System.Text.Json;
+using Cict.EqMaintenance.Domain.Access;
 using Xunit;
 
 namespace Cict.EqMaintenance.Api.IntegrationTests.P08B;
 
 public sealed class FacMasterTests(P08BDatabase db) : IClassFixture<P08BDatabase>
 {
+    [Fact]
+    public async Task Opening_date_extensions_and_recurring_to_one_time_wait_for_the_fac_head()
+    {
+        var fac = await Fac.StartAsync(db);
+        using var host = fac.Factory;
+        await fac.EnsureListsAsync();
+        var access = await fac.Api.Ok(fac.Api.Get($"{Fac.A}/admin/access"));
+        await fac.Api.Ok(fac.Api.Put($"{Fac.A}/admin/access", new { version = access.GetProperty("version").GetInt64(),
+            changes = new[] { new { roleCode = EqRoles.FacTeam, featureKey = EqFeatures.FacMasterListManage, isOn = true } }, reason = "Synthetic master-list rights" }));
+        await fac.Api.Ok(fac.Api.Put($"{Fac.A}/admin/access/hierarchy/{fac.Team2.Binding}", new { section = "FAC", level = "sectionHead", version = 0, reason = "Synthetic head" }));
+
+        var job = await fac.CreateJobAsync("monthly", lastDoneOn: "2026-10-01");
+        var id = Fac.Id(job);
+        var path = $"{Fac.A}/fac/jobs/{id}";
+        object Edit(JsonElement current, string opening, string kind) => new
+        {
+            version = Fac.Version(current), disciplineCode = "civil", typeCode = "inspection", name = "FAC master approval", frequencyCode = "monthly",
+            quantity = 1, kind, lastDoneOn = opening,
+        };
+        async Task ApproveAsync(object edit)
+        {
+            var result = await fac.Api.SendAsync(HttpMethod.Put, path, edit, asUser: fac.Team, approvalReason: "Synthetic schedule change");
+            Assert.Equal(HttpStatusCode.Accepted, result.Status);
+            Assert.Equal("recurring", (await fac.JobAsync(id)).GetProperty("kind").GetString());
+            Assert.Equal(Fac.Due(job), Fac.Due(await fac.JobAsync(id)));
+            var approval = result.Body.GetProperty("approvalId").GetGuid();
+            await fac.Api.Ok(fac.Api.Post($"{Fac.A}/approvals/{approval}/approve", new { }, asUser: fac.Team2));
+        }
+
+        Assert.Equal("2026-11-01", Fac.Due(job));
+        await ApproveAsync(Edit(job, "2026-10-16", "recurring"));
+        job = await fac.JobAsync(id);
+        Assert.Equal("2026-11-16", Fac.Due(job));
+        await ApproveAsync(Edit(job, "2026-10-16", "oneTime"));
+        var converted = await fac.JobAsync(id);
+        Assert.Equal("oneTime", converted.GetProperty("kind").GetString());
+        Assert.Null(Fac.Due(converted));
+    }
+
     [Fact]
     public async Task Master_edits_respect_progress_and_deactivation_keeps_all_history()
     {

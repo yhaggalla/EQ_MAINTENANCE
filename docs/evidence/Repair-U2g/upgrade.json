@@ -1,0 +1,32 @@
+{
+  "checks": [
+    {
+      "name": "Pre-repair demo has only its three decision examples",
+      "passed": true
+    },
+    {
+      "name": "Original work data snapshots are populated",
+      "passed": true
+    },
+    {
+      "name": "Upgrade only adds nine self-authorised history records",
+      "passed": true
+    },
+    {
+      "name": "Every backfill points to the original audit row and records its own decision",
+      "passed": true
+    },
+    {
+      "name": "Work data and original approvals were not replayed",
+      "passed": true
+    },
+    {
+      "name": "Upgrade repeat is a no-op",
+      "passed": true
+    }
+  ],
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

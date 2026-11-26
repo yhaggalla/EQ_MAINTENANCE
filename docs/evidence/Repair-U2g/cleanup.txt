@@ -1,0 +1,7 @@
+﻿2026-11-26T22:03:17.6826219+05:30 Repair-U2g cleanup
+Task instance had no databases above the four system DBs before deletion.
+LocalDB instance "EqU2gCodex" stopped.
+
+LocalDB instance "EqU2gCodex" deleted.
+
+Every validation host, issuer and Chrome CDP port released. Preview ports not managed by this run.

@@ -1,0 +1,32 @@
+PASS G1 seed-demo refuses a database without the 67 fixtures (exit 5)
+PASS G2 seed-demo refuses master (DisposableGuard exit 3)
+PASS I1 seed-demo applied then repeat returns noChange with identical counts
+PASS F7 seeded approval records have the correct actors, audit and counts
+PASS C05-1 67 assets with the exact U1 codes, name = code, developmentFixture origin
+PASS C07-1 J526A bound to QC01-QC14, draft RTG to RTG01-RTG46, ES unavailable
+PASS C07-2 every unit has its own position and sub-instance IDs (no ID shared between units)
+PASS C07-3 RTG manifest served is the draft workbench export
+PASS C07-4 RTG asset protected: 200 authorised, 401 anonymous, 403 without Fleet view
+PASS C07-5 ES binding refused (422 scene_type_unavailable); RTG scene cannot be bound to a QC
+PASS C08-1 demo volumes comparable to U1 (jobs 23 incl. 6/7/8/2; spares 22 with overdue and due soon; FAC 114)
+PASS F3 only ES shows its stage-1 label (admin:1440)
+PASS Approval dialog and guidance: special at 1440
+PASS Approval dialog and guidance: facJobs at 1440
+PASS Approval dialog and guidance: adminAccess at 1440
+PASS F3 only ES shows its stage-1 label (eq:1440)
+PASS F3 only ES shows its stage-1 label (mgmt:1440)
+PASS F3 only ES shows its stage-1 label (fac:1440)
+PASS F3 only ES shows its stage-1 label (admin:390)
+PASS Approval dialog and guidance: special at 390
+PASS Approval dialog and guidance: facJobs at 390
+PASS Approval dialog and guidance: adminAccess at 390
+PASS F3 only ES shows its stage-1 label (eq:390)
+PASS F3 only ES shows its stage-1 label (mgmt:390)
+PASS F3 only ES shows its stage-1 label (fac:390)
+PASS C05-2 no SYN / synthetic text on any scanned page or API payload (desktop and phone)
+PASS C07-6 no horizontal overflow at 390 px on scanned pages
+PASS C07-7 RTG01 shows the 3D viewer with Draft model tag and Flat/3D controls
+PASS C07-8 RTG technical sheet has no QC rail gauge/outreach/backreach fields
+PASS C07-9 RTG Flat view via URL; QC14 keeps 3D-only (saved Flat link opens 3D, no Draft tag)
+PASS C07-10 consoles clean on scanned pages
+SUMMARY {"checks":31,"passed":31,"failed":[]}

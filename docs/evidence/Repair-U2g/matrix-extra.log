@@ -1,0 +1,47 @@
+PASS assign eqUser EQ/user
+PASS assign eqUser2 EQ/user
+PASS assign eqHead EQ/sectionHead
+PASS assign facUser FAC/user
+PASS assign facHead FAC/sectionHead
+PASS assign hod EQ/hod
+PASS H1 second EQ Section Head refused (slot taken)
+PASS H2 second HOD refused
+PASS H3 Management cannot hold HOD
+PASS H4 non-Admin cannot assign
+PASS S1 session exposes engineering section/level
+PASS S2 Management session has approvals=false
+PASS N Ready for OPS -> Isolated by EQ User immediate (201)
+PASS N isolated status applied
+PASS N EQ job due date earlier immediate (200)
+PASS N EQ job title edit, same date immediate (200)
+PASS N EQ job start immediate (200)
+PASS N EQ job progress immediate (200)
+PASS N EQ job return to pending immediate (200)
+PASS N EQ job completion immediate (200)
+PASS N Spare-part remarks immediate (200)
+PASS N Spare-part replacement recorded (normal replacement) immediate (200)
+PASS N FAC progress immediate (201)
+PASS N FAC hold immediate (200)
+PASS N FAC release immediate (200)
+PASS N FAC quantity edit (no frequency change) immediate (200)
+PASS N FAC job reactivate (not listed) immediate (200)
+PASS N no request queued by the non-listed actions
+PASS B1 EQ due date cannot move later without approval via clear-then-set
+PASS B2 FAC due date cannot move later without approval via last-done edit
+PASS X1 FAC Section Head (with EQ Team role) raising an EQ item is queued, not applied
+PASS X2 HOD approves an EQ request
+PASS X3 unassigned EQ Team profile keeps its rights and is queued
+PASS X4 reject needs a reason; rejected request leaves the live value
+PASS X5 decided request cannot be decided again
+PASS X6 only the requester withdraws
+PASS X7 HOD (EQ section, department-wide) approves a FAC request
+PASS X8 Management cannot read the inbox
+PASS X9 Management sees pending markers read-only
+PASS T job.edit stale approval refused, request stays pending, live keeps the interfering change
+PASS T fac.job.deactivate stale approval refused, request stays pending, live keeps the interfering change
+PASS T sparepart.amend stale approval refused, request stays pending, live keeps the interfering change
+PASS N first technical value is written immediately without an approval row
+PASS T parameter.record stale approval refused, request stays pending, live keeps the interfering change
+PASS A1 every approval request has an audit entry
+PASS A2 Admin audit API lists approval entries
+SUMMARY {"checks":46,"passed":46,"failed":[]}

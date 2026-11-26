@@ -145,7 +145,7 @@ export function JobFormDialog({ job, equipmentId = '', typeCode = '', prefill, o
       {fleet ? <Notice tone="info"><p>One shared job for all active {type} equipment, including equipment added later. Progress and completion apply to all.</p></Notice>
         : <TargetFields equipmentId={f.equipmentId} value={target} onChange={(t) => { setTarget(t); edited('target'); }} error={errors.target} />}
       <div className="grid-2">
-        <Field label="Planned date" hint="If known."><input type="date" min="2000-01-01" value={f.plannedOn} onChange={(e) => setF({ ...f, plannedOn: e.target.value })} /></Field>
+        <Field label="Planned date" hint={job?.plannedOn ? 'Clearing or moving this date later requires approval.' : 'If known.'}><input type="date" min="2000-01-01" value={f.plannedOn} onChange={(e) => setF({ ...f, plannedOn: e.target.value })} /></Field>
         <Field label="Priority" hint="Simple optional field; no approval workflow."><select value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}><option value="">Not set</option><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></Field>
         <Field label="Responsible person" hint="Optional."><input value={f.responsiblePerson} maxLength={200} onChange={(e) => setF({ ...f, responsiblePerson: e.target.value })} /></Field>
         {!editing ? <fieldset><legend>Initial work status</legend><div className="row">

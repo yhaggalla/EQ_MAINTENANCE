@@ -1,0 +1,42 @@
+== dotnet build (isolated, cached packages)
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:13.61
+== dotnet test (domain, application, architecture, API integration + disposable LocalDB)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2g\out\backend\bin\Cict.EqMaintenance.SharedAuthCompatibility.Tests\debug\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64)
+skipped Cict.EqMaintenance.SharedAuthCompatibility.Tests.LiveIssuerTokenTests.Real_issuer_tokens_against_the_0_2_1_portal_validator
+  EQ_P05_LIVE_TOKENS is not set (only the P05 local run provides real issuer tokens).
+  from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2g\out\backend\bin\Cict.EqMaintenance.SharedAuthCompatibility.Tests\debug\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2g\out\backend\bin\Cict.EqMaintenance.SharedAuthCompatibility.Tests\debug\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64) passed (6s 046ms)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2g\out\backend\bin\Cict.EqMaintenance.Domain.Tests\debug\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2g\out\backend\bin\Cict.EqMaintenance.Domain.Tests\debug\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64) passed (1s 980ms)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2g\out\backend\bin\Cict.EqMaintenance.Api.IntegrationTests\debug\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2g\out\backend\bin\Cict.EqMaintenance.Api.IntegrationTests\debug\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) passed (2m 49s 057ms)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2g\out\backend\bin\Cict.EqMaintenance.Application.Tests\debug\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2g\out\backend\bin\Cict.EqMaintenance.Application.Tests\debug\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64) passed (1s 575ms)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2g\out\backend\bin\Cict.EqMaintenance.Architecture.Tests\debug\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2g\out\backend\bin\Cict.EqMaintenance.Architecture.Tests\debug\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64) passed (8s 788ms)
+
+Test run summary: Passed!
+  F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2g\out\backend\bin\Cict.EqMaintenance.SharedAuthCompatibility.Tests\debug\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64) passed (6s 046ms)
+  F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2g\out\backend\bin\Cict.EqMaintenance.Application.Tests\debug\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64) passed (1s 575ms)
+  F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2g\out\backend\bin\Cict.EqMaintenance.Domain.Tests\debug\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64) passed (1s 980ms)
+  F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2g\out\backend\bin\Cict.EqMaintenance.Api.IntegrationTests\debug\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) passed (2m 49s 057ms)
+  F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2g\out\backend\bin\Cict.EqMaintenance.Architecture.Tests\debug\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64) passed (8s 788ms)
+
+  total: 411
+  failed: 0
+  succeeded: 410
+  skipped: 1
+  duration: 3m 11s 381ms
+
+Step                                                                                  Result Seconds
+----                                                                                  ------ -------
+dotnet build (isolated, cached packages)                                              PASS      14.2
+dotnet test (domain, application, architecture, API integration + disposable LocalDB) PASS     192.9
+
+
+VALIDATION PASSED

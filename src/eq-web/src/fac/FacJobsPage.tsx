@@ -286,11 +286,11 @@ export function EditFacJobDialog({ job, onClose }: { job: FacJob; onClose: () =>
         <Field label="Job name"><input value={form.name} maxLength={200} onChange={s('name')} required /></Field>
         <Field label="Frequency" hint="Applies to cycles opened afterwards"><select value={form.frequencyCode} onChange={s('frequencyCode')}><option value="">Not set</option>{(lists.data?.frequencies ?? []).map((x) => <option key={x.code} value={x.code}>{x.label}</option>)}</select></Field>
         <Field label="Quantity"><input type="number" min={1} value={form.quantity} onChange={s('quantity')} /></Field>
-        <Field label="Job kind" hint="Changes only before any progress"><select value={form.kind} onChange={s('kind')} disabled={!rights.master || job.hasProgress}><option value="recurring">Recurring</option><option value="oneTime">One time</option><option value="continuous">Continuous</option></select></Field>
+        <Field label="Job kind" hint={job.kind === 'recurring' ? 'Changes only before any progress. Changing to one time requires approval.' : 'Changes only before any progress'}><select value={form.kind} onChange={s('kind')} disabled={!rights.master || job.hasProgress}><option value="recurring">Recurring</option><option value="oneTime">One time</option><option value="continuous">Continuous</option></select></Field>
         <Field label="PIC"><select value={form.pic} onChange={s('pic')}><option value="">None</option>{(lists.data?.picUsers ?? []).map((u) => <option key={u.profileId} value={u.profileId}>{u.displayName}</option>)}<option value="typed">Typed name…</option></select></Field>
         {form.pic === 'typed' ? <Field label="PIC name"><input value={form.picName} maxLength={200} onChange={s('picName')} /></Field> : null}
         <Field label="In-house / Outsource"><select value={form.mode} onChange={s('mode')}><option value="">Not set</option><option value="inHouse">In-house</option><option value="outsource">Outsource</option></select></Field>
-        <Field label="Opening last done date" hint="Editable until the first completion in the app"><input type="date" value={form.lastDoneOn} max={rights.today} onChange={s('lastDoneOn')} disabled={!job.canEditLastDoneOn} /></Field>
+        <Field label="Opening last done date" hint="Editable until the first completion in the app. Moving the due date later requires approval."><input type="date" value={form.lastDoneOn} max={rights.today} onChange={s('lastDoneOn')} disabled={!job.canEditLastDoneOn} /></Field>
       </div>
       <Field label="Remarks"><textarea value={form.remarks} maxLength={4000} rows={2} onChange={s('remarks')} /></Field>
       <ProblemText error={save.error} />

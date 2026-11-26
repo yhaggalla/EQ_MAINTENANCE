@@ -5,7 +5,6 @@ using Cict.EqMaintenance.Application.Access;
 using Cict.EqMaintenance.Domain.Access;
 using Cict.EqMaintenance.Domain.Fac;
 using Cict.EqMaintenance.Domain.Fleet;
-using Cict.EqMaintenance.Domain.Parameters;
 using Cict.EqMaintenance.Domain.Users;
 using Cict.EqMaintenance.Domain.Work;
 using Cict.EqMaintenance.Infrastructure.Admin;
@@ -162,7 +161,17 @@ internal sealed class ApprovalCommands(EqDbContext db, ApprovalWork approvals, J
                 var job = await db.Jobs.AsNoTracking().SingleOrDefaultAsync(item => item.Id == id, ct) ?? throw EqProblemException.NotFound();
                 var jobLabel = operation switch { "job.cancel" => "Cancel job", "job.reopen" => "Reopen job", _ => "Extend job due date" };
                 object oldJob = new { job.PlannedOn, job.WorkStatus, job.IsCancelled };
-                if (body is EditJob edit && !(BusinessDate.Optional(edit.PlannedOn, "plannedOn") > job.PlannedOn)) return null;
+                var requestedDue = body switch
+                {
+                    EditJob edit => BusinessDate.Optional(edit.PlannedOn, "plannedOn"),
+                    CorrectJob { Job.PlannedOn: { } planned } => BusinessDate.Optional(planned, "job.plannedOn"),
+                    _ => null,
+                };
+                var editsDue = body is EditJob or CorrectJob { Job.PlannedOn: not null };
+                var previousDue = job.PlannedOn ?? (editsDue && requestedDue.HasValue ? await PreviousJobDueAsync(id) : null);
+                var changesDue = editsDue && previousDue.HasValue && (requestedDue > previousDue || (job.PlannedOn.HasValue && requestedDue is null));
+                if (changesDue && requestedDue is null) jobLabel = "Clear job due date";
+                if (body is EditJob && !changesDue) return null;
                 if (body is CorrectJob correction)
                 {
                     var amendments = correction.LineAmendments?.Where(line => line.LineId.HasValue && line.ReplacedOn is not null).ToList() ?? [];
@@ -171,9 +180,8 @@ internal sealed class ApprovalCommands(EqDbContext db, ApprovalWork approvals, J
                         .Select(line => new { line.Id, line.ReplacedOn }).ToListAsync(ct);
                     var laterReplacement = oldLines.Any(line => amendments.Any(editLine => editLine.LineId == line.Id &&
                         BusinessDate.Optional(editLine.ReplacedOn, "replacedOn") > line.ReplacedOn));
-                    var laterJob = BusinessDate.Optional(correction.Job?.PlannedOn, "plannedOn") > job.PlannedOn;
-                    if (!laterJob && !laterReplacement) return null;
-                    if (!laterJob) jobLabel = "Move recorded replacement date later";
+                    if (!changesDue && !laterReplacement) return null;
+                    if (!changesDue) jobLabel = "Move recorded replacement date later";
                     oldJob = new { job.PlannedOn, replacementDates = oldLines };
                 }
                 return Eq($"job:{id}", Versions.Token(job.RowVersion), $"{jobLabel}: {job.Number}", oldJob, job.EquipmentId);
@@ -213,17 +221,31 @@ internal sealed class ApprovalCommands(EqDbContext db, ApprovalWork approvals, J
                     ? Eq($"spare-type:{id}", Versions.Token(previous.RowVersion), $"Extend default spare-part life: {previous.Code}", new { previous.DefaultExpectedLifeMonths }) : null;
 
             case "parameter.record" when body is RecordTechnicalValue parameter:
-                return await ParameterAsync(parameter.ParameterCode, "equipmentModel", parameter.ModelId);
+                return await ParameterAsync(parameter.ParameterCode, "equipmentModel", parameter.ModelId, false);
             case "parameter.resolve" when body is ResolveParameter resolve:
-                return await ParameterAsync(resolve.ParameterCode, resolve.ScopeType, resolve.ScopeId);
+                return await ParameterAsync(resolve.ParameterCode, resolve.ScopeType, resolve.ScopeId, true);
 
             case "fac.job.edit":
             case "fac.job.deactivate":
                 await fac.LockAsync(id, ct);
                 var facJob = await db.FacJobs.AsNoTracking().SingleOrDefaultAsync(item => item.Id == id, ct) ?? throw EqProblemException.NotFound();
-                var frequency = await db.FacFrequencies.AsNoTracking().Where(item => item.Id == facJob.FrequencyId).Select(item => item.Code).SingleOrDefaultAsync(ct);
-                if (body is EditFacJob facEdit && string.Equals(facEdit.FrequencyCode, frequency, StringComparison.OrdinalIgnoreCase)) return null;
-                return Fac(id, Versions.Token(facJob.RowVersion), $"{(body is EditFacJob ? "Change FAC frequency" : "Deactivate FAC job")}: {facJob.Name}", new { frequencyCode = frequency, facJob.State });
+                var frequency = await db.FacFrequencies.AsNoTracking().SingleOrDefaultAsync(item => item.Id == facJob.FrequencyId, ct);
+                var facLabel = "Deactivate FAC job";
+                DateOnly? oldDue = null;
+                if (body is EditFacJob facEdit)
+                {
+                    if (!string.Equals(facEdit.FrequencyCode, frequency?.Code, StringComparison.OrdinalIgnoreCase)) facLabel = "Change FAC frequency";
+                    else if (facJob.Kind == FacKinds.Recurring && facEdit.Kind == FacKinds.OneTime) facLabel = "Convert FAC job to one-time";
+                    else
+                    {
+                        var dates = await fac.InspectRollingEditAsync(facJob, facEdit, frequency, ct);
+                        if (!(dates.Proposed > dates.Current)) return null;
+                        oldDue = dates.Current;
+                        facLabel = "Extend FAC job due date";
+                    }
+                }
+                return Fac(id, Versions.Token(facJob.RowVersion), $"{facLabel}: {facJob.Name}",
+                    new { frequencyCode = frequency?.Code, facJob.State, facJob.Kind, facJob.OpeningLastDoneOn, dueOn = oldDue });
 
             case "fac.undo":
                 await fac.LockForUpdateAsync(id, ct);
@@ -256,18 +278,27 @@ internal sealed class ApprovalCommands(EqDbContext db, ApprovalWork approvals, J
         async Task<int?> DefaultLifeAsync(Guid? typeId) => await db.SparePartTypes.AsNoTracking().Where(item => item.Id == typeId)
             .Select(item => item.DefaultExpectedLifeMonths).SingleOrDefaultAsync(ct);
 
-        async Task<ApprovalChange> ParameterAsync(string? code, string? scopeType, Guid? scopeId)
+        async Task<DateOnly?> PreviousJobDueAsync(Guid jobId)
+        {
+            var snapshots = await db.AuditEntries.AsNoTracking().Where(item => item.EntityType == "Job" && item.EntityId == jobId.ToString()
+                && (item.Action == "job.edit" || item.Action == "job.correct") && item.BeforeJson != null)
+                .OrderByDescending(item => item.Id).Select(item => item.BeforeJson).ToListAsync(ct);
+            foreach (var snapshot in snapshots)
+            {
+                using var json = JsonDocument.Parse(snapshot!);
+                if (json.RootElement.ValueKind == JsonValueKind.Object && json.RootElement.TryGetProperty("plannedOn", out var due)
+                    && due.ValueKind == JsonValueKind.String && DateOnly.TryParseExact(due.GetString(), "yyyy-MM-dd", out var date)) return date;
+            }
+            return null;
+        }
+
+        async Task<ApprovalChange?> ParameterAsync(string? code, string? scopeType, Guid? scopeId, bool adminResolution)
         {
             await technical.LockAsync(code, ct);
             var value = await db.ParameterValues.AsNoTracking().SingleOrDefaultAsync(item => item.ParameterCode == code && item.ScopeType == scopeType
                 && item.ScopeId == scopeId && item.IsCurrent, ct);
+            if (value is null && !adminResolution) return null;
             object? previous = value is null ? null : new { value.NumericValue, value.TextValue, value.Unit, value.Condition, value.SourceNote };
-            if (previous is null && scopeType == "equipmentModel")
-            {
-                var observations = await db.ParameterObservations.AsNoTracking().Where(item => item.EquipmentModelId == scopeId && item.ParameterCode == code).ToListAsync(ct);
-                var source = SourceConflictRule.IsConflict(observations) ? null : SourceConflictRule.Representative(observations);
-                if (source is not null) previous = new { source.NumericValue, source.TextValue, source.Unit, source.Condition, basis = "source observation" };
-            }
             return Eq($"parameter:{scopeId}:{code}", value?.Id.ToString() ?? "none", $"Change technical value: {code}", previous);
         }
     }

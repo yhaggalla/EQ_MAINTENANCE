@@ -16,7 +16,9 @@ namespace Cict.EqMaintenance.Infrastructure.Imports;
 
 public sealed partial class DemoSeeder
 {
-    private async Task<DemoSeedReport> ReplayApprovalsAsync(ActorContext seed, DemoSeedReport report, CancellationToken ct)
+    private sealed record DemoActors(ActorContext EqUser, ActorContext EqHead, ActorContext Admin, int HierarchyCount);
+
+    private async Task<DemoActors> EnsureDemoActorsAsync(ActorContext seed, CancellationToken ct)
     {
         var users = new UserProfileProvisioner(db, clock);
         var approvals = new ApprovalWork(db, clock);
@@ -27,19 +29,32 @@ public sealed partial class DemoSeeder
             ("5b249283-960f-4d56-8408-91ca5a93bbe3", "demo-fac-head", "Demo FAC Section Head", EqRoles.FacTeam, EngineeringHierarchy.Fac, EngineeringHierarchy.SectionHead),
             ("5b249283-960f-4d56-8408-91ca5a93bbe4", "demo-eq-user", "Demo EQ User", EqRoles.EqTeam, EngineeringHierarchy.Eq, EngineeringHierarchy.User),
             ("5b249283-960f-4d56-8408-91ca5a93bbe5", "demo-fac-user", "Demo FAC User", EqRoles.FacTeam, EngineeringHierarchy.Fac, EngineeringHierarchy.User),
+            ("5b249283-960f-4d56-8408-91ca5a93bbe6", "demo-approval-admin", "Demo approvals Admin", EqRoles.Admin, "", ""),
         };
         var actors = new Dictionary<string, ActorContext>(StringComparer.Ordinal);
         foreach (var person in profiles)
         {
             var subject = Guid.Parse(person.Subject);
-            var provisioned = await users.ConvergeCoreAsync(new DesiredProfile(subject, null, 1, Hashing.Sha256Hex(person.Name), person.Name,
-                UserProfile.Normalize(person.Name), person.Display, null, [person.Role], true), "seed-demo", ct);
-            await approvals.AssignAsync(seed, provisioned.LocalUserId, new AssignHierarchy(person.Section, person.Level, 0, "Demo approval hierarchy"), ct);
-            actors.Add(person.Name, new ActorContext(provisioned.LocalUserId, subject, "seed-demo"));
+            var profileId = await db.UserProfiles.Where(profile => profile.PortalSubjectId == subject).Select(profile => (Guid?)profile.ProfileId).SingleOrDefaultAsync(ct);
+            if (profileId is null)
+            {
+                var provisioned = await users.ConvergeCoreAsync(new DesiredProfile(subject, null, 1, Hashing.Sha256Hex(person.Name), person.Name,
+                    UserProfile.Normalize(person.Name), person.Display, null, [person.Role], true), "seed-demo", ct);
+                profileId = provisioned.LocalUserId;
+                if (person.Section.Length > 0)
+                    await approvals.AssignAsync(seed, profileId.Value, new AssignHierarchy(person.Section, person.Level, 0, "Demo approval hierarchy"), ct);
+            }
+            actors.Add(person.Name, new ActorContext(profileId.Value, subject, "seed-demo"));
         }
 
-        var requester = actors["demo-eq-user"];
-        var decider = actors["demo-eq-head"];
+        return new DemoActors(actors["demo-eq-user"], actors["demo-eq-head"], actors["demo-approval-admin"], profiles.Length - 1);
+    }
+
+    private async Task ReplayApprovalsAsync(DemoActors actors, CancellationToken ct)
+    {
+        var approvals = new ApprovalWork(db, clock);
+        var requester = actors.EqUser;
+        var decider = actors.EqHead;
         var status = new StatusWork(db, clock);
         var isolated = await db.Equipment.AsNoTracking().Where(asset => asset.DataOrigin == DataOrigins.DevelopmentFixture && asset.CurrentStatus == OperationalStatuses.Isolated)
             .OrderBy(asset => asset.Code).Take(2).ToListAsync(ct);
@@ -68,12 +83,77 @@ public sealed partial class DemoSeeder
         await approvals.DecideAsync(decider, RequestId(jobRequest), ApprovalRequest.Approved,
             null, async (_, _, token) => await jobWork.EditAsync(requester, job.Id, edit, token), ct);
 
+    }
+
+    private async Task<DemoSeedReport> WithDemoApprovalCountsAsync(DemoSeedReport report, DemoActors actors, CancellationToken ct)
+    {
+        var actorIds = new[] { actors.EqUser.ProfileId, actors.EqHead.ProfileId, actors.Admin.ProfileId };
         return report with
         {
-            DemoHierarchyProfiles = profiles.Length,
-            DemoApprovals = await db.ApprovalRequests.AsNoTracking().Where(item => item.RequestedById == requester.ProfileId)
+            DemoHierarchyProfiles = actors.HierarchyCount,
+            DemoApprovalHistoryRecorded = true,
+            DemoApprovals = await db.ApprovalRequests.AsNoTracking().Where(item => actorIds.Contains(item.RequestedById))
                 .GroupBy(item => item.State).ToDictionaryAsync(group => group.Key, group => group.Count(), ct),
         };
+    }
+
+    private async Task RecordDemoApprovalAsync(ApprovalWork approvals, ActorContext actor, string operation, string targetKey,
+        Guid? target, Guid? equipment, string version, string label, object? before, object request, string? reason,
+        Func<CancellationToken, Task<CommandOutcome>> apply, CancellationToken ct)
+    {
+        var outcome = await approvals.GateAsync(actor, new ApprovalChange(EngineeringHierarchy.Eq, operation, targetKey, target, equipment,
+            version, label, before), request, reason, apply, ct);
+        if (outcome.Status == 202) throw new ImportRefusedException("Refused: the demo approver no longer holds the required authority.");
+    }
+
+    private async Task BackfillDemoApprovalHistoryAsync(ActorContext seed, DemoActors actors, CancellationToken ct)
+    {
+        var approvals = new ApprovalWork(db, clock);
+        var entries = await db.AuditEntries.AsNoTracking().Where(entry => entry.ActorProfileId == seed.ProfileId && entry.CorrelationId == seed.CorrelationId
+            && (entry.Action == "job.cancel" || entry.Action == "replacement.amend" || entry.Action == "installation.amend"
+                || entry.Action == "parameter.record" || entry.Action == "status.change")).OrderBy(entry => entry.Id).ToListAsync(ct);
+        foreach (var entry in entries)
+        {
+            var entity = Guid.Parse(entry.EntityId);
+            var before = JsonSerializer.Deserialize<JsonElement>(entry.BeforeJson ?? "null");
+            var after = JsonSerializer.Deserialize<JsonElement>(entry.AfterJson ?? "null");
+            Guid? target = entity;
+            var approver = actors.EqHead;
+            var (operation, key, label) = entry.Action switch
+            {
+                "job.cancel" => ("job.cancel", $"job:{entity}", "Cancel job"),
+                "replacement.amend" => ("job.correct", "", "Correct job"),
+                "installation.amend" => ("sparepart.amend", "", "Amend spare-part record"),
+                "parameter.record" => ("parameter.record", "", "Record technical value"),
+                _ => ("status.change", $"equipment:{entry.EquipmentId}", "Set Ready for OPS"),
+            };
+            switch (operation)
+            {
+                case "job.correct":
+                    target = await db.ReplacementLines.Where(line => line.Id == entity).Select(line => line.JobId).SingleAsync(ct);
+                    key = $"job:{target}";
+                    approver = actors.Admin;
+                    break;
+                case "sparepart.amend":
+                    target = await db.Installations.Where(item => item.Id == entity).Select(item => item.PartPositionId).SingleAsync(ct);
+                    key = $"position:{target}";
+                    break;
+                case "parameter.record":
+                    var value = await db.ParameterValues.AsNoTracking().SingleAsync(item => item.Id == entity, ct);
+                    target = null;
+                    key = $"parameter:{value.ScopeId}:{value.ParameterCode}";
+                    label += $": {value.ParameterCode}";
+                    break;
+                case "status.change":
+                    if (before.GetProperty("status").GetString() != OperationalStatuses.Isolated
+                        || after.GetProperty("status").GetString() != OperationalStatuses.ReadyForOps) continue;
+                    target = entry.EquipmentId;
+                    break;
+            }
+            await RecordDemoApprovalAsync(approvals, approver, operation, key, target, entry.EquipmentId, $"demo-audit:{entry.Id}",
+                $"{label} (demo history backfill)", before, new { after, demoReplayAuditId = entry.Id, entry.ActorProfileId, entry.OccurredUtc },
+                $"Backfill of an existing demo change: {entry.Reason}", _ => Task.FromResult(new CommandOutcome(200, new { })), ct);
+        }
     }
 
     private static Guid RequestId(CommandOutcome result) => JsonSerializer.SerializeToElement(result.Body, SeedJson).GetProperty("approvalId").GetGuid();

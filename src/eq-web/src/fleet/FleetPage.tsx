@@ -83,7 +83,7 @@ export function FleetPage() {
             <span className="badge st-readyForOps" title={`Ready for OPS: ${g.counts.readyForOps}`} aria-label={`Ready for OPS: ${g.counts.readyForOps}`}><Icon name="check-circle" />{g.counts.readyForOps}</span>
             <span className="badge st-isolated" title={`Isolated: ${g.counts.isolated}`} aria-label={`Isolated: ${g.counts.isolated}`}><Icon name="octagon-x" />{g.counts.isolated}</span>
           </span>
-          {g.type.code !== 'QC' && !tv ? <span className="tag dashed">3D not available in stage 1</span> : null}
+          {g.type.code === 'ES' && !tv ? <span className="tag dashed">3D not available in stage 1</span> : null}
         </header>
         {g.items.length === 0 ? <div className="panel empty">No {g.type.code} equipment matches these filters.</div>
           : table ? <FleetTable items={g.items} type={g.type.code} />

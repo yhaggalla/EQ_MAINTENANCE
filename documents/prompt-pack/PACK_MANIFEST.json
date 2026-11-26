@@ -42,8 +42,8 @@
     },
     {
       "file": "APPROVED_REQUIREMENTS.md",
-      "bytes": 37603,
-      "sha256": "6b39b3144a8173c61bec4c0c5599e1f9ae55c9557e1d245a9ca2e1fe0f4d9d53"
+      "bytes": 37906,
+      "sha256": "df35ec7c9e9c10ee12ae3a610f1847b36337b8cd4048ad218f0814e5e04c832c"
     },
     {
       "file": "CHANGELOG.md",
@@ -52,8 +52,8 @@
     },
     {
       "file": "EQ_MAINTENANCE_IMPLEMENTATION_PROMPT_PACK.md",
-      "bytes": 81503,
-      "sha256": "60ea201e615eecaea7a8d9c12fa416185649d59f57b54c6bd0bfbf98d351bb92"
+      "bytes": 81630,
+      "sha256": "24123b31a13443e332f4bc3036624ee20b16226e5c7cd923af6c4b5ed38907e9"
     },
     {
       "file": "MANAGEMENT_SCOPE_REVISION_20261028.md",
@@ -131,11 +131,11 @@
     },
     {
       "projectRelativePath": "documents/SOW_V2.docx",
-      "sha256": "4a43850ed2445ddeeec1a047c848d89f519fc65fad99bcca66186df88a7edbb8"
+      "sha256": "b6a7d0292068a3da30974d35fc77d96067718fae8eefef1d6bded85f8895b363"
     },
     {
       "projectRelativePath": "documents/SOW_V2.md",
-      "sha256": "73b1f2806a57d73f7826fd0d29ddbc83340f38b39a2176e5684a6a7971b9ccf3"
+      "sha256": "680b0985a7890b64f392362ffb3edb1e2c408e6a662f3dd3fe75eb4ee3d02fd1"
     },
     {
       "projectRelativePath": "documents/Facility- Dashboard.xlsx",
@@ -205,11 +205,11 @@
   "currentScopeSources": [
     {
       "projectRelativePath": "docs/SOW_V2.md",
-      "sha256": "73b1f2806a57d73f7826fd0d29ddbc83340f38b39a2176e5684a6a7971b9ccf3"
+      "sha256": "8bbf49e4ee9e24d520869d0bd7cbb9ad7dc89b06bacf1ad7ca20f1bbac0add7a"
     },
     {
       "projectRelativePath": "docs/SOW_V2.docx",
-      "sha256": "4a43850ed2445ddeeec1a047c848d89f519fc65fad99bcca66186df88a7edbb8"
+      "sha256": "b6a7d0292068a3da30974d35fc77d96067718fae8eefef1d6bded85f8895b363"
     },
     {
       "projectRelativePath": "docs/MANAGEMENT_SCOPE_REVISION_20261028.md",

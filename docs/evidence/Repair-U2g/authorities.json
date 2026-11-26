@@ -1,0 +1,14 @@
+{
+  "manifestEntries": {
+    "files": 16,
+    "externalOriginalSources": 6,
+    "currentScopeSources": 3
+  },
+  "allHashesMatch": true,
+  "wordCopiesIdentical": true,
+  "wordSha256": "b6a7d0292068a3da30974d35fc77d96067718fae8eefef1d6bded85f8895b363",
+  "unchangedOriginalWordParagraphs": 1620,
+  "addedWordParagraphs": 2,
+  "allOtherWordArchivePartsUnchanged": true,
+  "extractedParagraphsMatchMarkdown": true
+}
