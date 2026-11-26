@@ -1,0 +1,51 @@
+Item 6(a) read-only observations, 2026-11-26T16:53:47+05:30
+
+## Protected outputs (src/Cict.EqMaintenance.Api)
+2026-11-25 11:35:48.522263900 src/Cict.EqMaintenance.AdminCli/bin/Debug/net10.0/Cict.EqMaintenance.AdminCli.dll
+2026-11-25 23:26:22.915971800 src/Cict.EqMaintenance.Api/bin/Debug/net10.0/Cict.EqMaintenance.Api.dll
+2026-11-25 23:20:00.170862700 src/Cict.EqMaintenance.Api/bin/Debug/net10.0/Cict.EqMaintenance.Application.dll
+2026-11-25 23:19:58.636959000 src/Cict.EqMaintenance.Api/bin/Debug/net10.0/Cict.EqMaintenance.Domain.dll
+2026-11-25 23:26:16.031446100 src/Cict.EqMaintenance.Api/bin/Debug/net10.0/Cict.EqMaintenance.Infrastructure.dll
+2026-11-25 23:25:15.407194300 src/Cict.EqMaintenance.Api/wwwroot/assets/QcView-q7pX-N88.js
+2026-11-25 23:25:15.407194300 src/Cict.EqMaintenance.Api/wwwroot/assets/index-CNAk6OBr.js
+2026-11-25 23:25:15.407194300 src/Cict.EqMaintenance.Api/wwwroot/assets/index-COoaFYfu.css
+2026-11-25 23:25:15.407194300 src/Cict.EqMaintenance.Api/wwwroot/index.html
+
+## Test project outputs (not rebuilt at 23:19-23:26)
+2026-11-23 10:33:08.148895500 tests/Cict.EqMaintenance.Api.IntegrationTests/bin/Debug/net10.0/Cict.EqMaintenance.Api.IntegrationTests.dll
+2026-11-25 15:41:30.575855300 tests/Cict.EqMaintenance.Application.Tests/bin/Debug/net10.0/Cict.EqMaintenance.Application.Tests.dll
+2026-11-23 10:33:06.742982100 tests/Cict.EqMaintenance.Architecture.Tests/bin/Debug/net10.0/Cict.EqMaintenance.Architecture.Tests.dll
+2026-11-25 15:41:30.153446400 tests/Cict.EqMaintenance.Domain.Tests/bin/Debug/net10.0/Cict.EqMaintenance.Domain.Tests.dll
+2026-11-25 15:41:29.161600600 tests/Cict.EqMaintenance.SharedAuthCompatibility.Tests/bin/Debug/net8.0/Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll
+
+## Mid-run code present in the preview build (UTF-16 literal counts)
+scene_type_unavailable 1
+sceneNotValidated 1
+CICT-ZP12-1874-RTG-PROVISIONAL 2
+EngineeringLevel 5
+
+## EqMaintenanceDisposable_Local.mdf (instance stopped; raw read-only byte scan)
+2026-11-25 23:35:29.090295100
+20261123101518_TechnicalDataRecordedValues 1
+20261125170219_EngineeringApprovals 0
+ApprovalRequest 0
+EngineeringLevel 0
+
+## Portal preview runtime (F:/CODEX/CICT-ENG_MAIN_PAGE/.run/local-portal, read only)
+2026-11-25 23:31:31.855724100 /f/CODEX/CICT-ENG_MAIN_PAGE/.run/local-portal/logs/eq-host.out.log
+2026-11-25 23:25:54.962271800 /f/CODEX/CICT-ENG_MAIN_PAGE/.run/local-portal/services.json
+"eq-host",
+     30 Invalid column name 'EngineeringLevel'
+     30 Invalid column name 'EngineeringSection'
+     30 Invalid column name 'HierarchyVersion'
+10
+
+## Codex U2f-3 log: dotnet/npm commands (all isolated)
+validate.ps1 src ':"'!*.json'"' | Select-Object -First 115" in F:\CODEX\EQ_MAINTENANCE
+validate.ps1 tools/p10 docs/DATA_CONTRACT.md docs/ARCHITECTURE.md docs/API_CONTRACT.md docs/UX_SPEC.md documents/SOW_V2.md documents/prompt-pack/APPROVED_REQUIREMENTS.md | Select-Object -First 140" in F:\CODEX\EQ_MAINTENANCE
+dotnet build Cict.EqMaintenance.sln --nologo -v q --artifacts-path
+validate.ps1 -IsolatedOutput tmp/repair-u2f-3/out 1
+validate.ps1 -SkipBackend -IsolatedOutput tmp/repair-u2f-3/out 
+
+## Listeners on 5174/5180/5310/5312 at review time
+0

@@ -1,0 +1,11 @@
+QC old validated 26 new validated 26 identical true
+only old []
+only new []
+RTG new validated 29 failed [] {
+  nodes: 315,
+  positions: 291,
+  hotspots: 9,
+  containers: 15,
+  decorative: 0
+}
+RTG with 90d47ce validator throws Cannot read properties of undefined (reading 'bounds')

@@ -1,0 +1,46 @@
+PASS assign eqUser EQ/user
+PASS assign eqUser2 EQ/user
+PASS assign eqHead EQ/sectionHead
+PASS assign facUser FAC/user
+PASS assign facHead FAC/sectionHead
+PASS assign hod EQ/hod
+PASS H1 second EQ Section Head refused (slot taken)
+PASS H2 second HOD refused
+PASS H3 Management cannot hold HOD
+PASS H4 non-Admin cannot assign
+PASS S1 session exposes engineering section/level
+PASS S2 Management session has approvals=false
+{"action":"Status Isolated -> Ready for OPS","op":"status.change","raise":"PASS 202 pending, live unchanged","wrongSection":"PASS 403, not in inbox","self":"PASS 403 approval_own_request","management":"PASS 403 decide, 403 raise","approveSectionHead":"PASS 200 applied (head, HOD and Admin inboxes list it)","decidedBy":"ok","atLevelDirect":"PASS 201 applied, selfAuthorised row, no reason 422 approval_reason_required"}
+{"action":"EQ job due date moved later","op":"job.edit","raise":"PASS 202 pending, live unchanged","wrongSection":"PASS 403, not in inbox","self":"PASS 403 approval_own_request","management":"PASS 403 decide, 403 raise","approveSectionHead":"PASS 200 applied (head, HOD and Admin inboxes list it)","decidedBy":"ok","atLevelDirect":"PASS 200 applied, selfAuthorised row, no reason 422 approval_reason_required"}
+{"action":"Cancel EQ job","op":"job.cancel","raise":"PASS 202 pending, live unchanged","wrongSection":"PASS 403, not in inbox","self":"PASS 403 approval_own_request","management":"PASS 403 decide, 403 raise","approveSectionHead":"PASS 200 applied (head, HOD and Admin inboxes list it)","decidedBy":"ok","atLevelDirect":"PASS 200 applied, selfAuthorised row, no reason 422 reason_required"}
+{"action":"Type-wide (all-equipment) project","op":"job.create","raise":"PASS 202 pending, live unchanged","wrongSection":"PASS 403, not in inbox","self":"PASS 403 approval_own_request","management":"PASS 403 decide, 403 raise","approveSectionHead":"PASS 200 applied (head, HOD and Admin inboxes list it)","decidedBy":"ok","atLevelDirect":"PASS 201 applied, selfAuthorised row, no reason 422 approval_reason_required"}
+{"action":"Spare-part record amend","op":"sparepart.amend","raise":"PASS 202 pending, live unchanged","wrongSection":"PASS 403, not in inbox","self":"PASS 403 approval_own_request","management":"PASS 403 decide, 403 raise","approveSectionHead":"PASS 200 applied (head, HOD and Admin inboxes list it)","decidedBy":"ok","atLevelDirect":"PASS 200 applied, selfAuthorised row, no reason 422 reason_required"}
+{"action":"Technical data value change","op":"parameter.record","raise":"PASS 202 pending, live unchanged","wrongSection":"PASS 403, not in inbox","self":"PASS 403 approval_own_request","management":"PASS 403 decide, 403 raise","approveSectionHead":"PASS 200 applied (head, HOD and Admin inboxes list it)","decidedBy":"ok","atLevelDirect":"PASS 201 applied, selfAuthorised row, no reason 422 validation_failed"}
+{"action":"FAC master job frequency change","op":"fac.job.edit","raise":"PASS 202 pending, live unchanged","wrongSection":"PASS 403, not in inbox","self":"PASS 403 approval_own_request","management":"PASS 403 decide, 403 raise","approveSectionHead":"PASS 200 applied (head, HOD and Admin inboxes list it)","decidedBy":"ok","atLevelDirect":"PASS 200 applied, selfAuthorised row, no reason 422 approval_reason_required"}
+{"action":"FAC master job deactivate","op":"fac.job.deactivate","raise":"PASS 202 pending, live unchanged","wrongSection":"PASS 403, not in inbox","self":"PASS 403 approval_own_request","management":"PASS 403 decide, 403 raise","approveSectionHead":"PASS 200 applied (head, HOD and Admin inboxes list it)","decidedBy":"ok","atLevelDirect":"PASS 200 applied, selfAuthorised row, no reason 422 reason_required"}
+{"action":"FAC progress undo","op":"fac.undo","raise":"PASS 202 pending, live unchanged","wrongSection":"PASS 403, not in inbox","self":"PASS 403 approval_own_request","management":"PASS 403 decide, 403 raise","approveSectionHead":"PASS 200 applied (head, HOD and Admin inboxes list it)","decidedBy":"ok","atLevelDirect":"PASS 200 applied, selfAuthorised row, no reason 422 approval_reason_required"}
+{"action":"FAC photo removal","op":"fac.photo.remove","raise":"PASS 202 pending, live unchanged","wrongSection":"PASS 403, not in inbox","self":"PASS 403 approval_own_request","management":"PASS 403 decide, 403 raise","approveSectionHead":"PASS 200 applied (head, HOD and Admin inboxes list it)","decidedBy":"ok","atLevelDirect":"PASS 200 applied, selfAuthorised row, no reason 422 approval_reason_required"}
+{"action":"Reopen completed EQ job","op":"job.reopen","raise":"PASS non-Admin eqUser/eqHead/facHead/hod 403 (rights unchanged; never pending)","management":"PASS 403","approveSectionHead":"N/A (Admin-only; no request is queued)","wrongSection":"N/A","self":"N/A (selfAuthorised by design)","atLevelDirect":"PASS Admin 200, selfAuthorised row, no reason 422 reason_required"}
+{"action":"EQ job correction moving due date later","op":"job.correct","raise":"PASS non-Admin eqUser/eqHead/facHead/hod 403 (rights unchanged; never pending)","management":"PASS 403","approveSectionHead":"N/A (Admin-only; no request is queued)","wrongSection":"N/A","self":"N/A (selfAuthorised by design)","atLevelDirect":"PASS Admin 200, selfAuthorised row, no reason 422 reason_required"}
+{"action":"Spare-part void latest record","op":"sparepart.voidLatest","raise":"PASS non-Admin eqUser/eqHead/facHead/hod 403 (rights unchanged; never pending)","management":"PASS 403","approveSectionHead":"N/A (Admin-only; no request is queued)","wrongSection":"N/A","self":"N/A (selfAuthorised by design)","atLevelDirect":"PASS Admin 200, selfAuthorised row, no reason 422 reason_required"}
+{"action":"Spare-part expected life extension (position designation)","op":"sparepart.designation","raise":"PASS non-Admin eqUser/eqHead/facHead/hod 403 (rights unchanged; never pending)","management":"PASS 403","approveSectionHead":"N/A (Admin-only; no request is queued)","wrongSection":"N/A","self":"N/A (selfAuthorised by design)","atLevelDirect":"PASS Admin 200, selfAuthorised row, no reason 422 approval_reason_required"}
+{"action":"Spare-part type default life extension","op":"sparepart.type.edit","raise":"PASS non-Admin eqUser/eqHead/facHead/hod 403 (rights unchanged; never pending)","management":"PASS 403","approveSectionHead":"N/A (Admin-only; no request is queued)","wrongSection":"N/A","self":"N/A (selfAuthorised by design)","atLevelDirect":"PASS Admin 200, selfAuthorised row, no reason 422 approval_reason_required"}
+{"action":"Technical source conflict resolution","op":"parameter.resolve","raise":"PASS non-Admin eqUser/eqHead/facHead/hod 403 (rights unchanged; never pending)","management":"PASS 403","approveSectionHead":"N/A (Admin-only; no request is queued)","wrongSection":"N/A","self":"N/A (selfAuthorised by design)","atLevelDirect":"PASS Admin 201, selfAuthorised row, no reason 422 reason_required"}
+{"action":"Retire equipment","op":"equipment.retire","raise":"PASS non-Admin eqUser/eqHead/facHead/hod 403 (rights unchanged; never pending)","management":"PASS 403","approveSectionHead":"N/A (Admin-only; no request is queued)","wrongSection":"N/A","self":"N/A (selfAuthorised by design)","atLevelDirect":"PASS Admin 200, selfAuthorised row, no reason 422 reason_required"}
+{"action":"Reactivate equipment","op":"equipment.reactivate","raise":"PASS non-Admin eqUser/eqHead/facHead/hod 403 (rights unchanged; never pending)","management":"PASS 403","approveSectionHead":"N/A (Admin-only; no request is queued)","wrongSection":"N/A","self":"N/A (selfAuthorised by design)","atLevelDirect":"PASS Admin 200, selfAuthorised row, no reason 422 reason_required"}
+{"action":"FAC correction moving due date later","op":"fac.correction","raise":"PASS non-Admin eqUser/eqHead/facUser/facHead/hod 403 (rights unchanged; never pending)","management":"PASS 403","approveSectionHead":"N/A (Admin-only; no request is queued)","wrongSection":"N/A","self":"N/A (selfAuthorised by design)","atLevelDirect":"PASS Admin 200, selfAuthorised row, no reason 422 reason_required"}
+{"action":"FAC job due date moved later","op":"fac.job.dueDate","raise":"PASS non-Admin eqUser/eqHead/facUser/facHead/hod 403 (rights unchanged; never pending)","management":"PASS 403","approveSectionHead":"N/A (Admin-only; no request is queued)","wrongSection":"N/A","self":"N/A (selfAuthorised by design)","atLevelDirect":"PASS Admin 200, selfAuthorised row, no reason 422 reason_required"}
+PASS N Ready for OPS -> Isolated by EQ User immediate (201)
+PASS N isolated status applied
+PASS N EQ job due date earlier immediate (200)
+PASS N EQ job title edit, same date immediate (200)
+PASS N EQ job start immediate (200)
+PASS N EQ job progress immediate (200)
+PASS N EQ job return to pending immediate (200)
+PASS N EQ job completion immediate (200)
+PASS N Spare-part remarks immediate (200)
+FATAL TypeError: (h.items ?? h).find is not a function
+    at file:///C:/Users/yasas/AppData/Local/Temp/claude/979380117266caab/ca9dbf35-933e-49e9-915b-65963a9eacb3/scratchpad/matrix.mjs:266:302
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///C:/Users/yasas/AppData/Local/Temp/claude/979380117266caab/ca9dbf35-933e-49e9-915b-65963a9eacb3/scratchpad/matrix.mjs:266:180
+SUMMARY {"checks":21,"passed":21,"failed":[]}
