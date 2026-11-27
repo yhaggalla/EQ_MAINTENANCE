@@ -1,0 +1,6 @@
+     × frames its part, keeps the group list, tab, search and DOM, and opens the part technical record in place; Back follows 1099ms
+     × a No visual part is records only (no camera move); without WebGL or a 3D view a line only opens with the record and the URL stays 1081ms
+     × the tree still narrows, Reset returns the card to the whole equipment, a saved link reopens the line, Management gets no Jobs link 1072ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  3 failed | 9 passed (12)

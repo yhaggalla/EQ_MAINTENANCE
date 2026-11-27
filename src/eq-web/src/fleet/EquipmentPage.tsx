@@ -169,8 +169,9 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
     if (scope !== 'equipment' && targetId) next.set(scope === 'group' ? 'grp' : scope, targetId);
     updateParams(next, patch);
   };
-  // U2-C13 (D-412): a spare line or a project/special-job card clicked inside the right card selects its part (or the job's sub or main) in
-  // 3D and reveals it like an opened spare (focus=part, D-409), but the card keeps its list, tab, search, filters, open line and scroll.
+  // U2-C13 / U2-C14 (D-412, D-415): a spare line, a project/special-job card or a Technical "Component positions" line clicked inside the
+  // right card selects its part (or the job's sub or main) in 3D and reveals it like an opened spare (focus=part, D-409), but the card keeps
+  // its list, tab, search, filters, open line and scroll.
   const selectFromCard = (target: Selection) => {
     if (target.scope === selection.scope && target.targetId === selection.targetId) return;
     const narrowed = target.scope === list.scope && target.targetId === list.targetId;
@@ -213,7 +214,6 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const hasViewer = (e.type === 'QC' || e.type === 'RTG') && e.scene.available;
   // U2-C07 (D-400): only a bound RTG has the Flat view; the QC keeps U1-C89 (a saved Flat link opens 3D).
   const flat = e.type === 'RTG' && hasViewer && params.get('view') === 'flat';
-  const selectPart = (id: string) => select('part', id);
   const cardSelects = hasViewer && webgl;
   const managementOnly = session.roles.length > 0 && session.roles.every((r) => r === 'eq-maintenance:management');
   const scopeTitle = list.scope === 'equipment' ? e.code : (listPartName ?? listGroup?.name ?? (list.scope === 'sub' ? `${listPath?.s?.code ?? ''} ${listPath?.s?.name ?? ''}` : `${listPath?.m.code ?? ''} ${listPath?.m.name ?? ''}`).trim()) || e.code;
@@ -342,9 +342,9 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
           <div className="sp-body" id="current-state" role="tabpanel" aria-labelledby={`tab-${panel}`}>
             {current.isError && !valid ? <ErrorState error={current.error} onRetry={() => void current.refetch()} />
               : valid ? <CurrentPanel key={`${list.scope}:${list.targetId}:${tab}`} resetSignal={treeReset} data={data} term={term} spareFlag={spareFlag} canJobs={canJobs} canWrite={writer} managementOnly={managementOnly} today={session.businessDate}
-                jobsLink={() => historyLink(equipmentId, jobScope, list.targetId)}
-                onPart={selectPart} onAddJob={writer && canJobs && jobScope !== 'equipment' ? () => setDialog('jobHere') : null}
-                onSelectSpare={cardSelects ? (id) => selectFromCard({ scope: 'part', targetId: id }) : undefined}
+                jobsLink={() => historyLink(equipmentId, jobScope, list.targetId)} partJobsLink={(id) => historyLink(equipmentId, 'part', id)} refreshMs={interval}
+                onAddJob={writer && canJobs && jobScope !== 'equipment' ? () => setDialog('jobHere') : null}
+                onSelectPart={cardSelects ? (id) => selectFromCard({ scope: 'part', targetId: id }) : undefined}
                 onSelectJob={cardSelects ? selectFromCard : undefined} jobSelection={jobSelection} picked={holding ? selection : null}
                 onHistory={(row) => setSpareHistory(spareHistory?.position.id === row.position.id ? null : row)} historyOpen={historyRow?.position.id ?? null} jobTarget={jobTarget} />
               : <LoadingState label="Loading current selection" />}

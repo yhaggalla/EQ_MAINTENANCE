@@ -8,7 +8,7 @@ import { createEqQueryClient } from '../app/App';
 import { DataSourceContext } from '../app/DataSourceContext';
 import { buildRoutes } from '../app/routes';
 import { cardScopeFromUrl } from '../fleet/EquipmentPage';
-import type { Hierarchy } from '../fleet/types';
+import type { Hierarchy, WorkbookGroup } from '../fleet/types';
 import type { Manifest, SceneBinding } from './sceneIndex';
 
 // U2-C13 (D-412): a click on a spare line or a project/special-job card inside the right card selects in 3D (framing as D-409) but the card
@@ -99,8 +99,8 @@ function routes(type: string, scene = true) {
     return detail(type, scene);
   });
 }
-function mount(path: string, get: (path: string) => Promise<unknown>) {
-  const s = { application: { code: 'eq-maintenance', pathBase: '/eq-maintenance', displayName: 'EQ & FAC Asset Management', apiVersion: 'v1' }, profile: { profileId: E, displayName: 'Test', userName: 'test', email: null }, roles: ['eq-maintenance:eq-team'], access: { policyVersion: 1, features: ['eq.fleet.view', 'eq.jobs.view'], sections: [{ code: 'eq', tabs: ['fleet', 'jobs'] }], admin: false, noAccess: false, defaultLanding: '/eq/fleet' }, capabilities: {}, settings: { fleetRefreshSeconds: 60, sessionRefreshSeconds: 60, facDashboardRefreshSeconds: 60, businessTimeZone: 'Asia/Colombo' }, businessDate: '2026-11-22', serverTimeUtc: '2026-11-22T04:00:00Z' } as Session;
+function mount(path: string, get: (path: string) => Promise<unknown>, roles = ['eq-maintenance:eq-team']) {
+  const s = { application: { code: 'eq-maintenance', pathBase: '/eq-maintenance', displayName: 'EQ & FAC Asset Management', apiVersion: 'v1' }, profile: { profileId: E, displayName: 'Test', userName: 'test', email: null }, roles, access: { policyVersion: 1, features: ['eq.fleet.view', 'eq.jobs.view'], sections: [{ code: 'eq', tabs: ['fleet', 'jobs'] }], admin: false, noAccess: false, defaultLanding: '/eq/fleet' }, capabilities: {}, settings: { fleetRefreshSeconds: 60, sessionRefreshSeconds: 60, facDashboardRefreshSeconds: 60, businessTimeZone: 'Asia/Colombo' }, businessDate: '2026-11-22', serverTimeUtc: '2026-11-22T04:00:00Z' } as Session;
   const ds: EqDataSource = { getSession: async () => s, work: { get, command: vi.fn() } as unknown as AdminClient };
   const router = createMemoryRouter(buildRoutes(), { initialEntries: [path] });
   render(<DataSourceContext.Provider value={ds}><QueryClientProvider client={createEqQueryClient()}><RouterProvider router={router} /></QueryClientProvider></DataSourceContext.Provider>);
@@ -325,5 +325,202 @@ describe('U2-C13 a click inside the right card keeps its list', () => {
     expect(cardScopeFromUrl(p('card=part:someone-else'), tree)).toBeNull();
     expect(cardScopeFromUrl(p('card=group:m-gantry'), tree)).toBeNull(); // no workbook on this equipment
     expect(cardScopeFromUrl(p('card=job:1'), tree)).toBeNull();
+    expect(cardScopeFromUrl(p('card=group:g-tyres'), workbookTree)).toEqual({ scope: 'group', targetId: 'g-tyres' }); // U2-C14: a workbook group list
+    expect(cardScopeFromUrl(p('card=group:g-other'), workbookTree)).toBeNull();
+  });
+});
+
+// U2-C14 (D-415, supersedes D-413): a click on a Technical "Component positions" line (a workbook group list) selects, frames and marks its
+// part in 3D like a spare line (D-412) but the card keeps its group list, tab, search and DOM; the line opens in place and shows the part's
+// own technical record (installed item, specifications, source documents with their actions, exact Jobs history for EQ Jobs users).
+const groups: WorkbookGroup[] = [{ id: 'm-gantry', name: 'Gantry (workbook)', items: [], groups: [{ id: 'g-tyres', name: 'Tyres (workbook)', groups: [], items: [
+  { key: K1, name: 'Left front outer tyre', positionId: P1, excel: true, major: true, tag: null, workbookRow: 11, anchorKey: null },
+  { key: K2, name: 'Right front outer tyre', positionId: P2, excel: true, major: true, tag: null, workbookRow: 12, anchorKey: null },
+  { key: 'tyre.set', name: 'Records-only tyre set', positionId: U, excel: true, major: false, tag: null, workbookRow: 13, anchorKey: null },
+] }] }];
+const workbookTree: Hierarchy = { ...tree, workbook: groups };
+const doc = (id: string, drawingNumber: string, title: string) => ({ id, kind: 'drawing', drawingNumber, title, fileName: `${drawingNumber}.pdf`, contentType: 'application/pdf', pages: [3] });
+const [D0, D2] = ['44444444-4444-4444-8444-444444444440', '44444444-4444-4444-8444-444444444442'];
+const family = [doc(D0, 'ZP12-000', 'General arrangement')];
+const partRecords: Record<string, object> = {
+  [P1]: { currentInstallations: [], parameters: [{ code: 'tyre-pressure', label: 'Tyre pressure', value: 10, unit: 'bar', condition: null, verification: 'drawing', sourceNote: null, observations: [] }], sourceReferences: { available: true, reason: null, family, position: [] } },
+  [P2]: { currentInstallations: [{ id: `${E}-i2`, itemDescription: 'Tyre 18.00-25 40PR', quantity: 1, uom: 'ea', manufacturer: 'Bridgestone', modelOrPartNumber: 'VSDL E4', serialNumber: 'SER-P2' }],
+    parameters: [{ code: 'tyre-pressure', label: 'Tyre pressure', value: 10, unit: 'bar', condition: null, verification: 'drawing', sourceNote: null, observations: [] }],
+    sourceReferences: { available: true, reason: null, family, position: [doc(D2, 'ZP12-044-02', 'Tyre arrangement')] } },
+  [U]: { currentInstallations: [{ id: `${E}-iu`, itemDescription: 'Tyre set A', quantity: 8, uom: 'ea', manufacturer: null, modelOrPartNumber: null, serialNumber: 'SER-U' }], parameters: [], sourceReferences: { available: true, reason: null, family, position: [] } },
+};
+const inGroup = [P1, P2, U];
+function workbookRoutes(type: string, scene = true) {
+  const base = routes(type, scene);
+  return vi.fn(async (path: string) => {
+    if (path.endsWith('/hierarchy')) return workbookTree;
+    if (!path.includes('/current-state/')) return base(path);
+    const params = new URLSearchParams(path.split('?')[1] ?? '');
+    const scope = params.get('scope') ?? 'equipment', targetId = params.get('targetId');
+    const tab = path.split('/current-state/')[1]!.split('?')[0];
+    if (scope !== 'group' && !(tab === 'technical' && scope === 'part')) return base(path);
+    currentCalls.push(path);
+    if (scope === 'part') return { equipmentId: E, scope, targetId, tab, componentPositions: null, attributes: null, ...partRecords[targetId!] };
+    if (tab === 'technical') return { equipmentId: E, scope, targetId, tab, attributes: null, currentInstallations: null,
+      componentPositions: inGroup.map((id, i) => ({ id, name: groups[0]!.groups[0]!.items[i]!.name, semanticKey: groups[0]!.groups[0]!.items[i]!.key, workbookRow: 11 + i })),
+      parameters: [{ code: 'gantry-speed', label: 'Gantry travel speed', value: 45, unit: 'm/min', condition: null, verification: 'drawing', sourceNote: null, observations: [] }],
+      sourceReferences: { available: true, reason: null, family, position: [] } };
+    const rows = inGroup.map((id) => ({ position: { ...tree.mains[1]!.subs[0]!.positions.find((p) => p.id === id)!, mainCode: '04', subCode: '044' }, flag: flags[id], condition: 'original', nextPredictedReplacement: '2027-01-01' }));
+    return { equipmentId: E, scope, targetId, tab, rows, jobs: [] };
+  });
+}
+const components = () => [...card().querySelectorAll<HTMLElement>('.component-line')].map((li) => li.dataset.componentId);
+const component = (id: string) => card().querySelector<HTMLElement>(`.component-line[data-component-id="${id}"]`)!;
+const toggle = (id: string) => component(id).querySelector<HTMLButtonElement>('button.sp-line')!;
+const partTechnicalReads = () => currentCalls.filter((p) => /scope=part/.test(p));
+
+describe('U2-C14 a Component positions line keeps the card list', () => {
+  it('frames its part, keeps the group list, tab, search and DOM, and opens the part technical record in place; Back follows', async () => {
+    const router = mount(`/eq/equipment/${E}?grp=g-tyres&panel=technical`, workbookRoutes('QC'));
+    await ready();
+    await waitFor(() => expect(components()).toEqual([P1, P2, U]));
+    expect(within(card()).getByText('Gantry travel speed')).toBeTruthy(); // the group's own specifications
+    fireEvent.change(within(card()).getByRole('searchbox', { name: 'Search technical data' }), { target: { value: 'front' } });
+    await waitFor(() => expect(components()).toEqual([P1, P2]));
+    const list = card().querySelector('.technical-components');
+
+    fireEvent.click(line(/Right front outer tyre/));
+    await waitFor(() => expect(recorded.fit.at(-1)).toEqual([K2]));
+    expect(search(router)).toEqual({ part: P2, focus: 'part', card: 'group:g-tyres', panel: 'technical' });
+    expect(components()).toEqual([P1, P2]); // the list does not narrow
+    expect(card().querySelector('.technical-components')).toBe(list); // same element: nothing remounts, so the scroll position stays
+    expect((within(card()).getByRole('searchbox', { name: 'Search technical data' }) as HTMLInputElement).value).toBe('front');
+    expect(card().dataset.cardScope).toBe('group');
+    expect(card().querySelector('.scope-context h2')!.textContent).toBe('Tyres (workbook)');
+    expect(screen.getByRole('tab', { name: 'Technical' }).getAttribute('aria-selected')).toBe('true');
+    expect(toggle(P2).getAttribute('aria-expanded')).toBe('true');
+    expect(toggle(P2).getAttribute('aria-current')).toBe('true');
+    expect(component(P2).classList.contains('is-selected')).toBe(true);
+    expect(within(screen.getByRole('navigation', { name: 'Selection breadcrumb' })).getByText('Right front outer tyre')).toBeTruthy();
+    // The part's own technical data in the opened line: installed item, specifications and its drawings with their actions (folded
+    // disclosures with their counts, opened in place), exact history.
+    const detail = within(component(P2).querySelector<HTMLElement>('.component-detail')!);
+    await detail.findByText(/Tyre 18.00-25 40PR · 1 ea · Bridgestone · VSDL E4 · SER-P2/);
+    const fold = (kind: string) => component(P2).querySelector<HTMLDetailsElement>(`details[data-fold="${kind}"]`)!;
+    expect(fold('specifications').open).toBe(false);
+    expect(fold('specifications').querySelector('summary')!.textContent).toBe('Specifications1 item');
+    expect(fold('documents').querySelector('summary')!.textContent).toBe('Source documents1 document');
+    fold('specifications').open = true; fold('documents').open = true;
+    expect(detail.getByText('Tyre pressure')).toBeTruthy();
+    expect(detail.getByText('ZP12-044-02')).toBeTruthy();
+    expect(detail.getByRole('link', { name: 'View' }).getAttribute('href')).toContain(`/eq/files/${D2}`);
+    expect(detail.getByRole('link', { name: 'Download' })).toBeTruthy();
+    expect(detail.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toContain(`scope=part&target=${P2}`);
+    expect(partTechnicalReads()).toEqual([`/equipment/${E}/current-state/technical?scope=part&targetId=${P2}`]); // only the line's record
+    // Clearing the search shows the whole group list again with the line still open, and the group's own record below it.
+    fireEvent.change(within(card()).getByRole('searchbox', { name: 'Search technical data' }), { target: { value: '' } });
+    await waitFor(() => expect(components()).toEqual([P1, P2, U]));
+    expect(toggle(P2).getAttribute('aria-expanded')).toBe('true');
+    expect(within(card()).getByText('Gantry travel speed')).toBeTruthy();
+
+    fireEvent.click(line(/Left front outer tyre/));
+    await waitFor(() => expect(recorded.fit.at(-1)).toEqual([K1]));
+    expect(search(router)).toEqual({ part: P1, focus: 'part', card: 'group:g-tyres', panel: 'technical' });
+    expect(components()).toEqual([P1, P2, U]);
+    expect(toggle(P1).getAttribute('aria-expanded')).toBe('true');
+    expect(toggle(P1).getAttribute('aria-current')).toBe('true');
+    expect(toggle(P2).getAttribute('aria-expanded')).toBe('false'); // one open line at a time
+    expect(toggle(P2).getAttribute('aria-current')).toBeNull();
+    await within(component(P1)).findByText('Installed item unknown');
+
+    act(() => { void router.navigate(-1); });
+    await waitFor(() => expect(search(router).part).toBe(P2));
+    await waitFor(() => expect(toggle(P2).getAttribute('aria-expanded')).toBe('true'));
+    expect(toggle(P2).getAttribute('aria-current')).toBe('true');
+    expect(card().querySelector('.technical-components')).toBe(list);
+    await within(component(P2)).findByText(/SER-P2/);
+    fireEvent.click(toggle(P2)); // the selected line folds in place; the 3D selection stays
+    expect(toggle(P2).getAttribute('aria-expanded')).toBe('false');
+    expect(toggle(P2).getAttribute('aria-current')).toBe('true');
+    expect(search(router).part).toBe(P2);
+  });
+
+  it('a No visual part is records only (no camera move); without WebGL or a 3D view a line only opens with the record and the URL stays', async () => {
+    const router = mount(`/eq/equipment/${E}?grp=g-tyres&panel=technical`, workbookRoutes('QC'));
+    await ready();
+    await waitFor(() => expect(components()).toEqual([P1, P2, U]));
+    const fits = recorded.fit.length;
+    fireEvent.click(line(/Records-only tyre set/));
+    await waitFor(() => expect(search(router)).toEqual({ part: U, focus: 'part', card: 'group:g-tyres', panel: 'technical' }));
+    await waitFor(() => expect(recorded.cancels).toBeGreaterThan(0));
+    expect(recorded.fit.length).toBe(fits); // nothing to frame: the camera stays
+    expect(screen.getByText(/no visual binding in this model/)).toBeTruthy();
+    expect(components()).toEqual([P1, P2, U]);
+    expect(toggle(U).getAttribute('aria-expanded')).toBe('true');
+    await within(component(U)).findByText(/SER-U/);
+    cleanup();
+
+    recorded.webgl = false;
+    const noGl = mount(`/eq/equipment/${E}?grp=g-tyres&panel=technical`, workbookRoutes('QC'));
+    await screen.findByText(/WebGL is unavailable/);
+    await waitFor(() => expect(components()).toEqual([P1, P2, U]));
+    fireEvent.click(line(/Right front outer tyre/));
+    expect(toggle(P2).getAttribute('aria-expanded')).toBe('true');
+    expect(toggle(P2).getAttribute('aria-current')).toBeNull();
+    await within(component(P2)).findByText(/SER-P2/);
+    expect(noGl.state.location.search).toBe('?grp=g-tyres&panel=technical');
+    cleanup();
+
+    recorded.webgl = true;
+    const get = workbookRoutes('QC', false);
+    const noScene = mount(`/eq/equipment/${E}?grp=g-tyres&panel=technical`, get);
+    await waitFor(() => expect(components()).toEqual([P1, P2, U]));
+    fireEvent.click(line(/Left front outer tyre/));
+    expect(toggle(P1).getAttribute('aria-expanded')).toBe('true');
+    await within(component(P1)).findByText('Installed item unknown');
+    expect(noScene.state.location.search).toBe('?grp=g-tyres&panel=technical');
+    expect(get.mock.calls.some(([path]) => path.endsWith('/scene'))).toBe(false);
+  });
+
+  it('the tree still narrows, Reset returns the card to the whole equipment, a saved link reopens the line, Management gets no Jobs link', async () => {
+    const router = mount(`/eq/equipment/${E}?grp=g-tyres&panel=technical`, workbookRoutes('QC'));
+    await ready();
+    await waitFor(() => expect(components()).toEqual([P1, P2, U]));
+    fireEvent.click(line(/Right front outer tyre/));
+    await waitFor(() => expect(search(router).card).toBe('group:g-tyres'));
+    // Reset after a Component positions click: no selection, the whole-equipment Technical card (no group list), no breadcrumb.
+    const resets = recorded.resets;
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    await waitFor(() => expect(search(router)).toEqual({ panel: 'technical' }));
+    await waitFor(() => expect(card().dataset.cardScope).toBe('equipment'));
+    expect(recorded.resets).toBe(resets + 1);
+    expect(card().querySelector('.technical-components')).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Selection breadcrumb' })).toBeNull();
+
+    // The tree (U1 behaviour, user decision) narrows the card to the part.
+    act(() => { void router.navigate(`/eq/equipment/${E}?grp=g-tyres&panel=technical`); });
+    await waitFor(() => expect(components()).toEqual([P1, P2, U]));
+    fireEvent.click(line(/Right front outer tyre/));
+    await waitFor(() => expect(search(router).card).toBe('group:g-tyres'));
+    fireEvent.click(screen.getByRole('button', { name: 'Mechanisms' }));
+    fireEvent.click(within(screen.getByRole('tree')).getByText('Left front outer tyre'));
+    await waitFor(() => expect(search(router)).toEqual({ part: P1 }));
+    await waitFor(() => expect(card().dataset.cardScope).toBe('part'));
+    cleanup();
+
+    // A saved link keeps the group list and reopens the marked line with its record.
+    recorded.fit.length = 0; currentCalls.length = 0;
+    mount(`/eq/equipment/${E}?part=${P2}&focus=part&card=group:g-tyres&panel=technical`, workbookRoutes('QC'));
+    await ready();
+    await waitFor(() => expect(components()).toEqual([P1, P2, U]));
+    await waitFor(() => expect(recorded.fit.at(-1)).toEqual([K2]));
+    expect(toggle(P2).getAttribute('aria-expanded')).toBe('true');
+    expect(toggle(P2).getAttribute('aria-current')).toBe('true');
+    await within(component(P2)).findByText(/SER-P2/);
+    cleanup();
+
+    // Management (read-only, no crane-panel Jobs links, D-357): the record shows without the Jobs history link.
+    mount(`/eq/equipment/${E}?grp=g-tyres&panel=technical`, workbookRoutes('QC'), ['eq-maintenance:management']);
+    await ready();
+    await waitFor(() => expect(components()).toEqual([P1, P2, U]));
+    fireEvent.click(line(/Right front outer tyre/));
+    await within(component(P2)).findByText(/SER-P2/);
+    expect(within(component(P2)).getByRole('link', { name: 'View' })).toBeTruthy();
+    expect(within(component(P2)).queryByRole('link', { name: 'Open in Jobs' })).toBeNull();
   });
 });

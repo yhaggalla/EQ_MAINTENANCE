@@ -1,0 +1,121 @@
+{
+  "stage": "before",
+  "checks": [
+    {
+      "name": "Demo seed binds 14 QC and 46 RTG",
+      "pass": true,
+      "detail": {
+        "QC": 14,
+        "RTG": 46
+      }
+    },
+    {
+      "name": "qc01-1440: reproduced, a Component positions click narrows the card to the part (8 lines to 0) and leaves the Technical tab",
+      "pass": true,
+      "detail": {
+        "search": {
+          "part": "01a21bd9-8bff-729c-b4ca-6c6cbf6ceb4d"
+        },
+        "card": {
+          "scope": "part",
+          "target": "01a21bd9-8bff-729c-b4ca-6c6cbf6ceb4d",
+          "held": null,
+          "head": "Trolley wheel 02",
+          "tab": "Spare part status"
+        },
+        "components": 0
+      }
+    },
+    {
+      "name": "qc01-390: reproduced, a Component positions click narrows the card to the part (8 lines to 0) and leaves the Technical tab",
+      "pass": true,
+      "detail": {
+        "search": {
+          "part": "01a21bd9-8bff-729c-b4ca-6c6cbf6ceb4d"
+        },
+        "card": {
+          "scope": "part",
+          "target": "01a21bd9-8bff-729c-b4ca-6c6cbf6ceb4d",
+          "held": null,
+          "head": "Trolley wheel 02",
+          "tab": "Spare part status"
+        },
+        "components": 0
+      }
+    },
+    {
+      "name": "Dedicated database and protected store removed",
+      "pass": true
+    }
+  ],
+  "states": {
+    "QC01": {
+      "group": "s-trolley-trolley-trolley-wheel",
+      "groupName": "Trolley wheel",
+      "components": 8,
+      "compact": [
+        "Trolley wheel 01 (1.08 m)",
+        "Trolley wheel 02 (1.08 m)",
+        "Trolley wheel 03 (1.08 m)",
+        "Trolley wheel 04 (1.08 m)",
+        "Trolley Wheel Bearing 01 (0.44 m)",
+        "Trolley Wheel Bearing 02 (0.44 m)",
+        "Trolley Wheel Bearing 03 (0.44 m)",
+        "Trolley Wheel Bearing 04 (0.44 m)"
+      ],
+      "A": "Trolley wheel 02",
+      "B": "Trolley wheel 03",
+      "recA": {
+        "installed": [
+          "Installed item unknown"
+        ],
+        "parameters": 240,
+        "documents": 0
+      },
+      "recB": {
+        "installed": [
+          "Installed item unknown"
+        ],
+        "parameters": 240,
+        "documents": 0
+      },
+      "unanchored": {
+        "group": "x-trolley-trolley",
+        "name": "Trolley wheel position A"
+      },
+      "rtgWorkbook": false
+    },
+    "qc01-1440-before": {
+      "search": {
+        "part": "01a21bd9-8bff-729c-b4ca-6c6cbf6ceb4d"
+      },
+      "card": {
+        "scope": "part",
+        "target": "01a21bd9-8bff-729c-b4ca-6c6cbf6ceb4d",
+        "held": null,
+        "head": "Trolley wheel 02",
+        "tab": "Spare part status"
+      },
+      "components": 0
+    },
+    "qc01-390-before": {
+      "search": {
+        "part": "01a21bd9-8bff-729c-b4ca-6c6cbf6ceb4d"
+      },
+      "card": {
+        "scope": "part",
+        "target": "01a21bd9-8bff-729c-b4ca-6c6cbf6ceb4d",
+        "held": null,
+        "head": "Trolley wheel 02",
+        "tab": "Spare part status"
+      },
+      "components": 0
+    }
+  },
+  "console": [],
+  "browser": "Chrome/158.0.8127.88",
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

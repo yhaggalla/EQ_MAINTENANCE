@@ -1,0 +1,4 @@
+PASS Demo seed binds 14 QC and 46 RTG
+PASS qc01-1440: reproduced, a Component positions click narrows the card to the part (8 lines to 0) and leaves the Technical tab
+PASS qc01-390: reproduced, a Component positions click narrows the card to the part (8 lines to 0) and leaves the Technical tab
+PASS Dedicated database and protected store removed

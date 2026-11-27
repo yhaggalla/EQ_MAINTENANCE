@@ -151,24 +151,37 @@ export async function checkWorkbook({ b, h, check, qc1, qc2, hierarchy, map1 }) 
       noSpare && noSpecial && noTechnical, { noSpare, noSpecial, noTechnical });
     await search(a.name);
 
+    // U2-C14 (D-415, supersedes the D-413 drill-down): the Component positions line selects the installed position in 3D (as the tree
+    // does) and opens its own technical record in place, while the card keeps the group list and the Technical tab (client-only
+    // card=group:<id>). Every R04 assertion is kept: the persisted position is selected (URL, 3D highlight), its recorded installation is
+    // shown, and the exact Jobs history of the part is reachable.
     await b.clickText('.technical-components button', a.name);
+    const line = `#current-state .component-line[data-component-id="${a.positionId}"]`;
     const partRoute = `new URL(location.href).searchParams.get('part') === ${JSON.stringify(a.positionId)}`;
-    const returnedToSpare = await h.waitFor(`${partRoute} && document.querySelector('.current-tabs [aria-selected=true]')?.textContent.trim() === 'Spare part status'`);
+    const keptTechnical = await h.waitFor(`${partRoute} && new URL(location.href).searchParams.get('card') === ${JSON.stringify(`group:${group}`)}
+      && document.querySelector('.current-tabs [aria-selected=true]')?.textContent.trim() === 'Technical'
+      && document.querySelector('#equipment-details')?.dataset.cardScope === 'group' && document.querySelector('#equipment-details')?.dataset.cardTargetId === ${JSON.stringify(group)}
+      && document.querySelector('${line} button.sp-line')?.getAttribute('aria-expanded') === 'true' && document.querySelector('${line} button.sp-line')?.getAttribute('aria-current') === 'true'`);
     const partPath = new URLSearchParams(await h.search());
-    if (device === 'phone' && !await b.eval("!!document.querySelector('.side-panel.open')"))
-      await b.click('button.drawer-btns[aria-controls=equipment-details]');
     const partPanelOpen = device !== 'phone' || await h.waitFor("document.querySelector('.side-panel.open')");
-    await b.clickText('button[role=tab]', 'Technical');
     const partDataReady = await h.waitFor(`globalThis.__EQ_QC_DIAG__?.probe?.selected()?.join() === ${JSON.stringify(a.key)} &&
-      document.querySelector('#current-state')?.innerText.includes('R04-WHEEL-ALPHA')`);
+      document.querySelector('${line} .component-detail')?.textContent.includes('R04-WHEEL-ALPHA')`);
     const partSelected = partPanelOpen && partPath.get('part') === a.positionId && !partPath.has('grp') && partDataReady;
-    // The exact-history link for the part, read as EQ Team on the Spare part status tab (Management has none, D-357).
+    await h.shot(`r04-${device}-component-line`);
+    // The exact-history link for the part as EQ Team (Management has none, D-357): in the opened line, and on the part's own
+    // Spare part status tab when the part is opened by a link.
+    await h.signIn('eq', `${groupPath}&panel=technical`); await h.ready();
+    if (device === 'phone') { await b.eval("document.querySelector('button.drawer-btns[aria-controls=equipment-details]')?.click()"); await h.waitFor("document.querySelector('.side-panel.open')"); }
+    await h.waitFor(`document.querySelector('${line} button.sp-line')`);
+    await b.click(`${line} button.sp-line`);
+    await h.waitFor(`[...document.querySelectorAll('${line} .component-detail a')].some(a=>a.textContent.trim()==='Open in Jobs')`);
+    const lineLink = await b.eval(`[...document.querySelectorAll('${line} .component-detail a')].find(a=>a.textContent.trim()==='Open in Jobs')?.getAttribute('href') ?? ''`);
     await h.signIn('eq', `/eq/equipment/${qc1}?part=${a.positionId}&panel=spare-parts`); await h.ready();
     await h.waitFor("[...document.querySelectorAll('.current-panel a')].some(a=>a.textContent.trim()==='Open in Jobs')");
     const partLink = (await jobsLinks())[0] ?? '';
-    check(`AM09-PART-${device}`, 'Group drill-down selects the installed position and routes to exact Jobs history',
-      partSelected && partLink.includes(`scope=part&target=${a.positionId}`) && returnedToSpare,
-      { url: partPath.toString(), partLink, returnedToSpare, partPanelOpen, partDataReady });
+    check(`AM09-PART-${device}`, 'A group Component positions line selects the installed position in 3D, keeps the group list and Technical tab, shows its record in place and routes to exact Jobs history (U2-C14)',
+      partSelected && keptTechnical && lineLink.includes(`scope=part&target=${a.positionId}`) && partLink.includes(`scope=part&target=${a.positionId}`),
+      { url: partPath.toString(), lineLink, partLink, keptTechnical, partPanelOpen, partDataReady });
     await h.signIn('mgmt', groupPath);
     // Repair-U2j: the saved `grp` is in the URL before the hierarchy arrives, so also wait for the loaded workbook filter (a timing race).
     await h.waitFor(`document.querySelector('.equipment-record-view')?.dataset.targetId===${JSON.stringify(group)} && document.querySelector('.tree-excel-only input')`);

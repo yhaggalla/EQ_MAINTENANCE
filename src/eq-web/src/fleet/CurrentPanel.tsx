@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
 import { DrawingList, KIND_TEXT } from '../files/FileViews';
+import { WORK_KEY, query, useWork } from '../jobs/common';
 import { AddSparePart, RowPanel } from '../jobs/SparePartsPart';
 import type { SparePartRow } from '../jobs/types';
 import { Icon, fmtDate, plural } from '../ui/u1';
@@ -8,6 +10,23 @@ import type { CurrentState, Hierarchy, Selection } from './types';
 import { matchesSearch } from './workbook';
 
 const sameSelection = (a: Selection | null | undefined, b: Selection | null | undefined) => !!a && !!b && a.scope === b.scope && a.targetId === b.targetId;
+
+/**
+ * U2-C13 / U2-C14 (D-412, D-415): the one open line of a card list that keeps its list while the 3D selection moves (spare lines and
+ * Component positions lines). It starts on `initial`; when the picked part changes (another line, Back or Forward) the picked line opens if
+ * it is listed, so the open line follows the URL without remounting the list; a new resetSignal (the viewer's Reset, D-410) folds it.
+ * Folding and unfolding in between is the user's (U1-C78: one line open at a time).
+ */
+function useOpenLine(picked: string | null, listed: (id: string | null) => boolean, initial: () => string, resetSignal: number) {
+  const [open, setOpen] = useState<string>(initial);
+  const [seen, setSeen] = useState({ pick: picked, reset: resetSignal });
+  if (seen.pick !== picked || seen.reset !== resetSignal) {
+    setSeen({ pick: picked, reset: resetSignal });
+    if (seen.reset !== resetSignal) setOpen(''); // Reset (D-410) returns the card to its folded whole-equipment list
+    else if (listed(picked)) setOpen(picked!);
+  }
+  return [open, setOpen] as const;
+}
 
 const RANK: Record<string, number> = { overdue: 0, dueSoon: 1 };
 /** Status word and class of one register row: the flag first, then whether a due date can be predicted at all (U1-C78). */
@@ -105,55 +124,62 @@ export function CurrentJobCard({ job: j, canJobs, target, onSelect, selected = f
  * Current state of the selection in the U1-approved crane-view panel (U1-C19/C23/C35/C37/C39/C69/C78; U2-C01): one line per spare part
  * opening to its full record with Update condition and History, compact special-job cards with All / Open / Completed filters, and the
  * technical summary. The panel search (term) filters the rendered selection only.
- * U2-C13 (D-412): onSelectSpare / onSelectJob show a clicked line's part (or a job's target) in the 3D view while this list stays as it is;
- * picked is that 3D selection while the card keeps a wider list, and marks its line(s) in place. A new resetSignal (the viewer's Reset,
- * D-410) folds the open spare line.
+ * U2-C13 / U2-C14 (D-412, D-415): onSelectPart (a spare line or a Component positions line) / onSelectJob show a clicked line's part (or a
+ * job's target) in the 3D view while this list stays as it is; picked is that 3D selection while the card keeps a wider list, and marks its
+ * line(s) in place. A new resetSignal (the viewer's Reset, D-410) folds the open line. partJobsLink is the exact Jobs history of a part.
  */
-export function CurrentPanel({ data, term, spareFlag = 'all', canJobs, canWrite, managementOnly, today, jobsLink, onPart, onSelectSpare, onSelectJob, jobSelection, picked = null, resetSignal = 0, onAddJob, onHistory, historyOpen, jobTarget }: {
+export function CurrentPanel({ data, term, spareFlag = 'all', canJobs, canWrite, managementOnly, today, jobsLink, partJobsLink, refreshMs, onSelectPart, onSelectJob, jobSelection, picked = null, resetSignal = 0, onAddJob, onHistory, historyOpen, jobTarget }: {
   data: CurrentState; term: string; spareFlag?: SpareFlag; canJobs: boolean; canWrite: boolean; managementOnly: boolean; today: string; jobTarget?: (job: CurrentJob) => string | null;
-  jobsLink: (tab: 'spare-parts' | 'special') => string; onPart: (id: string) => void; onAddJob: (() => void) | null;
-  onSelectSpare?: (id: string) => void; onSelectJob?: (target: Selection) => void; jobSelection?: (job: CurrentJob) => Selection | null; picked?: Selection | null; resetSignal?: number;
+  jobsLink: (tab: 'spare-parts' | 'special') => string; partJobsLink: (positionId: string) => string; refreshMs?: number; onAddJob: (() => void) | null;
+  onSelectPart?: (id: string) => void; onSelectJob?: (target: Selection) => void; jobSelection?: (job: CurrentJob) => Selection | null; picked?: Selection | null; resetSignal?: number;
   onHistory: (row: SparePartRow) => void; historyOpen: string | null;
 }) {
-  const searching = !!term.trim();
   const noMatches = <p className="panel-search-empty small muted" role="status">No matches in this selection.</p>;
   const openInJobs = (tab: 'spare-parts' | 'special') => managementOnly ? null : canJobs
     ? <Link className="btn btn-sm" to={jobsLink(tab)}><Icon name="ext" />{data.scope === 'group' ? 'Open equipment in Jobs' : 'Open in Jobs'}</Link>
     : <p className="small muted" style={{ margin: 0 }}>The EQ Jobs tab is not available for your role, so earlier work and job records are not shown.</p>;
 
-  if (data.tab === 'spare-parts') return <SparePanel data={data} term={term} flag={spareFlag} canJobs={canJobs} canWrite={canWrite} today={today} footer={openInJobs('spare-parts')} onSelectSpare={onSelectSpare} picked={picked} resetSignal={resetSignal} onHistory={onHistory} historyOpen={historyOpen} noMatches={noMatches} />;
+  if (data.tab === 'spare-parts') return <SparePanel data={data} term={term} flag={spareFlag} canJobs={canJobs} canWrite={canWrite} today={today} footer={openInJobs('spare-parts')} onSelectPart={onSelectPart} picked={picked} resetSignal={resetSignal} onHistory={onHistory} historyOpen={historyOpen} noMatches={noMatches} />;
 
   if (data.tab === 'special') return <SpecialPanel data={data} term={term} canJobs={canJobs} managementOnly={managementOnly} jobsLink={jobsLink('special')} onAddJob={onAddJob} noMatches={noMatches} jobTarget={jobTarget} onSelectJob={onSelectJob} jobSelection={jobSelection} picked={picked} />;
 
-  const attributes = data.attributes ? [
-    ['Commissioned', data.attributes.commissionedOn ? fmtDate(data.attributes.commissionedOn) : 'Unknown'],
-    ['Manufacturer', data.attributes.manufacturer ?? 'Unknown'],
-    ['Serial', data.attributes.serialNumber ?? 'Unknown'],
-  ].filter(([label, value]) => matchesSearch(term, label, value)) : [];
-  const installations = (data.currentInstallations ?? []).filter(i => matchesSearch(term, i.itemDescription, i.quantity, i.uom, i.manufacturer, i.modelOrPartNumber, i.serialNumber));
-  const positions = (data.componentPositions ?? []).filter(p => matchesSearch(term, p.name, p.semanticKey, p.workbookRow));
-  const parameters = (data.parameters ?? []).filter(p => matchesSearch(term, p.code, p.label, p.value, p.unit, p.condition, p.verification, p.sourceNote, ...p.observations.flatMap(o => [o.drawingNumber, o.pdfPage, o.value, o.unit, o.condition, o.verification])));
+  return <TechnicalPanel data={data} term={term} noMatches={noMatches} onSelectPart={onSelectPart} picked={picked} resetSignal={resetSignal} refreshMs={refreshMs}
+    partJobsLink={!managementOnly && canJobs ? partJobsLink : null} />;
+}
+
+/** The Installed item, Specifications and Source documents rows of a Technical read that match the panel search. */
+function technicalRows(data: CurrentState, term: string) {
   const source = data.sourceReferences;
-  const documents = (source?.available ? (source.position.length ? source.position : source.family) : [])
-    .filter(d => matchesSearch(term, d.drawingNumber, d.title, d.fileName, KIND_TEXT[d.kind], ...(d.pages ?? d.referencedPages ?? [])));
+  return {
+    installations: (data.currentInstallations ?? []).filter(i => matchesSearch(term, i.itemDescription, i.quantity, i.uom, i.manufacturer, i.modelOrPartNumber, i.serialNumber)),
+    parameters: (data.parameters ?? []).filter(p => matchesSearch(term, p.code, p.label, p.value, p.unit, p.condition, p.verification, p.sourceNote, ...p.observations.flatMap(o => [o.drawingNumber, o.pdfPage, o.value, o.unit, o.condition, o.verification]))),
+    documents: (source?.available ? (source.position.length ? source.position : source.family) : [])
+      .filter(d => matchesSearch(term, d.drawingNumber, d.title, d.fileName, KIND_TEXT[d.kind], ...(d.pages ?? d.referencedPages ?? []))),
+  };
+}
+
+/**
+ * The record sections of a Technical read (installed item, specifications, source documents with their View / Download actions). The tab
+ * shows them for its own list scope (h3 sections). An opened Component positions line shows the same sections of its part (U2-C14 / D-415)
+ * compactly: the installed item as an h4 section, the specifications and source documents as folded disclosures that open in place and give
+ * their counts (the part shares most specification rows with its group, which the tab lists below).
+ */
+function TechnicalRecord({ data, term, rows, compact = false, caption }: { data: CurrentState; term: string; rows: ReturnType<typeof technicalRows>; compact?: boolean; caption: string }) {
+  const searching = !!term.trim();
+  const { installations, parameters, documents } = rows;
+  const H = compact ? 'h4' : 'h3';
+  const fold = (kind: string, title: string, count: string | null, body: ReactNode) => compact
+    ? <details className="sec component-fold" data-fold={kind}><summary><span className="component-fold-title">{title}</span>{count ? <span className="small muted">{count}</span> : null}</summary>{body}</details>
+    : <section className="sec"><h3>{title}{count ? <> <span className="small muted">{count}</span></> : null}</h3>{body}</section>;
   return (
-    <div className="stack technical-tab">
-      {attributes.length ? <section className="sec"><h3>Equipment</h3><dl className="kv">{attributes.map(([label, value]) => <div className="technical-fact" key={label} style={{ display: 'contents' }}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section> : null}
-      {data.componentPositions && (!searching || positions.length > 0) ? (
-        <section className="sec"><h3>Component positions</h3>
-          {positions.length ? <ul className="technical-components">{positions.map(p => (
-            <li key={p.id} data-panel-search-item=""><button type="button" className="link-btn" onClick={() => onPart(p.id)}>{p.name}</button>{p.workbookRow ? <small className="muted"> · Workbook row {p.workbookRow}</small> : null}</li>
-          ))}</ul> : <p className="small muted">No installed positions recorded in this group.</p>}
-        </section>
-      ) : null}
+    <>
       {data.currentInstallations && (!searching || installations.length > 0) ? (
-        <section className="sec"><h3>Installed item</h3>
+        <section className="sec"><H>Installed item</H>
           {installations.length ? installations.map(i => <p key={i.id} className="small" style={{ margin: 0 }}>{i.itemDescription} · {i.quantity} {i.uom} · {i.manufacturer ?? 'Brand unknown'} · {i.modelOrPartNumber ?? 'Model unknown'} · {i.serialNumber ?? 'Serial unknown'}</p>) : <p className="small muted">Installed item unknown</p>}
         </section>
       ) : null}
-      {!searching || parameters.length ? (
-        <section className="sec"><h3>Specifications <span className="small muted">{plural(parameters.length, 'item')}</span></h3>
-          {parameters.length ? <dl className="kv specifications">{parameters.map(p => (
+      {!searching || parameters.length ? fold('specifications', 'Specifications', plural(parameters.length, 'item'),
+          parameters.length ? <dl className="kv specifications">{parameters.map(p => (
             <div key={p.code} style={{ display: 'contents' }} data-panel-search-item="">
               <dt title={p.code}>{p.label}</dt>
               <dd>
@@ -162,37 +188,105 @@ export function CurrentPanel({ data, term, spareFlag = 'all', canJobs, canWrite,
                 {p.observations.map((o, i) => <div className="small muted" key={i}>{o.drawingNumber ?? 'Source observation'}{o.pdfPage ? ` p${o.pdfPage}` : ''}: {o.value}{o.unit ? ` ${o.unit}` : ''}{o.condition ? ` ${o.condition}` : ''} · {o.verification}</div>)}
               </dd>
             </div>
-          ))}</dl> : <p className="small muted">No verified specifications recorded for this selection.</p>}
+          ))}</dl> : <p className="small muted">No verified specifications recorded for this selection.</p>) : null}
+      {!searching || documents.length ? fold('documents', 'Source documents', compact && data.sourceReferences?.available ? plural(documents.length, 'document') : null,
+          data.sourceReferences?.available ? <DrawingList items={documents} empty="No source documents linked." caption={caption} /> : <p className="small muted">Source family is not verified for this equipment.</p>) : null}
+    </>
+  );
+}
+
+/**
+ * U2-C14 (D-415): the part's own Technical record inside its opened Component positions line, read with the same part-scoped current-state
+ * read (and cache entry) the card uses when it is narrowed to that part, so nothing is narrowed to show it. Read-only; the source documents
+ * keep their View / Download actions, and a user with EQ Jobs (not Management) also gets the part's exact Jobs history.
+ */
+function ComponentRecord({ equipmentId, positionId, name, refreshMs, jobsLink }: { equipmentId: string; positionId: string; name: string; refreshMs?: number; jobsLink: string | null }) {
+  const work = useWork();
+  const record = useQuery({
+    queryKey: [...WORK_KEY, 'current', equipmentId, 'part', positionId, 'technical'],
+    queryFn: ({ signal }) => work!.get<CurrentState>(`/equipment/${equipmentId}/current-state/technical${query({ scope: 'part', targetId: positionId })}`, signal),
+    enabled: !!work, retry: false, refetchInterval: refreshMs,
+  });
+  const data = record.data?.equipmentId === equipmentId && record.data.scope === 'part' && record.data.targetId === positionId ? record.data : null;
+  if (!data) return record.isError
+    ? <p className="sp-detail-meta" role="status">The technical record of this part could not be loaded. <button type="button" className="btn-sm" onClick={() => void record.refetch()}>Try again</button></p>
+    : <p className="sp-detail-meta" role="status">Loading the technical record of this part…</p>;
+  return (
+    <>
+      <TechnicalRecord data={data} term="" rows={technicalRows(data, '')} compact caption={`Source references of ${name}`} />
+      {jobsLink ? <div className="row spare-actions"><Link className="btn btn-sm" to={jobsLink} title="Exact history of this part position in Jobs"><Icon name="ext" />Open in Jobs</Link></div> : null}
+    </>
+  );
+}
+
+/**
+ * Technical tab (U1-C80 group parts list, U2-C14 / D-415): a workbook group lists its Component positions as lines. With a 3D view a line
+ * click selects and frames its part like a spare line (onSelectPart, D-409 / D-412) while this list, its search and scroll stay; the line
+ * opens in place, is marked, and shows the part's own technical record. Without a 3D view the line only opens.
+ */
+function TechnicalPanel({ data, term, noMatches, onSelectPart, picked, resetSignal, refreshMs, partJobsLink }: {
+  data: CurrentState; term: string; noMatches: ReactNode; onSelectPart?: (id: string) => void; picked: Selection | null; resetSignal: number; refreshMs?: number;
+  partJobsLink: ((positionId: string) => string) | null;
+}) {
+  const searching = !!term.trim();
+  const attributes = data.attributes ? [
+    ['Commissioned', data.attributes.commissionedOn ? fmtDate(data.attributes.commissionedOn) : 'Unknown'],
+    ['Manufacturer', data.attributes.manufacturer ?? 'Unknown'],
+    ['Serial', data.attributes.serialNumber ?? 'Unknown'],
+  ].filter(([label, value]) => matchesSearch(term, label, value)) : [];
+  const all = data.componentPositions ?? [];
+  const positions = all.filter(p => matchesSearch(term, p.name, p.semanticKey, p.workbookRow));
+  const rows = technicalRows(data, term);
+  // The part selected in 3D from a line of this list (the list itself stays); its line is marked and opens in place.
+  const pickedPart = picked?.scope === 'part' ? picked.targetId : null;
+  const listed = (id: string | null) => !!id && all.some((p) => p.id === id);
+  const [openPos, setOpenPos] = useOpenLine(pickedPart, listed, () => (listed(pickedPart) ? pickedPart! : ''), resetSignal);
+  return (
+    <div className="stack technical-tab">
+      {attributes.length ? <section className="sec"><h3>Equipment</h3><dl className="kv">{attributes.map(([label, value]) => <div className="technical-fact" key={label} style={{ display: 'contents' }}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section> : null}
+      {data.componentPositions && (!searching || positions.length > 0) ? (
+        <section className="sec"><h3>Component positions</h3>
+          {positions.length ? <ul className="sp-lines technical-components" aria-label="Component positions">{positions.map(p => {
+            const open = openPos === p.id;
+            const marked = pickedPart === p.id;
+            const id = `tcd-${p.id}`;
+            return (
+              <li key={p.id} className={`sp-row component-line${open ? ' is-open' : ''}${marked ? ' is-selected' : ''}`} data-component-id={p.id} data-panel-search-item="">
+                {/* U2-C14 (D-415): like a spare line (D-412), opening a line also selects its part in 3D; the list stays and the line opens in
+                    place. A line of the part already selected just folds and unfolds. */}
+                <button type="button" className="sp-line" aria-expanded={open} aria-controls={id} aria-current={marked || undefined} onClick={() => {
+                  if (open) { setOpenPos(''); return; }
+                  setOpenPos(p.id);
+                  if (onSelectPart && pickedPart !== p.id) onSelectPart(p.id);
+                }}>
+                  <strong className="sp-line-name">{p.name}</strong>
+                  <span className="component-row small">{p.workbookRow ? `Workbook row ${p.workbookRow}` : ''}</span>
+                  <Icon name="chevron-r" className="sp-chev" />
+                </button>
+                <div className="sp-detail component-detail" id={id} hidden={!open}>
+                  {open ? <ComponentRecord equipmentId={data.equipmentId} positionId={p.id} name={p.name} refreshMs={refreshMs} jobsLink={partJobsLink?.(p.id) ?? null} /> : null}
+                </div>
+              </li>
+            );
+          })}</ul> : <p className="small muted">No installed positions recorded in this group.</p>}
         </section>
       ) : null}
-      {!searching || documents.length ? (
-        <section className="sec"><h3>Source documents</h3>
-          {source?.available ? <DrawingList items={documents} empty="No source documents linked." caption="Equipment source references" /> : <p className="small muted">Source family is not verified for this equipment.</p>}
-        </section>
-      ) : null}
-      {searching && !attributes.length && !installations.length && !positions.length && !parameters.length && !documents.length ? noMatches : null}
+      <TechnicalRecord data={data} term={term} rows={rows} caption="Equipment source references" />
+      {searching && !attributes.length && !rows.installations.length && !positions.length && !rows.parameters.length && !rows.documents.length ? noMatches : null}
     </div>
   );
 }
 
-function SparePanel({ data, term, flag, canJobs, canWrite, today, footer, onSelectSpare, picked, resetSignal, onHistory, historyOpen, noMatches }: {
+function SparePanel({ data, term, flag, canJobs, canWrite, today, footer, onSelectPart, picked, resetSignal, onHistory, historyOpen, noMatches }: {
   data: CurrentState; term: string; flag: SpareFlag; canJobs: boolean; canWrite: boolean; today: string; footer: ReactNode; onHistory: (row: SparePartRow) => void; historyOpen: string | null; noMatches: ReactNode;
-  onSelectSpare?: (id: string) => void; picked: Selection | null; resetSignal: number;
+  onSelectPart?: (id: string) => void; picked: Selection | null; resetSignal: number;
 }) {
   const all = [...(data.rows ?? [])].map((r, i) => [r, i] as const).sort((a, b) => (RANK[a[0].flag ?? ''] ?? 2) - (RANK[b[0].flag ?? ''] ?? 2) || a[1] - b[1]).map(([r]) => r);
   const selectedPart = data.scope === 'part' ? data.targetId : null;
   // U2-C13 (D-412): the part selected in 3D from a line of this list (the list itself stays); its line is marked and opens in place.
   const pickedPart = picked?.scope === 'part' ? picked.targetId : null;
   const listed = (id: string | null) => !!id && all.some((r) => r.position.id === id);
-  // One line is open at a time (U1-C78). When the pick moves (another line, Back or Forward) the newly picked line opens, so the open line
-  // follows the URL without remounting the list; folding and unfolding in between is the user's.
-  const [openPos, setOpenPos] = useState<string>(() => historyOpen ?? (listed(pickedPart ?? selectedPart) ? (pickedPart ?? selectedPart)! : ''));
-  const [seen, setSeen] = useState({ pick: pickedPart, reset: resetSignal });
-  if (seen.pick !== pickedPart || seen.reset !== resetSignal) {
-    setSeen({ pick: pickedPart, reset: resetSignal });
-    if (seen.reset !== resetSignal) setOpenPos(''); // Reset (D-410) returns the card to its folded whole-equipment list
-    else if (listed(pickedPart)) setOpenPos(pickedPart!);
-  }
+  const [openPos, setOpenPos] = useOpenLine(pickedPart, listed, () => historyOpen ?? (listed(pickedPart ?? selectedPart) ? (pickedPart ?? selectedPart)! : ''), resetSignal);
   const [updating, setUpdating] = useState<SparePartRow | null>(null);
   const [adding, setAdding] = useState(false);
   const activeFlag = activeSpareFlag(all, flag);
@@ -221,7 +315,7 @@ function SparePanel({ data, term, flag, canJobs, canWrite, today, footer, onSele
                     <button type="button" className="sp-line" aria-expanded={open} aria-controls={id} aria-current={marked || undefined} onClick={() => {
                       if (open) { setOpenPos(''); return; }
                       setOpenPos(r.position.id);
-                      if (onSelectSpare && (pickedPart ?? selectedPart) !== r.position.id) onSelectSpare(r.position.id);
+                      if (onSelectPart && (pickedPart ?? selectedPart) !== r.position.id) onSelectPart(r.position.id);
                     }}>
                       {label.path ? <span className="sp-line-label"><strong className="sp-line-name">{label.name}</strong><span className="sp-line-path"> {label.path}</span></span> : <strong className="sp-line-name">{label.name}</strong>}
                       <span className={`sp-state ${cls}`}><span className="sp-dot" aria-hidden="true" />{word}</span>

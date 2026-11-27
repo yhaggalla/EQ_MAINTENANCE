@@ -114,3 +114,15 @@
 .equipment-page .current-job-meta .current-job-pick { display: inline; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 3px; background: none; box-shadow: none; color: inherit; font: inherit; line-height: inherit; text-align: left; cursor: pointer; }
 .equipment-page .current-job-meta .current-job-pick:hover, .equipment-page .side-panel .eq-current-card.is-selectable:hover .current-job-pick { background: none; text-decoration: underline; text-underline-offset: 3px; }
 .equipment-page .current-job-meta .current-job-pick:focus-visible { outline: 2px solid var(--navy-700); outline-offset: 2px; }
+/* U2-C14 (D-415): Technical "Component positions" lines use the U1 spare-line pattern (name, workbook row, chevron) and open in place to the
+   part's own technical record (read-only, compact); a line clicked inside the card is marked like a spare line. */
+.equipment-page .side-panel .technical-components .component-row { color: var(--sp-muted); font-size: 12px; white-space: nowrap; }
+.equipment-page .side-panel .component-detail { gap: 8px; }
+.equipment-page .side-panel .component-detail .sec { gap: .3rem; }
+.equipment-page .side-panel .component-detail .sec p { margin: 0; }
+.equipment-page .side-panel .component-detail :is(h4, .component-fold-title) { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--sp-muted); }
+.equipment-page .side-panel .component-fold > summary { min-height: 28px; padding: 4px 0; cursor: pointer; }
+.equipment-page .side-panel .component-fold > summary .small { margin-left: .5rem; }
+.equipment-page .side-panel .component-fold > summary:focus-visible { outline: 2px solid var(--navy-700); outline-offset: 2px; border-radius: 3px; }
+.equipment-page .side-panel .component-detail .admin-table { font-size: 12.5px; }
+@media (max-width: 700px) { .equipment-page .side-panel .component-fold > summary { min-height: 44px; padding: 12px 0; } }

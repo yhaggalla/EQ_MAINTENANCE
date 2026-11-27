@@ -1,0 +1,750 @@
+{
+  "stage": "after",
+  "checks": [
+    {
+      "name": "Demo seed binds 14 QC and 46 RTG",
+      "pass": true,
+      "detail": {
+        "QC": 14,
+        "RTG": 46
+      }
+    },
+    {
+      "name": "qc01-1440: the Trolley wheel Technical card lists all 8 component positions",
+      "pass": true,
+      "detail": [
+        "01a21be9-4681-7fcd-8b1a-2837997a6b8c",
+        "01a21be9-4682-7a27-ab60-c7f6999d856c",
+        "01a21be9-4681-79f5-a975-49028f038492",
+        "01a21be9-4681-7bec-a00b-4893bee960f4",
+        "01a21be9-4694-732a-84e4-ab84e0734fd6",
+        "01a21be9-4694-7041-9467-f026dc5968d7",
+        "01a21be9-4694-72fc-8e0c-5ea2214209c4",
+        "01a21be9-4694-7743-a46d-4aacec91885c"
+      ]
+    },
+    {
+      "name": "qc01-1440: a Component positions click frames its part close up",
+      "pass": true,
+      "detail": {
+        "key": "trolley.wheel.ws-b.1",
+        "size": 1.0753591028163638,
+        "home": {
+          "distance": 160.50088588692427,
+          "position": [
+            98.99927981479507,
+            78.20638521263288,
+            124.75572845482138
+          ],
+          "target": [
+            10.319376870173501,
+            42.73442403478428,
+            -4.2332212828099625
+          ],
+          "orthographic": false
+        },
+        "close": {
+          "distance": 9.000000000000002,
+          "position": [
+            75.18308258502178,
+            57.577572087754675,
+            -10.067961954374935
+          ],
+          "target": [
+            72.06999969482422,
+            52.73499870300292,
+            -3.1499999761581416
+          ],
+          "orthographic": false
+        },
+        "centre": [
+          72.06999969482422,
+          52.73499870300293,
+          -3.149999976158142
+        ],
+        "search": "?part=01a21be9-4682-7a27-ab60-c7f6999d856c&focus=part&panel=technical&card=group%3As-trolley-trolley-trolley-wheel"
+      }
+    },
+    {
+      "name": "qc01-1440: the card keeps all 8 lines, its Technical tab and head; the clicked line opens and is marked in place",
+      "pass": true,
+      "detail": {
+        "stA": {
+          "open": "true",
+          "current": "true",
+          "marked": true
+        },
+        "cardA": {
+          "scope": "group",
+          "target": "s-trolley-trolley-trolley-wheel",
+          "held": "true",
+          "head": "Trolley wheel",
+          "tab": "Technical"
+        },
+        "searchA": {
+          "part": "01a21be9-4682-7a27-ab60-c7f6999d856c",
+          "focus": "part",
+          "panel": "technical",
+          "card": "group:s-trolley-trolley-trolley-wheel"
+        }
+      }
+    },
+    {
+      "name": "qc01-1440: the opened line shows the part's own technical record (installed item, 240 specifications, 0 source documents with View/Download)",
+      "pass": true,
+      "detail": {
+        "detailA": {
+          "text": "Installed itemInstalled item unknownSpecifications240 itemsSWL under spreader65 t · visually_read_from_drawingJ526A0300 p1: 65 t · visually_read_from_drawingJ526A00 p1: 65 t · visually_read_from_drawingSWL under cargo beam75 t · visually_read_from_drawingJ526A00 p1: 75 t · visually_read_from_drawingJ526A0300 p1: 75 t · visually_read_from_drawingRail gauge30 m · recordedValueU1 drawing observationJ",
+          "headings": [
+            "Installed item"
+          ],
+          "folds": {
+            "specifications": {
+              "summary": "Specifications240 items",
+              "open": false
+            },
+            "documents": {
+              "summary": "Source documents0 documents",
+              "open": false
+            }
+          },
+          "specRows": 240,
+          "drawingRows": 0,
+          "views": 0,
+          "downloads": 0,
+          "jobs": [
+            "/eq-maintenance/eq/jobs/special/history?equipment=01a21be9-4457-7d91-88f0-06bad34ce2f2&scope=part&target=01a21be9-4682-7a27-ab60-c7f6999d856c"
+          ],
+          "loading": false
+        },
+        "recA": {
+          "installed": [
+            "Installed item unknown"
+          ],
+          "parameters": 240,
+          "documents": 0
+        }
+      }
+    },
+    {
+      "name": "qc01-1440: the part's 240 specifications open in place from the folded disclosure; the line and URL stay",
+      "pass": true,
+      "detail": {
+        "open": true,
+        "visibleRows": true
+      }
+    },
+    {
+      "name": "qc01-1440: the opened line offers the part's exact Jobs history (EQ Team)",
+      "pass": true,
+      "detail": [
+        "/eq-maintenance/eq/jobs/special/history?equipment=01a21be9-4457-7d91-88f0-06bad34ce2f2&scope=part&target=01a21be9-4682-7a27-ab60-c7f6999d856c"
+      ]
+    },
+    {
+      "name": "qc01-1440: the breadcrumb follows the selected part",
+      "pass": true,
+      "detail": [
+        "Trolley wheel 02"
+      ]
+    },
+    {
+      "name": "qc01-1440: another line moves the 3D selection",
+      "pass": true,
+      "detail": {
+        "key": "trolley.wheel.ws-a.1",
+        "size": 1.0753591028163638,
+        "home": {
+          "distance": 160.50088588692427,
+          "position": [
+            98.99927981479507,
+            78.20638521263288,
+            124.75572845482138
+          ],
+          "target": [
+            10.319376870173501,
+            42.73442403478428,
+            -4.2332212828099625
+          ],
+          "orthographic": false
+        },
+        "close": {
+          "distance": 9.000000000000002,
+          "position": [
+            75.18308258502178,
+            57.577572087754675,
+            10.067961954374935
+          ],
+          "target": [
+            72.06999969482422,
+            52.73499870300292,
+            3.1499999761581425
+          ],
+          "orthographic": false
+        },
+        "centre": [
+          72.06999969482422,
+          52.73499870300293,
+          3.149999976158142
+        ],
+        "search": "?part=01a21be9-4681-79f5-a975-49028f038492&focus=part&panel=technical&card=group%3As-trolley-trolley-trolley-wheel"
+      }
+    },
+    {
+      "name": "qc01-1440: the list stays; the new line is open, marked and shows its own record; the earlier one is folded",
+      "pass": true,
+      "detail": {
+        "stA2": {
+          "open": "false",
+          "current": null,
+          "marked": false
+        },
+        "stB": {
+          "open": "true",
+          "current": "true",
+          "marked": true
+        }
+      }
+    },
+    {
+      "name": "qc01-1440: Back returns the 3D selection and the open, marked line to the earlier part; the list is unchanged",
+      "pass": true,
+      "detail": {
+        "open": "true",
+        "current": "true",
+        "marked": true
+      }
+    },
+    {
+      "name": "qc01-1440: Forward restores the later part",
+      "pass": true
+    },
+    {
+      "name": "qc01-1440: Reset after a line click clears the selection and returns the card to the whole equipment, Technical tab kept",
+      "pass": true
+    },
+    {
+      "name": "qc01-1440: with the search \"Trolley wheel 02\" a line click keeps the 2 matching lines and the search term",
+      "pass": true,
+      "detail": {
+        "filtered": [
+          "01a21be9-4682-7a27-ab60-c7f6999d856c",
+          "01a21be9-4694-7041-9467-f026dc5968d7"
+        ],
+        "after": [
+          "01a21be9-4682-7a27-ab60-c7f6999d856c",
+          "01a21be9-4694-7041-9467-f026dc5968d7"
+        ]
+      }
+    },
+    {
+      "name": "qc01-1440: a records-only part (Trolley wheel position A) opens its line without moving the camera; the list stays",
+      "pass": true,
+      "detail": {
+        "before": {
+          "distance": 160.50088588692427,
+          "position": [
+            98.99927981479507,
+            78.20638521263288,
+            124.75572845482138
+          ],
+          "target": [
+            10.319376870173501,
+            42.73442403478428,
+            -4.2332212828099625
+          ],
+          "orthographic": false
+        },
+        "stay": {
+          "distance": 160.50088588692427,
+          "position": [
+            98.99927981479507,
+            78.20638521263288,
+            124.75572845482138
+          ],
+          "target": [
+            10.319376870173501,
+            42.73442403478428,
+            -4.2332212828099625
+          ],
+          "orthographic": false
+        },
+        "notice": "This selection has no visual binding in this model. Its records remain available through the tree and the panel."
+      }
+    },
+    {
+      "name": "qc01-1440: a mechanism-tree selection still narrows the card to the part",
+      "pass": true,
+      "detail": {
+        "scope": "part",
+        "target": "01a21be9-4682-7a27-ab60-c7f6999d856c",
+        "held": null,
+        "head": "Trolley wheel 02",
+        "tab": "Spare part status"
+      }
+    },
+    {
+      "name": "qc01-1440: the card keeps its scroll position (scrolled 113 px) and the clicked line keeps its place in the card",
+      "pass": true,
+      "detail": {
+        "scroll": {
+          "top": 113,
+          "max": 89578,
+          "scrollable": true
+        },
+        "before": {
+          "x": 1242,
+          "y": 565.21875,
+          "top": 543.21875,
+          "inCard": 382.28125,
+          "scrollTop": 113
+        },
+        "afterClick": {
+          "x": 1242,
+          "y": 565.21875,
+          "top": 543.21875,
+          "inCard": 382.28125,
+          "scrollTop": 113
+        }
+      }
+    },
+    {
+      "name": "rtg01-1440: RTG01 has no workbook, so its Technical card has no Component positions list",
+      "pass": true
+    },
+    {
+      "name": "1440px: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "qc01-390: the Trolley wheel Technical card lists all 8 component positions",
+      "pass": true,
+      "detail": [
+        "01a21be9-4681-7fcd-8b1a-2837997a6b8c",
+        "01a21be9-4682-7a27-ab60-c7f6999d856c",
+        "01a21be9-4681-79f5-a975-49028f038492",
+        "01a21be9-4681-7bec-a00b-4893bee960f4",
+        "01a21be9-4694-732a-84e4-ab84e0734fd6",
+        "01a21be9-4694-7041-9467-f026dc5968d7",
+        "01a21be9-4694-72fc-8e0c-5ea2214209c4",
+        "01a21be9-4694-7743-a46d-4aacec91885c"
+      ]
+    },
+    {
+      "name": "qc01-390: a Component positions click frames its part close up",
+      "pass": true,
+      "detail": {
+        "key": "trolley.wheel.ws-b.1",
+        "size": 1.0753591028163638,
+        "home": {
+          "distance": 237.3863333275228,
+          "position": [
+            141.48000494730067,
+            95.19867526563516,
+            186.54587410210232
+          ],
+          "target": [
+            10.319376870173501,
+            42.73442403478428,
+            -4.2332212828099625
+          ],
+          "orthographic": false
+        },
+        "close": {
+          "distance": 9.000000000000004,
+          "position": [
+            75.18308258502178,
+            57.577572087754675,
+            -10.067961954374937
+          ],
+          "target": [
+            72.06999969482422,
+            52.73499870300292,
+            -3.1499999761581416
+          ],
+          "orthographic": false
+        },
+        "centre": [
+          72.06999969482422,
+          52.73499870300293,
+          -3.149999976158142
+        ],
+        "search": "?part=01a21be9-4682-7a27-ab60-c7f6999d856c&focus=part&panel=technical&card=group%3As-trolley-trolley-trolley-wheel"
+      }
+    },
+    {
+      "name": "qc01-390: the card keeps all 8 lines, its Technical tab and head; the clicked line opens and is marked in place",
+      "pass": true,
+      "detail": {
+        "stA": {
+          "open": "true",
+          "current": "true",
+          "marked": true
+        },
+        "cardA": {
+          "scope": "group",
+          "target": "s-trolley-trolley-trolley-wheel",
+          "held": "true",
+          "head": "Trolley wheel",
+          "tab": "Technical"
+        },
+        "searchA": {
+          "part": "01a21be9-4682-7a27-ab60-c7f6999d856c",
+          "focus": "part",
+          "panel": "technical",
+          "card": "group:s-trolley-trolley-trolley-wheel"
+        }
+      }
+    },
+    {
+      "name": "qc01-390: the opened line shows the part's own technical record (installed item, 240 specifications, 0 source documents with View/Download)",
+      "pass": true,
+      "detail": {
+        "detailA": {
+          "text": "Installed itemInstalled item unknownSpecifications240 itemsSWL under spreader65 t · visually_read_from_drawingJ526A0300 p1: 65 t · visually_read_from_drawingJ526A00 p1: 65 t · visually_read_from_drawingSWL under cargo beam75 t · visually_read_from_drawingJ526A00 p1: 75 t · visually_read_from_drawingJ526A0300 p1: 75 t · visually_read_from_drawingRail gauge30 m · recordedValueU1 drawing observationJ",
+          "headings": [
+            "Installed item"
+          ],
+          "folds": {
+            "specifications": {
+              "summary": "Specifications240 items",
+              "open": false
+            },
+            "documents": {
+              "summary": "Source documents0 documents",
+              "open": false
+            }
+          },
+          "specRows": 240,
+          "drawingRows": 0,
+          "views": 0,
+          "downloads": 0,
+          "jobs": [
+            "/eq-maintenance/eq/jobs/special/history?equipment=01a21be9-4457-7d91-88f0-06bad34ce2f2&scope=part&target=01a21be9-4682-7a27-ab60-c7f6999d856c"
+          ],
+          "loading": false
+        },
+        "recA": {
+          "installed": [
+            "Installed item unknown"
+          ],
+          "parameters": 240,
+          "documents": 0
+        }
+      }
+    },
+    {
+      "name": "qc01-390: the part's 240 specifications open in place from the folded disclosure; the line and URL stay",
+      "pass": true,
+      "detail": {
+        "open": true,
+        "visibleRows": true
+      }
+    },
+    {
+      "name": "qc01-390: the opened line offers the part's exact Jobs history (EQ Team)",
+      "pass": true,
+      "detail": [
+        "/eq-maintenance/eq/jobs/special/history?equipment=01a21be9-4457-7d91-88f0-06bad34ce2f2&scope=part&target=01a21be9-4682-7a27-ab60-c7f6999d856c"
+      ]
+    },
+    {
+      "name": "qc01-390: the breadcrumb follows the selected part",
+      "pass": true,
+      "detail": [
+        "Trolley wheel 02"
+      ]
+    },
+    {
+      "name": "qc01-390: another line moves the 3D selection",
+      "pass": true,
+      "detail": {
+        "key": "trolley.wheel.ws-a.1",
+        "size": 1.0753591028163638,
+        "home": {
+          "distance": 237.3863333275228,
+          "position": [
+            141.48000494730067,
+            95.19867526563516,
+            186.54587410210232
+          ],
+          "target": [
+            10.319376870173501,
+            42.73442403478428,
+            -4.2332212828099625
+          ],
+          "orthographic": false
+        },
+        "close": {
+          "distance": 9.000000000000005,
+          "position": [
+            75.18308258502178,
+            57.577572087754675,
+            10.067961954374939
+          ],
+          "target": [
+            72.06999969482422,
+            52.73499870300292,
+            3.1499999761581425
+          ],
+          "orthographic": false
+        },
+        "centre": [
+          72.06999969482422,
+          52.73499870300293,
+          3.149999976158142
+        ],
+        "search": "?part=01a21be9-4681-79f5-a975-49028f038492&focus=part&panel=technical&card=group%3As-trolley-trolley-trolley-wheel"
+      }
+    },
+    {
+      "name": "qc01-390: the list stays; the new line is open, marked and shows its own record; the earlier one is folded",
+      "pass": true,
+      "detail": {
+        "stA2": {
+          "open": "false",
+          "current": null,
+          "marked": false
+        },
+        "stB": {
+          "open": "true",
+          "current": "true",
+          "marked": true
+        }
+      }
+    },
+    {
+      "name": "qc01-390: Back returns the 3D selection and the open, marked line to the earlier part; the list is unchanged",
+      "pass": true,
+      "detail": {
+        "open": "true",
+        "current": "true",
+        "marked": true
+      }
+    },
+    {
+      "name": "qc01-390: Forward restores the later part",
+      "pass": true
+    },
+    {
+      "name": "qc01-390: Reset after a line click clears the selection and returns the card to the whole equipment, Technical tab kept",
+      "pass": true
+    },
+    {
+      "name": "qc01-390: with the search \"Trolley wheel 02\" a line click keeps the 2 matching lines and the search term",
+      "pass": true,
+      "detail": {
+        "filtered": [
+          "01a21be9-4682-7a27-ab60-c7f6999d856c",
+          "01a21be9-4694-7041-9467-f026dc5968d7"
+        ],
+        "after": [
+          "01a21be9-4682-7a27-ab60-c7f6999d856c",
+          "01a21be9-4694-7041-9467-f026dc5968d7"
+        ]
+      }
+    },
+    {
+      "name": "qc01-390: a records-only part (Trolley wheel position A) opens its line without moving the camera; the list stays",
+      "pass": true,
+      "detail": {
+        "before": {
+          "distance": 237.3863333275228,
+          "position": [
+            141.48000494730067,
+            95.19867526563516,
+            186.54587410210232
+          ],
+          "target": [
+            10.319376870173501,
+            42.73442403478428,
+            -4.2332212828099625
+          ],
+          "orthographic": false
+        },
+        "stay": {
+          "distance": 237.3863333275228,
+          "position": [
+            141.48000494730067,
+            95.19867526563516,
+            186.54587410210232
+          ],
+          "target": [
+            10.319376870173501,
+            42.73442403478428,
+            -4.2332212828099625
+          ],
+          "orthographic": false
+        },
+        "notice": "This selection has no visual binding in this model. Its records remain available through the tree and the panel."
+      }
+    },
+    {
+      "name": "qc01-390: a mechanism-tree selection still narrows the card to the part",
+      "pass": true,
+      "detail": {
+        "scope": "part",
+        "target": "01a21be9-4682-7a27-ab60-c7f6999d856c",
+        "held": null,
+        "head": "Trolley wheel 02",
+        "tab": "Spare part status"
+      }
+    },
+    {
+      "name": "qc01-390: the card keeps its scroll position (scrolled 113 px) and the clicked line keeps its place in the card",
+      "pass": true,
+      "detail": {
+        "scroll": {
+          "top": 113,
+          "max": 104580,
+          "scrollable": true
+        },
+        "before": {
+          "x": 206.703125,
+          "y": 436.65625,
+          "top": 414.65625,
+          "inCard": 414.65625,
+          "scrollTop": 113
+        },
+        "afterClick": {
+          "x": 206.703125,
+          "y": 436.65625,
+          "top": 414.65625,
+          "inCard": 414.65625,
+          "scrollTop": 113
+        }
+      }
+    },
+    {
+      "name": "rtg01-390: RTG01 has no workbook, so its Technical card has no Component positions list",
+      "pass": true
+    },
+    {
+      "name": "390px: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "qc01-nowebgl: without WebGL a line only opens with the part record; the URL and the list do not change",
+      "pass": true,
+      "detail": {
+        "st": {
+          "open": "true",
+          "current": null,
+          "marked": false
+        },
+        "beforeSearch": "?grp=s-trolley-trolley-trolley-wheel&panel=technical",
+        "after": "?grp=s-trolley-trolley-trolley-wheel&panel=technical"
+      }
+    },
+    {
+      "name": "qc01-nowebgl: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Dedicated database and protected store removed",
+      "pass": true
+    }
+  ],
+  "states": {
+    "QC01": {
+      "group": "s-trolley-trolley-trolley-wheel",
+      "groupName": "Trolley wheel",
+      "components": 8,
+      "compact": [
+        "Trolley wheel 01 (1.08 m)",
+        "Trolley wheel 02 (1.08 m)",
+        "Trolley wheel 03 (1.08 m)",
+        "Trolley wheel 04 (1.08 m)",
+        "Trolley Wheel Bearing 01 (0.44 m)",
+        "Trolley Wheel Bearing 02 (0.44 m)",
+        "Trolley Wheel Bearing 03 (0.44 m)",
+        "Trolley Wheel Bearing 04 (0.44 m)"
+      ],
+      "A": "Trolley wheel 02",
+      "B": "Trolley wheel 03",
+      "recA": {
+        "installed": [
+          "Installed item unknown"
+        ],
+        "parameters": 240,
+        "documents": 0
+      },
+      "recB": {
+        "installed": [
+          "Installed item unknown"
+        ],
+        "parameters": 240,
+        "documents": 0
+      },
+      "unanchored": {
+        "group": "x-trolley-trolley",
+        "name": "Trolley wheel position A"
+      },
+      "rtgWorkbook": false
+    },
+    "qc01-1440-scroll": {
+      "scroll": {
+        "top": 113,
+        "max": 89578,
+        "scrollable": true
+      },
+      "before": {
+        "x": 1242,
+        "y": 565.21875,
+        "top": 543.21875,
+        "inCard": 382.28125,
+        "scrollTop": 113
+      },
+      "afterClick": {
+        "x": 1242,
+        "y": 565.21875,
+        "top": 543.21875,
+        "inCard": 382.28125,
+        "scrollTop": 113
+      }
+    },
+    "qc01-390-scroll": {
+      "scroll": {
+        "top": 113,
+        "max": 104580,
+        "scrollable": true
+      },
+      "before": {
+        "x": 206.703125,
+        "y": 436.65625,
+        "top": 414.65625,
+        "inCard": 414.65625,
+        "scrollTop": 113
+      },
+      "afterClick": {
+        "x": 206.703125,
+        "y": 436.65625,
+        "top": 414.65625,
+        "inCard": 414.65625,
+        "scrollTop": 113
+      }
+    }
+  },
+  "console": [
+    {
+      "width": 1440,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "errors": []
+    },
+    {
+      "noWebgl": true,
+      "errors": []
+    }
+  ],
+  "browser": "Chrome/158.0.8127.88",
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

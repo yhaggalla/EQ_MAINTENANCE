@@ -1,0 +1,12 @@
+Repair-U2k cleanup 2026-11-27 (Asia/Colombo)
+Task LocalDB instances: EqU2kComp (validation, component walkthrough before/after, P10, scenes), EqU2jByU2k (Repair-U2j card regression; that script requires an EqU2j* name) and EqU2iByU2k (Repair-U2i viewer regression; that script requires an EqU2i* name).
+The harnesses and integration tests dropped their EqMaintenanceDisposable_* databases (each walkthrough JSON reports dropped=true, storageRemoved=true).
+One leftover from the first start of the final component "after" run, which returned exit 127 with an empty log (its database and storage were created at 12:58:58, before the repeated run, which passed 40/40 and cleaned up after itself): EqMaintenanceDisposable_P11U2kComp_20261127072854 on EqU2kComp and its storage folder %TEMP%\eq-p11-u2kcomp-storage-20261127072854. Dropped with the AdminCli "drop" command (disposable guard: "Dropped disposable database."); the storage folder is gone.
+Databases before deletion: EqU2kComp user=0 (after the drop above); EqU2iByU2k total=4 user=0; EqU2jByU2k checked by its harness (dropped=true) before deletion.
+LocalDB instances "EqU2jByU2k", "EqU2kComp" and "EqU2iByU2k" stopped and deleted.
+Instances now: EqU2ParityRpt, EqU2RepairCodex, MSSQLLocalDB, ProjectsV13 (none created by this run).
+No task process left (no dotnet/node/chrome command line naming repair-u2k, U2kComp, eq-p11-u2k or the task debug ports).
+Task ports 5416/5417/5471/5472/5951/5952/5961/5962/5981/5982 and Chrome debug ports 9376-9378/9471-9474/9551/9561/9581/9583: not listening.
+User preview: 5174 (PID 27136), 5180 (PID 3444), 5310 (PID 13252) still listening with the same PIDs as at the start; not touched.
+Isolated outputs kept for the orchestrator and the independent check (gitignored): tmp/repair-u2k/{backend,webroot,webroot-before,p10,scenes,u2j-card,u2i-viewer} and build/test logs (unit-without-fix.log).
+src/Cict.EqMaintenance.Api bin/obj/wwwroot, EqMaintenanceDisposable_Local and its storage: not touched.

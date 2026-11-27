@@ -1,0 +1,40 @@
+PASS Demo seed binds 14 QC and 46 RTG
+PASS qc01-1440: the Trolley wheel Technical card lists all 8 component positions
+PASS qc01-1440: a Component positions click frames its part close up
+PASS qc01-1440: the card keeps all 8 lines, its Technical tab and head; the clicked line opens and is marked in place
+PASS qc01-1440: the opened line shows the part's own technical record (installed item, 240 specifications, 0 source documents with View/Download)
+PASS qc01-1440: the part's 240 specifications open in place from the folded disclosure; the line and URL stay
+PASS qc01-1440: the opened line offers the part's exact Jobs history (EQ Team)
+PASS qc01-1440: the breadcrumb follows the selected part
+PASS qc01-1440: another line moves the 3D selection
+PASS qc01-1440: the list stays; the new line is open, marked and shows its own record; the earlier one is folded
+PASS qc01-1440: Back returns the 3D selection and the open, marked line to the earlier part; the list is unchanged
+PASS qc01-1440: Forward restores the later part
+PASS qc01-1440: Reset after a line click clears the selection and returns the card to the whole equipment, Technical tab kept
+PASS qc01-1440: with the search "Trolley wheel 02" a line click keeps the 2 matching lines and the search term
+PASS qc01-1440: a records-only part (Trolley wheel position A) opens its line without moving the camera; the list stays
+PASS qc01-1440: a mechanism-tree selection still narrows the card to the part
+PASS qc01-1440: the card keeps its scroll position (scrolled 113 px) and the clicked line keeps its place in the card
+PASS rtg01-1440: RTG01 has no workbook, so its Technical card has no Component positions list
+PASS 1440px: no browser console errors
+PASS qc01-390: the Trolley wheel Technical card lists all 8 component positions
+PASS qc01-390: a Component positions click frames its part close up
+PASS qc01-390: the card keeps all 8 lines, its Technical tab and head; the clicked line opens and is marked in place
+PASS qc01-390: the opened line shows the part's own technical record (installed item, 240 specifications, 0 source documents with View/Download)
+PASS qc01-390: the part's 240 specifications open in place from the folded disclosure; the line and URL stay
+PASS qc01-390: the opened line offers the part's exact Jobs history (EQ Team)
+PASS qc01-390: the breadcrumb follows the selected part
+PASS qc01-390: another line moves the 3D selection
+PASS qc01-390: the list stays; the new line is open, marked and shows its own record; the earlier one is folded
+PASS qc01-390: Back returns the 3D selection and the open, marked line to the earlier part; the list is unchanged
+PASS qc01-390: Forward restores the later part
+PASS qc01-390: Reset after a line click clears the selection and returns the card to the whole equipment, Technical tab kept
+PASS qc01-390: with the search "Trolley wheel 02" a line click keeps the 2 matching lines and the search term
+PASS qc01-390: a records-only part (Trolley wheel position A) opens its line without moving the camera; the list stays
+PASS qc01-390: a mechanism-tree selection still narrows the card to the part
+PASS qc01-390: the card keeps its scroll position (scrolled 113 px) and the clicked line keeps its place in the card
+PASS rtg01-390: RTG01 has no workbook, so its Technical card has no Component positions list
+PASS 390px: no browser console errors
+PASS qc01-nowebgl: without WebGL a line only opens with the part record; the URL and the list do not change
+PASS qc01-nowebgl: no browser console errors
+PASS Dedicated database and protected store removed
