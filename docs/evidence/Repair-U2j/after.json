@@ -1,0 +1,1389 @@
+{
+  "stage": "after",
+  "checks": [
+    {
+      "name": "Demo seed binds 14 QC and 46 RTG",
+      "pass": true,
+      "detail": {
+        "QC": 14,
+        "RTG": 46
+      }
+    },
+    {
+      "name": "qc01-1440: the whole-equipment card lists all 10 registered spare lines",
+      "pass": true,
+      "detail": [
+        "01a21b65-0d08-7b92-9d13-1058bdf008aa",
+        "01a21b65-513a-70d6-9f6d-df14fd2cea32",
+        "01a21b65-0d0b-7991-a698-0fbc4eef70a5",
+        "01a21b65-50b2-74ec-8b06-7a7530689268",
+        "01a21b65-0d0b-700b-af43-8060ec295fab",
+        "01a21b65-0d08-7e8e-b2c3-81ce6109f78e",
+        "01a21b65-0d08-7cc3-bc7c-8c1986992795",
+        "01a21b65-5149-7040-80c9-9b3fcb35a1e1",
+        "01a21b65-0d0b-7842-a035-a58e941e907e",
+        "01a21b65-0d0b-7a96-8016-fe8cf5342250"
+      ]
+    },
+    {
+      "name": "qc01-1440: a spare-line click frames its part close up",
+      "pass": true,
+      "detail": {
+        "key": "hoist.drive.motor.b",
+        "size": 2.7618191142802955,
+        "home": {
+          "distance": 160.50088588692427,
+          "position": [
+            98.99927981479507,
+            78.20638521263288,
+            124.75572845482138
+          ],
+          "target": [
+            10.319376870173501,
+            42.73442403478428,
+            -4.2332212828099625
+          ],
+          "orthographic": false
+        },
+        "close": {
+          "distance": 9.000000000000005,
+          "position": [
+            -33.99232276148686,
+            55.636570040913064,
+            5.295485325949273
+          ],
+          "target": [
+            -38.96500015258789,
+            53.647499084472656,
+            -1.9374999701976776
+          ],
+          "orthographic": false
+        },
+        "centre": [
+          -38.96500015258789,
+          53.647499084472656,
+          -1.9374999701976776
+        ],
+        "search": "?part=01a21b65-0d08-7e8e-b2c3-81ce6109f78e&focus=part&card=equipment&mode=technical"
+      }
+    },
+    {
+      "name": "qc01-1440: the card keeps all 10 lines, opens and marks the clicked line in place",
+      "pass": true,
+      "detail": {
+        "afterA": [
+          "01a21b65-0d08-7b92-9d13-1058bdf008aa",
+          "01a21b65-513a-70d6-9f6d-df14fd2cea32",
+          "01a21b65-0d0b-7991-a698-0fbc4eef70a5",
+          "01a21b65-50b2-74ec-8b06-7a7530689268",
+          "01a21b65-0d0b-700b-af43-8060ec295fab",
+          "01a21b65-0d08-7e8e-b2c3-81ce6109f78e",
+          "01a21b65-0d08-7cc3-bc7c-8c1986992795",
+          "01a21b65-5149-7040-80c9-9b3fcb35a1e1",
+          "01a21b65-0d0b-7842-a035-a58e941e907e",
+          "01a21b65-0d0b-7a96-8016-fe8cf5342250"
+        ],
+        "stateA": {
+          "open": "true",
+          "current": "true",
+          "marked": true
+        },
+        "cardA": {
+          "scope": "equipment",
+          "target": "",
+          "held": "true",
+          "head": "QC01"
+        },
+        "searchA": {
+          "part": "01a21b65-0d08-7e8e-b2c3-81ce6109f78e",
+          "focus": "part",
+          "card": "equipment",
+          "mode": "technical"
+        }
+      }
+    },
+    {
+      "name": "qc01-1440: the breadcrumb follows the selected part",
+      "pass": true,
+      "detail": [
+        "Motor 1"
+      ]
+    },
+    {
+      "name": "qc01-1440: another line moves the 3D selection",
+      "pass": true,
+      "detail": {
+        "key": "hoist.drive.motor.a",
+        "size": 2.7618191142802955,
+        "home": {
+          "distance": 160.50088588692427,
+          "position": [
+            98.99927981479507,
+            78.20638521263288,
+            124.75572845482138
+          ],
+          "target": [
+            10.319376870173501,
+            42.73442403478428,
+            -4.2332212828099625
+          ],
+          "orthographic": false
+        },
+        "close": {
+          "distance": 9.000000000000002,
+          "position": [
+            -33.99232276148686,
+            55.636570040913064,
+            9.170485266344624
+          ],
+          "target": [
+            -38.96500015258789,
+            53.647499084472656,
+            1.9374999701976776
+          ],
+          "orthographic": false
+        },
+        "centre": [
+          -38.96500015258789,
+          53.647499084472656,
+          1.9374999701976776
+        ],
+        "search": "?mode=technical&part=01a21b65-0d08-7cc3-bc7c-8c1986992795&focus=part&card=equipment"
+      }
+    },
+    {
+      "name": "qc01-1440: the list stays; the new line is open and marked, the earlier one folded",
+      "pass": true,
+      "detail": {
+        "stA": {
+          "open": "false",
+          "current": null,
+          "marked": false
+        },
+        "stB": {
+          "open": "true",
+          "current": "true",
+          "marked": true
+        }
+      }
+    },
+    {
+      "name": "qc01-1440: Back returns the 3D selection and the open, marked line to the earlier part; the list is unchanged",
+      "pass": true,
+      "detail": {
+        "open": "true",
+        "current": "true",
+        "marked": true
+      }
+    },
+    {
+      "name": "qc01-1440: Forward restores the later part",
+      "pass": true
+    },
+    {
+      "name": "qc01-1440: Reset after a card click clears the selection and returns the card to the whole equipment (folded, nothing marked)",
+      "pass": true
+    },
+    {
+      "name": "qc01-1440: with the search \"motor\" a line click keeps the 2 matching lines and the search term",
+      "pass": true,
+      "detail": {
+        "filtered": [
+          "01a21b65-0d08-7e8e-b2c3-81ce6109f78e",
+          "01a21b65-0d08-7cc3-bc7c-8c1986992795"
+        ],
+        "after": [
+          "01a21b65-0d08-7e8e-b2c3-81ce6109f78e",
+          "01a21b65-0d08-7cc3-bc7c-8c1986992795"
+        ]
+      }
+    },
+    {
+      "name": "qc01-1440: the overdue filter stays on and its 2 lines stay after a line click",
+      "pass": true,
+      "detail": {
+        "kept": [
+          "01a21b65-0d08-7b92-9d13-1058bdf008aa",
+          "01a21b65-513a-70d6-9f6d-df14fd2cea32"
+        ]
+      }
+    },
+    {
+      "name": "qc01-1440: a project/special card frames its part close up",
+      "pass": true,
+      "detail": {
+        "key": "hoist.drive.motor.b",
+        "size": 2.7618191142802955,
+        "home": {
+          "distance": 160.50088588692427,
+          "position": [
+            98.99927981479507,
+            78.20638521263288,
+            124.75572845482138
+          ],
+          "target": [
+            10.319376870173501,
+            42.73442403478428,
+            -4.2332212828099625
+          ],
+          "orthographic": false
+        },
+        "close": {
+          "distance": 9.000000000000005,
+          "position": [
+            -33.99232276148686,
+            55.636570040913064,
+            5.295485325949273
+          ],
+          "target": [
+            -38.96500015258789,
+            53.647499084472656,
+            -1.9374999701976776
+          ],
+          "orthographic": false
+        },
+        "centre": [
+          -38.96500015258789,
+          53.647499084472656,
+          -1.9374999701976776
+        ],
+        "search": "?mode=technical&part=01a21b65-0d08-7e8e-b2c3-81ce6109f78e&focus=part&panel=special&card=equipment"
+      }
+    },
+    {
+      "name": "qc01-1440: the Projects/Special tab, its Open filter and its 6 cards stay; the card is marked",
+      "pass": true,
+      "detail": {
+        "openCards": [
+          "01a21b65-5fff-77a7-a624-53d9dfadd200",
+          "01a21b65-5fd6-7210-8515-31c0ca075577",
+          "01a21b65-5cb2-7a44-83c4-e8e51d53a546",
+          "01a21b65-5c98-781e-9c09-c76271f67820",
+          "01a21b65-5c80-75e7-845b-1cb15d385e21",
+          "01a21b65-5c67-7671-87e4-5f68db72b0eb"
+        ],
+        "kept": [
+          "01a21b65-5fff-77a7-a624-53d9dfadd200",
+          "01a21b65-5fd6-7210-8515-31c0ca075577",
+          "01a21b65-5cb2-7a44-83c4-e8e51d53a546",
+          "01a21b65-5c98-781e-9c09-c76271f67820",
+          "01a21b65-5c80-75e7-845b-1cb15d385e21",
+          "01a21b65-5c67-7671-87e4-5f68db72b0eb"
+        ],
+        "marked": true,
+        "p": {
+          "mode": "technical",
+          "part": "01a21b65-0d08-7e8e-b2c3-81ce6109f78e",
+          "focus": "part",
+          "panel": "special",
+          "card": "equipment"
+        }
+      }
+    },
+    {
+      "name": "qc01-1440: a sub-level job card selects and frames its submechanism in 3D and keeps the list",
+      "pass": true,
+      "detail": {
+        "selected": 83,
+        "moved": {
+          "distance": 261.0433042492861,
+          "position": [
+            151.31406934360746,
+            110.39012854615869,
+            209.0163756023908
+          ],
+          "target": [
+            7.082498550415039,
+            52.697500228881836,
+            -0.7750000967980668
+          ],
+          "orthographic": false
+        },
+        "union": [
+          7.082498550415039,
+          52.697500228881836,
+          -0.7849999666213989
+        ]
+      }
+    },
+    {
+      "name": "qc01-1440: whole-equipment and fleet job cards offer no 3D selection",
+      "pass": true
+    },
+    {
+      "name": "qc01-1440: Reset keeps the Projects/Special tab",
+      "pass": true
+    },
+    {
+      "name": "qc01-1440: a mechanism-tree selection still narrows the card to the part",
+      "pass": true,
+      "detail": {
+        "lines": [
+          "01a21b65-0d08-7e8e-b2c3-81ce6109f78e"
+        ],
+        "card": {
+          "scope": "part",
+          "target": "01a21b65-0d08-7e8e-b2c3-81ce6109f78e",
+          "held": null,
+          "head": "Motor 1"
+        }
+      }
+    },
+    {
+      "name": "qc01-1440: the card keeps its scroll position (scrolled 81 px); the clicked line keeps its place in the card and, for a second click, on screen",
+      "pass": true,
+      "detail": {
+        "scroll": {
+          "top": 81,
+          "max": 161,
+          "scrollable": true
+        },
+        "before": {
+          "x": 1242,
+          "y": 526.828125,
+          "top": 504.828125,
+          "inCard": 371.234375,
+          "scrollTop": 81
+        },
+        "afterFirst": {
+          "x": 1242,
+          "y": 554.171875,
+          "top": 532.171875,
+          "inCard": 371.234375,
+          "scrollTop": 81
+        },
+        "second": {
+          "other": "01a21b65-0d08-7e8e-b2c3-81ce6109f78e",
+          "beforeOther": {
+            "x": 1242,
+            "y": 509.171875,
+            "top": 487.171875,
+            "inCard": 326.234375,
+            "scrollTop": 81
+          },
+          "afterOther": {
+            "x": 1242,
+            "y": 509.171875,
+            "top": 487.171875,
+            "inCard": 326.234375,
+            "scrollTop": 81
+          }
+        },
+        "breadcrumbRow": 27
+      }
+    },
+    {
+      "name": "rtg01-1440: the whole-equipment card lists all 3 registered spare lines",
+      "pass": true,
+      "detail": [
+        "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1",
+        "01a21b65-51e9-7e61-bc0c-446fb88060d8",
+        "01a21b65-51d5-7c72-8402-f3794657743d"
+      ]
+    },
+    {
+      "name": "rtg01-1440: a spare-line click frames its part close up",
+      "pass": true,
+      "detail": {
+        "key": "gantry.tyre.left.front.outer",
+        "size": 2.6893865674350987,
+        "home": {
+          "distance": 72.0048753611071,
+          "position": [
+            42.00797415408148,
+            29.450883922076567,
+            57.03970961860058
+          ],
+          "target": [
+            0.12072027715308617,
+            14.667147259631257,
+            0.3687190792268712
+          ],
+          "orthographic": false
+        },
+        "close": {
+          "distance": 9,
+          "position": [
+            -8.621917109802439,
+            5.772573384751754,
+            12.267961978216789
+          ],
+          "target": [
+            -11.735,
+            0.9299999999999996,
+            5.35
+          ],
+          "orthographic": false
+        },
+        "centre": [
+          -11.735,
+          0.9300000000000002,
+          5.35
+        ],
+        "search": "?part=01a21b65-7efc-7bb8-ad97-0a5e79bd61b1&focus=part&card=equipment"
+      }
+    },
+    {
+      "name": "rtg01-1440: the card keeps all 3 lines, opens and marks the clicked line in place",
+      "pass": true,
+      "detail": {
+        "afterA": [
+          "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1",
+          "01a21b65-51e9-7e61-bc0c-446fb88060d8",
+          "01a21b65-51d5-7c72-8402-f3794657743d"
+        ],
+        "stateA": {
+          "open": "true",
+          "current": "true",
+          "marked": true
+        },
+        "cardA": {
+          "scope": "equipment",
+          "target": "",
+          "held": "true",
+          "head": "RTG01"
+        },
+        "searchA": {
+          "part": "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1",
+          "focus": "part",
+          "card": "equipment"
+        }
+      }
+    },
+    {
+      "name": "rtg01-1440: the breadcrumb follows the selected part",
+      "pass": true,
+      "detail": [
+        "Left front outer tyre 21.00-35"
+      ]
+    },
+    {
+      "name": "rtg01-1440: Reset after a card click clears the selection and returns the card to the whole equipment (folded, nothing marked)",
+      "pass": true
+    },
+    {
+      "name": "rtg01-1440: with the search \"tyre\" a line click keeps the 2 matching lines and the search term",
+      "pass": true,
+      "detail": {
+        "filtered": [
+          "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1",
+          "01a21b65-51d5-7c72-8402-f3794657743d"
+        ],
+        "after": [
+          "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1",
+          "01a21b65-51d5-7c72-8402-f3794657743d"
+        ]
+      }
+    },
+    {
+      "name": "rtg01-1440: the overdue filter stays on and its 1 lines stay after a line click",
+      "pass": true,
+      "detail": {
+        "kept": [
+          "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1"
+        ]
+      }
+    },
+    {
+      "name": "rtg01-1440: a project/special card frames its part close up",
+      "pass": true,
+      "detail": {
+        "key": "gantry.tyre.left.front.outer",
+        "size": 2.6893865674350987,
+        "home": {
+          "distance": 72.0048753611071,
+          "position": [
+            42.00797415408148,
+            29.450883922076567,
+            57.03970961860058
+          ],
+          "target": [
+            0.12072027715308617,
+            14.667147259631257,
+            0.3687190792268712
+          ],
+          "orthographic": false
+        },
+        "close": {
+          "distance": 9,
+          "position": [
+            -8.621917109802446,
+            5.772573384751757,
+            12.267961978216789
+          ],
+          "target": [
+            -11.735,
+            0.9299999999999996,
+            5.35
+          ],
+          "orthographic": false
+        },
+        "centre": [
+          -11.735,
+          0.9300000000000002,
+          5.35
+        ],
+        "search": "?part=01a21b65-7efc-7bb8-ad97-0a5e79bd61b1&focus=part&panel=special&card=equipment"
+      }
+    },
+    {
+      "name": "rtg01-1440: the Projects/Special tab, its Open filter and its 2 cards stay; the card is marked",
+      "pass": true,
+      "detail": {
+        "openCards": [
+          "01a21b65-b5be-715e-94ca-d735ef172cb3",
+          "01a21b65-5f85-794a-8fdb-aefa7075d8ab"
+        ],
+        "kept": [
+          "01a21b65-b5be-715e-94ca-d735ef172cb3",
+          "01a21b65-5f85-794a-8fdb-aefa7075d8ab"
+        ],
+        "marked": true,
+        "p": {
+          "part": "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1",
+          "focus": "part",
+          "panel": "special",
+          "card": "equipment"
+        }
+      }
+    },
+    {
+      "name": "rtg01-1440: whole-equipment and fleet job cards offer no 3D selection",
+      "pass": true
+    },
+    {
+      "name": "rtg01-1440: Reset keeps the Projects/Special tab",
+      "pass": true
+    },
+    {
+      "name": "rtg01-1440: a mechanism-tree selection still narrows the card to the part",
+      "pass": true,
+      "detail": {
+        "lines": [
+          "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1"
+        ],
+        "card": {
+          "scope": "part",
+          "target": "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1",
+          "held": null,
+          "head": "Left front outer tyre 21.00-35"
+        }
+      }
+    },
+    {
+      "name": "rtg01-1440: the card keeps its scroll position (not scrollable at 640 px); the clicked line keeps its place in the card",
+      "pass": true,
+      "detail": {
+        "scroll": {
+          "top": 0,
+          "max": 0,
+          "scrollable": false
+        },
+        "before": {
+          "x": 1242,
+          "y": 294.59375,
+          "top": 272.59375,
+          "inCard": 139,
+          "scrollTop": 0
+        },
+        "afterFirst": {
+          "x": 1242,
+          "y": 321.9375,
+          "top": 299.9375,
+          "inCard": 139,
+          "scrollTop": 0
+        },
+        "second": null,
+        "breadcrumbRow": 27
+      }
+    },
+    {
+      "name": "rtg01-1440 Flat: a spare-line click selects the part in Flat and keeps all lines",
+      "pass": true
+    },
+    {
+      "name": "1440px: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "qc01-390: the whole-equipment card lists all 10 registered spare lines",
+      "pass": true,
+      "detail": [
+        "01a21b65-0d08-7b92-9d13-1058bdf008aa",
+        "01a21b65-513a-70d6-9f6d-df14fd2cea32",
+        "01a21b65-0d0b-7991-a698-0fbc4eef70a5",
+        "01a21b65-50b2-74ec-8b06-7a7530689268",
+        "01a21b65-0d0b-700b-af43-8060ec295fab",
+        "01a21b65-0d08-7e8e-b2c3-81ce6109f78e",
+        "01a21b65-0d08-7cc3-bc7c-8c1986992795",
+        "01a21b65-5149-7040-80c9-9b3fcb35a1e1",
+        "01a21b65-0d0b-7842-a035-a58e941e907e",
+        "01a21b65-0d0b-7a96-8016-fe8cf5342250"
+      ]
+    },
+    {
+      "name": "qc01-390: a spare-line click frames its part close up",
+      "pass": true,
+      "detail": {
+        "key": "hoist.drive.motor.b",
+        "size": 2.7618191142802955,
+        "home": {
+          "distance": 237.3863333275228,
+          "position": [
+            141.48000494730067,
+            95.19867526563516,
+            186.54587410210232
+          ],
+          "target": [
+            10.319376870173501,
+            42.73442403478428,
+            -4.2332212828099625
+          ],
+          "orthographic": false
+        },
+        "close": {
+          "distance": 9.000000000000005,
+          "position": [
+            -33.99232276148686,
+            55.636570040913064,
+            5.295485325949273
+          ],
+          "target": [
+            -38.96500015258789,
+            53.647499084472656,
+            -1.9374999701976776
+          ],
+          "orthographic": false
+        },
+        "centre": [
+          -38.96500015258789,
+          53.647499084472656,
+          -1.9374999701976776
+        ],
+        "search": "?part=01a21b65-0d08-7e8e-b2c3-81ce6109f78e&focus=part&card=equipment&mode=technical"
+      }
+    },
+    {
+      "name": "qc01-390: the card keeps all 10 lines, opens and marks the clicked line in place",
+      "pass": true,
+      "detail": {
+        "afterA": [
+          "01a21b65-0d08-7b92-9d13-1058bdf008aa",
+          "01a21b65-513a-70d6-9f6d-df14fd2cea32",
+          "01a21b65-0d0b-7991-a698-0fbc4eef70a5",
+          "01a21b65-50b2-74ec-8b06-7a7530689268",
+          "01a21b65-0d0b-700b-af43-8060ec295fab",
+          "01a21b65-0d08-7e8e-b2c3-81ce6109f78e",
+          "01a21b65-0d08-7cc3-bc7c-8c1986992795",
+          "01a21b65-5149-7040-80c9-9b3fcb35a1e1",
+          "01a21b65-0d0b-7842-a035-a58e941e907e",
+          "01a21b65-0d0b-7a96-8016-fe8cf5342250"
+        ],
+        "stateA": {
+          "open": "true",
+          "current": "true",
+          "marked": true
+        },
+        "cardA": {
+          "scope": "equipment",
+          "target": "",
+          "held": "true",
+          "head": "QC01"
+        },
+        "searchA": {
+          "part": "01a21b65-0d08-7e8e-b2c3-81ce6109f78e",
+          "focus": "part",
+          "card": "equipment",
+          "mode": "technical"
+        }
+      }
+    },
+    {
+      "name": "qc01-390: the breadcrumb follows the selected part",
+      "pass": true,
+      "detail": [
+        "Motor 1"
+      ]
+    },
+    {
+      "name": "qc01-390: another line moves the 3D selection",
+      "pass": true,
+      "detail": {
+        "key": "hoist.drive.motor.a",
+        "size": 2.7618191142802955,
+        "home": {
+          "distance": 237.3863333275228,
+          "position": [
+            141.48000494730067,
+            95.19867526563516,
+            186.54587410210232
+          ],
+          "target": [
+            10.319376870173501,
+            42.73442403478428,
+            -4.2332212828099625
+          ],
+          "orthographic": false
+        },
+        "close": {
+          "distance": 9.000000000000002,
+          "position": [
+            -33.99232276148686,
+            55.636570040913064,
+            9.170485266344624
+          ],
+          "target": [
+            -38.96500015258789,
+            53.647499084472656,
+            1.9374999701976776
+          ],
+          "orthographic": false
+        },
+        "centre": [
+          -38.96500015258789,
+          53.647499084472656,
+          1.9374999701976776
+        ],
+        "search": "?mode=technical&part=01a21b65-0d08-7cc3-bc7c-8c1986992795&focus=part&card=equipment"
+      }
+    },
+    {
+      "name": "qc01-390: the list stays; the new line is open and marked, the earlier one folded",
+      "pass": true,
+      "detail": {
+        "stA": {
+          "open": "false",
+          "current": null,
+          "marked": false
+        },
+        "stB": {
+          "open": "true",
+          "current": "true",
+          "marked": true
+        }
+      }
+    },
+    {
+      "name": "qc01-390: Back returns the 3D selection and the open, marked line to the earlier part; the list is unchanged",
+      "pass": true,
+      "detail": {
+        "open": "true",
+        "current": "true",
+        "marked": true
+      }
+    },
+    {
+      "name": "qc01-390: Forward restores the later part",
+      "pass": true
+    },
+    {
+      "name": "qc01-390: Reset after a card click clears the selection and returns the card to the whole equipment (folded, nothing marked)",
+      "pass": true
+    },
+    {
+      "name": "qc01-390: with the search \"motor\" a line click keeps the 2 matching lines and the search term",
+      "pass": true,
+      "detail": {
+        "filtered": [
+          "01a21b65-0d08-7e8e-b2c3-81ce6109f78e",
+          "01a21b65-0d08-7cc3-bc7c-8c1986992795"
+        ],
+        "after": [
+          "01a21b65-0d08-7e8e-b2c3-81ce6109f78e",
+          "01a21b65-0d08-7cc3-bc7c-8c1986992795"
+        ]
+      }
+    },
+    {
+      "name": "qc01-390: the overdue filter stays on and its 2 lines stay after a line click",
+      "pass": true,
+      "detail": {
+        "kept": [
+          "01a21b65-0d08-7b92-9d13-1058bdf008aa",
+          "01a21b65-513a-70d6-9f6d-df14fd2cea32"
+        ]
+      }
+    },
+    {
+      "name": "qc01-390: a project/special card frames its part close up",
+      "pass": true,
+      "detail": {
+        "key": "hoist.drive.motor.b",
+        "size": 2.7618191142802955,
+        "home": {
+          "distance": 237.3863333275228,
+          "position": [
+            141.48000494730067,
+            95.19867526563516,
+            186.54587410210232
+          ],
+          "target": [
+            10.319376870173501,
+            42.73442403478428,
+            -4.2332212828099625
+          ],
+          "orthographic": false
+        },
+        "close": {
+          "distance": 9.000000000000005,
+          "position": [
+            -33.99232276148686,
+            55.636570040913064,
+            5.295485325949273
+          ],
+          "target": [
+            -38.96500015258789,
+            53.647499084472656,
+            -1.9374999701976776
+          ],
+          "orthographic": false
+        },
+        "centre": [
+          -38.96500015258789,
+          53.647499084472656,
+          -1.9374999701976776
+        ],
+        "search": "?mode=technical&part=01a21b65-0d08-7e8e-b2c3-81ce6109f78e&focus=part&panel=special&card=equipment"
+      }
+    },
+    {
+      "name": "qc01-390: the Projects/Special tab, its Open filter and its 6 cards stay; the card is marked",
+      "pass": true,
+      "detail": {
+        "openCards": [
+          "01a21b65-5fff-77a7-a624-53d9dfadd200",
+          "01a21b65-5fd6-7210-8515-31c0ca075577",
+          "01a21b65-5cb2-7a44-83c4-e8e51d53a546",
+          "01a21b65-5c98-781e-9c09-c76271f67820",
+          "01a21b65-5c80-75e7-845b-1cb15d385e21",
+          "01a21b65-5c67-7671-87e4-5f68db72b0eb"
+        ],
+        "kept": [
+          "01a21b65-5fff-77a7-a624-53d9dfadd200",
+          "01a21b65-5fd6-7210-8515-31c0ca075577",
+          "01a21b65-5cb2-7a44-83c4-e8e51d53a546",
+          "01a21b65-5c98-781e-9c09-c76271f67820",
+          "01a21b65-5c80-75e7-845b-1cb15d385e21",
+          "01a21b65-5c67-7671-87e4-5f68db72b0eb"
+        ],
+        "marked": true,
+        "p": {
+          "mode": "technical",
+          "part": "01a21b65-0d08-7e8e-b2c3-81ce6109f78e",
+          "focus": "part",
+          "panel": "special",
+          "card": "equipment"
+        }
+      }
+    },
+    {
+      "name": "qc01-390: a sub-level job card selects and frames its submechanism in 3D and keeps the list",
+      "pass": true,
+      "detail": {
+        "selected": 83,
+        "moved": {
+          "distance": 261.0433042492861,
+          "position": [
+            151.31406934360746,
+            110.39012854615869,
+            209.0163756023908
+          ],
+          "target": [
+            7.082498550415039,
+            52.697500228881836,
+            -0.7750000967980668
+          ],
+          "orthographic": false
+        },
+        "union": [
+          7.082498550415039,
+          52.697500228881836,
+          -0.7849999666213989
+        ]
+      }
+    },
+    {
+      "name": "qc01-390: whole-equipment and fleet job cards offer no 3D selection",
+      "pass": true
+    },
+    {
+      "name": "qc01-390: Reset keeps the Projects/Special tab",
+      "pass": true
+    },
+    {
+      "name": "qc01-390: a mechanism-tree selection still narrows the card to the part",
+      "pass": true,
+      "detail": {
+        "lines": [
+          "01a21b65-0d08-7e8e-b2c3-81ce6109f78e"
+        ],
+        "card": {
+          "scope": "part",
+          "target": "01a21b65-0d08-7e8e-b2c3-81ce6109f78e",
+          "held": null,
+          "head": "Motor 1"
+        }
+      }
+    },
+    {
+      "name": "qc01-390: the card keeps its scroll position (scrolled 100 px); the clicked line keeps its place in the card and, for a second click, on screen",
+      "pass": true,
+      "detail": {
+        "scroll": {
+          "top": 100,
+          "max": 199,
+          "scrollable": true
+        },
+        "before": {
+          "x": 206.703125,
+          "y": 568,
+          "top": 542.109375,
+          "inCard": 542.109375,
+          "scrollTop": 100
+        },
+        "afterFirst": {
+          "x": 206.703125,
+          "y": 568,
+          "top": 542.109375,
+          "inCard": 542.109375,
+          "scrollTop": 100
+        },
+        "second": {
+          "other": "01a21b65-5149-7040-80c9-9b3fcb35a1e1",
+          "beforeOther": {
+            "x": 206.703125,
+            "y": 519.109375,
+            "top": 497.109375,
+            "inCard": 497.109375,
+            "scrollTop": 100
+          },
+          "afterOther": {
+            "x": 206.703125,
+            "y": 519.109375,
+            "top": 497.109375,
+            "inCard": 497.109375,
+            "scrollTop": 100
+          }
+        },
+        "breadcrumbRow": 0
+      }
+    },
+    {
+      "name": "rtg01-390: the whole-equipment card lists all 3 registered spare lines",
+      "pass": true,
+      "detail": [
+        "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1",
+        "01a21b65-51e9-7e61-bc0c-446fb88060d8",
+        "01a21b65-51d5-7c72-8402-f3794657743d"
+      ]
+    },
+    {
+      "name": "rtg01-390: a spare-line click frames its part close up",
+      "pass": true,
+      "detail": {
+        "key": "gantry.tyre.left.front.outer",
+        "size": 2.6893865674350987,
+        "home": {
+          "distance": 72.0048753611071,
+          "position": [
+            42.00797415408148,
+            29.450883922076567,
+            57.03970961860058
+          ],
+          "target": [
+            0.12072027715308617,
+            14.667147259631257,
+            0.3687190792268712
+          ],
+          "orthographic": false
+        },
+        "close": {
+          "distance": 9,
+          "position": [
+            -8.621917109802439,
+            5.772573384751754,
+            12.267961978216789
+          ],
+          "target": [
+            -11.735,
+            0.9299999999999996,
+            5.35
+          ],
+          "orthographic": false
+        },
+        "centre": [
+          -11.735,
+          0.9300000000000002,
+          5.35
+        ],
+        "search": "?part=01a21b65-7efc-7bb8-ad97-0a5e79bd61b1&focus=part&card=equipment"
+      }
+    },
+    {
+      "name": "rtg01-390: the card keeps all 3 lines, opens and marks the clicked line in place",
+      "pass": true,
+      "detail": {
+        "afterA": [
+          "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1",
+          "01a21b65-51e9-7e61-bc0c-446fb88060d8",
+          "01a21b65-51d5-7c72-8402-f3794657743d"
+        ],
+        "stateA": {
+          "open": "true",
+          "current": "true",
+          "marked": true
+        },
+        "cardA": {
+          "scope": "equipment",
+          "target": "",
+          "held": "true",
+          "head": "RTG01"
+        },
+        "searchA": {
+          "part": "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1",
+          "focus": "part",
+          "card": "equipment"
+        }
+      }
+    },
+    {
+      "name": "rtg01-390: the breadcrumb follows the selected part",
+      "pass": true,
+      "detail": [
+        "Left front outer tyre 21.00-35"
+      ]
+    },
+    {
+      "name": "rtg01-390: Reset after a card click clears the selection and returns the card to the whole equipment (folded, nothing marked)",
+      "pass": true
+    },
+    {
+      "name": "rtg01-390: with the search \"tyre\" a line click keeps the 2 matching lines and the search term",
+      "pass": true,
+      "detail": {
+        "filtered": [
+          "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1",
+          "01a21b65-51d5-7c72-8402-f3794657743d"
+        ],
+        "after": [
+          "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1",
+          "01a21b65-51d5-7c72-8402-f3794657743d"
+        ]
+      }
+    },
+    {
+      "name": "rtg01-390: the overdue filter stays on and its 1 lines stay after a line click",
+      "pass": true,
+      "detail": {
+        "kept": [
+          "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1"
+        ]
+      }
+    },
+    {
+      "name": "rtg01-390: a project/special card frames its part close up",
+      "pass": true,
+      "detail": {
+        "key": "gantry.tyre.left.front.outer",
+        "size": 2.6893865674350987,
+        "home": {
+          "distance": 72.0048753611071,
+          "position": [
+            42.00797415408148,
+            29.450883922076567,
+            57.03970961860058
+          ],
+          "target": [
+            0.12072027715308617,
+            14.667147259631257,
+            0.3687190792268712
+          ],
+          "orthographic": false
+        },
+        "close": {
+          "distance": 9,
+          "position": [
+            -8.621917109802446,
+            5.772573384751757,
+            12.267961978216789
+          ],
+          "target": [
+            -11.735,
+            0.9299999999999996,
+            5.35
+          ],
+          "orthographic": false
+        },
+        "centre": [
+          -11.735,
+          0.9300000000000002,
+          5.35
+        ],
+        "search": "?part=01a21b65-7efc-7bb8-ad97-0a5e79bd61b1&focus=part&panel=special&card=equipment"
+      }
+    },
+    {
+      "name": "rtg01-390: the Projects/Special tab, its Open filter and its 2 cards stay; the card is marked",
+      "pass": true,
+      "detail": {
+        "openCards": [
+          "01a21b65-b5be-715e-94ca-d735ef172cb3",
+          "01a21b65-5f85-794a-8fdb-aefa7075d8ab"
+        ],
+        "kept": [
+          "01a21b65-b5be-715e-94ca-d735ef172cb3",
+          "01a21b65-5f85-794a-8fdb-aefa7075d8ab"
+        ],
+        "marked": true,
+        "p": {
+          "part": "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1",
+          "focus": "part",
+          "panel": "special",
+          "card": "equipment"
+        }
+      }
+    },
+    {
+      "name": "rtg01-390: whole-equipment and fleet job cards offer no 3D selection",
+      "pass": true
+    },
+    {
+      "name": "rtg01-390: Reset keeps the Projects/Special tab",
+      "pass": true
+    },
+    {
+      "name": "rtg01-390: a mechanism-tree selection still narrows the card to the part",
+      "pass": true,
+      "detail": {
+        "lines": [
+          "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1"
+        ],
+        "card": {
+          "scope": "part",
+          "target": "01a21b65-7efc-7bb8-ad97-0a5e79bd61b1",
+          "held": null,
+          "head": "Left front outer tyre 21.00-35"
+        }
+      }
+    },
+    {
+      "name": "rtg01-390: the card keeps its scroll position (not scrollable at 640 px); the clicked line keeps its place in the card",
+      "pass": true,
+      "detail": {
+        "scroll": {
+          "top": 0,
+          "max": 0,
+          "scrollable": false
+        },
+        "before": {
+          "x": 206.703125,
+          "y": 260.875,
+          "top": 238.875,
+          "inCard": 238.875,
+          "scrollTop": 0
+        },
+        "afterFirst": {
+          "x": 206.703125,
+          "y": 260.875,
+          "top": 238.875,
+          "inCard": 238.875,
+          "scrollTop": 0
+        },
+        "second": null,
+        "breadcrumbRow": 0
+      }
+    },
+    {
+      "name": "rtg01-390 Flat: a spare-line click selects the part in Flat and keeps all lines",
+      "pass": true
+    },
+    {
+      "name": "390px: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Dedicated database and protected store removed",
+      "pass": true
+    }
+  ],
+  "states": {
+    "QC01": {
+      "registered": 10,
+      "bound": [
+        "Main hoist drum (emergency) brake A (3.6 m)",
+        "Boom hoist rope set (simplified path) (100.3 m)",
+        "Trolley rope set (2 ropes; path simplified away from the trolley) (136.0 m)",
+        "Main hoist motor B (450 kW) (2.8 m)",
+        "Main hoist motor A (450 kW) (2.8 m)",
+        "Spreader (STS45 telescopic, 40 ft setting) (12.8 m)",
+        "Main hoist rope set (4 ropes, 8 falls; path simplified away from the trolley) (138.8 m)"
+      ],
+      "a": "Main hoist motor B (450 kW)",
+      "b": "Main hoist motor A (450 kW)",
+      "jobs": [
+        "pending equipment Fleet-wide LED floodlight upgrade",
+        "current equipment Machinery house lighting upgrade",
+        "pending part Boom rope set replacement (planned)",
+        "pending equipment Annual rail alignment survey",
+        "pending sub Inspect trolley wheel wear",
+        "current part Replace main hoist motor B",
+        "completed sub Trolley wheel bearing lubrication and inspection",
+        "completed part Replace main hoist motor A",
+        "completed part Replace main hoist rope set"
+      ]
+    },
+    "RTG01": {
+      "registered": 3,
+      "bound": [
+        "Left front outer tyre 21.00-35 (2.7 m)"
+      ],
+      "a": "Left front outer tyre 21.00-35",
+      "jobs": [
+        "pending part U2j left front tyre survey",
+        "pending equipment Quarterly structural walk-down",
+        "completed part Replace tyre set A"
+      ]
+    },
+    "qc01-1440-scroll": {
+      "scroll": {
+        "top": 81,
+        "max": 161,
+        "scrollable": true
+      },
+      "before": {
+        "x": 1242,
+        "y": 526.828125,
+        "top": 504.828125,
+        "inCard": 371.234375,
+        "scrollTop": 81
+      },
+      "afterFirst": {
+        "x": 1242,
+        "y": 554.171875,
+        "top": 532.171875,
+        "inCard": 371.234375,
+        "scrollTop": 81
+      },
+      "second": {
+        "other": "01a21b65-0d08-7e8e-b2c3-81ce6109f78e",
+        "beforeOther": {
+          "x": 1242,
+          "y": 509.171875,
+          "top": 487.171875,
+          "inCard": 326.234375,
+          "scrollTop": 81
+        },
+        "afterOther": {
+          "x": 1242,
+          "y": 509.171875,
+          "top": 487.171875,
+          "inCard": 326.234375,
+          "scrollTop": 81
+        }
+      },
+      "breadcrumbRow": 27
+    },
+    "rtg01-1440-scroll": {
+      "scroll": {
+        "top": 0,
+        "max": 0,
+        "scrollable": false
+      },
+      "before": {
+        "x": 1242,
+        "y": 294.59375,
+        "top": 272.59375,
+        "inCard": 139,
+        "scrollTop": 0
+      },
+      "afterFirst": {
+        "x": 1242,
+        "y": 321.9375,
+        "top": 299.9375,
+        "inCard": 139,
+        "scrollTop": 0
+      },
+      "second": null,
+      "breadcrumbRow": 27
+    },
+    "qc01-390-scroll": {
+      "scroll": {
+        "top": 100,
+        "max": 199,
+        "scrollable": true
+      },
+      "before": {
+        "x": 206.703125,
+        "y": 568,
+        "top": 542.109375,
+        "inCard": 542.109375,
+        "scrollTop": 100
+      },
+      "afterFirst": {
+        "x": 206.703125,
+        "y": 568,
+        "top": 542.109375,
+        "inCard": 542.109375,
+        "scrollTop": 100
+      },
+      "second": {
+        "other": "01a21b65-5149-7040-80c9-9b3fcb35a1e1",
+        "beforeOther": {
+          "x": 206.703125,
+          "y": 519.109375,
+          "top": 497.109375,
+          "inCard": 497.109375,
+          "scrollTop": 100
+        },
+        "afterOther": {
+          "x": 206.703125,
+          "y": 519.109375,
+          "top": 497.109375,
+          "inCard": 497.109375,
+          "scrollTop": 100
+        }
+      },
+      "breadcrumbRow": 0
+    },
+    "rtg01-390-scroll": {
+      "scroll": {
+        "top": 0,
+        "max": 0,
+        "scrollable": false
+      },
+      "before": {
+        "x": 206.703125,
+        "y": 260.875,
+        "top": 238.875,
+        "inCard": 238.875,
+        "scrollTop": 0
+      },
+      "afterFirst": {
+        "x": 206.703125,
+        "y": 260.875,
+        "top": 238.875,
+        "inCard": 238.875,
+        "scrollTop": 0
+      },
+      "second": null,
+      "breadcrumbRow": 0
+    }
+  },
+  "console": [
+    {
+      "width": 1440,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "errors": []
+    }
+  ],
+  "browser": "Chrome/158.0.8127.88",
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

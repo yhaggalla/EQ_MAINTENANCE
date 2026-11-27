@@ -25,8 +25,11 @@ export interface QcViewProps {
   container: string | null;
   excelOnly: boolean;
   onSelect: (scope: Selection['scope'], targetId: string | null, patch?: Record<string, string | null>) => void;
-  onView: (patch: Record<string, string | null>) => void;
+  /** replace: an automatic adjustment of the view that belongs to the selection just made (D-414) replaces its history entry. */
+  onView: (patch: Record<string, string | null>, options?: { replace?: boolean }) => void;
   onReset: () => void;
+  /** U2-C13 (D-412): tells the page whether this browser can show the 3D view (without WebGL a card click only opens its line). */
+  onWebgl?: (available: boolean) => void;
 }
 
 /** Protected model file through the API client (Portal session recovery, ETag revalidation, D-39); raw fetch only without one. */
@@ -58,7 +61,7 @@ type Phase = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; message:
  * mechanism tree: a pick or a label click calls the same onSelect as a tree button. The viewer is recreated for another equipment
  * item (the component is keyed by equipment) and disposes every GPU resource and listener on unmount.
  */
-export function QcView({ equipment, hierarchy, selection, mode, flat = false, focusPart = false, area, container, excelOnly, onSelect, onView, onReset }: QcViewProps) {
+export function QcView({ equipment, hierarchy, selection, mode, flat = false, focusPart = false, area, container, excelOnly, onSelect, onView, onReset, onWebgl }: QcViewProps) {
   const work = useWork();
   const reduced = useReducedMotion();
   const scene = useQuery({ queryKey: [...WORK_KEY, 'scene', equipment.id], queryFn: ({ signal }) => work!.get<SceneInfo>(`/equipment/${equipment.id}/scene`, signal), enabled: !!work, retry: false, staleTime: 60_000 });
@@ -110,6 +113,7 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
   const assetSha = binding?.assetSha256 ?? null;
   const manifestData = manifest.data ?? null;
   const webgl = useMemo(() => webglAvailable(), []);
+  useEffect(() => { onWebgl?.(webgl); }, [webgl, onWebgl]);
   // Phase is keyed by the load it describes, so a new equipment/version/attempt starts as loading without a synchronous reset.
   const loadKey = `${equipment.id}|${versionId}|${assetSha}|${attempt}`;
   const [phaseState, setPhaseState] = useState<{ key: string; phase: Phase }>({ key: '', phase: { kind: 'loading' } });
@@ -212,12 +216,12 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
       if (containerKey || keys.length) {
         // An opened spare outside the isolated area leaves the isolation (Technical stays, as the area had it) and is then framed.
         if (focusPart && isoKey && keys.length && keys.every((key) => !isDescendant(index, key, isoKey))) {
-          latest.current.onView({ area: null, mode: 'technical' });
+          latest.current.onView({ area: null, mode: 'technical' }, { replace: true });
           return;
         }
         if (!v.fitKeys(containerKey ? [containerKey] : keys)) {
           message = 'hidden';
-          if ((selection.scope === 'group' || focusPart) && mode === 'overall' && !isoKey) latest.current.onView({ mode: 'technical' });
+          if ((selection.scope === 'group' || focusPart) && mode === 'overall' && !isoKey) latest.current.onView({ mode: 'technical' }, { replace: true });
         }
       }
       else if (selection.targetId) { v.cancelTransition(); message = 'unbound'; }

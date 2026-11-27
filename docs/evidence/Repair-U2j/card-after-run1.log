@@ -1,0 +1,84 @@
+PASS Demo seed binds 14 QC and 46 RTG
+PASS qc01-1440: the whole-equipment card lists all 10 registered spare lines
+FAIL qc01-1440: a spare-line click frames its part close up
+PASS qc01-1440: the card keeps all 10 lines, opens and marks the clicked line in place
+PASS qc01-1440: the breadcrumb follows the selected part
+PASS qc01-1440: another line moves the 3D selection
+PASS qc01-1440: the list stays; the new line is open and marked, the earlier one folded
+FAIL qc01-1440: Back returns the 3D selection and the open, marked line to the earlier part; the list is unchanged
+PASS qc01-1440: Forward restores the later part
+PASS qc01-1440: Reset after a card click clears the selection and returns the card to the whole equipment (folded, nothing marked)
+PASS qc01-1440: with the search "motor" a line click keeps the 2 matching lines and the search term
+PASS qc01-1440: the overdue filter stays on and its 2 lines stay after a line click
+FAIL qc01-1440: a project/special card frames its part close up
+PASS qc01-1440: the Projects/Special tab, its Open filter and its 6 cards stay; the card is marked
+FAIL qc01-1440: a sub-level job card selects its submechanism in 3D and keeps the list
+PASS qc01-1440: whole-equipment and fleet job cards offer no 3D selection
+PASS qc01-1440: Reset keeps the Projects/Special tab
+PASS qc01-1440: a mechanism-tree selection still narrows the card to the part
+FAIL qc01-1440: the card keeps its scroll position (scrolled 81 px) and the clicked line stays in place
+PASS rtg01-1440: the whole-equipment card lists all 3 registered spare lines
+PASS rtg01-1440: a spare-line click frames its part close up
+PASS rtg01-1440: the card keeps all 3 lines, opens and marks the clicked line in place
+PASS rtg01-1440: the breadcrumb follows the selected part
+PASS rtg01-1440: Reset after a card click clears the selection and returns the card to the whole equipment (folded, nothing marked)
+PASS rtg01-1440: with the search "tyre" a line click keeps the 2 matching lines and the search term
+PASS rtg01-1440: the overdue filter stays on and its 1 lines stay after a line click
+PASS rtg01-1440: a project/special card frames its part close up
+PASS rtg01-1440: the Projects/Special tab, its Open filter and its 2 cards stay; the card is marked
+PASS rtg01-1440: whole-equipment and fleet job cards offer no 3D selection
+PASS rtg01-1440: Reset keeps the Projects/Special tab
+PASS rtg01-1440: a mechanism-tree selection still narrows the card to the part
+FAIL rtg01-1440: the card keeps its scroll position (not scrollable at 640 px) and the clicked line stays in place
+PASS rtg01-1440 Flat: a spare-line click selects the part in Flat and keeps all lines
+PASS 1440px: no browser console errors
+PASS qc01-390: the whole-equipment card lists all 10 registered spare lines
+FAIL qc01-390: a spare-line click frames its part close up
+PASS qc01-390: the card keeps all 10 lines, opens and marks the clicked line in place
+PASS qc01-390: the breadcrumb follows the selected part
+PASS qc01-390: another line moves the 3D selection
+PASS qc01-390: the list stays; the new line is open and marked, the earlier one folded
+FAIL qc01-390: Back returns the 3D selection and the open, marked line to the earlier part; the list is unchanged
+PASS qc01-390: Forward restores the later part
+PASS qc01-390: Reset after a card click clears the selection and returns the card to the whole equipment (folded, nothing marked)
+PASS qc01-390: with the search "motor" a line click keeps the 2 matching lines and the search term
+PASS qc01-390: the overdue filter stays on and its 2 lines stay after a line click
+FAIL qc01-390: a project/special card frames its part close up
+PASS qc01-390: the Projects/Special tab, its Open filter and its 6 cards stay; the card is marked
+FAIL qc01-390: a sub-level job card selects its submechanism in 3D and keeps the list
+PASS qc01-390: whole-equipment and fleet job cards offer no 3D selection
+PASS qc01-390: Reset keeps the Projects/Special tab
+PASS qc01-390: a mechanism-tree selection still narrows the card to the part
+PASS qc01-390: the card keeps its scroll position (scrolled 100 px) and the clicked line stays in place
+PASS rtg01-390: the whole-equipment card lists all 3 registered spare lines
+PASS rtg01-390: a spare-line click frames its part close up
+PASS rtg01-390: the card keeps all 3 lines, opens and marks the clicked line in place
+PASS rtg01-390: the breadcrumb follows the selected part
+PASS rtg01-390: Reset after a card click clears the selection and returns the card to the whole equipment (folded, nothing marked)
+PASS rtg01-390: with the search "tyre" a line click keeps the 2 matching lines and the search term
+PASS rtg01-390: the overdue filter stays on and its 1 lines stay after a line click
+PASS rtg01-390: a project/special card frames its part close up
+PASS rtg01-390: the Projects/Special tab, its Open filter and its 2 cards stay; the card is marked
+PASS rtg01-390: whole-equipment and fleet job cards offer no 3D selection
+PASS rtg01-390: Reset keeps the Projects/Special tab
+PASS rtg01-390: a mechanism-tree selection still narrows the card to the part
+PASS rtg01-390: the card keeps its scroll position (not scrollable at 640 px) and the clicked line stays in place
+PASS rtg01-390 Flat: a spare-line click selects the part in Flat and keeps all lines
+PASS 390px: no browser console errors
+PASS Dedicated database and protected store removed
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: See after.json for failed checks.
+    at file:///F:/CODEX/EQ_MAINTENANCE/tools/repair-u2j/verify-card.mjs:310:1 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.15.0
+exit=1

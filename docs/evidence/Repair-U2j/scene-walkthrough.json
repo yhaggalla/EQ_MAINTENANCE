@@ -1,0 +1,548 @@
+{
+  "checks": [
+    {
+      "name": "Demo binds 14 QC and 46 RTG and repeats with noChange",
+      "ok": true
+    },
+    {
+      "name": "QC fleet and scene API agree for every unit; equipment positions and sub-instance IDs stay distinct",
+      "ok": true
+    },
+    {
+      "name": "RTG fleet and scene API agree for every unit; equipment positions and sub-instance IDs stay distinct",
+      "ok": true
+    },
+    {
+      "name": "ES fleet and scene API agree for every unit; equipment positions and sub-instance IDs stay distinct",
+      "ok": true
+    },
+    {
+      "name": "RTG Technical API retains 89 sourced workbench values and has no QC gauge or outreach",
+      "ok": true
+    },
+    {
+      "name": "RTG01 keeps its two original records-only positions",
+      "ok": true
+    },
+    {
+      "name": "RTG recorded installation stays on its original position and foreign history is denied",
+      "ok": true
+    },
+    {
+      "name": "cict-j526a-sts-scene asset enforces protected access and checksum ETag",
+      "ok": true,
+      "details": {
+        "management": 200,
+        "bytes": 4195796,
+        "etag": "\"42c80699978385c65613530b47c66e60cf32883fdc8f388469534ffa6c76c6cc\"",
+        "facWithoutFleetView": 403,
+        "anonymous": 401,
+        "accessOff": 200
+      }
+    },
+    {
+      "name": "cict-j526a-sts-scene manifest enforces protected access and checksum ETag",
+      "ok": true,
+      "details": {
+        "management": 200,
+        "bytes": 628692,
+        "etag": "\"d6ffea7d2652a37a29c9b018f02dd8291f336fcba4bac5c1fab5855e1d7c37ad\"",
+        "facWithoutFleetView": 403,
+        "anonymous": 401,
+        "accessOff": 200
+      }
+    },
+    {
+      "name": "cict-zp12-1874-rtg-provisional asset enforces protected access and checksum ETag",
+      "ok": true,
+      "details": {
+        "management": 200,
+        "bytes": 8186328,
+        "etag": "\"c1869fff7ba76dc143150cffe503510798c64a8e916398105c28e3ed415a004e\"",
+        "facWithoutFleetView": 403,
+        "anonymous": 401,
+        "accessOff": 200
+      }
+    },
+    {
+      "name": "cict-zp12-1874-rtg-provisional manifest enforces protected access and checksum ETag",
+      "ok": true,
+      "details": {
+        "management": 200,
+        "bytes": 449303,
+        "etag": "\"30e99cd35327e046694f5f258a9cd13209cb79950d50d03d6b3aa0e06ca5051c\"",
+        "facWithoutFleetView": 403,
+        "anonymous": 401,
+        "accessOff": 200
+      }
+    },
+    {
+      "name": "Restoring the FAC Fleet view cell restores model access",
+      "ok": true,
+      "details": {
+        "accessOn": 200,
+        "fac": 200
+      }
+    },
+    {
+      "name": "RTG01 desktop loads one bound 3D canvas, draft label and no page overflow",
+      "ok": true
+    },
+    {
+      "name": "Mechanism tree selects the exact RTG part and highlights its bound node",
+      "ok": true
+    },
+    {
+      "name": "Flat retains the selected RTG part and uses the fixed elevation camera",
+      "ok": true,
+      "details": {
+        "distance": 51.860000014305115,
+        "position": [
+          -11.735,
+          0.9300000000000034,
+          57.210000014305116
+        ],
+        "target": [
+          -11.735,
+          0.9300000000000002,
+          5.35
+        ],
+        "orthographic": true
+      }
+    },
+    {
+      "name": "Switching back to 3D restores selection",
+      "ok": true
+    },
+    {
+      "name": "Isolation keeps the nested left bogie visible and switches to Technical",
+      "ok": true
+    },
+    {
+      "name": "RTG specifications and source provenance are visible",
+      "ok": true
+    },
+    {
+      "name": "RTG performance spot check renders frames and reports geometry",
+      "ok": true,
+      "details": {
+        "coldUsableMs": 2773,
+        "renderer": {
+          "calls": 342,
+          "triangles": 134752,
+          "geometries": 333,
+          "textures": 2,
+          "programs": 6
+        },
+        "orbit": {
+          "frames": 47,
+          "seconds": 5.024699999999814,
+          "fps": 9.353792266205295
+        },
+        "requests": [
+          {
+            "role": "manifest",
+            "status": 200
+          },
+          {
+            "role": "asset",
+            "status": 200
+          },
+          {
+            "role": "manifest",
+            "status": 200
+          },
+          {
+            "role": "asset",
+            "status": 200
+          }
+        ],
+        "hardware": {
+          "rtg": {
+            "loadMs": 1998,
+            "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E9B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "info": {
+              "calls": 342,
+              "triangles": 134752,
+              "geometries": 333,
+              "textures": 2,
+              "programs": 6
+            },
+            "orbit": {
+              "frames": 639,
+              "seconds": 10.006600000000558,
+              "fps": 63.85785381647756
+            },
+            "memory": {
+              "geometries": 333,
+              "textures": 2,
+              "programs": 6
+            },
+            "heapMB": 20.9
+          },
+          "qc": {
+            "loadMs": 1253,
+            "info": {
+              "calls": 188,
+              "triangles": 80686,
+              "geometries": 184,
+              "textures": 5,
+              "programs": 7
+            },
+            "orbit": {
+              "frames": 641,
+              "seconds": 10.0065,
+              "fps": 64.05836206465797
+            },
+            "memory": {
+              "geometries": 184,
+              "textures": 5,
+              "programs": 7
+            },
+            "heapMB": 14.8
+          }
+        }
+      }
+    },
+    {
+      "name": "RTG desktop operated without console errors",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "RTG phone shows the scene and draft label without page overflow",
+      "ok": true
+    },
+    {
+      "name": "RTG phone opens its Technical drawer",
+      "ok": true
+    },
+    {
+      "name": "RTG phone operated without console errors",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "QC14 uses the bound J526A viewer without an RTG label",
+      "ok": true
+    },
+    {
+      "name": "QC14 operated without console errors",
+      "ok": true,
+      "details": []
+    },
+    {
+      "name": "Verified RTG without an active binding keeps the records fallback",
+      "ok": true
+    },
+    {
+      "name": "QC14 unauthenticated keeps its records usable",
+      "ok": true
+    },
+    {
+      "name": "QC14 forbidden keeps its records usable",
+      "ok": true
+    },
+    {
+      "name": "QC14 missing keeps its records usable",
+      "ok": true
+    },
+    {
+      "name": "QC14 corrupt keeps its records usable",
+      "ok": true
+    },
+    {
+      "name": "QC14 schema keeps its records usable",
+      "ok": true
+    },
+    {
+      "name": "QC14 context loss keeps the Technical sheet and retry restores the viewer",
+      "ok": true
+    },
+    {
+      "name": "RTG01 unauthenticated keeps its records usable",
+      "ok": true
+    },
+    {
+      "name": "RTG01 forbidden keeps its records usable",
+      "ok": true
+    },
+    {
+      "name": "RTG01 missing keeps its records usable",
+      "ok": true
+    },
+    {
+      "name": "RTG01 corrupt keeps its records usable",
+      "ok": true
+    },
+    {
+      "name": "RTG01 schema keeps its records usable",
+      "ok": true
+    },
+    {
+      "name": "RTG01 context loss keeps the Technical sheet and retry restores the viewer",
+      "ok": true
+    },
+    {
+      "name": "RTG01 without WebGL keeps the records and Technical sheet and offers no Flat/3D control",
+      "ok": true
+    },
+    {
+      "name": "Hardware-GPU RTG01 and QC14 load, renderer counts and ten-second orbit recorded as found",
+      "ok": true,
+      "details": {
+        "rtg": {
+          "loadMs": 1998,
+          "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E9B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "info": {
+            "calls": 342,
+            "triangles": 134752,
+            "geometries": 333,
+            "textures": 2,
+            "programs": 6
+          },
+          "orbit": {
+            "frames": 639,
+            "seconds": 10.006600000000558,
+            "fps": 63.85785381647756
+          },
+          "memory": {
+            "geometries": 333,
+            "textures": 2,
+            "programs": 6
+          },
+          "heapMB": 20.9
+        },
+        "qc": {
+          "loadMs": 1253,
+          "info": {
+            "calls": 188,
+            "triangles": 80686,
+            "geometries": 184,
+            "textures": 5,
+            "programs": 7
+          },
+          "orbit": {
+            "frames": 641,
+            "seconds": 10.0065,
+            "fps": 64.05836206465797
+          },
+          "memory": {
+            "geometries": 184,
+            "textures": 5,
+            "programs": 7
+          },
+          "heapMB": 14.8
+        }
+      }
+    },
+    {
+      "name": "ES keeps the 3D unavailable type icon and records",
+      "ok": true
+    },
+    {
+      "name": "Task database and protected store removed",
+      "ok": true
+    }
+  ],
+  "performance": {
+    "coldUsableMs": 2773,
+    "renderer": {
+      "calls": 342,
+      "triangles": 134752,
+      "geometries": 333,
+      "textures": 2,
+      "programs": 6
+    },
+    "orbit": {
+      "frames": 47,
+      "seconds": 5.024699999999814,
+      "fps": 9.353792266205295
+    },
+    "requests": [
+      {
+        "role": "manifest",
+        "status": 200
+      },
+      {
+        "role": "asset",
+        "status": 200
+      },
+      {
+        "role": "manifest",
+        "status": 200
+      },
+      {
+        "role": "asset",
+        "status": 200
+      }
+    ],
+    "hardware": {
+      "rtg": {
+        "loadMs": 1998,
+        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E9B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "info": {
+          "calls": 342,
+          "triangles": 134752,
+          "geometries": 333,
+          "textures": 2,
+          "programs": 6
+        },
+        "orbit": {
+          "frames": 639,
+          "seconds": 10.006600000000558,
+          "fps": 63.85785381647756
+        },
+        "memory": {
+          "geometries": 333,
+          "textures": 2,
+          "programs": 6
+        },
+        "heapMB": 20.9
+      },
+      "qc": {
+        "loadMs": 1253,
+        "info": {
+          "calls": 188,
+          "triangles": 80686,
+          "geometries": 184,
+          "textures": 5,
+          "programs": 7
+        },
+        "orbit": {
+          "frames": 641,
+          "seconds": 10.0065,
+          "fps": 64.05836206465797
+        },
+        "memory": {
+          "geometries": 184,
+          "textures": 5,
+          "programs": 7
+        },
+        "heapMB": 14.8
+      }
+    }
+  },
+  "bindingCounts": {
+    "QC": {
+      "units": 14,
+      "versions": [
+        "cict-j526a-sts-scene"
+      ],
+      "positionIds": 5432,
+      "hotspots": 19
+    },
+    "RTG": {
+      "units": 46,
+      "versions": [
+        "cict-zp12-1874-rtg-provisional"
+      ],
+      "positionIds": 13386,
+      "hotspots": 9
+    },
+    "ES": {
+      "units": 7,
+      "versions": [],
+      "positionIds": 0,
+      "hotspots": 0
+    }
+  },
+  "console": {
+    "rtGDesktop": [],
+    "rtgPhone": [],
+    "qcDesktop": []
+  },
+  "seed": {
+    "first": {
+      "outcome": "applied",
+      "seedDate": "2026-11-27",
+      "equipment": 67,
+      "statusEvents": 75,
+      "jobsByState": {
+        "cancelled": 2,
+        "completed": 8,
+        "current": 7,
+        "pending": 6
+      },
+      "spareParts": 22,
+      "sparesByDueState": {
+        "none": 19,
+        "dueSoon": 1,
+        "overdue": 2
+      },
+      "sparesByCondition": {
+        "unrecorded": 9,
+        "original": 8,
+        "replaced": 5
+      },
+      "technicalValues": 3,
+      "eqEvidence": 1,
+      "facJobs": 114,
+      "facUpdates": 22,
+      "facCompletedCycles": 15,
+      "facHolds": 2,
+      "facProofPhotos": 15,
+      "facJobPictures": 29,
+      "demoHierarchyProfiles": 5,
+      "demoApprovals": {
+        "approved": 1,
+        "pending": 1,
+        "rejected": 1,
+        "selfAuthorised": 9
+      },
+      "demoApprovalHistoryRecorded": true,
+      "sceneBindings": {
+        "QC": 14,
+        "RTG": 46
+      }
+    },
+    "second": {
+      "outcome": "noChange",
+      "seedDate": "2026-11-27",
+      "equipment": 67,
+      "statusEvents": 75,
+      "jobsByState": {
+        "cancelled": 2,
+        "completed": 8,
+        "current": 7,
+        "pending": 6
+      },
+      "spareParts": 22,
+      "sparesByDueState": {
+        "none": 19,
+        "dueSoon": 1,
+        "overdue": 2
+      },
+      "sparesByCondition": {
+        "unrecorded": 9,
+        "original": 8,
+        "replaced": 5
+      },
+      "technicalValues": 3,
+      "eqEvidence": 1,
+      "facJobs": 114,
+      "facUpdates": 22,
+      "facCompletedCycles": 15,
+      "facHolds": 2,
+      "facProofPhotos": 15,
+      "facJobPictures": 29,
+      "demoHierarchyProfiles": 5,
+      "demoApprovals": {
+        "approved": 1,
+        "pending": 1,
+        "rejected": 1,
+        "selfAuthorised": 9
+      },
+      "demoApprovalHistoryRecorded": true,
+      "sceneBindings": {
+        "QC": 14,
+        "RTG": 46
+      }
+    }
+  },
+  "browser": "Chrome/158.0.8127.88",
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

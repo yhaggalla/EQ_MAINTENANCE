@@ -1,0 +1,98 @@
+== dotnet build (isolated, cached packages)
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.69
+== dotnet test (domain, application, architecture, API integration + disposable LocalDB)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\backend\bin\Cict.EqMaintenance.Application.Tests\debug\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\backend\bin\Cict.EqMaintenance.Application.Tests\debug\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64) passed (1s 393ms)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\backend\bin\Cict.EqMaintenance.Domain.Tests\debug\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\backend\bin\Cict.EqMaintenance.Domain.Tests\debug\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64) passed (1s 704ms)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\backend\bin\Cict.EqMaintenance.Architecture.Tests\debug\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\backend\bin\Cict.EqMaintenance.Architecture.Tests\debug\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64) passed (4s 924ms)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\backend\bin\Cict.EqMaintenance.Api.IntegrationTests\debug\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\backend\bin\Cict.EqMaintenance.Api.IntegrationTests\debug\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) passed (6m 18s 981ms)
+Running tests from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\backend\bin\Cict.EqMaintenance.SharedAuthCompatibility.Tests\debug\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64)
+skipped Cict.EqMaintenance.SharedAuthCompatibility.Tests.LiveIssuerTokenTests.Real_issuer_tokens_against_the_0_2_1_portal_validator
+  EQ_P05_LIVE_TOKENS is not set (only the P05 local run provides real issuer tokens).
+  from F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\backend\bin\Cict.EqMaintenance.SharedAuthCompatibility.Tests\debug\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64)
+F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\backend\bin\Cict.EqMaintenance.SharedAuthCompatibility.Tests\debug\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64) passed (3s 704ms)
+
+Test run summary: Passed!
+  F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\backend\bin\Cict.EqMaintenance.Architecture.Tests\debug\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64) passed (4s 924ms)
+  F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\backend\bin\Cict.EqMaintenance.Application.Tests\debug\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64) passed (1s 393ms)
+  F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\backend\bin\Cict.EqMaintenance.SharedAuthCompatibility.Tests\debug\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64) passed (3s 704ms)
+  F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\backend\bin\Cict.EqMaintenance.Api.IntegrationTests\debug\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) passed (6m 18s 981ms)
+  F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\backend\bin\Cict.EqMaintenance.Domain.Tests\debug\Cict.EqMaintenance.Domain.Tests.dll (net10.0|x64) passed (1s 704ms)
+
+  total: 414
+  failed: 0
+  succeeded: 413
+  skipped: 1
+  duration: 6m 35s 485ms
+== web typecheck
+== web lint
+== web unit tests
+
+ RUN  v5.0.3 F:/CODEX/EQ_MAINTENANCE/src/eq-web
+
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+(node:14796) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  18 passed (18)
+      Tests  208 passed (208)
+   Start at  10:34:10
+   Duration  38.43s (environment 62%, tests 16%, import 14%, transform 8%)
+
+Environment  jsdom was created 18 times · 204.54s total, 62% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+== web build into isolated output
+[36mvite v8.3.3 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 132 modules transformed.
+rendering chunks...
+computing gzip size...
+../../tmp/repair-u2j/webroot/index.html                   0.57 kB │ gzip:   0.33 kB
+../../tmp/repair-u2j/webroot/assets/index-CSSdTcS6.css  134.74 kB │ gzip:  26.78 kB
+../../tmp/repair-u2j/webroot/assets/QcView-CXJRiSa6.js  683.03 kB │ gzip: 174.84 kB
+../../tmp/repair-u2j/webroot/assets/index-C28WUvWq.js   755.55 kB │ gzip: 207.61 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 5.19s[39m
+== web bundle guard (isolated output)
+check-bundle: 5 files scanned in F:\CODEX\EQ_MAINTENANCE\tmp\repair-u2j\webroot, 0 failure(s)
+
+Step                                                                                  Result Seconds
+----                                                                                  ------ -------
+dotnet build (isolated, cached packages)                                              PASS       8.4
+dotnet test (domain, application, architecture, API integration + disposable LocalDB) PASS     397.3
+web typecheck                                                                         PASS      24.7
+web lint                                                                              PASS      34.3
+web unit tests                                                                        PASS      47.7
+web build into isolated output                                                        PASS       6.8
+web bundle guard (isolated output)                                                    PASS       0.1
+
+
+VALIDATION PASSED
+exit=0

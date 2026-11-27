@@ -1,0 +1,17 @@
+PASS Demo seed binds 14 QC and 46 RTG
+PASS qc01-1440: the whole-equipment card lists all 10 registered spare lines
+PASS qc01-1440: reproduced, a spare-line click narrows the card from 10 lines to 1
+PASS qc01-1440: reproduced, a project/special card click selects nothing in 3D
+PASS rtg01-1440: the whole-equipment card lists all 3 registered spare lines
+PASS rtg01-1440: reproduced, a spare-line click narrows the card from 3 lines to 1
+PASS rtg01-1440: reproduced, a project/special card click selects nothing in 3D
+PASS 1440px: no browser console errors
+PASS qc01-390: the whole-equipment card lists all 10 registered spare lines
+PASS qc01-390: reproduced, a spare-line click narrows the card from 10 lines to 1
+PASS qc01-390: reproduced, a project/special card click selects nothing in 3D
+PASS rtg01-390: the whole-equipment card lists all 3 registered spare lines
+PASS rtg01-390: reproduced, a spare-line click narrows the card from 3 lines to 1
+PASS rtg01-390: reproduced, a project/special card click selects nothing in 3D
+PASS 390px: no browser console errors
+PASS Dedicated database and protected store removed
+exit=0

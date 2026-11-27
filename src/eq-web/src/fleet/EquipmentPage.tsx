@@ -11,8 +11,8 @@ import { StatusDialog } from '../jobs/StatusPart';
 import type { SparePartRow, TargetLevel } from '../jobs/types';
 import { Icon, Notice, StatusBadge, fmtInstant } from '../ui/u1';
 import { TypeThumbnail } from './common';
-import { CurrentJobCard, CurrentPanel, SpareFlags, currentJobTarget, type CurrentJob, type SpareFlag } from './CurrentPanel';
-import type { CurrentState, EquipmentData, Hierarchy, Selection, TreeMain, TreePosition, TreeSub } from './types';
+import { CurrentJobCard, CurrentPanel, SpareFlags, currentJobSelection, currentJobTarget, type CurrentJob, type SpareFlag } from './CurrentPanel';
+import type { CurrentState, EquipmentData, Hierarchy, Selection, TreeMain, TreePosition, TreeSub, WorkbookGroup } from './types';
 import { MechanismTree, WorkbookFilter } from './WorkbookTree';
 import { workbookItems, workbookPath } from './workbook';
 
@@ -39,6 +39,30 @@ export function selectionFromUrl(params: URLSearchParams, hierarchy?: Hierarchy)
   const main = params.get('main');
   if (main) return { scope: 'main', targetId: mains.find(m => m.instanceId === main || m.code === main)?.instanceId ?? main };
   return { scope: 'equipment', targetId: null };
+}
+
+/** U2-C13 (D-412): the client-only `card` parameter value for the list scope the right card keeps. */
+export const cardParam = (list: Selection) => (list.scope === 'equipment' || !list.targetId ? 'equipment' : `${list.scope}:${list.targetId}`);
+
+/**
+ * U2-C13 (D-412): the list scope the right card keeps after a click inside it (`card=equipment` or `card=<main|sub|part|group>:<id>`), or
+ * null when the card follows the selection. A value that does not resolve in this equipment's loaded tree is ignored.
+ */
+export function cardScopeFromUrl(params: URLSearchParams, hierarchy?: Hierarchy): Selection | null {
+  const raw = params.get('card');
+  if (!raw) return null;
+  if (raw === 'equipment') return { scope: 'equipment', targetId: null };
+  const m = /^(main|sub|part|group):(.+)$/.exec(raw);
+  if (!m) return null;
+  const list = selectionFromUrl(new URLSearchParams({ [m[1] === 'group' ? 'grp' : m[1]!]: m[2]! }), hierarchy);
+  if (!hierarchy || list.scope === 'equipment') return list.scope === 'equipment' ? null : list;
+  const mains = hierarchy.mains, subs = mains.flatMap(main => main.subs);
+  const groupIds = (groups: WorkbookGroup[]): string[] => groups.flatMap(group => [group.id, ...groupIds(group.groups)]);
+  const known = list.scope === 'main' ? mains.some(main => main.instanceId === list.targetId)
+    : list.scope === 'sub' ? subs.some(sub => sub.instanceId === list.targetId)
+      : list.scope === 'part' ? subs.some(sub => sub.positions.some(p => p.id === list.targetId))
+        : groupIds(hierarchy.workbook ?? []).includes(list.targetId ?? '');
+  return known ? list : null;
 }
 
 function componentPath(hierarchy: Hierarchy | undefined, selection: Selection): ComponentPath | undefined {
@@ -111,14 +135,19 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
     enabled: !!work, retry: false, refetchInterval: interval,
   });
   const selection = selectionFromUrl(params, tree.data);
-  const searchKey = `${selection.scope}|${selection.targetId ?? ''}|${tab}`;
+  // U2-C13 (D-412): the right card's list scope. A click inside the card selects in 3D but keeps the list (`card`); otherwise the list is
+  // the selection (tree, 3D pick, label, breadcrumb, Reset and links from other pages narrow it as before).
+  const held = cardScopeFromUrl(params, tree.data);
+  const list = held && !(held.scope === selection.scope && held.targetId === selection.targetId) ? held : selection;
+  const holding = list !== selection;
+  const searchKey = `${list.scope}|${list.targetId ?? ''}|${tab}`;
   const term = terms[searchKey] ?? '';
   const setTerm = (value: string) => setTerms((all) => ({ ...all, [searchKey]: value }));
-  const scopeQuery = query({ scope: selection.scope, targetId: selection.targetId });
+  const scopeQuery = query({ scope: list.scope, targetId: list.targetId });
   const current = useQuery({
-    queryKey: [...WORK_KEY, 'current', equipmentId, selection.scope, selection.targetId, tab],
+    queryKey: [...WORK_KEY, 'current', equipmentId, list.scope, list.targetId, tab],
     queryFn: ({ signal }) => work!.get<CurrentState>(`/equipment/${equipmentId}/current-state/${tab}${scopeQuery}`, signal),
-    enabled: !!work && (!selection.targetId || !!tree.data || /^[0-9a-f-]{36}$/i.test(selection.targetId)),
+    enabled: !!work && (!params.has('card') || !!tree.data) && (!list.targetId || !!tree.data || /^[0-9a-f-]{36}$/i.test(list.targetId)),
     retry: false, refetchInterval: interval,
   });
   const canJobs = session.access.features.includes('eq.jobs.view');
@@ -127,20 +156,31 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   // Q2 (U1 panel-tabs.js spare): the spare-part count chips sit in the panel head above the search and filter the lines; one choice per selection.
   const [spareFlags, setSpareFlags] = useState<Record<string, SpareFlag>>({});
 
-  const updateParams = (next: URLSearchParams, patch: Record<string, string | null>) => {
+  const updateParams = (next: URLSearchParams, patch: Record<string, string | null>, replace = false) => {
     for (const [key, value] of Object.entries(patch)) {
       if (value) next.set(key, value);
       else next.delete(key);
     }
-    setParams(next);
+    setParams(next, replace ? { replace: true } : undefined);
   };
   const select: Select = (scope, targetId, patch = {}) => {
     const next = new URLSearchParams(params);
-    for (const key of ['main', 'sub', 'part', 'grp', 'container', 'panel', 'focus']) next.delete(key);
+    for (const key of ['main', 'sub', 'part', 'grp', 'container', 'panel', 'focus', 'card']) next.delete(key);
     if (scope !== 'equipment' && targetId) next.set(scope === 'group' ? 'grp' : scope, targetId);
     updateParams(next, patch);
   };
-  const setView = (patch: Record<string, string | null>) => updateParams(new URLSearchParams(params), patch);
+  // U2-C13 (D-412): a spare line or a project/special-job card clicked inside the right card selects its part (or the job's sub or main) in
+  // 3D and reveals it like an opened spare (focus=part, D-409), but the card keeps its list, tab, search, filters, open line and scroll.
+  const selectFromCard = (target: Selection) => {
+    if (target.scope === selection.scope && target.targetId === selection.targetId) return;
+    const narrowed = target.scope === list.scope && target.targetId === list.targetId;
+    select(target.scope, target.targetId, { focus: 'part', panel: params.get('panel'), card: narrowed ? null : cardParam(list) });
+  };
+  // Without WebGL there is nothing to frame: a card click then only opens its line (QcView reports the capability).
+  const [webgl, setWebgl] = useState(true);
+  // D-414: the viewer's automatic adjustment of a selection just made (Technical for a hidden part or group, leaving an unrelated isolation)
+  // replaces that selection's history entry, so Back returns to the previous selection instead of re-triggering the adjustment.
+  const setView = (patch: Record<string, string | null>, options?: { replace?: boolean }) => updateParams(new URLSearchParams(params), patch, options?.replace);
   const viewMode = params.get('mode') === 'technical' || params.get('area') ? 'technical' : 'overall';
   // U2-C11 (D-410): the viewer's Reset returns the whole page to the whole equipment: no selection, area, isolation or focus, Key parts
   // labels (in the viewer), initial tree folds and filter, spare history closed. The active tab, Overall/Technical and Flat/3D are kept.
@@ -158,35 +198,44 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
 
   const e = detail.data;
   const data = current.data;
-  const valid = data?.equipmentId === equipmentId && data.scope === selection.scope && data.targetId === selection.targetId && data.tab === tab;
+  const valid = data?.equipmentId === equipmentId && data.scope === list.scope && data.targetId === list.targetId && data.tab === tab;
+  // The breadcrumb, tree and 3D view follow the selection; the right card (its head, list, Jobs link and "Add ... here") follows its list.
   const path = componentPath(tree.data, selection);
   const workbook = tree.data?.workbook;
   const groupPath = workbook ? workbookPath(workbook, selection) : [];
   const group = groupPath.at(-1);
   const partName = group?.items.find(item => item.positionId === selection.targetId)?.name ?? path?.p?.displayName;
+  const listPath = holding ? componentPath(tree.data, list) : path;
+  const listGroup = holding ? (workbook ? workbookPath(workbook, list) : []).at(-1) : group;
+  const listPartName = holding ? listGroup?.items.find(item => item.positionId === list.targetId)?.name ?? listPath?.p?.displayName : partName;
   const writer = canWrite && e.lifecycle === 'active';
-  const jobScope = selection.scope === 'group' ? 'equipment' : selection.scope;
+  const jobScope = list.scope === 'group' ? 'equipment' : list.scope;
   const hasViewer = (e.type === 'QC' || e.type === 'RTG') && e.scene.available;
   // U2-C07 (D-400): only a bound RTG has the Flat view; the QC keeps U1-C89 (a saved Flat link opens 3D).
   const flat = e.type === 'RTG' && hasViewer && params.get('view') === 'flat';
   const selectPart = (id: string) => select('part', id);
+  const cardSelects = hasViewer && webgl;
   const managementOnly = session.roles.length > 0 && session.roles.every((r) => r === 'eq-maintenance:management');
-  const scopeTitle = selection.scope === 'equipment' ? e.code : (partName ?? group?.name ?? (selection.scope === 'sub' ? `${path?.s?.code ?? ''} ${path?.s?.name ?? ''}` : `${path?.m.code ?? ''} ${path?.m.name ?? ''}`).trim()) || e.code;
-  const eyebrow = selection.scope === 'part' ? 'Part position' : selection.scope === 'group' ? 'Assembly' : selection.scope === 'sub' ? 'Submechanism' : selection.scope === 'main' ? 'Main mechanism' : params.get('container') ? 'Physical area' : 'Equipment';
+  const scopeTitle = list.scope === 'equipment' ? e.code : (listPartName ?? listGroup?.name ?? (list.scope === 'sub' ? `${listPath?.s?.code ?? ''} ${listPath?.s?.name ?? ''}` : `${listPath?.m.code ?? ''} ${listPath?.m.name ?? ''}`).trim()) || e.code;
+  const eyebrow = list.scope === 'part' ? 'Part position' : list.scope === 'group' ? 'Assembly' : list.scope === 'sub' ? 'Submechanism' : list.scope === 'main' ? 'Main mechanism' : params.get('container') ? 'Physical area' : 'Equipment';
   const historyRow = spareHistory && (data?.rows ?? []).find((r) => r.position.id === spareHistory.position.id) ? spareHistory : null;
   const statusItem = { equipment: { id: e.id, code: e.code, name: e.name, type: e.type }, status: { ...e.status, relatedJob: null, changedBy: null, source: 'manual' as const }, isolated: e.status.current === 'isolated' };
-  const addJobPrefill: Target | null = path && jobScope !== 'equipment' ? { level: jobScope, main: path.m.instanceId, sub: jobScope !== 'main' ? path.s?.instanceId ?? '' : '', part: jobScope === 'part' ? path.p?.id ?? '' : '' } : null;
+  const addJobPrefill: Target | null = listPath && jobScope !== 'equipment' ? { level: jobScope, main: listPath.m.instanceId, sub: jobScope !== 'main' ? listPath.s?.instanceId ?? '' : '', part: jobScope === 'part' ? listPath.p?.id ?? '' : '' } : null;
   const searchLabel = panel === 'spareParts' ? 'Search spare parts' : panel === 'technical' ? 'Search technical data' : 'Search projects/special';
-  const flagKey = `${selection.scope}|${selection.targetId ?? ''}`;
+  const flagKey = `${list.scope}|${list.targetId ?? ''}`;
   const spareRows = panel === 'spareParts' && valid && data.tab === 'spare-parts' ? data.rows : undefined;
   const spareFlag = spareFlags[flagKey] ?? 'all';
   const jobTarget = (j: CurrentJob) => currentJobTarget(j, e.code, tree.data);
+  const jobSelection = (j: CurrentJob) => currentJobSelection(j, tree.data);
+  // focus=part (client-only, D-409/D-412): the selected item is revealed as an opened spare is (Technical for internals, an unrelated
+  // isolation left); a card click sets it for a part and also for a job card's sub or main.
+  const focusPart = (selection.scope === 'part' || selection.scope === 'sub' || selection.scope === 'main') && params.get('focus') === 'part';
 
   const viewer = hasViewer ? (
     <Suspense fallback={<p className="small muted" role="status">Loading the {e.type} view… The tree and records remain available.</p>}>
       <QcView equipment={e} hierarchy={tree.data} selection={selection} mode={viewMode} flat={flat} excelOnly={excelOnly}
-        area={params.get('area')} container={params.get('container')} focusPart={selection.scope === 'part' && params.get('focus') === 'part'}
-        onSelect={select} onView={setView} onReset={resetView} />
+        area={params.get('area')} container={params.get('container')} focusPart={focusPart}
+        onSelect={select} onView={setView} onReset={resetView} onWebgl={setWebgl} />
     </Suspense>
   ) : e.type !== 'QC' && e.type !== 'RTG' ? (
     <section className="panel viewport record-view" aria-label="Model area">
@@ -271,9 +320,10 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
           {e.type !== 'QC' ? <RecordsSummary equipmentId={e.id} code={e.code} canJobs={canJobs} interval={interval} jobTarget={jobTarget} /> : null}
         </div>
         <div className={`scrim${detailsOpen || treeOpen ? ' on' : ''}`} aria-hidden="true" onClick={() => { if (detailsOpen) closeDetails(); else closeMechanisms(); }} />
-        <aside id="equipment-details" className={`panel side-panel current-panel${detailsOpen ? ' open' : ''}`} aria-label="Current state of the selection" data-tab={panel}>
+        <aside id="equipment-details" className={`panel side-panel current-panel${detailsOpen ? ' open' : ''}`} aria-label="Current state of the selection" data-tab={panel}
+          data-card-scope={list.scope} data-card-target-id={list.targetId ?? ''} data-card-held={holding || undefined}>
           <div className="sp-head">
-            <div className={`scope-context row between${selection.scope === 'equipment' ? ' whole-equipment' : ''}`}><div><p className="eyebrow">{eyebrow}</p><h2>{scopeTitle}</h2></div>
+            <div className={`scope-context row between${list.scope === 'equipment' ? ' whole-equipment' : ''}`}><div><p className="eyebrow">{eyebrow}</p><h2>{scopeTitle}</h2></div>
               <button ref={detailsClose} type="button" className="btn-sm drawer-btns" aria-label="Close details" onClick={closeDetails}><Icon name="x" /></button></div>
             <div className="tabs three current-tabs" role="tablist" aria-label="Current state of the selection">
               {panelTabs.map(([value, label]) => (
@@ -291,10 +341,11 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
           </div>
           <div className="sp-body" id="current-state" role="tabpanel" aria-labelledby={`tab-${panel}`}>
             {current.isError && !valid ? <ErrorState error={current.error} onRetry={() => void current.refetch()} />
-              : valid ? <CurrentPanel key={`${selection.scope}:${selection.targetId}:${tab}`} data={data} term={term} spareFlag={spareFlag} canJobs={canJobs} canWrite={writer} managementOnly={managementOnly} today={session.businessDate}
-                jobsLink={() => historyLink(equipmentId, jobScope, selection.targetId)}
+              : valid ? <CurrentPanel key={`${list.scope}:${list.targetId}:${tab}`} resetSignal={treeReset} data={data} term={term} spareFlag={spareFlag} canJobs={canJobs} canWrite={writer} managementOnly={managementOnly} today={session.businessDate}
+                jobsLink={() => historyLink(equipmentId, jobScope, list.targetId)}
                 onPart={selectPart} onAddJob={writer && canJobs && jobScope !== 'equipment' ? () => setDialog('jobHere') : null}
-                onSelectSpare={hasViewer ? (id) => select('part', id, { focus: 'part' }) : undefined}
+                onSelectSpare={cardSelects ? (id) => selectFromCard({ scope: 'part', targetId: id }) : undefined}
+                onSelectJob={cardSelects ? selectFromCard : undefined} jobSelection={jobSelection} picked={holding ? selection : null}
                 onHistory={(row) => setSpareHistory(spareHistory?.position.id === row.position.id ? null : row)} historyOpen={historyRow?.position.id ?? null} jobTarget={jobTarget} />
               : <LoadingState label="Loading current selection" />}
           </div>

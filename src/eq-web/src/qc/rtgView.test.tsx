@@ -185,9 +185,12 @@ describe('U2-C10 / U2-C11 viewer selection', () => {
     expect(recorded.fit).toHaveLength(before.fits);
     expect(recorded.resets).toBe(before.resets);
     expect(recorded.selection.at(-1)).toEqual({ keys: [], container: null, isolate: null });
-    // The part's own panel then loads (a re-render that re-applies the selection effect); the records-only notice stays.
+    // U2-C13 (D-412): the line opens in place and the card keeps its whole-equipment list. A later re-render of the page (here a panel
+    // search keystroke, which re-applies the selection effect) keeps the records-only notice.
     const passes = recorded.selection.length;
     await waitFor(() => expect(screen.getByRole('button', { name: /Records-only tyre set/ }).getAttribute('aria-expanded')).toBe('true'));
+    expect(screen.getByRole('button', { name: /Left front outer tyre/ })).toBeTruthy();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search spare parts' }), { target: { value: 'tyre' } });
     await waitFor(() => expect(recorded.selection.length).toBeGreaterThan(passes));
     expect(screen.getByText(/no visual binding in this model/)).toBeTruthy();
     expect(recorded.fit).toHaveLength(before.fits);

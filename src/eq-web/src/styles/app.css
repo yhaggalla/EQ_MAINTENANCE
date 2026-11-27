@@ -103,3 +103,14 @@
 .unified-qc.no-webgl .unified-qc-stage { height: 130px; }
 
 @media (max-width: 480px) { .fac-update-grid { grid-template-columns: 1fr; } }
+
+/* U2-C13 (D-412): a spare line or job card clicked inside the right card is marked as the 3D selection in place, in the U1 equipment-page
+   selection colour (the selected tree item's pale gold, prototype equipment-dashboard.css) with a gold edge; the list itself does not change. */
+.equipment-page .side-panel .sp-lines > .sp-row.is-selected { --sp-hover: #fcefc2; background: #fff6d6; box-shadow: inset 3px 0 var(--gold-500); }
+.equipment-page .side-panel .sp-lines > .sp-row.is-selected .sp-line-name { font-weight: 700; }
+.equipment-page .side-panel .tl > .eq-current-card.is-selectable { cursor: pointer; }
+.equipment-page .side-panel .tl > .eq-current-card.is-selected { margin-inline: -8px; padding-inline: 10px; border-radius: 6px; background: #fff6d6; box-shadow: inset 3px 0 var(--gold-500); }
+.equipment-page .side-panel .eq-current-card.is-selected .current-job-title { font-weight: 700; }
+.equipment-page .current-job-meta .current-job-pick { display: inline; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 3px; background: none; box-shadow: none; color: inherit; font: inherit; line-height: inherit; text-align: left; cursor: pointer; }
+.equipment-page .current-job-meta .current-job-pick:hover, .equipment-page .side-panel .eq-current-card.is-selectable:hover .current-job-pick { background: none; text-decoration: underline; text-underline-offset: 3px; }
+.equipment-page .current-job-meta .current-job-pick:focus-visible { outline: 2px solid var(--navy-700); outline-offset: 2px; }

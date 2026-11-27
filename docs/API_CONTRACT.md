@@ -1,6 +1,6 @@
 # API contract
 
-U2-C09..C12 (D-408–D-411) do not change the API. The equipment page's `focus=part` is a client route hint (not an API filter); scope and target IDs still use existing current-state APIs, and focus/Reset do not write data. The same registered manifest, asset and checksum checks apply.
+U2-C13 (D-412, D-413) does not change the API: the equipment page's `card` parameter is client-only and the card keeps using the existing current-state reads for its list scope. U2-C09..C12 (D-408–D-411) do not change the API. The equipment page's `focus=part` is a client route hint (not an API filter); scope and target IDs still use existing current-state APIs, and focus/Reset do not write data. The same registered manifest, asset and checksum checks apply.
 
 ## Engineering approvals (U2-C06)
 

@@ -1,0 +1,98 @@
+PASS Demo seed binds 14 QC and 46 RTG
+PASS qc01-1440 overall: overview labels render without page overflow
+PASS qc01-1440 overall: every displayed overview label is anchored on its own area geometry
+PASS qc01-1440 overall: the M House label sits on container.machinery-house by screen position (anchor inside its projected box, label 6 px from it)
+PASS qc01-1440 overall: QC keeps its quay/sea context, no RTG yard
+PASS qc01-1440 technical: overview labels render without page overflow
+PASS qc01-1440 technical: every displayed overview label is anchored on its own area geometry
+PASS qc01-1440 technical: the M House label sits on container.machinery-house by screen position (anchor inside its projected box, label 6 px from it)
+PASS qc01-1440 technical: QC keeps its quay/sea context, no RTG yard
+PASS qc01-1440: equipment spare-line click selects and frames the part close up
+PASS qc01-1440: the clicked spare line opens its current record
+PASS qc01-1440: Reset clears the selected spare, restores Key parts and the whole-equipment view
+PASS qc01-1440 Technical: spare-line fit
+PASS qc01-1440 Technical: Reset after the spare keeps Technical
+PASS qc01-1440 Technical: tree fit of the same part
+PASS qc01-1440: the spare-line close view equals the mechanism-tree close view
+PASS qc01-1440 Technical: Reset after the tree selection
+PASS qc01-1440: a No visual spare opens its record without moving the camera
+PASS qc01-1440: clicking the M House (Machinery House) label selects its area
+PASS qc01-1440: Reset after a label click clears the selection and returns to the whole equipment
+PASS qc01-1440: a 3D pick selects a part
+PASS qc01-1440: Reset after a 3D pick clears it
+PASS qc01-1440: area isolation is active before Reset
+PASS qc01-1440: Reset clears the isolation, keeps Technical and the Technical tab
+PASS qc01-1440: spare-register link opens the equipment and frames the same part
+PASS rtg01-1440 overall: overview labels render without page overflow
+PASS rtg01-1440 overall: every displayed overview label is anchored on its own area geometry
+PASS rtg01-1440 overall: the 04 Gantry label sits on container.bogie.right.front by screen position (anchor inside its projected box, label 6 px from it)
+PASS rtg01-1440 technical: overview labels render without page overflow
+PASS rtg01-1440 technical: every displayed overview label is anchored on its own area geometry
+PASS rtg01-1440 technical: the 04 Gantry label sits on container.bogie.right.front by screen position (anchor inside its projected box, label 6 px from it)
+PASS rtg01-1440 3D: all eight tyres stand on the yard (contact within 1 mm, inside its extent)
+PASS rtg01-1440 3D: a downward orbit stops at the horizon (camera not below its target) and the tyres still stand on the yard
+PASS rtg01-1440 Flat: all eight tyres stand on the yard
+PASS rtg01-1440 Flat: clicking the 04 Gantry label selects its mechanism
+PASS rtg01-1440 Flat: Reset clears the label selection and keeps Flat, Technical and the Technical tab
+PASS rtg01-1440: equipment spare-line click selects and frames the part close up
+PASS rtg01-1440: the clicked spare line opens its current record
+PASS rtg01-1440: Reset clears the selected spare, restores Key parts and the whole-equipment view
+PASS rtg01-1440 Technical: spare-line fit
+PASS rtg01-1440 Technical: Reset after the spare keeps Technical
+PASS rtg01-1440 Technical: tree fit of the same part
+PASS rtg01-1440: the spare-line close view equals the mechanism-tree close view
+PASS rtg01-1440 Technical: Reset after the tree selection
+PASS rtg01-1440: a No visual spare opens its record without moving the camera
+PASS rtg01-1440: clicking the 04 Gantry label selects its area
+PASS rtg01-1440: Reset after a label click clears the selection and returns to the whole equipment
+PASS rtg01-1440: a 3D pick selects a part
+PASS rtg01-1440: Reset after a 3D pick clears it
+PASS rtg01-1440: area isolation is active before Reset
+PASS rtg01-1440: Reset clears the isolation, keeps Technical and the Technical tab
+PASS rtg01-1440: spare-register link opens the equipment and frames the same part
+PASS 1440px: no browser console errors
+PASS qc01-390 overall: overview labels render without page overflow
+PASS qc01-390 overall: every displayed overview label is anchored on its own area geometry
+PASS qc01-390 overall: the M House label sits on container.machinery-house by screen position (anchor inside its projected box, label 6 px from it)
+PASS qc01-390 overall: QC keeps its quay/sea context, no RTG yard
+PASS qc01-390 technical: overview labels render without page overflow
+PASS qc01-390 technical: every displayed overview label is anchored on its own area geometry
+PASS qc01-390 technical: the M House label sits on container.machinery-house by screen position (anchor inside its projected box, label 6 px from it)
+PASS qc01-390 technical: QC keeps its quay/sea context, no RTG yard
+PASS qc01-390: equipment spare-line click selects and frames the part close up
+PASS qc01-390: the clicked spare line opens its current record
+PASS qc01-390: Reset clears the selected spare, restores Key parts and the whole-equipment view
+PASS qc01-390: a No visual spare opens its record without moving the camera
+PASS qc01-390: clicking the M House (Machinery House) label selects its area
+PASS qc01-390: Reset after a label click clears the selection and returns to the whole equipment
+PASS qc01-390: a 3D pick selects a part
+PASS qc01-390: Reset after a 3D pick clears it
+PASS qc01-390: area isolation is active before Reset
+PASS qc01-390: Reset clears the isolation, keeps Technical and the Technical tab
+PASS rtg01-390 overall: overview labels render without page overflow
+PASS rtg01-390 overall: every displayed overview label is anchored on its own area geometry
+PASS rtg01-390 overall: the 04 Gantry label sits on container.bogie.right.front by screen position (anchor inside its projected box, label 6 px from it)
+PASS rtg01-390 technical: overview labels render without page overflow
+PASS rtg01-390 technical: every displayed overview label is anchored on its own area geometry
+PASS rtg01-390 technical: the 04 Gantry label sits on container.bogie.right.front by screen position (anchor inside its projected box, label 6 px from it)
+PASS rtg01-390 3D: all eight tyres stand on the yard (contact within 1 mm, inside its extent)
+PASS rtg01-390 3D: a downward orbit stops at the horizon (camera not below its target) and the tyres still stand on the yard
+PASS rtg01-390 Flat: all eight tyres stand on the yard
+PASS rtg01-390 Flat: clicking the 04 Gantry label selects its mechanism
+PASS rtg01-390 Flat: Reset clears the label selection and keeps Flat, Technical and the Technical tab
+PASS rtg01-390: equipment spare-line click selects and frames the part close up
+PASS rtg01-390: the clicked spare line opens its current record
+PASS rtg01-390: Reset clears the selected spare, restores Key parts and the whole-equipment view
+PASS rtg01-390: a No visual spare opens its record without moving the camera
+PASS rtg01-390: clicking the 04 Gantry label selects its area
+PASS rtg01-390: Reset after a label click clears the selection and returns to the whole equipment
+PASS rtg01-390: a 3D pick selects a part
+PASS rtg01-390: Reset after a 3D pick clears it
+PASS rtg01-390: area isolation is active before Reset
+PASS rtg01-390: Reset clears the isolation, keeps Technical and the Technical tab
+PASS 390px: no browser console errors
+PASS QC01: a job replacement-line link reveals the Technical-only part and frames it
+PASS QC01: the job link switched the view to Technical
+PASS Job link: no browser console errors
+PASS Dedicated database and protected store removed
+exit=0

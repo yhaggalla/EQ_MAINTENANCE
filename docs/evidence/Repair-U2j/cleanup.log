@@ -1,0 +1,10 @@
+Repair-U2j cleanup 2026-11-27 (Asia/Colombo)
+Task LocalDB instances: EqU2jCard (validation, card walkthrough before/after, P10, scenes) and EqU2iByU2j (Repair-U2i viewer regression; that script requires an EqU2i* name).
+Databases before deletion: EqU2jCard total=4 user=0; EqU2iByU2j total=4 user=0 (the harnesses and integration tests dropped every EqMaintenanceDisposable_* task database).
+LocalDB instance "EqU2jCard" stopped and deleted. LocalDB instance "EqU2iByU2j" stopped and deleted.
+Instances now: EqU2ParityRpt, EqU2RepairCodex, MSSQLLocalDB, ProjectsV13 (none created by this run).
+Task storage folders in %TEMP% (eq-p10-*/eq-p11-*): none from this run. One older folder, eq-p11-u2bprb-storage-20261124114710 (Repair-U2b, 24 Nov), was left untouched.
+Task ports 5416/5417/5471/5472/5951/5952/5961/5962 and Chrome debug ports: not listening.
+User preview: 5174 (PID 9688), 5180 (PID 25220), 5310 (PID 27560) still listening with the same PIDs as at the start; not touched.
+Isolated outputs kept for the orchestrator and the independent check (gitignored): tmp/repair-u2j/{backend,webroot,before,p10,scenes,u2i-viewer} (449 MB).
+src/Cict.EqMaintenance.Api bin/obj/wwwroot, EqMaintenanceDisposable_Local and its storage: not touched.

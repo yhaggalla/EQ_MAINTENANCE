@@ -4,8 +4,10 @@ import { DrawingList, KIND_TEXT } from '../files/FileViews';
 import { AddSparePart, RowPanel } from '../jobs/SparePartsPart';
 import type { SparePartRow } from '../jobs/types';
 import { Icon, fmtDate, plural } from '../ui/u1';
-import type { CurrentState, Hierarchy } from './types';
+import type { CurrentState, Hierarchy, Selection } from './types';
 import { matchesSearch } from './workbook';
+
+const sameSelection = (a: Selection | null | undefined, b: Selection | null | undefined) => !!a && !!b && a.scope === b.scope && a.targetId === b.targetId;
 
 const RANK: Record<string, number> = { overdue: 0, dueSoon: 1 };
 /** Status word and class of one register row: the flag first, then whether a due date can be predicted at all (U1-C78). */
@@ -62,16 +64,38 @@ export function currentJobTarget(j: CurrentJob, equipmentCode: string, hierarchy
   return [`${main.name} (${main.code})`, sub && t.level !== 'main' ? `${sub.name} (${sub.code})` : null, part && t.level === 'part' ? part.displayName : null].filter(Boolean).join(' / ');
 }
 
-/** One compact current-state job card (U1 prototype panel-tabs.js jobMini, current view): title (job number in its tooltip), status, kind and target, date. */
-export function CurrentJobCard({ job: j, canJobs, target }: { job: CurrentJob; canJobs: boolean; target?: string | null }) {
+/**
+ * U2-C13 (D-412): the 3D selection a current-state job card shows: its main, sub or part on this equipment's tree. Whole-equipment and
+ * fleet-wide jobs, and targets not in the loaded tree, have nothing to frame (null).
+ */
+export function currentJobSelection(j: CurrentJob, hierarchy: Hierarchy | undefined): Selection | null {
+  const t = j.target; if (j.equipmentTypeCode || !t || t.level === 'equipment') return null;
+  const main = hierarchy?.mains.find((m) => m.instanceId === t.mainInstanceId); if (!main) return null;
+  if (t.level === 'main') return { scope: 'main', targetId: main.instanceId };
+  const sub = main.subs.find((s) => s.instanceId === t.subInstanceId); if (!sub) return null;
+  if (t.level === 'sub') return { scope: 'sub', targetId: sub.instanceId };
+  const part = t.level === 'part' ? sub.positions.find((p) => p.id === t.partPositionId) : undefined;
+  return part ? { scope: 'part', targetId: part.id } : null;
+}
+
+/**
+ * One compact current-state job card (U1 prototype panel-tabs.js jobMini, current view): title (job number in its tooltip), status, kind and
+ * target, date. U2-C13 (D-412): with onSelect, the card shows its target in the 3D view (a click anywhere on the card except the title link,
+ * or the target line as a button for the keyboard); selected marks the card whose target is the current 3D selection.
+ */
+export function CurrentJobCard({ job: j, canJobs, target, onSelect, selected = false }: { job: CurrentJob; canJobs: boolean; target?: string | null; onSelect?: () => void; selected?: boolean }) {
   const state = j.workStatus === 'completed' ? 'Completed' : j.workStatus === 'current' ? 'Current' : 'Pending';
+  const meta = <><span className="current-job-kind">{KIND[j.kind] ?? j.kind}</span> · {target ?? j.number}</>;
   return (
-    <li className="eq-current-card" data-current-job={j.workStatus} data-panel-search-item="" aria-label={`${j.number} ${j.title}`}>
+    <li className={`eq-current-card${onSelect ? ' is-selectable' : ''}${selected ? ' is-selected' : ''}`} data-current-job={j.workStatus} data-job-id={j.id} data-panel-search-item="" aria-label={`${j.number} ${j.title}`}
+      onClick={onSelect ? (ev) => { if (!(ev.target as HTMLElement).closest('a, button')) onSelect(); } : undefined}>
       <div className="current-job-head">
         {canJobs ? <Link className="current-job-title" to={`/eq/jobs/special/${j.id}`} title={`${j.number} · Open job details`}>{j.title}</Link> : <strong className="current-job-title" title={j.number}>{j.title}</strong>}
         <span className={`current-job-status ${j.workStatus === 'completed' ? 'completed' : j.workStatus === 'current' ? 'current' : 'open'}`}><span className="sp-dot" aria-hidden="true" />{state}</span>
       </div>
-      <p className="current-job-meta" title={target ?? undefined}><span className="current-job-kind">{KIND[j.kind] ?? j.kind}</span> · {target ?? j.number}</p>
+      <p className="current-job-meta" title={target ?? undefined}>
+        {onSelect ? <button type="button" className="current-job-pick" aria-current={selected || undefined} title="Show this job's target in the 3D view" onClick={onSelect}>{meta}</button> : meta}
+      </p>
       <p className="current-job-date"><Icon name="clock" />{j.workStatus === 'completed' ? `Completed ${fmtDate(j.completedOn)}` : j.plannedOn ? `Planned ${fmtDate(j.plannedOn)}` : 'No planned date'}</p>
     </li>
   );
@@ -81,11 +105,14 @@ export function CurrentJobCard({ job: j, canJobs, target }: { job: CurrentJob; c
  * Current state of the selection in the U1-approved crane-view panel (U1-C19/C23/C35/C37/C39/C69/C78; U2-C01): one line per spare part
  * opening to its full record with Update condition and History, compact special-job cards with All / Open / Completed filters, and the
  * technical summary. The panel search (term) filters the rendered selection only.
+ * U2-C13 (D-412): onSelectSpare / onSelectJob show a clicked line's part (or a job's target) in the 3D view while this list stays as it is;
+ * picked is that 3D selection while the card keeps a wider list, and marks its line(s) in place. A new resetSignal (the viewer's Reset,
+ * D-410) folds the open spare line.
  */
-export function CurrentPanel({ data, term, spareFlag = 'all', canJobs, canWrite, managementOnly, today, jobsLink, onPart, onSelectSpare, onAddJob, onHistory, historyOpen, jobTarget }: {
+export function CurrentPanel({ data, term, spareFlag = 'all', canJobs, canWrite, managementOnly, today, jobsLink, onPart, onSelectSpare, onSelectJob, jobSelection, picked = null, resetSignal = 0, onAddJob, onHistory, historyOpen, jobTarget }: {
   data: CurrentState; term: string; spareFlag?: SpareFlag; canJobs: boolean; canWrite: boolean; managementOnly: boolean; today: string; jobTarget?: (job: CurrentJob) => string | null;
   jobsLink: (tab: 'spare-parts' | 'special') => string; onPart: (id: string) => void; onAddJob: (() => void) | null;
-  onSelectSpare?: (id: string) => void;
+  onSelectSpare?: (id: string) => void; onSelectJob?: (target: Selection) => void; jobSelection?: (job: CurrentJob) => Selection | null; picked?: Selection | null; resetSignal?: number;
   onHistory: (row: SparePartRow) => void; historyOpen: string | null;
 }) {
   const searching = !!term.trim();
@@ -94,9 +121,9 @@ export function CurrentPanel({ data, term, spareFlag = 'all', canJobs, canWrite,
     ? <Link className="btn btn-sm" to={jobsLink(tab)}><Icon name="ext" />{data.scope === 'group' ? 'Open equipment in Jobs' : 'Open in Jobs'}</Link>
     : <p className="small muted" style={{ margin: 0 }}>The EQ Jobs tab is not available for your role, so earlier work and job records are not shown.</p>;
 
-  if (data.tab === 'spare-parts') return <SparePanel data={data} term={term} flag={spareFlag} canJobs={canJobs} canWrite={canWrite} today={today} footer={openInJobs('spare-parts')} onSelectSpare={onSelectSpare} onHistory={onHistory} historyOpen={historyOpen} noMatches={noMatches} />;
+  if (data.tab === 'spare-parts') return <SparePanel data={data} term={term} flag={spareFlag} canJobs={canJobs} canWrite={canWrite} today={today} footer={openInJobs('spare-parts')} onSelectSpare={onSelectSpare} picked={picked} resetSignal={resetSignal} onHistory={onHistory} historyOpen={historyOpen} noMatches={noMatches} />;
 
-  if (data.tab === 'special') return <SpecialPanel data={data} term={term} canJobs={canJobs} managementOnly={managementOnly} jobsLink={jobsLink('special')} onAddJob={onAddJob} noMatches={noMatches} jobTarget={jobTarget} />;
+  if (data.tab === 'special') return <SpecialPanel data={data} term={term} canJobs={canJobs} managementOnly={managementOnly} jobsLink={jobsLink('special')} onAddJob={onAddJob} noMatches={noMatches} jobTarget={jobTarget} onSelectJob={onSelectJob} jobSelection={jobSelection} picked={picked} />;
 
   const attributes = data.attributes ? [
     ['Commissioned', data.attributes.commissionedOn ? fmtDate(data.attributes.commissionedOn) : 'Unknown'],
@@ -148,13 +175,24 @@ export function CurrentPanel({ data, term, spareFlag = 'all', canJobs, canWrite,
   );
 }
 
-function SparePanel({ data, term, flag, canJobs, canWrite, today, footer, onSelectSpare, onHistory, historyOpen, noMatches }: {
+function SparePanel({ data, term, flag, canJobs, canWrite, today, footer, onSelectSpare, picked, resetSignal, onHistory, historyOpen, noMatches }: {
   data: CurrentState; term: string; flag: SpareFlag; canJobs: boolean; canWrite: boolean; today: string; footer: ReactNode; onHistory: (row: SparePartRow) => void; historyOpen: string | null; noMatches: ReactNode;
-  onSelectSpare?: (id: string) => void;
+  onSelectSpare?: (id: string) => void; picked: Selection | null; resetSignal: number;
 }) {
   const all = [...(data.rows ?? [])].map((r, i) => [r, i] as const).sort((a, b) => (RANK[a[0].flag ?? ''] ?? 2) - (RANK[b[0].flag ?? ''] ?? 2) || a[1] - b[1]).map(([r]) => r);
   const selectedPart = data.scope === 'part' ? data.targetId : null;
-  const [openPos, setOpenPos] = useState<string>(() => historyOpen ?? (all.some((r) => r.position.id === selectedPart) ? selectedPart! : ''));
+  // U2-C13 (D-412): the part selected in 3D from a line of this list (the list itself stays); its line is marked and opens in place.
+  const pickedPart = picked?.scope === 'part' ? picked.targetId : null;
+  const listed = (id: string | null) => !!id && all.some((r) => r.position.id === id);
+  // One line is open at a time (U1-C78). When the pick moves (another line, Back or Forward) the newly picked line opens, so the open line
+  // follows the URL without remounting the list; folding and unfolding in between is the user's.
+  const [openPos, setOpenPos] = useState<string>(() => historyOpen ?? (listed(pickedPart ?? selectedPart) ? (pickedPart ?? selectedPart)! : ''));
+  const [seen, setSeen] = useState({ pick: pickedPart, reset: resetSignal });
+  if (seen.pick !== pickedPart || seen.reset !== resetSignal) {
+    setSeen({ pick: pickedPart, reset: resetSignal });
+    if (seen.reset !== resetSignal) setOpenPos(''); // Reset (D-410) returns the card to its folded whole-equipment list
+    else if (listed(pickedPart)) setOpenPos(pickedPart!);
+  }
   const [updating, setUpdating] = useState<SparePartRow | null>(null);
   const [adding, setAdding] = useState(false);
   const activeFlag = activeSpareFlag(all, flag);
@@ -174,13 +212,16 @@ function SparePanel({ data, term, flag, canJobs, canWrite, today, footer, onSele
                 const d = r.nextPredictedReplacement ? days(today, r.nextPredictedReplacement) : null;
                 const showHistory = canJobs && r.condition === 'replaced';
                 const label = spareLineName(r.position.displayName);
+                const marked = pickedPart === r.position.id;
                 return (
-                  <li key={r.position.id} className={`sp-row current-spare${RANK[r.flag ?? ''] != null ? ' sp-attention' : ''}${open ? ' is-open' : ''}`} data-pos={r.position.id} data-flag={r.flag ?? 'none'} data-panel-search-item="">
-                    {/* U2-C10 (D-409): with a 3D view, opening a line selects that part (as the tree does) so the view frames it; the
-                        part's own panel then opens this line. A line of the part already selected just folds and unfolds. */}
-                    <button type="button" className="sp-line" aria-expanded={open} aria-controls={id} onClick={() => {
-                      if (!open && onSelectSpare && selectedPart !== r.position.id) onSelectSpare(r.position.id);
-                      else setOpenPos(open ? '' : r.position.id);
+                  <li key={r.position.id} className={`sp-row current-spare${RANK[r.flag ?? ''] != null ? ' sp-attention' : ''}${open ? ' is-open' : ''}${marked ? ' is-selected' : ''}`} data-pos={r.position.id} data-flag={r.flag ?? 'none'} data-panel-search-item="">
+                    {/* U2-C10 (D-409) / U2-C13 (D-412): with a 3D view, opening a line also selects its part so the view frames it like the
+                        tree; the list, its search, filter and scroll stay, and this line opens in place. A line of the part already selected
+                        just folds and unfolds. */}
+                    <button type="button" className="sp-line" aria-expanded={open} aria-controls={id} aria-current={marked || undefined} onClick={() => {
+                      if (open) { setOpenPos(''); return; }
+                      setOpenPos(r.position.id);
+                      if (onSelectSpare && (pickedPart ?? selectedPart) !== r.position.id) onSelectSpare(r.position.id);
                     }}>
                       {label.path ? <span className="sp-line-label"><strong className="sp-line-name">{label.name}</strong><span className="sp-line-path"> {label.path}</span></span> : <strong className="sp-line-name">{label.name}</strong>}
                       <span className={`sp-state ${cls}`}><span className="sp-dot" aria-hidden="true" />{word}</span>
@@ -225,8 +266,9 @@ function SparePanel({ data, term, flag, canJobs, canWrite, today, footer, onSele
   );
 }
 
-function SpecialPanel({ data, term, canJobs, managementOnly, jobsLink, onAddJob, noMatches, jobTarget }: {
+function SpecialPanel({ data, term, canJobs, managementOnly, jobsLink, onAddJob, noMatches, jobTarget, onSelectJob, jobSelection, picked }: {
   data: CurrentState; term: string; canJobs: boolean; managementOnly: boolean; jobsLink: string; onAddJob: (() => void) | null; noMatches: ReactNode; jobTarget?: (job: CurrentJob) => string | null;
+  onSelectJob?: (target: Selection) => void; jobSelection?: (job: CurrentJob) => Selection | null; picked: Selection | null;
 }) {
   const [filter, setFilter] = useState<'all' | 'open' | 'completed'>('all');
   const list = data.jobs ?? [];
@@ -239,7 +281,12 @@ function SpecialPanel({ data, term, canJobs, managementOnly, jobsLink, onAddJob,
       </div>
       {list.length === 0 ? <div className="nonwork"><strong>No special jobs</strong></div> : shown.length === 0 ? noMatches : (
         <ul className="tl current-job-list">
-          {shown.map((j) => <CurrentJobCard key={j.id} job={j} canJobs={canJobs} target={jobTarget?.(j)} />)}
+          {shown.map((j) => {
+            // U2-C13 (D-412): a card with a main, sub or part target shows it in 3D; this list, its filter and search stay.
+            const target = jobSelection?.(j) ?? null;
+            return <CurrentJobCard key={j.id} job={j} canJobs={canJobs} target={jobTarget?.(j)} selected={sameSelection(target, picked)}
+              onSelect={onSelectJob && target ? () => onSelectJob(target) : undefined} />;
+          })}
         </ul>
       )}
       {data.moreCompleted ? <p className="small muted">Only the most recent completed jobs are listed here; the rest are in Jobs.</p> : null}
