@@ -1383,3 +1383,15 @@ Runtime: the Codex CLI run (`gpt-6.2-sol` / xhigh) stopped at the Codex usage li
 | D-411 | **The RTG stands on an illustrative yard (U2-C12).** RTG scenes get a runtime yard slab whose top is at the lowest manifest `gantry.tyre.*` bound (tyre contact, 0 m), shown in 3D and Flat, not pickable, excluded from fitting and hidden in area isolation like the QC context; the RTG orbit camera does not go below the horizon through its target. QC quay/sea context, the RTG workbench files and the scene asset are unchanged. | The draft RTG model has no ground, so the crane appeared to float; the yard is display context only and takes no position on surveyed yard levels. |
 
 The `documents/SOW_V2.md` paragraph written by the Codex run is not covered by a U2-C09..C12 documents authorisation and could not be reverted in the Claude session (`documents/` is write-protected there); `docs/SOW_V2.md` and both Word copies are unchanged because the SOW does not describe these viewer details. Left for the orchestrator (revert recommended).
+
+The orchestrator reverted that uncommitted `documents/SOW_V2.md` paragraph on the user's instruction on 27 November 2026 ("revert it"); `documents/SOW_V2.md` matches its committed copy.
+
+### 2026-11-27 U2 viewer adjustment requested by the user (U2-C13)
+
+User (with a screenshot of the equipment page's right card, Spare part status tab, `docs/runs/Repair-U2j-user-screenshot-20261127.png`): "when select spare parts, projects from this card, it should not filter and show only the selected item.. 3d view should show the selected item but should not filter the card.."
+
+- **U2-C13:** selecting a spare part line (Spare part status) or a project / special job (Projects/Special) **from the right card** frames and highlights its part in the 3D view (U2-C10 / D-409 close view) but the card keeps the list it showed before the click: same tab, same scope (whole equipment or the earlier selection), same search and filter, scroll position kept; the clicked line is opened and marked as selected in place. Clicking another line moves the 3D selection; the list does not narrow.
+- User decision (27 November 2026, recommended option): selecting a part **from the 3D model or the left mechanism tree** keeps the U1-approved behaviour and still narrows the card to that part. Only clicks inside the card keep the full list.
+- Reset (D-410) still clears the selection and returns the card to the whole equipment.
+
+Runtime: Claude Code builder (Repair-U2j, user instruction "run in claude cli.."), then a short independent Claude check. U2 remains NOT APPROVED. No `documents/` change is authorised for U2-C13.
