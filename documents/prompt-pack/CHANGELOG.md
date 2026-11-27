@@ -1,5 +1,9 @@
 # Prompt pack changelog
 
+## Version 2.4 amendment 27 November 2026
+
+On the user's instruction (D-418): Master control adds "Change lanes". Small changes (Lane A) are checked only in the adjusted part and documented with one decision entry and one status line; major changes (migrations, contracts, auth, evidence, imports, Portal) keep the full Repair process; one full independent review runs before the U2 approval. Phase IDs, model profiles, requirements and acceptance cases are unchanged.
+
 ## Version 2.4 21 November 2026
 
 Documentation-only SOW V2 revision 8 on the user's instruction ("Yes, update them", 21 November 2026). It registers the accepted U1 refinements already in the U1 prototype: U1-C64 / D-212 restrained Isolated-card background pulse (the only card motion); U1-C86 / D-237 Fleet card Overdue n spare-part tag; U1-C87 / D-238 fifth Fleet KPI Spare parts overdue and the RTG heading "Rubber-tyred gantry cranes (RTG)"; U1-C88 / D-239 no FAC Dashboard Completed KPI card; U1-C89 / D-240 QC equipment page in interactive 3D only (saved Flat links open 3D), Mechanisms panel collapsed by default, Excel items only checked by default, Specs/History on Spare part status cards.

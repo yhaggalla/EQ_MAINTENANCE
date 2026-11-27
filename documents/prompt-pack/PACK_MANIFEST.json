@@ -47,13 +47,13 @@
     },
     {
       "file": "CHANGELOG.md",
-      "bytes": 8678,
-      "sha256": "90ec940d98f279dc6a019d51f91cc008ea855e225c341ae485ff7630ce296c0a"
+      "bytes": 9152,
+      "sha256": "ebb5719ffe4655eb20f2cc147e6295cd11d66ddc53b825ff544b9ea14888deb8"
     },
     {
       "file": "EQ_MAINTENANCE_IMPLEMENTATION_PROMPT_PACK.md",
-      "bytes": 81630,
-      "sha256": "24123b31a13443e332f4bc3036624ee20b16226e5c7cd923af6c4b5ed38907e9"
+      "bytes": 83029,
+      "sha256": "00b50ee3ae48536c894cc84dd949ad6e1010c6f52629994094e5bd2896b8567e"
     },
     {
       "file": "MANAGEMENT_SCOPE_REVISION_20261028.md",

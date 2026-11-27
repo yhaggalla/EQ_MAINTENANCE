@@ -170,6 +170,15 @@ Do not claim a test was run if it was only specified. Report the actual failure/
 - FAC progress never exceeds the job quantity; corrections keep prior values; next due derives from recorded completion dates, not from typed sheet values.
 - All drawing, model and work-evidence access must obey the app's authentication/authorization boundary.
 
+### Change lanes (D-418, user decision 27 November 2026)
+
+Classify every change request before work starts and state the lane.
+
+- **Lane A (small):** UI, text or style adjustments, one component's behaviour, or a bug fix inside existing logic, with no database migration, schema, API contract, authentication/authorization, evidence protection, import pipeline, Portal or CictEng.Auth change. Run in the current session (or one builder at Sonnet high or Opus high). Check only the adjusted part: affected unit tests, a new test only when logic changes, and one 1440 px screenshot of the affected screen (390 px only when layout is affected). Document with one `docs/DECISIONS.md` entry (what, why, files) and one `docs/IMPLEMENTATION_STATUS.md` line; no evidence folder, run prompt or separate record commit; update UX_SPEC/API_CONTRACT/HANDOVER only when the specified behaviour changes. One commit.
+- **Lane B (major):** anything Lane A excludes. Use the full Repair prompt process (run prompt, builder, evidence folder). The orchestrator recommends a focused or full independent review when the risk warrants it.
+- The orchestrator decides the lane and states it; borderline cases go to Lane B.
+- **Before the U2 approval** one full independent read-only review (Claude Code `eq-review-opus-high`) covers every change since the last full review; Lane A changes need no separate review.
+
 ### Review decision format
 
 For every R prompt, use read-only review. Return actionable findings ordered by severity with file/line or precise artifact evidence, trigger, consequence and needed correction. Explicitly distinguish a proven bug from an unresolved question. Finish with PASS or NEEDS FIXES and the acceptance IDs evaluated. Blocking defects include wrong scope, broken history identity, authorization bypass, data corruption, fabricated verification, a generic/misidentified QC model and incompatible shared-token rollout. Do not invent findings to fill a quota.
