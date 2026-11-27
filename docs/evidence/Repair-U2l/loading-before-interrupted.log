@@ -1,0 +1,3 @@
+PASS Demo seed binds 14 QC and 46 RTG
+PASS qc01-1440: reproduced, the Fleet type illustration fills the model area while the 3D view loads
+PASS qc01-1440: the 3D view then renders

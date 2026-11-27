@@ -1,0 +1,42 @@
+PASS Demo seed binds 14 QC and 46 RTG
+PASS qc01-1440: the binding read shows the small centred indicator in the pending model area (role=status, aria-live, spinner turning)
+PASS qc01-1440: the manifest and model download show the same indicator centred over the viewer stage
+PASS qc01-1440: from the first equipment render to ready, every sample shows the indicator; never the illustration, an empty area or the old placeholder text
+PASS qc01-1440: the 3D view then renders (canvas, frames) and the indicator goes
+PASS qc01-1440: no browser console errors
+PASS rtg01-1440: the binding read shows the small centred indicator in the pending model area (role=status, aria-live, spinner turning)
+PASS rtg01-1440: the manifest and model download show the same indicator centred over the viewer stage
+PASS rtg01-1440: from the first equipment render to ready, every sample shows the indicator; never the illustration, an empty area or the old placeholder text
+PASS rtg01-1440: the 3D view then renders (canvas, frames) and the indicator goes
+PASS rtg01-1440: no browser console errors
+PASS qc01-390: the binding read shows the small centred indicator in the pending model area (role=status, aria-live, spinner turning)
+PASS qc01-390: the manifest and model download show the same indicator centred over the viewer stage
+PASS qc01-390: from the first equipment render to ready, every sample shows the indicator; never the illustration, an empty area or the old placeholder text
+PASS qc01-390: the 3D view then renders (canvas, frames) and the indicator goes
+PASS qc01-390: no browser console errors
+PASS rtg01-390: the binding read shows the small centred indicator in the pending model area (role=status, aria-live, spinner turning)
+PASS rtg01-390: the manifest and model download show the same indicator centred over the viewer stage
+PASS rtg01-390: from the first equipment render to ready, every sample shows the indicator; never the illustration, an empty area or the old placeholder text
+PASS rtg01-390: the 3D view then renders (canvas, frames) and the indicator goes
+PASS rtg01-390: no browser console errors
+PASS motion=off: the indicator is shown still (no spinner animation)
+PASS Reduced motion: the indicator is shown still (no spinner animation)
+PASS motion=off / reduced motion: no browser console errors
+PASS rtg-unbound-1440: "3D unavailable" shows the compact icon and its message, no illustration, no canvas
+PASS rtg-unbound-1440: no browser console errors
+PASS rtg-nomodel-1440: "No verified model association" shows the compact icon and its message, no illustration, no canvas
+PASS rtg-nomodel-1440: no browser console errors
+PASS qc-nomodel-1440: "No verified model association" shows the compact icon and its message, no illustration, no canvas
+PASS qc-nomodel-1440: no browser console errors
+PASS es-1440: "3D view not available in stage 1" shows the compact icon and its message, no illustration, no canvas
+PASS es-1440: no browser console errors
+PASS rtg-unbound-390: "3D unavailable" shows the compact icon and its message, no illustration, no canvas
+PASS rtg-unbound-390: no browser console errors
+PASS rtg-nomodel-390: "No verified model association" shows the compact icon and its message, no illustration, no canvas
+PASS rtg-nomodel-390: no browser console errors
+PASS qc-nomodel-390: "No verified model association" shows the compact icon and its message, no illustration, no canvas
+PASS qc-nomodel-390: no browser console errors
+PASS es-390: "3D view not available in stage 1" shows the compact icon and its message, no illustration, no canvas
+PASS es-390: no browser console errors
+PASS Fleet cards keep their type illustrations
+after: 41/41

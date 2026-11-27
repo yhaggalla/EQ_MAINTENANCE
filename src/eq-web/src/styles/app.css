@@ -101,6 +101,12 @@
 .vp-camera-hint { text-align: right; max-width: 22rem; }
 @media (prefers-reduced-motion: reduce) { .qc-label { transition: none; } }
 .unified-qc.no-webgl .unified-qc-stage { height: 130px; }
+/* U2-C15 (D-417): small centred loading indicator in the model area (no type illustration); still for reduced motion and motion=off. */
+.model-loading { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 1rem; pointer-events: none; }
+.model-loading-box { display: inline-flex; align-items: center; gap: .55rem; padding: .5rem .85rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: var(--navy-900); font-size: .85rem; font-weight: 600; box-shadow: 0 2px 8px rgb(7 30 48 / 12%); }
+.model-loading .spinner { flex: 0 0 auto; width: 1.1rem; height: 1.1rem; }
+.model-loading.is-static .spinner { animation: none; }
+.model-area-pending { overflow: hidden; }
 
 @media (max-width: 480px) { .fac-update-grid { grid-template-columns: 1fr; } }
 

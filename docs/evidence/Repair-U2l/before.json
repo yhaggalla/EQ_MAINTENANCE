@@ -1,0 +1,242 @@
+{
+  "stage": "before",
+  "checks": [
+    {
+      "name": "Demo seed binds 14 QC and 46 RTG",
+      "pass": true,
+      "detail": {
+        "QC": 14,
+        "RTG": 46
+      }
+    },
+    {
+      "name": "qc01-1440: reproduced, the Fleet type illustration fills the model area while the 3D view loads",
+      "pass": true,
+      "detail": {
+        "samples": 782,
+        "loadingSamples": 743,
+        "first": {
+          "t": 452,
+          "area": "old-fallback",
+          "phase": null,
+          "indicator": false,
+          "text": null,
+          "illustration": false,
+          "illustrationAnywhere": false,
+          "canvas": false,
+          "oldText": true
+        },
+        "readyAt": 10591,
+        "areas": [
+          "old-fallback",
+          "old-placeholder",
+          "viewer"
+        ],
+        "illustration": 256,
+        "illustrationAnywhere": 256,
+        "empty": 743,
+        "oldText": 743,
+        "texts": [],
+        "pending": null,
+        "model": null,
+        "done": {
+          "phase": "ready",
+          "canvas": true,
+          "frames": 5,
+          "indicator": false,
+          "illustration": false
+        }
+      }
+    },
+    {
+      "name": "qc01-1440: the 3D view then renders",
+      "pass": true,
+      "detail": {
+        "phase": "ready",
+        "canvas": true,
+        "frames": 5,
+        "indicator": false,
+        "illustration": false
+      }
+    },
+    {
+      "name": "rtg01-1440: reproduced, the Fleet type illustration fills the model area while the 3D view loads",
+      "pass": true,
+      "detail": {
+        "samples": 774,
+        "loadingSamples": 737,
+        "first": {
+          "t": 204,
+          "area": "old-fallback",
+          "phase": null,
+          "indicator": false,
+          "text": null,
+          "illustration": false,
+          "illustrationAnywhere": false,
+          "canvas": false,
+          "oldText": true
+        },
+        "readyAt": 9787,
+        "areas": [
+          "old-fallback",
+          "old-placeholder",
+          "viewer"
+        ],
+        "illustration": 238,
+        "illustrationAnywhere": 238,
+        "empty": 737,
+        "oldText": 737,
+        "texts": [],
+        "pending": null,
+        "model": null,
+        "done": {
+          "phase": "ready",
+          "canvas": true,
+          "frames": 7,
+          "indicator": false,
+          "illustration": false
+        }
+      }
+    },
+    {
+      "name": "rtg01-1440: the 3D view then renders",
+      "pass": true,
+      "detail": {
+        "phase": "ready",
+        "canvas": true,
+        "frames": 7,
+        "indicator": false,
+        "illustration": false
+      }
+    },
+    {
+      "name": "rtg-unbound-1440: reproduced, the unavailable state shows the type illustration",
+      "pass": true,
+      "detail": {
+        "heading": "3D unavailable",
+        "icon": false,
+        "illustration": true,
+        "text": "3D unavailable\n\nNo verified model binding. Equipment records remain available.",
+        "actions": [],
+        "canvas": false
+      }
+    },
+    {
+      "name": "rtg-nomodel-1440: reproduced, the unavailable state shows the type illustration",
+      "pass": true,
+      "detail": {
+        "heading": "No verified model association",
+        "icon": false,
+        "illustration": true,
+        "text": "No verified model association\n\nRTG-U2L-NOMODEL has no verified model. An Admin must verify the association before 3D is available. Existing trees, jobs and history remain accessible.\n\nAn Asset Management Admin associates a verified model.",
+        "actions": [],
+        "canvas": false
+      }
+    },
+    {
+      "name": "Fleet cards keep their type illustrations",
+      "pass": true,
+      "detail": {
+        "fleetArt": 85
+      }
+    }
+  ],
+  "states": {
+    "qc01-1440": {
+      "samples": 782,
+      "loadingSamples": 743,
+      "first": {
+        "t": 452,
+        "area": "old-fallback",
+        "phase": null,
+        "indicator": false,
+        "text": null,
+        "illustration": false,
+        "illustrationAnywhere": false,
+        "canvas": false,
+        "oldText": true
+      },
+      "readyAt": 10591,
+      "areas": [
+        "old-fallback",
+        "old-placeholder",
+        "viewer"
+      ],
+      "illustration": 256,
+      "illustrationAnywhere": 256,
+      "empty": 743,
+      "oldText": 743,
+      "texts": [],
+      "pending": null,
+      "model": null,
+      "done": {
+        "phase": "ready",
+        "canvas": true,
+        "frames": 5,
+        "indicator": false,
+        "illustration": false
+      }
+    },
+    "rtg01-1440": {
+      "samples": 774,
+      "loadingSamples": 737,
+      "first": {
+        "t": 204,
+        "area": "old-fallback",
+        "phase": null,
+        "indicator": false,
+        "text": null,
+        "illustration": false,
+        "illustrationAnywhere": false,
+        "canvas": false,
+        "oldText": true
+      },
+      "readyAt": 9787,
+      "areas": [
+        "old-fallback",
+        "old-placeholder",
+        "viewer"
+      ],
+      "illustration": 238,
+      "illustrationAnywhere": 238,
+      "empty": 737,
+      "oldText": 737,
+      "texts": [],
+      "pending": null,
+      "model": null,
+      "done": {
+        "phase": "ready",
+        "canvas": true,
+        "frames": 7,
+        "indicator": false,
+        "illustration": false
+      }
+    },
+    "rtg-unbound-1440": {
+      "heading": "3D unavailable",
+      "icon": false,
+      "illustration": true,
+      "text": "3D unavailable\n\nNo verified model binding. Equipment records remain available.",
+      "actions": [],
+      "canvas": false
+    },
+    "rtg-nomodel-1440": {
+      "heading": "No verified model association",
+      "icon": false,
+      "illustration": true,
+      "text": "No verified model association\n\nRTG-U2L-NOMODEL has no verified model. An Admin must verify the association before 3D is available. Existing trees, jobs and history remain accessible.\n\nAn Asset Management Admin associates a verified model.",
+      "actions": [],
+      "canvas": false
+    }
+  },
+  "console": [],
+  "browser": "Chrome/158.0.8127.88",
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "summary": {
+    "passed": 8,
+    "total": 8
+  }
+}

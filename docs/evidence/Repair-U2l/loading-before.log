@@ -1,0 +1,9 @@
+PASS Demo seed binds 14 QC and 46 RTG
+PASS qc01-1440: reproduced, the Fleet type illustration fills the model area while the 3D view loads
+PASS qc01-1440: the 3D view then renders
+PASS rtg01-1440: reproduced, the Fleet type illustration fills the model area while the 3D view loads
+PASS rtg01-1440: the 3D view then renders
+PASS rtg-unbound-1440: reproduced, the unavailable state shows the type illustration
+PASS rtg-nomodel-1440: reproduced, the unavailable state shows the type illustration
+PASS Fleet cards keep their type illustrations
+before: 8/8

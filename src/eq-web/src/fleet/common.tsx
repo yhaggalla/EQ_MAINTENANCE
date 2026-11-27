@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { FleetArt, Icon, fleetArtName, fmtTime } from '../ui/u1';
+import { useSearchParams } from 'react-router';
+import { Icon, fmtTime } from '../ui/u1';
 
 export function useReducedMotion() {
   const [reduced, setReduced] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
@@ -18,7 +19,22 @@ export function Freshness({ updated, stale, fetching, refresh, every }: { update
   );
 }
 
-/** Equipment-type illustration in the approved card thumbnail (U1-C29); decorative. */
-export function TypeThumbnail({ type }: { type: string }) {
-  return <span className="thumb type-thumbnail" aria-hidden="true" title={`${fleetArtName(type)} (illustration, not a model)`}><FleetArt type={type} /></span>;
+/**
+ * U2-C15 (D-417): the model area's loading indicator, a small centred spinner with "Loading 3D model…" (U1 tokens). It covers the whole
+ * 3D load (viewer code, scene/binding read, manifest and model download/parse until the viewer is ready) and replaces the Fleet type
+ * illustration that was stretched over the view. Reduced motion and motion=off show the same indicator without rotation.
+ */
+export function ModelLoading() {
+  const [params] = useSearchParams();
+  const still = useReducedMotion() || params.get('motion') === 'off';
+  return (
+    <div className={`model-loading${still ? ' is-static' : ''}`} role="status" aria-live="polite" aria-busy="true" data-testid="model-loading">
+      <span className="model-loading-box"><span className="spinner" aria-hidden="true" /><span>Loading 3D model…</span></span>
+    </div>
+  );
+}
+
+/** The model area while the viewer code or the scene binding is still loading: the viewer's stage size with the loading indicator. */
+export function ModelAreaPending() {
+  return <section className="panel model-area-pending" aria-label="Model area"><div className="unified-qc-stage"><ModelLoading /></div></section>;
 }

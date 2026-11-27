@@ -1,0 +1,9 @@
+Repair-U2l cleanup 2026-11-27 (Asia/Colombo)
+Task LocalDB instance: EqU2lLoad (validation, loading walkthrough before/after, P10 viewer walkthrough, scene walkthrough).
+Each harness dropped its own EqMaintenanceDisposable_* database and removed its storage (after.json, before.json, scene-walkthrough.json: dropped=true, storageRemoved=true; P10: "database dropped: true").
+One leftover from the first "before" run, interrupted by the session restart (pause/resume): EqMaintenanceDisposable_P11U2lLoad_20261127105236 on EqU2lLoad and %TEMP%\eq-p11-u2lload-storage-20261127105236. Dropped with the AdminCli "drop" command (disposable guard: "Dropped disposable database."); storage folder deleted. Its partial log is kept as loading-before-interrupted.log; the repeated before run passed 8/8.
+Databases on EqU2lLoad before deletion: 0 user databases.
+LocalDB instance "EqU2lLoad" stopped and deleted. Instances now: EqU2ParityRpt, EqU2RepairCodex, MSSQLLocalDB, ProjectsV13 (none created by this run).
+No task process left (no node/dotnet/chrome command line naming repair-u2l, U2lLoad or eq-p11-u2l). Task ports 5991/5992, P10 5416/5417, scenes 5471/5472, Chrome debug 9591/9376-9378/9471/9473: not listening.
+User preview: at the start 5174 (PID 30288), 5180 (PID 25544) and 5310 (PID 404) were listening. After the session restart that happened during this run they were no longer listening (observed before any later check of this run started); this run never used, stopped or restarted those ports or processes. EqMaintenanceDisposable_Local, its storage and src/Cict.EqMaintenance.Api bin/obj/wwwroot were not touched.
+Isolated outputs kept (gitignored) for the orchestrator and the independent check: tmp/repair-u2l/{backend,webroot,webroot-before,p10,scenes} and build-before.log.

@@ -1,0 +1,1042 @@
+{
+  "stage": "after",
+  "checks": [
+    {
+      "name": "Demo seed binds 14 QC and 46 RTG",
+      "pass": true,
+      "detail": {
+        "QC": 14,
+        "RTG": 46
+      }
+    },
+    {
+      "name": "qc01-1440: the binding read shows the small centred indicator in the pending model area (role=status, aria-live, spinner turning)",
+      "pass": true,
+      "detail": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 558,
+          "cy": 432
+        },
+        "stage": {
+          "w": 978,
+          "h": 595,
+          "cx": 558,
+          "cy": 432
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "spin",
+        "static": false
+      }
+    },
+    {
+      "name": "qc01-1440: the manifest and model download show the same indicator centred over the viewer stage",
+      "pass": true,
+      "detail": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 558,
+          "cy": 489
+        },
+        "stage": {
+          "w": 978,
+          "h": 595,
+          "cx": 558,
+          "cy": 489
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "spin",
+        "static": false
+      }
+    },
+    {
+      "name": "qc01-1440: from the first equipment render to ready, every sample shows the indicator; never the illustration, an empty area or the old placeholder text",
+      "pass": true,
+      "detail": {
+        "samples": 808,
+        "loadingSamples": 758,
+        "first": {
+          "t": 353,
+          "area": "pending",
+          "phase": null,
+          "indicator": true,
+          "text": "Loading 3D model…",
+          "illustration": false,
+          "illustrationAnywhere": false,
+          "canvas": false,
+          "oldText": false
+        },
+        "readyAt": 13165,
+        "areas": [
+          "pending",
+          "viewer"
+        ],
+        "illustration": 0,
+        "illustrationAnywhere": 0,
+        "empty": 0,
+        "oldText": 0,
+        "texts": [
+          "Loading 3D model…"
+        ],
+        "done": {
+          "phase": "ready",
+          "canvas": true,
+          "frames": 7,
+          "indicator": false,
+          "illustration": false
+        }
+      }
+    },
+    {
+      "name": "qc01-1440: the 3D view then renders (canvas, frames) and the indicator goes",
+      "pass": true,
+      "detail": {
+        "phase": "ready",
+        "canvas": true,
+        "frames": 7,
+        "indicator": false,
+        "illustration": false
+      }
+    },
+    {
+      "name": "qc01-1440: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "rtg01-1440: the binding read shows the small centred indicator in the pending model area (role=status, aria-live, spinner turning)",
+      "pass": true,
+      "detail": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 558,
+          "cy": 432
+        },
+        "stage": {
+          "w": 978,
+          "h": 595,
+          "cx": 558,
+          "cy": 432
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "spin",
+        "static": false
+      }
+    },
+    {
+      "name": "rtg01-1440: the manifest and model download show the same indicator centred over the viewer stage",
+      "pass": true,
+      "detail": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 558,
+          "cy": 489
+        },
+        "stage": {
+          "w": 978,
+          "h": 595,
+          "cx": 558,
+          "cy": 489
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "spin",
+        "static": false
+      }
+    },
+    {
+      "name": "rtg01-1440: from the first equipment render to ready, every sample shows the indicator; never the illustration, an empty area or the old placeholder text",
+      "pass": true,
+      "detail": {
+        "samples": 751,
+        "loadingSamples": 722,
+        "first": {
+          "t": 257,
+          "area": "pending",
+          "phase": null,
+          "indicator": true,
+          "text": "Loading 3D model…",
+          "illustration": false,
+          "illustrationAnywhere": false,
+          "canvas": false,
+          "oldText": false
+        },
+        "readyAt": 10271,
+        "areas": [
+          "pending",
+          "viewer"
+        ],
+        "illustration": 0,
+        "illustrationAnywhere": 0,
+        "empty": 0,
+        "oldText": 0,
+        "texts": [
+          "Loading 3D model…"
+        ],
+        "done": {
+          "phase": "ready",
+          "canvas": true,
+          "frames": 3,
+          "indicator": false,
+          "illustration": false
+        }
+      }
+    },
+    {
+      "name": "rtg01-1440: the 3D view then renders (canvas, frames) and the indicator goes",
+      "pass": true,
+      "detail": {
+        "phase": "ready",
+        "canvas": true,
+        "frames": 3,
+        "indicator": false,
+        "illustration": false
+      }
+    },
+    {
+      "name": "rtg01-1440: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "qc01-390: the binding read shows the small centred indicator in the pending model area (role=status, aria-live, spinner turning)",
+      "pass": true,
+      "detail": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 195,
+          "cy": 583
+        },
+        "stage": {
+          "w": 364,
+          "h": 360,
+          "cx": 195,
+          "cy": 583
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "spin",
+        "static": false
+      }
+    },
+    {
+      "name": "qc01-390: the manifest and model download show the same indicator centred over the viewer stage",
+      "pass": true,
+      "detail": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 195,
+          "cy": 706
+        },
+        "stage": {
+          "w": 364,
+          "h": 360,
+          "cx": 195,
+          "cy": 706
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "spin",
+        "static": false
+      }
+    },
+    {
+      "name": "qc01-390: from the first equipment render to ready, every sample shows the indicator; never the illustration, an empty area or the old placeholder text",
+      "pass": true,
+      "detail": {
+        "samples": 820,
+        "loadingSamples": 730,
+        "first": {
+          "t": 313,
+          "area": "pending",
+          "phase": null,
+          "indicator": true,
+          "text": "Loading 3D model…",
+          "illustration": false,
+          "illustrationAnywhere": false,
+          "canvas": false,
+          "oldText": false
+        },
+        "readyAt": 10300,
+        "areas": [
+          "pending",
+          "viewer"
+        ],
+        "illustration": 0,
+        "illustrationAnywhere": 0,
+        "empty": 0,
+        "oldText": 0,
+        "texts": [
+          "Loading 3D model…"
+        ],
+        "done": {
+          "phase": "ready",
+          "canvas": true,
+          "frames": 28,
+          "indicator": false,
+          "illustration": false
+        }
+      }
+    },
+    {
+      "name": "qc01-390: the 3D view then renders (canvas, frames) and the indicator goes",
+      "pass": true,
+      "detail": {
+        "phase": "ready",
+        "canvas": true,
+        "frames": 28,
+        "indicator": false,
+        "illustration": false
+      }
+    },
+    {
+      "name": "qc01-390: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "rtg01-390: the binding read shows the small centred indicator in the pending model area (role=status, aria-live, spinner turning)",
+      "pass": true,
+      "detail": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 195,
+          "cy": 565
+        },
+        "stage": {
+          "w": 364,
+          "h": 360,
+          "cx": 195,
+          "cy": 565
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "spin",
+        "static": false
+      }
+    },
+    {
+      "name": "rtg01-390: the manifest and model download show the same indicator centred over the viewer stage",
+      "pass": true,
+      "detail": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 195,
+          "cy": 688
+        },
+        "stage": {
+          "w": 364,
+          "h": 360,
+          "cx": 195,
+          "cy": 688
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "spin",
+        "static": false
+      }
+    },
+    {
+      "name": "rtg01-390: from the first equipment render to ready, every sample shows the indicator; never the illustration, an empty area or the old placeholder text",
+      "pass": true,
+      "detail": {
+        "samples": 841,
+        "loadingSamples": 741,
+        "first": {
+          "t": 348,
+          "area": "pending",
+          "phase": null,
+          "indicator": true,
+          "text": "Loading 3D model…",
+          "illustration": false,
+          "illustrationAnywhere": false,
+          "canvas": false,
+          "oldText": false
+        },
+        "readyAt": 10112,
+        "areas": [
+          "pending",
+          "viewer"
+        ],
+        "illustration": 0,
+        "illustrationAnywhere": 0,
+        "empty": 0,
+        "oldText": 0,
+        "texts": [
+          "Loading 3D model…"
+        ],
+        "done": {
+          "phase": "ready",
+          "canvas": true,
+          "frames": 27,
+          "indicator": false,
+          "illustration": false
+        }
+      }
+    },
+    {
+      "name": "rtg01-390: the 3D view then renders (canvas, frames) and the indicator goes",
+      "pass": true,
+      "detail": {
+        "phase": "ready",
+        "canvas": true,
+        "frames": 27,
+        "indicator": false,
+        "illustration": false
+      }
+    },
+    {
+      "name": "rtg01-390: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "motion=off: the indicator is shown still (no spinner animation)",
+      "pass": true,
+      "detail": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 558,
+          "cy": 432
+        },
+        "stage": {
+          "w": 978,
+          "h": 595,
+          "cx": 558,
+          "cy": 432
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "none",
+        "static": true
+      }
+    },
+    {
+      "name": "Reduced motion: the indicator is shown still (no spinner animation)",
+      "pass": true,
+      "detail": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 558,
+          "cy": 432
+        },
+        "stage": {
+          "w": 978,
+          "h": 595,
+          "cx": 558,
+          "cy": 432
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "none",
+        "static": true
+      }
+    },
+    {
+      "name": "motion=off / reduced motion: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "rtg-unbound-1440: \"3D unavailable\" shows the compact icon and its message, no illustration, no canvas",
+      "pass": true,
+      "detail": {
+        "heading": "3D unavailable",
+        "icon": true,
+        "illustration": false,
+        "text": "3D unavailable\n\nNo verified model binding. Equipment records remain available.",
+        "actions": [],
+        "canvas": false
+      }
+    },
+    {
+      "name": "rtg-unbound-1440: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "rtg-nomodel-1440: \"No verified model association\" shows the compact icon and its message, no illustration, no canvas",
+      "pass": true,
+      "detail": {
+        "heading": "No verified model association",
+        "icon": true,
+        "illustration": false,
+        "text": "No verified model association\n\nRTG-U2L-NOMODEL has no verified model. An Admin must verify the association before 3D is available. Existing trees, jobs and history remain accessible.\n\nAn Asset Management Admin associates a verified model.",
+        "actions": [],
+        "canvas": false
+      }
+    },
+    {
+      "name": "rtg-nomodel-1440: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "qc-nomodel-1440: \"No verified model association\" shows the compact icon and its message, no illustration, no canvas",
+      "pass": true,
+      "detail": {
+        "heading": "No verified model association",
+        "icon": true,
+        "illustration": false,
+        "text": "No verified model association\n\nQC-U2L-NOMODEL has no verified model. An Admin must verify the association before 3D is available. Existing trees, jobs and history remain accessible.\n\nAn Asset Management Admin associates a verified model.",
+        "actions": [],
+        "canvas": false
+      }
+    },
+    {
+      "name": "qc-nomodel-1440: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "es-1440: \"3D view not available in stage 1\" shows the compact icon and its message, no illustration, no canvas",
+      "pass": true,
+      "detail": {
+        "heading": "3D view not available in stage 1",
+        "icon": true,
+        "illustration": false,
+        "text": "3D view not available in stage 1\n\nES has no 3D model in stage 1. Use the mechanism tree and records for specifications, work, replacements and evidence. A QC model is not used for an ES.\n\nType icon only, not a model",
+        "actions": [],
+        "canvas": false
+      }
+    },
+    {
+      "name": "es-1440: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "rtg-unbound-390: \"3D unavailable\" shows the compact icon and its message, no illustration, no canvas",
+      "pass": true,
+      "detail": {
+        "heading": "3D unavailable",
+        "icon": true,
+        "illustration": false,
+        "text": "3D unavailable\n\nNo verified model binding. Equipment records remain available.",
+        "actions": [],
+        "canvas": false
+      }
+    },
+    {
+      "name": "rtg-unbound-390: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "rtg-nomodel-390: \"No verified model association\" shows the compact icon and its message, no illustration, no canvas",
+      "pass": true,
+      "detail": {
+        "heading": "No verified model association",
+        "icon": true,
+        "illustration": false,
+        "text": "No verified model association\n\nRTG-U2L-NOMODEL has no verified model. An Admin must verify the association before 3D is available. Existing trees, jobs and history remain accessible.\n\nAn Asset Management Admin associates a verified model.",
+        "actions": [],
+        "canvas": false
+      }
+    },
+    {
+      "name": "rtg-nomodel-390: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "qc-nomodel-390: \"No verified model association\" shows the compact icon and its message, no illustration, no canvas",
+      "pass": true,
+      "detail": {
+        "heading": "No verified model association",
+        "icon": true,
+        "illustration": false,
+        "text": "No verified model association\n\nQC-U2L-NOMODEL has no verified model. An Admin must verify the association before 3D is available. Existing trees, jobs and history remain accessible.\n\nAn Asset Management Admin associates a verified model.",
+        "actions": [],
+        "canvas": false
+      }
+    },
+    {
+      "name": "qc-nomodel-390: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "es-390: \"3D view not available in stage 1\" shows the compact icon and its message, no illustration, no canvas",
+      "pass": true,
+      "detail": {
+        "heading": "3D view not available in stage 1",
+        "icon": true,
+        "illustration": false,
+        "text": "3D view not available in stage 1\n\nES has no 3D model in stage 1. Use the mechanism tree and records for specifications, work, replacements and evidence. A QC model is not used for an ES.\n\nType icon only, not a model",
+        "actions": [],
+        "canvas": false
+      }
+    },
+    {
+      "name": "es-390: no browser console errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Fleet cards keep their type illustrations",
+      "pass": true,
+      "detail": {
+        "fleetArt": 85
+      }
+    }
+  ],
+  "states": {
+    "qc01-1440": {
+      "samples": 808,
+      "loadingSamples": 758,
+      "first": {
+        "t": 353,
+        "area": "pending",
+        "phase": null,
+        "indicator": true,
+        "text": "Loading 3D model…",
+        "illustration": false,
+        "illustrationAnywhere": false,
+        "canvas": false,
+        "oldText": false
+      },
+      "readyAt": 13165,
+      "areas": [
+        "pending",
+        "viewer"
+      ],
+      "illustration": 0,
+      "illustrationAnywhere": 0,
+      "empty": 0,
+      "oldText": 0,
+      "texts": [
+        "Loading 3D model…"
+      ],
+      "pending": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 558,
+          "cy": 432
+        },
+        "stage": {
+          "w": 978,
+          "h": 595,
+          "cx": 558,
+          "cy": 432
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "spin",
+        "static": false
+      },
+      "model": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 558,
+          "cy": 489
+        },
+        "stage": {
+          "w": 978,
+          "h": 595,
+          "cx": 558,
+          "cy": 489
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "spin",
+        "static": false
+      },
+      "done": {
+        "phase": "ready",
+        "canvas": true,
+        "frames": 7,
+        "indicator": false,
+        "illustration": false
+      }
+    },
+    "rtg01-1440": {
+      "samples": 751,
+      "loadingSamples": 722,
+      "first": {
+        "t": 257,
+        "area": "pending",
+        "phase": null,
+        "indicator": true,
+        "text": "Loading 3D model…",
+        "illustration": false,
+        "illustrationAnywhere": false,
+        "canvas": false,
+        "oldText": false
+      },
+      "readyAt": 10271,
+      "areas": [
+        "pending",
+        "viewer"
+      ],
+      "illustration": 0,
+      "illustrationAnywhere": 0,
+      "empty": 0,
+      "oldText": 0,
+      "texts": [
+        "Loading 3D model…"
+      ],
+      "pending": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 558,
+          "cy": 432
+        },
+        "stage": {
+          "w": 978,
+          "h": 595,
+          "cx": 558,
+          "cy": 432
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "spin",
+        "static": false
+      },
+      "model": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 558,
+          "cy": 489
+        },
+        "stage": {
+          "w": 978,
+          "h": 595,
+          "cx": 558,
+          "cy": 489
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "spin",
+        "static": false
+      },
+      "done": {
+        "phase": "ready",
+        "canvas": true,
+        "frames": 3,
+        "indicator": false,
+        "illustration": false
+      }
+    },
+    "qc01-390": {
+      "samples": 820,
+      "loadingSamples": 730,
+      "first": {
+        "t": 313,
+        "area": "pending",
+        "phase": null,
+        "indicator": true,
+        "text": "Loading 3D model…",
+        "illustration": false,
+        "illustrationAnywhere": false,
+        "canvas": false,
+        "oldText": false
+      },
+      "readyAt": 10300,
+      "areas": [
+        "pending",
+        "viewer"
+      ],
+      "illustration": 0,
+      "illustrationAnywhere": 0,
+      "empty": 0,
+      "oldText": 0,
+      "texts": [
+        "Loading 3D model…"
+      ],
+      "pending": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 195,
+          "cy": 583
+        },
+        "stage": {
+          "w": 364,
+          "h": 360,
+          "cx": 195,
+          "cy": 583
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "spin",
+        "static": false
+      },
+      "model": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 195,
+          "cy": 706
+        },
+        "stage": {
+          "w": 364,
+          "h": 360,
+          "cx": 195,
+          "cy": 706
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "spin",
+        "static": false
+      },
+      "done": {
+        "phase": "ready",
+        "canvas": true,
+        "frames": 28,
+        "indicator": false,
+        "illustration": false
+      }
+    },
+    "rtg01-390": {
+      "samples": 841,
+      "loadingSamples": 741,
+      "first": {
+        "t": 348,
+        "area": "pending",
+        "phase": null,
+        "indicator": true,
+        "text": "Loading 3D model…",
+        "illustration": false,
+        "illustrationAnywhere": false,
+        "canvas": false,
+        "oldText": false
+      },
+      "readyAt": 10112,
+      "areas": [
+        "pending",
+        "viewer"
+      ],
+      "illustration": 0,
+      "illustrationAnywhere": 0,
+      "empty": 0,
+      "oldText": 0,
+      "texts": [
+        "Loading 3D model…"
+      ],
+      "pending": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 195,
+          "cy": 565
+        },
+        "stage": {
+          "w": 364,
+          "h": 360,
+          "cx": 195,
+          "cy": 565
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "spin",
+        "static": false
+      },
+      "model": {
+        "box": {
+          "w": 180,
+          "h": 38,
+          "cx": 195,
+          "cy": 688
+        },
+        "stage": {
+          "w": 364,
+          "h": 360,
+          "cx": 195,
+          "cy": 688
+        },
+        "role": "status",
+        "live": "polite",
+        "busy": "true",
+        "text": "Loading 3D model…",
+        "spin": "spin",
+        "static": false
+      },
+      "done": {
+        "phase": "ready",
+        "canvas": true,
+        "frames": 27,
+        "indicator": false,
+        "illustration": false
+      }
+    },
+    "rtg-unbound-1440": {
+      "heading": "3D unavailable",
+      "icon": true,
+      "illustration": false,
+      "text": "3D unavailable\n\nNo verified model binding. Equipment records remain available.",
+      "actions": [],
+      "canvas": false
+    },
+    "rtg-nomodel-1440": {
+      "heading": "No verified model association",
+      "icon": true,
+      "illustration": false,
+      "text": "No verified model association\n\nRTG-U2L-NOMODEL has no verified model. An Admin must verify the association before 3D is available. Existing trees, jobs and history remain accessible.\n\nAn Asset Management Admin associates a verified model.",
+      "actions": [],
+      "canvas": false
+    },
+    "qc-nomodel-1440": {
+      "heading": "No verified model association",
+      "icon": true,
+      "illustration": false,
+      "text": "No verified model association\n\nQC-U2L-NOMODEL has no verified model. An Admin must verify the association before 3D is available. Existing trees, jobs and history remain accessible.\n\nAn Asset Management Admin associates a verified model.",
+      "actions": [],
+      "canvas": false
+    },
+    "es-1440": {
+      "heading": "3D view not available in stage 1",
+      "icon": true,
+      "illustration": false,
+      "text": "3D view not available in stage 1\n\nES has no 3D model in stage 1. Use the mechanism tree and records for specifications, work, replacements and evidence. A QC model is not used for an ES.\n\nType icon only, not a model",
+      "actions": [],
+      "canvas": false
+    },
+    "rtg-unbound-390": {
+      "heading": "3D unavailable",
+      "icon": true,
+      "illustration": false,
+      "text": "3D unavailable\n\nNo verified model binding. Equipment records remain available.",
+      "actions": [],
+      "canvas": false
+    },
+    "rtg-nomodel-390": {
+      "heading": "No verified model association",
+      "icon": true,
+      "illustration": false,
+      "text": "No verified model association\n\nRTG-U2L-NOMODEL has no verified model. An Admin must verify the association before 3D is available. Existing trees, jobs and history remain accessible.\n\nAn Asset Management Admin associates a verified model.",
+      "actions": [],
+      "canvas": false
+    },
+    "qc-nomodel-390": {
+      "heading": "No verified model association",
+      "icon": true,
+      "illustration": false,
+      "text": "No verified model association\n\nQC-U2L-NOMODEL has no verified model. An Admin must verify the association before 3D is available. Existing trees, jobs and history remain accessible.\n\nAn Asset Management Admin associates a verified model.",
+      "actions": [],
+      "canvas": false
+    },
+    "es-390": {
+      "heading": "3D view not available in stage 1",
+      "icon": true,
+      "illustration": false,
+      "text": "3D view not available in stage 1\n\nES has no 3D model in stage 1. Use the mechanism tree and records for specifications, work, replacements and evidence. A QC model is not used for an ES.\n\nType icon only, not a model",
+      "actions": [],
+      "canvas": false
+    }
+  },
+  "console": [
+    {
+      "key": "qc01-1440",
+      "errors": []
+    },
+    {
+      "key": "rtg01-1440",
+      "errors": []
+    },
+    {
+      "key": "qc01-390",
+      "errors": []
+    },
+    {
+      "key": "rtg01-390",
+      "errors": []
+    },
+    {
+      "key": "motion",
+      "errors": []
+    },
+    {
+      "key": "rtg-unbound-1440",
+      "errors": []
+    },
+    {
+      "key": "rtg-nomodel-1440",
+      "errors": []
+    },
+    {
+      "key": "qc-nomodel-1440",
+      "errors": []
+    },
+    {
+      "key": "es-1440",
+      "errors": []
+    },
+    {
+      "key": "rtg-unbound-390",
+      "errors": []
+    },
+    {
+      "key": "rtg-nomodel-390",
+      "errors": []
+    },
+    {
+      "key": "qc-nomodel-390",
+      "errors": []
+    },
+    {
+      "key": "es-390",
+      "errors": []
+    }
+  ],
+  "browser": "Chrome/158.0.8127.88",
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  },
+  "summary": {
+    "passed": 41,
+    "total": 41
+  }
+}

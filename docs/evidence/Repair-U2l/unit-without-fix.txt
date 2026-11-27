@@ -1,0 +1,19 @@
+     × QC: the spinner covers the scene read, the manifest and the model load, never the type illustration 1082ms
+     × RTG: the spinner covers the scene read, the manifest and the model load, never the type illustration 1018ms
+     × motion=off and reduced motion show a still indicator 1029ms
+     × RTG without a verified model association 67ms
+     × QC with a model but no active binding (3D unavailable, reason kept) 47ms
+     × RTG with a model but no active binding (3D unavailable, reason kept) 61ms
+     × the scene read reports the binding unavailable: message and records hint kept 139ms
+     × the scene read fails: message and Retry kept 98ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/qc/modelLoading.test.tsx > U2-C15 model-area loading indicator > QC: the spinner covers the scene read, the manifest and the model load, never the type illustration
+ FAIL  src/qc/modelLoading.test.tsx > U2-C15 model-area loading indicator > RTG: the spinner covers the scene read, the manifest and the model load, never the type illustration
+ FAIL  src/qc/modelLoading.test.tsx > U2-C15 model-area loading indicator > motion=off and reduced motion show a still indicator
+ FAIL  src/qc/modelLoading.test.tsx > U2-C15 unavailable model-area states use the compact icon, not the type illustration > RTG without a verified model association
+ FAIL  src/qc/modelLoading.test.tsx > U2-C15 unavailable model-area states use the compact icon, not the type illustration > QC with a model but no active binding (3D unavailable, reason kept)
+ FAIL  src/qc/modelLoading.test.tsx > U2-C15 unavailable model-area states use the compact icon, not the type illustration > RTG with a model but no active binding (3D unavailable, reason kept)
+ FAIL  src/qc/modelLoading.test.tsx > U2-C15 unavailable model-area states use the compact icon, not the type illustration > the scene read reports the binding unavailable: message and records hint kept
+ FAIL  src/qc/modelLoading.test.tsx > U2-C15 unavailable model-area states use the compact icon, not the type illustration > the scene read fails: message and Retry kept
+ Test Files  1 failed (1)
+      Tests  8 failed | 1 passed (9)

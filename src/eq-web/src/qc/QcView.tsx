@@ -4,7 +4,8 @@ import { apiUrl } from '../app/paths';
 import type { AdminClient } from '../api/dataSource';
 import { ApiError, networkError, readProblem } from '../api/errors';
 import { WORK_KEY, useWork } from '../jobs/common';
-import { TypeThumbnail, useReducedMotion } from '../fleet/common';
+import { ModelAreaPending, ModelLoading, useReducedMotion } from '../fleet/common';
+import { Icon } from '../ui/u1';
 import type { EquipmentData, Hierarchy, Selection } from '../fleet/types';
 import { workbookPath } from '../fleet/workbook';
 import { QcViewer, sha256Hex, webglAvailable, type LabelCandidate } from './viewerCore';
@@ -250,9 +251,11 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
   }
 
   if (!work) return null;
-  if (scene.isError) return <div className="equipment-record-view" role="status"><TypeThumbnail type={equipment.type} /><h2>3D unavailable</h2><p>{describe(scene.error, 'model binding')}</p><button className="btn" onClick={() => void scene.refetch()}>Retry</button></div>;
-  if (!scene.data) return <div className="equipment-record-view" role="status"><TypeThumbnail type={equipment.type} /><h2>Loading the {equipment.type} view</h2><p className="small muted">The mechanism tree and records are available while the model loads.</p></div>;
-  if (!scene.data.available) return <div className="equipment-record-view" data-scene-reason={scene.data.reason}><TypeThumbnail type={equipment.type} /><h2>3D unavailable</h2><p>{scene.data.message}</p><p className="small muted">Select an equipment component from Mechanisms to view its current record.</p></div>;
+  // U2-C15 (D-417): the model area never shows the Fleet type illustration. While the binding loads it shows the loading indicator; the
+  // unavailable states use the compact cube icon and message of the other model-area states (texts and actions unchanged).
+  if (scene.isError) return <section className="panel viewport record-view" aria-label="Model area"><div className="vp-msg" role="status"><div><Icon name="cube" className="big" /><h2>3D unavailable</h2><p className="muted" style={{ margin: 0 }}>{describe(scene.error, 'model binding')}</p><button className="btn" onClick={() => void scene.refetch()}>Retry</button></div></div></section>;
+  if (!scene.data) return <ModelAreaPending />;
+  if (!scene.data.available) return <section className="panel viewport record-view" aria-label="Model area" data-scene-reason={scene.data.reason}><div className="vp-msg" role="status"><div><Icon name="cube" className="big" /><h2>3D unavailable</h2><p className="muted" style={{ margin: 0 }}>{scene.data.message}</p><p className="small muted" style={{ margin: 0 }}>Select an equipment component from Mechanisms to view its current record.</p></div></div></section>;
 
   const b: SceneBinding = scene.data;
   const manifestError = manifest.isError ? `${equipment.code}: ${describe(manifest.error, 'model manifest')}` : null;
@@ -285,7 +288,8 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
         </label>
       </div> : null}
       <div className="unified-qc-stage" ref={hostRef}>
-        {shownPhase.kind === 'loading' ? <p className="qc-notice" role="status">Loading the crane model for {equipment.code}… The tree and records remain available.</p> : null}
+        {/* U2-C15 (D-417): manifest and model download/parse: the small centred indicator over the stage until the viewer is ready. */}
+        {shownPhase.kind === 'loading' ? <ModelLoading /> : null}
         {shownPhase.kind === 'error' ? <p className="qc-notice qc-error" role="alert">{shownPhase.message}{shownPhase.retry ? <button type="button" className="btn btn-small" onClick={() => { void manifest.refetch(); setAttempt((n) => n + 1); }}>Retry viewer</button> : null}</p> : null}
         {shownPhase.kind === 'ready' && notice ? <p className="qc-notice" role="status">{notice === 'hidden-overall' ? <>This selection is inside the crane and not visible in Overall mode. Its records remain available. <button type="button" className="btn btn-small" onClick={() => onView({ mode: 'technical' })}>Show in Technical mode</button></> : notice === 'hidden' ? 'This selection has no visible representation in this view (hidden or outside the isolated area). Its records remain available; use the tree.' : notice === 'unbound' ? 'This selection has no visual binding in this model. Its records remain available through the tree and the panel.' : notice}</p> : null}
       </div>

@@ -10,7 +10,7 @@ import { RowPanel } from '../jobs/SparePartsPart';
 import { StatusDialog } from '../jobs/StatusPart';
 import type { SparePartRow, TargetLevel } from '../jobs/types';
 import { Icon, Notice, StatusBadge, fmtInstant } from '../ui/u1';
-import { TypeThumbnail } from './common';
+import { ModelAreaPending } from './common';
 import { CurrentJobCard, CurrentPanel, SpareFlags, currentJobSelection, currentJobTarget, type CurrentJob, type SpareFlag } from './CurrentPanel';
 import type { CurrentState, EquipmentData, Hierarchy, Selection, TreeMain, TreePosition, TreeSub, WorkbookGroup } from './types';
 import { MechanismTree, WorkbookFilter } from './WorkbookTree';
@@ -232,7 +232,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const focusPart = (selection.scope === 'part' || selection.scope === 'sub' || selection.scope === 'main') && params.get('focus') === 'part';
 
   const viewer = hasViewer ? (
-    <Suspense fallback={<p className="small muted" role="status">Loading the {e.type} view… The tree and records remain available.</p>}>
+    <Suspense fallback={<ModelAreaPending />}>
       <QcView equipment={e} hierarchy={tree.data} selection={selection} mode={viewMode} flat={flat} excelOnly={excelOnly}
         area={params.get('area')} container={params.get('container')} focusPart={focusPart}
         onSelect={select} onView={setView} onReset={resetView} onWebgl={setWebgl} />
@@ -249,7 +249,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   ) : !e.model ? (
     <section className="panel viewport record-view" aria-label="Model area">
       <div className="vp-msg" role="status"><div>
-        {e.type === 'RTG' ? <TypeThumbnail type={e.type} /> : <Icon name="cube" className="big" />}
+        <Icon name="cube" className="big" />
         <h2>No verified model association</h2>
         <p className="muted" style={{ margin: 0 }}>{e.code} has no verified model. An Admin must verify the association before 3D is available. Existing trees, jobs and history remain accessible.</p>
         {isAdmin ? <Link className="btn" to="/admin/eq/equipment">Associate a model in Admin</Link> : <span className="small muted">An Asset Management Admin associates a verified model.</span>}
@@ -258,7 +258,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   ) : (
     <section className="panel viewport record-view" aria-label="Model area">
       <div className="vp-msg" role="status"><div>
-        <TypeThumbnail type={e.type} />
+        <Icon name="cube" className="big" />
         <h2>3D unavailable</h2><p className="muted" style={{ margin: 0 }}>{e.scene.reason}</p>
       </div></div>
     </section>
