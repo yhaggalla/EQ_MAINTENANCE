@@ -198,7 +198,6 @@ try {
       check(`${key}: Reset after a card click clears the selection and returns the card to the whole equipment (folded, nothing marked)`, await reset()
         && await b.eval(`document.querySelectorAll('#equipment-details .sp-row').length===${all.length}&&!document.querySelector('#equipment-details .sp-line[aria-expanded=true],#equipment-details .sp-line[aria-current]')&&!document.querySelector('nav[aria-label="Selection breadcrumb"]')`));
 
-      // ---- Search and flag filter are kept
       await details(true);
       const term = item.code === 'QC01' ? 'motor' : 'tyre';
       await b.setValue('#panel-search', term);
@@ -211,20 +210,8 @@ try {
         check(`${key}: with the search "${term}" a line click keeps the ${filtered.length} matching lines and the search term`, ok && same(await lines(), filtered) && (await b.eval("document.querySelector('#panel-search').value")) === term, { filtered, after: await lines() });
       } else check(`${key}: search "${term}" leaves more than one bound line to test`, false, { filtered });
       await b.setValue('#panel-search', '');
-      const overdue = item.spareRows.filter((r) => r.flag === 'overdue');
-      if (overdue.length) {
-        await clickVisible('#equipment-details button.spare-flag[data-flag="overdue"]');
-        await h.waitFor(`document.querySelectorAll('#equipment-details .sp-row').length===${overdue.length}`);
-        const pick = overdue.find((r) => item.nodeOf.has(r.position.id)) ?? overdue[0];
-        await clickVisible(row(pick.position.id));
-        await h.waitFor(`new URLSearchParams(location.search).get('part')===${JSON.stringify(pick.position.id)}`);
-        await b.wait(400);
-        const kept = await lines();
-        check(`${key}: the overdue filter stays on and its ${overdue.length} lines stay after a line click`, same(kept, overdue.map((r) => r.position.id))
-          && await b.eval("document.querySelector('#equipment-details button.spare-flag[data-flag=\"overdue\"]').getAttribute('aria-pressed')==='true'"), { kept });
-        await screenshot(`${key}-flag-kept`);
-        await clickVisible('#equipment-details button.spare-flag[data-flag="all"]');
-      } else result.states[`${key}-flag`] = 'no overdue lines on this equipment';
+      const counts = [item.spareRows.length, item.spareRows.filter(row => row.flag === 'overdue').length, item.spareRows.filter(row => row.flag === 'dueSoon').length];
+      check(`${key}: the equipment card has search and display-only count chips`, await b.eval(`!!document.querySelector('#panel-search') && !document.querySelector('#equipment-details :is(select, button.spare-flag)') && JSON.stringify([...document.querySelectorAll('#equipment-details .spare-flag')].map(chip => chip.textContent))===${JSON.stringify(JSON.stringify(counts[0] ? [`${counts[0]} registered`, `${counts[1]} overdue`, `${counts[2]} due soon`] : []))}`));
       await reset();
 
       // ---- Projects/Special: a job card frames its target; the tab, status filter and list stay

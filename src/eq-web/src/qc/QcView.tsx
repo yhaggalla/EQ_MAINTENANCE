@@ -25,6 +25,7 @@ export interface QcViewProps {
   area: string | null;
   container: string | null;
   excelOnly: boolean;
+  isAdmin?: boolean;
   onSelect: (scope: Selection['scope'], targetId: string | null, patch?: Record<string, string | null>) => void;
   /** replace: an automatic adjustment of the view that belongs to the selection just made (D-414) replaces its history entry. */
   onView: (patch: Record<string, string | null>, options?: { replace?: boolean }) => void;
@@ -62,7 +63,7 @@ type Phase = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; message:
  * mechanism tree: a pick or a label click calls the same onSelect as a tree button. The viewer is recreated for another equipment
  * item (the component is keyed by equipment) and disposes every GPU resource and listener on unmount.
  */
-export function QcView({ equipment, hierarchy, selection, mode, flat = false, focusPart = false, area, container, excelOnly, onSelect, onView, onReset, onWebgl }: QcViewProps) {
+export function QcView({ equipment, hierarchy, selection, mode, flat = false, focusPart = false, area, container, excelOnly, isAdmin = false, onSelect, onView, onReset, onWebgl }: QcViewProps) {
   const work = useWork();
   const reduced = useReducedMotion();
   const scene = useQuery({ queryKey: [...WORK_KEY, 'scene', equipment.id], queryFn: ({ signal }) => work!.get<SceneInfo>(`/equipment/${equipment.id}/scene`, signal), enabled: !!work, retry: false, staleTime: 60_000 });
@@ -320,7 +321,7 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
           ? representation(partNode).text : 'Shown at its unit’s location. This position has no separate visual binding.'}
       </p> : null}
       <div className="vp-bottom">
-        <details className="vp-legend"><summary>Legend and model information</summary>
+        {isAdmin ? <details className="vp-legend"><summary>Legend and model information</summary>
           <ul className="small qc-legend-list">
             <li><span className="swatch swatch-paint" aria-hidden="true" /> Red: normal CICT crane paint. It is not a status; the status badge in the equipment header shows Ready for OPS or Isolated.</li>
             <li><span className="swatch swatch-sel" aria-hidden="true" /> Blue tint and outline: current selection. Purple outline: a selected area.</li>
@@ -339,7 +340,7 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
               </ul>
             </div>
           ) : null}
-        </details>
+        </details> : null}
         <span className="vp-camera-hint">{flat ? 'Drag to pan · scroll to zoom' : 'Drag to rotate · right-drag to pan · scroll to zoom'} · the tree gives the same selection by keyboard</span>
       </div>
     </section>

@@ -201,18 +201,23 @@ describe('Equipment page', () => {
     expect(screen.queryByRole('region', { name: 'Records summary' })).toBeNull();
   });
 
-  it('Q2 and F7: spare counts are chips in the panel head above the search; lines show a name path only for "(A > B)" names', async () => {
+  it('shows display-only count chips above spare search and splits only "(A > B)" name paths', async () => {
     mount(`/eq/equipment/${E}`, session(['eq-maintenance:eq-team'], EQ_TEAM), stub(equipmentRoutes('RTG', null)));
-    const flags = await screen.findByRole('group', { name: 'Filter spare parts by flag' });
+    const search = await screen.findByRole('searchbox', { name: 'Search spare parts' });
+    const counts = await screen.findByRole('group', { name: 'Spare part counts' });
     const head = document.querySelector('#equipment-details .sp-head')!;
-    expect(head.contains(flags)).toBe(true);
-    expect(flags.compareDocumentPosition(head.querySelector('.panel-search')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(within(flags).getByRole('button', { name: '2 registered' })).toBeTruthy();
+    expect(head.contains(counts)).toBe(true);
+    expect(counts.nextElementSibling).toBe(search.closest('.panel-search'));
+    expect(Array.from(counts.children, chip => chip.textContent)).toEqual(['2 registered', '1 overdue', '0 due soon']);
+    expect(within(counts).queryByRole('button')).toBeNull();
+    await waitFor(() => expect(document.querySelectorAll('.sp-line')).toHaveLength(2));
+    expect(screen.queryByRole('combobox', { name: 'Filter spare parts by flag' })).toBeNull();
     const lines = [...document.querySelectorAll('.sp-line')];
     expect(lines[0]!.querySelector('.sp-line-name')!.textContent).toBe('Brake'); expect(lines[0]!.querySelector('.sp-line-path')!.textContent!.trim()).toBe('Hoist Drive / E-brake');
     expect(lines[1]!.querySelector('.sp-line-path')).toBeNull(); expect(lines[1]!.textContent).not.toContain('01 / 011');
-    fireEvent.click(within(flags).getByRole('button', { name: '1 overdue' }));
+    fireEvent.change(search, { target: { value: 'Brake' } });
     await waitFor(() => expect(document.querySelectorAll('.sp-line').length).toBe(1));
+    expect(within(counts).getByText('2 registered')).toBeTruthy();
     expect(spareLineName('Gearbox')).toEqual({ name: 'Gearbox', path: null });
     expect(spareLineName('Rope (Hoist > Main hoist > Ropes)')).toEqual({ name: 'Rope', path: 'Hoist / Main hoist / Ropes' }); // prototype regex: any "A > B" path
     expect(spareLineName('Motor (spare)')).toEqual({ name: 'Motor (spare)', path: null }); // parentheses without a path stay in the name

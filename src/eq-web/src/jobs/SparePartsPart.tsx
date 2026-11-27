@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
@@ -18,6 +18,9 @@ const WHY: Record<string, string> = {
 
 const RULE = 'Next replacement = fitted date + expected life (Original parts count from the commissioning date). No date or life: no estimate. Calendar estimate only, not a condition assessment.';
 const FLAG: Record<string, [string, string, string]> = { overdue: ['Overdue', 'red', 'alert'], dueSoon: ['Due soon', 'gold', 'clock'] };
+const flagChoices = [['', 'All'], ['overdue', 'Overdue'], ['dueSoon', 'Due soon'], ['ok', 'OK'], ['notRecorded', 'Not recorded']] as const;
+const flagOf = (row: SparePartRow) => row.condition ? row.flag ?? 'ok' : 'notRecorded';
+const flagRank = (row: SparePartRow) => flagOf(row) === 'overdue' ? 0 : flagOf(row) === 'dueSoon' ? 1 : 2;
 
 function daysBetween(fromIso: string, toIso: string): number {
   const [a, b] = [fromIso, toIso].map((d) => { const [y, m, dd] = d.split('-').map(Number); return Date.UTC(y!, m! - 1, dd!); });
@@ -37,41 +40,60 @@ export function SparePartsPart() {
   const [adding, setAdding] = useState(false);
   const [updating, setUpdating] = useState<SparePartRow | null>(null);
   const [historyOpen, setHistoryOpen] = useState<Set<string>>(() => new Set());
-  const qs = query(filter);
+  const qs = query({ equipmentId: filter.equipmentId, type: filter.type, q: filter.q });
+  const exportQs = query({ equipmentId: filter.equipmentId, type: filter.type, q: filter.q, flag: filter.flag });
   const list = useQuery({
     queryKey: [...WORK_KEY, 'spare-parts', qs],
-    queryFn: ({ signal }) => work!.get<{ rows: SparePartRow[]; counts: { total: number; overdue: number; dueSoon: number; notRecorded: number }; dueSoonDays: number; businessDate: string }>(`/spare-parts${qs}`, signal),
+    queryFn: ({ signal }) => work!.get<{ rows: SparePartRow[]; dueSoonDays: number; businessDate: string }>(`/spare-parts${qs}`, signal),
     enabled: !!work,
   });
   const toggleHistory = (id: string) => setHistoryOpen((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const pick = (flag: string) => () => setFilter({ ...filter, flag: flag && filter.flag === flag ? '' : flag });
-  const c = list.data?.counts;
-  const groups: Array<{ eq: SparePartRow['equipment']; rows: SparePartRow[] }> = [];
-  for (const r of list.data?.rows ?? []) { const g = groups[groups.length - 1]; if (g && g.eq.id === r.equipment.id) g.rows.push(r); else groups.push({ eq: r.equipment, rows: [r] }); }
+  const rows = list.data?.rows ?? [];
+  const counts = { '': rows.length, overdue: 0, dueSoon: 0, ok: 0, notRecorded: 0 };
+  for (const row of rows) counts[flagOf(row)]++;
+  const byEquipment = new Map<string, { eq: SparePartRow['equipment']; rows: SparePartRow[] }>();
+  for (const row of rows) {
+    let group = byEquipment.get(row.equipment.id);
+    if (!group) {
+      group = { eq: row.equipment, rows: [] };
+      byEquipment.set(row.equipment.id, group);
+    }
+    if (!filter.flag || flagOf(row) === filter.flag) group.rows.push(row);
+  }
+  const groups = [...byEquipment.values()].filter(group => group.rows.length);
+  for (const group of groups) group.rows.sort((first, second) => flagRank(first) - flagRank(second));
   const COLS = 8;
 
   return (
     <JobsFrame part="spare-parts">
       {!work ? <WorkUnavailable /> : (
         <>
-          {c ? (
+          {list.data ? (
             <KpiTiles label="Spare-part flags (select to filter)" defs={[
-              { k: 'registered', n: c.total, text: 'Registered', icon: 'list', pressed: !filter.flag, title: 'Show all registered major spare parts', onClick: pick('') },
-              { k: 'overdue', n: c.overdue, text: 'Overdue', icon: 'alert', pressed: filter.flag === 'overdue', title: `Next predicted replacement date has passed. ${RULE}`, onClick: pick('overdue') },
-              { k: 'dueSoon', n: c.dueSoon, text: 'Due soon', icon: 'clock', pressed: filter.flag === 'dueSoon', title: `Replacement predicted within ${list.data!.dueSoonDays} days (Admin setting). ${RULE}`, onClick: pick('dueSoon') },
-              { k: 'notRecorded', n: c.notRecorded, text: 'Not recorded', icon: 'dashed', pressed: filter.flag === 'notRecorded', title: 'Condition not recorded yet, so there is no replacement estimate', onClick: pick('notRecorded') },
+              { k: 'registered', n: counts[''], text: 'Registered', icon: 'list', pressed: !filter.flag, title: 'Show all registered major spare parts', onClick: pick('') },
+              { k: 'overdue', n: counts.overdue, text: 'Overdue', icon: 'alert', pressed: filter.flag === 'overdue', title: `Next predicted replacement date has passed. ${RULE}`, onClick: pick('overdue') },
+              { k: 'dueSoon', n: counts.dueSoon, text: 'Due soon', icon: 'clock', pressed: filter.flag === 'dueSoon', title: `Replacement predicted within ${list.data.dueSoonDays} days (Admin setting). ${RULE}`, onClick: pick('dueSoon') },
+              { k: 'notRecorded', n: counts.notRecorded, text: 'Not recorded', icon: 'dashed', pressed: filter.flag === 'notRecorded', title: 'Condition not recorded yet, so there is no replacement estimate', onClick: pick('notRecorded') },
             ]} />
           ) : null}
           <JobsFilterBar type={filter.type} equipmentId={filter.equipmentId} q={filter.q} placeholder="Part, part type or equipment"
             active={!!(filter.type || filter.equipmentId || filter.q || filter.flag)} onClear={() => setParams(new URLSearchParams())}
             onChange={(patch) => setFilter({ ...filter, ...patch })}
+            fields={<div className="field"><label htmlFor="spare-flag">Flag</label>
+              <select id="spare-flag" aria-label="Filter spare parts by flag" title="Not recorded means no condition is recorded" value={filter.flag} onChange={event => setFilter({ ...filter, flag: event.target.value })}>
+                {flagChoices.map(([value, label]) => <option key={value} value={value}>{list.data ? `${label} (${counts[value]})` : label}</option>)}
+              </select>
+            </div>}
             actions={<>
-              {rights.export ? <a className="btn btn-sm" href={apiUrl(`/exports/spare-parts.xlsx${qs}`)} download title="Download the rows shown as a spreadsheet"><Icon name="download" />Export</a> : null}
+              {rights.export && (filter.flag === 'ok'
+                ? <button type="button" className="btn-sm" disabled title="Export is not available for the OK filter"><Icon name="download" />Export</button>
+                : <a className="btn btn-sm" href={apiUrl(`/exports/spare-parts.xlsx${exportQs}`)} download title="Download the rows shown as a spreadsheet"><Icon name="download" />Export</a>)}
               {rights.write ? <button type="button" className="btn-sm primary" onClick={() => setAdding(true)}><Icon name="plus" />Add spare part</button> : <span className="tag gold" title="Your role can view the register but not change it">Read-only</span>}
             </>} />
           {adding ? <AddSparePart equipmentId={filter.equipmentId} onDone={() => setAdding(false)} /> : null}
           {updating ? <RowPanel row={updating} mode="update" onClose={() => setUpdating(null)} /> : null}
-          {list.isPending ? <LoadingState label="Loading the spare-part register" /> : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : list.data.rows.length === 0 ? (
+          {list.isPending ? <LoadingState label="Loading the spare-part register" /> : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : groups.length === 0 ? (
             <div className="panel empty"><Icon name="cube" /><p>No major spare parts match. {rights.write ? 'Use Add spare part to register one.' : 'The EQ Team or an Admin adds them.'} Nothing is assumed original or healthy.</p></div>
           ) : (
             <div className="panel table-wrap">
@@ -83,7 +105,7 @@ export function SparePartsPart() {
                 </tr></thead>
                 <tbody>
                   {groups.flatMap((g) => {
-                    const over = g.rows.filter((r) => r.flag === 'overdue').length, soon = g.rows.filter((r) => r.flag === 'dueSoon').length;
+                    const over = g.rows.filter((r) => flagOf(r) === 'overdue').length, soon = g.rows.filter((r) => flagOf(r) === 'dueSoon').length;
                     return [
                       <tr key={`g-${g.eq.id}`} className="grp-row"><th colSpan={COLS} scope="colgroup">
                         <span className="g-art" aria-hidden="true"><FleetArt type={g.eq.type} /></span>
@@ -99,7 +121,7 @@ export function SparePartsPart() {
                         const rowEls = [
                           <tr key={r.position.id} className={r.flag === 'overdue' ? 'overdue-row' : ''} data-pos={r.position.id}>
                             <th scope="row" title={tip}>
-                              <Link to={`/eq/equipment/${r.equipment.id}?part=${r.position.id}&panel=spareParts&focus=part`}>{r.position.displayName}</Link> <ApprovalBadge target={`position:${r.position.id}`} />
+                              {r.position.displayName} <ApprovalBadge target={`position:${r.position.id}`} />
                               {r.remarks ? <span className="rem-ic" tabIndex={0} role="img" aria-label={`Remarks: ${r.remarks}`} title={r.remarks}><Icon name="file" /></span> : null}
                             </th>
                             <td>{r.condition ? <span className={`tag ${r.condition === 'replaced' ? 'green' : ''}`}>{r.condition === 'replaced' ? (r.replacedPartial ? 'Replaced (partial)' : 'Replaced') : 'Original'}</span> : <span className="tag dashed">Not recorded</span>}</td>
@@ -182,33 +204,37 @@ export function AddSparePart({ equipmentId = '', positionId = '', onDone }: { eq
   );
 }
 
-interface HistoryRow { id: string; revision: number; source: string; before: Record<string, unknown> | null; after: Record<string, unknown> | null; reason: string | null; job: { id: string; number: string } | null; actor: { displayName: string } | null; occurredUtc: string }
-interface SpareHistoryData { history: HistoryRow[]; installationPeriods: Array<{ id: string; itemDescription: string; manufacturer: string | null; modelOrPartNumber: string | null; serialNumber: string | null; installedOn: string | null; closedOn: string | null; state: string }> }
+type HistorySnapshot = Pick<SparePartRow, 'condition' | 'replacedPartial' | 'itemDescription' | 'brand' | 'modelOrPartNumber' | 'serialNumber' | 'replacedOn' | 'remarks'>;
+interface HistoryRow { id: string; revision: number; source: string; after: Partial<HistorySnapshot> | null; reason: string | null; job: { id: string; number: string } | null; actor: { displayName: string } | null; occurredUtc: string }
+interface SpareHistoryData { history: HistoryRow[] }
 
-/** One part's installation periods and append-only register changes (EQ Jobs history row and the crane-view floating History). */
-export function SpareHistory({ row }: { row: SparePartRow }) {
+/** One revision table shared by EQ Jobs and the equipment history drawer. */
+export function SpareHistory({ row, compact = false, onEmpty }: { row: SparePartRow; compact?: boolean; onEmpty?: () => void }) {
   const work = useWork();
   const history = useQuery({
-    queryKey: [...WORK_KEY, 'spare-history', row.position.id],
+    queryKey: [...WORK_KEY, 'spare-history', row.equipment.id, row.position.id],
     queryFn: ({ signal }) => work!.get<SpareHistoryData>(`/equipment/${row.equipment.id}/positions/${row.position.id}/spare-part/history`, signal),
     enabled: !!work,
   });
+  const empty = history.data?.history.length === 0;
+  useEffect(() => { if (empty) onEmpty?.(); }, [empty, onEmpty]);
   if (history.isPending) return <LoadingState label="Loading history" />;
   if (history.isError) return <ErrorState error={history.error} onRetry={() => void history.refetch()} />;
+  if (!history.data.history.length) return <p className="small muted">No register changes recorded.</p>;
   return (
     <div className="stack spare-history">
-      <h3>Installation periods</h3>
-      {history.data.installationPeriods.length === 0 ? <p className="muted small">No installation recorded. This is not proof that the part is original or healthy.</p> : (
-        <ul className="tl">{history.data.installationPeriods.map((i) => <li key={i.id} className={i.state === 'open' ? 'open' : 'status'}><strong>{i.itemDescription}</strong><span className="small">{[i.manufacturer, i.modelOrPartNumber, i.serialNumber ? `S/N ${i.serialNumber}` : 'serial unknown'].filter(Boolean).join(' · ')}</span><span className="when">{i.installedOn ? fmtDate(i.installedOn) : 'Installation date unknown'} – {i.closedOn ? fmtDate(i.closedOn) : i.state === 'open' ? 'now' : '—'}</span></li>)}</ul>
-      )}
-      <h3>Register changes</h3>
-      <div className="table-wrap">
+      {compact ? <p className="small muted history-scroll-hint">Scroll the table sideways for all columns.</p> : null}
+      <div className="table-wrap spare-history-table" role="region" aria-label="Part register changes" tabIndex={0}>
         <table data-testid="spare-history">
-          <thead><tr><th scope="col">Rev</th><th scope="col">When (Colombo)</th><th scope="col">Who</th><th scope="col">Source</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Reason / job</th></tr></thead>
-          <tbody>{history.data.history.map((h) => (
-            <tr key={h.id}><td>{h.revision}</td><td>{fmtInstant(h.occurredUtc)}</td><td>{h.actor?.displayName ?? '—'}</td><td>{h.source}</td>
-              <td className="small"><s>{summary(h.before)}</s></td><td className="small">{summary(h.after)}</td><td className="small">{h.reason ?? ''}{h.job ? ` ${h.job.number}` : ''}</td></tr>
-          ))}</tbody>
+          <thead><tr>{['Rev', 'When (Colombo)', 'Who', 'Source', 'Condition', 'Item', 'Brand', 'Model / part no.', 'Serial', 'Replaced date', 'Reason / job'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+          <tbody>{history.data.history.map(h => {
+            const item = h.after;
+            const condition = item?.condition === 'replaced' ? (item.replacedPartial ? 'Replaced (partial)' : 'Replaced') : item?.condition === 'original' ? 'Original' : item?.condition ?? 'Not recorded';
+            const reason = [h.reason, h.job?.number, item?.remarks ? `Remarks: ${item.remarks}` : null].filter(Boolean).join(' · ');
+            return <tr key={h.id}><td>{h.revision}</td><td>{fmtInstant(h.occurredUtc)}</td><td>{h.actor?.displayName ?? '—'}</td><td>{h.source}</td>
+              <td>{condition}</td><td>{item?.itemDescription ?? '—'}</td><td>{item?.brand ?? '—'}</td><td>{item?.modelOrPartNumber ?? '—'}</td>
+              <td>{item?.serialNumber ?? '—'}</td><td>{fmtDate(item?.replacedOn)}</td><td>{reason || '—'}</td></tr>;
+          })}</tbody>
         </table>
       </div>
     </div>
@@ -231,7 +257,7 @@ export function RowPanel({ row, mode, onClose }: { row: SparePartRow; mode: 'upd
           <div className="sp-history-titles"><h2 ref={heading} tabIndex={-1}>{row.position.displayName}</h2><p className="sp-history-sub">{row.equipment.code} · Replacement history</p></div>
           <button type="button" className="sp-history-close" aria-label="Close history" onClick={onClose}><Icon name="x" /></button>
         </div>
-        <div className="sp-history-body" style={{ overflow: 'auto', padding: '10px 14px' }}><SpareHistory row={row} /></div>
+        <div className="sp-history-body"><SpareHistory row={row} compact onEmpty={onClose} /></div>
       </section>
     );
   }
@@ -270,10 +296,4 @@ export function RowPanel({ row, mode, onClose }: { row: SparePartRow; mode: 'upd
       <ProblemText error={cmd.error} />
     </Dialog>
   );
-}
-
-function summary(v: Record<string, unknown> | null): string {
-  if (!v) return '—';
-  const parts = [v.condition ?? 'not recorded', v.replacedOn ? `replaced ${String(v.replacedOn)}` : null, v.brand, v.modelOrPartNumber, v.serialNumber ? `S/N ${String(v.serialNumber)}` : null, v.remarks ? `"${String(v.remarks)}"` : null];
-  return parts.filter(Boolean).map(String).join(' · ');
 }

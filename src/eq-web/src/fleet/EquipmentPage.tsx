@@ -10,8 +10,8 @@ import { RowPanel } from '../jobs/SparePartsPart';
 import { StatusDialog } from '../jobs/StatusPart';
 import type { SparePartRow, TargetLevel } from '../jobs/types';
 import { Icon, Notice, StatusBadge, fmtInstant } from '../ui/u1';
-import { ModelAreaPending } from './common';
-import { CurrentJobCard, CurrentPanel, SpareFlags, currentJobSelection, currentJobTarget, type CurrentJob, type SpareFlag } from './CurrentPanel';
+import { ModelAreaPending, useReducedMotion } from './common';
+import { CurrentJobCard, CurrentPanel, SpareFlags, currentJobSelection, currentJobTarget, type CurrentJob } from './CurrentPanel';
 import type { CurrentState, EquipmentData, Hierarchy, Selection, TreeMain, TreePosition, TreeSub, WorkbookGroup } from './types';
 import { MechanismTree, WorkbookFilter } from './WorkbookTree';
 import { workbookItems, workbookPath } from './workbook';
@@ -120,7 +120,10 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   // U1 prototype (views-equipment.js panelSearch): one remembered search per selection and tab, so switching tab shows that tab's own term.
   const [terms, setTerms] = useState<Record<string, string>>({});
   const [dialog, setDialog] = useState<'status' | 'job' | 'jobHere' | null>(null);
-  const [spareHistory, setSpareHistory] = useState<SparePartRow | null>(null);
+  const [spareHistory, setSpareHistory] = useState<{ positionId: string; selectionKey: string } | null>(null);
+  const [sparePaused, setSparePaused] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const motionOff = reducedMotion || params.get('motion') === 'off';
   const [panel, panelLabel] = panelTabs.find(([value]) => value === params.get('panel')) ?? panelTabs[0];
   const tab = panel === 'spareParts' ? 'spare-parts' : panel;
   const interval = (session.settings.fleetRefreshSeconds ?? 60) * 1000;
@@ -153,8 +156,6 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const canJobs = session.access.features.includes('eq.jobs.view');
   const canWrite = session.access.features.includes('eq.work');
   const isAdmin = session.access.features.includes('admin.access');
-  // Q2 (U1 panel-tabs.js spare): the spare-part count chips sit in the panel head above the search and filter the lines; one choice per selection.
-  const [spareFlags, setSpareFlags] = useState<Record<string, SpareFlag>>({});
 
   const updateParams = (next: URLSearchParams, patch: Record<string, string | null>, replace = false) => {
     for (const [key, value] of Object.entries(patch)) {
@@ -218,13 +219,19 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const managementOnly = session.roles.length > 0 && session.roles.every((r) => r === 'eq-maintenance:management');
   const scopeTitle = list.scope === 'equipment' ? e.code : (listPartName ?? listGroup?.name ?? (list.scope === 'sub' ? `${listPath?.s?.code ?? ''} ${listPath?.s?.name ?? ''}` : `${listPath?.m.code ?? ''} ${listPath?.m.name ?? ''}`).trim()) || e.code;
   const eyebrow = list.scope === 'part' ? 'Part position' : list.scope === 'group' ? 'Assembly' : list.scope === 'sub' ? 'Submechanism' : list.scope === 'main' ? 'Main mechanism' : params.get('container') ? 'Physical area' : 'Equipment';
-  const historyRow = spareHistory && (data?.rows ?? []).find((r) => r.position.id === spareHistory.position.id) ? spareHistory : null;
   const statusItem = { equipment: { id: e.id, code: e.code, name: e.name, type: e.type }, status: { ...e.status, relatedJob: null, changedBy: null, source: 'manual' as const }, isolated: e.status.current === 'isolated' };
   const addJobPrefill: Target | null = listPath && jobScope !== 'equipment' ? { level: jobScope, main: listPath.m.instanceId, sub: jobScope !== 'main' ? listPath.s?.instanceId ?? '' : '', part: jobScope === 'part' ? listPath.p?.id ?? '' : '' } : null;
   const searchLabel = panel === 'spareParts' ? 'Search spare parts' : panel === 'technical' ? 'Search technical data' : 'Search projects/special';
-  const flagKey = `${list.scope}|${list.targetId ?? ''}`;
   const spareRows = panel === 'spareParts' && valid && data.tab === 'spare-parts' ? data.rows : undefined;
-  const spareFlag = spareFlags[flagKey] ?? 'all';
+  const selectionKey = `${equipmentId}|${selection.scope}|${selection.targetId ?? ''}`;
+  const historyTarget = spareHistory?.selectionKey === selectionKey ? spareHistory.positionId : selection.scope === 'part' ? selection.targetId : null;
+  const historyRow = spareHistory && canJobs ? spareRows?.find(row => row.position.id === historyTarget && row.version) : undefined;
+  if (spareHistory && (!canJobs || panel !== 'spareParts' || !historyTarget || (valid && !historyRow))) {
+    setSpareHistory(null);
+  } else if (spareHistory && historyTarget && spareHistory.selectionKey !== selectionKey) {
+    setSpareHistory({ positionId: historyTarget, selectionKey });
+  }
+  const historyFor = (row: SparePartRow) => row.version ? { positionId: row.position.id, selectionKey } : null;
   const jobTarget = (j: CurrentJob) => currentJobTarget(j, e.code, tree.data);
   const jobSelection = (j: CurrentJob) => currentJobSelection(j, tree.data);
   // focus=part (client-only, D-409/D-412): the selected item is revealed as an opened spare is (Technical for internals, an unrelated
@@ -234,7 +241,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const viewer = hasViewer ? (
     <Suspense fallback={<ModelAreaPending />}>
       <QcView equipment={e} hierarchy={tree.data} selection={selection} mode={viewMode} flat={flat} excelOnly={excelOnly}
-        area={params.get('area')} container={params.get('container')} focusPart={focusPart}
+        area={params.get('area')} container={params.get('container')} focusPart={focusPart} isAdmin={isAdmin}
         onSelect={select} onView={setView} onReset={resetView} onWebgl={setWebgl} />
     </Suspense>
   ) : e.type !== 'QC' && e.type !== 'RTG' ? (
@@ -265,7 +272,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   );
 
   return (
-    <section className="page equipment-page" aria-labelledby="page-title">
+    <section className={`page equipment-page${motionOff || sparePaused ? ' spare-motion-paused' : ''}`} aria-labelledby="page-title">
       <header className="panel eq-head eq-summary">
         <div className="eq-identity"><h1 id="page-title">{e.code}<span className="eq-type-name">{e.type === 'QC' ? 'Quay crane' : e.type === 'RTG' ? 'Rubber-tyred gantry crane' : e.type === 'ES' ? 'Empty container stacker' : e.type}</span><StatusBadge status={e.status.current} /><ApprovalBadge target={`equipment:${e.id}`} />{e.lifecycle === 'retired' ? <span className="tag">Retired</span> : null}</h1></div>
         {/* U1-C78 follow-up: status-since, model association and open-job count are not in the header; the reason stays (time in status is in its tooltip). */}
@@ -313,9 +320,9 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
           </aside>
         </div>
         <div className={`stack equipment-record-view${hasViewer ? ' has-viewer' : ''}`} data-equipment-id={e.id} data-scope={selection.scope} data-target-id={selection.targetId ?? ''} data-scene-version={e.scene.versionId ?? ''}>
-          <div className={historyRow ? 'sp-history-stage' : undefined}>
+          <div className="equipment-model-slot">
             {viewer}
-            {historyRow ? <RowPanel row={historyRow} mode="history" onClose={() => setSpareHistory(null)} /> : null}
+            {historyRow ? <RowPanel key={historyRow.position.id} row={historyRow} mode="history" onClose={() => setSpareHistory(null)} /> : null}
           </div>
           {e.type !== 'QC' ? <RecordsSummary equipmentId={e.id} code={e.code} canJobs={canJobs} interval={interval} jobTarget={jobTarget} /> : null}
         </div>
@@ -332,26 +339,29 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
                   onClick={() => setView({ panel: value })}><span className="lbl-long">{label}</span></button>
               ))}
             </div>
-            {spareRows?.length ? <SpareFlags rows={spareRows} flag={spareFlag} onChange={(f) => setSpareFlags((all) => ({ ...all, [flagKey]: f }))} /> : null}
+            {spareRows?.length ? <SpareFlags rows={spareRows} /> : null}
             <div className="panel-search">
               <div className="panel-search-field"><Icon name="search" /><input type="search" id="panel-search" aria-label={searchLabel} placeholder={`${searchLabel}…`} autoComplete="off" value={term}
                 onChange={(ev) => setTerm(ev.target.value)} onKeyDown={(ev) => { if (ev.key === 'Escape' && term) { ev.preventDefault(); ev.stopPropagation(); setTerm(''); } }} /></div>
               {term ? <button type="button" className="panel-search-clear" aria-label={`Clear ${panelLabel} search`} onClick={() => setTerm('')}><Icon name="x" /></button> : null}
+              {spareRows?.some(row => row.flag === 'overdue') ? <button type="button" className="btn-sm spare-motion" aria-label={motionOff ? 'Spare part motion off' : sparePaused ? 'Resume overdue pulse' : 'Pause overdue pulse'}
+                title={motionOff ? 'Spare part motion off' : sparePaused ? 'Resume overdue pulse' : 'Pause overdue pulse'} aria-pressed={motionOff || sparePaused} disabled={motionOff} onClick={() => setSparePaused(previous => !previous)}><Icon name={sparePaused && !motionOff ? 'play' : 'pause'} /></button> : null}
             </div>
           </div>
           <div className="sp-body" id="current-state" role="tabpanel" aria-labelledby={`tab-${panel}`}>
             {current.isError && !valid ? <ErrorState error={current.error} onRetry={() => void current.refetch()} />
-              : valid ? <CurrentPanel key={`${list.scope}:${list.targetId}:${tab}`} resetSignal={treeReset} data={data} term={term} spareFlag={spareFlag} canJobs={canJobs} canWrite={writer} managementOnly={managementOnly} today={session.businessDate}
+              : valid ? <CurrentPanel key={`${list.scope}:${list.targetId}:${tab}`} resetSignal={treeReset} data={data} term={term} canJobs={canJobs} canWrite={writer} managementOnly={managementOnly} today={session.businessDate}
                 jobsLink={() => historyLink(equipmentId, jobScope, list.targetId)} partJobsLink={(id) => historyLink(equipmentId, 'part', id)} refreshMs={interval}
                 onAddJob={writer && canJobs && jobScope !== 'equipment' ? () => setDialog('jobHere') : null}
                 onSelectPart={cardSelects ? (id) => selectFromCard({ scope: 'part', targetId: id }) : undefined}
                 onSelectJob={cardSelects ? selectFromCard : undefined} jobSelection={jobSelection} picked={holding ? selection : null}
-                onHistory={(row) => setSpareHistory(spareHistory?.position.id === row.position.id ? null : row)} historyOpen={historyRow?.position.id ?? null} jobTarget={jobTarget} />
+                onHistory={(row) => setSpareHistory(historyRow?.position.id === row.position.id ? null : historyFor(row))}
+                onOpenSpare={(row) => setSpareHistory(previous => previous ? historyFor(row) : null)} historyOpen={historyRow?.position.id ?? null} jobTarget={jobTarget} />
               : <LoadingState label="Loading current selection" />}
           </div>
+          <p className="current-state-note small muted">Current record updated {fmtInstant(e.lastActivityUtc)} (Asia/Colombo). Work history is available in Jobs.</p>
         </aside>
       </div>
-      <p className="small muted">Current record updated {fmtInstant(e.lastActivityUtc)} (Asia/Colombo). Work history is available in Jobs.</p>
       {dialog === 'status' ? <StatusDialog item={statusItem} onClose={() => { setDialog(null); void detail.refetch(); }} /> : null}
       {dialog === 'job' ? <JobFormDialog equipmentId={e.id} onClose={() => setDialog(null)} /> : null}
       {dialog === 'jobHere' ? <JobFormDialog equipmentId={e.id} prefill={addJobPrefill} onClose={() => setDialog(null)} /> : null}

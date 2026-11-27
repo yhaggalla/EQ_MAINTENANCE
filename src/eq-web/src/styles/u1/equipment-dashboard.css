@@ -30,6 +30,24 @@ body:has(.equipment-page) { background: var(--pa-page); }
 }
 .equipment-page .equipment-workspace { grid-template-columns: var(--tree-width, max-content) minmax(0,1fr) var(--details-width); }
 .equipment-page .equipment-workspace.tree-expanded { --tree-width: var(--expanded-tree-width); }
+.equipment-page .equipment-record-view { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.equipment-page .equipment-model-slot { position: relative; min-width: 0; }
+.equipment-page .vp-camera-hint:only-child { margin-left: auto; }
+@media (min-width: 1280px) {
+  .app:has(> #main > .equipment-page) { display: flex; flex-direction: column; height: 100dvh; }
+  #main:has(> .equipment-page) { display: flex; flex: 1; min-height: 0; }
+  #main > .equipment-page { display: flex; flex-direction: column; min-width: 0; padding-bottom: 0; }
+  .equipment-page .equipment-workspace { flex: 1; min-height: 385px; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+  .equipment-page .equipment-record-view { grid-template-rows: minmax(0,1fr) auto; min-height: 0; }
+  .equipment-page .equipment-record-view:not(:has(.records-summary)) { grid-template-rows: minmax(0,1fr); }
+  .equipment-page .equipment-model-slot > :is(.viewport, .unified-qc, .model-area-pending):not(.is-full) { height: 100%; }
+  .equipment-page .equipment-model-slot > .unified-qc:not(.is-full) > .unified-qc-stage { flex: 1; height: auto; min-height: 0; }
+  .equipment-page .equipment-model-slot > .unified-qc:not(.is-full) > :not(.unified-qc-stage) { flex-shrink: 0; }
+  .equipment-page .model-area-pending > .unified-qc-stage { height: 100%; }
+  .equipment-page #equipment-details { position: relative; top: auto; max-height: none; min-width: 0; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--pa-line); border-radius: var(--pa-radius); box-shadow: var(--pa-shadow); }
+  .equipment-page #equipment-details > :is(.sp-head, .sp-body) { flex-shrink: 0; border: 0; border-radius: 0; }
+  .equipment-page #equipment-details > .current-state-note { margin-top: auto; padding-top: 12px; }
+}
 .equipment-page .mechanism-controls button { white-space: nowrap; }
 .equipment-page .mechanism-toggle { width: 36px; min-height: 36px; padding: 0; justify-content: center; }
 .equipment-page .mechanism-toggle .icon { width: 18px; height: 18px; }
@@ -174,7 +192,10 @@ body:has(.equipment-page) { background: var(--pa-page); }
 }
 
 /* U1-C65: drawing / manual component data in the Technical tab */
-.spec-group .kv { grid-template-columns: minmax(6.5rem, 36%) 1fr; }
+.equipment-page #equipment-details[data-tab="technical"] .sp-body { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.equipment-page #equipment-details[data-tab="technical"] :is(.stack, .kv) > * { min-width: 0; }
+.equipment-page #equipment-details[data-tab="technical"] .stack { grid-template-columns: minmax(0, 1fr); }
+.equipment-page #equipment-details[data-tab="technical"] .kv { grid-template-columns: minmax(0, 36%) minmax(0, 1fr); }
 .spec-group .kv dt { overflow-wrap: anywhere; }
 .spec-src { display: block; font-size: .74rem; color: var(--ink-muted); }
 .spec-group .kv dd .spec-src { margin-top: .1rem; }
@@ -187,7 +208,6 @@ body:has(.equipment-page) { background: var(--pa-page); }
 
 /* U1-C69: spare-part replacement history, a floating panel over the model stage; the model stays visible and usable beside it.
    Plain rows and dividers, no coloured edge strips. */
-.sp-history-stage { position: relative; }
 .sp-history-host { position: relative; min-height: 380px; }
 .sp-history { position: absolute; top: 12px; right: 12px; max-height: calc(100% - 24px); z-index: 6; width: min(360px, calc(100% - 24px)); display: flex; flex-direction: column; overflow: hidden; background: #fff; color: var(--pa-ink); font-size: 12.5px; line-height: 1.4; border: 1px solid var(--pa-line); border-radius: 12px; box-shadow: 0 12px 32px rgb(27 39 51 / 18%), 0 2px 6px rgb(27 39 51 / 8%); }
 .sp-history-head { display: flex; align-items: start; gap: 8px; padding: 12px 8px 10px 14px; border-bottom: 1px solid var(--pa-line); }
@@ -199,6 +219,11 @@ body:has(.equipment-page) { background: var(--pa-page); }
 .sp-history .sp-history-close:hover:not(:disabled):not([aria-disabled="true"]) { background: #f1f2ee; color: var(--pa-ink); }
 .sp-history-close .icon { width: 16px; height: 16px; }
 .sp-history-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 14px; }
+.spare-history { grid-template-columns: minmax(0, 1fr); }
+.spare-history-table td { overflow-wrap: anywhere; }
+.spare-history-float .sp-history-body { padding-block: 10px; }
+.spare-history-float .spare-history-table table { min-width: 820px; }
+.spare-history-float .history-scroll-hint { margin: 0; }
 .sp-history-sec { padding: 10px 0; overflow-wrap: anywhere; }
 .sp-history-sec h3 { margin: 0 0 4px; font-size: 12px; font-weight: 650; }
 .sp-specs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; margin: 0; }
@@ -214,17 +239,9 @@ body:has(.equipment-page) { background: var(--pa-page); }
 .hist-row .sp-log { max-width: 70rem; }
 .side-panel .spare-actions { gap: 6px; }
 /* U1-C69: summary chips are filter toggles (crane panel and EQ Jobs > Spare parts condition) */
-.spare-flags { gap: 6px; }
-button.tag.spare-flag { --chip-bg: #e8eef3; --chip-fg: #2c4458; display: inline-flex; align-items: center; min-height: 26px; padding: 2px 9px; border: 1px solid transparent; border-radius: 6px; background: var(--chip-bg) !important; color: var(--chip-fg) !important; font-size: .72rem; font-weight: 750; letter-spacing: .02em; line-height: 1.3; cursor: pointer; }
-button.tag.spare-flag.red { --chip-bg: var(--danger-bg); --chip-fg: var(--danger); }
-button.tag.spare-flag.gold { --chip-bg: var(--gold-100); --chip-fg: #5d4100; }
-button.tag.spare-flag[aria-pressed="true"] { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
-button.tag.spare-flag:hover:not(:disabled) { border-color: currentColor !important; }
-button.tag.spare-flag:disabled { cursor: default; opacity: .7; }
 @media (max-width: 700px) {
   .sp-history { top: 8px; right: 8px; left: 8px; width: auto; max-height: calc(100% - 16px); }
   .sp-history .sp-history-close { width: 44px; height: 44px; min-height: 44px; }
-  button.tag.spare-flag { min-height: 44px; padding-inline: 12px; }
 }
 
 /* U1-C70: QC tree follows the component workbook; parts not in the workbook are muted, and a tick shows workbook items only */
@@ -256,12 +273,17 @@ button.tag.spare-flag:disabled { cursor: default; opacity: .7; }
 .equipment-page .side-panel .special-filters > :last-child { margin-left: auto; }
 .equipment-page .side-panel .special-filters [aria-pressed="true"] { background: var(--sp-press); font-weight: 600; }
 .equipment-page .side-panel .spare-flags { gap: 2px; padding: 8px 10px 0; }
-.equipment-page .side-panel button.tag.spare-flag { --chip-bg: transparent; --chip-fg: var(--sp-muted); min-height: 28px; padding: 3px 8px; border: 0; border-radius: 4px; box-shadow: none; font-size: 12px; font-weight: 500; letter-spacing: 0; }
-.equipment-page .side-panel button.tag.spare-flag.red { --chip-fg: var(--sp-bad); }
-.equipment-page .side-panel button.tag.spare-flag.gold { --chip-fg: var(--sp-warn); }
-.equipment-page .side-panel button.tag.spare-flag:hover:not(:disabled) { --chip-bg: var(--sp-hover); }
-.equipment-page .side-panel button.tag.spare-flag[aria-pressed="true"] { --chip-bg: var(--sp-press); font-weight: 600; box-shadow: none; }
-.equipment-page .side-panel button.tag.spare-flag:disabled { opacity: .55; }
+.equipment-page .side-panel .tag.spare-flag { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 8px; border: 0; border-radius: 4px; box-shadow: none; background: transparent; color: var(--sp-muted); font-size: 12px; font-weight: 500; letter-spacing: 0; line-height: 1.3; }
+.equipment-page .side-panel .tag.spare-flag.red { color: var(--sp-bad); }
+.equipment-page .side-panel .tag.spare-flag.gold { color: var(--sp-warn); }
+.equipment-page .side-panel .spare-flag.empty-count { opacity: .55; }
+.equipment-page .side-panel .sp-head [data-flag="all"].spare-flag { margin-inline-end: auto; color: var(--pa-ink); font-weight: 600; }
+.equipment-page .spare-motion { min-height: 38px; padding: 0 8px; }
+.equipment-page .spare-motion .icon { width: 15px; height: 15px; }
+.equipment-page .current-state-note { padding: 0 14px; overflow-wrap: anywhere; }
+@media (max-width: 1279px) {
+  .equipment-page .spare-motion { min-height: 44px; min-width: 44px; }
+}
 
 /* spare part lines */
 .sp-lines { list-style: none; margin: 0; padding: 0; }
@@ -315,8 +337,6 @@ button.tag.spare-flag:disabled { cursor: default; opacity: .7; }
 
 /* Spare part status: a quiet summary and one shaded group for parts needing attention. */
 .equipment-page .side-panel[data-tab="spareParts"] { --sp-warn: #805000; }
-.equipment-page .side-panel .sp-head [data-flag="all"].spare-flag { margin-inline-end: auto; }
-.equipment-page .side-panel .sp-head [data-flag="all"].spare-flag[aria-pressed="true"]:not(:hover) { --chip-bg: transparent; --chip-fg: var(--pa-ink); }
 .equipment-page .side-panel[data-tab="spareParts"] .sp-head { border-bottom: 0; padding-bottom: 0; }
 .equipment-page .side-panel[data-tab="spareParts"] .panel-search { padding: 7px 14px 9px; }
 .equipment-page .side-panel[data-tab="spareParts"] .panel-search input { height: 38px; font-size: 13px; }
@@ -337,7 +357,8 @@ button.tag.spare-flag:disabled { cursor: default; opacity: .7; }
 .equipment-page .side-panel .spare-footer .primary { margin-inline-start: auto; background: var(--sp-navy); border-color: var(--sp-navy); }
 .equipment-page .side-panel .spare-footer .primary:hover { background: var(--navy-800); border-color: var(--navy-800); }
 @media (max-width: 700px) {
-  .equipment-page .side-panel .sp-head button.spare-flag, .equipment-page .side-panel .spare-footer :is(.btn, button) { min-height: 44px; }
+  .equipment-page .side-panel .sp-head .tag.spare-flag, .equipment-page .side-panel .spare-footer :is(.btn, button) { min-height: 44px; }
+  .equipment-page .side-panel .sp-head .tag.spare-flag { padding-inline: 12px; }
 }
 
 /* U1-C78: replacement history over the model uses the same type scale and flat style as the panel lines.

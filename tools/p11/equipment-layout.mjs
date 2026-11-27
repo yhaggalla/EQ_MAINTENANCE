@@ -1,0 +1,216 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { root, startEnv } from './harness.mjs';
+
+assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2m[\w.-]*$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''), 'Use isolated build outputs and a task-owned EqU2m LocalDB instance.');
+process.env.EQ_CHROME_LOCAL_ONLY = '1';
+const output = process.argv[2];
+if (output) fs.mkdirSync(output, { recursive: true });
+const env = await startEnv({ tag: 'U2mLayout', portalPort: 5971, hostPort: 5972, displaySuffix: '' });
+try {
+  env.cli('seed-fixtures');
+  env.cli('seed-demo');
+  const fleet = await env.need('eq', 'GET', '/fleet');
+  const equipment = fleet.groups.flatMap(group => group.items);
+  const qc = equipment.find(item => item.code === 'QC01');
+  const route = `/eq/equipment/${qc.id}`;
+  const hierarchy = await env.need('eq', 'GET', `/equipment/${qc.id}/hierarchy`);
+  const leaves = (branches, parents = []) => branches.flatMap(branch => {
+    const names = [...parents, branch.name];
+    return [...branch.items.map(item => ({ ...item, names })), ...leaves(branch.groups, names)];
+  });
+  const runtimeLeaves = leaves(hierarchy.workbook);
+  const excelLeaves = runtimeLeaves.filter(item => item.excel);
+  const reference = JSON.parse(fs.readFileSync(path.join(root, 'assets/reference/qc-component-hierarchy.json'), 'utf8'));
+  const byId = rows => new Map(rows.map(row => [row.id, row]));
+  const mains = byId(reference.mechanisms), assemblies = byId(reference.groups), subs = byId(reference.subgroups);
+  const expected = reference.items.filter(item => item.excel).map(item => {
+    const subgroup = subs.get(item.subgroupId);
+    const assembly = assemblies.get(subgroup.groupId);
+    return [item.origRow, item.key, mains.get(assembly.mechanismId).name, assembly.name, subgroup.name, item.name];
+  });
+  const byRow = (first, second) => first[0] - second[0];
+  assert.deepEqual(excelLeaves.map(item => [item.workbookRow, item.key, ...item.names, item.name]).sort(byRow), expected.sort(byRow));
+  console.log(`PASS: QC01 API Excel rows match the reference exactly: ${excelLeaves.length}/${runtimeLeaves.length}.`);
+  const browser = await env.browser({ port: 9571, gpu: 'swiftshader', width: 1440, height: 960 });
+  const { signIn, waitFor } = env.helpers(browser);
+  const ready = "document.querySelector('.unified-qc')?.dataset.qcPhase === 'ready'";
+  const leaf = `Array.from(document.querySelectorAll('#equipment-mechanisms .ti')).find(node => node.textContent.includes('Trolley wheel 01'))`;
+  const click = selector => browser.eval(`document.querySelector(${JSON.stringify(selector)}).click()`);
+  const screenshot = async name => { if (output) await browser.screenshot(path.join(output, `${name}.png`)); };
+  const geometry = () => browser.eval(`(()=>{
+    const box = selector => { const node = document.querySelector(selector); const rect = node.getBoundingClientRect();
+      return {left:rect.left,right:rect.right,bottom:rect.bottom,width:rect.width,client:node.clientWidth,scroll:node.scrollWidth,inline:node.style.width}; };
+    return {column:box('.equipment-record-view'), viewer:box('.unified-qc'), stage:box('.unified-qc-stage'), canvas:box('.qc-canvas'), details:box('#equipment-details'), width:innerWidth,height:innerHeight};
+  })()`);
+  const verifyFit = async (label, desktop) => {
+    const sizes = await geometry();
+    console.log(label, JSON.stringify(sizes));
+    assert(sizes.stage.right <= sizes.column.right + 1 && Math.abs(sizes.canvas.width - sizes.stage.client) <= 1, `${label}: viewer must fit its column`);
+    assert(desktop ? sizes.stage.right <= sizes.details.left + 1 : sizes.stage.right <= sizes.width + 1, `${label}: stage must not overlap the next column or viewport edge`);
+    if (desktop) assert(Math.abs(sizes.viewer.bottom - sizes.height) <= 2 && Math.abs(sizes.details.bottom - sizes.height) <= 2, `${label}: both cards must reach the viewport bottom`);
+  };
+  for (const width of [1440, 390]) {
+    await browser.viewport(width, 960, width === 390);
+    await signIn('eq', route);
+    assert(await waitFor(ready, 45000));
+    await click('[aria-controls="equipment-mechanisms"]');
+    await browser.setValue('#tf', 'Trolley wheel 01');
+    assert(await waitFor(leaf));
+    assert(await browser.eval("document.querySelector('.tree-count').textContent === '(400 of 575)'"));
+    await browser.eval(`${leaf}.click()`);
+    assert(await waitFor("document.querySelector('.equipment-record-view')?.dataset.scope === 'part' && document.querySelector('#current-state .nonwork')"));
+    await browser.wait(600);
+    if (width === 390) await click('[aria-label="Collapse mechanisms"]');
+    await screenshot(`mechanism-pick-${width}`);
+    await verifyFit(`picked ${width}`, width === 1440);
+    await click('[title="Reset view"]');
+    assert(await waitFor("document.querySelector('.equipment-record-view')?.dataset.scope === 'equipment'"));
+    await browser.wait(350);
+    await verifyFit(`reset ${width}`, width === 1440);
+    if (width === 390) await click('[aria-controls="equipment-details"]');
+    await click('#tab-technical');
+    assert(await waitFor("document.querySelector('#current-state .specifications dd')"));
+    await browser.wait(350);
+    const technical = await geometry();
+    assert(technical.details.scroll <= technical.details.client + 1, `Technical overflow at ${width}`);
+    assert(await browser.eval(`(()=>{
+      const value = document.querySelector('#current-state .specifications dd');
+      const source = document.createElement('div');
+      source.className = 'small';
+      source.textContent = 'UnbrokenSourceReference'.repeat(12);
+      value.append(source);
+      const fits = source.clientWidth > 0 && source.scrollWidth <= source.clientWidth + 1 && source.getBoundingClientRect().right <= document.querySelector('#equipment-details').getBoundingClientRect().right;
+      source.remove();
+      return fits;
+    })()`), `Long source lines overflow at ${width}`);
+    await screenshot(`technical-${width}`);
+  }
+  console.log('PASS: viewer fits after tree pick and Reset; Technical wraps at both widths.');
+  await browser.viewport(1440, 960);
+  for (const code of ['RTG01', 'ES01']) {
+    const item = equipment.find(entry => entry.code === code);
+    assert(item, `${code} must be in the demo fleet`);
+    await signIn('eq', `/eq/equipment/${item.id}`);
+    assert(await waitFor(`document.querySelector('.records-summary h2')?.textContent === 'Records for ${code}' && !document.querySelector('.records-summary [role="status"]')`));
+    const layout = await browser.eval(`(()=>{
+      const bounds = selector => document.querySelector(selector).getBoundingClientRect();
+      return {width:innerWidth, height:innerHeight, recordsTop:bounds('.records-summary').top, recordsBottom:bounds('.records-summary').bottom,
+        modelBottom:bounds('.equipment-model-slot').bottom, detailsBottom:bounds('#equipment-details').bottom};
+    })()`);
+    assert.equal(layout.width, 1440, JSON.stringify(layout));
+    assert(layout.recordsTop >= layout.modelBottom - 1 && Math.abs(layout.recordsBottom - layout.height) <= 1 && Math.abs(layout.detailsBottom - layout.height) <= 1, `${code}: ${JSON.stringify(layout)}`);
+    console.log(`PASS: ${code} Records summary and Details stay inside the 1440×960 viewport.`);
+  }
+  await signIn('eq', route);
+  assert(await waitFor(ready, 45000));
+  assert(await browser.eval("!document.querySelector('.vp-legend') && !!document.querySelector('.vp-camera-hint')"));
+  const spare = "#equipment-details .sp-row";
+  const flag = '#spare-flag';
+  assert(await waitFor(`document.querySelector('${spare}')`));
+  assert(await browser.eval(`!document.querySelector('${flag}')`));
+  const rows = (await env.need('eq', 'GET', `/equipment/${qc.id}/current-state/spare-parts?scope=equipment`)).rows;
+  const rank = row => row.flag === 'overdue' ? 0 : row.flag === 'dueSoon' ? 1 : 2;
+  const ordered = [...rows].sort((first, second) => rank(first) - rank(second));
+  const ids = selector => browser.eval(`[...document.querySelectorAll('${selector}')].map(row => row.dataset.pos)`);
+  assert.deepEqual(await ids(spare), ordered.map(row => row.position.id));
+  assert.deepEqual(await browser.eval("[...document.querySelectorAll('#equipment-details .spare-flags .spare-flag')].map(chip => chip.textContent)"), [
+    `${rows.length} registered`, `${rows.filter(row => row.flag === 'overdue').length} overdue`, `${rows.filter(row => row.flag === 'dueSoon').length} due soon`,
+  ]);
+  const pulse = () => browser.eval(`(()=>{ const overdue = getComputedStyle(document.querySelector('${spare}[data-flag="overdue"] > .sp-line'));
+    return [overdue.animationName, overdue.animationDuration, overdue.animationPlayState, getComputedStyle(document.querySelector('${spare}[data-flag="dueSoon"] > .sp-line')).animationName]; })()`);
+  assert.deepEqual(await pulse(), ['fleet-isolated-pulse', '2.5s', 'running', 'none']);
+  await click('.spare-motion');
+  assert(await waitFor("document.querySelector('.spare-motion').getAttribute('aria-pressed') === 'true'"));
+  assert.equal((await pulse())[2], 'paused');
+  await click('.spare-motion');
+  assert(await waitFor("document.querySelector('.spare-motion').getAttribute('aria-pressed') === 'false'"));
+  assert.equal((await pulse())[2], 'running');
+  await screenshot('spare-status-1440');
+  await signIn('eq', `${route}?motion=off`);
+  assert(await waitFor("document.querySelector('.spare-motion')?.disabled"));
+  assert.equal((await pulse())[2], 'paused');
+  await browser.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await signIn('eq', route);
+  assert(await waitFor("document.querySelector('.spare-motion')?.disabled"));
+  assert.equal((await pulse())[0], 'none');
+  await browser.send('Emulation.setEmulatedMedia', { features: [] });
+  await signIn('eq', route);
+  const overdueLine = `${spare}[data-flag="overdue"] > .sp-line`;
+  assert(await waitFor(`document.querySelector(${JSON.stringify(overdueLine)})`));
+  await click(overdueLine);
+  assert(await waitFor(`document.querySelector(${JSON.stringify(`${overdueLine}[aria-current="true"]`)})?.closest('.sp-row').classList.contains('is-selected')`));
+  assert.equal((await pulse())[0], 'none');
+  console.log('PASS: count chips, order, selected marking, Pause/Resume, motion=off and reduced motion.');
+
+  const register = await env.need('eq', 'GET', `/spare-parts?equipmentId=${qc.id}`);
+  const revisions = new Map(register.rows.map(row => [row.position.id, row.revision]));
+  const recorded = ordered.filter(row => (revisions.get(row.position.id) ?? 0) > 0);
+  const after = recorded.find(row => row.condition === 'replaced') ?? recorded[0];
+  const next = recorded.find(row => row !== after && row.condition === 'original') ?? recorded.find(row => row !== after);
+  const none = rows.find(row => revisions.get(row.position.id) === 0);
+  assert(after && next, `QC01 demo must have two parts with history; found ${recorded.length}`);
+  const rowSelector = row => `${spare}[data-pos="${row.position.id}"]`;
+  await click(`${rowSelector(after)} > .sp-line`);
+  assert(await waitFor(`document.querySelector('${rowSelector(after)} > .sp-line')?.getAttribute('aria-expanded') === 'true'`));
+  await click(`${rowSelector(after)} button[aria-label^="Replacement history"]`);
+  const drawer = '.spare-history-float';
+  const table = '[data-testid="spare-history"]';
+  const historyReady = `${drawer} ${table} tbody td`;
+  assert(await waitFor(`document.querySelector('${historyReady}')`));
+  const headers = () => browser.eval(`[...document.querySelectorAll('${table} th')].map(cell => cell.textContent)`);
+  const historyHeaders = ['Rev', 'When (Colombo)', 'Who', 'Source', 'Condition', 'Item', 'Brand', 'Model / part no.', 'Serial', 'Replaced date', 'Reason / job'];
+  assert.deepEqual(await headers(), historyHeaders);
+  assert(await browser.eval(`[...document.querySelectorAll('${table} tbody tr')].every(row => row.cells.length === ${historyHeaders.length})`));
+  await screenshot('history-drawer-1440');
+  await click(`${rowSelector(next)} > .sp-line`);
+  assert(await waitFor(`document.querySelector('${drawer} h2')?.textContent === ${JSON.stringify(next.position.displayName)} && document.querySelector('${historyReady}')`));
+  if (none) {
+    await click(`${rowSelector(none)} > .sp-line`);
+  } else {
+    if (await browser.eval("document.querySelector('#equipment-mechanisms').hidden")) await click('[aria-controls="equipment-mechanisms"]');
+    await browser.setValue('#tf', 'Trolley wheel 01');
+    assert(await waitFor(leaf));
+    await browser.eval(`${leaf}.click()`);
+    assert(await waitFor("document.querySelector('.equipment-record-view')?.dataset.scope === 'part' && document.querySelector('#current-state .nonwork')"));
+  }
+  assert(await waitFor(`!document.querySelector('${drawer}')`));
+  await signIn('eq', `/eq/jobs/spare-parts?equipment=${qc.id}`);
+  const jobRow = `tr[data-pos="${after.position.id}"]`;
+  assert(await waitFor(`document.querySelector('${jobRow}')`));
+  const jobsRows = (await env.need('eq', 'GET', `/spare-parts?equipmentId=${qc.id}`)).rows.sort((first, second) => rank(first) - rank(second));
+  const flagOf = row => row.condition ? row.flag ?? 'ok' : 'notRecorded';
+  for (const [value, label] of Object.entries({ overdue: 'Overdue', dueSoon: 'Due soon', ok: 'OK', notRecorded: 'Not recorded', '': 'All' })) {
+    const matching = jobsRows.filter(row => !value || flagOf(row) === value).map(row => row.position.id);
+    await browser.setValue(flag, value);
+    assert(await waitFor(`JSON.stringify([...document.querySelectorAll('tr[data-pos]')].map(row => row.dataset.pos)) === ${JSON.stringify(JSON.stringify(matching))}`));
+    assert.deepEqual(await ids('tr[data-pos]'), matching);
+    assert.equal(await browser.eval(`document.querySelector('${flag}').selectedOptions[0].textContent`), `${label} (${matching.length})`);
+  }
+  console.log('PASS: Jobs flag filter choices, counts and stable order.');
+  assert(await browser.eval(`!document.querySelector('${jobRow} th a')`));
+  await browser.click(`${jobRow} button[title="Show change history"]`);
+  assert(await waitFor(`document.querySelector('${table} tbody td')`));
+  assert.deepEqual(await headers(), historyHeaders);
+  await browser.eval(`document.querySelector('${table}').scrollIntoView({block:'center'})`);
+  await screenshot('jobs-part-history-1440');
+  await signIn('eq', '/eq/jobs/spare-parts?flag=overdue');
+  const allRows = (await env.need('eq', 'GET', '/spare-parts')).rows;
+  const allCodes = [...new Set(allRows.map(row => row.equipment.code))];
+  const overdueCodes = allCodes.filter(code => allRows.some(row => row.equipment.code === code && flagOf(row) === 'overdue'));
+  assert(await waitFor("document.querySelector('.grp-row') && document.querySelector('#spare-flag').value === 'overdue'"));
+  assert.deepEqual(await browser.eval("[...document.querySelectorAll('.grp-row .grp-code')].map(link => link.textContent)"), overdueCodes);
+  assert.equal((await ids('tr[data-pos]')).length, allRows.filter(row => flagOf(row) === 'overdue').length);
+  assert.equal(await browser.eval("new URL(document.querySelector('a[download]').href).searchParams.get('flag')"), 'overdue');
+  await screenshot('jobs-spare-flags-1440');
+  console.log(`PASS: all-equipment overdue view/export: ${overdueCodes.length} equipment groups.`);
+  await signIn('admin', route);
+  assert(await waitFor(`${ready} && document.querySelector('.vp-legend')`, 45000));
+  await screenshot('admin-model-legend-1440');
+  console.log('PASS: full history table in both views, drawer follows or closes, Jobs part is plain text, and Legend is Admin-only.');
+} finally {
+  const cleanup = await env.stop();
+  console.log('Cleanup:', JSON.stringify(cleanup));
+  assert(cleanup.dropped && cleanup.storageRemoved);
+}

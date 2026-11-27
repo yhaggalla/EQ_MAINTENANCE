@@ -754,7 +754,7 @@ export class QcViewer {
     const w = Math.max(1, this.host.clientWidth), h = Math.max(1, this.host.clientHeight);
     const changed = this.width !== w || this.height !== h;
     this.width = w; this.height = h;
-    this.renderer.setSize(w, h, true);
+    this.renderer.setSize(w, h, false);
     this.perspective.aspect = w / h; this.perspective.updateProjectionMatrix();
     if (this.flat && this.orthographic) {
       this.orthographic.right = this.orthographic.top * this.perspective.aspect;

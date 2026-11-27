@@ -163,14 +163,17 @@ body[data-page="eq-fleet"] { background: var(--pa-page); }
 }
 
 /* U1-C64: background only; uniform boundary, stable text and geometry throughout the 2.5 s cycle. */
-.pa .eq-card.st-card-isolated:not(.retired) { background: #fff5f6; animation: fleet-isolated-pulse 2.5s ease-in-out infinite; }
-.pa.fleet-motion-paused .eq-card.st-card-isolated:not(.retired) { animation-play-state: paused; }
+.pa .eq-card.st-card-isolated:not(.retired),
+.equipment-page .sp-row[data-flag="overdue"]:not(.is-selected) > .sp-line:not([aria-current="true"]) { background-color: #fff5f6; animation: fleet-isolated-pulse 2.5s ease-in-out infinite; }
+.pa.fleet-motion-paused .eq-card.st-card-isolated:not(.retired),
+.equipment-page.spare-motion-paused .sp-row[data-flag="overdue"]:not(.is-selected) > .sp-line:not([aria-current="true"]) { animation-play-state: paused; }
 @keyframes fleet-isolated-pulse {
   0%, 100% { background-color: #fff5f6; }
   50% { background-color: #f6dce1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pa .eq-card.st-card-isolated:not(.retired) { animation: none; }
+  .pa .eq-card.st-card-isolated:not(.retired),
+  .equipment-page .sp-row[data-flag="overdue"]:not(.is-selected) > .sp-line:not([aria-current="true"]) { animation: none; }
 }
 /* U1-C63: four balanced responsive KPIs. */
 .pa .kpi-isolated .lbl { overflow-wrap: anywhere; }

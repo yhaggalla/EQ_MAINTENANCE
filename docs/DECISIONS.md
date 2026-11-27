@@ -1446,3 +1446,71 @@ User: "need to minimize the token usage and small changes other than DB migratio
 | ID | Decision | Reason |
 | --- | --- | --- |
 | D-418 | **Two change lanes.** **Lane A (small):** UI, text or style adjustments, one component's behaviour, or a bug fix inside existing logic, with no database migration, schema, API contract, authentication/authorization, evidence protection, import pipeline, Portal or CictEng.Auth change. Done in the current session (or one builder at Sonnet high / Opus high); checks cover only the adjusted part (affected unit tests, a new test only when logic changes, one 1440 px screenshot, 390 px only when layout is affected); documented with one DECISIONS entry (what, why, files) and one IMPLEMENTATION_STATUS line; no evidence folder, run prompt or separate record commit; UX_SPEC/API_CONTRACT/HANDOVER updated only when specified behaviour changes; one commit. **Lane B (major):** everything else, full Repair process; the orchestrator recommends a focused or full independent review when warranted. The orchestrator states the lane; borderline cases go to Lane B. **Before the U2 approval** one full independent read-only review (`eq-review-opus-high`) covers every change since the last full review, replacing the queued focused check of Repair-U2g..U2l. | Small UI adjustments cost far more in process (prompts, fresh high-effort agents, evidence matrices, eight governance documents) than in code; Repair-U2l changed about 50 source lines in 56 files. Major changes keep full proof and review; the pre-U2 full review keeps independent acceptance. |
+
+### 2026-11-28 U2 adjustments requested by the user (U2-C16..C25)
+
+User (five screenshots, `docs/runs/Repair-U2m-user-image1..5-20261128.png`), quoted: "technical is go off the margin.. set bottom lines to the bottom of the screen / remove marked sections.. keep only the table with all required data.. give separate column for condition (Original or Replaced etc..) / no need to go to 3d model when user press on part name of jobs tab / add filter based on flag.. and over due and due soon should list first / blink (like in fleet tab) spare part card overdue items.. / image 4 - select history --> select other item --> history stays with the previous selected record (if no history in new item, close, else show selected item history) / show Legend and model information only to admin / image 5 - when select item from mechanism, 3D goes under the right side card. reset is not fixing it.. need to reload the whole page to fix it.. / re check mechanism excel items are tallying with the QC Major Components Update 20_11_2026.xlsx item table / do the adjustments with codex CLI agents ... claude cli agent do the required reviews (no full reviews if not necessary)".
+
+- **U2-C16:** the equipment page right card's Technical tab content stays inside the card (no horizontal overflow; long values and source lines wrap).
+- **U2-C17:** the model card (viewer + toolbar + hint line) and the right card extend to the bottom of the viewport; no empty strip below them.
+- **U2-C18:** part history (Jobs history page and the history drawer) shows only the register-changes table: the Installation periods cards and the struck-through Before column are removed; the table carries all required data with a separate Condition column (Original / Replaced …) plus item, brand, model/part no., serial, replaced date, who, when, source and reason/job.
+- **U2-C19:** a part name in the Jobs tab no longer opens or frames the 3D model (it is plain text; supersedes the Jobs part link of D-409 for the Jobs tab only).
+- **U2-C20:** the Spare part status card gets a flag filter (Overdue, Due soon, OK, Not recorded); the list orders Overdue first, then Due soon, then the rest.
+- **U2-C21:** Overdue spare-part lines pulse like active Isolated Fleet cards (U1-C64 / D-212 timing and style), respecting reduced motion, motion=off and Pause; Due soon and other lines stay static. This extends the D-212 motion exception to Overdue spare lines only.
+- **U2-C22:** an open history drawer follows the selection: selecting another part shows that part's history, or closes the drawer when the part has none.
+- **U2-C23:** "Legend and model information" is shown only to Admin users.
+- **U2-C24:** defect: selecting a part from the Mechanisms tree makes the 3D canvas extend under the right card and Reset does not recover it; the viewer must keep its own column at all times without a reload.
+- **U2-C25:** check that the Mechanisms "Excel items only" set (400 items) tallies with the item table of `documents/QC Major Components Update 20_11_2026.xlsx`; report differences; correct only app-side mapping/reference data when the cause is clear (Lane B if data changes).
+
+Lanes (D-418): U2-C16..C24 Lane A; U2-C25 Lane B if reference or seed data changes. Runtime: Codex CLI builder; Claude focused review of the adjusted parts only. U2 NOT APPROVED. No `documents/` change is authorised.
+
+### 2026-11-28 Repair-U2m implementation
+
+Runner: Codex CLI `gpt-6.2-sol` / high, started by the orchestrator (as supplied in the run prompt). Lane A UI changes and read-only tally; no Lane B data change.
+
+| ID | Decision | Reason / Files |
+| --- | --- | --- |
+| D-419 | **U2-C16:** Technical values and source lines wrap within the details card, including unbroken text. | Restore readable source data at desktop and phone sizes; `src/eq-web/src/styles/u1/equipment-dashboard.css`. |
+| D-420 | **U2-C17:** Desktop model and details cards use the remaining viewport height; the record update note stays in the details card. Phone keeps the stacked model and Details drawer. | Align both card bottoms without truncating tools or records; `src/eq-web/src/fleet/EquipmentPage.tsx`, `src/eq-web/src/styles/u1/equipment-dashboard.css`. |
+| D-421 | **U2-C18:** Jobs and the floating history drawer share one revision table with separate condition and item/identity fields. Remove installation-period cards and the Before column; keep reasons, job numbers and recorded remarks. The drawer table scrolls sideways. | Make each change legible without changing the underlying history; `src/eq-web/src/jobs/SparePartsPart.tsx`, `src/eq-web/src/styles/u1/equipment-dashboard.css`. |
+| D-422 | **U2-C19:** Part names in the Jobs spare register and job replacement lines are plain text. D-409/D-412/D-415 equipment-card picks still frame the model. | Remove unexpected Jobs-to-model navigation only; `src/eq-web/src/jobs/SparePartsPart.tsx`, `src/eq-web/src/jobs/JobDetailPage.tsx`. |
+| D-423 | **U2-C20:** Next to spare search, show counted All, Overdue, Due soon, OK and Not recorded choices scoped to the current list. Not recorded includes rows without a prediction; the row still distinguishes No due date from missing condition. Keep Overdue first, then Due soon, then the rest; preserve source order within each group. | Retain the current record semantics and make all flag categories discoverable; `src/eq-web/src/fleet/CurrentPanel.tsx`, `src/eq-web/src/fleet/EquipmentPage.tsx`, `src/eq-web/src/styles/u1/equipment-dashboard.css`. |
+| D-424 | **U2-C21:** Only overdue spare lines reuse D-212's 2.5 s pulse; respect reduced motion, `motion=off` and the spare card's Pause/Resume control. | Emphasize overdue rows without changing Due soon or other rows; `src/eq-web/src/styles/u1/eq-fleet.css`, `src/eq-web/src/fleet/EquipmentPage.tsx`. |
+| D-425 | **U2-C22:** An open drawer follows the selected spare/part and closes when no register row or history is available. Use the existing Jobs history read, not revision metadata excluded from the Fleet response. | Never display a previous part's history beside the new selection; `src/eq-web/src/fleet/EquipmentPage.tsx`, `src/eq-web/src/fleet/CurrentPanel.tsx`, `src/eq-web/src/jobs/SparePartsPart.tsx`. |
+| D-426 | **U2-C23:** Only the existing Admin feature renders the Legend and model information disclosure; the desktop camera hint remains available. | Presentation only; keep all existing server authorization; `src/eq-web/src/fleet/EquipmentPage.tsx`, `src/eq-web/src/qc/QcView.tsx`. |
+| D-427 | **U2-C24:** A zero-minimum nested model track constrains the viewer to its column; the renderer sizes only its drawing buffer, not its CSS footprint. | The previous inline canvas width contributed to the grid's intrinsic minimum; the stage overflowed even though ResizeObserver matched that stage. Chrome regression covers a tree pick and Reset; `src/eq-web/src/styles/u1/equipment-dashboard.css`, `src/eq-web/src/qc/viewerCore.ts`, `tools/p11/equipment-layout.mjs`. |
+| D-428 | **U2-C25:** All 400 original `QC` item rows match the 400 Excel flags in QC01's 575 leaves; all displayed names and paths match the corrected workbook. No mapping or data change. | The 19 differing original rows reflect the existing corrected copy; `docs/evidence/Repair-U2m/excel-tally.md`. |
+
+### 2026-11-28 User correction to U2-C20 (flag filter location)
+
+User, after the orchestrator stated its reading (filter in the equipment page Spare part status card): "Flag filter - jobs, spare part condition / others ok..". **U2-C20 amended:** the counted flag filter (All, Overdue, Due soon, OK, Not recorded) and the Overdue-then-Due-soon ordering belong in the EQ Jobs tab's spare part condition list; the filter added to the equipment page Spare part status card by D-423 is removed (the card keeps search; the U2-C21 overdue pulse stays on the card). Lane A. Runtime: Codex CLI follow-up in Repair-U2m.
+
+### 2026-11-28 Repair-U2m follow-up
+
+| ID | Decision | Reason / Files |
+| --- | --- | --- |
+| D-429 | **U2-C20 amended:** Put the counted flag selector beside search in EQ Jobs > Spare parts condition. Count the current equipment/type/search results before applying the flag. Order Overdue, then Due soon, then the rest, preserving source order within each priority. The equipment card retains its search, ordering and D-424 overdue pulse without a flag selector. | Follow the user's correction to D-423; `SparePartsPart.tsx`, `CurrentPanel.tsx`, `EquipmentPage.tsx`, `equipment-dashboard.css`, affected tests and Repair-U2m evidence. |
+
+### 2026-11-28 Repair-U2m focused review and user decisions
+
+Focused Claude review (`docs/evidence/Repair-U2m/review-claude-20261128.md`, eq-review-opus-high): NEEDS FIXES (findings 1–6). User answers: Jobs flag ordering "Within each equipment" (one header per equipment; Overdue, then Due soon, then the rest inside each); equipment card counts "Restore the counts" (D-377 chips stay; only the D-423 filter is removed); "Not recorded" means "No condition only" (as the server and export; a part with a condition but no prediction is OK). Orchestrator choice (Lane A): Export passes the active flag for Overdue, Due soon and Not recorded; with OK selected Export is disabled with a short reason (server has no `ok` export filter; no server change). Review findings 1 (RTG/ES records summary below the viewport) and 5 (overdue pulse hides the selected marking) are fixed as recommended. Runtime: Codex CLI repair, then a focused Claude re-check.
+
+### 2026-11-28 Repair-U2m review fixes
+
+| ID | Decision | Reason / Files |
+| --- | --- | --- |
+| D-430 | **Finding 1:** Reserve a desktop track for RTG/ES Records summary; QC keeps a single full-height model track. | Keep the summary visible without changing the D-427 canvas sizing; `equipment-dashboard.css`, `tools/p11/equipment-layout.mjs`. |
+| D-431 | **Finding 2:** Jobs Export passes Overdue, Due soon or Not recorded and is disabled with a reason when OK is selected. | Match displayed filters without a server change; `SparePartsPart.tsx`, `jobs.test.tsx`. |
+| D-432 | **Finding 3:** Keep one group per equipment in original order. Within each, sort Overdue, then Due soon, then the rest, preserving source order in each bucket. | Keep group totals and badges together; `SparePartsPart.tsx`, `jobs.test.tsx`. |
+| D-433 | **Finding 4:** Restore the D-377 registered, overdue and due soon chips above equipment-card search as display-only counts. | Jobs keeps the flag filter; `CurrentPanel.tsx`, `EquipmentPage.tsx`, `equipment-dashboard.css`, `UX_SPEC.md` and card checks. |
+| D-434 | **Finding 5:** Leave selected overdue lines static so the D-412 marking stays visible; other overdue lines retain the D-424 pulse. | Preserve selection and existing motion controls; `eq-fleet.css`, `tools/p11/equipment-layout.mjs`. |
+| D-435 | **Finding 6:** Jobs Not recorded means no condition only; a recorded condition without a prediction is OK. | Match server/export semantics; `SparePartsPart.tsx`, `jobs.test.tsx`, `UX_SPEC.md`. |
+| D-436 | **U2-C23:** Unit-test Admin-only legend visibility and preserve the camera hint for both access levels. | Cover presence and absence without changing permissions; `cardSelection.test.tsx`. |
+
+### 2026-11-28 U2 adjustment requested by the user (U2-C26)
+
+User (screenshot `docs/runs/Repair-U2m-user-image6-20261128.png`, the bare "Scoped history" page at `/eq/jobs/special/history?equipment=…`): "when press open in jobs from 3d view page, right side card, attached page opens.. it is not the correct page or not properly done.. check and adjust..".
+
+Orchestrator finding: the app sends every crane-view "Open in Jobs" (both tabs, and the part record) to the standalone P08 `HistoryPart` page, which lacks the Jobs page frame, tiles and filter bar. The U1-approved prototype (`artifacts/prototypes/p02-ui/js/panel-tabs.js` `P.jobsLink`, `views-eqjobs.js` `special`) links by tab: Spare part status → EQ Jobs **Spare parts condition** filtered to the equipment (and main/sub/part when selected); Projects/Special → EQ Jobs **Special/Projects** for the equipment with a "History of <scope>" panel (Add special job here, Clear scope) above the normal board.
+
+- **U2-C26:** "Open in Jobs" / "View in Jobs" from the crane-view right card opens the U1 target for its tab inside the normal Jobs page frame, as above; the part record's "Open in Jobs" opens Special/Projects with that part's scoped history panel. The old `/eq/jobs/special/history` URL keeps working (redirects to the Special/Projects scoped view) so saved links stay valid. No server or permission change. Lane A.

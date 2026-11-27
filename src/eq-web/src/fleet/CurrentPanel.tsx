@@ -44,25 +44,14 @@ export function spareLineName(name: string): { name: string; path: string | null
   return m ? { name: m[1]!, path: m[2]!.replaceAll(' > ', ' / ') } : { name, path: null };
 }
 
-export type SpareFlag = 'all' | 'overdue' | 'dueSoon';
-/** Registered, overdue and due-soon counts of the selection's spare-part lines. */
-export const spareFlagCounts = (rows: SparePartRow[]) => ({ all: rows.length, overdue: rows.filter((r) => r.flag === 'overdue').length, dueSoon: rows.filter((r) => r.flag === 'dueSoon').length });
-/** A chosen flag that no line carries any more falls back to All (prototype panel-tabs.js spare). */
-export const activeSpareFlag = (rows: SparePartRow[], flag: SpareFlag): SpareFlag => (flag !== 'all' && !rows.some((r) => r.flag === flag) ? 'all' : flag);
-
-/**
- * Q2 (U1 prototype panel-tabs.js spare / views-equipment.js sideHead): the spare-part counts are chips in the crane panel head, above the
- * panel search, and filter the lines (All registered / overdue / due soon).
- */
-export function SpareFlags({ rows, flag, onChange }: { rows: SparePartRow[]; flag: SpareFlag; onChange: (flag: SpareFlag) => void }) {
-  const c = spareFlagCounts(rows); const active = activeSpareFlag(rows, flag);
-  const chip = (v: SpareFlag, text: string, n: number, cls: string) => (
-    <button type="button" className={`tag spare-flag ${cls}`} data-flag={v} aria-pressed={active === v} disabled={v !== 'all' && !n}
-      title={v === 'all' ? 'Show all registered parts' : `Show only ${text} parts`} onClick={() => onChange(v !== 'all' && active === v ? 'all' : v)}>{n} {text}</button>
-  );
+export function SpareFlags({ rows }: { rows: SparePartRow[] }) {
+  const overdue = rows.filter(row => row.flag === 'overdue').length;
+  const dueSoon = rows.filter(row => row.flag === 'dueSoon').length;
   return (
-    <div className="row spare-flags" role="group" aria-label="Filter spare parts by flag">
-      {chip('all', 'registered', c.all, '')}{chip('overdue', 'overdue', c.overdue, c.overdue ? 'red' : '')}{chip('dueSoon', 'due soon', c.dueSoon, c.dueSoon ? 'gold' : '')}
+    <div className="row spare-flags" role="group" aria-label="Spare part counts">
+      <span className="tag spare-flag" data-flag="all">{rows.length} registered</span>
+      <span className={`tag spare-flag${overdue ? ' red' : ' empty-count'}`} data-flag="overdue">{overdue} overdue</span>
+      <span className={`tag spare-flag${dueSoon ? ' gold' : ' empty-count'}`} data-flag="dueSoon">{dueSoon} due soon</span>
     </div>
   );
 }
@@ -128,18 +117,18 @@ export function CurrentJobCard({ job: j, canJobs, target, onSelect, selected = f
  * job's target) in the 3D view while this list stays as it is; picked is that 3D selection while the card keeps a wider list, and marks its
  * line(s) in place. A new resetSignal (the viewer's Reset, D-410) folds the open line. partJobsLink is the exact Jobs history of a part.
  */
-export function CurrentPanel({ data, term, spareFlag = 'all', canJobs, canWrite, managementOnly, today, jobsLink, partJobsLink, refreshMs, onSelectPart, onSelectJob, jobSelection, picked = null, resetSignal = 0, onAddJob, onHistory, historyOpen, jobTarget }: {
-  data: CurrentState; term: string; spareFlag?: SpareFlag; canJobs: boolean; canWrite: boolean; managementOnly: boolean; today: string; jobTarget?: (job: CurrentJob) => string | null;
+export function CurrentPanel({ data, term, canJobs, canWrite, managementOnly, today, jobsLink, partJobsLink, refreshMs, onSelectPart, onOpenSpare, onSelectJob, jobSelection, picked = null, resetSignal = 0, onAddJob, onHistory, historyOpen, jobTarget }: {
+  data: CurrentState; term: string; canJobs: boolean; canWrite: boolean; managementOnly: boolean; today: string; jobTarget?: (job: CurrentJob) => string | null;
   jobsLink: (tab: 'spare-parts' | 'special') => string; partJobsLink: (positionId: string) => string; refreshMs?: number; onAddJob: (() => void) | null;
   onSelectPart?: (id: string) => void; onSelectJob?: (target: Selection) => void; jobSelection?: (job: CurrentJob) => Selection | null; picked?: Selection | null; resetSignal?: number;
-  onHistory: (row: SparePartRow) => void; historyOpen: string | null;
+  onHistory: (row: SparePartRow) => void; onOpenSpare?: (row: SparePartRow) => void; historyOpen: string | null;
 }) {
   const noMatches = <p className="panel-search-empty small muted" role="status">No matches in this selection.</p>;
   const openInJobs = (tab: 'spare-parts' | 'special') => managementOnly ? null : canJobs
     ? <Link className="btn btn-sm" to={jobsLink(tab)}><Icon name="ext" />{data.scope === 'group' ? 'Open equipment in Jobs' : 'Open in Jobs'}</Link>
     : <p className="small muted" style={{ margin: 0 }}>The EQ Jobs tab is not available for your role, so earlier work and job records are not shown.</p>;
 
-  if (data.tab === 'spare-parts') return <SparePanel data={data} term={term} flag={spareFlag} canJobs={canJobs} canWrite={canWrite} today={today} footer={openInJobs('spare-parts')} onSelectPart={onSelectPart} picked={picked} resetSignal={resetSignal} onHistory={onHistory} historyOpen={historyOpen} noMatches={noMatches} />;
+  if (data.tab === 'spare-parts') return <SparePanel data={data} term={term} canJobs={canJobs} canWrite={canWrite} today={today} footer={openInJobs('spare-parts')} onSelectPart={onSelectPart} onOpenSpare={onOpenSpare} picked={picked} resetSignal={resetSignal} onHistory={onHistory} historyOpen={historyOpen} noMatches={noMatches} />;
 
   if (data.tab === 'special') return <SpecialPanel data={data} term={term} canJobs={canJobs} managementOnly={managementOnly} jobsLink={jobsLink('special')} onAddJob={onAddJob} noMatches={noMatches} jobTarget={jobTarget} onSelectJob={onSelectJob} jobSelection={jobSelection} picked={picked} />;
 
@@ -277,9 +266,9 @@ function TechnicalPanel({ data, term, noMatches, onSelectPart, picked, resetSign
   );
 }
 
-function SparePanel({ data, term, flag, canJobs, canWrite, today, footer, onSelectPart, picked, resetSignal, onHistory, historyOpen, noMatches }: {
-  data: CurrentState; term: string; flag: SpareFlag; canJobs: boolean; canWrite: boolean; today: string; footer: ReactNode; onHistory: (row: SparePartRow) => void; historyOpen: string | null; noMatches: ReactNode;
-  onSelectPart?: (id: string) => void; picked: Selection | null; resetSignal: number;
+function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart, onOpenSpare, picked, resetSignal, onHistory, historyOpen, noMatches }: {
+  data: CurrentState; term: string; canJobs: boolean; canWrite: boolean; today: string; footer: ReactNode; onHistory: (row: SparePartRow) => void; historyOpen: string | null; noMatches: ReactNode;
+  onSelectPart?: (id: string) => void; onOpenSpare?: (row: SparePartRow) => void; picked: Selection | null; resetSignal: number;
 }) {
   const all = [...(data.rows ?? [])].map((r, i) => [r, i] as const).sort((a, b) => (RANK[a[0].flag ?? ''] ?? 2) - (RANK[b[0].flag ?? ''] ?? 2) || a[1] - b[1]).map(([r]) => r);
   const selectedPart = data.scope === 'part' ? data.targetId : null;
@@ -289,8 +278,7 @@ function SparePanel({ data, term, flag, canJobs, canWrite, today, footer, onSele
   const [openPos, setOpenPos] = useOpenLine(pickedPart, listed, () => historyOpen ?? (listed(pickedPart ?? selectedPart) ? (pickedPart ?? selectedPart)! : ''), resetSignal);
   const [updating, setUpdating] = useState<SparePartRow | null>(null);
   const [adding, setAdding] = useState(false);
-  const activeFlag = activeSpareFlag(all, flag);
-  const rows = all.filter((r) => (activeFlag === 'all' || r.flag === activeFlag) && matchesSearch(term, r.position.displayName, r.position.semanticKey, r.position.mainCode, r.position.subCode, spareStatus(r)[0],
+  const rows = all.filter((r) => matchesSearch(term, r.position.displayName, r.position.semanticKey, r.position.mainCode, r.position.subCode, spareStatus(r)[0],
     r.sparePartType?.name, r.itemDescription, r.brand, r.modelOrPartNumber, r.serialNumber, r.replacedOn, r.expectedLifeMonths, r.nextPredictedReplacement, r.remarks));
   const selectedRegistered = !!selectedPart && all.some((r) => r.position.id === selectedPart);
   return (
@@ -304,7 +292,7 @@ function SparePanel({ data, term, flag, canJobs, canWrite, today, footer, onSele
                 const open = openPos === r.position.id;
                 const id = `spd-${r.position.id}`;
                 const d = r.nextPredictedReplacement ? days(today, r.nextPredictedReplacement) : null;
-                const showHistory = canJobs && r.condition === 'replaced';
+                  const showHistory = canJobs && !!r.version;
                 const label = spareLineName(r.position.displayName);
                 const marked = pickedPart === r.position.id;
                 return (
@@ -315,6 +303,7 @@ function SparePanel({ data, term, flag, canJobs, canWrite, today, footer, onSele
                     <button type="button" className="sp-line" aria-expanded={open} aria-controls={id} aria-current={marked || undefined} onClick={() => {
                       if (open) { setOpenPos(''); return; }
                       setOpenPos(r.position.id);
+                      onOpenSpare?.(r);
                       if (onSelectPart && (pickedPart ?? selectedPart) !== r.position.id) onSelectPart(r.position.id);
                     }}>
                       {label.path ? <span className="sp-line-label"><strong className="sp-line-name">{label.name}</strong><span className="sp-line-path"> {label.path}</span></span> : <strong className="sp-line-name">{label.name}</strong>}

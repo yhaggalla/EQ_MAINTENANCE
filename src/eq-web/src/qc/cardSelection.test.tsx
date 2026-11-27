@@ -79,10 +79,12 @@ const detail = (type: string, scene: boolean) => ({
   scene: scene ? { available: true, bindingId: E, versionId: 'v1', reason: 'Verified model binding active.' } : { available: false, bindingId: null, versionId: null, reason: 'Stage 1: 3D is unavailable for this equipment type.' },
 });
 const currentCalls: string[] = [];
-function routes(type: string, scene = true) {
+function routes(type: string, scene = true, history = false) {
   return vi.fn(async (path: string) => {
     if (path.endsWith('/scene')) return binding;
     if (path.endsWith('/hierarchy')) return tree;
+    if (path.endsWith('/spare-part/history')) return { history: path.includes(`/positions/${U}/`) ? [] : [{ id: path, revision: 1, source: 'registerAdd', occurredUtc: '2026-11-22T04:00:00Z',
+      actor: { displayName: 'Test actor' }, after: { condition: 'original', itemDescription: 'Fitted item', brand: 'Test brand', modelOrPartNumber: 'PN-12', serialNumber: 'SN-34' }, reason: 'Recorded', job: null }] };
     if (path.includes('/current-state/')) {
       currentCalls.push(path);
       const params = new URLSearchParams(path.split('?')[1] ?? '');
@@ -90,7 +92,7 @@ function routes(type: string, scene = true) {
       const tab = path.split('/current-state/')[1]!.split('?')[0];
       const rows = [M, P1, P2, U].filter((id) => inScope(scope, targetId, id, where[id]!.main, where[id]!.sub)).map((id) => {
         const p = tree.mains.flatMap((m) => m.subs.flatMap((s) => s.positions)).find((x) => x.id === id)!;
-        return { position: { ...p, mainCode: id === M ? '01' : '04', subCode: id === M ? '011' : '044' }, flag: flags[id], condition: 'original', nextPredictedReplacement: '2027-01-01' };
+        return { equipment: { id: E, code: `${type}01` }, position: { ...p, mainCode: id === M ? '01' : '04', subCode: id === M ? '011' : '044' }, flag: flags[id], condition: 'original', nextPredictedReplacement: '2027-01-01', version: history && id !== M ? 'recorded' : null };
       });
       const list = jobs.filter((j) => !j.target ? scope === 'equipment' : inScope(scope, targetId, j.target.partPositionId, j.target.mainInstanceId, j.target.subInstanceId));
       return { equipmentId: E, scope, targetId, tab, rows, jobs: list, parameters: [], sourceReferences: { available: false, family: [], position: [] } };
@@ -99,8 +101,9 @@ function routes(type: string, scene = true) {
     return detail(type, scene);
   });
 }
-function mount(path: string, get: (path: string) => Promise<unknown>, roles = ['eq-maintenance:eq-team']) {
+function mount(path: string, get: (path: string) => Promise<unknown>, roles = ['eq-maintenance:eq-team'], admin = false) {
   const s = { application: { code: 'eq-maintenance', pathBase: '/eq-maintenance', displayName: 'EQ & FAC Asset Management', apiVersion: 'v1' }, profile: { profileId: E, displayName: 'Test', userName: 'test', email: null }, roles, access: { policyVersion: 1, features: ['eq.fleet.view', 'eq.jobs.view'], sections: [{ code: 'eq', tabs: ['fleet', 'jobs'] }], admin: false, noAccess: false, defaultLanding: '/eq/fleet' }, capabilities: {}, settings: { fleetRefreshSeconds: 60, sessionRefreshSeconds: 60, facDashboardRefreshSeconds: 60, businessTimeZone: 'Asia/Colombo' }, businessDate: '2026-11-22', serverTimeUtc: '2026-11-22T04:00:00Z' } as Session;
+  if (admin) s.access.features.push('admin.access');
   const ds: EqDataSource = { getSession: async () => s, work: { get, command: vi.fn() } as unknown as AdminClient };
   const router = createMemoryRouter(buildRoutes(), { initialEntries: [path] });
   render(<DataSourceContext.Provider value={ds}><QueryClientProvider client={createEqQueryClient()}><RouterProvider router={router} /></QueryClientProvider></DataSourceContext.Provider>);
@@ -118,6 +121,13 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(manifest), { status: 200, headers: { 'content-type': 'application/json' } })));
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+it.each([true, false])('shows the model legend only with Admin access (%s)', async admin => {
+  mount(`/eq/equipment/${E}`, routes('QC'), undefined, admin);
+  await waitFor(() => expect(document.querySelector('.unified-qc')?.getAttribute('data-qc-phase')).toBe('ready'), { timeout: 5000 });
+  expect(!!screen.queryByText('Legend and model information')).toBe(admin);
+  expect(document.querySelector('.vp-camera-hint')).not.toBeNull();
+});
 
 describe('U2-C13 a click inside the right card keeps its list', () => {
   it.each(['QC', 'RTG'])('%s: a spare line frames its part, keeps the whole list, search and DOM, and opens and marks the line in place', async (type) => {
@@ -159,15 +169,16 @@ describe('U2-C13 a click inside the right card keeps its list', () => {
     expect(partScopedReads()).toEqual([]);
   });
 
-  it('keeps the spare flag filter, folds the selected line in place and reloads a saved link with the same card', async () => {
+  it('keeps spare search, folds the selected line in place and reloads a saved link with the same card', async () => {
     const router = mount(`/eq/equipment/${E}`, routes('QC'));
     await ready();
-    fireEvent.click(await within(card()).findByRole('button', { name: '1 overdue' }));
+    const spareSearch = await within(card()).findByRole('searchbox', { name: 'Search spare parts' }) as HTMLInputElement;
+    fireEvent.change(spareSearch, { target: { value: 'overdue' } });
     await waitFor(() => expect(lines()).toEqual([P1]));
     fireEvent.click(line(/Left front outer tyre/));
     await waitFor(() => expect(search(router).part).toBe(P1));
     expect(lines()).toEqual([P1]);
-    expect(within(card()).getByRole('button', { name: '1 overdue' }).getAttribute('aria-pressed')).toBe('true');
+    expect(spareSearch.value).toBe('overdue');
     fireEvent.click(line(/Left front outer tyre/)); // the selected line folds; the 3D selection stays
     expect(line(/Left front outer tyre/).getAttribute('aria-expanded')).toBe('false');
     expect(line(/Left front outer tyre/).getAttribute('aria-current')).toBe('true');
@@ -182,6 +193,24 @@ describe('U2-C13 a click inside the right card keeps its list', () => {
     expect(line(/Right front outer tyre/).getAttribute('aria-expanded')).toBe('true');
     expect(line(/Right front outer tyre/).getAttribute('aria-current')).toBe('true');
     expect(partScopedReads()).toEqual([]);
+  });
+
+  it('keeps one full revision table and follows spare selection even without WebGL', async () => {
+    recorded.webgl = false;
+    mount(`/eq/equipment/${E}`, routes('QC', true, true));
+    fireEvent.click(await screen.findByRole('button', { name: /^Left front outer tyre/ }));
+    fireEvent.click(within(card()).getByRole('button', { name: 'Replacement history of Left front outer tyre' }));
+    const drawer = await screen.findByRole('region', { name: 'Replacement history of Left front outer tyre (QC01)' });
+    await within(drawer).findByText('Fitted item');
+    expect(within(drawer).getAllByRole('columnheader').map(header => header.textContent)).toEqual(['Rev', 'When (Colombo)', 'Who', 'Source', 'Condition', 'Item', 'Brand', 'Model / part no.', 'Serial', 'Replaced date', 'Reason / job']);
+    expect(within(drawer).getByText('Original')).toBeTruthy();
+    fireEvent.click(line(/^Right front outer tyre/));
+    await screen.findByRole('region', { name: 'Replacement history of Right front outer tyre (QC01)' });
+    expect(drawer.isConnected).toBe(false);
+    fireEvent.click(line(/Records-only tyre set/));
+    await waitFor(() => expect(screen.queryByRole('region', { name: /Replacement history of/ })).toBeNull());
+    fireEvent.click(line(/^Left front outer tyre/));
+    expect(screen.queryByRole('region', { name: /Replacement history of/ })).toBeNull();
   });
 
   it('keeps an earlier tree selection as the list: a line inside a narrowed sub selects its part but the sub list stays', async () => {

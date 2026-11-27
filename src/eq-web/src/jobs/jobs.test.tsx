@@ -74,6 +74,61 @@ function client(routes: Record<string, unknown>, command = vi.fn(async () => ({}
 }
 
 describe('EQ Jobs: Spare parts condition', () => {
+  it('filters all five flag choices beside search with stable priority order and scoped counts', async () => {
+    const part = (id: string, equipmentId: string, attributes: object) => row({
+      equipment: { ...row({}).equipment, id: equipmentId, code: equipmentId === 'e1' ? 'QC01' : 'QC02' },
+      position: { ...row({}).position, id, displayName: id }, ...attributes,
+    });
+    const rows = [
+      part('no-date', 'e1', {}),
+      part('soon-first', 'e1', { flag: 'dueSoon', nextPredictedReplacement: '2026-12-01' }),
+      part('overdue-first', 'e1', { flag: 'overdue', nextPredictedReplacement: '2026-11-01' }),
+      part('ok', 'e2', { nextPredictedReplacement: '2027-10-01' }),
+      part('missing', 'e2', { condition: null }),
+      part('soon-second', 'e2', { flag: 'dueSoon', nextPredictedReplacement: '2026-11-25' }),
+      part('overdue-second', 'e2', { flag: 'overdue', nextPredictedReplacement: '2026-10-01' }),
+    ];
+    const response = (items: typeof rows) => ({ rows: items, dueSoonDays: 90, businessDate: '2026-11-22' });
+    const work = client({ '/spare-parts?q=soon': response(rows.filter(item => item.position.id.startsWith('soon'))), '/spare-parts': response(rows), '/equipment': { items: [] } });
+    mount('/eq/jobs/spare-parts', work);
+    await screen.findByTestId('spare-parts-table');
+    const toolbar = within(screen.getByRole('search', { name: 'EQ Jobs filters' }));
+    const flags = toolbar.getByRole('combobox', { name: 'Filter spare parts by flag' });
+    const search = toolbar.getByRole('searchbox', { name: 'Search' });
+    expect(flags.closest('.field')?.nextElementSibling).toBe(search.closest('.field'));
+    const ids = () => Array.from(document.querySelectorAll('.spare-table tr[data-pos]'), item => item.getAttribute('data-pos'));
+    const all = ['overdue-first', 'soon-first', 'no-date', 'overdue-second', 'soon-second', 'ok', 'missing'];
+    expect(ids()).toEqual(all);
+    expect(Array.from(document.querySelectorAll('.grp-row'), header =>
+      ['.grp-code', '.g-n', '.over', '.soon'].map(selector => header.querySelector(selector)?.textContent?.trim()))).toEqual([
+      ['QC01', '3', '1', '1'], ['QC02', '4', '1', '1'],
+    ]);
+    const options = () => within(flags).getAllByRole('option').map(option => option.textContent);
+    for (const [value, expected] of [['overdue', ['overdue-first', 'overdue-second']], ['dueSoon', ['soon-first', 'soon-second']], ['ok', ['no-date', 'ok']], ['notRecorded', ['missing']], ['', all]] as const) {
+      fireEvent.change(flags, { target: { value } });
+      expect(ids()).toEqual(expected);
+      expect(options()).toEqual(['All (7)', 'Overdue (2)', 'Due soon (2)', 'OK (2)', 'Not recorded (1)']);
+      if (value === 'ok') {
+        const disabled = toolbar.getByRole<HTMLButtonElement>('button', { name: 'Export' });
+        expect(disabled.disabled).toBe(true);
+        expect(disabled.title).toMatch(/OK filter/);
+        expect(toolbar.queryByRole('link', { name: 'Export' })).toBeNull();
+      } else {
+        const link = toolbar.getByRole<HTMLAnchorElement>('link', { name: 'Export' });
+        expect(new URL(link.href).searchParams.get('flag')).toBe(value || null);
+      }
+    }
+    fireEvent.change(search, { target: { value: 'soon' } });
+    await waitFor(() => expect(options()).toEqual(['All (2)', 'Overdue (0)', 'Due soon (2)', 'OK (0)', 'Not recorded (0)']));
+    fireEvent.change(flags, { target: { value: 'overdue' } });
+    expect(screen.getByText(/No major spare parts match/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Due soon/ }));
+    expect((flags as HTMLSelectElement).value).toBe('dueSoon');
+    expect(ids()).toEqual(['soon-first', 'soon-second']);
+    fireEvent.click(toolbar.getByRole('button', { name: 'Clear' }));
+    expect(ids()).toEqual(all);
+  });
+
   it('shows register rows with honest prediction states and offers writer actions only to writers', async () => {
     const data = { rows: [row({}), row({ position: { ...row({}).position, id: 'p2', displayName: 'Brake B' }, condition: 'replaced', replacedOn: '2016-01-01', nextPredictedReplacement: '2026-01-01', predictionUnavailableReason: null, flag: 'overdue' })], counts: { total: 2, overdue: 1, dueSoon: 0, notRecorded: 0 }, dueSoonDays: 90, businessDate: '2026-11-22' };
     mount('/eq/jobs/spare-parts', client({ '/spare-parts': data, '/equipment': { items: [] } }));
