@@ -1580,3 +1580,13 @@ Lane A (D-418). Runner (D-443): Codex CLI builder (multi-file viewer work), then
 | D-445 | **U2-C31:** The equipment-wide spare current-state rows colour their bound geometry in QC/RTG Overall and Technical: static overdue coral `#F4A3A8` and due-soon amber `#F6D27A`, with blue selection taking precedence and a chip when a tint is visible. | Match the right card's flags across tabs and scopes without new endpoints or shared-material changes; `EquipmentPage.tsx`, `QcView.tsx`, `viewerCore.ts`, `equipment-dashboard.css`. |
 
 Repair-U2p focused review (`docs/evidence/Repair-U2p/review-claude-20261128.md`): U2-C30 met; U2-C31 NEEDS FIXES (tinted material clones copied cached `_hi`/`_ghost` as plain objects and broke viewer disposal). Fixed inline by the orchestrator (D-443): `cloneMaterial()` resets `userData` for all material variants and `dispose()` collects only real materials; unit test added; vitest 240/240. Final PASS. Open for the U2 walkthrough: RTG tint not seen live; legend fit at 390 px.
+
+### 2026-11-28 Spare name tags on the 3D model (U2-C32, user decision)
+
+The user asked whether overdue parts were only tinted, without their name on the 3D model, and chose option 1: always-shown name tags.
+
+| ID | Change | Why / files |
+|---|---|---|
+| D-446 | **U2-C32:** every overdue / due-soon part drawn in the model gets a name tag with a 2 px light coral `#F4A3A8` or light amber `#F6D27A` border and an "Overdue" / "Due soon" chip. Clicking a tag selects the part, like any label. The part's own label gains the flag instead of a second tag. The selected part keeps its blue selection label (its tint is suppressed there too). "Selected only" labels show no tags. Priority 60 sits above normal labels and below the selection. Parts without geometry (e.g. QC01 Trolley wheel position A) get no tag, as they get no tint. | Names make the flagged parts identifiable without reading the right card. `qc/spareTags.ts` (new), `qc/QcView.tsx`, `qc/viewerCore.ts` (`LabelCandidate.flag`, tag class and chip), `styles/u1/equipment-dashboard.css`, `qc/spareTint.test.ts` (+3 tests). |
+
+Lane A (D-418). Runner (D-443): inline orchestrator (small change in one component). Checks: vitest 243/243 (20 files), typecheck, lint and Vite build passed. The isolated Chrome layout run `tools/p11/equipment-layout.mjs` (task-owned LocalDB, since deleted) passed all steps. [QC01 tags at 1440 px](evidence/Repair-U2p/screens/qc01-spare-tags-1440.png): Boom hoist rope set Due soon, Main hoist drum (emergency) brake A Overdue. RTG not seen live (no RTG fixture flags with geometry).

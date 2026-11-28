@@ -220,6 +220,12 @@ body:has(.equipment-page) { background: var(--pa-page); }
 .equipment-history .spare-history-table table { min-width: 820px; }
 .spare-model-legend { position: absolute; z-index: 2; top: 8px; left: 8px; display: flex; flex-wrap: wrap; gap: 4px 10px; max-width: calc(100% - 16px); padding: 4px 8px; border: 1px solid var(--pa-line); border-radius: 6px; background: #fff; font-size: 11px; pointer-events: none; }
 .spare-model-legend span { display: inline-flex; align-items: center; gap: 4px; }
+/* U2-C32: name tags on overdue / due-soon parts, border and status chip in the model tint colours (the selection label stays blue). */
+.equipment-page .qc-label.spare-overdue { border: 2px solid #F4A3A8; background: #fff; font-weight: 600; }
+.equipment-page .qc-label.spare-dueSoon { border: 2px solid #F6D27A; background: #fff; font-weight: 600; }
+.qc-label .qc-flag { margin-left: 5px; padding: 0 4px; border-radius: 3px; font-size: 10px; font-weight: 700; }
+.qc-label.spare-overdue .qc-flag { background: #F4A3A8; color: #6b1018; }
+.qc-label.spare-dueSoon .qc-flag { background: #F6D27A; color: #5a3d00; }
 .spare-model-legend i { width: 9px; height: 9px; border: 1px solid rgb(0 0 0 / 18%); border-radius: 50%; }
 .spare-history { grid-template-columns: minmax(0, 1fr); }
 .spare-history-table td { overflow-wrap: anywhere; }

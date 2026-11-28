@@ -15,6 +15,7 @@ import {
   type LabelMode, type Manifest, type SceneBinding, type SceneIndex, type SceneInfo,
 } from './sceneIndex';
 import { workbookGroupKeys, workbookItemNode, workbookLabels } from './workbookScene';
+import { withSpareTags, type SpareTag } from './spareTags';
 
 export interface QcViewProps {
   equipment: EquipmentData;
@@ -197,14 +198,14 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
   const workbook = hierarchy?.workbook;
   const branch = workbook ? workbookPath(workbook, selection).at(-1) : undefined;
   const workbookPart = selection.scope === 'part' ? branch?.items.find(item => item.positionId === selection.targetId) : undefined;
-  const spareFlags = useMemo(() => {
-    const flags = new Map<string, SpareTintFlag>();
+  const { spareFlags, spareTags } = useMemo(() => {
+    const flags = new Map<string, SpareTintFlag>(); const tags: SpareTag[] = [];
     for (const row of spareRows ?? []) {
       if (row.flag !== 'overdue' && row.flag !== 'dueSoon') continue;
       const key = index?.positionToNode.get(row.position.id);
-      if (key) flags.set(key, row.flag);
+      if (key) { flags.set(key, row.flag); tags.push({ key, positionId: row.position.id, name: row.position.displayName, flag: row.flag }); }
     }
-    return flags;
+    return { spareFlags: flags, spareTags: tags };
   }, [index, spareRows]);
   // A spare opened from the panel or from Jobs (focusPart, U2-C10 / D-409) resolves exactly as a tree selection of the same part: its
   // bound node, else its approved workbook unit anchor ("At unit"), else nothing (records only, the camera stays where it is).
@@ -249,10 +250,10 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
     const work = showWork ? workMarkers(index) : new Map<string, number>();
     const useWorkbook = workbook && !isoKey && !containerKey
       && (selection.scope === 'equipment' || selection.scope === 'group' || workbookPart);
-    v.setLabelCandidates(useWorkbook
+    v.setLabelCandidates(withSpareTags(useWorkbook
       ? workbookLabels(index, workbook, selection, excelOnly, labelMode, work)
-      : labelCandidates(index, selection, { mode, labelMode, area: isoKey ? area : null, work, showWork }));
-  }, [phase.kind, index, keys, selection, containerKey, mode, flat, focusPart, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, excelOnly, spareFlags]);
+      : labelCandidates(index, selection, { mode, labelMode, area: isoKey ? area : null, work, showWork }), spareTags, new Set(keys), labelMode));
+  }, [phase.kind, index, keys, selection, containerKey, mode, flat, focusPart, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, excelOnly, spareFlags, spareTags]);
 
   // U2-C11 (D-410, restoring D-177): Reset clears the selection, area and isolation through the page (URL), restores Key parts and returns
   // to the whole-equipment home framing of the active representation. With nothing selected the URL does not change, so the camera is

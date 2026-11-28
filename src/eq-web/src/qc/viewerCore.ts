@@ -26,6 +26,8 @@ export interface PickHit { key: string; nodeKind: string; viaInstance?: boolean 
 export interface LabelCandidate {
   id: string; keys: string[]; anchorKey?: string; text: string; priority: number; tier?: number; selected?: boolean; allowHidden?: boolean;
   badge?: string | null; work?: number; hint?: string; next: Record<string, string>;
+  /** U2-C32: overdue / due-soon spare tag (coral or amber border matching the model tint). */
+  flag?: SpareTintFlag;
 }
 export interface FrameInfo { calls: number; triangles: number; geometries: number; textures: number; programs: number | null }
 export interface ViewerOptions {
@@ -777,12 +779,14 @@ export class QcViewer {
         const ang = Math.atan2(dy, dx) * 180 / Math.PI; arrow = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'][((Math.round(ang / 45) % 8) + 8) % 8] ?? '';
       }
       const el = document.createElement('div');
-      el.className = 'qc-label' + (c.selected ? ' sel' : '') + (c.tier ? ' tier' + c.tier : '') + (wa.hidden ? ' hidden-in-mode' : '') + (out ? ' edge' : '');
+      el.className = 'qc-label' + (c.selected ? ' sel' : '') + (c.tier ? ' tier' + c.tier : '') + (wa.hidden ? ' hidden-in-mode' : '') + (out ? ' edge' : '') + (c.flag ? ' spare-' + c.flag : '');
       el.dataset.id = c.id;
+      if (c.flag) el.dataset.flag = c.flag;
       if (out) { const s = document.createElement('span'); s.className = 'qc-arrow'; s.textContent = arrow; el.appendChild(s); el.dataset.offscreen = '1'; }
       el.appendChild(document.createTextNode(c.text));
       const badge = c.badge || (wa.hidden ? 'Technical' : null);
       if (badge) { const b = document.createElement('span'); b.className = 'qc-badge'; b.textContent = badge; el.appendChild(b); }
+      if (c.flag) { const f = document.createElement('span'); f.className = 'qc-flag'; f.textContent = c.flag === 'overdue' ? 'Overdue' : 'Due soon'; el.appendChild(f); }
       if (c.work) { const b = document.createElement('span'); b.className = 'qc-work'; b.textContent = String(c.work); el.appendChild(b); }
       el.title = c.hint || (c.text + (wa.hidden ? ' (inside; opens in Technical mode)' : ''));
       layer.appendChild(el);

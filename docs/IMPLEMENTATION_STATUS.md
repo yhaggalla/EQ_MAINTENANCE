@@ -1,3 +1,5 @@
+**28 November 2026 U2-C32 COMPLETE locally (Lane A, inline).** D-446: overdue / due-soon parts in the 3D model show clickable name tags with coral / amber borders and a status chip; the selected part keeps its blue label; none with "Selected only". Web 243/243, typecheck, lint, build and isolated Chrome passed; [QC01 screenshot](evidence/Repair-U2p/screens/qc01-spare-tags-1440.png). **U2 NOT APPROVED.**
+
 **28 November 2026 Repair-U2p COMPLETE locally (Lane A).** U2-C30/C31 (D-444/D-445): shared spare history moves below the model; static overdue/due-soon tints follow existing flags, with blue selection first. Web 239/239 (20 files); typecheck, lint, build and isolated Chrome passed. [Report and two QC01 screenshots](evidence/Repair-U2p/REPORT.md). No commit or deployment. **U2 NOT APPROVED.**
 
 **28 November 2026 Repair-U2o COMPLETE locally (Lane A).** U2-C29 (D-442): Add spare part now carries the Jobs register scope into editable main mechanism, submechanism and part position fields; unscoped behavior and EQ Team/Admin access are unchanged. Web 236/236 (19 files); typecheck, lint and build passed. No server change, commit or deployment. **U2 NOT APPROVED.**
