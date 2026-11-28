@@ -278,12 +278,7 @@ body:has(.equipment-page) { background: var(--pa-page); }
 .equipment-page .side-panel .tag.spare-flag.gold { color: var(--sp-warn); }
 .equipment-page .side-panel .spare-flag.empty-count { opacity: .55; }
 .equipment-page .side-panel .sp-head [data-flag="all"].spare-flag { margin-inline-end: auto; color: var(--pa-ink); font-weight: 600; }
-.equipment-page .spare-motion { min-height: 38px; padding: 0 8px; }
-.equipment-page .spare-motion .icon { width: 15px; height: 15px; }
 .equipment-page .current-state-note { padding: 0 14px; overflow-wrap: anywhere; }
-@media (max-width: 1279px) {
-  .equipment-page .spare-motion { min-height: 44px; min-width: 44px; }
-}
 
 /* spare part lines */
 .sp-lines { list-style: none; margin: 0; padding: 0; }

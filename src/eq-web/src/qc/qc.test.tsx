@@ -237,7 +237,7 @@ describe('QC view in the equipment page', () => {
     expect(screen.getByText('Trolley bearing')).toBeTruthy();
     fireEvent.click(screen.getByText('Workbook Motor A'));
     await waitFor(() => expect(router.state.location.search).toContain(`part=${E}-pa`));
-    expect(screen.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toContain(`scope=part&target=${E}-pa`);
+    expect(screen.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toBe(`/eq/jobs/spare-parts?equipment=${E}&part=${E}-pa`);
     expect(screen.queryByText('Trolley bearing')).toBeNull();
   });
 
@@ -263,7 +263,7 @@ describe('QC view in the equipment page', () => {
     const calls = vi.fn(async (p: string) => get(p)); const { router } = mount(`/eq/equipment/${E}?part=${E}-pa`, calls);
     await screen.findByText(/WebGL is unavailable/);
     expect(document.querySelectorAll('canvas').length).toBe(0);
-    expect(screen.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toContain(`target=${E}-pa`);
+    expect(screen.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toBe(`/eq/jobs/spare-parts?equipment=${E}&part=${E}-pa`);
     // U1-C21/C51: "Add special job here" in the Projects/Special tab opens the add dialog pre-filled with the selected part.
     fireEvent.click(screen.getByRole('tab', { name: 'Projects/Special' }));
     fireEvent.click((await screen.findByText('Add special job here', {}, { timeout: 3000 })).closest('button')!);

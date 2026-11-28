@@ -6,7 +6,7 @@ import { ErrorState, LoadingState } from '../app/states';
 import { apiUrl } from '../app/paths';
 import { Icon, KpiTiles, fmtDate, plural } from '../ui/u1';
 import { KIND_LABEL, WORK_KEY, WorkUnavailable, query, useWork, useWorkCommand, useWorkRights } from './common';
-import { historyLink } from './HistoryPart';
+import { HistoryPart } from './HistoryPart';
 import { JobFormDialog, ProgressDialog, ReasonDialog, targetBody, targetText, type Target } from './JobDialogs';
 import { JobsFrame, JobsFilterBar } from './JobsFrame';
 import type { JobSummary, TargetLevel } from './types';
@@ -29,12 +29,16 @@ export function SpecialJobsPart() {
   const work = useWork();
   const rights = useWorkRights();
   const [params, setParams] = useSearchParams();
+  const showHistory = params.has('scope') || params.has('target');
+  const historyParams = new URLSearchParams(params);
+  if (!showHistory) historyParams.set('scope', 'equipment');
   const filter = {
     equipmentId: params.get('equipment') ?? '', type: params.get('type') ?? '', kind: params.get('kind') ?? '', main: params.get('new') === '1' ? '' : params.get('main') ?? '', q: params.get('q') ?? '',
     from: params.get('from') ?? '', to: params.get('to') ?? '', ws: params.get('ws') ?? '', prio: params.get('prio') ?? '', includeCancelled: params.get('cancelled') === '1',
   };
   const set = (patch: Partial<Record<keyof typeof filter, string | boolean>>) => {
     const next = new URLSearchParams(params);
+    if (patch.equipmentId !== undefined && patch.equipmentId !== filter.equipmentId && showHistory) { next.set('scope', 'equipment'); next.delete('target'); }
     for (const [k, v] of Object.entries(patch)) { const name = k === 'equipmentId' ? 'equipment' : k === 'includeCancelled' ? 'cancelled' : k; if (v === true) next.set(name, '1'); else if (v) next.set(name, String(v)); else next.delete(name); }
     next.delete('new');
     setParams(next, { replace: true });
@@ -89,10 +93,11 @@ export function SpecialJobsPart() {
                 <div className="field" title="Pending and Current jobs: planned date. Completed jobs: completion date."><label htmlFor="flt-to">To</label><input id="flt-to" type="date" value={filter.to} onChange={(e) => set({ to: e.target.value })} /></div>
               </>}
               actions={<>
-                <Link className="btn btn-sm" to={filter.equipmentId ? historyLink(filter.equipmentId) : '/eq/jobs/special/history'} title="Work history of one equipment, mechanism or part"><Icon name="history" />Scoped history</Link>
+                <Link className="btn btn-sm" to={{ search: historyParams.toString() }} title="Work history of one equipment, mechanism or part"><Icon name="history" />Scoped history</Link>
                 {rights.export ? <a className="btn btn-sm" href={apiUrl(`/exports/eq-special-jobs.xlsx${exportQs}`)} download title="Download the rows shown as a spreadsheet"><Icon name="download" />Export</a> : null}
                 {rights.write ? <button type="button" className="btn-sm primary" onClick={() => setOpen({ kind: 'add', prefill: null })}><Icon name="plus" />Add special job</button> : <span className="tag gold" title="Your role can view jobs but not change them">Read-only</span>}
               </>} />
+            {showHistory ? <HistoryPart key={`${filter.equipmentId}:${params.get('scope')}:${params.get('target')}`} onAdd={rights.write ? prefill => setOpen({ kind: 'add', prefill }) : null} /> : null}
             {list.isPending ? <LoadingState label="Loading special jobs" /> : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : (
               <>
                 <div className={`board${filter.ws ? ' one' : ''}`} data-testid="job-board">

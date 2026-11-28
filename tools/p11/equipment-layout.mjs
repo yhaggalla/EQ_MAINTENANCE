@@ -121,19 +121,14 @@ try {
   const pulse = () => browser.eval(`(()=>{ const overdue = getComputedStyle(document.querySelector('${spare}[data-flag="overdue"] > .sp-line'));
     return [overdue.animationName, overdue.animationDuration, overdue.animationPlayState, getComputedStyle(document.querySelector('${spare}[data-flag="dueSoon"] > .sp-line')).animationName]; })()`);
   assert.deepEqual(await pulse(), ['fleet-isolated-pulse', '2.5s', 'running', 'none']);
-  await click('.spare-motion');
-  assert(await waitFor("document.querySelector('.spare-motion').getAttribute('aria-pressed') === 'true'"));
-  assert.equal((await pulse())[2], 'paused');
-  await click('.spare-motion');
-  assert(await waitFor("document.querySelector('.spare-motion').getAttribute('aria-pressed') === 'false'"));
-  assert.equal((await pulse())[2], 'running');
+  assert.equal(await browser.eval("document.querySelector('.spare-motion')"), null); // U2-C28 / D-441: no card Pause button
   await screenshot('spare-status-1440');
   await signIn('eq', `${route}?motion=off`);
-  assert(await waitFor("document.querySelector('.spare-motion')?.disabled"));
+  assert(await waitFor(`document.querySelector('${spare}[data-flag="overdue"] > .sp-line')`));
   assert.equal((await pulse())[2], 'paused');
   await browser.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await signIn('eq', route);
-  assert(await waitFor("document.querySelector('.spare-motion')?.disabled"));
+  assert(await waitFor(`document.querySelector('${spare}[data-flag="overdue"] > .sp-line')`));
   assert.equal((await pulse())[0], 'none');
   await browser.send('Emulation.setEmulatedMedia', { features: [] });
   await signIn('eq', route);

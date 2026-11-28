@@ -29,6 +29,7 @@ function useOpenLine(picked: string | null, listed: (id: string | null) => boole
 }
 
 const RANK: Record<string, number> = { overdue: 0, dueSoon: 1 };
+const jobsUnavailable = <p className="small muted" style={{ margin: 0 }}>The EQ Jobs tab is not available for your role, so earlier work and job records are not shown.</p>;
 /** Status word and class of one register row: the flag first, then whether a due date can be predicted at all (U1-C78). */
 export const spareStatus = (r: SparePartRow): [string, string] => (r.flag === 'overdue' ? ['Overdue', 'overdue'] : r.flag === 'dueSoon' ? ['Due soon', 'due-soon']
   : !r.condition ? ['Not recorded', 'none'] : r.nextPredictedReplacement ? ['OK', 'ok'] : ['No due date', 'none']);
@@ -125,8 +126,8 @@ export function CurrentPanel({ data, term, canJobs, canWrite, managementOnly, to
 }) {
   const noMatches = <p className="panel-search-empty small muted" role="status">No matches in this selection.</p>;
   const openInJobs = (tab: 'spare-parts' | 'special') => managementOnly ? null : canJobs
-    ? <Link className="btn btn-sm" to={jobsLink(tab)}><Icon name="ext" />{data.scope === 'group' ? 'Open equipment in Jobs' : 'Open in Jobs'}</Link>
-    : <p className="small muted" style={{ margin: 0 }}>The EQ Jobs tab is not available for your role, so earlier work and job records are not shown.</p>;
+    ? <Link className="btn btn-sm" to={jobsLink(tab)}><Icon name="ext" />{(picked ?? data).scope === 'group' ? 'Open equipment in Jobs' : 'Open in Jobs'}</Link>
+    : jobsUnavailable;
 
   if (data.tab === 'spare-parts') return <SparePanel data={data} term={term} canJobs={canJobs} canWrite={canWrite} today={today} footer={openInJobs('spare-parts')} onSelectPart={onSelectPart} onOpenSpare={onOpenSpare} picked={picked} resetSignal={resetSignal} onHistory={onHistory} historyOpen={historyOpen} noMatches={noMatches} />;
 
@@ -377,6 +378,7 @@ function SpecialPanel({ data, term, canJobs, managementOnly, jobsLink, onAddJob,
         <span className="special-result" role="status" aria-live="polite">{plural(list.length, 'special job')}</span>
         {canJobs && !managementOnly ? <Link to={jobsLink}>View in Jobs<Icon name="ext" /></Link> : null}
       </div>
+      {!canJobs && !managementOnly ? jobsUnavailable : null}
       {onAddJob ? <button type="button" className="btn-sm" onClick={onAddJob}><Icon name="plus" />Add special job here</button> : null}
     </div>
   );

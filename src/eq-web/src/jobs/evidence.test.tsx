@@ -117,7 +117,8 @@ const emptyHistory = (over: object = {}) => ({
 
 describe('Scoped history in EQ Jobs', () => {
   it('shows an empty selection as No work recorded without any originality or health claim', async () => {
-    mount(`/eq/jobs/special/history?equipment=${E1}`, client({
+    const router = mount(`/eq/jobs/special/history?equipment=${E1}&cancelled=1`, client({
+      '/jobs': { items: [], total: 0 },
       [`/equipment/${E1}/history`]: emptyHistory(),
       [`/equipment/${E1}/documents`]: { available: false, reason: 'noVerifiedModel', family: [], position: [] },
       '/catalog/selectable': { equipmentId: E1, code: 'QC01', lifecycle: 'active', mains: [] },
@@ -127,6 +128,12 @@ describe('Scoped history in EQ Jobs', () => {
     expect(empty.textContent).toContain('No work recorded');
     expect(empty.textContent).toContain('does not mean the component is original, healthy or never replaced');
     expect(await screen.findByText(/No verified model is assigned/)).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/eq/jobs/special');
+    expect(new URLSearchParams(router.state.location.search).get('cancelled')).toBe('1');
+    expect(router.state.historyAction).toBe('REPLACE');
+    expect(screen.getByRole('heading', { name: 'History of QC01' })).toBeTruthy();
+    expect(screen.getByRole('search', { name: 'EQ Jobs filters' })).toBeTruthy();
+    expect(screen.getByTestId('job-board')).toBeTruthy();
   });
 
   it('ignores an answer that does not echo the current selection (HIS05)', async () => {
@@ -139,6 +146,49 @@ describe('Scoped history in EQ Jobs', () => {
     }));
     expect(await screen.findByText('Loading history for the current selection')).toBeTruthy();
     expect(screen.queryByTestId('history-body')).toBeNull();
+  });
+
+  const partHistory = emptyHistory({ scope: 'part', targetId: DOC, target: { breadcrumb: [
+    { level: 'equipment', id: E1, code: 'QC01', name: 'QC01' }, { level: 'main', id: 'main-1', code: '01', name: 'Hoist' },
+    { level: 'sub', id: 'sub-1', code: '011', name: 'Drive' }, { level: 'part', id: DOC, code: null, name: 'Motor A' },
+  ] } });
+  const scopedRoutes = {
+    '/jobs': { items: [], total: 0 },
+    '/equipment': { items: [partHistory.equipment] },
+    [`/equipment/${E1}/history`]: partHistory,
+    [`/equipment/${E1}/documents`]: { available: false, family: [], position: [] },
+    '/catalog/selectable': { equipmentId: E1, code: 'QC01', mains: [{ instanceId: 'main-1', code: '01', name: 'Hoist', subs: [{ instanceId: 'sub-1', code: '011', name: 'Drive', positions: [{ id: DOC, displayName: 'Motor A' }] }] }] },
+  };
+
+  it('opens an exact part panel above the board, prefills the job form and clears only scope', async () => {
+    const router = mount(`/eq/jobs/special?equipment=${E1}&scope=part&target=${DOC}&kind=repair`, client(scopedRoutes));
+    const panel = await screen.findByRole('region', { name: 'History of QC01 / Hoist / Drive / Motor A' });
+    expect(panel.compareDocumentPosition(screen.getByTestId('job-board')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(within(panel).getByRole('button', { name: 'Add special job here' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add special job' });
+    expect((await within(dialog).findByRole<HTMLSelectElement>('combobox', { name: /^Part position/ })).value).toBe(DOC);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(within(panel).getByRole('link', { name: 'Clear scope' }));
+    await waitFor(() => expect(screen.queryByTestId('history-body')).toBeNull());
+    expect(router.state.location.search).toBe(`?equipment=${E1}&kind=repair`);
+    fireEvent.click(screen.getByRole('link', { name: 'Scoped history' }));
+    await waitFor(() => expect(router.state.location.search).toBe(`?equipment=${E1}&kind=repair&scope=equipment`));
+  });
+
+  it.each(['read-only', 'retired'])('does not offer Add special job here for %s history', async (mode) => {
+    const history = mode === 'retired' ? { ...partHistory, equipment: { ...partHistory.equipment, lifecycle: 'retired' } } : partHistory;
+    mount(`/eq/jobs/special?equipment=${E1}&scope=part&target=${DOC}`, client({ ...scopedRoutes, [`/equipment/${E1}/history`]: history }), mode === 'read-only' ? session('eq-maintenance:management', MANAGEMENT) : undefined);
+    await screen.findByTestId('history-body');
+    expect(screen.queryByRole('button', { name: 'Add special job here' })).toBeNull();
+  });
+
+  it('shows the U1 warning and equipment board instead of an invalid target panel', async () => {
+    const work = client({ ...scopedRoutes, [`/equipment/${E1}/history`]: new ApiError(422, 'target_not_in_equipment', 'Wrong equipment') });
+    mount(`/eq/jobs/special?equipment=${E1}&scope=part&target=${DOC}`, work);
+    expect(await screen.findByText(/422 target_not_in_equipment.*Showing the equipment only/)).toBeTruthy();
+    expect(screen.getByTestId('job-board')).toBeTruthy();
+    expect(screen.queryByTestId('history-body')).toBeNull();
+    expect(work.get).toHaveBeenCalledWith(expect.stringContaining(`/jobs?equipmentId=${E1}`), expect.any(AbortSignal));
   });
 });
 

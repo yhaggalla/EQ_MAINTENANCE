@@ -8,7 +8,11 @@ import { Field, ProblemText } from '../admin/common';
 import { Dialog, FleetArt, Icon, KpiTiles, Notice, fmtDate, fmtInstant } from '../ui/u1';
 import { WORK_KEY, WorkUnavailable, query, useEquipmentList, useWork, useWorkCommand, useWorkRights, usePanelFocus } from './common';
 import { JobsFrame, JobsFilterBar } from './JobsFrame';
-import type { Selectable, SparePartRow, SpareType } from './types';
+import type { Selectable, SparePartRow, SpareType, TargetLevel } from './types';
+
+export function sparePartsLink(equipmentId: string, scope: TargetLevel, targetId: string | null): string {
+  return `/eq/jobs/spare-parts${query({ equipment: equipmentId, ...(scope === 'equipment' ? {} : { [scope]: targetId }) })}`;
+}
 
 const WHY: Record<string, string> = {
   conditionNotRecorded: 'No prediction (condition not recorded)',
@@ -36,7 +40,13 @@ export function SparePartsPart() {
   const rights = useWorkRights();
   const [params, setParams] = useSearchParams();
   const filter = { equipmentId: params.get('equipment') ?? '', type: params.get('type') ?? '', flag: params.get('flag') ?? '', q: params.get('q') ?? '' };
-  function setFilter(next: typeof filter) { const p = new URLSearchParams(params); for (const [key, value] of Object.entries(next)) { const name = key === 'equipmentId' ? 'equipment' : key; if (value) p.set(name, value); else p.delete(name); } setParams(p); }
+  const mainId = params.get('main');
+  const subId = params.get('sub');
+  const partId = params.get('part');
+  const scoped = !!filter.equipmentId && !!(mainId || subId || partId);
+  const needsTree = scoped && !!(mainId || subId);
+  const withoutScope = () => { const next = new URLSearchParams(params); for (const key of ['main', 'sub', 'part']) next.delete(key); return next; };
+  function setFilter(next: typeof filter) { const p = next.equipmentId === filter.equipmentId ? new URLSearchParams(params) : withoutScope(); for (const [key, value] of Object.entries(next)) { const name = key === 'equipmentId' ? 'equipment' : key; if (value) p.set(name, value); else p.delete(name); } setParams(p); }
   const [adding, setAdding] = useState(false);
   const [updating, setUpdating] = useState<SparePartRow | null>(null);
   const [historyOpen, setHistoryOpen] = useState<Set<string>>(() => new Set());
@@ -49,7 +59,15 @@ export function SparePartsPart() {
   });
   const toggleHistory = (id: string) => setHistoryOpen((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const pick = (flag: string) => () => setFilter({ ...filter, flag: flag && filter.flag === flag ? '' : flag });
-  const rows = list.data?.rows ?? [];
+  const tree = useQuery({
+    queryKey: [...WORK_KEY, 'selectable', filter.equipmentId],
+    queryFn: ({ signal }) => work!.get<Selectable>(`/catalog/selectable${query({ equipmentId: filter.equipmentId })}`, signal),
+    enabled: !!work && needsTree,
+  });
+  const mains = tree.data?.equipmentId === filter.equipmentId ? tree.data.mains : [];
+  const subs = mains.filter(main => !mainId || main.instanceId === mainId).flatMap(main => main.subs).filter(sub => !subId || sub.instanceId === subId);
+  const positions = new Set(subs.flatMap(sub => sub.positions.map(position => position.id)));
+  const rows = (list.data?.rows ?? []).filter(row => !scoped || (row.equipment.id === filter.equipmentId && (!partId || row.position.id === partId) && (!needsTree || positions.has(row.position.id))));
   const counts = { '': rows.length, overdue: 0, dueSoon: 0, ok: 0, notRecorded: 0 };
   for (const row of rows) counts[flagOf(row)]++;
   const byEquipment = new Map<string, { eq: SparePartRow['equipment']; rows: SparePartRow[] }>();
@@ -69,7 +87,7 @@ export function SparePartsPart() {
     <JobsFrame part="spare-parts">
       {!work ? <WorkUnavailable /> : (
         <>
-          {list.data ? (
+          {list.data && (!needsTree || tree.data) ? (
             <KpiTiles label="Spare-part flags (select to filter)" defs={[
               { k: 'registered', n: counts[''], text: 'Registered', icon: 'list', pressed: !filter.flag, title: 'Show all registered major spare parts', onClick: pick('') },
               { k: 'overdue', n: counts.overdue, text: 'Overdue', icon: 'alert', pressed: filter.flag === 'overdue', title: `Next predicted replacement date has passed. ${RULE}`, onClick: pick('overdue') },
@@ -86,14 +104,15 @@ export function SparePartsPart() {
               </select>
             </div>}
             actions={<>
-              {rights.export && (filter.flag === 'ok'
-                ? <button type="button" className="btn-sm" disabled title="Export is not available for the OK filter"><Icon name="download" />Export</button>
+              {rights.export && (scoped || filter.flag === 'ok'
+                ? <button type="button" className="btn-sm" disabled title={scoped ? 'Export is not available for a component scope' : 'Export is not available for the OK filter'}><Icon name="download" />Export</button>
                 : <a className="btn btn-sm" href={apiUrl(`/exports/spare-parts.xlsx${exportQs}`)} download title="Download the rows shown as a spreadsheet"><Icon name="download" />Export</a>)}
               {rights.write ? <button type="button" className="btn-sm primary" onClick={() => setAdding(true)}><Icon name="plus" />Add spare part</button> : <span className="tag gold" title="Your role can view the register but not change it">Read-only</span>}
             </>} />
+          {scoped ? <div className="row"><span className="small muted">{partId ? 'Selected part' : subId ? 'Selected submechanism' : 'Selected main mechanism'}</span><button type="button" className="btn-sm" onClick={() => setParams(withoutScope())}><Icon name="x" />Clear scope</button></div> : null}
           {adding ? <AddSparePart equipmentId={filter.equipmentId} onDone={() => setAdding(false)} /> : null}
           {updating ? <RowPanel row={updating} mode="update" onClose={() => setUpdating(null)} /> : null}
-          {list.isPending ? <LoadingState label="Loading the spare-part register" /> : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : groups.length === 0 ? (
+          {list.isPending || (needsTree && tree.isPending) ? <LoadingState label="Loading the spare-part register" /> : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : needsTree && tree.isError ? <ErrorState error={tree.error} onRetry={() => void tree.refetch()} /> : groups.length === 0 ? (
             <div className="panel empty"><Icon name="cube" /><p>No major spare parts match. {rights.write ? 'Use Add spare part to register one.' : 'The EQ Team or an Admin adds them.'} Nothing is assumed original or healthy.</p></div>
           ) : (
             <div className="panel table-wrap">
@@ -136,7 +155,7 @@ export function SparePartsPart() {
                             </div></td>
                           </tr>,
                         ];
-                        if (open) rowEls.push(<tr key={`h-${r.position.id}`} className="hist-row"><td colSpan={COLS}><div className="stack"><strong>History of {r.position.displayName} ({r.equipment.code})</strong><SpareHistory row={r} /></div></td></tr>);
+                        if (open) rowEls.push(<tr key={`h-${r.position.id}`} className="hist-row"><td colSpan={COLS}><section className="stack" aria-label={`History of ${r.position.displayName} (${r.equipment.code})`}><SpareHistory row={r} /></section></td></tr>);
                         return rowEls;
                       }),
                     ];

@@ -134,6 +134,7 @@ describe('U2-C13 a click inside the right card keeps its list', () => {
     const router = mount(`/eq/equipment/${E}`, routes(type));
     await ready();
     await waitFor(() => expect(lines()).toEqual([P1, P2, M, U])); // overdue, due soon, then register order
+    expect(within(card()).queryByRole('button', { name: /overdue pulse|spare part motion off/i })).toBeNull();
     fireEvent.change(within(card()).getByRole('searchbox', { name: 'Search spare parts' }), { target: { value: 'tyre' } });
     await waitFor(() => expect(lines()).toEqual([P1, P2, U]));
     const list = card().querySelector('.sp-lines');
@@ -145,6 +146,7 @@ describe('U2-C13 a click inside the right card keeps its list', () => {
     expect(card().querySelector('.sp-lines')).toBe(list); // same list element: nothing remounts, so the scroll position stays
     expect((within(card()).getByRole('searchbox', { name: 'Search spare parts' }) as HTMLInputElement).value).toBe('tyre');
     expect(card().dataset.cardScope).toBe('equipment');
+    expect(within(card()).getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toBe(`/eq/jobs/spare-parts?equipment=${E}&part=${P2}`);
     expect(line(/Right front outer tyre/).getAttribute('aria-expanded')).toBe('true');
     expect(line(/Right front outer tyre/).getAttribute('aria-current')).toBe('true');
     expect(card().querySelector(`.sp-row[data-pos="${P2}"]`)!.classList.contains('is-selected')).toBe(true);
@@ -439,7 +441,7 @@ describe('U2-C14 a Component positions line keeps the card list', () => {
     expect(detail.getByText('ZP12-044-02')).toBeTruthy();
     expect(detail.getByRole('link', { name: 'View' }).getAttribute('href')).toContain(`/eq/files/${D2}`);
     expect(detail.getByRole('link', { name: 'Download' })).toBeTruthy();
-    expect(detail.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toContain(`scope=part&target=${P2}`);
+    expect(detail.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toBe(`/eq/jobs/special?equipment=${E}&scope=part&target=${P2}`);
     expect(partTechnicalReads()).toEqual([`/equipment/${E}/current-state/technical?scope=part&targetId=${P2}`]); // only the line's record
     // Clearing the search shows the whole group list again with the line still open, and the group's own record below it.
     fireEvent.change(within(card()).getByRole('searchbox', { name: 'Search technical data' }), { target: { value: '' } });

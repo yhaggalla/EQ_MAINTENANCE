@@ -5,12 +5,13 @@ import { ApiError } from '../api/errors';
 import { ErrorState, LoadingState } from '../app/states';
 import { Field, Pill, STATUS_LABEL, colombo } from '../admin/common';
 import { DrawingList, type DrawingItem } from '../files/FileViews';
-import { KIND_LABEL, WORK_KEY, WORK_LABEL, WorkUnavailable, query, useEquipmentList, useWork, useWorkSession } from './common';
+import { Icon, Notice } from '../ui/u1';
+import { KIND_LABEL, WORK_KEY, WORK_LABEL, query, useWork, useWorkSession } from './common';
+import type { Target } from './JobDialogs';
 import type { HistoryJob, HistoryResponse, InstallationView, LineView, Selectable, TargetLevel } from './types';
 
-/** URL of the scoped history view; the crane view's "Open in Jobs" (P10) links here with the same stable ids. */
-export function historyLink(equipmentId: string, scope: TargetLevel = 'equipment', targetId?: string | null): string {
-  return `/eq/jobs/special/history${query({ equipment: equipmentId, scope: scope === 'equipment' ? null : scope, target: scope === 'equipment' ? null : targetId ?? null })}`;
+export function historyLink(equipmentId: string, scope?: TargetLevel, targetId?: string | null): string {
+  return `/eq/jobs/special${query({ equipment: equipmentId, scope, target: scope && scope !== 'equipment' ? targetId : null })}`;
 }
 
 function installationText(i: InstallationView | null): string {
@@ -30,23 +31,22 @@ function removedText(l: LineView): string {
  * installation events at a part and the manual status history of the equipment, kept apart. An empty selection is shown as
  * No work recorded, never as original or healthy.
  */
-export function HistoryPart() {
+export function HistoryPart({ onAdd }: { onAdd: ((target: Target) => void) | null }) {
   const work = useWork();
   const session = useWorkSession();
   const [params, setParams] = useSearchParams();
   const equipmentId = params.get('equipment') ?? '';
-  const scope = (params.get('scope') ?? 'equipment') as TargetLevel;
+  const scopeParam = params.get('scope');
+  const scope = (scopeParam ?? 'equipment') as TargetLevel;
   const targetId = params.get('target') ?? '';
+  const invalidScope = scope === 'equipment' ? !!targetId : !['main', 'sub', 'part'].includes(scope) || !targetId;
   const includeCancelled = params.get('cancelled') === '1';
   const [limit, setLimit] = useState(20);
-  const equipment = useEquipmentList();
-  const select = (next: { equipment?: string; scope?: TargetLevel; target?: string; cancelled?: boolean }) => {
-    const e = next.equipment ?? equipmentId;
-    const s = next.scope ?? scope;
-    const p = new URLSearchParams();
-    if (e) p.set('equipment', e);
-    if (s !== 'equipment' && (next.target ?? targetId)) { p.set('scope', s); p.set('target', next.target ?? targetId); }
-    if (next.cancelled ?? includeCancelled) p.set('cancelled', '1');
+  const select = (next: { scope?: TargetLevel; target?: string; cancelled?: boolean }) => {
+    const p = new URLSearchParams(params);
+    if (next.scope) p.set('scope', next.scope);
+    if (next.target !== undefined) { if (next.target) p.set('target', next.target); else p.delete('target'); }
+    if (next.cancelled !== undefined) { if (next.cancelled) p.set('cancelled', '1'); else p.delete('cancelled'); }
     setLimit(20);
     setParams(p, { replace: true });
   };
@@ -60,37 +60,45 @@ export function HistoryPart() {
   const history = useQuery({
     queryKey: [...WORK_KEY, 'history', equipmentId, qs],
     queryFn: ({ signal }) => work!.get<HistoryResponse>(`/equipment/${equipmentId}/history${qs}`, signal),
-    enabled: !!work && !!equipmentId && (scope === 'equipment' || !!targetId),
+    enabled: !!work && !!equipmentId && !invalidScope,
+    retry: (failures, error) => failures < 3 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
   });
+  // Out-of-order guard (HIS05): only an answer that echoes the current selection is shown.
+  const current = history.data && history.data.equipmentId === equipmentId && history.data.scope === scope && (scope === 'equipment' || history.data.targetId === targetId) ? history.data : null;
   const hasFleet = session.access.features.includes('eq.fleet.view');
   const positionId = scope === 'part' ? targetId : '';
   const drawings = useQuery({
     queryKey: [...WORK_KEY, 'equipment-documents', equipmentId, positionId],
     queryFn: ({ signal }) => work!.get<{ available: boolean; reason: string | null; family: DrawingItem[]; position: DrawingItem[] }>(`/equipment/${equipmentId}/documents${query({ positionId })}`, signal),
-    enabled: !!work && !!equipmentId && hasFleet,
+    enabled: !!work && !!current && hasFleet,
     retry: false,
   });
 
-  // Out-of-order guard (HIS05): only an answer that echoes the current selection is shown.
-  const current = history.data && history.data.equipmentId === equipmentId && history.data.scope === scope && (scope === 'equipment' || history.data.targetId === targetId) ? history.data : null;
   const tree = selectable.data;
   const main = tree?.mains.find((m) => m.instanceId === (scope === 'main' ? targetId : current?.target.breadcrumb.find((c) => c.level === 'main')?.id));
   const subId = scope === 'sub' ? targetId : current?.target.breadcrumb.find((c) => c.level === 'sub')?.id ?? '';
   const sub = main?.subs.find((s) => s.instanceId === subId);
+  if (equipmentId && (invalidScope || (history.error instanceof ApiError && (history.error.code === 'target_not_in_equipment' || history.error.fieldErrors.targetId)))) {
+    return <Notice tone="warn" icon="alert" role="status"><p>The link selects a target that does not belong to {tree?.code ?? 'this equipment'} (422 target_not_in_equipment). Showing the equipment only.</p></Notice>;
+  }
+  const crumbs = current?.target.breadcrumb ?? [];
+  const label = current ? [current.equipment.code, ...crumbs.filter(crumb => crumb.level !== 'equipment').map(crumb => crumb.name)].join(' / ') : '';
+  const clear = new URLSearchParams(params);
+  clear.delete('scope');
+  clear.delete('target');
 
   return (
-    <section className="page work-page" aria-labelledby="page-title">
-      <p><Link to="/eq/jobs/special">Back to Projects / Special</Link></p>
-      <h1 id="page-title">Scoped history</h1>
-      {!work ? <WorkUnavailable /> : (
+    <section className="panel panel-pad stack" aria-labelledby="scoped-history-title">
+      <div className="row between">
+        <h2 id="scoped-history-title">{label ? `History of ${label}` : 'Scoped history'}</h2>
+        <div className="row">
+          {onAdd && current?.equipment.lifecycle === 'active' ? <button type="button" className="btn-sm" onClick={() => onAdd({ level: scope, main: crumbs.find(crumb => crumb.level === 'main')?.id ?? '', sub: crumbs.find(crumb => crumb.level === 'sub')?.id ?? '', part: scope === 'part' ? targetId : '' })}><Icon name="plus" />Add special job here</button> : null}
+          <Link className="btn btn-sm" to={{ search: clear.toString() }}><Icon name="x" />Clear scope</Link>
+        </div>
+      </div>
+      {equipmentId ? (
         <>
           <div className="admin-toolbar" role="group" aria-label="History selection">
-            <Field label="Equipment">
-              <select value={equipmentId} onChange={(e) => select({ equipment: e.target.value, scope: 'equipment', target: '' })}>
-                <option value="">Choose equipment</option>
-                {(equipment.data?.items ?? []).map((x) => <option key={x.id} value={x.id}>{x.code}</option>)}
-              </select>
-            </Field>
             {tree ? (
               <>
                 <Field label="Main mechanism">
@@ -119,11 +127,10 @@ export function HistoryPart() {
             ) : null}
             <label className="admin-check"><input type="checkbox" checked={includeCancelled} onChange={(e) => select({ cancelled: e.target.checked })} /> Include cancelled</label>
           </div>
-          {!equipmentId ? <p className="muted">Choose an equipment item. History always belongs to one equipment item; another item's identical part is never included.</p>
-            : history.isError ? <ErrorState error={history.error} onRetry={() => void history.refetch()} />
+          {history.isError ? <ErrorState error={history.error} onRetry={() => void history.refetch()} />
             : !current ? <LoadingState label="Loading history for the current selection" />
             : <HistoryBody h={current} onMore={current.completedJobs.nextCursor ? () => setLimit(limit + 20) : null} />}
-          {equipmentId && hasFleet ? (
+          {equipmentId && hasFleet && current ? (
             <section aria-labelledby="drawings-title">
               <h2 id="drawings-title">Technical drawings</h2>
               {drawings.isPending ? <LoadingState label="Loading drawings" />
@@ -139,7 +146,7 @@ export function HistoryPart() {
             </section>
           ) : null}
         </>
-      )}
+      ) : <p className="muted">Choose an equipment item in the filters above. History always belongs to one equipment item.</p>}
     </section>
   );
 }

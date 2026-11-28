@@ -6,7 +6,7 @@ import { ErrorState, LoadingState } from '../app/states';
 import { WORK_KEY, WorkUnavailable, duration, query, useWork, useWorkSession } from '../jobs/common';
 import { historyLink } from '../jobs/HistoryPart';
 import { JobFormDialog, type Target } from '../jobs/JobDialogs';
-import { RowPanel } from '../jobs/SparePartsPart';
+import { RowPanel, sparePartsLink } from '../jobs/SparePartsPart';
 import { StatusDialog } from '../jobs/StatusPart';
 import type { SparePartRow, TargetLevel } from '../jobs/types';
 import { Icon, Notice, StatusBadge, fmtInstant } from '../ui/u1';
@@ -121,7 +121,6 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const [terms, setTerms] = useState<Record<string, string>>({});
   const [dialog, setDialog] = useState<'status' | 'job' | 'jobHere' | null>(null);
   const [spareHistory, setSpareHistory] = useState<{ positionId: string; selectionKey: string } | null>(null);
-  const [sparePaused, setSparePaused] = useState(false);
   const reducedMotion = useReducedMotion();
   const motionOff = reducedMotion || params.get('motion') === 'off';
   const [panel, panelLabel] = panelTabs.find(([value]) => value === params.get('panel')) ?? panelTabs[0];
@@ -201,7 +200,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const e = detail.data;
   const data = current.data;
   const valid = data?.equipmentId === equipmentId && data.scope === list.scope && data.targetId === list.targetId && data.tab === tab;
-  // The breadcrumb, tree and 3D view follow the selection; the right card (its head, list, Jobs link and "Add ... here") follows its list.
+  // The breadcrumb, tree, 3D view and spare Jobs link follow the selection; the card contents and add actions follow the list.
   const path = componentPath(tree.data, selection);
   const workbook = tree.data?.workbook;
   const groupPath = workbook ? workbookPath(workbook, selection) : [];
@@ -272,7 +271,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   );
 
   return (
-    <section className={`page equipment-page${motionOff || sparePaused ? ' spare-motion-paused' : ''}`} aria-labelledby="page-title">
+    <section className={`page equipment-page${motionOff ? ' spare-motion-paused' : ''}`} aria-labelledby="page-title">
       <header className="panel eq-head eq-summary">
         <div className="eq-identity"><h1 id="page-title">{e.code}<span className="eq-type-name">{e.type === 'QC' ? 'Quay crane' : e.type === 'RTG' ? 'Rubber-tyred gantry crane' : e.type === 'ES' ? 'Empty container stacker' : e.type}</span><StatusBadge status={e.status.current} /><ApprovalBadge target={`equipment:${e.id}`} />{e.lifecycle === 'retired' ? <span className="tag">Retired</span> : null}</h1></div>
         {/* U1-C78 follow-up: status-since, model association and open-job count are not in the header; the reason stays (time in status is in its tooltip). */}
@@ -344,14 +343,12 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
               <div className="panel-search-field"><Icon name="search" /><input type="search" id="panel-search" aria-label={searchLabel} placeholder={`${searchLabel}…`} autoComplete="off" value={term}
                 onChange={(ev) => setTerm(ev.target.value)} onKeyDown={(ev) => { if (ev.key === 'Escape' && term) { ev.preventDefault(); ev.stopPropagation(); setTerm(''); } }} /></div>
               {term ? <button type="button" className="panel-search-clear" aria-label={`Clear ${panelLabel} search`} onClick={() => setTerm('')}><Icon name="x" /></button> : null}
-              {spareRows?.some(row => row.flag === 'overdue') ? <button type="button" className="btn-sm spare-motion" aria-label={motionOff ? 'Spare part motion off' : sparePaused ? 'Resume overdue pulse' : 'Pause overdue pulse'}
-                title={motionOff ? 'Spare part motion off' : sparePaused ? 'Resume overdue pulse' : 'Pause overdue pulse'} aria-pressed={motionOff || sparePaused} disabled={motionOff} onClick={() => setSparePaused(previous => !previous)}><Icon name={sparePaused && !motionOff ? 'play' : 'pause'} /></button> : null}
             </div>
           </div>
           <div className="sp-body" id="current-state" role="tabpanel" aria-labelledby={`tab-${panel}`}>
             {current.isError && !valid ? <ErrorState error={current.error} onRetry={() => void current.refetch()} />
               : valid ? <CurrentPanel key={`${list.scope}:${list.targetId}:${tab}`} resetSignal={treeReset} data={data} term={term} canJobs={canJobs} canWrite={writer} managementOnly={managementOnly} today={session.businessDate}
-                jobsLink={() => historyLink(equipmentId, jobScope, list.targetId)} partJobsLink={(id) => historyLink(equipmentId, 'part', id)} refreshMs={interval}
+                jobsLink={(tab) => tab === 'spare-parts' ? sparePartsLink(equipmentId, selection.scope === 'group' ? 'equipment' : selection.scope, selection.targetId) : historyLink(equipmentId, jobScope === 'equipment' ? undefined : jobScope, list.targetId)} partJobsLink={(id) => historyLink(equipmentId, 'part', id)} refreshMs={interval}
                 onAddJob={writer && canJobs && jobScope !== 'equipment' ? () => setDialog('jobHere') : null}
                 onSelectPart={cardSelects ? (id) => selectFromCard({ scope: 'part', targetId: id }) : undefined}
                 onSelectJob={cardSelects ? selectFromCard : undefined} jobSelection={jobSelection} picked={holding ? selection : null}

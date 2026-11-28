@@ -9,7 +9,6 @@ import { EquipmentDetailPage, EquipmentEditorPage, EquipmentListPage } from '../
 import { ModelDetailPage, ModelsPage } from '../admin/ModelPages';
 import { AccessPage, AdminLayout, AuditPage, CataloguePage, SparePartsPage, SpecificationsRedirect } from '../admin/OtherPages';
 import { DocumentPage } from '../files/FileViews';
-import { HistoryPart } from '../jobs/HistoryPart';
 import { JobDetailPage } from '../jobs/JobDetailPage';
 import { SparePartsPart } from '../jobs/SparePartsPart';
 import { SpecialJobsPart } from '../jobs/SpecialJobsPart';
@@ -72,6 +71,12 @@ function Legacy({ to }: { to: (params: Record<string, string | undefined>) => st
   return <Navigate to={`${to(params)}${fixed}`} replace />;
 }
 
+function LegacyHistory() {
+  const params = new URLSearchParams(useLocation().search);
+  if (!params.has('scope') && !params.has('target')) params.set('scope', 'equipment');
+  return <Navigate to={{ pathname: '/eq/jobs/special', search: params.toString() }} replace />;
+}
+
 export function buildRoutes(banner?: ReactNode): RouteObject[] {
   return [
     {
@@ -88,7 +93,7 @@ export function buildRoutes(banner?: ReactNode): RouteObject[] {
         { path: 'eq/jobs/spare-parts', element: <JobsGate><SparePartsPart /></JobsGate> },
         { path: 'eq/jobs/special', element: <JobsGate><SpecialJobsPart /></JobsGate> },
         // P08: scoped history (Jobs-tab data; the crane view's Open in Jobs links here) and the protected file preview.
-        { path: 'eq/jobs/special/history', element: <JobsGate><HistoryPart /></JobsGate> },
+        { path: 'eq/jobs/special/history', element: <JobsGate><LegacyHistory /></JobsGate> },
         { path: 'eq/jobs/special/:jobId', element: <JobsGate><JobDetailPage /></JobsGate> },
         { path: 'eq/files/:documentId', element: <DocumentPage /> },
         { path: 'eq/jobs/status', element: <JobsGate><StatusPart /></JobsGate> },

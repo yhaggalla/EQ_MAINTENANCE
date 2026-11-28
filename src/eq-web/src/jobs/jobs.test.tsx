@@ -74,6 +74,22 @@ function client(routes: Record<string, unknown>, command = vi.fn(async () => ({}
 }
 
 describe('EQ Jobs: Spare parts condition', () => {
+  it.each([['main=m1', ['Motor A', 'Motor B']], ['sub=s1', ['Motor A']], ['part=p1', ['Motor A']]])('narrows the equipment register by %s without changing the server filter', async (scope, expected) => {
+    const entries = [['p1', 'Motor A'], ['p2', 'Motor B'], ['p3', 'Brake C']].map(([id, displayName]) => row({ position: { ...row({}).position, id, displayName } }));
+    const foreign = row({ equipment: { ...row({}).equipment, id: 'e2' }, position: { ...row({}).position, displayName: 'Other equipment' } });
+    const work = client({
+      '/spare-parts?equipmentId=e1': { rows: [...entries, foreign], dueSoonDays: 90, businessDate: '2026-11-22' },
+      '/catalog/selectable': { equipmentId: 'e1', mains: [{ instanceId: 'm1', subs: [{ instanceId: 's1', positions: [entries[0]!.position] }, { instanceId: 's2', positions: [entries[1]!.position] }] }] },
+      '/equipment': { items: [] },
+    });
+    mount(`/eq/jobs/spare-parts?equipment=e1&${scope}`, work);
+    const table = within(await screen.findByTestId('spare-parts-table'));
+    for (const entry of entries) expect(!!table.queryByText(entry.position.displayName)).toBe(expected.includes(entry.position.displayName!));
+    expect(table.queryByText('Other equipment')).toBeNull();
+    expect(work.get).toHaveBeenCalledWith('/spare-parts?equipmentId=e1', expect.any(AbortSignal));
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Export' }).disabled).toBe(true);
+  });
+
   it('filters all five flag choices beside search with stable priority order and scoped counts', async () => {
     const part = (id: string, equipmentId: string, attributes: object) => row({
       equipment: { ...row({}).equipment, id: equipmentId, code: equipmentId === 'e1' ? 'QC01' : 'QC02' },
@@ -138,11 +154,19 @@ describe('EQ Jobs: Spare parts condition', () => {
     expect(screen.getAllByRole('button', { name: 'Update condition' })).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Add spare part' })).toBeTruthy();
     cleanup();
-    mount('/eq/jobs/spare-parts', client({ '/spare-parts': data, '/equipment': { items: [] } }), session('eq-maintenance:management', MANAGEMENT));
+    mount('/eq/jobs/spare-parts', client({ '/spare-parts': data, '/equipment/e1/positions/p1/spare-part/history': {
+      history: [{ id: 'h1', revision: 1, source: 'registerAdd', occurredUtc: '2026-11-22T04:00:00Z', actor, after: { itemDescription: 'Fitted hoist motor' } }],
+    }, '/equipment': { items: [] } }), session('eq-maintenance:management', MANAGEMENT));
     await screen.findByTestId('spare-parts-table');
     expect(screen.queryByRole('button', { name: 'Update condition' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Add spare part' })).toBeNull();
     expect(screen.getAllByRole('button', { name: 'History' })).toHaveLength(2);
+    const partRow = screen.getByText('Hoist motor A').closest('tr')!;
+    fireEvent.click(within(partRow).getByRole('button', { name: 'History' }));
+    const historyLabel = 'History of Hoist motor A (QC01)';
+    const history = within(partRow.nextElementSibling as HTMLElement).getByRole('region', { name: historyLabel });
+    expect(await within(history).findByText('Fitted hoist motor')).toBeTruthy();
+    expect(within(history).queryByText(historyLabel)).toBeNull();
   });
 });
 

@@ -1514,3 +1514,31 @@ User (screenshot `docs/runs/Repair-U2m-user-image6-20261128.png`, the bare "Scop
 Orchestrator finding: the app sends every crane-view "Open in Jobs" (both tabs, and the part record) to the standalone P08 `HistoryPart` page, which lacks the Jobs page frame, tiles and filter bar. The U1-approved prototype (`artifacts/prototypes/p02-ui/js/panel-tabs.js` `P.jobsLink`, `views-eqjobs.js` `special`) links by tab: Spare part status → EQ Jobs **Spare parts condition** filtered to the equipment (and main/sub/part when selected); Projects/Special → EQ Jobs **Special/Projects** for the equipment with a "History of <scope>" panel (Add special job here, Clear scope) above the normal board.
 
 - **U2-C26:** "Open in Jobs" / "View in Jobs" from the crane-view right card opens the U1 target for its tab inside the normal Jobs page frame, as above; the part record's "Open in Jobs" opens Special/Projects with that part's scoped history panel. The old `/eq/jobs/special/history` URL keeps working (redirects to the Special/Projects scoped view) so saved links stay valid. No server or permission change. Lane A.
+
+### 2026-11-28 Repair-U2n implementation
+
+| Decision | Change | Why / files |
+|---|---|---|
+| D-437 | Send Spare part status to the equipment's Jobs spare register with the selected main, sub or exact part; a picked line changes the link, not the card list. Count and show only matching rows; clear the component scope independently. | Restore the U1 target without an API change or a broader export than the screen shows; `EquipmentPage.tsx`, `CurrentPanel.tsx`, `SparePartsPart.tsx`, fleet/QC/Jobs tests. |
+| D-438 | Show scoped history above the normal Special/Projects board for its scoped crane links and exact part-record links. Offer Clear scope and prefilled Add special job here to writers for active equipment; invalid targets leave an equipment board and warning. | Reuse the existing history and retain role rules, board filters and the Jobs-disabled note; `EquipmentPage.tsx`, `CurrentPanel.tsx`, `HistoryPart.tsx`, `SpecialJobsPart.tsx`, fleet/QC/Jobs tests, `UX_SPEC.md`. |
+| D-439 | Replace the old scoped history URL with the in-board URL, preserving its query. The board's Scoped history action opens the same panel. | Keep bookmarks and job detail links working; `routes.tsx`, `HistoryPart.tsx`, `SpecialJobsPart.tsx`, `evidence.test.tsx`. |
+
+### 2026-11-28 U2 adjustments requested by the user (U2-C27, U2-C28)
+
+User (screenshots `docs/runs/Repair-U2n-user-image7-20261128.png`, `…image8…`): "remove repeating part name and pause button..".
+
+- **U2-C27:** the inline part history opened from the Jobs spare parts condition register no longer repeats the part name as a "History of <part> (<equipment>)" heading; the table follows the row directly (keep an accessible name for the region, e.g. aria-label).
+- **U2-C28:** the equipment card's "Pause overdue pulse" button is removed. The overdue pulse (D-424) still stops for prefers-reduced-motion and motion=off. This narrows D-424's Pause clause on the user's instruction (the Fleet page's own Pause is unchanged).
+
+Lane A. Runtime: queued for the Codex run after Repair-U2n (same files), then the focused Claude check with U2-C26.
+
+### 2026-11-28 Repair-U2n part 2
+
+| Decision | What changed | Why / files |
+| --- | --- | --- |
+| D-440 | U2-C27: Show the Jobs spare register history table immediately beneath its row without a repeated visible title; retain the part and equipment in the region's accessible name. | Remove redundant text while keeping the context for assistive technology. Special/Projects retains its heading. `SparePartsPart.tsx`, `jobs.test.tsx`, `UX_SPEC.md`. |
+| D-441 | U2-C28: Remove the equipment card's overdue Pause button and local pause state. Reduced motion and `motion=off` still stop its pulse; selected lines stay static (D-433/D-434). | Apply the user's request without changing Fleet Pause. `EquipmentPage.tsx`, `equipment-dashboard.css`, `cardSelection.test.tsx`, `UX_SPEC.md`. |
+
+### 2026-11-28 Repair-U2n focused review
+
+Focused Claude review (`docs/evidence/Repair-U2n/review-claude-20261128.md`): U2-C26..C28 met; two fixes applied by the orchestrator (stale P11 layout harness after D-441; drawings section waits for the loaded history). Final PASS. Open user questions Q1 (shared Include cancelled setting) and Q2 (wrong-scope warning and main/sub/part prefill on Add spare part) left for the user.
