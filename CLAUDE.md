@@ -14,6 +14,7 @@ Implementation is driven by the prompt pack in `documents/prompt-pack/`. Its REA
 - Lane A (small: UI/text/style, one component's behaviour, a bug fix inside existing logic; no migration, schema, API contract, auth, evidence protection, import, Portal or CictEng.Auth change): do it in this session, check only the adjusted part (affected tests, one 1440 px screenshot; 390 px only for layout), document with one DECISIONS entry and one IMPLEMENTATION_STATUS line, one commit. No evidence folder, run prompt or separate review.
 - Lane B (major: everything else): full Repair process; recommend a focused or full independent review when warranted.
 - State the lane before starting; borderline goes to Lane B. One full independent review before the U2 approval.
+- Runner choice (D-443): pick the cheapest capable runner per task and state it: inline orchestrator for small edits/small-diff checks/records; Codex CLI builder (`tmp/run-u2f.ps1`, high; xhigh only when hard) for multi-file implementation; Claude subagent for independent reviews (resume the same reviewer for re-checks) and as fallback at the Codex limit. Short prompts pointing to exact decisions/files.
 
 ## Project records
 - Status ledger: docs/IMPLEMENTATION_STATUS.md. Decisions: docs/DECISIONS.md. Handover: docs/HANDOVER.md.

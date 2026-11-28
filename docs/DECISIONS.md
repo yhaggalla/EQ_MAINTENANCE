@@ -1554,3 +1554,11 @@ User: "Yes, prefill it". **U2-C29:** "Add spare part" opened from an EQ Jobs Spa
 | D-442 | U2-C29: Prefill the editable main mechanism, submechanism and part position from the scoped Jobs spare register, in addition to equipment. Registered positions can be shown but not added again. | Carry the D-437 scope into Add spare part without changing unscoped behavior or permissions. `SparePartsPart.tsx`, `jobs.test.tsx`. |
 
 Repair-U2o check (orchestrator, Lane A): diff reviewed (scoped main/sub/part prefill, editable cascading selects, registered position shown disabled, unscoped form unchanged, no server change); builder checks 236/236 web tests, typecheck, lint, build. PASS.
+
+### 2026-11-28 Agent selection by token cost (user decision)
+
+User: "when selecting the CLI agent or normal agent, you decide based on the task what agent should run the job mainly considering the token usage minimize.. got my point.. update relevant documents with this requirement..".
+
+| ID | Decision | Reason |
+| --- | --- | --- |
+| D-443 | **The orchestrator picks the runner per task, minimising tokens.** Order of preference: (1) the orchestrator itself, inline, for small edits, reviews of a small diff and record keeping (no fresh agent re-reading context); (2) a Codex CLI builder for multi-file implementation work (cheaper per run than a fresh Claude builder; `tmp/run-u2f.ps1`, effort high, xhigh only for hard or risky work); (3) a Claude subagent for independent reviews (focused by default; resume the same reviewer with SendMessage for a re-check instead of starting a new one) and as the fallback when Codex hits its usage limit; (4) full independent reviews only where D-418 requires them (before U2 approval) or the orchestrator recommends one for a Lane B change. Prompts stay short and point to the exact decisions and files; no re-reading of the whole pack or SOW. The orchestrator states the chosen runner when starting. Supersedes the "Codex for building, Claude for review" default where the inline route is cheaper. | The user asked to minimise token usage; a fresh agent pays the cost of reading context again, so the cheapest capable runner is chosen per task. |
