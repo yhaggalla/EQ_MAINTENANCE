@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
@@ -110,7 +110,7 @@ export function SparePartsPart() {
               {rights.write ? <button type="button" className="btn-sm primary" onClick={() => setAdding(true)}><Icon name="plus" />Add spare part</button> : <span className="tag gold" title="Your role can view the register but not change it">Read-only</span>}
             </>} />
           {scoped ? <div className="row"><span className="small muted">{partId ? 'Selected part' : subId ? 'Selected submechanism' : 'Selected main mechanism'}</span><button type="button" className="btn-sm" onClick={() => setParams(withoutScope())}><Icon name="x" />Clear scope</button></div> : null}
-          {adding ? <AddSparePart equipmentId={filter.equipmentId} onDone={() => setAdding(false)} /> : null}
+          {adding ? <AddSparePart equipmentId={filter.equipmentId} scope={scoped ? { mainId, subId, partId } : undefined} onDone={() => setAdding(false)} /> : null}
           {updating ? <RowPanel row={updating} mode="update" onClose={() => setUpdating(null)} /> : null}
           {list.isPending || (needsTree && tree.isPending) ? <LoadingState label="Loading the spare-part register" /> : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : needsTree && tree.isError ? <ErrorState error={tree.error} onRetry={() => void tree.refetch()} /> : groups.length === 0 ? (
             <div className="panel empty"><Icon name="cube" /><p>No major spare parts match. {rights.write ? 'Use Add spare part to register one.' : 'The EQ Team or an Admin adds them.'} Nothing is assumed original or healthy.</p></div>
@@ -172,19 +172,29 @@ export function SparePartsPart() {
 }
 
 /** Add spare part (U1-C21; API s4.18 POST /equipment/{id}/spare-parts) as the approved dialog: equipment, position, type, life, condition, item. */
-export function AddSparePart({ equipmentId = '', positionId = '', onDone }: { equipmentId?: string; positionId?: string; onDone: () => void }) {
+export function AddSparePart({ equipmentId = '', positionId = '', scope, onDone }: {
+  equipmentId?: string; positionId?: string; scope?: { mainId: string | null; subId: string | null; partId: string | null } | undefined; onDone: () => void;
+}) {
   const work = useWork();
   const rights = useWorkRights();
   const equipment = useEquipmentList();
   const types = useQuery({ queryKey: [...WORK_KEY, 'spare-types'], queryFn: ({ signal }) => work!.get<SpareType[]>('/spare-part-types', signal), enabled: !!work });
-  const empty = { equipmentId, positionId, sparePartTypeId: '', life: '', condition: '' as '' | 'original' | 'replaced' | 'keep', replacedOn: '', itemDescription: '', brand: '', modelOrPartNumber: '', serialNumber: '', remarks: '' };
+  const empty = { equipmentId, mainId: scope?.mainId ?? '', subId: scope?.subId ?? '', positionId: scope?.partId ?? positionId, sparePartTypeId: '', life: '', condition: '' as '' | 'original' | 'replaced' | 'keep', replacedOn: '', itemDescription: '', brand: '', modelOrPartNumber: '', serialNumber: '', remarks: '' };
   const [form, setForm] = useState(empty);
-  const sel = useQuery({ queryKey: [...WORK_KEY, 'selectable', form.equipmentId], queryFn: ({ signal }) => work!.get<Selectable>(`/catalog/selectable?equipmentId=${form.equipmentId}`, signal), enabled: !!work && !!form.equipmentId });
-  const positions = useMemo(() => (sel.data?.mains ?? []).flatMap((m) => m.subs.flatMap((s) => s.positions.filter((p) => !p.isMajorSparePart).map((p) => ({ ...p, path: `${m.code} / ${s.code}` })))), [sel.data]);
+  const sel = useQuery({ queryKey: [...WORK_KEY, 'selectable', form.equipmentId], queryFn: ({ signal }) => work!.get<Selectable>(`/catalog/selectable${query({ equipmentId: form.equipmentId })}`, signal), enabled: !!work && !!form.equipmentId });
+  const mains = sel.data?.mains ?? [];
+  const subs = mains.flatMap(main => main.subs.map(sub => ({ ...sub, main })));
+  const selectedSub = scope ? subs.find(sub => sub.positions.some(position => position.id === form.positionId)) ?? subs.find(sub => sub.instanceId === form.subId) : undefined;
+  const mainId = selectedSub?.main.instanceId ?? mains.find(main => main.instanceId === form.mainId)?.instanceId ?? '';
+  const subId = selectedSub?.instanceId ?? '';
+  const availableSubs = subs.filter(sub => !mainId || sub.main.instanceId === mainId);
+  const positions = availableSubs.filter(sub => !subId || sub.instanceId === subId).flatMap(sub => sub.positions.filter(position => !position.isMajorSparePart).map(position => ({ ...position, path: `${sub.main.code} / ${sub.code}` })));
+  const selectedPositionId = positions.some(position => position.id === form.positionId) ? form.positionId : '';
+  const registeredPosition = selectedSub?.positions.find(position => position.id === form.positionId && position.isMajorSparePart);
   const add = useWorkCommand((w, body: object) => w.command('POST', `/equipment/${form.equipmentId}/spare-parts`, body), () => { setForm(empty); onDone(); });
   const submit = () => {
     add.mutate({
-      positionId: form.positionId || null, sparePartTypeId: form.sparePartTypeId || null, expectedLifeMonthsOverride: form.life ? Number(form.life) : null, condition: form.condition || null,
+      positionId: selectedPositionId || null, sparePartTypeId: form.sparePartTypeId || null, expectedLifeMonthsOverride: form.life ? Number(form.life) : null, condition: form.condition || null,
       replacedOn: form.condition === 'replaced' ? form.replacedOn || null : null, itemDescription: form.itemDescription || null, brand: form.brand || null,
       modelOrPartNumber: form.modelOrPartNumber || null, serialNumber: form.serialNumber || null, remarks: form.remarks || null,
     });
@@ -192,11 +202,15 @@ export function AddSparePart({ equipmentId = '', positionId = '', onDone }: { eq
   const eqCode = (equipment.data?.items ?? []).find((x) => x.id === form.equipmentId)?.code;
   return (
     <Dialog title={`Add spare part${eqCode ? ` - ${eqCode}` : ''}`} onClose={onDone} labelledBy="add-spare-title"
-      foot={<><button type="button" onClick={onDone}>Cancel</button><button type="button" className="primary" disabled={add.isPending || !form.condition || !form.positionId} onClick={submit}>{add.isPending ? 'Working...' : 'Add spare part'}</button></>}>
+      foot={<><button type="button" onClick={onDone}>Cancel</button><button type="button" className="primary" disabled={add.isPending || !form.condition || !selectedPositionId} onClick={submit}>{add.isPending ? 'Working...' : 'Add spare part'}</button></>}>
       <Notice tone="info"><p><strong>Add a part: </strong>Choose a position and record its first condition. Each equipment keeps its own register and history.</p><p><strong>Admin settings: </strong>Part types, default life, type changes and removal are managed in Admin &gt; EQ &gt; Spare parts.</p></Notice>
       <div className="grid-2">
-        <Field label="Equipment"><select value={form.equipmentId} onChange={(e) => setForm({ ...form, equipmentId: e.target.value, positionId: '' })}><option value="">Choose equipment</option>{(equipment.data?.items ?? []).filter((x) => x.lifecycle === 'active').map((x) => <option key={x.id} value={x.id}>{x.code}</option>)}</select></Field>
-        <Field label="Main-part position" hint={eqCode ? `Confirmed positions of ${eqCode} that are not yet in its register.` : undefined}><select value={form.positionId} onChange={(e) => setForm({ ...form, positionId: e.target.value })}><option value="">{!form.equipmentId ? 'Choose equipment first' : positions.length ? 'Choose a position' : 'No position left to add here'}</option>{positions.map((p) => <option key={p.id} value={p.id}>{p.path} · {p.displayName}</option>)}</select></Field>
+        <Field label="Equipment"><select value={form.equipmentId} onChange={(e) => setForm({ ...form, equipmentId: e.target.value, mainId: '', subId: '', positionId: '' })}><option value="">Choose equipment</option>{(equipment.data?.items ?? []).filter((x) => x.lifecycle === 'active').map((x) => <option key={x.id} value={x.id}>{x.code}</option>)}</select></Field>
+        {scope ? <>
+          <Field label="Main mechanism"><select value={mainId} onChange={(e) => setForm({ ...form, mainId: e.target.value, subId: '', positionId: '' })}><option value="">All main mechanisms</option>{mains.map(main => <option key={main.instanceId} value={main.instanceId}>{main.code} · {main.name}</option>)}</select></Field>
+          <Field label="Submechanism"><select value={subId} onChange={(e) => setForm({ ...form, mainId, subId: e.target.value, positionId: '' })}><option value="">All submechanisms</option>{availableSubs.map(sub => <option key={sub.instanceId} value={sub.instanceId}>{sub.code} · {sub.name ?? sub.code}</option>)}</select></Field>
+        </> : null}
+        <Field label="Main-part position" hint={eqCode ? `Confirmed positions of ${eqCode} that are not yet in its register.` : undefined}><select value={registeredPosition?.id ?? selectedPositionId} onChange={(e) => setForm({ ...form, mainId, subId, positionId: e.target.value })}><option value="">{!form.equipmentId ? 'Choose equipment first' : positions.length ? 'Choose a position' : 'No position left to add here'}</option>{registeredPosition ? <option value={registeredPosition.id} disabled>{registeredPosition.displayName} (already registered)</option> : null}{positions.map((p) => <option key={p.id} value={p.id}>{p.path} · {p.displayName}</option>)}</select></Field>
         <Field label="Spare-part type"><select value={form.sparePartTypeId} onChange={(e) => setForm({ ...form, sparePartTypeId: e.target.value })}><option value="">Choose a type</option>{(types.data ?? []).filter((t) => t.active).map((t) => <option key={t.id} value={t.id}>{t.name}{t.defaultExpectedLifeMonths ? ` (${t.defaultExpectedLifeMonths} months)` : ' (no default life)'}</option>)}</select></Field>
         <Field label="Expected life (months)" hint="Leave blank to use the part-type default. A value here applies to this equipment only."><input inputMode="numeric" value={form.life} onChange={(e) => setForm({ ...form, life: e.target.value.replace(/\D/g, '') })} /></Field>
       </div>

@@ -1542,3 +1542,15 @@ Lane A. Runtime: queued for the Codex run after Repair-U2n (same files), then th
 ### 2026-11-28 Repair-U2n focused review
 
 Focused Claude review (`docs/evidence/Repair-U2n/review-claude-20261128.md`): U2-C26..C28 met; two fixes applied by the orchestrator (stale P11 layout harness after D-441; drawings section waits for the loaded history). Final PASS. Open user questions Q1 (shared Include cancelled setting) and Q2 (wrong-scope warning and main/sub/part prefill on Add spare part) left for the user.
+
+### 2026-11-28 User decision on Repair-U2n Q2 (U2-C29)
+
+User: "Yes, prefill it". **U2-C29:** "Add spare part" opened from an EQ Jobs Spare parts condition register narrowed to a main mechanism, submechanism or part (D-437) prefills that main/sub/part in the form, as in U1 (`views-eqjobs.js` ~200), in addition to the equipment. Lane A; no server change.
+
+### 2026-11-28 Repair-U2o implementation
+
+| Decision | What changed | Why / files |
+| --- | --- | --- |
+| D-442 | U2-C29: Prefill the editable main mechanism, submechanism and part position from the scoped Jobs spare register, in addition to equipment. Registered positions can be shown but not added again. | Carry the D-437 scope into Add spare part without changing unscoped behavior or permissions. `SparePartsPart.tsx`, `jobs.test.tsx`. |
+
+Repair-U2o check (orchestrator, Lane A): diff reviewed (scoped main/sub/part prefill, editable cascading selects, registered position shown disabled, unscoped form unchanged, no server change); builder checks 236/236 web tests, typecheck, lint, build. PASS.

@@ -90,6 +90,57 @@ describe('EQ Jobs: Spare parts condition', () => {
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Export' }).disabled).toBe(true);
   });
 
+  it.each([
+    { scope: '&main=m1', main: 'm1', sub: '', part: '', options: ['p1', 'p2'] },
+    { scope: '&sub=s1', main: 'm1', sub: 's1', part: '', options: ['p1'] },
+    { scope: '&part=p1', main: 'm1', sub: 's1', part: 'p1', options: ['p1'] },
+    { scope: '&part=registered', main: 'm1', sub: 's1', part: 'registered', options: ['p1'] },
+    { scope: '', main: '', sub: '', part: '', options: ['p1', 'p2', 'p3'] },
+  ])('prefills editable spare part fields for equipment=e1$scope', async ({ scope, main, sub, part, options }) => {
+    const position = (id: string, isMajorSparePart = false) => ({ id, displayName: id, isMajorSparePart });
+    mount(`/eq/jobs/spare-parts?equipment=e1${scope}`, client({
+      '/spare-parts': { rows: [], dueSoonDays: 90, businessDate: '2026-11-22' },
+      '/equipment': { items: [row({}).equipment] },
+      '/spare-part-types': [],
+      '/catalog/selectable': { equipmentId: 'e1', mains: [
+        { instanceId: 'm1', code: '01', name: 'Hoist', subs: [
+          { instanceId: 's1', code: '011', name: 'Drive', positions: [position('p1'), position('registered', true)] },
+          { instanceId: 's2', code: '012', name: 'Brake', positions: [position('p2')] },
+        ] },
+        { instanceId: 'm2', code: '02', name: 'Trolley', subs: [{ instanceId: 's3', code: '021', name: 'Drive', positions: [position('p3')] }] },
+      ] },
+    }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add spare part' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Add spare part - QC01' }));
+    const equipment = dialog.getByLabelText<HTMLSelectElement>('Equipment');
+    const positionField = dialog.getByLabelText<HTMLSelectElement>(/^Main-part position/);
+    const positionOptions = () => Array.from(positionField.options).filter(option => option.value && !option.disabled).map(option => option.value);
+    expect(equipment.value).toBe('e1');
+    await waitFor(() => expect(positionOptions()).toEqual(options));
+    expect(positionField.value).toBe(part);
+    if (!scope) {
+      expect(dialog.queryByLabelText('Main mechanism')).toBeNull();
+      expect(dialog.queryByLabelText('Submechanism')).toBeNull();
+      return;
+    }
+    const mainField = dialog.getByLabelText<HTMLSelectElement>('Main mechanism');
+    const subField = dialog.getByLabelText<HTMLSelectElement>('Submechanism');
+    expect(mainField.value).toBe(main);
+    expect(subField.value).toBe(sub);
+    if (part === 'registered') {
+      fireEvent.click(dialog.getByRole('radio', { name: /^Original/ }));
+      expect(dialog.getByRole<HTMLButtonElement>('button', { name: 'Add spare part' }).disabled).toBe(true);
+    }
+    fireEvent.change(subField, { target: { value: 's2' } });
+    expect(positionField.value).toBe('');
+    expect(positionOptions()).toEqual(['p2']);
+    fireEvent.change(mainField, { target: { value: 'm2' } });
+    expect(subField.value).toBe('');
+    expect(positionOptions()).toEqual(['p3']);
+    fireEvent.change(positionField, { target: { value: 'p3' } });
+    expect(positionField.value).toBe('p3');
+  });
+
   it('filters all five flag choices beside search with stable priority order and scoped counts', async () => {
     const part = (id: string, equipmentId: string, attributes: object) => row({
       equipment: { ...row({}).equipment, id: equipmentId, code: equipmentId === 'e1' ? 'QC01' : 'QC02' },
