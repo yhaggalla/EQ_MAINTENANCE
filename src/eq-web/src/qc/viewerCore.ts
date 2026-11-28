@@ -11,6 +11,17 @@ import type { Manifest, ManifestBounds, ManifestNode } from './sceneIndex';
 const SEL_COLOR = new THREE.Color('#1677ff'); // selection overlay: never red, so it cannot read as paint or as Isolated
 const MIN_EXTENT = 0.5; // DATA_CONTRACT s10.8: thin items (ropes) are padded before fitting
 
+export const SPARE_TINTS = { overdue: '#F4A3A8', dueSoon: '#F6D27A' } as const;
+export type SpareTintFlag = keyof typeof SPARE_TINTS;
+type SpareTint = (typeof SPARE_TINTS)[SpareTintFlag];
+/** Repair-U2p review: Material.clone() deep-copies userData through JSON, so a clone of a material that already holds its cached _hi/_ghost
+ *  variant would carry a plain object there and break dispose(). Variants start with empty userData. */
+export function cloneMaterial<T extends THREE.Material>(m: T): T { const c = m.clone() as T; c.userData = {}; return c; }
+
+export function spareTintFor(flag: string | null | undefined, selected: boolean): SpareTint | undefined {
+  return !selected && (flag === 'overdue' || flag === 'dueSoon') ? SPARE_TINTS[flag] : undefined;
+}
+
 export interface PickHit { key: string; nodeKind: string; viaInstance?: boolean }
 export interface LabelCandidate {
   id: string; keys: string[]; anchorKey?: string; text: string; priority: number; tier?: number; selected?: boolean; allowHidden?: boolean;
@@ -37,6 +48,7 @@ export interface ViewerProbe {
   bounds(key: string): ManifestBounds | null; yard(): ManifestBounds | null; screenRect(key: string): { x0: number; y0: number; x1: number; y1: number } | null;
   labelAnchors(): Array<{ id: string; keys: string[]; world: [number, number, number]; x: number; y: number }>;
   memory(): { geometries: number; textures: number; programs: number | null }; info(): FrameInfo | null; missing(): string[];
+  spareTints(): Record<string, string>;
   orbit(seconds: number): Promise<{ frames: number; seconds: number; fps: number }>;
 }
 /**
@@ -103,6 +115,9 @@ export class QcViewer {
   private placedLabels: Placed[] = [];
   private hoverLabel: string | null = null;
   private selBoxes: THREE.Box3Helper[] = [];
+  private spareFlags: ReadonlyMap<string, SpareTintFlag> = new Map();
+  private visibleSpareTints = new Map<string, string>();
+  private spareMaterials = new Map<THREE.Material, Map<SpareTint | 'carrier', THREE.Material>>();
   private ownedTextures = new Set<THREE.Texture>();
   private needs = false;
   private raf = 0;
@@ -182,7 +197,7 @@ export class QcViewer {
         return anchor ? [{ id: c.id, keys: c.anchorKey ? [c.anchorKey] : [...c.keys], world: anchor.p.toArray(), ...this.projectPoint(anchor.p) }] : [];
       }),
       memory: () => ({ geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, programs: this.renderer.info.programs?.length ?? null }),
-      info: () => this.lastInfo, missing: () => [...this.missing],
+      info: () => this.lastInfo, missing: () => [...this.missing], spareTints: () => Object.fromEntries(this.visibleSpareTints),
       orbit: (seconds) => new Promise((resolve) => {
         // Ten-second orbit for the FPS budget (OPS03): rotates about the current target, rendering every animation frame.
         const start = performance.now(); const f0 = this.frames; const offset = this.camera.position.clone().sub(this.controls.target);
@@ -363,7 +378,7 @@ export class QcViewer {
 
   private ghost(mat: THREE.Material | THREE.Material[]): THREE.Material | THREE.Material[] {
     const list = Array.isArray(mat) ? mat : [mat];
-    const out = list.map((m) => { const u = m.userData as Ud; if (!u._ghost) { const g = m.clone(); g.transparent = true; g.opacity = 0.14; g.depthWrite = false; u._ghost = g; } return u._ghost as THREE.Material; });
+    const out = list.map((m) => { const u = m.userData as Ud; if (!u._ghost) { const g = cloneMaterial(m); g.transparent = true; g.opacity = 0.14; g.depthWrite = false; u._ghost = g; } return u._ghost as THREE.Material; });
     return Array.isArray(mat) ? out : out[0]!;
   }
 
@@ -372,7 +387,7 @@ export class QcViewer {
     const out = list.map((m) => {
       const u = m.userData as Ud;
       if (!u._hi) {
-        const h = m.clone() as AnyMaterial;
+        const h = cloneMaterial(m) as AnyMaterial;
         if (h.emissive) { h.emissive = SEL_COLOR.clone(); h.emissiveIntensity = 0.75; }
         if (h.color && (m as AnyMaterial).color) h.color = (m as AnyMaterial).color!.clone().lerp(SEL_COLOR, 0.35);
         if (h.transparent) h.opacity = Math.max(h.opacity, 0.6);
@@ -383,33 +398,79 @@ export class QcViewer {
     return Array.isArray(mat) ? out : out[0]!;
   }
 
+  private spareMaterial(mat: THREE.Material, tint: SpareTint | 'carrier') {
+    let variants = this.spareMaterials.get(mat);
+    if (!variants) { variants = new Map(); this.spareMaterials.set(mat, variants); }
+    let variant = variants.get(tint);
+    if (!variant) {
+      const clone = cloneMaterial(mat) as AnyMaterial;
+      clone.color?.set(tint === 'carrier' ? '#ffffff' : tint);
+      if (tint !== 'carrier') {
+        if (clone.map) clone.map = null;
+        clone.emissive?.set(tint);
+        clone.emissiveIntensity = 0.25;
+      }
+      variant = clone;
+      variants.set(tint, variant);
+    }
+    return variant;
+  }
+
   /** keys: node keys (positions/hotspots) to highlight; container: spatial selection (never a maintenance identity). */
-  setSelection(keys: Iterable<string>, { container = null as string | null, focus = true } = {}) {
+  setSelection(keys: Iterable<string>, { container = null as string | null, focus = true, spareFlags = this.spareFlags } = {}) {
     this.selected = new Set(keys);
     this.selContainer = container;
+    this.spareFlags = spareFlags;
     this.applySelection();
     if (focus) {
       const fk = container ? [container] : [...this.selected];
       if (fk.length) this.fitKeys(fk); else this.requestRender();
     } else this.requestRender();
+    return this.visibleSpareTints.size > 0;
   }
 
   private applySelection() {
     if (!this.root) return;
     const tech = this.mode === 'technical';
+    this.visibleSpareTints.clear();
     for (const mesh of this.meshes) {
       if ((mesh as THREE.InstancedMesh).isInstancedMesh) continue;
       const shellKey = this.shellKey(mesh);
       const key = this.keyOf(mesh);
       const sel = !!key && this.selected.has(key);
       const enclosure = tech && this.isEnclosure(shellKey ?? key);
-      const base = ud(mesh)._baseMat as THREE.Material;
-      mesh.material = sel ? this.hi(base) : enclosure ? this.ghost(base) : base;
+      const base = ud(mesh)._baseMat as THREE.Material | THREE.Material[];
+      const tint = key ? spareTintFor(this.spareFlags.get(key), sel) : undefined;
+      const normal = enclosure ? this.ghost(base) : base;
+      mesh.material = sel ? this.hi(base) : tint ? (Array.isArray(normal) ? normal.map(mat => this.spareMaterial(mat, tint)) : this.spareMaterial(normal, tint)) : normal;
+      if (key && tint && this.effVisible(mesh)) {
+        const material = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as AnyMaterial | undefined;
+        if (material?.color) this.visibleSpareTints.set(key, '#' + material.color.getHexString().toUpperCase());
+      }
     }
     for (const [name, c] of this.carriers) {
       const keys = this.instanceKeyOf.get(name) ?? [];
-      // Instance colours multiply the shared material colour, so the selected tint is over-driven to stay visibly blue.
-      keys.forEach((k, i) => { if (this.selected.has(k)) c.instanceColor!.setXYZ(i, 0.35, 1.3, 4.0); else c.instanceColor!.setXYZ(i, 1, 1, 1); });
+      const base = ud(c)._baseMat as AnyMaterial;
+      const baseColor = base.color;
+      const neutral = !!baseColor && keys.some(key => spareTintFor(this.spareFlags.get(key), this.selected.has(key)));
+      c.material = neutral ? this.spareMaterial(base, 'carrier') : base;
+      const visible = neutral && this.effVisible(c);
+      const color = new THREE.Color();
+      keys.forEach((key, index) => {
+        const selected = this.selected.has(key);
+        const tint = neutral ? spareTintFor(this.spareFlags.get(key), selected) : undefined;
+        if (tint) {
+          color.set(tint);
+          c.setColorAt(index, color);
+          if (visible) {
+            c.getColorAt(index, color);
+            this.visibleSpareTints.set(key, '#' + color.getHexString().toUpperCase());
+          }
+        } else {
+          const { r, g, b } = neutral ? baseColor : color.setRGB(1, 1, 1);
+          c.instanceColor!.setXYZ(index, r * (selected ? 0.35 : 1), g * (selected ? 1.3 : 1), b * (selected ? 4 : 1));
+        }
+      });
       c.instanceColor!.needsUpdate = true;
     }
     // Selection outline boxes are an overlay separate from the paint: union for a container, per key otherwise (max 16).
@@ -794,9 +855,11 @@ export class QcViewer {
     for (const b of this.selBoxes) { b.geometry.dispose(); (b.material as THREE.Material).dispose(); }
     this.selBoxes = [];
     const mats = new Set<THREE.Material>();
+    for (const variants of this.spareMaterials.values()) for (const variant of variants.values()) mats.add(variant);
+    this.spareMaterials.clear();
     this.scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
-      for (const m of [mesh.material, ud(o)._baseMat].flat()) if (m) { const mm = m as THREE.Material; mats.add(mm); const u = mm.userData as Ud; if (u._hi) mats.add(u._hi as THREE.Material); if (u._ghost) mats.add(u._ghost as THREE.Material); }
+      for (const m of [mesh.material, ud(o)._baseMat].flat()) if (m) { const mm = m as THREE.Material; mats.add(mm); const u = mm.userData as Ud; for (const v of [u._hi, u._ghost]) if ((v as THREE.Material | undefined)?.isMaterial) mats.add(v as THREE.Material); }
     });
     const shared = sharedRendererTextures(this.renderer, mats); // before the materials (and their renderer properties) are released
     disposeObject(this.scene, mats);

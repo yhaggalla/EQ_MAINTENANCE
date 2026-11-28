@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { root, startEnv } from './harness.mjs';
 
-assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2m[\w.-]*$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''), 'Use isolated build outputs and a task-owned EqU2m LocalDB instance.');
+assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2p[\w.-]*$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''), 'Use isolated build outputs and a task-owned EqU2p LocalDB instance.');
 process.env.EQ_CHROME_LOCAL_ONLY = '1';
 const output = process.argv[2];
 if (output) fs.mkdirSync(output, { recursive: true });
-const env = await startEnv({ tag: 'U2mLayout', portalPort: 5971, hostPort: 5972, displaySuffix: '' });
+const env = await startEnv({ tag: 'U2pLayout', portalPort: 5981, hostPort: 5982, displaySuffix: '' });
 try {
   env.cli('seed-fixtures');
   env.cli('seed-demo');
@@ -33,15 +33,16 @@ try {
   const byRow = (first, second) => first[0] - second[0];
   assert.deepEqual(excelLeaves.map(item => [item.workbookRow, item.key, ...item.names, item.name]).sort(byRow), expected.sort(byRow));
   console.log(`PASS: QC01 API Excel rows match the reference exactly: ${excelLeaves.length}/${runtimeLeaves.length}.`);
-  const browser = await env.browser({ port: 9571, gpu: 'swiftshader', width: 1440, height: 960 });
+  const browser = await env.browser({ port: 9581, gpu: 'swiftshader', width: 1440, height: 960 });
   const { signIn, waitFor } = env.helpers(browser);
   const ready = "document.querySelector('.unified-qc')?.dataset.qcPhase === 'ready'";
   const leaf = `Array.from(document.querySelectorAll('#equipment-mechanisms .ti')).find(node => node.textContent.includes('Trolley wheel 01'))`;
   const click = selector => browser.eval(`document.querySelector(${JSON.stringify(selector)}).click()`);
-  const screenshot = async name => { if (output) await browser.screenshot(path.join(output, `${name}.png`)); };
+  const evidence = new Set(['qc01-history-1440', 'qc01-spare-colours-1440', 'rtg01-spare-colours-1440']);
+  const screenshot = async name => { if (output && evidence.has(name)) await browser.screenshot(path.join(output, `${name}.png`)); };
   const geometry = () => browser.eval(`(()=>{
     const box = selector => { const node = document.querySelector(selector); const rect = node.getBoundingClientRect();
-      return {left:rect.left,right:rect.right,bottom:rect.bottom,width:rect.width,client:node.clientWidth,scroll:node.scrollWidth,inline:node.style.width}; };
+      return {left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,width:rect.width,height:rect.height,client:node.clientWidth,scroll:node.scrollWidth,inline:node.style.width}; };
     return {column:box('.equipment-record-view'), viewer:box('.unified-qc'), stage:box('.unified-qc-stage'), canvas:box('.qc-canvas'), details:box('#equipment-details'), width:innerWidth,height:innerHeight};
   })()`);
   const verifyFit = async (label, desktop) => {
@@ -50,6 +51,27 @@ try {
     assert(sizes.stage.right <= sizes.column.right + 1 && Math.abs(sizes.canvas.width - sizes.stage.client) <= 1, `${label}: viewer must fit its column`);
     assert(desktop ? sizes.stage.right <= sizes.details.left + 1 : sizes.stage.right <= sizes.width + 1, `${label}: stage must not overlap the next column or viewport edge`);
     if (desktop) assert(Math.abs(sizes.viewer.bottom - sizes.height) <= 2 && Math.abs(sizes.details.bottom - sizes.height) <= 2, `${label}: both cards must reach the viewport bottom`);
+  };
+  const probeTints = 'window.__EQ_QC_DIAG__?.probe?.spareTints()';
+  const verifyTints = async (item, rows, requireBoth) => {
+    const scene = await env.need('eq', 'GET', `/equipment/${item.id}/scene`);
+    const bound = new Map(scene.entries.map(entry => [entry.partPositionId, entry.nodeKey]));
+    const flags = { overdue: '#F4A3A8', dueSoon: '#F6D27A' };
+    const expected = Object.fromEntries(rows.filter(row => flags[row.flag] && bound.has(row.position.id)).map(row => [bound.get(row.position.id), flags[row.flag]]));
+    if (!requireBoth && Object.keys(expected).length === 0) {
+      console.log(`SKIP: ${item.code} has no fixture spare flags with bound geometry.`);
+      return;
+    }
+    const coloursReady = requireBoth ? "['#F4A3A8','#F6D27A'].every(colour => Object.values(tints).includes(colour))" : 'Object.keys(tints).length > 0';
+    assert(await waitFor(`${ready} && Object.keys(${probeTints} ?? {}).length > 0 && document.querySelector('.spare-model-legend')`, 45000));
+    const overall = await browser.eval(probeTints);
+    assert(Object.entries(overall).every(([key, tint]) => expected[key] === tint));
+    await click('[aria-label="Display mode"] button:nth-child(2)');
+    assert(await waitFor(`(()=>{ const tints = ${probeTints} ?? {}; return window.__EQ_QC_DIAG__?.probe?.mode() === 'technical' && (${coloursReady}); })()`), `${item.code}: expected visible mapped spare colours in Technical`);
+    const technical = await browser.eval(probeTints);
+    assert(Object.entries(technical).every(([key, tint]) => expected[key] === tint));
+    await screenshot(`${item.code.toLowerCase()}-spare-colours-1440`);
+    console.log(`PASS: ${item.code} spare colours match bound rows; ${Object.keys(overall).length} Overall, ${Object.keys(technical).length} Technical.`);
   };
   for (const width of [1440, 390]) {
     await browser.viewport(width, 960, width === 390);
@@ -102,6 +124,10 @@ try {
     assert.equal(layout.width, 1440, JSON.stringify(layout));
     assert(layout.recordsTop >= layout.modelBottom - 1 && Math.abs(layout.recordsBottom - layout.height) <= 1 && Math.abs(layout.detailsBottom - layout.height) <= 1, `${code}: ${JSON.stringify(layout)}`);
     console.log(`PASS: ${code} Records summary and Details stay inside the 1440×960 viewport.`);
+    if (code === 'RTG01') {
+      const rtgRows = (await env.need('eq', 'GET', `/equipment/${item.id}/current-state/spare-parts?scope=equipment`)).rows;
+      await verifyTints(item, rtgRows, false);
+    }
   }
   await signIn('eq', route);
   assert(await waitFor(ready, 45000));
@@ -111,6 +137,7 @@ try {
   assert(await waitFor(`document.querySelector('${spare}')`));
   assert(await browser.eval(`!document.querySelector('${flag}')`));
   const rows = (await env.need('eq', 'GET', `/equipment/${qc.id}/current-state/spare-parts?scope=equipment`)).rows;
+  await verifyTints(qc, rows, true);
   const rank = row => row.flag === 'overdue' ? 0 : row.flag === 'dueSoon' ? 1 : 2;
   const ordered = [...rows].sort((first, second) => rank(first) - rank(second));
   const ids = selector => browser.eval(`[...document.querySelectorAll('${selector}')].map(row => row.dataset.pos)`);
@@ -147,20 +174,51 @@ try {
   const none = rows.find(row => revisions.get(row.position.id) === 0);
   assert(after && next, `QC01 demo must have two parts with history; found ${recorded.length}`);
   const rowSelector = row => `${spare}[data-pos="${row.position.id}"]`;
+  await signIn('eq', `${route}?mode=technical`);
+  assert(await waitFor(`${ready} && Object.values(${probeTints} ?? {}).includes('#F4A3A8')`, 45000));
+  const visibleTints = await browser.eval(probeTints);
+  const entries = (await env.need('eq', 'GET', `/equipment/${qc.id}/scene`)).entries;
+  const boundOverdue = entries.find(entry => visibleTints[entry.nodeKey] === '#F4A3A8');
+  assert(boundOverdue?.partPositionId, 'QC01 needs an overdue fixture row with visible geometry');
+  const overdueKey = JSON.stringify(boundOverdue.nodeKey);
+  await click(`${spare}[data-pos="${boundOverdue.partPositionId}"] > .sp-line`);
+  assert(await waitFor(`${probeTints} && window.__EQ_QC_DIAG__.probe.selected().includes(${overdueKey}) && !(${overdueKey} in ${probeTints})`));
   await click(`${rowSelector(after)} > .sp-line`);
   assert(await waitFor(`document.querySelector('${rowSelector(after)} > .sp-line')?.getAttribute('aria-expanded') === 'true'`));
-  await click(`${rowSelector(after)} button[aria-label^="Replacement history"]`);
-  const drawer = '.spare-history-float';
+  assert(await waitFor(`${probeTints}?.[${overdueKey}] === '#F4A3A8'`));
+  console.log('PASS: QC01 blue selection takes precedence, then the coral tint returns.');
+  const opener = `${rowSelector(after)} button[aria-label^="Replacement history"]`;
+  const closed = await geometry();
+  await click(opener);
+  const historyPanel = '.equipment-history';
   const table = '[data-testid="spare-history"]';
-  const historyReady = `${drawer} ${table} tbody td`;
+  const historyReady = `${historyPanel} ${table} tbody td`;
   assert(await waitFor(`document.querySelector('${historyReady}')`));
   const headers = () => browser.eval(`[...document.querySelectorAll('${table} th')].map(cell => cell.textContent)`);
   const historyHeaders = ['Rev', 'When (Colombo)', 'Who', 'Source', 'Condition', 'Item', 'Brand', 'Model / part no.', 'Serial', 'Replaced date', 'Reason / job'];
   assert.deepEqual(await headers(), historyHeaders);
   assert(await browser.eval(`[...document.querySelectorAll('${table} tbody tr')].every(row => row.cells.length === ${historyHeaders.length})`));
-  await screenshot('history-drawer-1440');
+  const opened = await geometry();
+  await verifyFit('history open', false);
+  assert(opened.stage.height < closed.stage.height && opened.stage.right <= opened.details.left + 1);
+  assert(await browser.eval(`(()=>{
+    const history = document.querySelector('${historyPanel}'); const model = history.previousElementSibling;
+    const stage = model.querySelector('.unified-qc-stage'); const canvas = stage.querySelector('canvas');
+    const table = history.querySelector('.spare-history-table');
+    return history.getBoundingClientRect().top >= model.getBoundingClientRect().bottom - 1
+      && table.getBoundingClientRect().bottom <= innerHeight + 1 && history.getBoundingClientRect().bottom <= innerHeight + 1
+      && document.documentElement.scrollHeight <= innerHeight + 1 && getComputedStyle(table).overflowY === 'auto'
+      && Math.abs(canvas.width / canvas.height - stage.clientWidth / stage.clientHeight) < 0.02;
+  })()`));
+  await screenshot('qc01-history-1440');
+  await browser.eval(`document.querySelector('${historyPanel} h2').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))`);
+  assert(await waitFor(`!document.querySelector('${historyPanel}') && document.activeElement === document.querySelector('${opener}')`));
+  await verifyFit('history closed', true);
+  assert(Math.abs((await geometry()).stage.height - closed.stage.height) <= 1);
+  await click(opener);
+  assert(await waitFor(`document.querySelector('${historyReady}')`));
   await click(`${rowSelector(next)} > .sp-line`);
-  assert(await waitFor(`document.querySelector('${drawer} h2')?.textContent === ${JSON.stringify(next.position.displayName)} && document.querySelector('${historyReady}')`));
+  assert(await waitFor(`document.querySelector('${historyPanel} h2')?.textContent === ${JSON.stringify(`History of ${next.position.displayName} (QC01)`)} && document.querySelector('${historyReady}')`));
   if (none) {
     await click(`${rowSelector(none)} > .sp-line`);
   } else {
@@ -170,7 +228,25 @@ try {
     await browser.eval(`${leaf}.click()`);
     assert(await waitFor("document.querySelector('.equipment-record-view')?.dataset.scope === 'part' && document.querySelector('#current-state .nonwork')"));
   }
-  assert(await waitFor(`!document.querySelector('${drawer}')`));
+  assert(await waitFor(`!document.querySelector('${historyPanel}')`));
+  for (const width of [390, 900]) {
+    await browser.viewport(width, 960, width === 390);
+    await signIn('eq', route);
+    assert(await waitFor(ready, 45000));
+    await click('[aria-controls="equipment-details"]');
+    await click(`${rowSelector(after)} > .sp-line`);
+    assert(await waitFor(`document.querySelector('${rowSelector(after)} > .sp-line')?.getAttribute('aria-expanded') === 'true'`));
+    await click(opener);
+    assert(await waitFor(`document.querySelector('${historyReady}')`));
+    assert(await browser.eval(`(()=>{
+      const panel = document.querySelector('${historyPanel}');
+      return panel.getBoundingClientRect().top >= panel.previousElementSibling.getBoundingClientRect().bottom - 1
+        && panel.getBoundingClientRect().right <= innerWidth + 1 && !document.querySelector('#equipment-details').classList.contains('open');
+    })()`), `History is not stacked under the model at ${width}px`);
+    await click(`${historyPanel} button`);
+    assert(await waitFor(`!document.querySelector('${historyPanel}') && document.activeElement === document.querySelector('${opener}')`));
+  }
+  await browser.viewport(1440, 960);
   await signIn('eq', `/eq/jobs/spare-parts?equipment=${qc.id}`);
   const jobRow = `tr[data-pos="${after.position.id}"]`;
   assert(await waitFor(`document.querySelector('${jobRow}')`));
@@ -203,7 +279,7 @@ try {
   await signIn('admin', route);
   assert(await waitFor(`${ready} && document.querySelector('.vp-legend')`, 45000));
   await screenshot('admin-model-legend-1440');
-  console.log('PASS: full history table in both views, drawer follows or closes, Jobs part is plain text, and Legend is Admin-only.');
+  console.log('PASS: shared history table, desktop shrink and canvas restore, panel follows or closes, phone/tablet stacking and focus return, Jobs part plain text, and model information Admin-only.');
 } finally {
   const cleanup = await env.stop();
   console.log('Cleanup:', JSON.stringify(cleanup));

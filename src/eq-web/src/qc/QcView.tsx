@@ -4,11 +4,12 @@ import { apiUrl } from '../app/paths';
 import type { AdminClient } from '../api/dataSource';
 import { ApiError, networkError, readProblem } from '../api/errors';
 import { WORK_KEY, useWork } from '../jobs/common';
+import type { SparePartRow } from '../jobs/types';
 import { ModelAreaPending, ModelLoading, useReducedMotion } from '../fleet/common';
 import { Icon } from '../ui/u1';
 import type { EquipmentData, Hierarchy, Selection } from '../fleet/types';
 import { workbookPath } from '../fleet/workbook';
-import { QcViewer, sha256Hex, webglAvailable, type LabelCandidate } from './viewerCore';
+import { QcViewer, sha256Hex, webglAvailable, SPARE_TINTS, type LabelCandidate, type SpareTintFlag } from './viewerCore';
 import {
   SceneVersionMismatch, buildIndex, checkManifest, containerContents, isDescendant, keysForSelection, labelCandidates, representation, resolvePick, workMarkers,
   type LabelMode, type Manifest, type SceneBinding, type SceneIndex, type SceneInfo,
@@ -26,6 +27,7 @@ export interface QcViewProps {
   container: string | null;
   excelOnly: boolean;
   isAdmin?: boolean;
+  spareRows?: SparePartRow[];
   onSelect: (scope: Selection['scope'], targetId: string | null, patch?: Record<string, string | null>) => void;
   /** replace: an automatic adjustment of the view that belongs to the selection just made (D-414) replaces its history entry. */
   onView: (patch: Record<string, string | null>, options?: { replace?: boolean }) => void;
@@ -63,7 +65,7 @@ type Phase = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; message:
  * mechanism tree: a pick or a label click calls the same onSelect as a tree button. The viewer is recreated for another equipment
  * item (the component is keyed by equipment) and disposes every GPU resource and listener on unmount.
  */
-export function QcView({ equipment, hierarchy, selection, mode, flat = false, focusPart = false, area, container, excelOnly, isAdmin = false, onSelect, onView, onReset, onWebgl }: QcViewProps) {
+export function QcView({ equipment, hierarchy, selection, mode, flat = false, focusPart = false, area, container, excelOnly, isAdmin = false, spareRows, onSelect, onView, onReset, onWebgl }: QcViewProps) {
   const work = useWork();
   const reduced = useReducedMotion();
   const scene = useQuery({ queryKey: [...WORK_KEY, 'scene', equipment.id], queryFn: ({ signal }) => work!.get<SceneInfo>(`/equipment/${equipment.id}/scene`, signal), enabled: !!work, retry: false, staleTime: 60_000 });
@@ -87,6 +89,7 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
   const viewerRef = useRef<QcViewer | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [notice, setNotice] = useState('');
+  const [sparesColoured, setSparesColoured] = useState(false);
   const [labelMode, setLabelMode] = useState<LabelMode>('key');
   const [showWork, setShowWork] = useState(true); // U1 prototype default (EQ.eqUI.showWork: true)
   // U1-C84 (D-234): Full screen / Exit full screen. The viewer panel fills the window (CSS) and the browser goes full screen where
@@ -194,6 +197,15 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
   const workbook = hierarchy?.workbook;
   const branch = workbook ? workbookPath(workbook, selection).at(-1) : undefined;
   const workbookPart = selection.scope === 'part' ? branch?.items.find(item => item.positionId === selection.targetId) : undefined;
+  const spareFlags = useMemo(() => {
+    const flags = new Map<string, SpareTintFlag>();
+    for (const row of spareRows ?? []) {
+      if (row.flag !== 'overdue' && row.flag !== 'dueSoon') continue;
+      const key = index?.positionToNode.get(row.position.id);
+      if (key) flags.set(key, row.flag);
+    }
+    return flags;
+  }, [index, spareRows]);
   // A spare opened from the panel or from Jobs (focusPart, U2-C10 / D-409) resolves exactly as a tree selection of the same part: its
   // bound node, else its approved workbook unit anchor ("At unit"), else nothing (records only, the camera stays where it is).
   const keys = useMemo(() => {
@@ -209,7 +221,7 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
     if (v.mode !== mode) v.setMode(mode);
     if (v.isolate !== isoKey) v.setIsolate(isoKey);
     const quay = v.objByKey.get('gantry.quay.reference'); if (quay) quay.visible = false;
-    v.setSelection(keys, { container: containerKey, focus: false });
+    setSparesColoured(v.setSelection(keys, { container: containerKey, focus: false, spareFlags }) === true);
     const sig = JSON.stringify([equipment.id, selection.scope, selection.targetId, containerKey, mode, flat, isoKey, keys, focusPart]);
     let message = '';
     if (sig !== signature.current) {
@@ -240,7 +252,7 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
     v.setLabelCandidates(useWorkbook
       ? workbookLabels(index, workbook, selection, excelOnly, labelMode, work)
       : labelCandidates(index, selection, { mode, labelMode, area: isoKey ? area : null, work, showWork }));
-  }, [phase.kind, index, keys, selection, containerKey, mode, flat, focusPart, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, excelOnly]);
+  }, [phase.kind, index, keys, selection, containerKey, mode, flat, focusPart, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, excelOnly, spareFlags]);
 
   // U2-C11 (D-410, restoring D-177): Reset clears the selection, area and isolation through the page (URL), restores Key parts and returns
   // to the whole-equipment home framing of the active representation. With nothing selected the URL does not change, so the camera is
@@ -289,6 +301,10 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
         </label>
       </div> : null}
       <div className="unified-qc-stage" ref={hostRef}>
+        {shownPhase.kind === 'ready' && sparesColoured ? <div className="spare-model-legend" role="group" aria-label="Spare part status colours">
+          <span><i aria-hidden="true" style={{ backgroundColor: SPARE_TINTS.overdue }} />Overdue</span>
+          <span><i aria-hidden="true" style={{ backgroundColor: SPARE_TINTS.dueSoon }} />Due soon</span>
+        </div> : null}
         {/* U2-C15 (D-417): manifest and model download/parse: the small centred indicator over the stage until the viewer is ready. */}
         {shownPhase.kind === 'loading' ? <ModelLoading /> : null}
         {shownPhase.kind === 'error' ? <p className="qc-notice qc-error" role="alert">{shownPhase.message}{shownPhase.retry ? <button type="button" className="btn btn-small" onClick={() => { void manifest.refetch(); setAttempt((n) => n + 1); }}>Retry viewer</button> : null}</p> : null}

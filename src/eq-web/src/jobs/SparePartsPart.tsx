@@ -6,7 +6,7 @@ import { ErrorState, LoadingState } from '../app/states';
 import { apiUrl } from '../app/paths';
 import { Field, ProblemText } from '../admin/common';
 import { Dialog, FleetArt, Icon, KpiTiles, Notice, fmtDate, fmtInstant } from '../ui/u1';
-import { WORK_KEY, WorkUnavailable, query, useEquipmentList, useWork, useWorkCommand, useWorkRights, usePanelFocus } from './common';
+import { WORK_KEY, WorkUnavailable, query, useEquipmentList, useWork, useWorkCommand, useWorkRights } from './common';
 import { JobsFrame, JobsFilterBar } from './JobsFrame';
 import type { Selectable, SparePartRow, SpareType, TargetLevel } from './types';
 
@@ -111,7 +111,7 @@ export function SparePartsPart() {
             </>} />
           {scoped ? <div className="row"><span className="small muted">{partId ? 'Selected part' : subId ? 'Selected submechanism' : 'Selected main mechanism'}</span><button type="button" className="btn-sm" onClick={() => setParams(withoutScope())}><Icon name="x" />Clear scope</button></div> : null}
           {adding ? <AddSparePart equipmentId={filter.equipmentId} scope={scoped ? { mainId, subId, partId } : undefined} onDone={() => setAdding(false)} /> : null}
-          {updating ? <RowPanel row={updating} mode="update" onClose={() => setUpdating(null)} /> : null}
+          {updating ? <RowPanel row={updating} onClose={() => setUpdating(null)} /> : null}
           {list.isPending || (needsTree && tree.isPending) ? <LoadingState label="Loading the spare-part register" /> : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : needsTree && tree.isError ? <ErrorState error={tree.error} onRetry={() => void tree.refetch()} /> : groups.length === 0 ? (
             <div className="panel empty"><Icon name="cube" /><p>No major spare parts match. {rights.write ? 'Use Add spare part to register one.' : 'The EQ Team or an Admin adds them.'} Nothing is assumed original or healthy.</p></div>
           ) : (
@@ -242,7 +242,7 @@ interface HistoryRow { id: string; revision: number; source: string; after: Part
 interface SpareHistoryData { history: HistoryRow[] }
 
 /** One revision table shared by EQ Jobs and the equipment history drawer. */
-export function SpareHistory({ row, compact = false, onEmpty }: { row: SparePartRow; compact?: boolean; onEmpty?: () => void }) {
+export function SpareHistory({ row, onEmpty }: { row: SparePartRow; onEmpty?: () => void }) {
   const work = useWork();
   const history = useQuery({
     queryKey: [...WORK_KEY, 'spare-history', row.equipment.id, row.position.id],
@@ -256,7 +256,6 @@ export function SpareHistory({ row, compact = false, onEmpty }: { row: SparePart
   if (!history.data.history.length) return <p className="small muted">No register changes recorded.</p>;
   return (
     <div className="stack spare-history">
-      {compact ? <p className="small muted history-scroll-hint">Scroll the table sideways for all columns.</p> : null}
       <div className="table-wrap spare-history-table" role="region" aria-label="Part register changes" tabIndex={0}>
         <table data-testid="spare-history">
           <thead><tr>{['Rev', 'When (Colombo)', 'Who', 'Source', 'Condition', 'Item', 'Brand', 'Model / part no.', 'Serial', 'Replaced date', 'Reason / job'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
@@ -274,26 +273,13 @@ export function SpareHistory({ row, compact = false, onEmpty }: { row: SparePart
   );
 }
 
-/** Update condition (dialog) or a part's history (floating card in the crane view). */
-export function RowPanel({ row, mode, onClose }: { row: SparePartRow; mode: 'update' | 'history'; onClose: () => void }) {
+export function RowPanel({ row, onClose }: { row: SparePartRow; onClose: () => void }) {
   const rights = useWorkRights();
   const [action, setAction] = useState<'original' | 'replacement' | 'amend' | 'remarks' | 'void'>(row.condition ? 'replacement' : 'original');
   const [f, setF] = useState({ itemDescription: '', brand: row.brand ?? '', modelOrPartNumber: row.modelOrPartNumber ?? '', serialNumber: row.serialNumber ?? '', replacedOn: '', remarks: row.remarks ?? '', reason: '', quantity: '1', removedKnown: false, removedDescription: '' });
   const base = `/equipment/${row.equipment.id}/positions/${row.position.id}/spare-part`;
   const cmd = useWorkCommand((w, x: { path: string; body: object }) => w.command('POST', `${base}/${x.path}`, x.body), onClose);
-  const heading = usePanelFocus<HTMLHeadingElement>();
   const title = `${row.position.displayName} (${row.equipment.code})`;
-  if (mode === 'history') {
-    return (
-      <section className="sp-history spare-history-float" id="sp-history" role="region" aria-label={`Replacement history of ${title}`}>
-        <div className="sp-history-head">
-          <div className="sp-history-titles"><h2 ref={heading} tabIndex={-1}>{row.position.displayName}</h2><p className="sp-history-sub">{row.equipment.code} · Replacement history</p></div>
-          <button type="button" className="sp-history-close" aria-label="Close history" onClick={onClose}><Icon name="x" /></button>
-        </div>
-        <div className="sp-history-body"><SpareHistory row={row} compact onEmpty={onClose} /></div>
-      </section>
-    );
-  }
   const submit = () => {
     const v = row.version;
     if (action === 'original') cmd.mutate({ path: 'record-original', body: { version: v, itemDescription: f.itemDescription || null, brand: f.brand || null, modelOrPartNumber: f.modelOrPartNumber || null, serialNumber: f.serialNumber || null, remarks: f.remarks || null } });

@@ -6,7 +6,7 @@ import { ErrorState, LoadingState } from '../app/states';
 import { WORK_KEY, WorkUnavailable, duration, query, useWork, useWorkSession } from '../jobs/common';
 import { historyLink } from '../jobs/HistoryPart';
 import { JobFormDialog, type Target } from '../jobs/JobDialogs';
-import { RowPanel, sparePartsLink } from '../jobs/SparePartsPart';
+import { SpareHistory, sparePartsLink } from '../jobs/SparePartsPart';
 import { StatusDialog } from '../jobs/StatusPart';
 import type { SparePartRow, TargetLevel } from '../jobs/types';
 import { Icon, Notice, StatusBadge, fmtInstant } from '../ui/u1';
@@ -21,6 +21,19 @@ const QcView = lazy(() => import('../qc/QcView').then(m => ({ default: m.QcView 
 const panelTabs = [['spareParts', 'Spare part status'], ['special', 'Projects/Special'], ['technical', 'Technical']] as const;
 type ComponentPath = { m: TreeMain; s?: TreeSub; p?: TreePosition };
 type Select = (scope: Selection['scope'], targetId: string | null, patch?: Record<string, string | null>) => void;
+
+function EquipmentHistory({ row, onClose, onEmpty }: { row: SparePartRow; onClose: () => void; onEmpty: () => void }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
+  return <section className="panel equipment-history" id="equipment-history" aria-labelledby="equipment-history-title"
+    onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); onClose(); } }}>
+    <div className="equipment-history-head">
+      <h2 id="equipment-history-title" ref={heading} tabIndex={-1}>History of {row.position.displayName} ({row.equipment.code})</h2>
+      <button type="button" className="btn-sm" aria-label="Close history" onClick={onClose}><Icon name="x" />Close</button>
+    </div>
+    <SpareHistory row={row} onEmpty={onEmpty} />
+  </section>;
+}
 
 /** A saved code or semantic key resolves only within this equipment's register. */
 export function selectionFromUrl(params: URLSearchParams, hierarchy?: Hierarchy): Selection {
@@ -101,6 +114,8 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const detailsToggle = useRef<HTMLButtonElement>(null);
   const detailsClose = useRef<HTMLButtonElement>(null);
+  const historyOpener = useRef<HTMLButtonElement | null>(null);
+  const returnFromHistory = useRef(false);
   function closeDetails() {
     setDetailsOpen(false);
     detailsToggle.current?.focus();
@@ -109,7 +124,9 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   // and returns focus to Details, unless a dialog is open or a control inside handled Escape itself (the panel search clears first).
   useEffect(() => {
     if (!detailsOpen) return;
-    detailsClose.current?.focus();
+    const target = returnFromHistory.current && historyOpener.current?.isConnected ? historyOpener.current : detailsClose.current;
+    returnFromHistory.current = false;
+    target?.focus();
     const key = (ev: KeyboardEvent) => {
       if (ev.key !== 'Escape' || ev.defaultPrevented || document.querySelector('dialog[open]')) return;
       ev.preventDefault(); setDetailsOpen(false); detailsToggle.current?.focus();
@@ -153,6 +170,13 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
     retry: false, refetchInterval: interval,
   });
   const canJobs = session.access.features.includes('eq.jobs.view');
+  const equipmentSpareRows = useQuery({
+    queryKey: [...WORK_KEY, 'current', equipmentId, 'equipment', null, 'spare-parts'],
+    queryFn: ({ signal }) => work!.get<CurrentState>(`/equipment/${equipmentId}/current-state/spare-parts${query({ scope: 'equipment', targetId: null })}`, signal),
+    enabled: !!work && !!detail.data?.scene.available && (detail.data.type === 'QC' || detail.data.type === 'RTG')
+      && (tab !== 'spare-parts' || list.scope !== 'equipment'),
+    retry: false, refetchInterval: interval,
+  });
   const canWrite = session.access.features.includes('eq.work');
   const isAdmin = session.access.features.includes('admin.access');
 
@@ -231,6 +255,16 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
     setSpareHistory({ positionId: historyTarget, selectionKey });
   }
   const historyFor = (row: SparePartRow) => row.version ? { positionId: row.position.id, selectionKey } : null;
+  const closeHistory = () => {
+    setSpareHistory(null);
+    const target = document.querySelector<HTMLButtonElement>('#equipment-details button[aria-controls="equipment-history"]') ?? historyOpener.current;
+    if (!detailsOpen && target?.isConnected && detailsToggle.current?.getClientRects().length) {
+      historyOpener.current = target;
+      returnFromHistory.current = true;
+      setDetailsOpen(true);
+    } else if (target?.isConnected) target.focus();
+    else document.getElementById('tab-spareParts')?.focus();
+  };
   const jobTarget = (j: CurrentJob) => currentJobTarget(j, e.code, tree.data);
   const jobSelection = (j: CurrentJob) => currentJobSelection(j, tree.data);
   // focus=part (client-only, D-409/D-412): the selected item is revealed as an opened spare is (Technical for internals, an unrelated
@@ -240,7 +274,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const viewer = hasViewer ? (
     <Suspense fallback={<ModelAreaPending />}>
       <QcView equipment={e} hierarchy={tree.data} selection={selection} mode={viewMode} flat={flat} excelOnly={excelOnly}
-        area={params.get('area')} container={params.get('container')} focusPart={focusPart} isAdmin={isAdmin}
+        area={params.get('area')} container={params.get('container')} focusPart={focusPart} isAdmin={isAdmin} spareRows={equipmentSpareRows.data?.rows}
         onSelect={select} onView={setView} onReset={resetView} onWebgl={setWebgl} />
     </Suspense>
   ) : e.type !== 'QC' && e.type !== 'RTG' ? (
@@ -319,9 +353,9 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
           </aside>
         </div>
         <div className={`stack equipment-record-view${hasViewer ? ' has-viewer' : ''}`} data-equipment-id={e.id} data-scope={selection.scope} data-target-id={selection.targetId ?? ''} data-scene-version={e.scene.versionId ?? ''}>
-          <div className="equipment-model-slot">
+          <div className={`equipment-model-slot${historyRow ? ' with-history' : ''}`}>
             {viewer}
-            {historyRow ? <RowPanel key={historyRow.position.id} row={historyRow} mode="history" onClose={() => setSpareHistory(null)} /> : null}
+            {historyRow ? <EquipmentHistory key={historyRow.position.id} row={historyRow} onClose={closeHistory} onEmpty={() => setSpareHistory(null)} /> : null}
           </div>
           {e.type !== 'QC' ? <RecordsSummary equipmentId={e.id} code={e.code} canJobs={canJobs} interval={interval} jobTarget={jobTarget} /> : null}
         </div>
@@ -352,7 +386,12 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
                 onAddJob={writer && canJobs && jobScope !== 'equipment' ? () => setDialog('jobHere') : null}
                 onSelectPart={cardSelects ? (id) => selectFromCard({ scope: 'part', targetId: id }) : undefined}
                 onSelectJob={cardSelects ? selectFromCard : undefined} jobSelection={jobSelection} picked={holding ? selection : null}
-                onHistory={(row) => setSpareHistory(historyRow?.position.id === row.position.id ? null : historyFor(row))}
+                onHistory={(row, button) => {
+                  historyOpener.current = button;
+                  const next = historyRow?.position.id === row.position.id ? null : historyFor(row);
+                  setSpareHistory(next);
+                  if (next && detailsOpen && detailsToggle.current?.getClientRects().length) setDetailsOpen(false);
+                }}
                 onOpenSpare={(row) => setSpareHistory(previous => previous ? historyFor(row) : null)} historyOpen={historyRow?.position.id ?? null} jobTarget={jobTarget} />
               : <LoadingState label="Loading current selection" />}
           </div>

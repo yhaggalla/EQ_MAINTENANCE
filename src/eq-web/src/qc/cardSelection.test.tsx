@@ -197,22 +197,41 @@ describe('U2-C13 a click inside the right card keeps its list', () => {
     expect(partScopedReads()).toEqual([]);
   });
 
-  it('keeps one full revision table and follows spare selection even without WebGL', async () => {
+  it('opens a full revision table below the model and closes it with focus restored', async () => {
+    recorded.webgl = false;
+    mount(`/eq/equipment/${E}`, routes('QC', true, true));
+    fireEvent.click(await screen.findByRole('button', { name: /^Left front outer tyre/ }));
+    const opener = within(card()).getByRole('button', { name: 'Replacement history of Left front outer tyre' });
+    fireEvent.click(opener);
+    const title = 'History of Left front outer tyre (QC01)';
+    const panel = await screen.findByRole('region', { name: title });
+    await within(panel).findByText('Fitted item');
+    expect(panel.previousElementSibling).toBe(screen.getByRole('region', { name: 'QC interactive view for QC01' }));
+    expect(document.activeElement).toBe(within(panel).getByRole('heading', { name: title }));
+    expect(within(panel).getAllByRole('columnheader').map(header => header.textContent)).toEqual(['Rev', 'When (Colombo)', 'Who', 'Source', 'Condition', 'Item', 'Brand', 'Model / part no.', 'Serial', 'Replaced date', 'Reason / job']);
+    fireEvent.keyDown(within(panel).getByRole('heading'), { key: 'Escape' });
+    expect(panel.isConnected).toBe(false);
+    expect(document.activeElement).toBe(opener);
+    fireEvent.click(opener);
+    fireEvent.click(await screen.findByRole('button', { name: 'Close history' }));
+    expect(screen.queryByRole('region', { name: title })).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('keeps the panel with the selected spare and closes it when the next spare has no history', async () => {
     recorded.webgl = false;
     mount(`/eq/equipment/${E}`, routes('QC', true, true));
     fireEvent.click(await screen.findByRole('button', { name: /^Left front outer tyre/ }));
     fireEvent.click(within(card()).getByRole('button', { name: 'Replacement history of Left front outer tyre' }));
-    const drawer = await screen.findByRole('region', { name: 'Replacement history of Left front outer tyre (QC01)' });
-    await within(drawer).findByText('Fitted item');
-    expect(within(drawer).getAllByRole('columnheader').map(header => header.textContent)).toEqual(['Rev', 'When (Colombo)', 'Who', 'Source', 'Condition', 'Item', 'Brand', 'Model / part no.', 'Serial', 'Replaced date', 'Reason / job']);
-    expect(within(drawer).getByText('Original')).toBeTruthy();
+    const panel = await screen.findByRole('region', { name: 'History of Left front outer tyre (QC01)' });
+    await within(panel).findByText('Fitted item');
     fireEvent.click(line(/^Right front outer tyre/));
-    await screen.findByRole('region', { name: 'Replacement history of Right front outer tyre (QC01)' });
-    expect(drawer.isConnected).toBe(false);
+    await screen.findByRole('region', { name: 'History of Right front outer tyre (QC01)' });
+    expect(panel.isConnected).toBe(false);
     fireEvent.click(line(/Records-only tyre set/));
-    await waitFor(() => expect(screen.queryByRole('region', { name: /Replacement history of/ })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('region', { name: /^History of/ })).toBeNull());
     fireEvent.click(line(/^Left front outer tyre/));
-    expect(screen.queryByRole('region', { name: /Replacement history of/ })).toBeNull();
+    expect(screen.queryByRole('region', { name: /^History of/ })).toBeNull();
   });
 
   it('keeps an earlier tree selection as the list: a line inside a narrowed sub selects its part but the sub list stays', async () => {

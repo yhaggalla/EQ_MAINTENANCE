@@ -32,6 +32,7 @@ body:has(.equipment-page) { background: var(--pa-page); }
 .equipment-page .equipment-workspace.tree-expanded { --tree-width: var(--expanded-tree-width); }
 .equipment-page .equipment-record-view { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .equipment-page .equipment-model-slot { position: relative; min-width: 0; }
+.equipment-page .equipment-model-slot.with-history { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
 .equipment-page .vp-camera-hint:only-child { margin-left: auto; }
 @media (min-width: 1280px) {
   .app:has(> #main > .equipment-page) { display: flex; flex-direction: column; height: 100dvh; }
@@ -41,6 +42,7 @@ body:has(.equipment-page) { background: var(--pa-page); }
   .equipment-page .equipment-record-view { grid-template-rows: minmax(0,1fr) auto; min-height: 0; }
   .equipment-page .equipment-record-view:not(:has(.records-summary)) { grid-template-rows: minmax(0,1fr); }
   .equipment-page .equipment-model-slot > :is(.viewport, .unified-qc, .model-area-pending):not(.is-full) { height: 100%; }
+  .equipment-page .equipment-model-slot.with-history { min-height: 0; grid-template-rows: minmax(0, 1fr) minmax(0, min(36%, 260px)); }
   .equipment-page .equipment-model-slot > .unified-qc:not(.is-full) > .unified-qc-stage { flex: 1; height: auto; min-height: 0; }
   .equipment-page .equipment-model-slot > .unified-qc:not(.is-full) > :not(.unified-qc-stage) { flex-shrink: 0; }
   .equipment-page .model-area-pending > .unified-qc-stage { height: 100%; }
@@ -208,24 +210,19 @@ body:has(.equipment-page) { background: var(--pa-page); }
 
 /* U1-C69: spare-part replacement history, a floating panel over the model stage; the model stays visible and usable beside it.
    Plain rows and dividers, no coloured edge strips. */
-.sp-history-host { position: relative; min-height: 380px; }
-.sp-history { position: absolute; top: 12px; right: 12px; max-height: calc(100% - 24px); z-index: 6; width: min(360px, calc(100% - 24px)); display: flex; flex-direction: column; overflow: hidden; background: #fff; color: var(--pa-ink); font-size: 12.5px; line-height: 1.4; border: 1px solid var(--pa-line); border-radius: 12px; box-shadow: 0 12px 32px rgb(27 39 51 / 18%), 0 2px 6px rgb(27 39 51 / 8%); }
-.sp-history-head { display: flex; align-items: start; gap: 8px; padding: 12px 8px 10px 14px; border-bottom: 1px solid var(--pa-line); }
-.sp-history-titles { flex: 1; min-width: 0; }
-.sp-history-head h2 { margin: 0; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
-.sp-history-head h2:focus { outline: none; }
-.sp-history-sub { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 11.5px; color: var(--pa-muted); }
-.sp-history .sp-history-close { flex: none; width: 30px; height: 30px; min-height: 30px; min-width: 30px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--pa-muted); }
-.sp-history .sp-history-close:hover:not(:disabled):not([aria-disabled="true"]) { background: #f1f2ee; color: var(--pa-ink); }
-.sp-history-close .icon { width: 16px; height: 16px; }
-.sp-history-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 14px; }
+.equipment-history { display: flex; flex-direction: column; min-width: 0; min-height: 0; max-height: 260px; overflow: hidden; font-size: 12.5px; }
+.equipment-history-head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--pa-line); }
+.equipment-history-head h2 { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.equipment-history-head h2:focus { outline: none; }
+.equipment-history > .spare-history { min-height: 0; }
+.equipment-history > :not(.equipment-history-head, .spare-history) { padding: 8px 12px; }
+.equipment-history .spare-history-table { overflow: auto; overscroll-behavior: contain; }
+.equipment-history .spare-history-table table { min-width: 820px; }
+.spare-model-legend { position: absolute; z-index: 2; top: 8px; left: 8px; display: flex; flex-wrap: wrap; gap: 4px 10px; max-width: calc(100% - 16px); padding: 4px 8px; border: 1px solid var(--pa-line); border-radius: 6px; background: #fff; font-size: 11px; pointer-events: none; }
+.spare-model-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.spare-model-legend i { width: 9px; height: 9px; border: 1px solid rgb(0 0 0 / 18%); border-radius: 50%; }
 .spare-history { grid-template-columns: minmax(0, 1fr); }
 .spare-history-table td { overflow-wrap: anywhere; }
-.spare-history-float .sp-history-body { padding-block: 10px; }
-.spare-history-float .spare-history-table table { min-width: 820px; }
-.spare-history-float .history-scroll-hint { margin: 0; }
-.sp-history-sec { padding: 10px 0; overflow-wrap: anywhere; }
-.sp-history-sec h3 { margin: 0 0 4px; font-size: 12px; font-weight: 650; }
 .sp-specs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; margin: 0; }
 .sp-specs dt { color: var(--pa-muted); }
 .sp-specs dd { margin: 0; }
@@ -240,8 +237,7 @@ body:has(.equipment-page) { background: var(--pa-page); }
 .side-panel .spare-actions { gap: 6px; }
 /* U1-C69: summary chips are filter toggles (crane panel and EQ Jobs > Spare parts condition) */
 @media (max-width: 700px) {
-  .sp-history { top: 8px; right: 8px; left: 8px; width: auto; max-height: calc(100% - 16px); }
-  .sp-history .sp-history-close { width: 44px; height: 44px; min-height: 44px; }
+  .equipment-history-head button { min-height: 44px; }
 }
 
 /* U1-C70: QC tree follows the component workbook; parts not in the workbook are muted, and a tick shows workbook items only */
@@ -358,21 +354,9 @@ body:has(.equipment-page) { background: var(--pa-page); }
 
 /* U1-C78: replacement history over the model uses the same type scale and flat style as the panel lines.
    A light shadow stays only to lift it off the 3D view. */
-.sp-history { border-color: #e3e5e1; border-radius: 8px; font-size: 12.5px; box-shadow: 0 6px 18px rgb(27 39 51 / 12%); }
-.sp-history-head { padding: 11px 8px 10px 14px; border-bottom-color: #e3e5e1; }
-.sp-history-head h2 { font-size: 13px; font-weight: 600; color: var(--pa-ink); }
-.sp-history-sub { margin-top: 3px; gap: 3px 10px; font-size: 12px; color: #5c6770; }
-.sp-history .sp-history-close { border-radius: 4px; }
-.sp-history .sp-history-close:hover:not(:disabled):not([aria-disabled="true"]) { background: #f6f7f5; }
-.sp-history-sec { padding: 8px 0 10px; }
-.sp-history-sec h3 { margin: 0 0 2px; font-size: 12px; font-weight: 500; color: #5c6770; }
 .sp-inst > li { gap: 4px; padding: 10px 0; border-top-color: #e3e5e1; }
 .sp-inst > li > strong { font-size: 13px; font-weight: 600; }
 .sp-inst p { color: var(--pa-ink-2); }
-.sp-history .sp-specs { grid-template-columns: minmax(7rem, 42%) minmax(0, 1fr); gap: 4px 12px; font-size: 12.5px; }
-.sp-history .sp-specs dt { color: #5c6770; font-weight: 400; }
-.sp-history .sp-meta { font-size: 12px; color: #5c6770; }
-.sp-history .sp-meta a { color: var(--navy-700); text-underline-offset: 2px; }
 /* action buttons inside an open line: quieter than the page buttons */
 .sp-detail .spare-actions .btn-sm { min-height: 30px; padding: 4px 10px; border-color: #d6d9d3; border-radius: 6px; background: #fff; box-shadow: none; color: var(--pa-ink); font-size: 12.5px; font-weight: 500; }
 .sp-detail .spare-actions .btn-sm:hover { background: #f6f7f5; }

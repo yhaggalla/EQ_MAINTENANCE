@@ -122,7 +122,7 @@ export function CurrentPanel({ data, term, canJobs, canWrite, managementOnly, to
   data: CurrentState; term: string; canJobs: boolean; canWrite: boolean; managementOnly: boolean; today: string; jobTarget?: (job: CurrentJob) => string | null;
   jobsLink: (tab: 'spare-parts' | 'special') => string; partJobsLink: (positionId: string) => string; refreshMs?: number; onAddJob: (() => void) | null;
   onSelectPart?: (id: string) => void; onSelectJob?: (target: Selection) => void; jobSelection?: (job: CurrentJob) => Selection | null; picked?: Selection | null; resetSignal?: number;
-  onHistory: (row: SparePartRow) => void; onOpenSpare?: (row: SparePartRow) => void; historyOpen: string | null;
+  onHistory: (row: SparePartRow, button: HTMLButtonElement) => void; onOpenSpare?: (row: SparePartRow) => void; historyOpen: string | null;
 }) {
   const noMatches = <p className="panel-search-empty small muted" role="status">No matches in this selection.</p>;
   const openInJobs = (tab: 'spare-parts' | 'special') => managementOnly ? null : canJobs
@@ -268,7 +268,7 @@ function TechnicalPanel({ data, term, noMatches, onSelectPart, picked, resetSign
 }
 
 function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart, onOpenSpare, picked, resetSignal, onHistory, historyOpen, noMatches }: {
-  data: CurrentState; term: string; canJobs: boolean; canWrite: boolean; today: string; footer: ReactNode; onHistory: (row: SparePartRow) => void; historyOpen: string | null; noMatches: ReactNode;
+  data: CurrentState; term: string; canJobs: boolean; canWrite: boolean; today: string; footer: ReactNode; onHistory: (row: SparePartRow, button: HTMLButtonElement) => void; historyOpen: string | null; noMatches: ReactNode;
   onSelectPart?: (id: string) => void; onOpenSpare?: (row: SparePartRow) => void; picked: Selection | null; resetSignal: number;
 }) {
   const all = [...(data.rows ?? [])].map((r, i) => [r, i] as const).sort((a, b) => (RANK[a[0].flag ?? ''] ?? 2) - (RANK[b[0].flag ?? ''] ?? 2) || a[1] - b[1]).map(([r]) => r);
@@ -329,7 +329,7 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
                       {(canWrite && canJobs) || showHistory ? (
                         <div className="row spare-actions">
                           {canWrite && canJobs ? <button type="button" className="btn-sm" aria-label={`Update condition for ${r.position.displayName}`} onClick={() => setUpdating(r)}><Icon name="edit" />Update condition</button> : null}
-                          {showHistory ? <button type="button" className="btn-sm" aria-label={`Replacement history of ${r.position.displayName}`} aria-expanded={historyOpen === r.position.id} onClick={() => onHistory(r)}><Icon name="history" />History</button> : null}
+                          {showHistory ? <button type="button" className="btn-sm" aria-label={`Replacement history of ${r.position.displayName}`} aria-controls={historyOpen === r.position.id ? 'equipment-history' : undefined} aria-expanded={historyOpen === r.position.id} onClick={event => onHistory(r, event.currentTarget)}><Icon name="history" />History</button> : null}
                         </div>
                       ) : null}
                     </div>
@@ -344,7 +344,7 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
         {footer}
         {!selectedRegistered && canWrite && canJobs ? <button type="button" className="btn-sm primary" onClick={() => setAdding(true)}><Icon name="plus" />Add spare part</button> : null}
       </div>
-      {updating ? <RowPanel row={updating} mode="update" onClose={() => setUpdating(null)} /> : null}
+      {updating ? <RowPanel row={updating} onClose={() => setUpdating(null)} /> : null}
       {adding ? <AddSparePart equipmentId={data.equipmentId} positionId={data.scope === 'part' && data.targetId ? data.targetId : ''} onDone={() => setAdding(false)} /> : null}
     </div>
   );
