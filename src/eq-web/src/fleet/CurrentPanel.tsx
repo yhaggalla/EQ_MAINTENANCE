@@ -118,6 +118,10 @@ export function CurrentJobCard({ job: j, canJobs, target, onSelect, selected = f
  * job's target) in the 3D view while this list stays as it is; picked is that 3D selection while the card keeps a wider list, and marks its
  * line(s) in place. A new resetSignal (the viewer's Reset, D-410) folds the open line. partJobsLink is the exact Jobs history of a part.
  */
+export function WorkbookReferenceNote() {
+  return <div className="sp-body" id="current-state"><p className="muted">Listed in the workbook. There is no part-position record, spare status or history for this item yet.</p></div>;
+}
+
 export function CurrentPanel({ data, term, canJobs, canWrite, managementOnly, today, jobsLink, partJobsLink, refreshMs, onSelectPart, onOpenSpare, onSelectJob, jobSelection, picked = null, resetSignal = 0, onAddJob, onHistory, historyOpen, jobTarget }: {
   data: CurrentState; term: string; canJobs: boolean; canWrite: boolean; managementOnly: boolean; today: string; jobTarget?: (job: CurrentJob) => string | null;
   jobsLink: (tab: 'spare-parts' | 'special') => string; partJobsLink: (positionId: string) => string; refreshMs?: number; onAddJob: (() => void) | null;

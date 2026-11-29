@@ -1,3 +1,4 @@
+import { SearchableSelect } from '../ui/SearchableSelect';
 import { useEffect, useState } from 'react';
 import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { Link, useSearchParams } from 'react-router';
@@ -87,8 +88,8 @@ export function SpecialJobsPart() {
             <JobsFilterBar type={filter.type} equipmentId={filter.equipmentId} q={filter.q} placeholder="Number, title, equipment or part"
               active={Object.entries(filter).some(([, v]) => !!v)} onClear={() => setParams(new URLSearchParams())} onChange={(patch) => set(patch)}
               fields={<>
-                <div className="field"><label htmlFor="flt-kind">Kind</label><select id="flt-kind" value={filter.kind} onChange={(e) => set({ kind: e.target.value })}><option value="">All kinds</option>{Object.entries(KIND_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
-                <div className="field"><label htmlFor="flt-main">Mechanism</label><select id="flt-main" value={filter.main} onChange={(e) => set({ main: e.target.value })}><option value="">All mechanisms</option>{mains.map(([c, l]) => <option key={c} value={c}>{l}</option>)}</select></div>
+                <div className="field"><label htmlFor="flt-kind">Kind</label><SearchableSelect id="flt-kind" value={filter.kind} onChange={(e) => set({ kind: e.target.value })}><option value="">All kinds</option>{Object.entries(KIND_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</SearchableSelect></div>
+                <div className="field"><label htmlFor="flt-main">Mechanism</label><SearchableSelect id="flt-main" value={filter.main} onChange={(e) => set({ main: e.target.value })}><option value="">All mechanisms</option>{mains.map(([c, l]) => <option key={c} value={c}>{l}</option>)}</SearchableSelect></div>
                 <div className="field" title="Pending and Current jobs: planned date. Completed jobs: completion date."><label htmlFor="flt-from">From</label><input id="flt-from" type="date" value={filter.from} onChange={(e) => set({ from: e.target.value })} /></div>
                 <div className="field" title="Pending and Current jobs: planned date. Completed jobs: completion date."><label htmlFor="flt-to">To</label><input id="flt-to" type="date" value={filter.to} onChange={(e) => set({ to: e.target.value })} /></div>
               </>}

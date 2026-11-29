@@ -1,3 +1,4 @@
+import { SearchableSelect } from '../ui/SearchableSelect';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -102,25 +103,25 @@ export function HistoryPart({ onAdd }: { onAdd: ((target: Target) => void) | nul
             {tree ? (
               <>
                 <Field label="Main mechanism">
-                  <select value={main?.instanceId ?? ''} onChange={(e) => select(e.target.value ? { scope: 'main', target: e.target.value } : { scope: 'equipment', target: '' })}>
+                  <SearchableSelect value={main?.instanceId ?? ''} onChange={(e) => select(e.target.value ? { scope: 'main', target: e.target.value } : { scope: 'equipment', target: '' })}>
                     <option value="">Whole equipment</option>
                     {tree.mains.map((m) => <option key={m.instanceId} value={m.instanceId}>{m.code} {m.name}</option>)}
-                  </select>
+                  </SearchableSelect>
                 </Field>
                 {main ? (
                   <Field label="Submechanism">
-                    <select value={sub?.instanceId ?? ''} onChange={(e) => select(e.target.value ? { scope: 'sub', target: e.target.value } : { scope: 'main', target: main.instanceId })}>
+                    <SearchableSelect value={sub?.instanceId ?? ''} onChange={(e) => select(e.target.value ? { scope: 'sub', target: e.target.value } : { scope: 'main', target: main.instanceId })}>
                       <option value="">All of {main.code}</option>
                       {main.subs.map((s) => <option key={s.instanceId} value={s.instanceId}>{s.code} {s.name ?? ''}</option>)}
-                    </select>
+                    </SearchableSelect>
                   </Field>
                 ) : null}
                 {sub ? (
                   <Field label="Part (exact position)">
-                    <select value={scope === 'part' ? targetId : ''} onChange={(e) => select(e.target.value ? { scope: 'part', target: e.target.value } : { scope: 'sub', target: sub.instanceId })}>
+                    <SearchableSelect value={scope === 'part' ? targetId : ''} onChange={(e) => select(e.target.value ? { scope: 'part', target: e.target.value } : { scope: 'sub', target: sub.instanceId })}>
                       <option value="">All of {sub.code}</option>
                       {sub.positions.map((p) => <option key={p.id} value={p.id}>{p.displayName}</option>)}
-                    </select>
+                    </SearchableSelect>
                   </Field>
                 ) : null}
               </>

@@ -1,8 +1,10 @@
+import { SearchableSelect } from '../ui/SearchableSelect';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '../api/errors';
+import { newIdempotencyKey } from '../api/dataSource';
 import { isApprovalPending } from '../approvals/approvalData';
 import { ErrorSummary, Field, ProblemText } from '../admin/common';
 import { Dialog, Icon, Notice } from '../ui/u1';
@@ -59,9 +61,9 @@ export function TargetFields({ equipmentId, value, onChange, error }: { equipmen
         {!equipmentId ? <p className="muted small">Choose equipment first.</p> : value.level === 'equipment' ? <p className="muted small">Applies to the whole equipment, with no component target. It appears once at equipment level.</p>
           : sel.data && allMains.length === 0 ? <Notice tone="warn"><p>{sel.data.code} has no mechanism instances: it has no verified model association or no instantiated template. Only equipment-level jobs are possible.</p></Notice> : (
             <div className="grid-2">
-              <Field label="Main mechanism" id="jf-main" error={value.level === 'main' ? error : null}><select value={value.main} onChange={(e) => onChange({ ...value, main: e.target.value, sub: '', part: '' })}><option value="">Choose main mechanism</option>{allMains.map((m) => <option key={m.instanceId} value={m.instanceId}>{m.code}  {m.name}</option>)}</select></Field>
-              {value.level === 'sub' || value.level === 'part' ? <Field label="Submechanism" id="jf-sub" error={value.level === 'sub' ? error : null}><select value={value.sub} onChange={(e) => { const x = findSub(e.target.value); onChange({ ...value, sub: e.target.value, main: x?.m.instanceId ?? value.main, part: '' }); }}><option value="">Choose submechanism</option>{subs.map((s) => <option key={s.instanceId} value={s.instanceId}>{s.code}  {s.name}</option>)}</select></Field> : null}
-              {value.level === 'part' ? <Field label="Part position" id="jf-part" error={error} hint="Only confirmed (active) positions are offered. Draft positions cannot be targeted."><select value={value.part} onChange={(e) => { const x = findPos(e.target.value); onChange({ ...value, part: e.target.value, main: x?.m.instanceId ?? value.main, sub: x?.s.instanceId ?? value.sub }); }}><option value="">{positions.length ? 'Choose part position' : 'No active positions here'}</option>{positions.map((p) => <option key={p.id} value={p.id}>{p.displayName}</option>)}</select></Field> : null}
+              <Field label="Main mechanism" id="jf-main" error={value.level === 'main' ? error : null}><SearchableSelect value={value.main} onChange={(e) => onChange({ ...value, main: e.target.value, sub: '', part: '' })}><option value="">Choose main mechanism</option>{allMains.map((m) => <option key={m.instanceId} value={m.instanceId}>{m.code}  {m.name}</option>)}</SearchableSelect></Field>
+              {value.level === 'sub' || value.level === 'part' ? <Field label="Submechanism" id="jf-sub" error={value.level === 'sub' ? error : null}><SearchableSelect value={value.sub} onChange={(e) => { const x = findSub(e.target.value); onChange({ ...value, sub: e.target.value, main: x?.m.instanceId ?? value.main, part: '' }); }}><option value="">Choose submechanism</option>{subs.map((s) => <option key={s.instanceId} value={s.instanceId}>{s.code}  {s.name}</option>)}</SearchableSelect></Field> : null}
+              {value.level === 'part' ? <Field label="Part position" id="jf-part" error={error} hint="Only confirmed (active) positions are offered. Draft positions cannot be targeted."><SearchableSelect value={value.part} onChange={(e) => { const x = findPos(e.target.value); onChange({ ...value, part: e.target.value, main: x?.m.instanceId ?? value.main, sub: x?.s.instanceId ?? value.sub }); }}><option value="">{positions.length ? 'Choose part position' : 'No active positions here'}</option>{positions.map((p) => <option key={p.id} value={p.id}>{p.displayName}</option>)}</SearchableSelect></Field> : null}
             </div>
           )}
       </div>
@@ -127,14 +129,14 @@ export function JobFormDialog({ job, equipmentId = '', typeCode = '', prefill, o
       {editing ? <Notice tone="info"><p>Editing {job!.number}. Equipment scope, number and creator cannot change.</p></Notice> : null}
       <div className="grid-2">
         <Field label="EQ type *" id="jf-type">{editing ? <select disabled><option>{type}</option></select> : (
-          <select value={type} onChange={(e) => { setF({ ...f, type: e.target.value, equipmentId: '' }); setTarget(NO_TARGET); setErrors({}); }}><option value="">Choose EQ type</option>{types.map((t) => <option key={t} value={t}>{t}</option>)}</select>
+          <SearchableSelect value={type} onChange={(e) => { setF({ ...f, type: e.target.value, equipmentId: '' }); setTarget(NO_TARGET); setErrors({}); }}><option value="">Choose EQ type</option>{types.map((t) => <option key={t} value={t}>{t}</option>)}</SearchableSelect>
         )}</Field>
         <Field label="Equipment *" id="jf-equipment" error={errors.equipmentId}>{editing ? <select disabled><option>{job!.equipment ? job!.equipment.code : `All ${job!.equipmentTypeCode} equipment`}</option></select> : (
-          <select value={f.equipmentId} onChange={(e) => { const picked = items.find((x) => x.id === e.target.value); setF({ ...f, equipmentId: e.target.value, type: picked?.type ?? type }); setTarget(NO_TARGET); setErrors({}); }}>
+          <SearchableSelect value={f.equipmentId} onChange={(e) => { const picked = items.find((x) => x.id === e.target.value); setF({ ...f, equipmentId: e.target.value, type: picked?.type ?? type }); setTarget(NO_TARGET); setErrors({}); }}>
             <option value="">Choose equipment</option>
             {type ? <option value="all">All {type} equipment</option> : null}
             {eqOptions.map((x) => <option key={x.id} value={x.id}>{x.code}{x.model ? '' : ' (no verified model)'}</option>)}
-          </select>
+          </SearchableSelect>
         )}</Field>
       </div>
       <fieldset aria-describedby={errors.kind ? 'jf-kind-err' : undefined}><legend>Kind *</legend><div className="row">
@@ -203,8 +205,8 @@ function LineEditor({ job, line, index, onChange, onRemove, taken }: { job: JobD
     <fieldset className="line-card work-line">
       <legend>Replacement line {index + 1}</legend>
       <div className="grid-2">
-        {job.members ? <Field label="Equipment"><select value={line.equipmentId} onChange={(e) => onChange({ ...line, equipmentId: e.target.value, positionId: '' })}><option value="">Choose</option>{job.members.map((m) => <option key={m.id} value={m.id}>{m.code}</option>)}</select></Field> : null}
-        <Field label="Main-part position"><select value={line.positionId} onChange={(e) => choose(e.target.value)}><option value="">Choose the specific position</option>{options.filter((o) => o.id === line.positionId || !taken.includes(o.id)).map((o) => <option key={o.id} value={o.id}>{o.path} · {o.displayName}{o.isMajorSparePart ? ' (major spare part)' : ''}</option>)}</select></Field>
+        {job.members ? <Field label="Equipment"><SearchableSelect value={line.equipmentId} onChange={(e) => onChange({ ...line, equipmentId: e.target.value, positionId: '' })}><option value="">Choose</option>{job.members.map((m) => <option key={m.id} value={m.id}>{m.code}</option>)}</SearchableSelect></Field> : null}
+        <Field label="Main-part position"><SearchableSelect value={line.positionId} onChange={(e) => choose(e.target.value)}><option value="">Choose the specific position</option>{options.filter((o) => o.id === line.positionId || !taken.includes(o.id)).map((o) => <option key={o.id} value={o.id}>{o.path} · {o.displayName}{o.isMajorSparePart ? ' (major spare part)' : ''}</option>)}</SearchableSelect></Field>
         <Field label="Replaced on"><input type="date" max={rights.today} value={line.replacedOn} onChange={(e) => onChange({ ...line, replacedOn: e.target.value })} /></Field>
       </div>
       {line.positionId ? (
@@ -214,7 +216,7 @@ function LineEditor({ job, line, index, onChange, onRemove, taken }: { job: JobD
             {position?.kind === 'quantityLot' ? <Field label="Mode"><select value={line.mode} onChange={(e) => onChange({ ...line, mode: e.target.value as 'full' | 'partial', expected: null })}><option value="full">Full (all open lots)</option><option value="partial">Partial (from one lot)</option></select></Field> : null}
             {line.mode === 'partial' ? (
               <>
-                <Field label="Lot removed from"><select value={line.expected ?? ''} onChange={(e) => onChange({ ...line, expected: e.target.value || null })}><option value="">Choose</option>{tracked.map((t) => <option key={t.id} value={t.id}>{t.itemDescription} ({t.remainingQuantity} {t.uom})</option>)}</select></Field>
+                <Field label="Lot removed from"><SearchableSelect value={line.expected ?? ''} onChange={(e) => onChange({ ...line, expected: e.target.value || null })}><option value="">Choose</option>{tracked.map((t) => <option key={t.id} value={t.id}>{t.itemDescription} ({t.remainingQuantity} {t.uom})</option>)}</SearchableSelect></Field>
                 <Field label={`Removed quantity (${line.uom})`}><input inputMode="decimal" value={line.removedQuantity} onChange={(e) => onChange({ ...line, removedQuantity: e.target.value })} /></Field>
               </>
             ) : null}
@@ -247,7 +249,7 @@ function LineEditor({ job, line, index, onChange, onRemove, taken }: { job: JobD
 
 function newLine(job: JobDetail, date: string): DraftLine {
   return {
-    key: crypto.randomUUID(), equipmentId: job.equipment?.id ?? '', positionId: '', mode: 'full', expected: null, removedQuantity: '', removedKnown: false, removedDescription: '',
+    key: newIdempotencyKey(), equipmentId: job.equipment?.id ?? '', positionId: '', mode: 'full', expected: null, removedQuantity: '', removedKnown: false, removedDescription: '',
     itemDescription: '', manufacturer: '', modelOrPartNumber: '', serialNumber: '', quantity: '1', uom: 'ea', replacedOn: date, note: '', conditionRemarks: '',
   };
 }
@@ -285,7 +287,7 @@ function ProgressForm({ job, complete, onClose }: { job: JobDetail; complete: bo
   const [note, setNote] = useState('');
   const committed = job.lines.filter((l) => l.state === 'committed');
   const [lines, setLines] = useState<DraftLine[]>(job.kind === 'replacement' && committed.length === 0 ? [newLine(job, rights.today)] : []);
-  const [key] = useState(() => crypto.randomUUID());
+  const [key] = useState(() => newIdempotencyKey());
   const completing = Number(percent) === 100;
   const progress = useWorkCommand((w, body: object) => w.command('POST', `/jobs/${job.id}/progress`, body), onClose);
   const finish = useWorkCommand((w, body: object) => w.command('POST', `/jobs/${job.id}/complete`, body, key), onClose);

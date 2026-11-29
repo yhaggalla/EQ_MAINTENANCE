@@ -1,3 +1,4 @@
+import { SearchableSelect } from '../ui/SearchableSelect';
 import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { EQ_JOBS_PARTS } from '../app/features';
@@ -42,10 +43,10 @@ export function JobsFilterBar({ type, equipmentId, q, placeholder, onChange, onC
     <form className="panel filters jobs-filters" role="search" aria-label="EQ Jobs filters" onSubmit={(e) => e.preventDefault()}>
       <Seg id="jobs-type-label" label="Type" value={type} options={[['', 'All'], ['QC', 'QC'], ['RTG', 'RTG'], ['ES', 'ES']]} onChange={(v) => onChange({ type: v, equipmentId: '' })} />
       <div className="field"><label htmlFor="flt-eq">Equipment</label>
-        <select id="flt-eq" value={equipmentId} onChange={(e) => onChange({ equipmentId: e.target.value })}>
+        <SearchableSelect id="flt-eq" value={equipmentId} onChange={(e) => onChange({ equipmentId: e.target.value })}>
           <option value="">All equipment</option>
           {(equipment.data?.items ?? []).map((x) => <option key={x.id} value={x.id}>{x.code}</option>)}
-        </select>
+        </SearchableSelect>
       </div>
       {fields}
       <div className="field grow"><label htmlFor="jq">Search</label><input id="jq" type="search" value={q} maxLength={100} placeholder={placeholder} autoComplete="off" onChange={(e) => onChange({ q: e.target.value })} /></div>

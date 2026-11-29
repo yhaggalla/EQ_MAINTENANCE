@@ -1,3 +1,4 @@
+import { SearchableSelect } from '../ui/SearchableSelect';
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { useQuery, type QueryKey } from '@tanstack/react-query';
@@ -44,10 +45,10 @@ export function EquipmentListPage() {
       {registering ? <RegisterEquipment types={types.data ?? []} onClose={() => setRegistering(false)} /> : null}
       <div className="admin-toolbar" role="search">
         <Field label="Type">
-          <select value={filter.type} onChange={(e) => setFilter({ ...filter, type: e.target.value })}>
+          <SearchableSelect value={filter.type} onChange={(e) => setFilter({ ...filter, type: e.target.value })}>
             <option value="">All types</option>
             {(types.data ?? []).map((t) => <option key={t.id} value={t.code}>{t.code}</option>)}
-          </select>
+          </SearchableSelect>
         </Field>
         <Field label="Lifecycle">
           <select value={filter.lifecycle} onChange={(e) => setFilter({ ...filter, lifecycle: e.target.value })}>
@@ -115,7 +116,7 @@ function AssociateDialog({ e, onClose, onDone }: { e: EquipmentRow; onClose: () 
     <Dialog title={`Verify model association - ${e.code}`} onClose={onClose} labelledBy="assoc-title"
       foot={<><button type="button" onClick={onClose}>Cancel</button><button type="button" className="primary" disabled={save.isPending || !chosen || !note.trim()} onClick={() => save.mutate({ version: e.version, equipmentModelId: chosen, note: note.trim() })}>{save.isPending ? 'Working...' : 'Verify association'}</button></>}>
       <p style={{ margin: 0 }}>{models.isPending ? 'Loading models…' : eligible.length ? `Available ${e.type.code} models: ${eligible.map((m) => m.code).join(', ')}.` : `No active ${e.type.code} model is available yet.`} A verified association lets an Admin instantiate the model template as draft positions for review; nothing becomes active automatically.</p>
-      <Field label="Model"><select value={chosen} onChange={(ev) => setModelId(ev.target.value)}><option value="">Choose a model</option>{eligible.map((m) => <option key={m.id} value={m.id}>{m.code}</option>)}</select></Field>
+      <Field label="Model"><SearchableSelect value={chosen} onChange={(ev) => setModelId(ev.target.value)}><option value="">Choose a model</option>{eligible.map((m) => <option key={m.id} value={m.id}>{m.code}</option>)}</SearchableSelect></Field>
       <Field label="Verification note (who confirmed, from what source)"><textarea rows={2} value={note} maxLength={500} onChange={(ev) => setNote(ev.target.value)} /></Field>
       <ProblemText error={save.error} />
     </Dialog>
@@ -155,10 +156,10 @@ function RegisterEquipment({ types, onClose }: { types: EquipmentType[]; onClose
         <Field label="Equipment code"><input required value={form.code} maxLength={32} onChange={(e) => setForm({ ...form, code: e.target.value })} /></Field>
         <Field label="Name (optional)"><input value={form.name} maxLength={200} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
         <Field label="Type">
-          <select required value={form.equipmentTypeId} onChange={(e) => setForm({ ...form, equipmentTypeId: e.target.value })}>
+          <SearchableSelect required value={form.equipmentTypeId} onChange={(e) => setForm({ ...form, equipmentTypeId: e.target.value })}>
             <option value="">Choose a type</option>
             {types.filter((t) => t.active).map((t) => <option key={t.id} value={t.id}>{t.code} - {t.name}</option>)}
-          </select>
+          </SearchableSelect>
         </Field>
         <Field label="Serial number (optional)"><input value={form.serialNumber} maxLength={100} onChange={(e) => setForm({ ...form, serialNumber: e.target.value })} /></Field>
         <Field label="Manufacturer (optional)"><input value={form.manufacturer} maxLength={200} onChange={(e) => setForm({ ...form, manufacturer: e.target.value })} /></Field>
@@ -233,10 +234,10 @@ export function EquipmentEditorPage({ editor }: { editor: 'positions' | 'binding
     <section className="admin-page" aria-labelledby="equipment-editor">
       <h1 id="equipment-editor">{editor === 'positions' ? 'Main-part positions' : 'Model bindings'}</h1>
       <Field label="Equipment">
-        <select value={selected?.id ?? ''} onChange={event => setParams({ equipment: event.target.value })}>
+        <SearchableSelect value={selected?.id ?? ''} onChange={event => setParams({ equipment: event.target.value })}>
           {!selected ? <option value="" disabled>Select equipment</option> : null}
           {choices.map(item => <option key={item.id} value={item.id}>{item.code}</option>)}
-        </select>
+        </SearchableSelect>
       </Field>
       {selected
         ? editor === 'positions' ? <PositionsPanel key={selected.id} e={selected} /> : <BindingPanel key={selected.id} e={selected} />
@@ -318,10 +319,10 @@ function Association({ e }: { e: EquipmentRow }) {
       </p>
       <div className="admin-grid">
         <Field label="Model">
-          <select value={modelId} onChange={(ev) => setModelId(ev.target.value)}>
+          <SearchableSelect value={modelId} onChange={(ev) => setModelId(ev.target.value)}>
             <option value="">Unassigned</option>
             {eligible.map((m) => <option key={m.id} value={m.id}>{m.code}</option>)}
-          </select>
+          </SearchableSelect>
         </Field>
         <Field label="Note (required)"><input value={note} maxLength={500} onChange={(ev) => setNote(ev.target.value)} /></Field>
       </div>
@@ -430,10 +431,10 @@ function PositionRow({ e, p, spareTypes }: { e: EquipmentRow; p: PositionView; s
       <td>
         {p.state === 'active' ? (
           <span className="reason-inline">
-            <select aria-label={`Spare-part type for ${p.semanticKey}`} value={spare.typeId} onChange={(ev) => setSpare({ ...spare, typeId: ev.target.value })}>
+            <SearchableSelect aria-label={`Spare-part type for ${p.semanticKey}`} value={spare.typeId} onChange={(ev) => setSpare({ ...spare, typeId: ev.target.value })}>
               <option value="">Not a major spare part</option>
               {spareTypes.filter((t) => t.active || t.id === p.sparePartTypeId).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-            </select>
+            </SearchableSelect>
             <input aria-label={`Expected life override in months for ${p.semanticKey}`} className="narrow" inputMode="numeric" placeholder="life (months)" value={spare.life} onChange={(ev) => setSpare({ ...spare, life: ev.target.value })} />
             <button type="button" className="btn btn-small" disabled={designate.isPending} onClick={() => designate.mutate({
               version: p.version, isMajorSparePart: spare.typeId !== '', sparePartTypeId: spare.typeId || null, expectedLifeMonthsOverride: spare.life ? Number(spare.life) : null,
@@ -464,10 +465,10 @@ function AddPosition({ e, structure }: { e: EquipmentRow; structure: Structure }
       <div className="admin-grid">
         <Field label="Name"><input required value={form.name} maxLength={200} onChange={(ev) => setForm({ ...form, name: ev.target.value })} /></Field>
         <Field label="Sub mechanism of this equipment">
-          <select required value={form.subInstanceId} onChange={(ev) => setForm({ ...form, subInstanceId: ev.target.value })}>
+          <SearchableSelect required value={form.subInstanceId} onChange={(ev) => setForm({ ...form, subInstanceId: ev.target.value })}>
             <option value="">Choose</option>
             {subs.map((s) => <option key={s.instanceId} value={s.instanceId}>{s.code} {s.name}</option>)}
-          </select>
+          </SearchableSelect>
         </Field>
         <Field label="Semantic key" hint="Lowercase segments joined by '.', for example hoist.drive.motor.c. Frozen once confirmed."><input required value={form.semanticKey} maxLength={128} onChange={(ev) => setForm({ ...form, semanticKey: ev.target.value })} /></Field>
         <Field label="Kind">

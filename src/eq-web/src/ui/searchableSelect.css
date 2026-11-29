@@ -1,0 +1,9 @@
+.searchable-select { display: block; position: relative; min-width: 0; }
+.searchable-select > input[role="combobox"] { width: 100%; padding-inline-end: 1.9rem; }
+.searchable-select-arrow { position: absolute; inset-inline-end: .7rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.searchable-select-popup { position: absolute; z-index: 12; inset-inline: 0; top: 100%; max-height: 14rem; overflow: auto; background: #fff; color: var(--navy-900, #142e42); border: 1px solid #829dae; border-radius: .3rem; box-shadow: 0 4px 10px #091d2e25; }
+.searchable-select [role="option"], .searchable-select-empty { display: block; padding: .45rem .65rem; overflow-wrap: anywhere; }
+.searchable-select [role="option"] { cursor: pointer; }
+.searchable-select [role="option"][aria-disabled="true"] { opacity: .65; cursor: default; }
+.searchable-select [role="option"][aria-selected="true"] { font-weight: 700; }
+.searchable-select [role="option"][data-active], .searchable-select [role="option"]:not([aria-disabled]):hover { background: var(--blue-50, #e9f3fa); }

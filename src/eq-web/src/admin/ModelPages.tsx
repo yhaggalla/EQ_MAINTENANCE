@@ -1,3 +1,4 @@
+import { SearchableSelect } from '../ui/SearchableSelect';
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, NavLink, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -82,9 +83,9 @@ function AddModel({ types }: { types: EquipmentType[] }) {
       <Field label="New model code"><input value={form.code} maxLength={32} onChange={(e) => setForm({ ...form, code: e.target.value })} /></Field>
       <Field label="Name"><input value={form.name} maxLength={200} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
       <Field label="Type">
-        <select value={form.equipmentTypeId} onChange={(e) => setForm({ ...form, equipmentTypeId: e.target.value })}>
+        <SearchableSelect value={form.equipmentTypeId} onChange={(e) => setForm({ ...form, equipmentTypeId: e.target.value })}>
           <option value="">Choose</option>{types.filter((t) => t.active).map((t) => <option key={t.id} value={t.id}>{t.code}</option>)}
-        </select>
+        </SearchableSelect>
       </Field>
       <button type="submit" className="btn" disabled={add.isPending || !form.code || !form.name}>Add model (draft)</button>
       <ProblemText error={add.error} />
@@ -202,9 +203,9 @@ function TemplateRow({ t, modelId, listKey, selectable, checked, onCheck, spareT
       <td><Pill tone={t.applicability === 'applicable' ? 'ok' : t.applicability === 'notApplicable' ? 'danger' : 'warn'}>{t.applicability}</Pill></td>
       <td>{t.status}{t.instantiatedPositions ? <div className="muted small">{t.instantiatedPositions} positions</div> : null}</td>
       <td>
-        <select aria-label={`Template spare-part type for ${t.semanticKey}`} value={t.sparePartTypeId ?? ''} disabled={spare.isPending} onChange={(e) => spare.mutate(e.target.value || null)}>
+        <SearchableSelect aria-label={`Template spare-part type for ${t.semanticKey}`} value={t.sparePartTypeId ?? ''} disabled={spare.isPending} onChange={(e) => spare.mutate(e.target.value || null)}>
           <option value="">-</option>{spareTypes.filter((s) => s.active || s.id === t.sparePartTypeId).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select>
+        </SearchableSelect>
       </td>
       <td>{t.status !== 'deactivated' ? <ReasonAction label="Deactivate" onSubmit={(r) => deactivate.mutate(r)} /> : null}{deactivate.error || spare.error ? <ProblemText error={deactivate.error ?? spare.error} /> : null}</td>
     </tr>
@@ -326,10 +327,10 @@ function ParameterRow({ p, modelId, listKey }: { p: ParameterItem; modelId: stri
         {p.history.length ? <div className="muted">{p.history.length} superseded value(s) kept</div> : null}
         {!open ? <button type="button" className="btn btn-small" onClick={() => setOpen(true)}>{p.conflict ? 'Resolve with a reason' : 'Set model value'}</button> : (
           <form onSubmit={submit} className="admin-inline-form">
-            <select aria-label={`Observation for ${p.code}`} value={form.observationId} onChange={(e) => setForm({ ...form, observationId: e.target.value })}>
+            <SearchableSelect aria-label={`Observation for ${p.code}`} value={form.observationId} onChange={(e) => setForm({ ...form, observationId: e.target.value })}>
               <option value="">Enter a value</option>
               {p.observations.map((o) => <option key={o.id} value={o.id}>{valueText(o.value, o.unit)} ({o.drawingNumber})</option>)}
-            </select>
+            </SearchableSelect>
             {form.observationId === '' ? <input aria-label={`Value for ${p.code}`} value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} /> : null}
             <input aria-label={`Reason for ${p.code}`} value={form.reason} maxLength={500} placeholder="Reason (required)" onChange={(e) => setForm({ ...form, reason: e.target.value })} />
             <button type="submit" className="btn btn-small btn-primary" disabled={resolve.isPending || !form.reason.trim()}>Save</button>

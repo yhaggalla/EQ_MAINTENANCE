@@ -11,10 +11,10 @@ import { StatusDialog } from '../jobs/StatusPart';
 import type { SparePartRow, TargetLevel } from '../jobs/types';
 import { Icon, Notice, StatusBadge, fmtInstant } from '../ui/u1';
 import { ModelAreaPending, useReducedMotion } from './common';
-import { CurrentPanel, SpareFlags, currentJobSelection, currentJobTarget, type CurrentJob } from './CurrentPanel';
+import { CurrentPanel, SpareFlags, WorkbookReferenceNote, currentJobSelection, currentJobTarget, type CurrentJob } from './CurrentPanel';
 import type { CurrentState, EquipmentData, Hierarchy, Selection, TreeMain, TreePosition, TreeSub, WorkbookGroup } from './types';
 import { MechanismTree, WorkbookFilter } from './WorkbookTree';
-import { workbookItems, workbookPath } from './workbook';
+import { isWorkbookSelection, workbookItems, workbookPath } from './workbook';
 
 // Fleet and other pages never download the QC viewer or start WebGL (VIS10).
 const QcView = lazy(() => import('../qc/QcView').then(m => ({ default: m.QcView })));
@@ -39,6 +39,12 @@ function EquipmentHistory({ row, onClose, onEmpty }: { row: SparePartRow; onClos
 export function selectionFromUrl(params: URLSearchParams, hierarchy?: Hierarchy): Selection {
   const mains = hierarchy?.mains ?? [];
   const subs = mains.flatMap(main => main.subs);
+  const itemKey = params.get('item');
+  if (itemKey) {
+    const item = hierarchy?.workbook?.flatMap(workbookItems).find(row => row.key === itemKey);
+    if (item?.positionId) return { scope: 'part', targetId: item.positionId };
+    if (item || !hierarchy) return { scope: 'item', targetId: itemKey };
+  }
   const part = params.get('part');
   if (part) {
     const position = subs.flatMap(sub => sub.positions).find(p => p.id === part || p.semanticKey === part);
@@ -156,7 +162,8 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const selection = selectionFromUrl(params, tree.data);
   // U2-C13 (D-412): the right card's list scope. A click inside the card selects in 3D but keeps the list (`card`); otherwise the list is
   // the selection (tree, 3D pick, label, breadcrumb, Reset and links from other pages narrow it as before).
-  const held = cardScopeFromUrl(params, tree.data);
+  const referenceSelected = selection.scope === 'item';
+  const held = referenceSelected ? null : cardScopeFromUrl(params, tree.data);
   const list = held && !(held.scope === selection.scope && held.targetId === selection.targetId) ? held : selection;
   const holding = list !== selection;
   const searchKey = `${list.scope}|${list.targetId ?? ''}|${tab}`;
@@ -166,7 +173,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const current = useQuery({
     queryKey: [...WORK_KEY, 'current', equipmentId, list.scope, list.targetId, tab],
     queryFn: ({ signal }) => work!.get<CurrentState>(`/equipment/${equipmentId}/current-state/${tab}${scopeQuery}`, signal),
-    enabled: !!work && (!params.has('card') || !!tree.data) && (!list.targetId || !!tree.data || /^[0-9a-f-]{36}$/i.test(list.targetId)),
+    enabled: !!work && !referenceSelected && (!params.has('card') || !!tree.data) && (!list.targetId || !!tree.data || /^[0-9a-f-]{36}$/i.test(list.targetId)),
     retry: false, refetchInterval: interval,
   });
   const canJobs = session.access.features.includes('eq.jobs.view');
@@ -189,7 +196,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   };
   const select: Select = (scope, targetId, patch = {}) => {
     const next = new URLSearchParams(params);
-    for (const key of ['main', 'sub', 'part', 'grp', 'container', 'panel', 'focus', 'card']) next.delete(key);
+    for (const key of ['main', 'sub', 'part', 'grp', 'item', 'container', 'panel', 'focus', 'card']) next.delete(key);
     if (scope !== 'equipment' && targetId) next.set(scope === 'group' ? 'grp' : scope, targetId);
     updateParams(next, patch);
   };
@@ -229,19 +236,19 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const workbook = tree.data?.workbook;
   const groupPath = workbook ? workbookPath(workbook, selection) : [];
   const group = groupPath.at(-1);
-  const partName = group?.items.find(item => item.positionId === selection.targetId)?.name ?? path?.p?.displayName;
+  const partName = group?.items.find(item => isWorkbookSelection(item, selection))?.name ?? path?.p?.displayName;
   const listPath = holding ? componentPath(tree.data, list) : path;
   const listGroup = holding ? (workbook ? workbookPath(workbook, list) : []).at(-1) : group;
   const listPartName = holding ? listGroup?.items.find(item => item.positionId === list.targetId)?.name ?? listPath?.p?.displayName : partName;
   const writer = canWrite && e.lifecycle === 'active';
-  const jobScope = list.scope === 'group' ? 'equipment' : list.scope;
+  const jobScope = list.scope === 'group' || list.scope === 'item' ? 'equipment' : list.scope;
   const hasViewer = (e.type === 'QC' || e.type === 'RTG') && e.scene.available;
   // U2-C07 (D-400): only a bound RTG has the Flat view; the QC keeps U1-C89 (a saved Flat link opens 3D).
   const flat = e.type === 'RTG' && hasViewer && params.get('view') === 'flat';
   const cardSelects = hasViewer && webgl;
   const managementOnly = session.roles.length > 0 && session.roles.every((r) => r === 'eq-maintenance:management');
   const scopeTitle = list.scope === 'equipment' ? e.code : (listPartName ?? listGroup?.name ?? (list.scope === 'sub' ? `${listPath?.s?.code ?? ''} ${listPath?.s?.name ?? ''}` : `${listPath?.m.code ?? ''} ${listPath?.m.name ?? ''}`).trim()) || e.code;
-  const eyebrow = list.scope === 'part' ? 'Part position' : list.scope === 'group' ? 'Assembly' : list.scope === 'sub' ? 'Submechanism' : list.scope === 'main' ? 'Main mechanism' : params.get('container') ? 'Physical area' : 'Equipment';
+  const eyebrow = list.scope === 'item' ? 'Workbook reference' : list.scope === 'part' ? 'Part position' : list.scope === 'group' ? 'Assembly' : list.scope === 'sub' ? 'Submechanism' : list.scope === 'main' ? 'Main mechanism' : params.get('container') ? 'Physical area' : 'Equipment';
   const statusItem = { equipment: { id: e.id, code: e.code, name: e.name, type: e.type }, status: { ...e.status, relatedJob: null, changedBy: null, source: 'manual' as const }, isolated: e.status.current === 'isolated' };
   const addJobPrefill: Target | null = listPath && jobScope !== 'equipment' ? { level: jobScope, main: listPath.m.instanceId, sub: jobScope !== 'main' ? listPath.s?.instanceId ?? '' : '', part: jobScope === 'part' ? listPath.p?.id ?? '' : '' } : null;
   const searchLabel = panel === 'spareParts' ? 'Search spare parts' : panel === 'technical' ? 'Search technical data' : 'Search projects/special';
@@ -333,7 +340,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
           </ol></nav>
         </div>
       ) : null}
-      {detail.isError || current.isError || tree.isError ? <Notice tone="warn" role="status" icon="wifi-off"><p><strong>Showing the last good data. </strong>The latest refresh failed; status and work lists may be out of date. <button type="button" className="btn-sm" onClick={() => { void detail.refetch(); void tree.refetch(); void current.refetch(); }}>Try again</button></p></Notice> : null}
+      {detail.isError || current.isError || tree.isError ? <Notice tone="warn" role="status" icon="wifi-off"><p><strong>Showing the last good data. </strong>The latest refresh failed; status and work lists may be out of date. <button type="button" className="btn-sm" onClick={() => { void detail.refetch(); void tree.refetch(); if (!referenceSelected) void current.refetch(); }}>Try again</button></p></Notice> : null}
       <div className={`detail-grid equipment-workspace equipment-layout${treeOpen ? ' tree-expanded' : ''}`}>
         <div className="mechanism-rail">
           <div className="row between mechanism-controls">
@@ -364,7 +371,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
           <div className="sp-head">
             <div className={`scope-context row between${list.scope === 'equipment' ? ' whole-equipment' : ''}`}><div><p className="eyebrow">{eyebrow}</p><h2>{scopeTitle}</h2></div>
               <button ref={detailsClose} type="button" className="btn-sm drawer-btns" aria-label="Close details" onClick={closeDetails}><Icon name="x" /></button></div>
-            <div className="tabs three current-tabs" role="tablist" aria-label="Current state of the selection">
+            {!referenceSelected ? <><div className="tabs three current-tabs" role="tablist" aria-label="Current state of the selection">
               {panelTabs.map(([value, label]) => (
                 <button key={value} type="button" role="tab" id={`tab-${value}`} aria-selected={panel === value} aria-controls="current-state" tabIndex={panel === value ? 0 : -1}
                   onKeyDown={(ev) => { const i = panelTabs.findIndex(([v]) => v === value); const j = ev.key === 'ArrowRight' ? (i + 1) % panelTabs.length : ev.key === 'ArrowLeft' ? (i + panelTabs.length - 1) % panelTabs.length : ev.key === 'Home' ? 0 : ev.key === 'End' ? panelTabs.length - 1 : -1; if (j >= 0) { ev.preventDefault(); setView({ panel: panelTabs[j]![0] }); setTimeout(() => document.getElementById(`tab-${panelTabs[j]![0]}`)?.focus(), 0); } }}
@@ -376,12 +383,12 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
               <div className="panel-search-field"><Icon name="search" /><input type="search" id="panel-search" aria-label={searchLabel} placeholder={`${searchLabel}…`} autoComplete="off" value={term}
                 onChange={(ev) => setTerm(ev.target.value)} onKeyDown={(ev) => { if (ev.key === 'Escape' && term) { ev.preventDefault(); ev.stopPropagation(); setTerm(''); } }} /></div>
               {term ? <button type="button" className="panel-search-clear" aria-label={`Clear ${panelLabel} search`} onClick={() => setTerm('')}><Icon name="x" /></button> : null}
-            </div>
+            </div></> : null}
           </div>
-          <div className="sp-body" id="current-state" role="tabpanel" aria-labelledby={`tab-${panel}`}>
+          {referenceSelected ? <WorkbookReferenceNote /> : <><div className="sp-body" id="current-state" role="tabpanel" aria-labelledby={`tab-${panel}`}>
             {current.isError && !valid ? <ErrorState error={current.error} onRetry={() => void current.refetch()} />
               : valid ? <CurrentPanel key={`${list.scope}:${list.targetId}:${tab}`} resetSignal={treeReset} data={data} term={term} canJobs={canJobs} canWrite={writer} managementOnly={managementOnly} today={session.businessDate}
-                jobsLink={(tab) => tab === 'spare-parts' ? sparePartsLink(equipmentId, selection.scope === 'group' ? 'equipment' : selection.scope, selection.targetId) : historyLink(equipmentId, jobScope === 'equipment' ? undefined : jobScope, list.targetId)} partJobsLink={(id) => historyLink(equipmentId, 'part', id)} refreshMs={interval}
+                jobsLink={(tab) => tab === 'spare-parts' ? sparePartsLink(equipmentId, selection.scope === 'group' || selection.scope === 'item' ? 'equipment' : selection.scope, selection.targetId) : historyLink(equipmentId, jobScope === 'equipment' ? undefined : jobScope, list.targetId)} partJobsLink={(id) => historyLink(equipmentId, 'part', id)} refreshMs={interval}
                 onAddJob={writer && canJobs && jobScope !== 'equipment' ? () => setDialog('jobHere') : null}
                 onSelectPart={cardSelects ? (id) => selectFromCard({ scope: 'part', targetId: id }) : undefined}
                 onSelectJob={cardSelects ? selectFromCard : undefined} jobSelection={jobSelection} picked={holding ? selection : null}
@@ -394,7 +401,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
                 onOpenSpare={(row) => setSpareHistory(previous => previous ? historyFor(row) : null)} historyOpen={historyRow?.position.id ?? null} jobTarget={jobTarget} />
               : <LoadingState label="Loading current selection" />}
           </div>
-          <p className="current-state-note small muted">Current record updated {fmtInstant(e.lastActivityUtc)} (Asia/Colombo). Work history is available in Jobs.</p>
+          <p className="current-state-note small muted">Current record updated {fmtInstant(e.lastActivityUtc)} (Asia/Colombo). Work history is available in Jobs.</p></>}
         </aside>
       </div>
       {dialog === 'status' ? <StatusDialog item={statusItem} onClose={() => { setDialog(null); void detail.refetch(); }} /> : null}

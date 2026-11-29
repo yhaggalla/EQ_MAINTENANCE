@@ -1,3 +1,4 @@
+import { SearchableSelect } from '../ui/SearchableSelect';
 import { useState } from 'react';
 import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { Link, useNavigate, useSearchParams } from 'react-router';
@@ -49,7 +50,7 @@ export function FacJobsPage() {
   const activeFilters = (['status', 'discipline', 'type', 'mode', 'pic', 'frequency', 'kind', 'state', 'q', 'flag'] as const).filter((k) => f[k]).length;
   const wide = typeof window !== 'undefined' && (window.matchMedia?.('(min-width: 768px)').matches ?? true);
   const sel = (id: string, label: string, key: FilterKey, options: Array<[string, string]>, any: string) => (
-    <div className="field"><label htmlFor={id}>{label}</label><select id={id} value={f[key]} onChange={(e) => set({ [key]: e.target.value })}><option value="">{any}</option>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
+    <div className="field"><label htmlFor={id}>{label}</label><SearchableSelect id={id} value={f[key]} onChange={(e) => set({ [key]: e.target.value })}><option value="">{any}</option>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</SearchableSelect></div>
   );
 
   return (
@@ -238,10 +239,10 @@ export function AddFacJob({ onClose }: { onClose: () => void }) {
     <Dialog title={rights.master ? 'Add FAC job' : 'Add one-time job'} onClose={onClose} labelledBy="add-fac-title"
       foot={<><button type="button" onClick={onClose}>Cancel</button><button type="button" className="primary" disabled={create.isPending || uploading || !form.disciplineCode || !form.typeCode || !form.name.trim() || !form.frequencyCode} onClick={submit}>{create.isPending ? 'Working...' : 'Save job'}</button></>}>
       <div className="grid-2">
-        <Field label="Discipline *"><select value={form.disciplineCode} onChange={s('disciplineCode')} required><option value="">Choose</option>{(lists.data?.disciplines ?? []).map((d) => <option key={d.code} value={d.code}>{d.name}</option>)}</select></Field>
-        <Field label="Type *"><select value={form.typeCode} onChange={s('typeCode')} required><option value="">Choose</option>{(lists.data?.types ?? []).map((t) => <option key={t.code} value={t.code}>{t.name}</option>)}</select></Field>
+        <Field label="Discipline *"><SearchableSelect value={form.disciplineCode} onChange={s('disciplineCode')} required><option value="">Choose</option>{(lists.data?.disciplines ?? []).map((d) => <option key={d.code} value={d.code}>{d.name}</option>)}</SearchableSelect></Field>
+        <Field label="Type *"><SearchableSelect value={form.typeCode} onChange={s('typeCode')} required><option value="">Choose</option>{(lists.data?.types ?? []).map((t) => <option key={t.code} value={t.code}>{t.name}</option>)}</SearchableSelect></Field>
         <Field label="Job name *"><input value={form.name} maxLength={200} onChange={s('name')} required /></Field>
-        <Field label="Frequency *"><select value={form.frequencyCode} onChange={s('frequencyCode')} required><option value="">Choose</option>{(lists.data?.frequencies ?? []).map((x) => <option key={x.code} value={x.code}>{x.label}</option>)}</select></Field>
+        <Field label="Frequency *"><SearchableSelect value={form.frequencyCode} onChange={s('frequencyCode')} required><option value="">Choose</option>{(lists.data?.frequencies ?? []).map((x) => <option key={x.code} value={x.code}>{x.label}</option>)}</SearchableSelect></Field>
         <Field label="Quantity" hint="Units covered in one cycle"><input type="number" inputMode="numeric" min={1} value={form.quantity} onChange={s('quantity')} required /></Field>
         <Field label="Job kind">
           <select value={form.kind} onChange={s('kind')} disabled={!rights.master}>
@@ -249,7 +250,7 @@ export function AddFacJob({ onClose }: { onClose: () => void }) {
           </select>
         </Field>
         <Field label="PIC (optional)">
-          <select value={form.pic} onChange={s('pic')}><option value="">None</option>{(lists.data?.picUsers ?? []).map((u) => <option key={u.profileId} value={u.profileId}>{u.displayName}</option>)}<option value="typed">Type a name…</option></select>
+          <SearchableSelect value={form.pic} onChange={s('pic')}><option value="">None</option>{(lists.data?.picUsers ?? []).map((u) => <option key={u.profileId} value={u.profileId}>{u.displayName}</option>)}<option value="typed">Type a name…</option></SearchableSelect>
         </Field>
         {form.pic === 'typed' ? <Field label="PIC name"><input value={form.picName} maxLength={200} onChange={s('picName')} /></Field> : null}
         <Field label="In-house / Outsource (optional)"><select value={form.mode} onChange={s('mode')}><option value="">Not set</option><option value="inHouse">In-house</option><option value="outsource">Outsource</option></select></Field>
@@ -281,13 +282,13 @@ export function EditFacJobDialog({ job, onClose }: { job: FacJob; onClose: () =>
     <Dialog title={`Edit job - ${job.name}`} onClose={onClose} labelledBy={`edit-fac-${job.id}`}
       foot={<><button type="button" onClick={onClose}>Cancel</button><button type="button" className="primary" disabled={save.isPending || !form.name.trim()} onClick={submit}>{save.isPending ? 'Working...' : 'Save changes'}</button></>}>
       <div className="grid-2">
-        <Field label="Discipline"><select value={form.disciplineCode} onChange={s('disciplineCode')}>{(lists.data?.disciplines ?? []).map((d) => <option key={d.code} value={d.code}>{d.name}</option>)}</select></Field>
-        <Field label="Type"><select value={form.typeCode} onChange={s('typeCode')}>{(lists.data?.types ?? []).map((t) => <option key={t.code} value={t.code}>{t.name}</option>)}</select></Field>
+        <Field label="Discipline"><SearchableSelect value={form.disciplineCode} onChange={s('disciplineCode')}>{(lists.data?.disciplines ?? []).map((d) => <option key={d.code} value={d.code}>{d.name}</option>)}</SearchableSelect></Field>
+        <Field label="Type"><SearchableSelect value={form.typeCode} onChange={s('typeCode')}>{(lists.data?.types ?? []).map((t) => <option key={t.code} value={t.code}>{t.name}</option>)}</SearchableSelect></Field>
         <Field label="Job name"><input value={form.name} maxLength={200} onChange={s('name')} required /></Field>
-        <Field label="Frequency" hint="Applies to cycles opened afterwards"><select value={form.frequencyCode} onChange={s('frequencyCode')}><option value="">Not set</option>{(lists.data?.frequencies ?? []).map((x) => <option key={x.code} value={x.code}>{x.label}</option>)}</select></Field>
+        <Field label="Frequency" hint="Applies to cycles opened afterwards"><SearchableSelect value={form.frequencyCode} onChange={s('frequencyCode')}><option value="">Not set</option>{(lists.data?.frequencies ?? []).map((x) => <option key={x.code} value={x.code}>{x.label}</option>)}</SearchableSelect></Field>
         <Field label="Quantity"><input type="number" min={1} value={form.quantity} onChange={s('quantity')} /></Field>
         <Field label="Job kind" hint={job.kind === 'recurring' ? 'Changes only before any progress. Changing to one time requires approval.' : 'Changes only before any progress'}><select value={form.kind} onChange={s('kind')} disabled={!rights.master || job.hasProgress}><option value="recurring">Recurring</option><option value="oneTime">One time</option><option value="continuous">Continuous</option></select></Field>
-        <Field label="PIC"><select value={form.pic} onChange={s('pic')}><option value="">None</option>{(lists.data?.picUsers ?? []).map((u) => <option key={u.profileId} value={u.profileId}>{u.displayName}</option>)}<option value="typed">Typed name…</option></select></Field>
+        <Field label="PIC"><SearchableSelect value={form.pic} onChange={s('pic')}><option value="">None</option>{(lists.data?.picUsers ?? []).map((u) => <option key={u.profileId} value={u.profileId}>{u.displayName}</option>)}<option value="typed">Typed name…</option></SearchableSelect></Field>
         {form.pic === 'typed' ? <Field label="PIC name"><input value={form.picName} maxLength={200} onChange={s('picName')} /></Field> : null}
         <Field label="In-house / Outsource"><select value={form.mode} onChange={s('mode')}><option value="">Not set</option><option value="inHouse">In-house</option><option value="outsource">Outsource</option></select></Field>
         <Field label="Opening last done date" hint="Editable until the first completion in the app. Moving the due date later requires approval."><input type="date" value={form.lastDoneOn} max={rights.today} onChange={s('lastDoneOn')} disabled={!job.canEditLastDoneOn} /></Field>

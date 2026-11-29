@@ -8,7 +8,8 @@ import type { SparePartRow } from '../jobs/types';
 import { ModelAreaPending, ModelLoading, useReducedMotion } from '../fleet/common';
 import { Icon } from '../ui/u1';
 import type { EquipmentData, Hierarchy, Selection } from '../fleet/types';
-import { workbookPath } from '../fleet/workbook';
+import { isWorkbookSelection, workbookPath } from '../fleet/workbook';
+import { SearchableSelect } from '../ui/SearchableSelect';
 import { QcViewer, sha256Hex, webglAvailable, SPARE_TINTS, type LabelCandidate, type SpareTintFlag } from './viewerCore';
 import {
   SceneVersionMismatch, buildIndex, checkManifest, containerContents, isDescendant, keysForSelection, labelCandidates, representation, resolvePick, workMarkers,
@@ -154,6 +155,7 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
           // A label of internals hidden in Overall reveals them in Technical mode.
           const extra = m === 'overall' && viewerRef.current && !viewerRef.current.boundsOf(c.keys) ? { mode: 'technical' } : undefined;
           if (c.next.part) select('part', c.next.part, extra);
+          else if (c.next.item) select('item', c.next.item, extra);
           else if (c.next.grp) select('group', c.next.grp, extra);
           else if (c.next.sub) select('sub', c.next.sub, extra);
           else if (c.next.main) select('main', c.next.main, extra);
@@ -197,7 +199,8 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
   const containerKey = container && containers.some((n) => n.key === 'container.' + container) ? 'container.' + container : null;
   const workbook = hierarchy?.workbook;
   const branch = workbook ? workbookPath(workbook, selection).at(-1) : undefined;
-  const workbookPart = selection.scope === 'part' ? branch?.items.find(item => item.positionId === selection.targetId) : undefined;
+  const workbookPart = branch?.items.find(item => isWorkbookSelection(item, selection));
+  const revealSelection = focusPart || selection.scope === 'item';
   const { spareFlags, spareTags } = useMemo(() => {
     const flags = new Map<string, SpareTintFlag>(); const tags: SpareTag[] = [];
     for (const row of spareRows ?? []) {
@@ -223,20 +226,20 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
     if (v.isolate !== isoKey) v.setIsolate(isoKey);
     const quay = v.objByKey.get('gantry.quay.reference'); if (quay) quay.visible = false;
     setSparesColoured(v.setSelection(keys, { container: containerKey, focus: false, spareFlags }) === true);
-    const sig = JSON.stringify([equipment.id, selection.scope, selection.targetId, containerKey, mode, flat, isoKey, keys, focusPart]);
+    const sig = JSON.stringify([equipment.id, selection.scope, selection.targetId, containerKey, mode, flat, isoKey, keys, revealSelection]);
     let message = '';
     if (sig !== signature.current) {
       signature.current = sig;
       // A newer selection cancels any running transition inside fitKeys/resetView.
       if (containerKey || keys.length) {
         // An opened spare outside the isolated area leaves the isolation (Technical stays, as the area had it) and is then framed.
-        if (focusPart && isoKey && keys.length && keys.every((key) => !isDescendant(index, key, isoKey))) {
+        if (revealSelection && isoKey && keys.length && keys.every((key) => !isDescendant(index, key, isoKey))) {
           latest.current.onView({ area: null, mode: 'technical' }, { replace: true });
           return;
         }
         if (!v.fitKeys(containerKey ? [containerKey] : keys)) {
           message = 'hidden';
-          if ((selection.scope === 'group' || focusPart) && mode === 'overall' && !isoKey) latest.current.onView({ mode: 'technical' }, { replace: true });
+          if ((selection.scope === 'group' || revealSelection) && mode === 'overall' && !isoKey) latest.current.onView({ mode: 'technical' }, { replace: true });
         }
       }
       else if (selection.targetId) { v.cancelTransition(); message = 'unbound'; }
@@ -248,12 +251,12 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
     // The notice mirrors the imperative Three.js scene (an external system): set it after reading the viewer's bounds.
     setNotice(message === 'hidden' ? (mode === 'overall' ? 'hidden-overall' : 'hidden') : message === 'unbound' ? 'unbound' : '');
     const work = showWork ? workMarkers(index) : new Map<string, number>();
-    const useWorkbook = workbook && !isoKey && !containerKey
-      && (selection.scope === 'equipment' || selection.scope === 'group' || workbookPart);
+    const useWorkbook = workbook && !containerKey && (selection.scope === 'item'
+      || (!isoKey && (selection.scope === 'equipment' || selection.scope === 'group' || workbookPart)));
     v.setLabelCandidates(withSpareTags(useWorkbook
       ? workbookLabels(index, workbook, selection, excelOnly, labelMode, work)
       : labelCandidates(index, selection, { mode, labelMode, area: isoKey ? area : null, work, showWork }), spareTags, new Set(keys), labelMode));
-  }, [phase.kind, index, keys, selection, containerKey, mode, flat, focusPart, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, excelOnly, spareFlags, spareTags]);
+  }, [phase.kind, index, keys, selection, containerKey, mode, flat, revealSelection, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, excelOnly, spareFlags, spareTags]);
 
   // U2-C11 (D-410, restoring D-177): Reset clears the selection, area and isolation through the page (URL), restores Key parts and returns
   // to the whole-equipment home framing of the active representation. With nothing selected the URL does not change, so the camera is
@@ -295,10 +298,10 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
           <button type="button" aria-pressed={mode === 'technical'} onClick={() => onView({ mode: 'technical' })}>Technical</button>
         </div>
         <label className="qc-area"><span>Area</span>
-          <select aria-label="Isolate area" value={isoKey ? area ?? '' : ''} onChange={(e) => onSelect('equipment', null, { area: e.target.value || null, container: null, ...(e.target.value ? { mode: 'technical' } : {}) })}>
+          <SearchableSelect aria-label="Isolate area" value={isoKey ? area ?? '' : ''} onChange={(e) => onSelect('equipment', null, { area: e.target.value || null, container: null, ...(e.target.value ? { mode: 'technical' } : {}) })}>
             <option value="">Whole crane</option>
             {containers.map((n) => <option key={n.key} value={n.key.slice('container.'.length)}>{n.label}</option>)}
-          </select>
+          </SearchableSelect>
         </label>
       </div> : null}
       <div className="unified-qc-stage" ref={hostRef}>
@@ -309,7 +312,10 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
         {/* U2-C15 (D-417): manifest and model download/parse: the small centred indicator over the stage until the viewer is ready. */}
         {shownPhase.kind === 'loading' ? <ModelLoading /> : null}
         {shownPhase.kind === 'error' ? <p className="qc-notice qc-error" role="alert">{shownPhase.message}{shownPhase.retry ? <button type="button" className="btn btn-small" onClick={() => { void manifest.refetch(); setAttempt((n) => n + 1); }}>Retry viewer</button> : null}</p> : null}
-        {shownPhase.kind === 'ready' && notice ? <p className="qc-notice" role="status">{notice === 'hidden-overall' ? <>This selection is inside the crane and not visible in Overall mode. Its records remain available. <button type="button" className="btn btn-small" onClick={() => onView({ mode: 'technical' })}>Show in Technical mode</button></> : notice === 'hidden' ? 'This selection has no visible representation in this view (hidden or outside the isolated area). Its records remain available; use the tree.' : notice === 'unbound' ? 'This selection has no visual binding in this model. Its records remain available through the tree and the panel.' : notice}</p> : null}
+        {shownPhase.kind === 'ready' && notice ? <p className="qc-notice" role="status">{selection.scope === 'item' && notice === 'unbound' ? 'No 3D anchor is available for this workbook reference.'
+          : notice === 'hidden-overall' ? <>This selection is inside the crane and not visible in Overall mode. {selection.scope !== 'item' ? 'Its records remain available. ' : null}<button type="button" className="btn btn-small" onClick={() => onView({ mode: 'technical' })}>Show in Technical mode</button></>
+          : notice === 'hidden' ? (selection.scope === 'item' ? 'The workbook reference anchor is not visible in this view.' : 'This selection has no visible representation in this view (hidden or outside the isolated area). Its records remain available; use the tree.')
+          : notice === 'unbound' ? 'This selection has no visual binding in this model. Its records remain available through the tree and the panel.' : notice}</p> : null}
       </div>
       {webgl ? <div className="vp-tools">
         <div className="vp-display-tools">

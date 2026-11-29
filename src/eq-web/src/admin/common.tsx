@@ -1,10 +1,11 @@
-import { cloneElement, isValidElement, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { ApiError } from '../api/errors';
 import type { AdminClient } from '../api/dataSource';
 import { useDataSource } from '../app/DataSourceContext';
 import type { OperationalStatus } from './types';
 import { Icon, StatusBadge as U1StatusBadge } from '../ui/u1';
+import { SearchableSelect } from '../ui/SearchableSelect';
 
 export function useAdmin(): AdminClient | null {
   return useDataSource().admin ?? null;
@@ -22,7 +23,7 @@ export function colombo(utc: string | null | undefined): string {
 }
 
 /** Server problem rendered as text: title, field errors and the correlation reference. Never server internals. */
-export function ProblemText({ error }: { error: unknown }) {
+export function ProblemText({ error, fieldLabels = {}, fallback = 'The request failed.' }: { error: unknown; fieldLabels?: Record<string, string>; fallback?: string }) {
   if (!error) return null;
   const api = error instanceof ApiError ? error : null;
   const fields = api ? Object.entries(api.fieldErrors) : [];
@@ -30,10 +31,11 @@ export function ProblemText({ error }: { error: unknown }) {
     <div className="notice error admin-problem" role="alert">
       <Icon name="alert" />
       <div>
-      <strong>{api ? api.message : 'The request failed.'}</strong>
+      <strong>{api ? api.message : fallback}</strong>
+      {!api && error instanceof Error && error.message ? <div className="muted">Details: {error.name}: {error.message}</div> : null}
       {api && api.code ? <span className="muted"> ({api.code})</span> : null}
       {fields.length > 0 ? (
-        <ul>{fields.map(([field, messages]) => <li key={field}><code>{field}</code>: {messages.join(' ')}</li>)}</ul>
+        <ul>{fields.map(([field, messages]) => <li key={field}>{fieldLabels[field] ?? <code>{field}</code>}: {messages.join(' ')}</li>)}</ul>
       ) : null}
       {api?.correlationId ? <div className="muted">Reference: <code>{api.correlationId}</code></div> : null}
       </div>
@@ -46,15 +48,19 @@ export function ProblemText({ error }: { error: unknown }) {
  * is marked aria-invalid and described by it; `id` gives the control an id that an error summary can link to.
  */
 export function Field({ label, children, hint, error, id }: { label: string; children: ReactNode; hint?: string; error?: string | null; id?: string }) {
-  const errId = id ? `${id}-err` : undefined;
-  const control = (id || error) && isValidElement(children)
-    ? cloneElement(children as ReactElement<Record<string, unknown>>, { ...(id ? { id } : {}), ...(error ? { 'aria-invalid': true, 'aria-describedby': errId } : {}) })
+  const labelId = useId();
+  const searchable = isValidElement(children) && children.type === SearchableSelect;
+  const errId = id ? `${id}-err` : `${labelId}-err`;
+  const hintId = searchable && hint ? `${labelId}-hint` : undefined;
+  const describedBy = [hintId, error ? errId : null].filter(Boolean).join(' ');
+  const control = (id || error || searchable) && isValidElement(children)
+    ? cloneElement(children as ReactElement<Record<string, unknown>>, { ...(id ? { id } : {}), ...(searchable ? { 'aria-labelledby': labelId } : {}), ...(error ? { 'aria-invalid': true } : {}), ...(describedBy ? { 'aria-describedby': describedBy } : {}) })
     : children;
   return (
     <label className="field admin-field">
-      <span className="label admin-label">{label}</span>
+      <span className="label admin-label" id={searchable ? labelId : undefined}>{label}</span>
       {control}
-      {hint ? <span className="hint admin-hint">{hint}</span> : null}
+      {hint ? <span className="hint admin-hint" id={hintId}>{hint}</span> : null}
       {error ? <span className="err" id={errId}><Icon name="alert" />{error}</span> : null}
     </label>
   );

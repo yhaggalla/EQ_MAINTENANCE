@@ -1,3 +1,4 @@
+import { SearchableSelect } from '../ui/SearchableSelect';
 import { useState } from 'react';
 import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { useQuery } from '@tanstack/react-query';
@@ -64,19 +65,19 @@ export function TechnicalPart() {
       ) : (
         <div className="stack technical-data">
           <div className="row between"><h2>Technical data</h2>{d!.models.length > 1 ? (
-            <div className="field"><label htmlFor="tech-model">Model family</label><select id="tech-model" value={d!.model.id} onChange={(e) => { const p = new URLSearchParams(params); p.set('model', e.target.value); setParams(p); }}>{d!.models.map((m) => <option key={m.id} value={m.id}>{m.code} · {m.name}</option>)}</select></div>
+            <div className="field"><label htmlFor="tech-model">Model family</label><SearchableSelect id="tech-model" value={d!.model.id} onChange={(e) => { const p = new URLSearchParams(params); p.set('model', e.target.value); setParams(p); }}>{d!.models.map((m) => <option key={m.id} value={m.id}>{m.code} · {m.name}</option>)}</SearchableSelect></div>
           ) : null}</div>
           <Notice tone="info"><p>These specifications apply to the {d!.model.code} model family. Recorded values appear alongside the source observations and earlier values stay in history.</p></Notice>
           <div className="row">
             <div className="field"><label htmlFor="tech-show">Show</label>
-              <select id="tech-show" value={show} onChange={(e) => setShow(e.target.value)}>
+              <SearchableSelect id="tech-show" value={show} onChange={(e) => setShow(e.target.value)}>
                 <option value="reference">Major and family parameters</option>
                 <option value="conflicts">Unresolved source conflicts</option>
                 <option value="recorded">Parameters with a recorded value</option>
                 <option value="admin">Admin-entered specifications</option>
                 <option value="all">All parameters ({d!.items.length})</option>
                 {d!.groups.length ? <optgroup label="Component groups">{d!.groups.map((g) => <option key={g.code} value={`group:${g.code}`}>{g.title}</option>)}</optgroup> : null}
-              </select>
+              </SearchableSelect>
             </div>
             <div className="field"><label htmlFor="tech-search">Search</label><input id="tech-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="off" /></div>
             <span className="small muted" role="status">{plural(shown.length, 'parameter')}</span>

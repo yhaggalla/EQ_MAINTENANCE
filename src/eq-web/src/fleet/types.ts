@@ -9,8 +9,9 @@ export interface TreeMain { instanceId: string; code: string; name: string; open
 export interface WorkbookItem { key: string; name: string; positionId: string | null; excel: boolean; major: boolean; tag: string | null; workbookRow: number | null; anchorKey: string | null }
 export interface WorkbookGroup { id: string; name: string; groups: WorkbookGroup[]; items: WorkbookItem[] }
 export interface Hierarchy { equipmentId: string; mains: TreeMain[]; workbook?: WorkbookGroup[] | null }
-export interface Selection { scope: TargetLevel | 'group'; targetId: string | null }
+export interface Selection { scope: TargetLevel | 'group' | 'item'; targetId: string | null }
 export interface CurrentState extends Selection {
+  scope: Exclude<Selection['scope'], 'item'>;
   equipmentId: string; tab: string; rows?: SparePartRow[]; notMajorSparePart?: boolean;
   jobs?: Array<{ id: string; number: string; title: string; kind: string; workStatus: string; plannedOn: string | null; completedOn: string | null;
     equipmentTypeCode?: string | null; target?: { level: string; mainInstanceId: string | null; subInstanceId: string | null; partPositionId: string | null } }>;

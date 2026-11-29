@@ -19,7 +19,7 @@ function workbookNodes(groups: WorkbookGroup[], search: string, excelOnly: boole
     const name = `${parent} ${group.name}`;
     const parts = group.items
       .filter(item => (!excelOnly || item.excel) && matchesSearch(search, name, item.name, item.key, item.tag, item.workbookRow))
-      .map((item): Node => ({ id: item.key, name: item.name, scope: 'part', targetId: item.positionId, workbook: item }));
+      .map((item): Node => ({ id: item.key, name: item.name, scope: item.positionId ? 'part' : 'item', targetId: item.positionId ?? item.key, workbook: item }));
     const children = [...workbookNodes(group.groups, search, excelOnly, name), ...parts];
     return children.length ? [{ id: group.id, name: group.name, scope: 'group', targetId: group.id, children }] : [];
   });
@@ -67,7 +67,6 @@ export function MechanismTree({ equipmentCode, hierarchy, selection, excelOnly, 
   const tabStop = visible.some(item => item.node.id === focused) ? focused : root.id;
 
   function select(node: Node) {
-    if (node.scope === 'part' && !node.targetId) return;
     if (node !== root && node.children?.length && !isOpen(node)) setBranch(node, true);
     onSelect(node.scope, node.targetId);
   }
@@ -106,12 +105,11 @@ export function MechanismTree({ equipmentCode, hierarchy, selection, excelOnly, 
   function render(node: Node, level: number) {
     const branch = !!node.children?.length;
     const open = branch && isOpen(node);
-    const reference = node.scope === 'part' && !node.targetId;
+    const reference = node.scope === 'item';
     const label = [node.code, node.name, reference ? 'Workbook reference' : null, node.workbook?.major ? 'Major' : null, node.workbook?.tag, node.jobs ? `${node.jobs} open jobs` : null].filter(Boolean).join(', ');
     return (
       <li key={node.id} role="treeitem" tabIndex={tabStop === node.id ? 0 : -1} aria-level={level} aria-label={label}
-        aria-expanded={branch ? open : undefined} aria-selected={reference ? undefined : current(node)}
-        aria-disabled={reference || undefined} data-node-id={node.id}
+        aria-expanded={branch ? open : undefined} aria-selected={current(node)} data-node-id={node.id}
         data-workbook-group={node.scope === 'group' ? node.id : undefined}
         data-workbook-item={node.workbook?.key} data-excel={node.workbook?.excel}
         data-position-id={node.scope === 'part' ? node.targetId ?? undefined : undefined}

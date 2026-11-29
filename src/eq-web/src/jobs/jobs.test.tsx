@@ -113,11 +113,14 @@ describe('EQ Jobs: Spare parts condition', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Add spare part' }));
     const dialog = within(await screen.findByRole('dialog', { name: 'Add spare part - QC01' }));
     const equipment = dialog.getByLabelText<HTMLSelectElement>('Equipment');
-    const positionField = dialog.getByLabelText<HTMLSelectElement>(/^Main-part position/);
-    const positionOptions = () => Array.from(positionField.options).filter(option => option.value && !option.disabled).map(option => option.value);
+    const positionField = dialog.getByRole<HTMLInputElement>('combobox', { name: 'Main-part position' });
+    const positionOptions = () => within(dialog.getByRole('listbox', { name: 'Main-part position' })).getAllByRole('option').filter(option => option.getAttribute('aria-disabled') !== 'true' && option.textContent?.includes(' · ')).map(option => option.textContent?.split(' · ').at(-1));
     expect(equipment.value).toBe('e1');
+    fireEvent.click(positionField);
     await waitFor(() => expect(positionOptions()).toEqual(options));
-    expect(positionField.value).toBe(part);
+    fireEvent.keyDown(positionField, { key: 'Escape' });
+    if (part) expect(positionField.value).toContain(part);
+    else expect(positionField.value).toBe('');
     if (!scope) {
       expect(dialog.queryByLabelText('Main mechanism')).toBeNull();
       expect(dialog.queryByLabelText('Submechanism')).toBeNull();
@@ -133,12 +136,47 @@ describe('EQ Jobs: Spare parts condition', () => {
     }
     fireEvent.change(subField, { target: { value: 's2' } });
     expect(positionField.value).toBe('');
+    fireEvent.click(positionField);
     expect(positionOptions()).toEqual(['p2']);
+    fireEvent.keyDown(positionField, { key: 'Escape' });
     fireEvent.change(mainField, { target: { value: 'm2' } });
     expect(subField.value).toBe('');
+    fireEvent.click(positionField);
     expect(positionOptions()).toEqual(['p3']);
-    fireEvent.change(positionField, { target: { value: 'p3' } });
-    expect(positionField.value).toBe('p3');
+    fireEvent.click(dialog.getByRole('option', { name: /p3$/ }));
+    expect(positionField.value).toMatch(/p3$/);
+  });
+
+  it('requires an installed-item description and maps rejected spare-add fields to readable messages', async () => {
+    const command = vi.fn(async () => ({})).mockRejectedValueOnce(new ApiError(422, 'validation_failed', 'One or more fields are invalid.', null, { serialNumber: ['Serial number is invalid.'] }));
+    const work = client({
+      '/spare-parts': { rows: [], dueSoonDays: 90, businessDate: '2026-11-22' },
+      '/equipment': { items: [row({}).equipment] },
+      '/spare-part-types': [{ id: 't1', active: true, name: 'Trolley wheel' }],
+      '/catalog/selectable': { equipmentId: 'e1', mains: [{ instanceId: 'm1', code: '02', subs: [{ instanceId: 's1', code: '021', positions: [{ id: 'p1', displayName: 'Trolley main hoist sheaves, side A' }] }] }] },
+    }, command);
+    mount('/eq/jobs/spare-parts?equipment=e1&part=p1', work);
+    fireEvent.click(await screen.findByRole('button', { name: 'Add spare part' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Add spare part - QC01' }));
+    const type = dialog.getByRole('combobox', { name: /^Spare-part type/ });
+    fireEvent.change(type, { target: { value: 'trolley wheel' } });
+    await dialog.findByRole('option', { name: /^Trolley wheel/ });
+    fireEvent.keyDown(type, { key: 'Enter' });
+    fireEvent.click(dialog.getByRole('radio', { name: 'Replaced' }));
+    fireEvent.change(dialog.getByLabelText(/^Fitted \/ replaced date/), { target: { value: '2026-07-29' } });
+    fireEvent.change(dialog.getByLabelText(/^Expected life/), { target: { value: '2' } });
+    for (const label of ['Brand', 'Model / part number (optional)', 'Serial number (optional)', 'Remarks']) {
+      fireEvent.change(dialog.getByLabelText(label), { target: { value: 'Synthetic value' } });
+    }
+    const add = dialog.getByRole<HTMLButtonElement>('button', { name: 'Add spare part' });
+    await waitFor(() => expect(add.disabled).toBe(false));
+    fireEvent.click(add);
+    expect(dialog.getByText('Describe the installed item.')).toBeTruthy();
+    expect(command).not.toHaveBeenCalled();
+    fireEvent.change(dialog.getByLabelText(/^Item description/), { target: { value: ' Sheave set ' } });
+    fireEvent.click(add);
+    await dialog.findByText('Serial number: Serial number is invalid.');
+    expect(command).toHaveBeenCalledWith('POST', '/equipment/e1/spare-parts', expect.objectContaining({ positionId: 'p1', sparePartTypeId: 't1', condition: 'replaced', expectedLifeMonthsOverride: 2, replacedOn: '2026-07-29', itemDescription: 'Sheave set' }));
   });
 
   it('filters all five flag choices beside search with stable priority order and scoped counts', async () => {

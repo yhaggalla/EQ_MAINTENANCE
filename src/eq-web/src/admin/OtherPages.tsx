@@ -1,3 +1,4 @@
+import { SearchableSelect } from '../ui/SearchableSelect';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, NavLink, Outlet, useOutletContext, useSearchParams } from 'react-router';
 import { HierarchyPanel } from '../approvals/HierarchyPanel';
@@ -135,7 +136,7 @@ function AddDefinition({ mains }: { mains: MainDefinition[] }) {
     <form className="admin-card admin-inline-form" onSubmit={submit} aria-label="Add definition">
       <Field label="Add"><select value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })}><option value="sub">Sub definition</option><option value="main">Main definition</option></select></Field>
       {form.level === 'sub' ? (
-        <Field label="Parent main"><select value={form.mainDefinitionId} onChange={(e) => setForm({ ...form, mainDefinitionId: e.target.value })}><option value="">Choose</option>{mains.filter((m) => m.active).map((m) => <option key={m.id} value={m.id}>{m.code} {m.name}</option>)}</select></Field>
+        <Field label="Parent main"><SearchableSelect value={form.mainDefinitionId} onChange={(e) => setForm({ ...form, mainDefinitionId: e.target.value })}><option value="">Choose</option>{mains.filter((m) => m.active).map((m) => <option key={m.id} value={m.id}>{m.code} {m.name}</option>)}</SearchableSelect></Field>
       ) : null}
       <Field label="New code" hint={form.level === 'main' ? 'Two digits, not 00 or 10' : 'Parent code plus one digit'}><input value={form.code} maxLength={3} onChange={(e) => setForm({ ...form, code: e.target.value })} /></Field>
       <Field label="Name"><input value={form.name} maxLength={200} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>

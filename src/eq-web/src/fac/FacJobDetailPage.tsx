@@ -1,3 +1,4 @@
+import { SearchableSelect } from '../ui/SearchableSelect';
 import { useState, type FormEvent } from 'react';
 import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { Link, useParams } from 'react-router';
@@ -242,7 +243,7 @@ function CorrectCycle({ cycle, timeline, nextDueRequired, open = false }: {
   };
   return (
     <form className="admin-inline-form fac-correct" onSubmit={submit} aria-label="Correct cycle">
-      <Field label="Update"><select value={form.updateId} onChange={s('updateId')}><option value="">No update change</option>{updates.map((u) => <option key={u.id} value={u.id}>+{u.quantity} on {u.workDate} ({u.who?.displayName ?? 'import'})</option>)}</select></Field>
+      <Field label="Update"><SearchableSelect value={form.updateId} onChange={s('updateId')}><option value="">No update change</option>{updates.map((u) => <option key={u.id} value={u.id}>+{u.quantity} on {u.workDate} ({u.who?.displayName ?? 'import'})</option>)}</SearchableSelect></Field>
       {form.updateId ? <>
         <Field label="New quantity"><input className="narrow" type="number" min={1} value={form.quantity} onChange={s('quantity')} /></Field>
         <Field label="New work date"><input type="date" value={form.workDate} onChange={s('workDate')} {...periodRange} disabled={form.voidUpdate} /></Field>

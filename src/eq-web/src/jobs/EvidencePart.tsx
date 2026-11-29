@@ -1,3 +1,4 @@
+import { SearchableSelect } from '../ui/SearchableSelect';
 import { useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../api/errors';
@@ -98,10 +99,10 @@ function UploadForm({ job, max }: { job: JobDetail; max: number }) {
       <Field label="Caption (optional)"><input value={caption} maxLength={500} onChange={(e) => { setCaption(e.target.value); setKey(newIdempotencyKey()); }} /></Field>
       {lines.length > 0 ? (
         <Field label="Replacement line (optional)">
-          <select value={lineId} onChange={(e) => { setLineId(e.target.value); setKey(newIdempotencyKey()); }}>
+          <SearchableSelect value={lineId} onChange={(e) => { setLineId(e.target.value); setKey(newIdempotencyKey()); }}>
             <option value="">Whole job</option>
             {lines.map((l) => <option key={l.id} value={l.id}>{l.position.equipment.code} · {l.position.displayName}</option>)}
-          </select>
+          </SearchableSelect>
         </Field>
       ) : null}
       {hint ? <p className="admin-problem" role="alert">{hint}</p> : null}

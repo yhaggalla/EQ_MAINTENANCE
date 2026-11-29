@@ -1,8 +1,10 @@
+import { SearchableSelect } from '../ui/SearchableSelect';
 import { useRef, useState } from 'react';
 import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
 import { ApiError } from '../api/errors';
+import { newIdempotencyKey } from '../api/dataSource';
 import { apiUrl } from '../app/paths';
 import { ErrorState, LoadingState } from '../app/states';
 import { Field, ProblemText } from '../admin/common';
@@ -142,7 +144,7 @@ export function StatusDialog({ item, onClose }: { item: BoardItem; onClose: () =
   const attempt = useRef<{ payload: string; key: string } | null>(null);
   const save = useWorkCommand((w, body: object) => {
     const payload = JSON.stringify(body);
-    if (attempt.current?.payload !== payload) attempt.current = { payload, key: crypto.randomUUID() };
+    if (attempt.current?.payload !== payload) attempt.current = { payload, key: newIdempotencyKey() };
     return w.command('POST', `/equipment/${item.equipment.id}/status`, body, attempt.current.key);
   }, onClose);
   const submit = () => save.mutate({ status: status || null, reason: reason || null, relatedJobId: relatedJobId || null, expectedCurrentStatusChangeId: item.status.currentChangeId });
@@ -158,10 +160,10 @@ export function StatusDialog({ item, onClose }: { item: BoardItem; onClose: () =
       </div></fieldset>
       <Field label={status === 'isolated' ? 'Reason for Isolated (required)' : 'Reason (required)'}><textarea rows={2} required value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
       <Field label="Related special job (optional)">
-        <select value={relatedJobId} onChange={(e) => setRelatedJobId(e.target.value)}>
+        <SearchableSelect value={relatedJobId} onChange={(e) => setRelatedJobId(e.target.value)}>
           <option value="">None</option>
           {(jobs.data?.items ?? []).map((j) => <option key={j.id} value={j.id}>{j.number} {j.title}</option>)}
-        </select>
+        </SearchableSelect>
       </Field>
       <ProblemText error={save.error} />
       {conflict ? <p className="small">Someone changed the status meanwhile. Close this dialog to reload the current value, then decide again.</p> : null}

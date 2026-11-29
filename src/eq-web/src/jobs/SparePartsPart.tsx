@@ -1,3 +1,4 @@
+import { SearchableSelect } from '../ui/SearchableSelect';
 import { useEffect, useState } from 'react';
 import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { useQuery } from '@tanstack/react-query';
@@ -172,6 +173,12 @@ export function SparePartsPart() {
 }
 
 /** Add spare part (U1-C21; API s4.18 POST /equipment/{id}/spare-parts) as the approved dialog: equipment, position, type, life, condition, item. */
+const ADD_SPARE_FIELDS = {
+  positionId: 'Main-part position', sparePartTypeId: 'Spare-part type', expectedLifeMonthsOverride: 'Expected life (months)',
+  condition: 'Condition', replacedOn: 'Fitted / replaced date', itemDescription: 'Item description', brand: 'Brand',
+  modelOrPartNumber: 'Model / part number', serialNumber: 'Serial number', remarks: 'Remarks', quantity: 'Quantity', body: 'Installation details',
+};
+
 export function AddSparePart({ equipmentId = '', positionId = '', scope, onDone }: {
   equipmentId?: string; positionId?: string; scope?: { mainId: string | null; subId: string | null; partId: string | null } | undefined; onDone: () => void;
 }) {
@@ -181,6 +188,7 @@ export function AddSparePart({ equipmentId = '', positionId = '', scope, onDone 
   const types = useQuery({ queryKey: [...WORK_KEY, 'spare-types'], queryFn: ({ signal }) => work!.get<SpareType[]>('/spare-part-types', signal), enabled: !!work });
   const empty = { equipmentId, mainId: scope?.mainId ?? '', subId: scope?.subId ?? '', positionId: scope?.partId ?? positionId, sparePartTypeId: '', life: '', condition: '' as '' | 'original' | 'replaced' | 'keep', replacedOn: '', itemDescription: '', brand: '', modelOrPartNumber: '', serialNumber: '', remarks: '' };
   const [form, setForm] = useState(empty);
+  const [submitted, setSubmitted] = useState(false);
   const sel = useQuery({ queryKey: [...WORK_KEY, 'selectable', form.equipmentId], queryFn: ({ signal }) => work!.get<Selectable>(`/catalog/selectable${query({ equipmentId: form.equipmentId })}`, signal), enabled: !!work && !!form.equipmentId });
   const mains = sel.data?.mains ?? [];
   const subs = mains.flatMap(main => main.subs.map(sub => ({ ...sub, main })));
@@ -192,10 +200,21 @@ export function AddSparePart({ equipmentId = '', positionId = '', scope, onDone 
   const selectedPositionId = positions.some(position => position.id === form.positionId) ? form.positionId : '';
   const registeredPosition = selectedSub?.positions.find(position => position.id === form.positionId && position.isMajorSparePart);
   const add = useWorkCommand((w, body: object) => w.command('POST', `/equipment/${form.equipmentId}/spare-parts`, body), () => { setForm(empty); onDone(); });
+  const recordsItem = form.condition === 'original' || form.condition === 'replaced';
+  const life = form.life ? Number(form.life) : null;
+  const errors = {
+    sparePartTypeId: !form.sparePartTypeId ? 'Choose the spare-part type.' : null,
+    expectedLifeMonthsOverride: life !== null && (life < 1 || life > 600) ? 'Enter 1 to 600 months, or leave blank.' : null,
+    replacedOn: form.condition === 'replaced' && (!form.replacedOn || form.replacedOn > rights.today) ? 'Enter a replacement date that is not in the future.' : null,
+    itemDescription: recordsItem && !form.itemDescription.trim() ? 'Describe the installed item.' : null,
+  };
   const submit = () => {
+    setSubmitted(true);
+    add.reset();
+    if (Object.values(errors).some(Boolean)) return;
     add.mutate({
-      positionId: selectedPositionId || null, sparePartTypeId: form.sparePartTypeId || null, expectedLifeMonthsOverride: form.life ? Number(form.life) : null, condition: form.condition || null,
-      replacedOn: form.condition === 'replaced' ? form.replacedOn || null : null, itemDescription: form.itemDescription || null, brand: form.brand || null,
+      positionId: selectedPositionId, sparePartTypeId: form.sparePartTypeId, expectedLifeMonthsOverride: life, condition: form.condition,
+      replacedOn: form.condition === 'replaced' ? form.replacedOn : null, itemDescription: recordsItem ? form.itemDescription.trim() : null, brand: form.brand || null,
       modelOrPartNumber: form.modelOrPartNumber || null, serialNumber: form.serialNumber || null, remarks: form.remarks || null,
     });
   };
@@ -205,14 +224,14 @@ export function AddSparePart({ equipmentId = '', positionId = '', scope, onDone 
       foot={<><button type="button" onClick={onDone}>Cancel</button><button type="button" className="primary" disabled={add.isPending || !form.condition || !selectedPositionId} onClick={submit}>{add.isPending ? 'Working...' : 'Add spare part'}</button></>}>
       <Notice tone="info"><p><strong>Add a part: </strong>Choose a position and record its first condition. Each equipment keeps its own register and history.</p><p><strong>Admin settings: </strong>Part types, default life, type changes and removal are managed in Admin &gt; EQ &gt; Spare parts.</p></Notice>
       <div className="grid-2">
-        <Field label="Equipment"><select value={form.equipmentId} onChange={(e) => setForm({ ...form, equipmentId: e.target.value, mainId: '', subId: '', positionId: '' })}><option value="">Choose equipment</option>{(equipment.data?.items ?? []).filter((x) => x.lifecycle === 'active').map((x) => <option key={x.id} value={x.id}>{x.code}</option>)}</select></Field>
+        <Field label="Equipment"><SearchableSelect value={form.equipmentId} onChange={(e) => setForm({ ...form, equipmentId: e.target.value, mainId: '', subId: '', positionId: '' })}><option value="">Choose equipment</option>{(equipment.data?.items ?? []).filter((x) => x.lifecycle === 'active').map((x) => <option key={x.id} value={x.id}>{x.code}</option>)}</SearchableSelect></Field>
         {scope ? <>
-          <Field label="Main mechanism"><select value={mainId} onChange={(e) => setForm({ ...form, mainId: e.target.value, subId: '', positionId: '' })}><option value="">All main mechanisms</option>{mains.map(main => <option key={main.instanceId} value={main.instanceId}>{main.code} · {main.name}</option>)}</select></Field>
-          <Field label="Submechanism"><select value={subId} onChange={(e) => setForm({ ...form, mainId, subId: e.target.value, positionId: '' })}><option value="">All submechanisms</option>{availableSubs.map(sub => <option key={sub.instanceId} value={sub.instanceId}>{sub.code} · {sub.name ?? sub.code}</option>)}</select></Field>
+          <Field label="Main mechanism"><SearchableSelect value={mainId} onChange={(e) => setForm({ ...form, mainId: e.target.value, subId: '', positionId: '' })}><option value="">All main mechanisms</option>{mains.map(main => <option key={main.instanceId} value={main.instanceId}>{main.code} · {main.name}</option>)}</SearchableSelect></Field>
+          <Field label="Submechanism"><SearchableSelect value={subId} onChange={(e) => setForm({ ...form, mainId, subId: e.target.value, positionId: '' })}><option value="">All submechanisms</option>{availableSubs.map(sub => <option key={sub.instanceId} value={sub.instanceId}>{sub.code} · {sub.name ?? sub.code}</option>)}</SearchableSelect></Field>
         </> : null}
-        <Field label="Main-part position" hint={eqCode ? `Confirmed positions of ${eqCode} that are not yet in its register.` : undefined}><select value={registeredPosition?.id ?? selectedPositionId} onChange={(e) => setForm({ ...form, mainId, subId, positionId: e.target.value })}><option value="">{!form.equipmentId ? 'Choose equipment first' : positions.length ? 'Choose a position' : 'No position left to add here'}</option>{registeredPosition ? <option value={registeredPosition.id} disabled>{registeredPosition.displayName} (already registered)</option> : null}{positions.map((p) => <option key={p.id} value={p.id}>{p.path} · {p.displayName}</option>)}</select></Field>
-        <Field label="Spare-part type"><select value={form.sparePartTypeId} onChange={(e) => setForm({ ...form, sparePartTypeId: e.target.value })}><option value="">Choose a type</option>{(types.data ?? []).filter((t) => t.active).map((t) => <option key={t.id} value={t.id}>{t.name}{t.defaultExpectedLifeMonths ? ` (${t.defaultExpectedLifeMonths} months)` : ' (no default life)'}</option>)}</select></Field>
-        <Field label="Expected life (months)" hint="Leave blank to use the part-type default. A value here applies to this equipment only."><input inputMode="numeric" value={form.life} onChange={(e) => setForm({ ...form, life: e.target.value.replace(/\D/g, '') })} /></Field>
+        <Field label="Main-part position" hint={eqCode ? `Confirmed positions of ${eqCode} that are not yet in its register.` : undefined}><SearchableSelect searchable value={registeredPosition?.id ?? selectedPositionId} onChange={(e) => setForm({ ...form, mainId, subId, positionId: e.target.value })}><option value="">{!form.equipmentId ? 'Choose equipment first' : positions.length ? 'Choose a position' : 'No position left to add here'}</option>{registeredPosition ? <option value={registeredPosition.id} disabled>{registeredPosition.displayName} (already registered)</option> : null}{positions.map((p) => <option key={p.id} value={p.id}>{p.path} · {p.displayName}</option>)}</SearchableSelect></Field>
+        <Field label="Spare-part type *" id="add-spare-type" error={submitted ? errors.sparePartTypeId : null}><SearchableSelect searchable required value={form.sparePartTypeId} onChange={(e) => setForm({ ...form, sparePartTypeId: e.target.value })}><option value="">Choose a type</option>{(types.data ?? []).filter((t) => t.active).map((t) => <option key={t.id} value={t.id}>{t.name}{t.defaultExpectedLifeMonths ? ` (${t.defaultExpectedLifeMonths} months)` : ' (no default life)'}</option>)}</SearchableSelect></Field>
+        <Field label="Expected life (months)" id="add-spare-life" error={submitted ? errors.expectedLifeMonthsOverride : null} hint="Leave blank to use the part-type default. A value here applies to this equipment only."><input inputMode="numeric" value={form.life} onChange={(e) => setForm({ ...form, life: e.target.value.replace(/\D/g, '') })} /></Field>
       </div>
       <fieldset>
         <legend>Condition *</legend>
@@ -222,17 +241,18 @@ export function AddSparePart({ equipmentId = '', positionId = '', scope, onDone 
           ))}
         </div>
       </fieldset>
-      {form.condition === 'original' || form.condition === 'replaced' ? (
+      {recordsItem ? (
         <div className="grid-2">
-          {form.condition === 'replaced' ? <Field label="Fitted / replaced date" hint="Business date, not in the future."><input type="date" max={rights.today} value={form.replacedOn} onChange={(e) => setForm({ ...form, replacedOn: e.target.value })} /></Field> : null}
-          <Field label="Item description"><input value={form.itemDescription} maxLength={500} onChange={(e) => setForm({ ...form, itemDescription: e.target.value })} /></Field>
+          {form.condition === 'replaced' ? <Field label="Fitted / replaced date *" id="add-spare-date" error={submitted ? errors.replacedOn : null} hint="Business date, not in the future."><input type="date" required max={rights.today} value={form.replacedOn} onChange={(e) => setForm({ ...form, replacedOn: e.target.value })} /></Field> : null}
+          <Field label="Item description *" id="add-spare-description" error={submitted ? errors.itemDescription : null} hint="Required for Original or Replaced, even when brand or model is entered."><input required value={form.itemDescription} maxLength={500} onChange={(e) => setForm({ ...form, itemDescription: e.target.value })} /></Field>
           <Field label="Brand"><input value={form.brand} maxLength={200} onChange={(e) => setForm({ ...form, brand: e.target.value })} /></Field>
           <Field label="Model / part number (optional)"><input value={form.modelOrPartNumber} maxLength={200} onChange={(e) => setForm({ ...form, modelOrPartNumber: e.target.value })} /></Field>
           <Field label="Serial number (optional)"><input value={form.serialNumber} maxLength={100} onChange={(e) => setForm({ ...form, serialNumber: e.target.value })} /></Field>
         </div>
       ) : null}
       <Field label="Remarks"><textarea value={form.remarks} maxLength={2000} rows={2} onChange={(e) => setForm({ ...form, remarks: e.target.value })} /></Field>
-      <ProblemText error={add.error} />
+      {submitted && Object.values(errors).some(Boolean) ? <p className="small" role="alert">Nothing was saved. Complete the marked fields and try again.</p> : null}
+      <ProblemText error={add.error} fieldLabels={ADD_SPARE_FIELDS} fallback="The spare-part form could not finish the request. Check the register before trying again." />
     </Dialog>
   );
 }

@@ -219,6 +219,27 @@ describe('U2-C10 / U2-C11 viewer selection', () => {
     await waitFor(() => expect(recorded.fit.at(-1)).toEqual(spareFit));
   });
 
+  it('opens a saved workbook reference, selects its unit without requesting tab data, and clears it on Reset', async () => {
+    const item = { key: 'list.reference', name: 'Referenced assembly', positionId: null, excel: true, major: false, tag: null, workbookRow: 8, anchorKey: 'gantry.tyre.left.front.outer' };
+    const get = routes('QC', qcManifest, false, { ...tree, workbook: [{ id: 'assembly', name: 'Assembly', groups: [], items: [item] }] });
+    serve(qcManifest);
+    const router = mount(`/eq/equipment/${E}?item=${item.key}`, get);
+    await ready();
+    await waitFor(() => expect(recorded.fit.at(-1)).toEqual([item.anchorKey]));
+    expect(recorded.labels.at(-1)).toEqual(expect.arrayContaining([expect.objectContaining({ id: item.key, selected: true, badge: 'At unit' })]));
+    expect(screen.getByText(/There is no part-position record/)).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: 'Spare part status' })).toBeNull();
+    expect(get.mock.calls.filter(([path]) => path.includes('/current-state/')).every(([path]) => path.endsWith('?scope=equipment'))).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    await waitFor(() => expect(search(router).has('item')).toBe(false));
+    fireEvent.click(screen.getByRole('button', { name: 'Mechanisms' }));
+    fireEvent.click(screen.getByRole('treeitem', { name: 'Assembly' }).querySelector('.twist')!);
+    fireEvent.keyDown(screen.getByRole('treeitem', { name: /Referenced assembly, Workbook reference/ }), { key: 'Enter' });
+    await waitFor(() => expect(search(router).get('item')).toBe(item.key));
+    await act(() => router.navigate(-1));
+    expect(search(router).has('item')).toBe(false);
+  });
+
   it.each([['QC', qcManifest], ['RTG', rtgManifest]])('%s: Reset after a label click or a 3D pick clears the selection and returns to the whole equipment', async (type, manifest) => {
     serve(manifest);
     const router = mount(`/eq/equipment/${E}`, routes(type, manifest));
