@@ -39,8 +39,8 @@ body:has(.equipment-page) { background: var(--pa-page); }
   #main:has(> .equipment-page) { display: flex; flex: 1; min-height: 0; }
   #main > .equipment-page { display: flex; flex-direction: column; min-width: 0; padding-bottom: 0; }
   .equipment-page .equipment-workspace { flex: 1; min-height: 385px; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
-  .equipment-page .equipment-record-view { grid-template-rows: minmax(0,1fr) auto; min-height: 0; }
-  .equipment-page .equipment-record-view:not(:has(.records-summary)) { grid-template-rows: minmax(0,1fr); }
+  /* U2-C33 (D-447): every asset page has the QC layout, with no "Records for" summary under the model. */
+  .equipment-page .equipment-record-view { grid-template-rows: minmax(0,1fr); min-height: 0; }
   .equipment-page .equipment-model-slot > :is(.viewport, .unified-qc, .model-area-pending):not(.is-full) { height: 100%; }
   .equipment-page .equipment-model-slot.with-history { min-height: 0; grid-template-rows: minmax(0, 1fr) minmax(0, min(36%, 260px)); }
   .equipment-page .equipment-model-slot > .unified-qc:not(.is-full) > .unified-qc-stage { flex: 1; height: auto; min-height: 0; }

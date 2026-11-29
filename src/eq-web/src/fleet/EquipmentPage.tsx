@@ -11,7 +11,7 @@ import { StatusDialog } from '../jobs/StatusPart';
 import type { SparePartRow, TargetLevel } from '../jobs/types';
 import { Icon, Notice, StatusBadge, fmtInstant } from '../ui/u1';
 import { ModelAreaPending, useReducedMotion } from './common';
-import { CurrentJobCard, CurrentPanel, SpareFlags, currentJobSelection, currentJobTarget, type CurrentJob } from './CurrentPanel';
+import { CurrentPanel, SpareFlags, currentJobSelection, currentJobTarget, type CurrentJob } from './CurrentPanel';
 import type { CurrentState, EquipmentData, Hierarchy, Selection, TreeMain, TreePosition, TreeSub, WorkbookGroup } from './types';
 import { MechanismTree, WorkbookFilter } from './WorkbookTree';
 import { workbookItems, workbookPath } from './workbook';
@@ -357,7 +357,6 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
             {viewer}
             {historyRow ? <EquipmentHistory key={historyRow.position.id} row={historyRow} onClose={closeHistory} onEmpty={() => setSpareHistory(null)} /> : null}
           </div>
-          {e.type !== 'QC' ? <RecordsSummary equipmentId={e.id} code={e.code} canJobs={canJobs} interval={interval} jobTarget={jobTarget} /> : null}
         </div>
         <div className={`scrim${detailsOpen || treeOpen ? ' on' : ''}`} aria-hidden="true" onClick={() => { if (detailsOpen) closeDetails(); else closeMechanisms(); }} />
         <aside id="equipment-details" className={`panel side-panel current-panel${detailsOpen ? ' open' : ''}`} aria-label="Current state of the selection" data-tab={panel}
@@ -417,26 +416,3 @@ export function addJobLink(equipmentId: string, scope: TargetLevel,
   return `/eq/jobs/special?${p.toString()}`;
 }
 
-/**
- * U1 prototype rtgSummary (views-equipment.js): "Records for <code>" lists up to four open special jobs of the
- * whole equipment (the same current-state read as the Projects/Special tab) and points to Jobs for history (Repair-U2c F4).
- */
-function RecordsSummary({ equipmentId, code, canJobs, interval, jobTarget }: { equipmentId: string; code: string; canJobs: boolean; interval: number; jobTarget: (job: CurrentJob) => string | null }) {
-  const work = useWork();
-  const special = useQuery({
-    queryKey: [...WORK_KEY, 'current', equipmentId, 'equipment', null, 'special'],
-    queryFn: ({ signal }) => work!.get<CurrentState>(`/equipment/${equipmentId}/current-state/special${query({ scope: 'equipment', targetId: null })}`, signal),
-    enabled: !!work, retry: false, refetchInterval: interval,
-  });
-  const open = (special.data?.jobs ?? []).filter((j) => j.workStatus !== 'completed').slice(0, 4);
-  return (
-    <section className="panel panel-pad stack records-summary" aria-label="Records summary">
-      <h2>Records for {code}</h2>
-      <p className="small muted" style={{ margin: 0 }}>Use the mechanism tree and current-state tabs. History is in Jobs.</p>
-      {special.isPending ? <p className="small muted" role="status" style={{ margin: 0 }}>Loading open special jobs…</p>
-        : special.isError ? <p className="small muted" style={{ margin: 0 }}>Open special jobs could not be loaded.</p>
-          : open.length ? <ul className="tl">{open.map((j) => <CurrentJobCard key={j.id} job={j} canJobs={canJobs} target={jobTarget(j)} />)}</ul>
-            : <p className="muted small" style={{ margin: 0 }}>No open special jobs.</p>}
-    </section>
-  );
-}

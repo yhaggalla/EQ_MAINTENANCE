@@ -127,7 +127,7 @@ describe('U2-C07 RTG in the shared equipment viewer', () => {
     await waitFor(() => expect(recorded.flat.at(-1)).toBe(false));
     expect(router.state.location.search).toContain(`part=${P}`);
     expect(recorded.loads).toBe(1); // one canvas and one load for the page; switching views never reloads the model
-    expect(screen.getByRole('heading', { name: 'Records for RTG01' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Records for RTG01' })).toBeNull(); // U2-C33: same layout as QC
   });
 
   it('omits the label for an RTG manifest that is not a draft', async () => {

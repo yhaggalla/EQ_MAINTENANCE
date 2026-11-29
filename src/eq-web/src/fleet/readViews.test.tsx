@@ -52,9 +52,9 @@ function equipmentGet(path: string) {
 }
 it('uses a real record fallback, collapsed mechanisms and the scoped Jobs destination for each tab', async () => {
   // U1-C78 follow-up: the Management view has no Open in Jobs in the crane panel; an EQ Team reader gets the scoped link.
-  // An unbound RTG keeps the records summary and does not start a viewer.
+  // An unbound RTG does not start a viewer and, like QC, shows no records summary (U2-C33 / D-447).
   mount(`/eq/equipment/${E}?part=${P}`, async path => equipmentGet(path)); await screen.findByText('No verified model association');
-  expect(screen.queryByRole('group', { name: 'Equipment view' })).toBeNull(); expect(screen.getByRole('heading', { name: /^Records for / })).toBeTruthy();
+  expect(screen.queryByRole('group', { name: 'Equipment view' })).toBeNull(); expect(screen.queryByRole('heading', { name: /^Records for / })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Open in Jobs' })).toBeNull(); cleanup();
   const get = vi.fn(async path => equipmentGet(path)); mount(`/eq/equipment/${E}?part=${P}`, get, undefined, ['eq-maintenance:eq-team']); await screen.findByText('No verified model association');
   expect((document.getElementById('equipment-mechanisms') as HTMLElement).hidden).toBe(true); expect(screen.getByRole('button', { name: 'Mechanisms' }).getAttribute('aria-expanded')).toBe('false'); expect(screen.getByRole('tab', { name: 'Spare part status' }).getAttribute('aria-selected')).toBe('true');

@@ -182,16 +182,11 @@ describe('Equipment page', () => {
     expect((search as HTMLInputElement).value).toBe(''); expect(document.getElementById('equipment-details')!.classList.contains('open')).toBe(true);
   });
 
-  it('F4: unbound RTG shows the association reason and "Records for <code>" with up to four open special jobs', async () => {
+  it('F4 / U2-C33: unbound RTG shows the association reason and, like QC, no "Records for <code>" summary', async () => {
     mount(`/eq/equipment/${E}`, session(['eq-maintenance:eq-team'], EQ_TEAM), stub(equipmentRoutes('RTG', null)));
     await screen.findByText('No verified model association');
     expect(screen.getByText(/RTG01 has no verified model/)).toBeTruthy();
-    const card = screen.getByRole('region', { name: 'Records summary' });
-    expect(within(card).getByRole('heading', { name: 'Records for RTG01' })).toBeTruthy();
-    expect(within(card).getByText(/History is in Jobs/)).toBeTruthy();
-    await within(card).findByRole('link', { name: 'Open repair' });
-    expect(within(card).queryByText('Done project')).toBeNull(); // open jobs only
-    expect(card.querySelector('.current-job-meta')!.textContent).toBe('Repair · Whole equipment (RTG01)'); // U1 target wording
+    expect(screen.queryByRole('region', { name: 'Records summary' })).toBeNull(); // open special jobs stay in the Projects/Special tab
   });
 
   it('F4: a QC without a verified model says so; Admin gets the Associate link', async () => {

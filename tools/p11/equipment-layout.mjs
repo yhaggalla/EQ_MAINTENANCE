@@ -115,15 +115,17 @@ try {
     const item = equipment.find(entry => entry.code === code);
     assert(item, `${code} must be in the demo fleet`);
     await signIn('eq', `/eq/equipment/${item.id}`);
-    assert(await waitFor(`document.querySelector('.records-summary h2')?.textContent === 'Records for ${code}' && !document.querySelector('.records-summary [role="status"]')`));
+    assert(await waitFor(`!!document.querySelector('.equipment-model-slot > :is(.unified-qc, .viewport)') && !!document.querySelector('#equipment-details .sp-body')`, 45000));
+    // U2-C33 / D-447: every asset page has the QC layout: no "Records for" summary; model and Details reach the viewport bottom.
     const layout = await browser.eval(`(()=>{
       const bounds = selector => document.querySelector(selector).getBoundingClientRect();
-      return {width:innerWidth, height:innerHeight, recordsTop:bounds('.records-summary').top, recordsBottom:bounds('.records-summary').bottom,
+      return {width:innerWidth, height:innerHeight, records:!!document.querySelector('.records-summary'),
         modelBottom:bounds('.equipment-model-slot').bottom, detailsBottom:bounds('#equipment-details').bottom};
     })()`);
     assert.equal(layout.width, 1440, JSON.stringify(layout));
-    assert(layout.recordsTop >= layout.modelBottom - 1 && Math.abs(layout.recordsBottom - layout.height) <= 1 && Math.abs(layout.detailsBottom - layout.height) <= 1, `${code}: ${JSON.stringify(layout)}`);
-    console.log(`PASS: ${code} Records summary and Details stay inside the 1440×960 viewport.`);
+    assert(!layout.records && Math.abs(layout.modelBottom - layout.height) <= 2 && Math.abs(layout.detailsBottom - layout.height) <= 2, `${code}: ${JSON.stringify(layout)}`);
+    if (output && code === 'RTG01' && await waitFor(ready, 45000)) await browser.screenshot(path.join(output, 'rtg01-layout-1440.png'));
+    console.log(`PASS: ${code} has the QC layout (no Records summary); model and Details reach the 1440×960 viewport bottom.`);
     if (code === 'RTG01') {
       const rtgRows = (await env.need('eq', 'GET', `/equipment/${item.id}/current-state/spare-parts?scope=equipment`)).rows;
       await verifyTints(item, rtgRows, false);
