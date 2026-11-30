@@ -1620,3 +1620,11 @@ Lane B (U2-C34 is a new selection kind across tree, viewer, card and URL; U2-C35
 Lane B (D-418), Codex CLI builder (high). [Isolated validation and captures](evidence/Repair-U2q/REPORT.md). No server or deployment change. U2 remains not approved.
 
 Repair-U2q focused review (`docs/evidence/Repair-U2q/review-claude-20261130.md`): NEEDS FIXES. U2-C35's "The request failed." is a client-side error, most likely `crypto.randomUUID()` on a plain-http (LAN) preview, not the blank description. Fixed inline (D-443): the idempotency key falls back to `getRandomValues`, non-API errors show their name and message, and the searchable popup is more stable. vitest 248/248, typecheck and lint pass. Final PASS. The user's own preview was not reproduced.
+
+### 2026-11-30 Equipment page on laptop screens (U2-C37, user report from a LAN laptop)
+
+| ID | Change | Why / files |
+|---|---|---|
+| D-451 | **U2-C37:** the equipment page keeps the desktop layout (tree rail, model, right card side by side, full-height) from 1024 px instead of 1280 px. 1024-1279 px uses a 320 px right card and tighter viewer toolbar; the Mechanisms/Details drawers now start below 1024 px. The shared drawer rules for other pages are unchanged. | A remote laptop (typical 1366 px screen at 125% scaling, about 1100 CSS px) showed the tablet drawers. `styles/u1/equipment-dashboard.css`, comment in `fleet/EquipmentPage.tsx`. |
+
+Lane A (D-418). Runner (D-443): inline. Checks: isolated Chrome (`tmp/u2q/check-laptop.mjs`, task LocalDB deleted): QC01 and RTG01 at 1100x700 desktop layout without horizontal scroll, QC01 1440x900 unchanged, QC01 900x700 still uses drawers. [QC01 at 1100 px](evidence/Repair-U2q/screens/qc01-laptop-1100.png). Portal start-page height (same report) is in the read-only Portal repository and was not changed.

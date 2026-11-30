@@ -115,7 +115,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
     setTreeOpen(false);
     treeToggle.current?.focus();
   }
-  // U1 prototype (views-equipment.js): below 1280 px the crane panel is a "Details" drawer opened from the rail and closed by its
+  // U1 prototype (views-equipment.js): below 1024 px (U2-C37, was 1280) the crane panel is a "Details" drawer opened from the rail and closed by its
   // Close details button, the scrim or Escape (the U1 stylesheet hides .side-panel:not(.open) there; on wider screens nothing changes).
   const [detailsOpen, setDetailsOpen] = useState(false);
   const detailsToggle = useRef<HTMLButtonElement>(null);

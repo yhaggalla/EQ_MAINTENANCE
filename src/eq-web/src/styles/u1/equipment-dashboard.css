@@ -34,7 +34,7 @@ body:has(.equipment-page) { background: var(--pa-page); }
 .equipment-page .equipment-model-slot { position: relative; min-width: 0; }
 .equipment-page .equipment-model-slot.with-history { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
 .equipment-page .vp-camera-hint:only-child { margin-left: auto; }
-@media (min-width: 1280px) {
+@media (min-width: 1024px) {
   .app:has(> #main > .equipment-page) { display: flex; flex-direction: column; height: 100dvh; }
   #main:has(> .equipment-page) { display: flex; flex: 1; min-height: 0; }
   #main > .equipment-page { display: flex; flex-direction: column; min-width: 0; padding-bottom: 0; }
@@ -144,8 +144,8 @@ body:has(.equipment-page) { background: var(--pa-page); }
 .equipment-page .special-footer a:hover { text-decoration: underline; }
 .equipment-page .special-footer .icon { width: 13px; height: 13px; }
 .equipment-page .panel-search-empty { padding: 12px; margin: 0; background: white; border: 1px solid var(--pa-line); border-radius: 9px; }
-@media(min-width:1280px) { .equipment-page .scope-context.whole-equipment { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
-@media(min-width:1280px) {
+@media(min-width:1024px) { .equipment-page .scope-context.whole-equipment { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media(min-width:1024px) {
   .equipment-page .mechanism-rail { position: sticky; top: 4.3rem; }
   .equipment-page .mechanism-rail .tree-panel { position: static; margin-top: 8px; max-height: calc(100vh - 5rem - 44px); }
 }
@@ -155,7 +155,18 @@ body:has(.equipment-page) { background: var(--pa-page); }
   .equipment-page .unified-qc .seg button { padding-inline: 9px; }
   .equipment-page .unified-qc .qc-area { flex-basis: 170px; }
 }
-@media(max-width:1279px) {
+/* U2-C37 (D-451): laptop widths 1024-1279 px (e.g. 1366 px screens at 125% scaling) keep the desktop equipment layout:
+   tree rail and right card in place, no drawers. The shared drawer rules in app.css still apply to other pages. */
+@media(min-width:1024px) and (max-width:1279px) {
+  .equipment-page .detail-grid { --details-width: 320px; --expanded-tree-width: 190px; }
+  .equipment-page .drawer-btns, .equipment-page .scrim.on { display: none; }
+  .equipment-page .side-panel, .equipment-page .side-panel:not(.open) { position: sticky; top: 4.3rem; bottom: auto; z-index: auto; width: auto; max-height: calc(100vh - 5rem); transform: none; visibility: visible; transition: none; }
+  .equipment-page .tree-panel, .equipment-page .tree-panel:not(.open) { transform: none; visibility: visible; transition: none; z-index: auto; width: auto; bottom: auto; }
+  .equipment-page .unified-qc .vp-bar { gap: 6px; padding: 8px; }
+  .equipment-page .unified-qc .seg button { padding-inline: 8px; }
+  .equipment-page .unified-qc .qc-area { flex-basis: 150px; }
+}
+@media(max-width:1023px) {
   .equipment-page .detail-grid { grid-template-columns: minmax(0,1fr); }
   .equipment-page .mechanism-controls button, .equipment-page [data-fk="close-tree"] { min-height: 44px; }
   .equipment-page .mechanism-toggle { min-width: 44px; }

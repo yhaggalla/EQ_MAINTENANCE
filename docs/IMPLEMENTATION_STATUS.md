@@ -1,3 +1,5 @@
+**30 November 2026 U2-C37 COMPLETE locally (Lane A, inline).** D-451: the equipment page keeps its desktop layout from 1024 px (was 1280), so laptops at 125% scaling no longer get tablet drawers; isolated Chrome 1100/1440/900 px passed. **U2 NOT APPROVED.**
+
 **29 November 2026 Repair-U2q COMPLETE locally (Lane B, Codex CLI builder).** U2-C34–C36 (D-448–D-450): QC workbook references select their approved 3D anchor without a register record, Add spare part explains and validates required fields, and long dropdowns are searchable. Web 246/246, typecheck, lint, build and isolated Chrome passed. [Report and three 1440 px captures](evidence/Repair-U2q/REPORT.md). No server change, commit or deployment. **U2 NOT APPROVED.**
 
 **29 November 2026 U2-C33 COMPLETE locally (Lane A, inline).** D-447: the "Records for <code>" summary is removed, so RTG, ES and every other asset page have the QC layout; open special jobs stay in Projects/Special. Web 243/243, typecheck, lint, build and isolated Chrome (RTG01, ES01) passed; [RTG01 screenshot](evidence/Repair-U2p/screens/rtg01-layout-1440.png). **U2 NOT APPROVED.**
