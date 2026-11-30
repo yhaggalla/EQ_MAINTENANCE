@@ -1628,3 +1628,11 @@ Repair-U2q focused review (`docs/evidence/Repair-U2q/review-claude-20261130.md`)
 | D-451 | **U2-C37:** the equipment page keeps the desktop layout (tree rail, model, right card side by side, full-height) from 1024 px instead of 1280 px. 1024-1279 px uses a 320 px right card and tighter viewer toolbar; the Mechanisms/Details drawers now start below 1024 px. The shared drawer rules for other pages are unchanged. | A remote laptop (typical 1366 px screen at 125% scaling, about 1100 CSS px) showed the tablet drawers. `styles/u1/equipment-dashboard.css`, comment in `fleet/EquipmentPage.tsx`. |
 
 Lane A (D-418). Runner (D-443): inline. Checks: isolated Chrome (`tmp/u2q/check-laptop.mjs`, task LocalDB deleted): QC01 and RTG01 at 1100x700 desktop layout without horizontal scroll, QC01 1440x900 unchanged, QC01 900x700 still uses drawers. [QC01 at 1100 px](evidence/Repair-U2q/screens/qc01-laptop-1100.png). Portal start-page height (same report) is in the read-only Portal repository and was not changed.
+
+### 2026-11-30 Portal start page on short screens (user authorization: "Yes, edit the Portal")
+
+| ID | Change | Why / files |
+|---|---|---|
+| D-452 | Portal launcher (repository `F:\CODEX\CICT-ENG_MAIN_PAGE`, edited outside P05 on the user's explicit authorization for this change only): on screens 820 px tall or less (and wider than 800 px), the banner is capped at about 40% of the screen height and the card pictures are lowered, so the Applications cards are in view on load. Taller screens are unchanged. | A remote laptop showed the Applications cards cut off below the banner. One added `@media (min-width: 801px) and (max-height: 820px)` block in `src/portal-web/src/styles.css`; the user's other uncommitted Portal changes were left as they were and nothing was committed in that repository. |
+
+Check: a static render with the real stylesheet and assets: at 1100x560 the banner went from 338 to 226 px and the four cards fit (bottom 526 of 560 px, before 688); 1440x950 was unchanged (banner 442 px). [Screenshot](evidence/Repair-U2q/screens/portal-start-laptop-1100.png). The Portal repository remains read-only for later work unless the user authorizes again.

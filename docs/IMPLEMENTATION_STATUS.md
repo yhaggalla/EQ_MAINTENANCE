@@ -1,3 +1,5 @@
+**30 November 2026 Portal launcher short-screen fit (D-452, user-authorized Portal edit).** One CSS block in the Portal `styles.css` keeps the Applications cards in view on screens 820 px tall or less; not committed in the Portal repository. **U2 NOT APPROVED.**
+
 **30 November 2026 U2-C37 COMPLETE locally (Lane A, inline).** D-451: the equipment page keeps its desktop layout from 1024 px (was 1280), so laptops at 125% scaling no longer get tablet drawers; isolated Chrome 1100/1440/900 px passed. **U2 NOT APPROVED.**
 
 **29 November 2026 Repair-U2q COMPLETE locally (Lane B, Codex CLI builder).** U2-C34–C36 (D-448–D-450): QC workbook references select their approved 3D anchor without a register record, Add spare part explains and validates required fields, and long dropdowns are searchable. Web 246/246, typecheck, lint, build and isolated Chrome passed. [Report and three 1440 px captures](evidence/Repair-U2q/REPORT.md). No server change, commit or deployment. **U2 NOT APPROVED.**
