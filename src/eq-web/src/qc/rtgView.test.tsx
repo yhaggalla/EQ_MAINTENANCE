@@ -234,7 +234,7 @@ describe('U2-C10 / U2-C11 viewer selection', () => {
     await waitFor(() => expect(search(router).has('item')).toBe(false));
     fireEvent.click(screen.getByRole('button', { name: 'Mechanisms' }));
     fireEvent.click(screen.getByRole('treeitem', { name: 'Assembly' }).querySelector('.twist')!);
-    fireEvent.keyDown(screen.getByRole('treeitem', { name: /Referenced assembly, Workbook reference/ }), { key: 'Enter' });
+    fireEvent.keyDown(screen.getByRole('treeitem', { name: /Referenced assembly, no record yet/ }), { key: 'Enter' });
     await waitFor(() => expect(search(router).get('item')).toBe(item.key));
     await act(() => router.navigate(-1));
     expect(search(router).has('item')).toBe(false);

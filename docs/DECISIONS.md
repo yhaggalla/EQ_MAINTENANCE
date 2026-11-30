@@ -1636,3 +1636,11 @@ Lane A (D-418). Runner (D-443): inline. Checks: isolated Chrome (`tmp/u2q/check-
 | D-452 | Portal launcher (repository `F:\CODEX\CICT-ENG_MAIN_PAGE`, edited outside P05 on the user's explicit authorization for this change only): on screens 820 px tall or less (and wider than 800 px), the banner is capped at about 40% of the screen height and the card pictures are lowered, so the Applications cards are in view on load. Taller screens are unchanged. | A remote laptop showed the Applications cards cut off below the banner. One added `@media (min-width: 801px) and (max-height: 820px)` block in `src/portal-web/src/styles.css`; the user's other uncommitted Portal changes were left as they were and nothing was committed in that repository. |
 
 Check: a static render with the real stylesheet and assets: at 1100x560 the banner went from 338 to 226 px and the four cards fit (bottom 526 of 560 px, before 688); 1440x950 was unchanged (banner 442 px). [Screenshot](evidence/Repair-U2q/screens/portal-start-laptop-1100.png). The Portal repository remains read-only for later work unless the user authorizes again.
+
+### 2026-11-30 Remove the "Workbook reference" tag (U2-C38, user decision "Remove the tag")
+
+| ID | Change | Why / files |
+|---|---|---|
+| D-453 | **U2-C38:** the Mechanisms tree no longer shows the "· Workbook reference" tag after items with no part record. Screen readers get "no record yet" in the item name, and the right card's eyebrow for such an item reads "Listed item". Clicking still frames the anchor (U2-C34). | The developer wording was unclear to users. `fleet/WorkbookTree.tsx`, `fleet/EquipmentPage.tsx`, `qc/rtgView.test.tsx`. |
+
+Lane A (D-418). Runner (D-443): inline. Checks: vitest 248/248, typecheck, lint; isolated Chrome QC01 tree shows no tag. [QC01 tree at 1440 px](evidence/Repair-U2q/screens/qc01-tree-no-tag-1440.png).

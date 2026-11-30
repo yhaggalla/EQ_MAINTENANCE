@@ -106,7 +106,7 @@ export function MechanismTree({ equipmentCode, hierarchy, selection, excelOnly, 
     const branch = !!node.children?.length;
     const open = branch && isOpen(node);
     const reference = node.scope === 'item';
-    const label = [node.code, node.name, reference ? 'Workbook reference' : null, node.workbook?.major ? 'Major' : null, node.workbook?.tag, node.jobs ? `${node.jobs} open jobs` : null].filter(Boolean).join(', ');
+    const label = [node.code, node.name, reference ? 'no record yet' : null, node.workbook?.major ? 'Major' : null, node.workbook?.tag, node.jobs ? `${node.jobs} open jobs` : null].filter(Boolean).join(', ');
     return (
       <li key={node.id} role="treeitem" tabIndex={tabStop === node.id ? 0 : -1} aria-level={level} aria-label={label}
         aria-expanded={branch ? open : undefined} aria-selected={current(node)} data-node-id={node.id}
@@ -121,7 +121,7 @@ export function MechanismTree({ equipmentCode, hierarchy, selection, excelOnly, 
             setBranch(node, !open);
           } : undefined}>{branch ? <Icon name={open ? 'chevron-d' : 'chevron-r'} /> : null}</span>
           {node.code ? <span className="code">{node.code}</span> : null}
-          <span className="grow">{node.name}{reference ? <small className="ti-extra"> · Workbook reference</small> : null}</span>
+          <span className="grow">{node.name}</span>
           {node.workbook?.major ? <span className="ti-badge major">Major</span> : null}
           {node.workbook?.tag ? <span className="ti-badge oil">{node.workbook.tag}</span> : null}
           {node.jobs ? <span className="jobs">{node.jobs}</span> : null}
