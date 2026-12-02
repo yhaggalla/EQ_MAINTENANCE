@@ -149,6 +149,11 @@ public class StatusAndSparePartTests(P07Database db) : IClassFixture<P07Database
         Assert.Equal("type", rowA.GetProperty("expectedLifeSource").GetString());
         Assert.Equal(JsonValueKind.Null, rowA.GetProperty("nextPredictedReplacement").ValueKind); // commissioning date unknown -> no prediction
         Assert.Equal("commissioningDateUnknown", rowA.GetProperty("predictionUnavailableReason").GetString());
+        var scope = $"{A}/spare-parts?equipmentId={qc1}&mainId={a.Main}&subId={a.Sub}&positionId={a.Id}";
+        var unknown = await w.Api.Ok(w.Api.Get(scope));
+        Assert.Equal(1, unknown.GetProperty("counts").GetProperty("ok").GetInt32());
+        var foreign = await w.Api.Ok(w.Api.Get(scope.Replace(a.Sub.ToString(), Guid.NewGuid().ToString())));
+        Assert.Equal(0, foreign.GetProperty("counts").GetProperty("total").GetInt32());
         var (dup, dupb, _) = await w.Api.Post($"{A}/equipment/{qc1}/spare-parts", new { positionId = a.Id, sparePartTypeId = db.SpareTypeId, condition = "keep" });
         Assert.Equal(HttpStatusCode.Conflict, dup);
         Assert.Equal("already_major_spare_part", HttpApi.Code(dupb));
@@ -170,6 +175,12 @@ public class StatusAndSparePartTests(P07Database db) : IClassFixture<P07Database
         Assert.Equal("replaced", rowB.GetProperty("condition").GetString());
         Assert.Equal("position", rowB.GetProperty("expectedLifeSource").GetString());
         Assert.Equal("dueSoon", rowB.GetProperty("flag").GetString());
+        var onlyOverdue = await w.Api.Ok(w.Api.Get($"{A}/spare-parts?equipmentId={qc1}&flag=overdue"));
+        Assert.Equal(onlyOverdue.GetProperty("counts").GetProperty("overdue").GetInt32(), onlyOverdue.GetProperty("rows").GetArrayLength());
+        Assert.Contains(onlyOverdue.GetProperty("rows").EnumerateArray(), r => r.GetProperty("position").GetProperty("id").GetGuid() == a.Id);
+        var replacedOnly = await w.Api.Ok(w.Api.Get($"{scope}&condition=replaced"));
+        Assert.Empty(replacedOnly.GetProperty("rows").EnumerateArray());
+        Assert.Equal(0, replacedOnly.GetProperty("counts").GetProperty("total").GetInt32());
 
         // Two edits of the condition keep the previous values in the history (SP04).
         var r1 = await w.Api.Ok(w.Api.Post($"{A}/equipment/{qc1}/positions/{a.Id}/spare-part/remarks", new { version = ra.GetProperty("version").GetString(), remarks = "First remark (synthetic)" }));

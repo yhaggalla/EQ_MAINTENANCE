@@ -531,6 +531,7 @@ Spare parts condition (first and default, U1-C69 / D-218), Projects/Special, EQ 
 - `GET /status-board?type=&q=` returns one current StatusSummary per active equipment; authorized Update action only, no source/mode filters or automatic controls.
 - `GET /status-changes?equipmentId=&type=&from=&to=&limit=&cursor=` returns truthful actor/time/status history, retaining labelled legacy events if present.
 - Keep `GET /spare-parts` and per-position spare-part/history routes with existing scope/permissions.
+- `GET /spare-parts` returns `{ rows, counts: { total, overdue, dueSoon, notRecorded, ok }, truncated, businessDate, dueSoonDays }`. Counts cover all matches for equipment, type, search, condition, lifecycle and component scope before the optional row `flag` filter. `ok` includes recorded conditions without a prediction. Only unfiltered rows are capped at 1,000, with `truncated` true when more rows match. `mainId`, `subId` and `positionId` narrow the register within a supplied `equipmentId`. Exports retain their separate limit.
 - Remove `/cmms/daily-jobs`, `/cmms/freshness`, imported-job exports and CMMS Admin endpoints. Obsolete browser links resolve to a retained permitted view; obsolete API routes are absent (404), not hidden functional handlers.
 
 ### 4.18 Spare-part register commands (V2: S22)

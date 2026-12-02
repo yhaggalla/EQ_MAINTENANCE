@@ -20,6 +20,7 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
 {
     public sealed record RowView(Guid PositionId, Guid EquipmentId, string? Flag, string? Condition, object View, bool Available);
     private const int UnfilteredLimit = 1000;
+    private const decimal DaysPerMonth = 365.25m / 12;
 
     public DateOnly Today => BusinessDate.Today(clock);
 
@@ -33,7 +34,7 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         if (baseDate is null) return (null, condition == "original" ? "commissioningDateUnknown" : "conditionNotRecorded");
         if (life is null) return (null, "expectedLifeNotSet");
         return (life == decimal.Truncate(life.Value) ? baseDate.Value.AddMonths((int)life.Value)
-            : baseDate.Value.AddDays((int)decimal.Round(life.Value * 365.25m / 12, MidpointRounding.AwayFromZero)), null);
+            : baseDate.Value.AddDays((int)decimal.Round(life.Value * DaysPerMonth, MidpointRounding.AwayFromZero)), null);
     }
 
     public static string? Flag(DateOnly? predicted, DateOnly today, int dueSoonDays)
@@ -44,7 +45,8 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     }
 
     // ================================================================ reads
-    private async Task<List<RowView>> BuildAsync(List<PartPosition> positions, CancellationToken ct, Dictionary<Guid, Dictionary<Guid, ComponentGroup>>? byType = null)
+    private async Task<List<RowView>> BuildAsync(List<PartPosition> positions, CancellationToken ct,
+        Dictionary<Guid, Dictionary<Guid, ComponentGroup>>? byType = null, (DateOnly Today, int DueSoonDays)? timing = null)
     {
         if (positions.Count == 0) return [];
         var ids = positions.Select(p => p.Id).ToList();
@@ -64,8 +66,7 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         var subs = await db.SubMechanismInstances.AsNoTracking().Where(s => subIds.Contains(s.Id)).ToDictionaryAsync(s => s.Id, ct);
         var subDefs = await db.SubMechanismDefinitions.AsNoTracking().Include(d => d.Main).ToDictionaryAsync(d => d.Id, ct);
         var names = await db.UserProfiles.AsNoTracking().Where(u => rows.Values.Select(r => r.UpdatedByProfileId).Contains(u.ProfileId)).ToDictionaryAsync(u => u.ProfileId, u => u.DisplayName, ct);
-        var dueSoon = await DueSoonDaysAsync(ct);
-        var today = Today;
+        var (today, dueSoon) = timing ?? (Today, await DueSoonDaysAsync(ct));
         return positions.Select(p =>
         {
             var e = equipment[p.EquipmentId];
@@ -121,26 +122,40 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     }
 
     public async Task<object> ListAsync(Guid? equipmentId, string? type, string? flag, string? condition, string? q, bool includeRetired, CancellationToken ct,
-        Guid? groupId = null, bool limitUnfiltered = true)
+        Guid? groupId = null, bool limitUnfiltered = true, Guid? mainId = null, Guid? subId = null, Guid? positionId = null)
     {
         if (flag is not (null or "" or "overdue" or "dueSoon" or "notRecorded")) throw EqProblemException.Validation("flag", "overdue, dueSoon or notRecorded.");
         if (condition is not (null or "" or "original" or "replaced")) throw EqProblemException.Validation("condition", "original or replaced.");
         if (groupId is not null && equipmentId is null) throw EqProblemException.Validation("equipmentId", "Choose equipment for the component group.");
+        if (equipmentId is null && (mainId is not null || subId is not null || positionId is not null))
+            throw EqProblemException.Validation("equipmentId", "Choose equipment for the position scope.");
         var query = from p in db.PartPositions.AsNoTracking()
                     join e in db.Equipment on p.EquipmentId equals e.Id
                     join s in db.SubMechanismInstances on p.SubInstanceId equals s.Id
                     join d in db.SubMechanismDefinitions on s.SubDefinitionId equals d.Id
                     where p.IsMajorSparePart && p.State == PositionStates.Active
-                    select new { p, e, subCode = d.Code };
+                    select new { p, e, s, d };
         if (!includeRetired) query = query.Where(x => x.e.Lifecycle == Lifecycles.Active);
         if (equipmentId is { } eid) query = query.Where(x => x.e.Id == eid);
+        if (positionId is { } pid) query = query.Where(x => x.p.Id == pid);
+        if (mainId is not null || subId is not null)
+        {
+            // Match the selectable catalogue used by the Jobs mechanism links.
+            query = from x in query
+                    join m in db.MainMechanismInstances on x.s.MainInstanceId equals m.Id
+                    join d in db.MainMechanismDefinitions on m.MainDefinitionId equals d.Id
+                    where x.s.State == InstanceStates.Active && x.d.IsActive && !x.d.IsReserved
+                       && m.State == InstanceStates.Active && d.IsActive
+                       && (mainId == null || m.Id == mainId) && (subId == null || x.s.Id == subId)
+                    select x;
+        }
         if (!string.IsNullOrWhiteSpace(type)) query = query.Where(x => db.EquipmentTypes.Any(t => t.Id == x.e.EquipmentTypeId && t.Code == type));
         var scopeTypes = await db.EquipmentTypes.AsNoTracking().Where(t => (type == null || type == "" || t.Code == type) &&
             (equipmentId == null || db.Equipment.Any(e => e.Id == equipmentId && e.EquipmentTypeId == t.Id))).ToListAsync(ct);
         var hierarchy = new ComponentHierarchy(db, clock);
         var groupsByType = new Dictionary<Guid, Dictionary<Guid, ComponentGroup>>();
         var needle = q?.Trim();
-        var matches = query.Where(_ => false);
+        var matches = query.Where(_ => false).Select(x => new { x.p, x.e.NormalizedCode, x.e.CommissionedOn });
         foreach (var assetType in scopeTypes)
         {
             var qc = assetType.Code == "QC";
@@ -156,7 +171,7 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
             var allowUngrouped = groupId is null && (!qc || groups.Count == 0);
             var forType = query.Where(x => x.e.EquipmentTypeId == assetType.Id &&
                 (x.p.ComponentSubAssemblyId != null && available.Contains(x.p.ComponentSubAssemblyId.Value)
-                 || x.p.ComponentSubAssemblyId == null && (allowUngrouped && !unavailableLegacy.Contains(x.subCode) || availableLegacy.Contains(x.subCode))));
+                 || x.p.ComponentSubAssemblyId == null && (allowUngrouped && !unavailableLegacy.Contains(x.d.Code) || availableLegacy.Contains(x.d.Code))));
             if (!string.IsNullOrEmpty(needle))
             {
                 var paths = subs.Where(g => string.Join(' ', ComponentHierarchy.Names(g, groups)).Contains(needle, StringComparison.OrdinalIgnoreCase)).Select(g => g.Id).ToArray();
@@ -164,24 +179,50 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
                 forType = forType.Where(x => x.e.Code.Contains(needle) || x.p.DisplayName.Contains(needle) || x.p.SemanticKey.Contains(needle)
                     || x.p.ComponentSpecification != null && x.p.ComponentSpecification.Contains(needle)
                     || x.p.ComponentSubAssemblyId != null && paths.Contains(x.p.ComponentSubAssemblyId.Value)
-                    || x.p.ComponentSubAssemblyId == null && legacyPaths.Contains(x.subCode)
+                    || x.p.ComponentSubAssemblyId == null && legacyPaths.Contains(x.d.Code)
                     || db.SparePartTypes.Any(t => t.Id == x.p.SparePartTypeId && t.Name.Contains(needle))
                     || db.SparePartConditions.Any(c => c.PartPositionId == x.p.Id && c.Brand != null && c.Brand.Contains(needle)));
             }
-            matches = matches.Concat(forType);
+            matches = matches.Concat(forType.Select(x => new { x.p, x.e.NormalizedCode, x.e.CommissionedOn }));
         }
-        var ordered = matches.OrderBy(x => x.e.NormalizedCode).ThenBy(x => x.p.ComponentWorkbookRow).ThenBy(x => x.p.SemanticKey).Select(x => x.p);
+        var today = Today;
+        var dueSoonDays = await DueSoonDaysAsync(ct);
+        var dueSoonThrough = today.AddDays(dueSoonDays);
+        // Keep this SQL prediction in step with Predict and BuildAsync, including the workbook due date.
+        var classified = from x in matches
+                         join c in db.SparePartConditions on x.p.Id equals c.PartPositionId into conditions
+                         from c in conditions.DefaultIfEmpty()
+                         join t in db.SparePartTypes on x.p.SparePartTypeId equals t.Id into spareTypes
+                         from t in spareTypes.DefaultIfEmpty()
+                         where string.IsNullOrEmpty(condition) || c!.Condition == condition
+                         let life = x.p.ComponentLifeMonths ?? (x.p.ComponentWorkbookRow != null ? null
+                             : x.p.ExpectedLifeMonthsOverride ?? (decimal?)t!.DefaultExpectedLifeMonths)
+                         let baseDate = c!.Condition == "replaced" ? c.ReplacedOn : x.CommissionedOn
+                         let predicted = c.Condition == "replaced" && c.ReplacedOn == x.p.ComponentWorkbookReplacedOn && x.p.ComponentWorkbookDueOn != null
+                             ? x.p.ComponentWorkbookDueOn
+                             : baseDate == null || life == null ? null
+                             : life % 1 == 0 ? baseDate.Value.AddMonths((int)life.Value)
+                             : baseDate.Value.AddDays((int)Math.Round(life.Value * DaysPerMonth))
+                         let category = c.Condition == null ? "notRecorded" : predicted < today ? "overdue"
+                             : predicted <= dueSoonThrough ? "dueSoon" : "ok"
+                         select new { x.p, x.NormalizedCode, category };
+
+        var byCategory = await classified.GroupBy(x => x.category)
+            .Select(g => new { Category = g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Category, x => x.Count, ct);
+        var counts = new
+        {
+            total = byCategory.Values.Sum(), overdue = byCategory.GetValueOrDefault("overdue"), dueSoon = byCategory.GetValueOrDefault("dueSoon"),
+            notRecorded = byCategory.GetValueOrDefault("notRecorded"), ok = byCategory.GetValueOrDefault("ok"),
+        };
+        var visible = string.IsNullOrEmpty(flag) ? classified : classified.Where(x => x.category == flag);
+        var ordered = visible.OrderBy(x => x.NormalizedCode).ThenBy(x => x.p.ComponentWorkbookRow).ThenBy(x => x.p.SemanticKey).Select(x => x.p);
         var capped = limitUnfiltered && equipmentId is null && string.IsNullOrWhiteSpace(type) && string.IsNullOrEmpty(needle)
             && string.IsNullOrEmpty(flag) && string.IsNullOrEmpty(condition);
         var positions = await (capped ? ordered.Take(UnfilteredLimit + 1) : ordered).ToListAsync(ct);
         var truncated = capped && positions.Count > UnfilteredLimit;
         if (truncated) positions.RemoveAt(UnfilteredLimit);
-        var rows = await BuildAsync(positions, ct, groupsByType);
-        var counts = new { total = rows.Count, overdue = rows.Count(r => r.Flag == "overdue"), dueSoon = rows.Count(r => r.Flag == "dueSoon"), notRecorded = rows.Count(r => r.Condition is null) };
-        if (flag == "notRecorded") rows = rows.Where(r => r.Condition is null).ToList();
-        else if (!string.IsNullOrEmpty(flag)) rows = rows.Where(r => r.Flag == flag).ToList();
-        if (!string.IsNullOrEmpty(condition)) rows = rows.Where(r => r.Condition == condition).ToList();
-        return new { rows = rows.Select(r => r.View), counts, truncated, businessDate = BusinessDate.Text(Today), dueSoonDays = await DueSoonDaysAsync(ct) };
+        var rows = await BuildAsync(positions, ct, groupsByType, (today, dueSoonDays));
+        return new { rows = rows.Select(r => r.View), counts, truncated, businessDate = BusinessDate.Text(today), dueSoonDays };
     }
 
     /// <summary>Append-only register history of one position plus its installation periods (SP04; Jobs tab only).</summary>

@@ -1,3 +1,5 @@
+**2 December 2026 Repair-U2s implemented locally (Lane B, Codex CLI builder).** D-465 gives the Jobs spare register uncapped SQL totals while retaining the 1,000-row All list cap. **U2 NOT APPROVED.**
+
 **2 December 2026 U2-C46 COMPLETE locally (inline).** D-464: migration `EnsureQcWorkbookImportKind` restores the `qcWorkbook` import kind where an early version of MajorComponentRegister left the old rule (the user's preview import failed); stale-database simulation passed. **U2 NOT APPROVED.**
 
 **2 December 2026 U2-C45 COMPLETE locally (Lane A, inline).** D-463: QC mechanism labels keep their areas after the Excel import; Boom & Apex moves to the apex. Web 251/251, typecheck, lint, isolated Chrome passed. **U2 NOT APPROVED.**

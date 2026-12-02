@@ -1694,3 +1694,15 @@ Lane A (D-418). Runner (D-443): inline. Checks: vitest 251/251, typecheck, lint.
 | D-464 | **U2-C46:** new migration `20261202044748_EnsureQcWorkbookImportKind` re-asserts `CK_ImportBatch_Kind` with `qcWorkbook`. It is idempotent (drops the rule if present, adds the final list) and makes no model change. | The user's "Preview QC workbook" failed with "The change violates a data rule (validation_failed)". The EQ host log showed an INSERT conflict with `CK_ImportBatch_Kind` on `eq.ReferenceImportBatch.Kind`. The Codex builder had added `qcWorkbook` to that rule by editing `MajorComponentRegister` after first generating it, so a database that applied the earlier version kept the old rule while the migration counts as applied. |
 
 Lane B (migration), small and done inline (D-443). Checks: on a task-owned LocalDB, a fresh migrate gives the new rule. With the stale rule and the new migration's history row removed (the user's state), `migrate` restores the rule; repeating it changes nothing; a `qcWorkbook` batch insert succeeds (rolled back); the instance was deleted. Infrastructure build has 0 warnings; EF reports no pending model changes. The user's preview was not touched: its restart applies the migration.
+
+### 2026-12-02 Jobs spare register counts with the 1,000-row cap (U2-C47, user report)
+
+- **U2-C47:** in EQ Jobs > Spare parts condition, Type "All" showed 1000 registered / 25 overdue / 9 due soon while "QC" showed 4774 / 109 / 36. The unfiltered list is capped at 1,000 rows (Repair-U2r2, L5), and the tiles and Flag counts were computed from the capped rows (the open Low 1 of the Repair-U2r re-check). The register response must carry the true totals and flag counts of the whole filtered set. The tiles and the Flag list use them; the visible list may stay capped with its note. Exports stay uncapped.
+
+Lane B (API response shape), small. Runner (D-443): Codex CLI builder (high), then an inline diff check.
+
+### 2026-12-02 Repair-U2s implementation
+
+- **D-465 (U2-C47):** SQL counts all matching register positions by flag before the row cap or Flag filter. Jobs uses those counts for the tiles and options. Mechanism and part links send their scope to the register so their counts match their rows. The All list retains the 1,000-row cap and exports retain their separate limit. LocalDB 287/287 and Vitest 252/252 passed.
+
+Repair-U2s check (inline, D-443): diff read. Totals are computed in SQL over the whole filtered set, before the visible 1,000-row cap and before the flag filter. The prediction mirrors `Predict` (workbook due date, whole versus fractional months, away-from-zero rounding). The client no longer recounts or narrows rows. .NET integration 287/287 and web 252/252 (builder). PASS.

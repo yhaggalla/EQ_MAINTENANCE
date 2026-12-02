@@ -83,19 +83,23 @@ const componentGroups = [
 ];
 
 describe('EQ Jobs: Spare parts condition', () => {
-  it.each([['main=m1', ['Motor A', 'Motor B']], ['sub=s1', ['Motor A']], ['part=p1', ['Motor A']]])('narrows the equipment register by %s without changing the server filter', async (scope, expected) => {
+  it.each([
+    ['main=m1', 'mainId=m1', ['Motor A', 'Motor B']],
+    ['sub=s1', 'subId=s1', ['Motor A']],
+    ['part=p1', 'positionId=p1', ['Motor A']],
+  ])('requests rows and totals for the equipment scope %s', async (scope, serverScope, expected) => {
     const entries = [['p1', 'Motor A'], ['p2', 'Motor B'], ['p3', 'Brake C']].map(([id, displayName]) => row({ position: { ...row({}).position, id, displayName } }));
-    const foreign = row({ equipment: { ...row({}).equipment, id: 'e2' }, position: { ...row({}).position, displayName: 'Other equipment' } });
+    const path = `/spare-parts?equipmentId=e1&${serverScope}`;
     const work = client({
-      '/spare-parts?equipmentId=e1': { rows: [...entries, foreign], dueSoonDays: 90, businessDate: '2026-11-22' },
-      '/catalog/selectable': { equipmentId: 'e1', mains: [{ instanceId: 'm1', subs: [{ instanceId: 's1', positions: [entries[0]!.position] }, { instanceId: 's2', positions: [entries[1]!.position] }] }] },
+      [path]: { rows: entries.filter(entry => expected.includes(entry.position.displayName!)),
+        counts: { total: expected.length, ok: expected.length, overdue: 0, dueSoon: 0, notRecorded: 0 }, dueSoonDays: 90, businessDate: '2026-11-22' },
       '/equipment': { items: [] },
     });
     mount(`/eq/jobs/spare-parts?equipment=e1&${scope}`, work);
     const table = within(await screen.findByTestId('spare-parts-table'));
     for (const entry of entries) expect(!!table.queryByText(entry.position.displayName)).toBe(expected.includes(entry.position.displayName!));
-    expect(table.queryByText('Other equipment')).toBeNull();
-    expect(work.get).toHaveBeenCalledWith('/spare-parts?equipmentId=e1', expect.any(AbortSignal));
+    expect(screen.getByRole('option', { name: `OK (${expected.length})` })).toBeTruthy();
+    expect(work.get).toHaveBeenCalledWith(path, expect.any(AbortSignal));
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Export' }).disabled).toBe(true);
   });
 
@@ -198,8 +202,11 @@ describe('EQ Jobs: Spare parts condition', () => {
       part('soon-second', 'e2', { flag: 'dueSoon', nextPredictedReplacement: '2026-11-25' }),
       part('overdue-second', 'e2', { flag: 'overdue', nextPredictedReplacement: '2026-10-01' }),
     ];
-    const response = (items: typeof rows) => ({ rows: items, dueSoonDays: 90, businessDate: '2026-11-22' });
-    const work = client({ '/spare-parts?q=soon': response(rows.filter(item => item.position.id.startsWith('soon'))), '/spare-parts': response(rows), '/equipment': { items: [] } });
+    const response = { dueSoonDays: 90, businessDate: '2026-11-22' };
+    const work = client({
+      '/spare-parts?q=soon': { ...response, rows: rows.filter(item => item.position.id.startsWith('soon')), counts: { total: 2, overdue: 0, dueSoon: 2, ok: 0, notRecorded: 0 } },
+      '/spare-parts': { ...response, rows, counts: { total: 7, overdue: 2, dueSoon: 2, ok: 2, notRecorded: 1 } }, '/equipment': { items: [] },
+    });
     mount('/eq/jobs/spare-parts', work);
     await screen.findByTestId('spare-parts-table');
     const toolbar = within(screen.getByRole('search', { name: 'EQ Jobs filters' }));
@@ -237,6 +244,25 @@ describe('EQ Jobs: Spare parts condition', () => {
     expect(ids()).toEqual(['soon-first', 'soon-second']);
     fireEvent.click(toolbar.getByRole('button', { name: 'Clear' }));
     expect(ids()).toEqual(all);
+  });
+
+  it('uses uncapped totals for the tiles and Flag options and shows the cap only on the list', async () => {
+    const response = { rows: [row({})], dueSoonDays: 90, businessDate: '2026-11-22' };
+    mount('/eq/jobs/spare-parts', client({
+      '/spare-parts?type=QC': { ...response, truncated: false, counts: { total: 1, overdue: 0, dueSoon: 0, ok: 1, notRecorded: 0 } },
+      '/spare-parts': { ...response, truncated: true, counts: { total: 4800, overdue: 110, dueSoon: 38, ok: 4000, notRecorded: 652 } },
+      '/equipment': { items: [row({}).equipment] },
+    }));
+    await screen.findByTestId('spare-parts-table');
+    expect(screen.getByRole('button', { name: /^Registered: 4800/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Overdue: 110/ })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Due soon (38)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'OK (4000)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Not recorded (652)' })).toBeTruthy();
+    expect(screen.getByText(/Showing the first 1 positions/)).toBeTruthy();
+    fireEvent.click(within(screen.getByRole('group', { name: 'Type' })).getByRole('button', { name: 'QC' }));
+    await screen.findByRole('option', { name: 'OK (1)' });
+    expect(screen.queryByText(/Showing the first/)).toBeNull();
   });
 
   it('shows register rows with honest prediction states and offers writer actions only to writers', async () => {

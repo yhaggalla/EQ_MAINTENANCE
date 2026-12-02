@@ -211,9 +211,30 @@ public sealed class LegacyDemoSeedTests
             var id = created.GetProperty("id").GetGuid();
             var scoped = await work.Api.Ok(work.Api.Get($"{Work.A}/spare-parts?equipmentId={rtg}&type=RTG&groupId={subAssemblyId}&q=collision"));
             Assert.Equal(id, Assert.Single(scoped.GetProperty("rows").EnumerateArray()).GetProperty("position").GetProperty("id").GetGuid());
+            Assert.Equal(1, scoped.GetProperty("counts").GetProperty("notRecorded").GetInt32());
+            var onlyPosition = await work.Api.Ok(work.Api.Get($"{Work.A}/spare-parts?equipmentId={rtg}&positionId={id}"));
+            Assert.Equal(1, onlyPosition.GetProperty("counts").GetProperty("total").GetInt32());
             var all = await work.Api.Ok(work.Api.Get($"{Work.A}/spare-parts"));
             Assert.True(all.GetProperty("truncated").GetBoolean());
             Assert.Equal(1000, all.GetProperty("rows").GetArrayLength());
+            var totals = new Dictionary<string, int> { ["total"] = 0, ["overdue"] = 0, ["dueSoon"] = 0, ["notRecorded"] = 0, ["ok"] = 0 };
+            foreach (var type in new[] { "QC", "RTG", "ES" })
+            {
+                var typed = await work.Api.Ok(work.Api.Get($"{Work.A}/spare-parts?type={type}"));
+                Assert.False(typed.GetProperty("truncated").GetBoolean());
+                var rows = typed.GetProperty("rows");
+                var rowCounts = rows.EnumerateArray().ToLookup(row => row.GetProperty("condition").ValueKind == JsonValueKind.Null
+                    ? "notRecorded" : row.GetProperty("flag").GetString() ?? "ok");
+                foreach (var category in totals.Keys.ToArray())
+                {
+                    var count = typed.GetProperty("counts").GetProperty(category).GetInt32();
+                    Assert.Equal(category == "total" ? rows.GetArrayLength() : rowCounts[category].Count(), count);
+                    totals[category] += count;
+                }
+            }
+            Assert.True(totals["total"] > 1000);
+            foreach (var (category, count) in totals)
+                Assert.Equal(count, all.GetProperty("counts").GetProperty(category).GetInt32());
 
             var positionVersion = await db.PartPositions.Where(p => p.Id == id).Select(p => p.RowVersion).SingleAsync();
             var retire = await work.Api.Ok(work.Api.Post($"{Work.A}/admin/equipment/{rtg}/positions/{id}/deactivate",

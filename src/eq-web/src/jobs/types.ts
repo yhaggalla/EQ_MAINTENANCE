@@ -36,6 +36,14 @@ export interface SparePartRow {
   hasHistory?: boolean;
 }
 
+export interface SparePartRegisterPage {
+  rows: SparePartRow[];
+  counts: { total: number; overdue: number; dueSoon: number; notRecorded: number; ok: number };
+  truncated: boolean;
+  dueSoonDays: number;
+  businessDate: string;
+}
+
 export interface LineView {
   id: string; version: string; state: 'committed' | 'voided';
   position: { id: string; semanticKey: string; displayName: string; kind: 'serialized' | 'quantityLot'; uom: string; subCode: string | null; mainCode: string | null; equipment: EquipmentRef; isMajorSparePart: boolean };
