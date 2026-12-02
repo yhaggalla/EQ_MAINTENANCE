@@ -62,9 +62,21 @@ try {
   await browser.eval(`${buttonText('Preview QC workbook')}.click()`);
   assert(await waitFor("document.querySelectorAll('dialog[open] tbody tr').length === 14"));
   assert(await browser.eval("[...document.querySelectorAll('dialog[open] tbody tr')].every(row => [...row.cells].slice(1).map(cell => cell.textContent).join() === '341,341,0,0')"));
+  assert(await browser.eval("document.querySelector('dialog[open]').textContent.includes('501 workbook history events') && document.querySelector('dialog[open]').textContent.includes('0 to add')"));
   await browser.eval(`${buttonText('Confirm import')}.click()`);
   assert(await waitFor("[...document.querySelectorAll('[role=status]')].some(status => status.textContent.includes('QC import unchanged'))"));
   console.log('PASS: Jobs Add spare hierarchy selections and Admin preview/confirm for 14 registered cranes.');
+  const qc03 = equipment.find(item => item.code === 'QC03');
+  await signIn('eq', `/eq/equipment/${qc03.id}`);
+  const sheave = "[...document.querySelectorAll('#equipment-details .sp-row')].find(row => row.querySelector('.sp-line')?.textContent.includes('Trolley sheave 3'))";
+  assert(await waitFor(`${ready} && ${sheave}`, 45000));
+  await browser.eval(`${sheave}.querySelector('.sp-line').click()`);
+  await browser.eval(`${sheave}.querySelector('button[aria-label^="Replacement history"]').click()`);
+  const sheaveRows = "document.querySelectorAll('#equipment-history tbody tr')";
+  assert(await waitFor(`${sheaveRows}.length === 2`));
+  assert.deepEqual(await browser.eval(`[...${sheaveRows}].map(row => row.cells[9].textContent)`),
+    ['19 Mar 2025', '04 Jan 2019']);
+  if (output) await browser.screenshot(path.join(output, 'qc03-trolley-sheave-3-history-1440.png'));
   const geometry = () => browser.eval(`(()=>{
     const box = selector => { const node = document.querySelector(selector); const rect = node.getBoundingClientRect();
       return {left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,width:rect.width,height:rect.height,client:node.clientWidth,scroll:node.scrollWidth,inline:node.style.width}; };

@@ -6,25 +6,26 @@ import { root } from './harness.mjs';
 const sourceReader = `
 import json, sys
 from openpyxl import load_workbook
-sheet = load_workbook(sys.argv[1], read_only=True, data_only=True)['All QCs']
+book = load_workbook(sys.argv[1], read_only=True, data_only=True)
+sheet = book['All QCs']
 rows = []
 for index, row in enumerate(sheet.iter_rows(min_row=5, max_col=12, values_only=True), start=5):
     if isinstance(row[0], str) and row[0].startswith('QC'):
         rows.append([index, *row])
-print(json.dumps(rows, default=lambda date: date.date().isoformat()))
+print(json.dumps({'rows':rows, 'events':list(book['History'].values)[4:]}, default=lambda date: date.date().isoformat()))
 `;
 
 const historyReader = `
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-if ($env:EQ_RECONCILE_INSTANCE -notmatch '^EqU2p[RT][\\w.-]+$' -or $env:EQ_RECONCILE_DB -notmatch '^EqMaintenanceDisposable_P11[\\w]+_[0-9]+$') { throw 'Not the task database' }
+if ($env:EQ_RECONCILE_INSTANCE -notmatch '^EqU2p[RTU][\\w.-]+$' -or $env:EQ_RECONCILE_DB -notmatch '^EqMaintenanceDisposable_P11[\\w]+_[0-9]+$') { throw 'Not the task database' }
 $connection = [System.Data.SqlClient.SqlConnection]::new("Server=(localdb)\\$env:EQ_RECONCILE_INSTANCE;Database=$env:EQ_RECONCILE_DB;Integrated Security=true;TrustServerCertificate=true")
 try {
   $connection.Open()
   $command = $connection.CreateCommand()
   $command.CommandText = @"
-SELECT LOWER(CONVERT(varchar(36),h.PartPositionId)), h.Source, h.AfterJson, LOWER(CONVERT(varchar(36),h.InstallationEventId))
+SELECT LOWER(CONVERT(varchar(36),h.PartPositionId)), h.Source, h.AfterJson, LOWER(CONVERT(varchar(36),h.InstallationEventId)), h.Reason
 FROM eq.SparePartConditionHistory h JOIN eq.PartPosition p ON p.Id=h.PartPositionId
 JOIN eq.Equipment e ON e.Id=p.EquipmentId WHERE p.ComponentWorkbookRow IS NOT NULL AND e.NormalizedCode LIKE 'QC%';
 SELECT LOWER(CONVERT(varchar(36),p.Id)), LOWER(CONVERT(varchar(36),i.Id)), CONVERT(varchar(10),ev.BusinessDate,23),
@@ -36,7 +37,7 @@ WHERE p.ComponentWorkbookRow IS NOT NULL AND e.NormalizedCode LIKE 'QC%' AND i.S
 "@
   $reader = $command.ExecuteReader()
   $items = [System.Collections.Generic.List[object]]::new()
-  while ($reader.Read()) { $items.Add(@{ id=$reader.GetString(0); source=$reader.GetString(1); after=($reader.GetString(2) | ConvertFrom-Json); eventId=if (!$reader.IsDBNull(3)) { $reader.GetString(3) } else { $null } }) }
+  while ($reader.Read()) { $items.Add(@{ id=$reader.GetString(0); source=$reader.GetString(1); reason=if (!$reader.IsDBNull(4)) { $reader.GetString(4) }; after=($reader.GetString(2) | ConvertFrom-Json); eventId=if (!$reader.IsDBNull(3)) { $reader.GetString(3) } else { $null } }) }
   $null = $reader.NextResult()
   $jobs = [System.Collections.Generic.List[object]]::new()
   while ($reader.Read()) { $jobs.Add(@{
@@ -50,7 +51,7 @@ WHERE p.ComponentWorkbookRow IS NOT NULL AND e.NormalizedCode LIKE 'QC%' AND i.S
 
 const clean = value => value == null ? null : String(value).trim() || null;
 const name = value => clean(value)?.replace(/\s+/g, ' ');
-const sourcePath = path.join(root, 'assets', 'reference', 'qc-selected-part-list-final-20261201.xlsx');
+const sourcePath = path.join(root, 'assets', 'reference', 'qc-selected-part-list-history-20261202.xlsx');
 
 function predictedDate(replacedOn, months) {
   if (months == null) return null;
@@ -71,8 +72,10 @@ export const leaves = (branches, parent = []) => branches.flatMap(branch => {
 });
 
 export async function reconcileQc(env, equipment) {
-  const source = JSON.parse(execFileSync('python', ['-c', sourceReader, sourcePath], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 }));
+  const { rows: source, events } = JSON.parse(execFileSync('python', ['-c', sourceReader, sourcePath], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 }));
   assert.equal(source.length, 4774);
+  assert.equal(events.length, 501);
+  const byPart = Map.groupBy(events, row => JSON.stringify(row.slice(0, 5)));
   const { history, jobs: jobInstalls } = JSON.parse(execFileSync('powershell', ['-NoProfile', '-EncodedCommand', Buffer.from(historyReader, 'utf16le').toString('base64')], {
     encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, env: { ...process.env, EQ_RECONCILE_INSTANCE: env.LOCALDB, EQ_RECONCILE_DB: env.DB },
   }));
@@ -81,7 +84,6 @@ export async function reconcileQc(env, equipment) {
   const jobByPosition = new Map(jobInstalls.map(install => [install.id, install]));
   assert.equal(jobByPosition.size, jobInstalls.length, 'Expected a single open retained job installation at each fixture position');
   let dated = 0;
-  let datedOverrides = 0;
   let verifiedJobs = 0;
   for (const [code, expected] of Map.groupBy(source, row => row[1])) {
     const asset = equipment.find(item => item.code === code);
@@ -109,10 +111,18 @@ export async function reconcileQc(env, equipment) {
       assert.deepEqual([...leaf.names, leaf.name], approved, `${code}:${index} tree path`);
       assert.deepEqual([record.position.mechanism, record.position.majorAssembly, record.position.subAssembly, record.position.displayName], approved, `${code}:${index} Jobs path`);
       const entries = histories.get(leaf.positionId) ?? [];
+      const expectedHistory = byPart.get(JSON.stringify([code, mechanism, assembly, sub, component])) ?? [];
+      const workbookEntries = entries.filter(entry => entry.source === 'qcWorkbook')
+        .sort((left, right) => left.after.replacedOn.localeCompare(right.after.replacedOn));
+      assert.deepEqual(workbookEntries.map(({ after, reason }) =>
+        [after.condition, after.replacedOn, after.brand, after.serialNumber, after.remarks, after.effectiveLifeMonths, reason]),
+        expectedHistory.map(event => ['replaced', event[6], clean(event[7]), clean(event[8]), clean(event[9]), life,
+          [event[10].trim() + '!' + event[11], clean(event[12])].filter(Boolean).join(' / ')]), code + ':' + index + ' history');
+      const latestEvent = expectedHistory.at(-1);
       const job = jobByPosition.get(leaf.positionId);
       const expectedDate = job?.replacedOn ?? replacedOn;
       const expectedDue = job && job.replacedOn !== replacedOn ? predictedDate(job.replacedOn, life) : due;
-      const expectedValues = [quantity, clean(spec), expectedDate ? 'replaced' : null, expectedDate, job ? job.brand : clean(brand), job ? job.remark : clean(remark), expectedDue, life];
+      const expectedValues = [quantity, clean(spec), expectedDate ? 'replaced' : null, expectedDate, job ? job.brand : clean(brand) ?? clean(latestEvent ? latestEvent[7] : null), job ? job.remark : clean(remark) ?? clean(latestEvent ? latestEvent[9] : null), expectedDue, life];
       const values = r => [r.position.quantity, r.position.specification, r.condition, r.replacedOn, r.brand, r.remarks, r.nextPredictedReplacement, r.expectedLifeMonths];
       assert.deepEqual(values(record), expectedValues, `${code}:${index} Jobs values`);
       assert.deepEqual(values(rightCard), expectedValues, `${code}:${index} Current values`);
@@ -120,26 +130,19 @@ export async function reconcileQc(env, equipment) {
       if (replacedOn) assetDated++;
       if (job) {
         verifiedJobs++;
-        if (replacedOn) datedOverrides++;
         assert.equal(record.currentInstallationId, job.installationId, `${code}:${index} retained job installation`);
-        assert(entries.length && entries.every(entry => entry.source !== 'qcWorkbook'), `${code}:${index} retained job history`);
         const latest = entries.find(entry => entry.eventId === job.eventId);
         assert(latest, `${code}:${index} retained installation event and history link`);
         assert.deepEqual([latest.after.condition, latest.after.replacedOn, latest.after.brand, latest.after.currentInstallationId],
           ['replaced', job.replacedOn, job.brand, job.installationId], `${code}:${index} retained job history values`);
-      } else if (replacedOn) {
-        assert.equal(entries.length, 1, `${code}:${index} workbook history count`);
-        const [{ source: kind, after }] = entries;
-        assert.deepEqual([kind, after.condition, after.replacedOn, after.brand, after.remarks, after.effectiveLifeMonths],
-          ['qcWorkbook', 'replaced', replacedOn, clean(brand), clean(remark), life], `${code}:${index} history values`);
-      } else assert.equal(entries.length, 0, `${code}:${index} history count`);
+      }
     }
     dated += assetDated;
     console.log(`PASS: ${code}: 341 workbook = tree = Current = Jobs; ${assetDated} dated workbook rows verified.`);
   }
-  assert.equal(dated, 353);
+  assert.equal(dated, 360);
   assert.equal(verifiedJobs, jobByPosition.size);
   assert(verifiedJobs >= 2);
-  assert.equal(history.filter(entry => entry.source === 'qcWorkbook').length, dated - datedOverrides);
-  console.log(`PASS: 4,774 rows across 14 QCs, ${dated - datedOverrides} workbook histories, ${verifiedJobs} retained current job installations (${history.length} total history entries).`);
+  assert.equal(history.filter(entry => entry.source === 'qcWorkbook').length, events.length);
+  console.log(`PASS: 4,774 rows across 14 QCs, ${events.length} workbook histories, ${verifiedJobs} retained current job installations (${history.length} total history entries).`);
 }

@@ -77,12 +77,7 @@ public sealed class LegacyDemoSeedTests
             var qcPositions = await db.PartPositions.AsNoTracking().Where(row => qcIds.Contains(row.EquipmentId)).ToListAsync();
             Assert.All(qcIds, id => Assert.Equal(341, qcPositions.Count(row => row.EquipmentId == id && row.ComponentWorkbookRow.HasValue && row.State == PositionStates.Active)));
             Assert.DoesNotContain(qcPositions, row => row.State == PositionStates.Active && !row.ComponentWorkbookRow.HasValue);
-            var workbookReplacementRowsWithJobs = await (from part in db.PartPositions
-                                                        join condition in db.SparePartConditions on part.Id equals condition.PartPositionId
-                                                        where qcIds.Contains(part.EquipmentId) && part.ComponentWorkbookReplacedOn != null
-                                                            && condition.CurrentInstallationId != null
-                                                        select part.Id).CountAsync();
-            Assert.Equal(353 - workbookReplacementRowsWithJobs,
+            Assert.Equal(501,
                 await db.SparePartConditionHistory.CountAsync(row => qcIds.Contains(row.EquipmentId) && row.Source == "qcWorkbook"));
             Assert.False(await db.SparePartConditionHistory.AnyAsync(row => qcIds.Contains(row.EquipmentId) && row.Source == "registerAdd"));
 

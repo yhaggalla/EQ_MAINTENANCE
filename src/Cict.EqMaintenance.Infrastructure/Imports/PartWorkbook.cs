@@ -23,7 +23,7 @@ internal sealed record PartWorkbook(string FileName, string Sha256, IReadOnlyLis
     private static readonly string[] Current = ["Qty", "Type / Spec", "Last Replacement", "Current Component Brand"];
     private static readonly string[] Forecast = ["Remark", "Next Due Replacement", "Average Lifetime (months)"];
     private static readonly Lazy<PartWorkbook> Qc = new(() => Read("QC", "All QCs", "QcPartRegister",
-        "QC Selected Part List - All QCs 27_11_2026 - final.xlsx", 14, 341));
+        "QC Selected Part List - All QCs 02_12_2026 - final with history.xlsx", 14, 341));
     private static readonly Lazy<PartWorkbook> Rtg = new(() => Read("RTG", "All RTGs", "RtgPartRegister",
         "RTG Selected Part List - All RTGs 02_12_2026 - final.xlsx", 46, 164));
 
@@ -60,32 +60,24 @@ internal sealed record PartWorkbook(string FileName, string Sha256, IReadOnlyLis
             throw new ImportRefusedException($"Expected {partCount} unique paths for each asset from {codes[0]} through {codes[^1]}.");
 
         var history = new List<((string, string) Part, WorkbookInstallation Installation)>();
-        if (rtg)
+        var paths = rows.Select(row => (row.Equipment, row.Path)).ToHashSet();
+        foreach (var row in ReadSheet("History", [type, .. Hierarchy, "Event", "Fitted On", "Brand", "Serial No.",
+            "Remark / Details", "Source Sheet", "Source Cell", "Other Source Cells"]))
         {
-            var paths = rows.Select(row => (row.Equipment, row.Path)).ToHashSet();
-            foreach (var row in ReadSheet("History", [type, .. Hierarchy, "Event", "Fitted On", "Brand", "Serial No.",
-                "Remark / Details", "Source Sheet", "Source Cell", "Other Source Cells"]))
-            {
-                var part = (row.Required(0), ComponentHierarchy.PathKey(row.Required(1), row.Required(2), row.Required(3), row.Required(4)));
-                var kind = row.Required(5);
-                var fittedOn = row.Date(6);
-                if (!paths.Contains(part) || kind is not ("Original" or "Replacement") || fittedOn is null)
-                    throw new ImportRefusedException($"History row {row.NumberInSheet} has an invalid part, event or fitted date.");
-                var reference = $"{row.Required(10)}!{row.Required(11)}";
-                if (row.Cells[12] is { } other) reference += $" / {other}";
-                history.Add((part, new WorkbookInstallation(kind == "Original", fittedOn.Value, row.Cells[7], row.Cells[8], row.Cells[9], reference)));
-            }
-        }
-        else
-        {
-            history.AddRange(rows.Where(r => r.ReplacedOn.HasValue).Select(r => ((r.Equipment, r.Path),
-                new WorkbookInstallation(false, r.ReplacedOn!.Value, r.Brand, null, r.Remark, ""))));
+            var part = (row.Required(0), ComponentHierarchy.PathKey(row.Required(1), row.Required(2), row.Required(3), row.Required(4)));
+            var kind = row.Required(5);
+            var fittedOn = row.Date(6);
+            if (!paths.Contains(part) || kind is not ("Original" or "Replacement") || fittedOn is null)
+                throw new ImportRefusedException($"History row {row.NumberInSheet} has an invalid part, event or fitted date.");
+            var reference = $"{row.Required(10)}!{row.Required(11)}";
+            if (row.Cells[12] is { } other) reference += $" / {other}";
+            history.Add((part, new WorkbookInstallation(kind == "Original", fittedOn.Value, row.Cells[7], row.Cells[8], row.Cells[9], reference)));
         }
         var installations = history.OrderByDescending(h => h.Installation.Original).ThenBy(h => h.Installation.FittedOn)
             .ToLookup(h => h.Part, h => h.Installation);
-        if (rtg && rows.Any(r => installations[(r.Equipment, r.Path)].Select(h => (DateOnly?)h.FittedOn).Max() != r.FittedOn
+        if (rows.Any(r => rtg && installations[(r.Equipment, r.Path)].Select(h => (DateOnly?)h.FittedOn).Max() != r.FittedOn
             || installations[(r.Equipment, r.Path)].Where(h => !h.Original).Select(h => (DateOnly?)h.FittedOn).Max() != r.ReplacedOn))
-            throw new ImportRefusedException("RTG current dates do not reconcile to the History sheet.");
+            throw new ImportRefusedException($"{type} current dates do not reconcile to the History sheet.");
         return new PartWorkbook(fileName, Hashing.Sha256Hex(bytes.ToArray()), rows, installations);
 
         IEnumerable<SheetRow> ReadSheet(string name, string[] headers)

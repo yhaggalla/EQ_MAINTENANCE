@@ -7,7 +7,7 @@ import { Dialog } from '../ui/u1';
 import { AdminUnavailable, Field, Pill, ProblemText, useAdmin, useCommand } from './common';
 import type { EquipmentType } from './types';
 
-type Report = { source: string; sourceSha256: string; outcome: string; missingEquipment: string[]; datedRows: number; preservedCurrentRecords: number;
+type Report = { source: string; sourceSha256: string; outcome: string; missingEquipment: string[]; datedRows: number; historyEvents: number; newHistoryEvents: number; preservedCurrentRecords: number;
   equipment: Array<{ code: string; sourceRows: number; existing: number; new: number; retired: number }> };
 
 const LEVELS = ['Mechanism', 'Major Assembly', 'Sub Assembly'];
@@ -83,7 +83,7 @@ export function ComponentHierarchyPage() {
       foot={<><button type="button" onClick={() => setShowPreview(false)}>Cancel</button><button type="button" className="primary" disabled={!preview.data || preview.isFetching || preview.data.missingEquipment.length > 0 || apply.isPending}
         onClick={() => { if (preview.data) apply.mutate(preview.data.sourceSha256); }}>{apply.isPending ? 'Importing...' : 'Confirm import'}</button></>}>
       {preview.isPending ? <LoadingState label={`Preparing ${workbook} workbook preview`} /> : <ProblemText error={preview.error ?? apply.error} />}
-      {preview.data ? <><p>{preview.data.source}</p><p className="small muted">Keeps matched position IDs and existing user history. Retires unmatched legacy positions, without deleting history.</p>
+      {preview.data ? <><p>{preview.data.source}</p><p>{preview.data.historyEvents} workbook history events · {preview.data.newHistoryEvents} to add.</p><p className="small muted">Keeps matched position IDs and existing user history. Retires unmatched legacy positions, without deleting history.</p>
         {preview.data.missingEquipment.length ? <p role="alert">Register these assets first: {preview.data.missingEquipment.join(', ')}.</p> : null}
         <div className="table-wrap"><table><thead><tr>{['Crane', 'Rows', 'Matched', 'New', 'Retire'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
           <tbody>{preview.data.equipment.map(row => <tr key={row.code}><th scope="row">{row.code}</th><td>{row.sourceRows}</td><td>{row.existing}</td><td>{row.new}</td><td>{row.retired}</td></tr>)}</tbody></table></div></> : null}

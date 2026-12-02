@@ -1762,3 +1762,16 @@ Lane B. Runner (D-443): Codex CLI builder (high), after Repair-U2t is reviewed a
 Lane B (new field, API and permission rule). Runner (D-443): Codex CLI builder when available, else a Claude builder; then a focused review.
 
 Repair-U2t focused review (`docs/evidence/Repair-U2t/review-claude-20261202.md`): NEEDS FIXES (M1 tyre 3D links, L2-L4). Fixed by Repair-U2t3 (D-468, D-469). Re-check: PASS. Two Low items remain open, both affecting an RTG only before its workbook import.
+
+QC history step 1 review (user, 2 Dec 2026), file `outputs/QC Selected Part List - All QCs 02_12_2026 - final with history.xlsx`: 493 replacement events on 353 parts, 211 not matched.
+- **Brake notes:** the three cell-comment replacements of 26 Feb 2019 (QC03 landside brake 01, QC03 seaside brake 01, QC04 landside brake 04) are **included**, with the comment as the remark.
+- **SCR events:** the 17 "SCR Drum and Damper" repair events stay **Replacement**, with the remark showing the work.
+- **Back-reach sheaves (user: use the sheave numbering diagram in `QC Major Components Update 20_11_2026.xlsx`, Hoist Sheaves sheet):** the diagram's text labels put **01-04** on the four hoist-rope sheaves next to the drums, at the "Back reach" label. A second 01-04 set is on the headblock sheaves; 01(i)-04(ii) are the trolley hoist sheaves. So the 8 "Hoist Sheaves" log entries "Sheave 0N | Back reach" map to **Back-reach sheave 0N** (same number), not the boom-tip blocks the README suggested. The four parts stay where the user's final list files them.
+- **Still not matched:** the remaining entries (no date, the service-crane coupling inserts with no register part, one entry with no crane) stay in "Not matched".
+
+### 2026-12-02 Repair-U2u implementation
+
+- **D-470 (U2-C49)** The QC import and demo seed use the reviewed History sheet. Its 501 replacements cover 360 of the 4,774 existing positions. The eight back-reach dates follow the approved numbering. The workbook retains the three brake-comment replacements, 17 SCR repair remarks and 203 unmatched observations.
+- **D-471 (U2-C49)** Admin preview counts workbook events and additions. Confirmation matches the earlier QC entries by position, event type and effective date, retaining their IDs and revisions and adding source references. Workbook-owned current records use the latest event. Real user records and job installations retain their history and identity. The existing schema supports the upgrade.
+
+Repair-U2u focused review (`docs/evidence/Repair-U2u/review-claude-20261202.md`): NEEDS FIXES (M1 current brand blanked on 206 parts; L2 duplicate-key lookup). Fixed inline: the main sheet's "Current Component Brand" and remark stay current, and duplicate events are safe. Integration 9/9 and the layout and reconciliation run 26/26 pass. Final PASS.

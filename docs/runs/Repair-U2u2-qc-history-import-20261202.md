@@ -1,0 +1,14 @@
+Runner: Codex CLI gpt-6.2-astra / high, started by the orchestrator | Repair-U2u step 2 (U2-C49): QC full history in the app
+
+Builder in F:\CODEX\EQ_MAINTENANCE. Lane B. Keep records short.
+
+Authority: docs/DECISIONS.md "2026-12-02 Full QC replacement history (U2-C49 ...)" and the "QC history step 1 review" paragraph. Reference: the RTG full-history import (Repair-U2t, U2t3: QcPartImporter/RTG workbook importer, History sheet import, EnsureRtgWorkbookImportKind, history order by effective date, preservation rules), and step 1 files tmp/u2u/make_qc_history.py, docs/evidence/Repair-U2u/STEP1.md.
+
+1. Update tmp/u2u/make_qc_history.py per the step-1 review: include the 3 brake cell-comment replacements (already included; confirm), keep the 17 SCR events as Replacement, map the 8 "Hoist Sheaves" "Sheave 0N | Back reach" entries to "Back-reach sheave 0N" of the same QC (remove them from Not matched). Regenerate outputs/QC Selected Part List - All QCs 02_12_2026 - final with history.xlsx and update STEP1.md counts.
+2. Copy it byte-identical to assets/reference/qc-selected-part-list-history-20261202.xlsx (record SHA-256) and make the QC workbook import use it (same 341 x 14 register; History sheet imported like RTG). Idempotent: re-importing over a database that already has the earlier QC import adds the older events without duplicating the existing workbook entry, keeps real user and job history and IDs, recomputes the current record as the latest event. No register path changes.
+3. Admin "Preview QC workbook" shows the added history counts; seed-demo uses the new file.
+4. Migration only if needed, new and idempotent (never edit an already-generated migration).
+Boundaries: task LocalDB EqU2pU*, own ports, ArtifactsPath under tmp/; never the user's preview (5174/5180/5310/5312, MSSQLLocalDB databases, EqMaintenanceDisposable_Local, src/Cict.EqMaintenance.Api bin/obj/wwwroot); documents/ read-only; the user's other outputs/ files unchanged; no network or secrets.
+Checks: dotnet build + tests, EF no pending changes, web vitest/typecheck/lint/build, QC reconciliation (341 x 14; history per part equals the History sheet incl. QC03 Trolley sheave 3 = 2 events; re-import over an earlier-imported database adds history without duplicates), RTG reconciliation still 164 x 46 / 1,626 events, tools/p11/equipment-layout.mjs. One 1440 px screenshot of QC03 Trolley sheave 3 history (2 rows) into docs/evidence/Repair-U2u/screens/.
+Records: D-number(s) under "2026-12-02 Repair-U2u implementation"; one IMPLEMENTATION_STATUS line; docs/evidence/Repair-U2u/REPORT.md with counts and the user's preview steps (restart, then Admin > Component hierarchy > QC > Preview/Confirm). Do not commit. Usage limit: handover file and stop.
+Final message: changes, files, migration (if any), reconciliation counts, checks with counts.

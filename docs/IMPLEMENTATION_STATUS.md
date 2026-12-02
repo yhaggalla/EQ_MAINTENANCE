@@ -1,3 +1,5 @@
+**2 December 2026 Repair-U2u COMPLETE locally (Lane B, Codex CLI gpt-6.2-astra; review fixes inline).** U2-C49: full QC replacement history from the dashboard workbook's log sheets (501 events on 360 parts; QC03 Trolley sheave 3 shows 2019 and 2025); the upgrade import adds missing events without duplicates; the current brand stays from the main sheet. .NET 415, web 254, layout 26/26. **U2 NOT APPROVED.**
+
 **2 December 2026 Repair-U2t3 verified locally (Lane B, Codex CLI builder).** D-468–D-469 fix RTG tyre links, mixed history order, the pre-import legacy register and revision continuity. The .NET suite passed 415 tests, and the layout walkthrough and both workbook reconciliations passed. **U2 NOT APPROVED.** [Evidence](evidence/Repair-U2t/REPORT.md#continuation-verification).
 
 **2 December 2026 Repair-U2t step 2 implemented locally (Lane B, Codex CLI builder).** D-466–D-467 add the RTG workbook register and Admin import for 46 RTGs. **U2 NOT APPROVED.** [Evidence](evidence/Repair-U2t/REPORT.md).

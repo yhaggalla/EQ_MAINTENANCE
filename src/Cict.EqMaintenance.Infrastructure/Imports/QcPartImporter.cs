@@ -18,7 +18,7 @@ namespace Cict.EqMaintenance.Infrastructure.Imports;
 public sealed record QcPartImportRequest(string? SourceSha256);
 public sealed record QcPartImportEquipment(string Code, int SourceRows, int Existing, int New, int Retired);
 public sealed record QcPartImportReport(string Source, string SourceSha256, string Outcome, IReadOnlyList<QcPartImportEquipment> Equipment,
-    IReadOnlyList<string> MissingEquipment, int DatedRows, int PreservedCurrentRecords);
+    IReadOnlyList<string> MissingEquipment, int DatedRows, int PreservedCurrentRecords, int HistoryEvents, int NewHistoryEvents);
 
 public sealed class QcPartImporter(EqDbContext db, IClock clock) : PartWorkbookImporter(db, clock, "QC");
 public sealed class RtgPartImporter(EqDbContext db, IClock clock) : PartWorkbookImporter(db, clock, "RTG");
@@ -101,6 +101,19 @@ public abstract class PartWorkbookImporter
         var history = (apply ? await db.SparePartConditionHistory.AsNoTracking()
             .Where(h => equipmentIds.Contains(h.EquipmentId) && h.Source != sourceKind).ToListAsync(ct) : [])
             .ToLookup(h => h.PartPositionId);
+        var workbookQuery = db.SparePartConditionHistory.Where(h => equipmentIds.Contains(h.EquipmentId) && h.Source == sourceKind);
+        // Repair-U2u review L2: grouped, so two entries with the same part, kind and date never throw; matched in revision order.
+        var storedEvents = (await (apply ? workbookQuery : workbookQuery.AsNoTracking()).ToListAsync(ct))
+            .GroupBy(h =>
+            {
+                // The first QC workbook stored the import timestamp. Its snapshot carries the replacement date.
+                using var json = JsonDocument.Parse(h.AfterJson!);
+                var original = json.RootElement.GetProperty("condition").GetString() == "original";
+                var day = DateOnly.ParseExact(json.RootElement.GetProperty(original ? "fittedOn" : "replacedOn").GetString()!, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+                return (h.PartPositionId, original, day);
+            })
+            .ToDictionary(g => g.Key, g => new Queue<SparePartConditionHistory>(g.OrderBy(h => h.Revision)));
+        var newHistoryEvents = 0;
         var sceneEntries = rtg && apply ? (await (from binding in db.EquipmentSceneBindings
             join entry in db.SceneBindingEntries on binding.Id equals entry.BindingId
             where equipmentIds.Contains(binding.EquipmentId) && binding.Status == BindingStatuses.Active
@@ -142,14 +155,25 @@ public abstract class PartWorkbookImporter
             {
                 if (row.ReplacedOn.HasValue) dated++;
                 var rtgKey = rtg ? RtgWorkbookMapping.PositionKey(row) : null;
+                var installations = source.Installations[(row.Equipment, row.Path)];
                 if (imported.TryGetValue(row.Row, out var importedPosition))
                 {
                     kept.Add(importedPosition.Id);
                     existing++;
-                    if (apply) LinkRtgPosition(importedPosition, rtgKey, old);
-                    if (apply && (events.Contains(importedPosition.Id) || history.Contains(importedPosition.Id)))
+                    var missingEvents = installations.Count(i => !storedEvents.ContainsKey((importedPosition.Id, i.Original, i.FittedOn)));
+                    newHistoryEvents += missingEvents;
+                    if (!apply) continue;
+                    LinkRtgPosition(importedPosition, rtgKey, old);
+                    var condition = current.GetValueOrDefault(importedPosition.Id);
+                    var preserve = (events.Contains(importedPosition.Id) || history.Contains(importedPosition.Id)
+                        || condition is { LastSource: not "qcWorkbook" and not "rtgWorkbook" })
+                        && await PreserveAsync(importedPosition, condition, asset, row);
+                    // Reconcile the earlier single-date QC import without reapplying later hierarchy edits.
+                    if (!rtg && (missingEvents > 0 || installations.Any(i => storedEvents[(importedPosition.Id, i.Original, i.FittedOn)].Any(h => h.Reason is null))))
                     {
-                        await PreserveAsync(importedPosition, current.GetValueOrDefault(importedPosition.Id), asset, row);
+                        importedPosition.ComponentWorkbookDueOn = row.DueOn;
+                        importedPosition.ComponentWorkbookReplacedOn = row.ReplacedOn;
+                        ApplyWorkbookCondition(importedPosition, row, installations, preserve);
                     }
                     continue;
                 }
@@ -172,6 +196,7 @@ public abstract class PartWorkbookImporter
                 }
                 if (position is not null && !kept.Add(position.Id)) position = null;
                 if (position is not null) existing++;
+                newHistoryEvents += installations.Count();
                 if (!apply) continue;
                 if (position is null)
                 {
@@ -198,47 +223,8 @@ public abstract class PartWorkbookImporter
                 position.State = PositionStates.Active;
                 position.ConfirmedUtc ??= now;
                 position.IsMajorSparePart = true;
-                var condition = current.GetValueOrDefault(position.Id);
-                var preserve = await PreserveAsync(position, condition, asset, row);
-                condition ??= current.GetValueOrDefault(position.Id);
-                if (preserve && !rtg) continue;
-                if (condition is null)
-                {
-                    condition = NewCondition(position);
-                    db.SparePartConditions.Add(condition);
-                }
-                foreach (var installation in source.Installations[(row.Equipment, row.Path)])
-                {
-                    var snapshot = new SparePartCondition
-                    {
-                        Condition = installation.Original ? "original" : "replaced",
-                        ReplacedOn = installation.Original ? null : installation.FittedOn,
-                        Brand = installation.Brand, SerialNumber = installation.SerialNumber, Remarks = installation.Remark,
-                    };
-                    db.SparePartConditionHistory.Add(new SparePartConditionHistory
-                    {
-                        Id = Guid.CreateVersion7(), PartPositionId = position.Id, EquipmentId = asset.Id,
-                        Revision = ++condition.Revision, Source = sourceKind,
-                        OccurredUtc = rtg ? installation.FittedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) : now,
-                        ActorProfileId = actor.By(), Reason = rtg ? installation.Reference : null,
-                        AfterJson = Json.Serialize(InstallationEngine.Snapshot(snapshot, row.Life, installation.Original ? installation.FittedOn : null)),
-                    });
-                }
-                if (preserve) continue;
-                condition.Condition = row.ReplacedOn.HasValue ? "replaced" : row.FittedOn.HasValue ? "original" : null;
-                condition.ReplacedOn = row.ReplacedOn;
-                condition.Brand = row.Brand;
-                condition.Remarks = row.Remark;
-                condition.UpdatedUtc = now;
-                condition.UpdatedByProfileId = actor.By();
-                condition.LastSource = sourceKind;
-                condition.LastJobId = null;
-                condition.LastReplacementLineId = null;
-                condition.CurrentInstallationId = null;
-                condition.ItemDescription = null;
-                condition.ModelOrPartNumber = null;
-                condition.SerialNumber = row.SerialNumber;
-                condition.ReplacedPartial = false;
+                var preserveCurrent = await PreserveAsync(position, current.GetValueOrDefault(position.Id), asset, row);
+                ApplyWorkbookCondition(position, row, installations, preserveCurrent);
             }
             var retired = old.Values.Where(p => (rtg ? !p.ComponentWorkbookRow.HasValue : p.ComponentSubAssemblyId is null) && !kept.Contains(p.Id) && p.State != PositionStates.Deactivated).ToList();
             if (apply)
@@ -272,7 +258,7 @@ public abstract class PartWorkbookImporter
             report.Add(new QcPartImportEquipment(rows.Key, rows.Count(), existing, rows.Count() - existing, retired.Count));
         }
         var changed = apply && (db.ChangeTracker.HasChanges() || voidedDemoEvents > 0);
-        var result = new QcPartImportReport(source.FileName, source.Sha256, !apply ? "preview" : changed ? "imported" : "unchanged", report, missing, dated, preserved);
+        var result = new QcPartImportReport(source.FileName, source.Sha256, !apply ? "preview" : changed ? "imported" : "unchanged", report, missing, dated, preserved, source.Installations.Sum(g => g.Count()), newHistoryEvents);
         if (changed)
         {
             var batch = new ReferenceImportBatch { Id = Guid.CreateVersion7(), Kind = sourceKind, SourceName = source.FileName, SourceSha256 = source.Sha256,
@@ -287,6 +273,56 @@ public abstract class PartWorkbookImporter
         {
             PartPositionId = position.Id, EquipmentId = position.EquipmentId, Revision = maxRevisions.GetValueOrDefault(position.Id),
         };
+
+        void ApplyWorkbookCondition(PartPosition position, PartWorkbookRow row, IEnumerable<WorkbookInstallation> installations, bool preserve)
+        {
+            var condition = current.GetValueOrDefault(position.Id);
+            if (condition is null)
+            {
+                condition = NewCondition(position);
+                db.SparePartConditions.Add(condition);
+            }
+            foreach (var installation in installations)
+            {
+                var snapshot = new SparePartCondition
+                {
+                    Condition = installation.Original ? "original" : "replaced",
+                    ReplacedOn = installation.Original ? null : installation.FittedOn,
+                    Brand = installation.Brand, SerialNumber = installation.SerialNumber, Remarks = installation.Remark,
+                };
+                if (!storedEvents.TryGetValue((position.Id, installation.Original, installation.FittedOn), out var stored) || !stored.TryDequeue(out var entry))
+                {
+                    entry = new SparePartConditionHistory
+                    {
+                        Id = Guid.CreateVersion7(), EquipmentId = position.EquipmentId, PartPositionId = position.Id,
+                        Revision = ++condition.Revision, Source = sourceKind, ActorProfileId = actor.By(),
+                    };
+                    db.SparePartConditionHistory.Add(entry);
+                }
+                // Enrich the old workbook-owned entry in place, keeping its ID, revision and actor.
+                entry.OccurredUtc = installation.FittedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+                entry.Reason = installation.Reference;
+                entry.AfterJson = Json.Serialize(InstallationEngine.Snapshot(snapshot, row.Life, installation.Original ? installation.FittedOn : null));
+            }
+            if (preserve) return;
+            condition.Condition = row.ReplacedOn.HasValue ? "replaced" : row.FittedOn.HasValue ? "original" : null;
+            condition.ReplacedOn = row.ReplacedOn;
+            // Repair-U2u review M1: the main sheet's "Current Component Brand" (and Remark) is the current value; the latest
+            // event only fills a blank. 206 QC parts have a latest event without a brand.
+            var latest = rtg ? null : installations.LastOrDefault();
+            condition.Brand = row.Brand ?? latest?.Brand;
+            condition.Remarks = row.Remark ?? latest?.Remark;
+            condition.UpdatedUtc = now;
+            condition.UpdatedByProfileId = actor.By();
+            condition.LastSource = sourceKind;
+            condition.LastJobId = null;
+            condition.LastReplacementLineId = null;
+            condition.CurrentInstallationId = null;
+            condition.ItemDescription = null;
+            condition.ModelOrPartNumber = null;
+            condition.SerialNumber = row.SerialNumber;
+            condition.ReplacedPartial = false;
+        }
 
         void LinkRtgPosition(PartPosition position, string? key, Dictionary<string, PartPosition> old)
         {

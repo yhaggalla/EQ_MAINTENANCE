@@ -14,7 +14,7 @@
     <!-- P08B: the normalised facility job list is bundled read-only for the Admin import (DATA_CONTRACT s12, s17.9; checksum recorded per batch). -->
     <EmbeddedResource Include="..\..\documents\prompt-pack\reference\fac-job-list.json" LogicalName="Cict.EqMaintenance.FacJobList.json" />
     <EmbeddedResource Include="..\..\assets\reference\qc-component-hierarchy.json" LogicalName="Cict.EqMaintenance.QcWorkbook.json" />
-    <EmbeddedResource Include="..\..\assets\reference\qc-selected-part-list-final-20261201.xlsx" LogicalName="Cict.EqMaintenance.QcPartRegister.xlsx" />
+    <EmbeddedResource Include="..\..\assets\reference\qc-selected-part-list-history-20261202.xlsx" LogicalName="Cict.EqMaintenance.QcPartRegister.xlsx" />
     <EmbeddedResource Include="..\..\assets\reference\rtg-selected-part-list-final-20261202.xlsx" LogicalName="Cict.EqMaintenance.RtgPartRegister.xlsx" />
   </ItemGroup>
 </Project>
