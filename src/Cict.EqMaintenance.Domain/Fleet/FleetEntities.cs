@@ -212,6 +212,8 @@ public sealed class PartPosition
     public string? ComponentAnchorKey { get; set; }
     public DateOnly? ComponentWorkbookDueOn { get; set; }
     public DateOnly? ComponentWorkbookReplacedOn { get; set; }
+    public DateOnly? ComponentWorkbookFittedOn { get; set; }
+    public string? ComponentManualPage { get; set; }
     public Guid EquipmentId { get; set; }
     public Guid MainInstanceId { get; set; }
     public Guid SubInstanceId { get; set; }

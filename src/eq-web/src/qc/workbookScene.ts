@@ -1,6 +1,40 @@
 import type { Selection, WorkbookGroup, WorkbookItem } from '../fleet/types';
 import { isWorkbookSelection, workbookItems, workbookPath } from '../fleet/workbook';
 import { areaLabelAnchor, representation, type Candidate, type LabelMode, type SceneIndex } from './sceneIndex';
+import type { SpareTag } from './spareTags';
+import type { SpareTintFlag } from './viewerCore';
+import type { SparePartRow } from '../jobs/types';
+
+/** Area-only RTG trolley wheels share the existing visual anchor. */
+export function spareHighlights(index: SceneIndex | null,
+  rows: readonly { position: Pick<SparePartRow['position'], 'id' | 'displayName'>; flag?: SparePartRow['flag'] }[],
+  rtgWorkbook?: WorkbookGroup[] | null) {
+  const flags = new Map<string, SpareTintFlag>();
+  const tags: SpareTag[] = [];
+  if (!index) return { spareFlags: flags, spareTags: tags };
+  const scene = index;
+  const anchors = new Map<string, string>();
+  function collect(groups: WorkbookGroup[]) {
+    for (const group of groups) {
+      for (const item of group.items) {
+        if (!/^Trolley wheel 0[1-4]\b/i.test(item.name)) continue;
+        const key = item.positionId && workbookItemNode(scene, item, group);
+        if (key && item.positionId) anchors.set(item.positionId, key);
+      }
+      collect(group.groups);
+    }
+  }
+  if (rtgWorkbook) collect(rtgWorkbook);
+  for (const row of rows) {
+    const flag = row.flag;
+    if (flag !== 'overdue' && flag !== 'dueSoon') continue;
+    const key = index.positionToNode.get(row.position.id) ?? anchors.get(row.position.id);
+    if (!key) continue;
+    if (flags.get(key) !== 'overdue') flags.set(key, flag);
+    tags.push({ key, positionId: row.position.id, name: row.position.displayName, flag });
+  }
+  return { spareFlags: flags, spareTags: tags };
+}
 
 /** An approved visual anchor can focus a unit. Picks from that unit still resolve through its active binding. */
 export function workbookItemNode(index: SceneIndex, item: WorkbookItem, subgroup?: WorkbookGroup): string | undefined {
@@ -11,7 +45,8 @@ export function workbookItemNode(index: SceneIndex, item: WorkbookItem, subgroup
 }
 
 function workbookGroupAnchor(index: SceneIndex, group: WorkbookGroup): string | undefined {
-  return areaLabelAnchor(index, `group:${group.anchorKey ?? group.id}`)
+  return (group.anchorKey && index.nodes.has(group.anchorKey) ? group.anchorKey : undefined)
+    ?? areaLabelAnchor(index, `group:${group.anchorKey ?? group.id}`)
     ?? areaLabelAnchor(index, `group:${group.name}`)
     ?? (group.legacySubCode ? areaLabelAnchor(index, `main:${group.legacySubCode.slice(0, 2)}`) : undefined)
     ?? workbookItems(group).map(item => workbookItemNode(index, item)).find(Boolean);

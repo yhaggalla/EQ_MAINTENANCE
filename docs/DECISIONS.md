@@ -1706,3 +1706,59 @@ Lane B (API response shape), small. Runner (D-443): Codex CLI builder (high), th
 - **D-465 (U2-C47):** SQL counts all matching register positions by flag before the row cap or Flag filter. Jobs uses those counts for the tiles and options. Mechanism and part links send their scope to the register so their counts match their rows. The All list retains the 1,000-row cap and exports retain their separate limit. LocalDB 287/287 and Vitest 252/252 passed.
 
 Repair-U2s check (inline, D-443): diff read. Totals are computed in SQL over the whole filtered set, before the visible 1,000-row cap and before the flag filter. The prediction mirrors `Predict` (workbook due date, whole versus fractional months, away-from-zero rounding). The client no longer recounts or narrows rows. .NET integration 287/287 and web 252/252 (builder). PASS.
+
+### 2026-12-02 RTG part register from the RTG Excel (U2-C48, user decisions)
+
+Source (protected, read-only): `documents/RTG_Major_Components_46_RTG_Updated.xlsx`, with 46 crane sheets "RTG 01".."RTG 46" (about 201 rows each), 11 replacement log sheets (Wire Rope, Trolley Wheel, Flood Light, Starter Motor, Load Cell, E Chain Cables, Head Block Twistlock, HeadBlock Equalizer, Radiator, Drop Cable, Cabin Bottom Glass, Solid Tyres) and the "RTG Tyre" tracing sheet.
+
+- **Selection (user: "Full QC rule"):** keep a row if it is highlighted yellow, has a Type / Spec or has a Last Replacement in any RTG sheet, plus every row of a Sub Assembly where no row has a spec. Remove "Other > Oil" rows (only RTG 19 "Antisway Reducer Oil"). This gives **164 Major Components per RTG**.
+- **Per crane (user: "Keep each crane's own rows"):** RTG 41-46 have Anti Sway 1-4 where RTG 01-40 have Hoist wire rope 05-08. The structure is shared per asset type.
+- **History (user: "add all the history for each item"):** each part's history is built from the crane sheet's Last Replacement plus every matching entry in the log sheets and the tyre tracing sheet (date, brand, serial, remark, source). The latest entry is the current record.
+- **Tyre serial (user: yes):** "Serial No. (Current Tyre)" becomes the part's current serial number.
+- **Defaults:** text dates are day/month/year. Next due = last replacement + Average Lifetime (tyres only; other parts "Expected life not set"). Parts matching existing RTG positions keep their 3D anchor; others use their Sub Assembly's anchor. The same app behaviour applies as QC (U2-C39..C44): tree, right card and Jobs identical, and Admin hierarchy per type.
+- **Step 1:** a final Excel `outputs/RTG Selected Part List - All RTGs 02_12_2026 - final.xlsx` in the QC final layout plus a consolidated History sheet and an unmatched-log report, for the user's review. **Step 2:** app import (Lane B).
+
+Runner (D-443): Codex CLI builder (high) for both steps.
+
+RTG step 1 review (user, 2 Dec 2026): the final RTG Excel is accepted with 164 parts per RTG and 1,234 history events. Confirmed: RTG Tyre positions come from column B (POSITION); E Chain Cables replacements stay on the "Energy chain" part; inspections are not imported. RTG19 Solid Tyres G15 (no date) stays in "Not matched". **Change:** original installations (368 RTG Tyre, 24 Load Cell) are imported as each part's first "Original" history record (date, brand, serial), so never-replaced parts get a fitted date and a next due.
+
+
+### 2026-12-02 Repair-U2t implementation
+
+- **D-466 (U2-C48):** RTG workbook import shares the QC workflow. RTG01–46 each receive 164 components. The workbook carries 1,626 history events (392 Original, 1,234 Replacement), current serials, manual pages and dates. The original installation stays separate from Last Replacement. Re-import preserves IDs and user or job history, and retires superseded positions.
+- **D-467 (U2-C48):** Admin RTG Preview/Confirm and Fleet/Jobs share the imported register. Existing visual bindings are preserved and other parts use their sub assembly anchor. Migration `20261202082403_EnsureRtgWorkbookImportKind` accepts RTG batches and stores fitted dates and manual pages.
+
+Lane B, Codex CLI builder (gpt-6.2-sol / high). [Local verification and preview steps](evidence/Repair-U2t/REPORT.md).
+
+RTG tyre and trolley-wheel 3D links (user, 2 Dec 2026). These come from the tyre numbering picture in the source workbook (Diesel Tank Side DS 01-04, Diesel Tank Opposite Side DOS 01-04) and the RTG model axes (left -X = diesel tank, right +X = staircase, front +Z = stair end). The user confirmed the mapping: Gantry tyre 01 left rear outer, 02 left rear inner, 03 left front inner, 04 left front outer, 05 right rear outer, 06 right rear inner, 07 right front inner, 08 right front outer (`gantry.tyre.<side>.<end>.<outer|inner>`). The trolley wheels 01-04 stay on the trolley area until their numbering is confirmed (user: "Link later, area only").
+
+### 2026-12-02 Repair-U2t3 review fixes
+
+- **D-468 (M1):** The eight numbered RTG tyres reuse existing fixture position IDs on a fresh import. Re-import tracks and saves the scene entry reassignment to the already-imported position and preserves both records and their history. Trolley-wheel highlights use the workbook part or trolley sub assembly anchor.
+- **D-469 (L2–L4):** History sorts by effective day, newest first, with descending revision within the day. RTG switches to the workbook register per equipment when workbook rows exist. The capped Jobs read sorts position IDs before loading their records to reduce its SQL memory grant. Retirement clears fixture condition values while retaining revisions, and a missing current row resumes from its history.
+
+[Isolated continuation verification](evidence/Repair-U2t/REPORT.md#continuation-verification)
+
+### 2026-12-02 Full QC replacement history (U2-C49, user decision "yes do it")
+
+The user noticed QC03 Trolley sheave 3 shows one history line while the source has two: 4 Jan 2019 and 19 Mar 2025, both "Replaced bearings", in the "Trolley Sheaves" log of `documents/QC_Component_Auto_Update_for_Dashboard_27_11_2026.xlsx`. The QC import (U2-C42) used only each part's Last Replacement from the final list.
+
+- **U2-C49:** QC gets the same full history as RTG (U2-C48). Step 1 adds a History sheet (and a "Not matched" sheet) to the final QC Excel, built from that workbook's replacement log sheets. The Oil Replacement sheet is excluded, because those rows were removed. Each entry maps to exactly one of the 341 Major Components per crane; nothing is guessed. The user reviews it. Step 2 imports the full history into the app: idempotent, keeping real user and job history, with the current record = the latest event and the 341 x 14 register unchanged.
+
+Lane B. Runner (D-443): Codex CLI builder (high), after Repair-U2t is reviewed and committed.
+
+### 2026-12-02 Spare part visibility tick (U2-C50, user decisions)
+
+- **U2-C50:** each spare part (Major Component) gets a "show in the right card" tick, like the projects visibility switch.
+  - **What it controls:** only the list in the right card's **Spare part status** tab. Selecting the part from 3D or the tree still shows its name tag, card details and technical data. 3D colours and tags, Fleet tags and KPIs, Jobs, history and exports are unchanged.
+  - **Where it is changed:** only in **Jobs > Spare parts condition** (user: "Jobs only").
+  - **Who:** EQ users with write rights and Admin.
+  - **Flagged parts:** an Overdue or Due soon part cannot be unticked by an EQ user; only Admin can.
+  - **Defaults:** "Not recorded" parts start unticked; all others start ticked.
+  - **Automatic re-show:** a part is ticked again when its first condition is recorded, or when it becomes Overdue or Due soon. Admin can untick it again.
+  - **Logging:** no reason or approval; each change is audit-logged (who and when).
+  - **Jobs filter:** Shown / Hidden / All (default All), with a "Hidden" tag on hidden rows. The count tiles follow the filter.
+
+Lane B (new field, API and permission rule). Runner (D-443): Codex CLI builder when available, else a Claude builder; then a focused review.
+
+Repair-U2t focused review (`docs/evidence/Repair-U2t/review-claude-20261202.md`): NEEDS FIXES (M1 tyre 3D links, L2-L4). Fixed by Repair-U2t3 (D-468, D-469). Re-check: PASS. Two Low items remain open, both affecting an RTG only before its workbook import.

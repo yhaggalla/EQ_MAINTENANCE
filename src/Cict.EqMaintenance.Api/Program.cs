@@ -69,6 +69,7 @@ builder.Services.AddScoped<HistoryQuery>();
 builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.ReadModels.FleetRead>();
 builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.ReadModels.ComponentHierarchy>();
 builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.Imports.QcPartImporter>();
+builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.Imports.RtgPartImporter>();
 builder.Services.AddScoped<Cict.EqMaintenance.Infrastructure.ReadModels.FacDashboardRead>();
 // P08B: FAC section. Photos are re-encoded through the Windows imaging stack (D-313); other platforms refuse photo uploads (503).
 builder.Services.AddSingleton<Cict.EqMaintenance.Infrastructure.Fac.IFacImageProcessor>(_ => OperatingSystem.IsWindows()

@@ -162,30 +162,46 @@ describe('EQ Jobs: Spare parts condition', () => {
     });
   });
 
-  it('registers the existing RTG position ID and excludes workbook assets from the picker', async () => {
+  it('registers the existing ES position ID and excludes workbook assets from the picker', async () => {
     const command = vi.fn(async () => ({}));
-    const rtg = { ...row({}).equipment, id: 'rtg', code: 'RTG01', type: 'RTG' };
-    const boundPosition = { id: 'bound', displayName: 'Existing RTG motor', isMajorSparePart: false };
-    mount('/eq/jobs/spare-parts?equipment=rtg&part=bound', client({
+    const rtg = { ...row({}).equipment, id: 'rtg', code: 'RTG01', type: 'RTG', usesWorkbookRegister: true };
+    const es = { ...row({}).equipment, id: 'es', code: 'ES01', type: 'ES' };
+    const boundPosition = { id: 'bound', displayName: 'Existing ES motor', isMajorSparePart: false };
+    mount('/eq/jobs/spare-parts?equipment=es&part=bound', client({
       '/spare-parts': { rows: [], dueSoonDays: 90, businessDate: '2026-11-22' },
-      '/equipment': { items: [row({}).equipment, rtg] },
-      '/catalog/selectable': { equipmentId: rtg.id, mains: [{ instanceId: 'm1', code: '09', name: 'Engine',
+      '/equipment': { items: [row({}).equipment, rtg, es] },
+      '/catalog/selectable': { equipmentId: es.id, mains: [{ instanceId: 'm1', code: '09', name: 'Engine',
         subs: [{ instanceId: 's1', code: '091', name: 'Engine', positions: [boundPosition] }] }] },
       '/spare-part-types': [{ id: 't1', name: 'Motor', active: true, defaultExpectedLifeMonths: 120 }],
     }, command));
     expect(await screen.findByRole('button', { name: 'Add major component' })).toBeTruthy();
     fireEvent.click(await screen.findByRole('button', { name: 'Register existing position' }));
-    const dialog = within(await screen.findByRole('dialog', { name: 'Register existing position - RTG01' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Register existing position - ES01' }));
     expect(dialog.queryByRole('option', { name: 'QC01' })).toBeNull();
+    expect(dialog.queryByRole('option', { name: 'RTG01' })).toBeNull();
     await waitFor(() => expect(dialog.getByLabelText<HTMLInputElement>('Main-part position').value).toContain(boundPosition.displayName));
     fireEvent.click(dialog.getByRole('combobox', { name: 'Spare-part type *' }));
     fireEvent.click(await dialog.findByRole('option', { name: 'Motor (120 months)' }));
     fireEvent.click(dialog.getByRole('radio', { name: 'Original (installation date unknown)' }));
     fireEvent.change(dialog.getByLabelText(/^Item description/), { target: { value: 'Fitted motor' } });
     fireEvent.click(dialog.getByRole('button', { name: 'Register position' }));
-    await waitFor(() => expect(command).toHaveBeenCalledWith('POST', '/equipment/rtg/spare-parts', expect.objectContaining({
+    await waitFor(() => expect(command).toHaveBeenCalledWith('POST', '/equipment/es/spare-parts', expect.objectContaining({
       positionId: boundPosition.id, sparePartTypeId: 't1', condition: 'original', itemDescription: 'Fitted motor',
     })));
+  });
+
+  it('offers legacy registration for an RTG that has no workbook rows', async () => {
+    const legacy = { ...row({}).equipment, id: 'rtg-legacy', code: 'RTG01', type: 'RTG', usesWorkbookRegister: false };
+    const imported = { ...legacy, id: 'rtg-imported', code: 'RTG02', usesWorkbookRegister: true };
+    mount('/eq/jobs/spare-parts?type=RTG&equipment=rtg-legacy', client({
+      '/spare-parts': { rows: [], dueSoonDays: 90, businessDate: '2026-12-02' },
+      '/equipment': { items: [legacy, imported] },
+      '/catalog/selectable': { equipmentId: legacy.id, mains: [] },
+      '/spare-part-types': [],
+    }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Register existing position' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Register existing position - RTG01' }));
+    expect(dialog.queryByRole('option', { name: 'RTG02' })).toBeNull();
   });
 
   it('filters all five flag choices beside search with stable priority order and scoped counts', async () => {

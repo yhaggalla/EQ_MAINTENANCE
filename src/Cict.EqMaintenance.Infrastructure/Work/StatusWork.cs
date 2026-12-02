@@ -127,11 +127,14 @@ public sealed class StatusWork(EqDbContext db, IClock clock)
         var items = await query.OrderBy(e => e.NormalizedCode).Take(1000).ToListAsync(ct);
         var types = await db.EquipmentTypes.AsNoTracking().ToDictionaryAsync(t => t.Id, t => t.Code, ct);
         var models = await db.EquipmentModels.AsNoTracking().ToDictionaryAsync(m => m.Id, m => m.Code, ct);
+        var ids = items.Select(e => e.Id).ToArray();
+        var workbookAssets = (await Imports.PartWorkbookImporter.WorkbookEquipment(db).Where(id => ids.Contains(id)).ToListAsync(ct)).ToHashSet();
         return new
         {
             items = items.Select(e => new
             {
                 id = e.Id, code = e.Code, name = e.Name, type = types[e.EquipmentTypeId], lifecycle = e.Lifecycle,
+                usesWorkbookRegister = workbookAssets.Contains(e.Id),
                 model = e.EquipmentModelId is { } m ? models[m] : null, commissionedOn = BusinessDate.Text(e.CommissionedOn),
                 status = new { current = e.CurrentStatus, sinceUtc = e.CurrentStatusSinceUtc, currentChangeId = e.CurrentStatusChangeId },
             }),

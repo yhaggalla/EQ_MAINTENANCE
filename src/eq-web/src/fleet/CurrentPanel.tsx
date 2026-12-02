@@ -164,7 +164,7 @@ function TechnicalRecord({ data, term, rows, compact = false, caption }: { data:
   const searching = !!term.trim();
   const { installations, parameters, documents } = rows;
   const H = compact ? 'h4' : 'h3';
-  const component = data.component ? [['Type / Spec', data.component.specification], ['Qty', data.component.quantity], ['Brand', data.component.brand]] as const : [];
+  const component = data.component ? [['Type / Spec', data.component.specification], ['Qty', data.component.quantity], ['Brand', data.component.brand], ...(data.equipmentType === 'RTG' ? [['Serial', data.component.serialNumber], ['Manual page', data.component.manualPage]] as const : [])] as const : [];
   const fold = (kind: string, title: string, count: string | null, body: ReactNode) => compact
     ? <details className="sec component-fold" data-fold={kind}><summary><span className="component-fold-title">{title}</span>{count ? <span className="small muted">{count}</span> : null}</summary>{body}</details>
     : <section className="sec"><h3>{title}{count ? <> <span className="small muted">{count}</span></> : null}</h3>{body}</section>;
@@ -283,7 +283,7 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
 }) {
   const all = [...(data.rows ?? [])].map((r, i) => [r, i] as const).sort((a, b) => (RANK[a[0].flag ?? ''] ?? 2) - (RANK[b[0].flag ?? ''] ?? 2) || a[1] - b[1]).map(([r]) => r);
   const selectedPart = data.scope === 'part' ? data.targetId : null;
-  const legacyPosition = !!selectedPart && !!data.equipmentType && data.equipmentType !== 'QC';
+  const legacyPosition = !!selectedPart && !!data.equipmentType && data.equipmentType !== 'QC' && data.equipmentType !== 'RTG';
   // U2-C13 (D-412): the part selected in 3D from a line of this list (the list itself stays); its line is marked and opens in place.
   const pickedPart = picked?.scope === 'part' ? picked.targetId : null;
   const listed = (id: string | null) => !!id && all.some((r) => r.position.id === id);
@@ -291,7 +291,7 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
   const [updating, setUpdating] = useState<SparePartRow | null>(null);
   const [adding, setAdding] = useState(false);
   const rows = all.filter((r) => matchesSearch(term, r.position.displayName, r.position.semanticKey, r.position.mainCode, r.position.subCode, spareStatus(r)[0],
-    r.sparePartType?.name, r.itemDescription, r.brand, r.modelOrPartNumber, r.serialNumber, r.replacedOn, r.expectedLifeMonths, r.nextPredictedReplacement, r.remarks));
+    r.sparePartType?.name, r.itemDescription, r.brand, r.modelOrPartNumber, r.serialNumber, r.replacedOn, r.fittedOn, r.expectedLifeMonths, r.nextPredictedReplacement, r.remarks));
   const selectedRegistered = !!selectedPart && all.some((r) => r.position.id === selectedPart);
   return (
     <div className="stack">
@@ -331,8 +331,8 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
                           <dt>Brand</dt><dd>{r.brand ?? 'Unknown'}</dd>
                           <dt>Model / part no.</dt><dd>{r.modelOrPartNumber ?? 'Unknown'}</dd>
                           <dt>Serial</dt><dd>{r.serialNumber ?? 'Unknown'}</dd>
-                          <dt>Replaced</dt><dd>{r.replacedOn ? fmtDate(r.replacedOn) : r.condition === 'original' ? 'Not replaced (Original)' : 'Unknown'}</dd>
-                          <dt>Expected life</dt><dd>{r.expectedLifeMonths != null ? `${r.expectedLifeMonths} months (${r.expectedLifeSource === 'workbook' ? 'QC workbook' : r.expectedLifeSource === 'position' ? 'set for this equipment' : 'part type default'})` : 'Expected life not set'}</dd>
+                          <dt>{r.condition === 'original' && r.fittedOn ? 'Fitted' : 'Replaced'}</dt><dd>{r.condition === 'original' && r.fittedOn ? fmtDate(r.fittedOn) : r.replacedOn ? fmtDate(r.replacedOn) : r.condition === 'original' ? 'Not replaced (Original)' : 'Unknown'}</dd>
+                          <dt>Expected life</dt><dd>{r.expectedLifeMonths != null ? `${r.expectedLifeMonths} months (${r.expectedLifeSource === 'workbook' ? `${r.equipment.type} workbook` : r.expectedLifeSource === 'position' ? 'set for this equipment' : 'part type default'})` : 'Expected life not set'}</dd>
                           <dt title="Calendar estimate from expected life, not a condition assessment.">Next predicted replacement</dt><dd>{r.nextPredictedReplacement ? `${fmtDate(r.nextPredictedReplacement)}${d !== null ? (d < 0 ? ` (${Math.abs(d)} d ago)` : ` (in ${d} d)`) : ''}` : WHY[r.predictionUnavailableReason ?? ''] ?? 'No prediction'}</dd>
                         </dl>
                       ) : <dl className="kv"><dt>Condition</dt><dd>Condition not recorded</dd><dt>Brand</dt><dd>{r.brand ?? 'Unknown'}</dd>

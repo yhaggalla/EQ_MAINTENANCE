@@ -8,7 +8,8 @@ assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2p[\w.-]*$/.te
 process.env.EQ_CHROME_LOCAL_ONLY = '1';
 const output = process.argv[2];
 if (output) fs.mkdirSync(output, { recursive: true });
-const env = await startEnv({ tag: 'U2rLayout', portalPort: 5981, hostPort: 5982, displaySuffix: '' });
+let cleanup;
+const env = await startEnv({ tag: 'U2rLayout', portalPort: Number(process.env.EQ_PORTAL_PORT ?? 5981), hostPort: Number(process.env.EQ_HOST_PORT ?? 5982), displaySuffix: '' });
 try {
   env.cli('seed-fixtures');
   env.cli('seed-demo');
@@ -20,8 +21,8 @@ try {
   const repeated = env.cli('import-qc-parts');
   assert.equal(repeated.outcome, 'unchanged');
   assert(repeated.equipment.every(item => item.existing === 341 && item.new === 0 && item.retired === 0));
-  const browser = await env.browser({ port: 9581, gpu: 'swiftshader', width: 1440, height: 960 });
-  const { signIn, waitFor } = env.helpers(browser);
+  const browser = await env.browser({ port: Number(process.env.EQ_CHROME_PORT ?? 9581), gpu: 'swiftshader', width: 1440, height: 960 });
+  const { signIn, go, waitFor } = env.helpers(browser);
   const ready = "document.querySelector('.unified-qc')?.dataset.qcPhase === 'ready'";
   const leaf = `Array.from(document.querySelectorAll('#equipment-mechanisms .ti')).find(node => node.textContent.includes('Trolley wheel 01'))`;
   const click = selector => browser.eval(`document.querySelector(${JSON.stringify(selector)}).click()`);
@@ -45,7 +46,7 @@ try {
     }
   };
   await signIn('eq', `/eq/jobs/spare-parts?equipment=${qc.id}`);
-  assert(await waitFor(buttonText('Add major component')));
+  assert(await waitFor(buttonText('Add major component'), 45000), await browser.eval("location.pathname + ' | ' + document.body.innerText.slice(0, 400)"));
   await browser.eval(`${buttonText('Add major component')}.click()`);
   assert(await waitFor("document.querySelector('dialog[open] #add-major-component')?.textContent.includes('Major Component')"));
   const hierarchy = (await env.need('eq', 'GET', `/equipment/${qc.id}/component-groups`)).groups;
@@ -77,30 +78,43 @@ try {
     if (desktop) assert(Math.abs(sizes.viewer.bottom - sizes.height) <= 2 && Math.abs(sizes.details.bottom - sizes.height) <= 2, `${label}: both cards must reach the viewport bottom`);
   };
   const probeTints = 'window.__EQ_QC_DIAG__?.probe?.spareTints()';
-  const verifyTints = async (item, rows, requireBoth) => {
+  const verifyTints = async (item, rows, requireBoth, overdueTyreKey) => {
     const scene = await env.need('eq', 'GET', `/equipment/${item.id}/scene`);
     const bound = new Map(scene.entries.map(entry => [entry.partPositionId, entry.nodeKey]));
     const flags = { overdue: '#F4A3A8', dueSoon: '#F6D27A' };
     const expected = Object.fromEntries(rows.filter(row => flags[row.flag] && bound.has(row.position.id)).map(row => [bound.get(row.position.id), flags[row.flag]]));
-    if (!requireBoth && Object.keys(expected).length === 0) {
+    if (overdueTyreKey) {
+      const tyre = rows.find(row => row.position.displayName === 'Gantry tyre 01');
+      assert.equal(tyre?.flag, 'overdue');
+      assert.equal(bound.get(tyre.position.id), overdueTyreKey);
+    } else if (!requireBoth && Object.keys(expected).length === 0) {
       console.log(`SKIP: ${item.code} has no fixture spare flags with bound geometry.`);
       return;
     }
     const coloursReady = requireBoth ? "['#F4A3A8','#F6D27A'].every(colour => Object.values(tints).includes(colour))" : 'Object.keys(tints).length > 0';
     assert(await waitFor(`${ready} && Object.keys(${probeTints} ?? {}).length > 0 && document.querySelector('.spare-model-legend')`, 45000));
     const overall = await browser.eval(probeTints);
+    if (overdueTyreKey) assert.equal(overall[overdueTyreKey], flags.overdue);
     assert(Object.entries(overall).every(([key, tint]) => expected[key] === tint));
     await click('[aria-label="Display mode"] button:nth-child(2)');
     assert(await waitFor(`(()=>{ const tints = ${probeTints} ?? {}; return window.__EQ_QC_DIAG__?.probe?.mode() === 'technical' && (${coloursReady}); })()`), `${item.code}: expected visible mapped spare colours in Technical`);
     const technical = await browser.eval(probeTints);
+    if (overdueTyreKey) assert.equal(technical[overdueTyreKey], flags.overdue);
     assert(Object.entries(technical).every(([key, tint]) => expected[key] === tint));
+    if (output && overdueTyreKey) {
+      await go(`/eq/equipment/${item.id}?mode=technical&area=gantry&container=gantry`);
+      assert(await waitFor(`${probeTints}?.[${JSON.stringify(overdueTyreKey)}] === '${flags.overdue}'
+        && !window.__EQ_QC_DIAG__?.probe?.transitioning()`, 45000), `${item.code}: overdue tyre in the Gantry area`);
+    }
     await screenshot(`${item.code.toLowerCase()}-spare-colours-1440`);
     console.log(`PASS: ${item.code} spare colours match bound rows; ${Object.keys(overall).length} Overall, ${Object.keys(technical).length} Technical.`);
   };
   for (const width of [1440, 390]) {
     await browser.viewport(width, 960, width === 390);
     await signIn('eq', route);
-    assert(await waitFor(ready, 45000));
+    assert(await waitFor(ready, 45000),
+      await browser.eval("location.pathname + ' | ' + document.querySelector('.equipment-model-slot')?.innerText.slice(0, 550)")
+      + ' | ' + browser.errors().slice(-3).join(' | '));
     await click('[aria-controls="equipment-mechanisms"]');
     assert(await waitFor("document.querySelector('.tree-count')?.textContent.includes('341')"));
     if (width === 1440) await screenshot('qc01-tree-current-1440');
@@ -159,7 +173,7 @@ try {
     console.log(`PASS: ${code} has the QC layout (no Records summary); model and Details reach the 1440×960 viewport bottom.`);
     if (code === 'RTG01') {
       const rtgRows = (await env.need('eq', 'GET', `/equipment/${item.id}/current-state/spare-parts?scope=equipment`)).rows;
-      await verifyTints(item, rtgRows, false);
+      await verifyTints(item, rtgRows, false, 'gantry.tyre.left.rear.outer');
     }
   }
   await signIn('eq', route);
@@ -271,8 +285,10 @@ try {
     await signIn('eq', route);
     assert(await waitFor(ready, 45000));
     await click('[aria-controls="equipment-details"]');
-    await click(`${rowSelector(after)} > .sp-line`);
-    assert(await waitFor(`document.querySelector('${rowSelector(after)} > .sp-line')?.getAttribute('aria-expanded') === 'true'`));
+    const line = `${rowSelector(after)} > .sp-line`;
+    assert(await waitFor(`document.querySelector('${line}')`), `Updated spare row is missing at ${width}px`);
+    await click(line);
+    assert(await waitFor(`document.querySelector('${line}')?.getAttribute('aria-expanded') === 'true'`));
     await click(opener);
     assert(await waitFor(`document.querySelector('${historyReady}')`));
     assert(await browser.eval(`(()=>{
@@ -303,11 +319,11 @@ try {
   assert.deepEqual(await headers(), historyHeaders);
   await browser.eval(`document.querySelector('${table}').scrollIntoView({block:'center'})`);
   await screenshot('jobs-part-history-1440');
-  await signIn('eq', '/eq/jobs/spare-parts?flag=overdue');
   const allRows = (await env.need('eq', 'GET', '/spare-parts')).rows;
   const allCodes = [...new Set(allRows.map(row => row.equipment.code))];
   const overdueCodes = allCodes.filter(code => allRows.some(row => row.equipment.code === code && flagOf(row) === 'overdue'));
-  assert(await waitFor("document.querySelector('.grp-row') && document.querySelector('#spare-flag').value === 'overdue'"));
+  await signIn('eq', '/eq/jobs/spare-parts?flag=overdue');
+  assert(await waitFor("document.querySelector('.grp-row') && document.querySelector('#spare-flag').value === 'overdue'", 45000));
   assert.deepEqual(await browser.eval("[...document.querySelectorAll('.grp-row .grp-code')].map(link => link.textContent)"), overdueCodes);
   assert.equal((await ids('tr[data-pos]')).length, allRows.filter(row => flagOf(row) === 'overdue').length);
   assert.equal(await browser.eval("new URL(document.querySelector('a[download]').href).searchParams.get('flag')"), 'overdue');
@@ -318,7 +334,7 @@ try {
   await screenshot('admin-model-legend-1440');
   console.log('PASS: shared history table, desktop shrink and canvas restore, panel follows or closes, phone/tablet stacking and focus return, Jobs part plain text, and model information Admin-only.');
 } finally {
-  const cleanup = await env.stop();
+  cleanup = await env.stop();
   console.log('Cleanup:', JSON.stringify(cleanup));
-  assert(cleanup.dropped && cleanup.storageRemoved);
 }
+assert(cleanup.dropped && cleanup.storageRemoved);

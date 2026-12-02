@@ -29,7 +29,7 @@ export interface SparePartRow {
     mechanism?: string | null; majorAssembly?: string | null; subAssembly?: string | null; quantity?: number | null; specification?: string | null };
   sparePartType: { id: string; code: string; name: string } | null;
   condition: 'original' | 'replaced' | null; brand: string | null; modelOrPartNumber: string | null; serialNumber: string | null; itemDescription: string | null;
-  replacedOn: string | null; replacedPartial: boolean; expectedLifeMonths: number | null; expectedLifeSource: 'position' | 'type' | 'workbook' | null;
+  replacedOn: string | null; fittedOn?: string | null; replacedPartial: boolean; expectedLifeMonths: number | null; expectedLifeSource: 'position' | 'type' | 'workbook' | null;
   nextPredictedReplacement: string | null; predictionUnavailableReason: 'conditionNotRecorded' | 'commissioningDateUnknown' | 'expectedLifeNotSet' | null;
   flag: 'overdue' | 'dueSoon' | null; predictionNote: string; remarks: string | null; currentInstallationId: string | null; revision: number; lastSource: string | null;
   updatedUtc: string | null; updatedBy: Actor | null; version: string | null;
@@ -95,7 +95,7 @@ export interface HistoryResponse {
   emptyState: 'noWorkRecorded' | null;
 }
 
-export interface EquipmentItem { id: string; code: string; name: string | null; type: string; lifecycle: string; model: string | null; commissionedOn: string | null; status: { current: OperationalStatus; sinceUtc: string; currentChangeId: string | null } }
+export interface EquipmentItem { id: string; code: string; name: string | null; type: string; lifecycle: string; usesWorkbookRegister?: boolean; model: string | null; commissionedOn: string | null; status: { current: OperationalStatus; sinceUtc: string; currentChangeId: string | null } }
 
 export interface SelectablePosition { id: string; semanticKey: string; displayName: string; kind: 'serialized' | 'quantityLot'; uom: string; nominalQuantity: number | null; isMajorSparePart: boolean }
 export interface Selectable {

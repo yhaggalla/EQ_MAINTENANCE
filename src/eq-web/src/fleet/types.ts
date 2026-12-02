@@ -19,7 +19,7 @@ export interface CurrentState extends Selection {
   attributes?: { commissionedOn: string | null; manufacturer: string | null; serialNumber: string | null } | null;
   currentInstallations?: Array<{ id: string; itemDescription: string; manufacturer: string | null; modelOrPartNumber: string | null; serialNumber: string | null; quantity: number; uom: string }> | null;
   componentPositions?: Array<{ id: string; name: string; semanticKey: string; workbookRow: number | null }> | null;
-  component?: { specification: string | null; quantity: number | null; brand: string | null } | null;
+  component?: { specification: string | null; quantity: number | null; brand: string | null; serialNumber?: string | null; manualPage?: string | null } | null;
   parameters?: Array<{ code: string; label: string; value: string | number | null; unit: string | null; condition: string | null; verification: string | null; sourceNote: string | null; observations: Array<{ value: string | number | null; unit: string | null; condition: string | null; verification: string; drawingNumber: string | null; pdfPage: number | null }> }>;
   sourceReferences?: { available: boolean; reason: string | null; family: import('../files/FileViews').DrawingItem[]; position: import('../files/FileViews').DrawingItem[] };
 }

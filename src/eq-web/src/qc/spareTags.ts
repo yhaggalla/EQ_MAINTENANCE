@@ -13,9 +13,9 @@ export function withSpareTags(cands: LabelCandidate[], tags: readonly SpareTag[]
   for (const t of tags) {
     if (selectedKeys.has(t.key)) continue;
     const hint = `${t.name}: spare part ${SPARE_FLAG_TEXT[t.flag].toLowerCase()}. Click to select.`;
-    const i = out.findIndex(c => c.keys.length === 1 && c.keys[0] === t.key);
+    const i = out.findIndex(c => c.next?.part === t.positionId && c.keys.length === 1 && c.keys[0] === t.key);
     if (i >= 0) { if (!out[i]!.selected) out[i] = { ...out[i]!, flag: t.flag, priority: Math.max(out[i]!.priority, 60), hint }; continue; }
-    out.push({ id: 'spare:' + t.key, keys: [t.key], text: t.name, priority: 60, tier: 3, allowHidden: false, next: { part: t.positionId }, flag: t.flag, hint });
+    out.push({ id: 'spare:' + t.positionId, keys: [t.key], text: t.name, priority: 60, tier: 3, allowHidden: false, next: { part: t.positionId }, flag: t.flag, hint });
   }
   return out;
 }

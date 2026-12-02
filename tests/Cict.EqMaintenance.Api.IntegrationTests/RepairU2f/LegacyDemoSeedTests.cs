@@ -8,6 +8,7 @@ using Cict.EqMaintenance.Domain.Access;
 using Cict.EqMaintenance.Domain.Common;
 using Cict.EqMaintenance.Domain.Fleet;
 using Cict.EqMaintenance.Domain.Scene;
+using Cict.EqMaintenance.Domain.Work;
 using Cict.EqMaintenance.Infrastructure.Admin;
 using Cict.EqMaintenance.Infrastructure.Files;
 using Cict.EqMaintenance.Infrastructure.Imports;
@@ -124,6 +125,7 @@ public sealed class LegacyDemoSeedTests
         await database.InitializeAsync();
         database.RequireDb();
         await using var db = database.NewContext();
+        db.Database.SetCommandTimeout(TimeSpan.FromMinutes(2));
         var storage = Directory.CreateTempSubdirectory("eq-u2r2-test-");
         try
         {
@@ -180,15 +182,16 @@ public sealed class LegacyDemoSeedTests
             var rtg = await database.EquipmentIdAsync("RTG01");
             var bound = await (from p in db.PartPositions.AsNoTracking()
                                join binding in db.SceneBindingEntries.AsNoTracking() on p.Id equals binding.PartPositionId
-                               where p.EquipmentId == rtg && p.State == PositionStates.Active && p.PositionKind == PositionKinds.Serialized && !p.IsMajorSparePart
+                               where p.EquipmentId == rtg && p.State == PositionStates.Active && p.PositionKind == PositionKinds.Serialized && p.IsMajorSparePart
                                orderby p.SemanticKey
                                select new { PositionId = p.Id, BindingId = binding.Id, binding.NodeKey }).FirstAsync();
             var registerPath = $"{Work.A}/equipment/{rtg}/spare-parts";
-            var legacyRegistration = await work.Api.Ok(work.Api.Post(registerPath, new
+            var legacyRegistration = await work.Api.Post(registerPath, new
             {
                 positionId = bound.PositionId, sparePartTypeId = database.SpareTypeId, condition = "original", itemDescription = "Existing bound RTG spare",
-            }));
-            Assert.Equal(bound.PositionId, legacyRegistration.GetProperty("position").GetProperty("id").GetGuid());
+            });
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, legacyRegistration.Status);
+            Assert.Equal("validation_failed", HttpApi.Code(legacyRegistration.Body));
             Assert.True(await db.SceneBindingEntries.AnyAsync(binding => binding.Id == bound.BindingId && binding.PartPositionId == bound.PositionId && binding.NodeKey == bound.NodeKey));
 
             var rtgType = await db.EquipmentTypes.Where(t => t.Code == "RTG").Select(t => t.Id).SingleAsync();
@@ -249,8 +252,125 @@ public sealed class LegacyDemoSeedTests
             var hiddenDuplicate = await work.Api.Post(registerPath, hiddenInput);
             Assert.Equal(HttpStatusCode.Conflict, hiddenDuplicate.Status);
             Assert.Equal("hidden_major_component", HttpApi.Code(hiddenDuplicate.Body));
+            await CheckRtgUpgradeAsync(db, work, rtg, database.SpareTypeId);
         }
         finally { storage.Delete(recursive: true); }
+    }
+
+    private static async Task CheckRtgUpgradeAsync(EqDbContext db, Work work, Guid rtg, Guid sparePartTypeId)
+    {
+        const string key = "gantry.tyre.left.rear.outer";
+        var tyre = await db.PartPositions.SingleAsync(p => p.EquipmentId == rtg && p.DisplayName == "Gantry tyre 01");
+        Assert.Equal(key, tyre.SemanticKey);
+        Assert.Equal(key, tyre.ComponentAnchorKey);
+        var binding = await db.SceneBindingEntries.SingleAsync(e => e.PartPositionId == tyre.Id && e.NodeKey == key);
+        var basePath = $"{Work.A}/equipment/{rtg}/positions";
+        var path = $"{basePath}/{tyre.Id}/spare-part";
+        var before = await work.Api.Ok(work.Api.Get($"{path}/history"));
+        var events = before.GetProperty("history").EnumerateArray().ToArray();
+        Assert.True(events.Length >= 2);
+        var date = events[^1].GetProperty("after").GetProperty("fittedOn").GetString();
+        Assert.NotNull(date);
+        var replacement = await work.Api.Ok(work.Api.Post($"{path}/record-replacement", new
+        {
+            version = before.GetProperty("current").GetProperty("version").GetString(),
+            replacedOn = date, itemDescription = "Backdated replacement to check same-day order",
+        }));
+        var merged = (await work.Api.Ok(work.Api.Get($"{path}/history"))).GetProperty("history").EnumerateArray().ToArray();
+        Assert.Equal(events[..^1].Select(e => e.GetProperty("id").GetGuid()), merged[..^2].Select(e => e.GetProperty("id").GetGuid()));
+        Assert.Equal("registerReplacement", merged[^2].GetProperty("source").GetString());
+        Assert.Equal(events[^1].GetProperty("id").GetGuid(), merged[^1].GetProperty("id").GetGuid());
+
+        // Simulate the previous import's shape: the workbook ID owns the current and
+        // historical records, and a retired fixture ID still owns the scene binding.
+        await db.Entry(tyre).ReloadAsync();
+        tyre.SemanticKey = $"major-component.{tyre.Id:N}";
+        tyre.ComponentAnchorKey = null;
+        await db.SaveChangesAsync();
+        var legacy = new PartPosition
+        {
+            Id = Guid.CreateVersion7(), EquipmentId = rtg, MainInstanceId = tyre.MainInstanceId, SubInstanceId = tyre.SubInstanceId,
+            SemanticKey = key, DisplayName = "Legacy left rear outer tyre", State = PositionStates.Active,
+            CreatedUtc = tyre.CreatedUtc, ConfirmedUtc = tyre.ConfirmedUtc, IsMajorSparePart = true, SparePartTypeId = sparePartTypeId,
+        };
+        db.PartPositions.Add(legacy);
+        binding.PartPositionId = legacy.Id;
+        var demoProfile = await db.UserProfiles.Where(p => p.PortalSubjectId == new Guid("b8dc49e4-80b2-4a85-a4c5-706ed1c9d54b"))
+            .Select(p => p.ProfileId).SingleAsync();
+        db.SparePartConditions.Add(new SparePartCondition
+        {
+            PartPositionId = legacy.Id, EquipmentId = rtg, Condition = "original", Brand = "Fixture brand",
+            Revision = 1, LastSource = "registerAdd", UpdatedUtc = Clock.UtcNow, UpdatedByProfileId = demoProfile,
+        });
+        db.SparePartConditionHistory.Add(new SparePartConditionHistory
+        {
+            Id = Guid.CreateVersion7(), PartPositionId = legacy.Id, EquipmentId = rtg, Revision = 1,
+            Source = "registerAdd", OccurredUtc = Clock.UtcNow, ActorProfileId = demoProfile,
+        });
+        await db.SaveChangesAsync();
+        var importer = new RtgPartImporter(db, Clock);
+        Assert.Equal("imported", (await importer.ImportAsync(default)).Outcome);
+        Assert.Equal("unchanged", (await importer.ImportAsync(default)).Outcome);
+        Assert.Equal(tyre.Id, await db.SceneBindingEntries.Where(e => e.Id == binding.Id).Select(e => e.PartPositionId).SingleAsync());
+        Assert.Equal(key, await db.PartPositions.Where(p => p.Id == tyre.Id).Select(p => p.ComponentAnchorKey).SingleAsync());
+        Assert.Equal(PositionStates.Deactivated, await db.PartPositions.Where(p => p.Id == legacy.Id).Select(p => p.State).SingleAsync());
+        var cleared = await db.SparePartConditions.AsNoTracking().SingleAsync(c => c.PartPositionId == legacy.Id);
+        Assert.Null(cleared.Condition);
+        Assert.Null(cleared.Brand);
+        Assert.Equal(1, cleared.Revision);
+        var repeated = await work.Api.Ok(work.Api.Get($"{path}/history"));
+        Assert.Equal(merged.Select(e => e.GetProperty("id").GetGuid()),
+            repeated.GetProperty("history").EnumerateArray().Select(e => e.GetProperty("id").GetGuid()));
+        Assert.Equal(replacement.GetProperty("currentInstallationId").GetGuid(),
+            repeated.GetProperty("current").GetProperty("currentInstallationId").GetGuid());
+
+        // Recreate the missing condition row left by the old import after an Admin
+        // reactivates the position. The existing revision still belongs to it.
+        await db.SparePartConditions.Where(c => c.PartPositionId == legacy.Id).ExecuteDeleteAsync();
+        await db.PartPositions.Where(p => p.Id == legacy.Id).ExecuteUpdateAsync(p => p.SetProperty(x => x.State, PositionStates.Active));
+        var reactivated = await work.Api.Ok(work.Api.Post($"{basePath}/{legacy.Id}/spare-part/record-replacement", new
+        {
+            replacedOn = Work.Today, itemDescription = "Replacement after reactivation",
+        }));
+        Assert.Equal(2, reactivated.GetProperty("revision").GetInt32());
+    }
+
+    [Fact]
+    public async Task Rtg_without_workbook_rows_can_register_an_existing_position()
+    {
+        await using var database = new P07Database();
+        await database.InitializeAsync();
+        database.RequireDb();
+        await using var db = database.NewContext();
+        var rtg = await database.EquipmentIdAsync("RTG01");
+        var fleet = new FleetAdmin(db, Clock);
+        var definition = await db.SubMechanismDefinitions.Where(s => s.Code == "044").Select(s => s.Id).SingleAsync();
+        var chain = await fleet.AddMechanismInstanceAsync(Actor, rtg, new AddMechanismInstance(definition, "Review fixture"), default);
+        var subId = JsonSerializer.SerializeToElement(chain.Body, JsonOptions).GetProperty("instanceId").GetGuid();
+        var added = await fleet.AddPositionAsync(Actor, rtg, new AddPosition("Legacy RTG spare", subId, "review.rtg.spare",
+            PositionKinds.Serialized, "ea", 1, null, null), default);
+        var positionId = JsonSerializer.SerializeToElement(added.Body, JsonOptions).GetProperty("id").GetGuid();
+        await fleet.ConfirmPositionsAsync(Actor, rtg, new ConfirmPositions([positionId]), default);
+
+        var work = await Work.StartAsync(database);
+        await using var host = work.Factory;
+        var path = $"{Work.A}/equipment/{rtg}";
+        var items = await work.Api.Ok(work.Api.Get($"{Work.A}/equipment?type=RTG"));
+        Assert.False(items.GetProperty("items").EnumerateArray().Single(e => e.GetProperty("id").GetGuid() == rtg)
+            .GetProperty("usesWorkbookRegister").GetBoolean());
+        var saved = await work.Api.Ok(work.Api.Post($"{path}/spare-parts", new
+        {
+            positionId, sparePartTypeId = database.SpareTypeId, condition = "original", itemDescription = "Legacy RTG spare",
+        }));
+        var current = await work.Api.Ok(work.Api.Get($"{path}/current-state/spare-parts?scope=equipment"));
+        var jobs = await work.Api.Ok(work.Api.Get($"{Work.A}/spare-parts?equipmentId={rtg}"));
+        var tree = await work.Api.Ok(work.Api.Get($"{path}/hierarchy"));
+        Assert.Equal(positionId, tree.GetProperty("workbook")[0].GetProperty("groups")[0].GetProperty("groups")[0].GetProperty("items")[0]
+            .GetProperty("positionId").GetGuid());
+        foreach (var row in new[] { saved, current.GetProperty("rows")[0], jobs.GetProperty("rows")[0] })
+            Assert.Equal(positionId, row.GetProperty("position").GetProperty("id").GetGuid());
+        Assert.Equal(saved.GetProperty("position").GetProperty("subAssemblyId").GetGuid(),
+            jobs.GetProperty("rows")[0].GetProperty("position").GetProperty("subAssemblyId").GetGuid());
     }
 
     [Fact]

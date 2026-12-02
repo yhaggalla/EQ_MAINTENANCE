@@ -264,7 +264,7 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
 
                     b.ToTable("ReferenceImportBatch", "eq", t =>
                         {
-                            t.HasCheckConstraint("CK_ImportBatch_Kind", "[Kind] IN ('mechanisms', 'equipmentTypes', 'parameters', 'sceneVersion', 'fixtures', 'drawings', 'qcWorkbook')");
+                            t.HasCheckConstraint("CK_ImportBatch_Kind", "[Kind] IN ('mechanisms', 'equipmentTypes', 'parameters', 'sceneVersion', 'fixtures', 'drawings', 'qcWorkbook', 'rtgWorkbook')");
 
                             t.HasCheckConstraint("CK_ImportBatch_Outcome", "[Outcome] IN ('applied', 'conflicts', 'noChange', 'refused')");
                         });
@@ -2046,6 +2046,10 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                         .HasPrecision(8, 3)
                         .HasColumnType("decimal(8,3)");
 
+                    b.Property<string>("ComponentManualPage")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<decimal?>("ComponentQuantity")
                         .HasPrecision(12, 3)
                         .HasColumnType("decimal(12,3)");
@@ -2058,6 +2062,9 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateOnly?>("ComponentWorkbookDueOn")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("ComponentWorkbookFittedOn")
                         .HasColumnType("date");
 
                     b.Property<DateOnly?>("ComponentWorkbookReplacedOn")

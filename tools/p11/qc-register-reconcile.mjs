@@ -18,19 +18,21 @@ const historyReader = `
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-if ($env:EQ_RECONCILE_INSTANCE -notmatch '^EqU2pR[\\w.-]+$' -or $env:EQ_RECONCILE_DB -notmatch '^EqMaintenanceDisposable_P11[\\w]+_[0-9]+$') { throw 'Not the task database' }
+if ($env:EQ_RECONCILE_INSTANCE -notmatch '^EqU2p[RT][\\w.-]+$' -or $env:EQ_RECONCILE_DB -notmatch '^EqMaintenanceDisposable_P11[\\w]+_[0-9]+$') { throw 'Not the task database' }
 $connection = [System.Data.SqlClient.SqlConnection]::new("Server=(localdb)\\$env:EQ_RECONCILE_INSTANCE;Database=$env:EQ_RECONCILE_DB;Integrated Security=true;TrustServerCertificate=true")
 try {
   $connection.Open()
   $command = $connection.CreateCommand()
   $command.CommandText = @"
 SELECT LOWER(CONVERT(varchar(36),h.PartPositionId)), h.Source, h.AfterJson, LOWER(CONVERT(varchar(36),h.InstallationEventId))
-FROM eq.SparePartConditionHistory h JOIN eq.PartPosition p ON p.Id=h.PartPositionId WHERE p.ComponentWorkbookRow IS NOT NULL;
+FROM eq.SparePartConditionHistory h JOIN eq.PartPosition p ON p.Id=h.PartPositionId
+JOIN eq.Equipment e ON e.Id=p.EquipmentId WHERE p.ComponentWorkbookRow IS NOT NULL AND e.NormalizedCode LIKE 'QC%';
 SELECT LOWER(CONVERT(varchar(36),p.Id)), LOWER(CONVERT(varchar(36),i.Id)), CONVERT(varchar(10),ev.BusinessDate,23),
        i.Manufacturer, l.ConditionRemarks, LOWER(CONVERT(varchar(36),ev.Id))
 FROM eq.PartPosition p JOIN eq.Installation i ON i.PartPositionId=p.Id
 JOIN eq.InstallationEvent ev ON ev.Id=i.InstalledByEventId JOIN eq.ReplacementLine l ON l.Id=ev.ReplacementLineId
-WHERE p.ComponentWorkbookRow IS NOT NULL AND i.State='open' AND ev.VoidedUtc IS NULL;
+JOIN eq.Equipment e ON e.Id=p.EquipmentId
+WHERE p.ComponentWorkbookRow IS NOT NULL AND e.NormalizedCode LIKE 'QC%' AND i.State='open' AND ev.VoidedUtc IS NULL;
 "@
   $reader = $command.ExecuteReader()
   $items = [System.Collections.Generic.List[object]]::new()

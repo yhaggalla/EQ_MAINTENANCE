@@ -356,6 +356,7 @@ public sealed partial class EqDbContext
             e.Property(x => x.ComponentQuantity).HasPrecision(12, 3);
             e.Property(x => x.ComponentLifeMonths).HasPrecision(8, 3);
             e.Property(x => x.ComponentSpecification).HasMaxLength(2000);
+            e.Property(x => x.ComponentManualPage).HasMaxLength(200);
             e.Property(x => x.ComponentIdentity).HasMaxLength(64).IsUnicode(false);
             e.Property(x => x.ComponentAnchorKey).HasMaxLength(128).IsUnicode(false);
             e.HasIndex(x => new { x.EquipmentId, x.ComponentSubAssemblyId, x.ComponentIdentity }).IsUnique();
@@ -862,7 +863,7 @@ public sealed partial class EqDbContext
         {
             e.ToTable("ReferenceImportBatch", t =>
             {
-                t.HasCheckConstraint("CK_ImportBatch_Kind", $"[Kind] IN {In("mechanisms", "equipmentTypes", "parameters", "sceneVersion", "fixtures", "drawings", "qcWorkbook")}");
+                t.HasCheckConstraint("CK_ImportBatch_Kind", $"[Kind] IN {In("mechanisms", "equipmentTypes", "parameters", "sceneVersion", "fixtures", "drawings", "qcWorkbook", "rtgWorkbook")}");
                 t.HasCheckConstraint("CK_ImportBatch_Outcome", $"[Outcome] IN {In("applied", "conflicts", "noChange", "refused")}");
             });
             e.HasKey(x => x.Id);

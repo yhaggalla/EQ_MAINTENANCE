@@ -435,6 +435,15 @@ export class QcViewer {
     if (!this.root) return;
     const tech = this.mode === 'technical';
     this.visibleSpareTints.clear();
+    // A part tint takes precedence over an area tint. Area-only register rows use
+    // the manifest's existing container and its descendants, including instances.
+    const tintKey = (key: string | null): string | undefined => {
+      for (let node = key; node; node = this.nodeByKey.get(node)?.parentKey ?? null) {
+        if (this.selected.has(node)) return undefined;
+        if (this.spareFlags.has(node)) return node;
+      }
+      return undefined;
+    };
     for (const mesh of this.meshes) {
       if ((mesh as THREE.InstancedMesh).isInstancedMesh) continue;
       const shellKey = this.shellKey(mesh);
@@ -442,31 +451,34 @@ export class QcViewer {
       const sel = !!key && this.selected.has(key);
       const enclosure = tech && this.isEnclosure(shellKey ?? key);
       const base = ud(mesh)._baseMat as THREE.Material | THREE.Material[];
-      const tint = key ? spareTintFor(this.spareFlags.get(key), sel) : undefined;
+      const painted = tintKey(key ?? shellKey);
+      const tint = painted ? spareTintFor(this.spareFlags.get(painted), sel) : undefined;
       const normal = enclosure ? this.ghost(base) : base;
       mesh.material = sel ? this.hi(base) : tint ? (Array.isArray(normal) ? normal.map(mat => this.spareMaterial(mat, tint)) : this.spareMaterial(normal, tint)) : normal;
-      if (key && tint && this.effVisible(mesh)) {
+      if (painted && tint && this.effVisible(mesh)) {
         const material = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as AnyMaterial | undefined;
-        if (material?.color) this.visibleSpareTints.set(key, '#' + material.color.getHexString().toUpperCase());
+        if (material?.color) this.visibleSpareTints.set(painted, '#' + material.color.getHexString().toUpperCase());
       }
     }
     for (const [name, c] of this.carriers) {
       const keys = this.instanceKeyOf.get(name) ?? [];
       const base = ud(c)._baseMat as AnyMaterial;
       const baseColor = base.color;
-      const neutral = !!baseColor && keys.some(key => spareTintFor(this.spareFlags.get(key), this.selected.has(key)));
+      const paintedKeys = keys.map(tintKey);
+      const neutral = !!baseColor && paintedKeys.some(Boolean);
       c.material = neutral ? this.spareMaterial(base, 'carrier') : base;
       const visible = neutral && this.effVisible(c);
       const color = new THREE.Color();
       keys.forEach((key, index) => {
         const selected = this.selected.has(key);
-        const tint = neutral ? spareTintFor(this.spareFlags.get(key), selected) : undefined;
-        if (tint) {
+        const painted = paintedKeys[index];
+        const tint = painted && neutral ? spareTintFor(this.spareFlags.get(painted), selected) : undefined;
+        if (painted && tint) {
           color.set(tint);
           c.setColorAt(index, color);
           if (visible) {
             c.getColorAt(index, color);
-            this.visibleSpareTints.set(key, '#' + color.getHexString().toUpperCase());
+            this.visibleSpareTints.set(painted, '#' + color.getHexString().toUpperCase());
           }
         } else {
           const { r, g, b } = neutral ? baseColor : color.setRGB(1, 1, 1);

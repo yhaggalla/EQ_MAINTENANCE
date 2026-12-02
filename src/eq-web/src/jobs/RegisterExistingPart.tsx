@@ -4,7 +4,11 @@ import { Field, ProblemText } from '../admin/common';
 import { SearchableSelect } from '../ui/SearchableSelect';
 import { Dialog } from '../ui/u1';
 import { WORK_KEY, query, useEquipmentList, useWork, useWorkCommand, useWorkRights } from './common';
-import type { Selectable, SpareType } from './types';
+import type { EquipmentItem, Selectable, SpareType } from './types';
+
+export function canRegisterExistingPart(asset: EquipmentItem): boolean {
+  return asset.lifecycle === 'active' && !(asset.usesWorkbookRegister ?? asset.type === 'QC');
+}
 
 const ADD_SPARE_FIELDS = {
   positionId: 'Main-part position', sparePartTypeId: 'Spare-part type', expectedLifeMonthsOverride: 'Expected life (months)',
@@ -23,7 +27,7 @@ export function RegisterExistingPart({ equipmentId = '', positionId = '', scope,
   const [form, setForm] = useState(empty);
   const [submitted, setSubmitted] = useState(false);
   const sel = useQuery({ queryKey: [...WORK_KEY, 'selectable', form.equipmentId], queryFn: ({ signal }) => work!.get<Selectable>(`/catalog/selectable${query({ equipmentId: form.equipmentId })}`, signal), enabled: !!work && !!form.equipmentId });
-  const assets = (equipment.data?.items ?? []).filter(asset => asset.lifecycle === 'active' && asset.type !== 'QC');
+  const assets = (equipment.data?.items ?? []).filter(canRegisterExistingPart);
   const selectedAsset = assets.find(asset => asset.id === form.equipmentId);
   const mains = selectedAsset ? sel.data?.mains ?? [] : [];
   const subs = mains.flatMap(main => main.subs.map(sub => ({ ...sub, main })));

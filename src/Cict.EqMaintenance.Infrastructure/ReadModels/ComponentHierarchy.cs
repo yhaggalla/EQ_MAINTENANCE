@@ -4,7 +4,9 @@ using Cict.EqMaintenance.Domain.Catalogue;
 using Cict.EqMaintenance.Domain.Fleet;
 using Cict.EqMaintenance.Infrastructure.Admin;
 using Cict.EqMaintenance.Infrastructure.Persistence;
+using Cict.EqMaintenance.Infrastructure.Imports;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Cict.EqMaintenance.Infrastructure.ReadModels;
 
@@ -12,6 +14,11 @@ public sealed record ComponentGroupInput(Guid? ParentId, string? Name, bool? Act
 
 public sealed class ComponentHierarchy(EqDbContext db, IClock clock)
 {
+    // These live views include chains added during the current import. Reuse them so
+    // DbSet.Local does not scan every tracked position for each catalogue lookup.
+    private LocalView<MainMechanismInstance>? localMains;
+    private LocalView<SubMechanismInstance>? localSubs;
+
     internal static string Clean(string value) => string.Join(' ', value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
     internal static string Normal(string value) => Clean(value).ToUpperInvariant();
     internal static string Identity(string value) => Hashing.Sha256Hex(Encoding.UTF8.GetBytes(Normal(value)));
@@ -19,11 +26,11 @@ public sealed class ComponentHierarchy(EqDbContext db, IClock clock)
 
     internal static Guid LegacyId(Guid type, string code) => new(Convert.FromHexString(Identity($"{type:D}/{code}")[..32]));
 
-    internal async Task<Dictionary<Guid, ComponentGroup>> GroupsAsync(Guid typeId, bool qc, bool track, CancellationToken ct)
+    internal async Task<Dictionary<Guid, ComponentGroup>> GroupsAsync(Guid typeId, bool workbook, bool track, CancellationToken ct)
     {
         var query = db.ComponentGroups.Where(g => g.EquipmentTypeId == typeId);
         var groups = await (track ? query : query.AsNoTracking()).ToDictionaryAsync(g => g.Id, ct);
-        if (qc) return groups;
+        if (workbook) return groups;
         var used = await (from equipment in db.Equipment
                           join sub in db.SubMechanismInstances on equipment.Id equals sub.EquipmentId
                           join definition in db.SubMechanismDefinitions on sub.SubDefinitionId equals definition.Id
@@ -73,10 +80,10 @@ public sealed class ComponentHierarchy(EqDbContext db, IClock clock)
     internal static string[] Names(ComponentGroup? sub, IReadOnlyDictionary<Guid, ComponentGroup> groups) =>
         sub is null ? [] : [groups[groups[sub.ParentId!.Value].ParentId!.Value].Name, groups[sub.ParentId.Value].Name, sub.Name];
 
-    internal static QcWorkbook.Branch[] Tree(IReadOnlyDictionary<Guid, ComponentGroup> groups, IEnumerable<(PartPosition Position, string? LegacySubCode)> positions, bool qc)
+    internal static QcWorkbook.Branch[] Tree(IReadOnlyDictionary<Guid, ComponentGroup> groups, IEnumerable<(PartPosition Position, string? LegacySubCode)> positions, bool workbook)
     {
-        var leaves = positions.Where(row => row.Position.State == PositionStates.Active && (!qc || row.Position.ComponentSubAssemblyId is not null && row.Position.IsMajorSparePart))
-            .Select(row => (row.Position, Group: ForPosition(row.Position, qc ? null : row.LegacySubCode, groups)))
+        var leaves = positions.Where(row => row.Position.State == PositionStates.Active && (!workbook || row.Position.ComponentSubAssemblyId is not null && row.Position.IsMajorSparePart))
+            .Select(row => (row.Position, Group: ForPosition(row.Position, workbook ? null : row.LegacySubCode, groups)))
             .Where(row => row.Group is not null).ToLookup(row => row.Group!.Id, row => row.Position);
         var children = groups.Values.Where(g => g.IsActive && g.ParentId is not null).ToLookup(g => g.ParentId!.Value);
         QcWorkbook.Branch[] Build(IEnumerable<ComponentGroup> nodes) => nodes.OrderBy(g => g.SortOrder).ThenBy(g => g.Name).Select(g =>
@@ -88,10 +95,13 @@ public sealed class ComponentHierarchy(EqDbContext db, IClock clock)
         return Build(groups.Values.Where(g => g.Level == 1 && g.IsActive));
     }
 
-    public async Task<object> ForTypeAsync(Guid typeId, bool inactive, CancellationToken ct)
+    private Task<bool> HasWorkbookAsync(Guid typeId, CancellationToken ct) =>
+        PartWorkbookImporter.WorkbookEquipment(db).AnyAsync(id => db.Equipment.Any(e => e.Id == id && e.EquipmentTypeId == typeId), ct);
+
+    public async Task<object> ForTypeAsync(Guid typeId, bool inactive, CancellationToken ct, bool? workbook = null)
     {
         var type = await db.EquipmentTypes.AsNoTracking().SingleOrDefaultAsync(t => t.Id == typeId, ct) ?? throw EqProblemException.NotFound();
-        var groups = await GroupsAsync(typeId, type.Code == "QC", false, ct);
+        var groups = await GroupsAsync(typeId, workbook ?? (type.Code == "QC" || type.Code == "RTG" && await HasWorkbookAsync(typeId, ct)), false, ct);
         var legacySubCodes = inactive ? await db.SubMechanismDefinitions.AsNoTracking().Where(d => d.IsActive && d.Main!.IsActive)
             .OrderBy(d => d.Code).Select(d => new { d.Code, d.Name }).ToListAsync(ct) : [];
         return new { equipmentTypeId = typeId, groups = groups.Values.Where(g => inactive || Active(g, groups))
@@ -108,7 +118,7 @@ public sealed class ComponentHierarchy(EqDbContext db, IClock clock)
     public async Task<CommandOutcome> SaveAsync(ActorContext actor, Guid typeId, Guid? groupId, ComponentGroupInput body, CancellationToken ct)
     {
         var type = await db.EquipmentTypes.SingleOrDefaultAsync(t => t.Id == typeId, ct) ?? throw EqProblemException.NotFound();
-        var groups = await GroupsAsync(typeId, type.Code == "QC", true, ct);
+        var groups = await GroupsAsync(typeId, type.Code == "QC" || type.Code == "RTG" && await HasWorkbookAsync(typeId, ct), true, ct);
         var group = groupId is { } id ? groups.GetValueOrDefault(id) ?? throw EqProblemException.NotFound() : null;
         var parentId = group is null ? body.ParentId : group.ParentId;
         var parent = parentId is { } pid ? groups.GetValueOrDefault(pid) : null;
@@ -148,14 +158,14 @@ public sealed class ComponentHierarchy(EqDbContext db, IClock clock)
         var definitions = db.SubMechanismDefinitions.Include(d => d.Main).Where(d => d.IsActive && d.Main!.IsActive);
         var definition = await definitions.SingleOrDefaultAsync(d => d.Code == subCode, ct)
             ?? throw EqProblemException.Unprocessable("missing_catalogue", "The assigned catalogue submechanism is unavailable.");
-        var main = db.MainMechanismInstances.Local.FirstOrDefault(m => m.EquipmentId == equipment.Id && m.MainDefinitionId == definition.Main!.Id)
+        var main = (localMains ??= db.MainMechanismInstances.Local).FirstOrDefault(m => m.EquipmentId == equipment.Id && m.MainDefinitionId == definition.Main!.Id)
             ?? await db.MainMechanismInstances.SingleOrDefaultAsync(m => m.EquipmentId == equipment.Id && m.MainDefinitionId == definition.Main!.Id, ct);
         if (main is null)
         {
             main = new MainMechanismInstance { Id = Guid.CreateVersion7(), EquipmentId = equipment.Id, MainDefinitionId = definition.Main!.Id, CreatedUtc = now, CreatedByProfileId = actor };
             db.MainMechanismInstances.Add(main);
         }
-        var sub = db.SubMechanismInstances.Local.FirstOrDefault(s => s.EquipmentId == equipment.Id && s.SubDefinitionId == definition.Id)
+        var sub = (localSubs ??= db.SubMechanismInstances.Local).FirstOrDefault(s => s.EquipmentId == equipment.Id && s.SubDefinitionId == definition.Id)
             ?? await db.SubMechanismInstances.SingleOrDefaultAsync(s => s.EquipmentId == equipment.Id && s.SubDefinitionId == definition.Id, ct);
         if (sub is null)
         {

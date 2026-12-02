@@ -228,10 +228,10 @@ public sealed class InstallationEngine(EqDbContext db)
     // ================================================================ spare-part register view (s16.5)
     public static decimal? EffectiveLife(PartPosition p, SparePartType? type) => p.ComponentLifeMonths ?? (p.ComponentWorkbookRow is not null ? null : p.ExpectedLifeMonthsOverride ?? type?.DefaultExpectedLifeMonths);
 
-    public static object Snapshot(SparePartCondition r, decimal? life) => new
+    public static object Snapshot(SparePartCondition r, decimal? life, DateOnly? fittedOn = null) => new
     {
         condition = r.Condition, replacedOn = BusinessDate.Text(r.ReplacedOn), replacedPartial = r.ReplacedPartial, brand = r.Brand, modelOrPartNumber = r.ModelOrPartNumber,
-        serialNumber = r.SerialNumber, itemDescription = r.ItemDescription, remarks = r.Remarks, currentInstallationId = r.CurrentInstallationId, effectiveLifeMonths = life,
+        serialNumber = r.SerialNumber, itemDescription = r.ItemDescription, remarks = r.Remarks, currentInstallationId = r.CurrentInstallationId, effectiveLifeMonths = life, fittedOn = BusinessDate.Text(fittedOn),
     };
 
     /// <summary>The register row of a position, created when a designated position has none yet (null when not designated and absent).</summary>
@@ -240,7 +240,10 @@ public sealed class InstallationEngine(EqDbContext db)
         var row = await db.SparePartConditions.SingleOrDefaultAsync(r => r.PartPositionId == p.Id, ct);
         if (row is null && create)
         {
-            row = new SparePartCondition { PartPositionId = p.Id, EquipmentId = p.EquipmentId, LastSource = "designation", Revision = 0, UpdatedUtc = now, UpdatedByProfileId = actor.By() };
+            // Older RTG imports could retire a position by deleting its current row.
+            var revision = await db.SparePartConditionHistory.Where(h => h.PartPositionId == p.Id)
+                .MaxAsync(h => (int?)h.Revision, ct) ?? 0;
+            row = new SparePartCondition { PartPositionId = p.Id, EquipmentId = p.EquipmentId, LastSource = "designation", Revision = revision, UpdatedUtc = now, UpdatedByProfileId = actor.By() };
             db.SparePartConditions.Add(row);
         }
         return row;

@@ -184,12 +184,13 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
     private async Task<QcWorkbook.Branch[]?> ComponentTreeAsync(Equipment equipment, string type, List<PartPosition> positions,
         Dictionary<Guid, string> activeSubs, CancellationToken ct)
     {
-        var groups = await new ComponentHierarchy(db, clock).GroupsAsync(equipment.EquipmentTypeId, type == "QC", false, ct);
+        var workbook = await PartWorkbookImporter.WorkbookEquipment(db).ContainsAsync(equipment.Id, ct);
+        var groups = await new ComponentHierarchy(db, clock).GroupsAsync(equipment.EquipmentTypeId, workbook, false, ct);
         if (type == "QC" && groups.Count == 0)
             return QcWorkbook.Applies(type, await VerifiedModelCodeAsync(equipment, ct)) && activeSubs.Count > 0
                 ? QcWorkbook.Build(positions.Where(p => p.State == PositionStates.Active && activeSubs.ContainsKey(p.SubInstanceId)).Select(p => (p, activeSubs[p.SubInstanceId]))) : null;
         return ComponentHierarchy.Tree(groups, positions.Where(p => p.ComponentSubAssemblyId is not null || activeSubs.ContainsKey(p.SubInstanceId))
-            .Select(p => (p, activeSubs.GetValueOrDefault(p.SubInstanceId))), type == "QC");
+            .Select(p => (p, activeSubs.GetValueOrDefault(p.SubInstanceId))), workbook);
     }
 
     public async Task<object> CurrentAsync(Guid id, string scope, Guid? target, string? groupId, string tab, bool jobsView, CancellationToken ct)
@@ -200,7 +201,7 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
         if (scope == "group") (e, positions, group) = await WorkbookScopeAsync(id, groupId, ct);
         else (e, positions) = await ScopeAsync(id, scope, target, ct);
         var type = await db.EquipmentTypes.Where(t => t.Id == e.EquipmentTypeId).Select(t => t.Code).SingleAsync(ct);
-        var retiredPart = scope == "part" && type == "QC" && positions[0].State == PositionStates.Deactivated;
+        var retiredPart = scope == "part" && PartWorkbookImporter.Supports(type) && positions[0].State == PositionStates.Deactivated;
         if (retiredPart && (!jobsView || !await db.Jobs.AnyAsync(j => j.PartPositionId == target, ct)
             && !await db.ReplacementLines.AnyAsync(l => l.PartPositionId == target, ct)))
             throw EqProblemException.NotFound();
@@ -267,8 +268,10 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
                 return new { code = d.Code, label = d.Label, value = val is not null ? (object?)val.NumericValue ?? val.TextValue : (object?)chosen?.NumericValue ?? chosen?.TextValue, unit = val?.Unit ?? chosen?.Unit ?? d.Unit, condition = val?.Condition ?? chosen?.Condition ?? d.Condition, verification = val?.Basis ?? (conflict ? "conflictingSources" : chosen?.Verification), sourceNote = val?.SourceNote, observations = obs.Select(o => new { value = (object?)o.NumericValue ?? o.TextValue, unit = o.Unit, condition = o.Condition, verification = o.Verification, drawingNumber = o.DrawingNumber, pdfPage = o.PdfPage }) };
             }).ToList();
             var current = p is null ? null : await db.Installations.AsNoTracking().Where(i => i.PartPositionId == p.Id && i.State == "open").Select(i => new { id = i.Id, itemDescription = i.ItemDescription, manufacturer = i.Manufacturer, modelOrPartNumber = i.ModelOrPartNumber, serialNumber = i.SerialNumber, quantity = i.RemainingQuantity, uom = i.Uom }).ToListAsync(ct);
+            var condition = p?.ComponentSubAssemblyId is null ? null : await db.SparePartConditions.AsNoTracking()
+                .Where(r => r.PartPositionId == p.Id).Select(r => new { r.Brand, r.SerialNumber }).SingleOrDefaultAsync(ct);
             var component = p?.ComponentSubAssemblyId is null ? null : new { specification = p.ComponentSpecification, quantity = p.ComponentQuantity,
-                brand = await db.SparePartConditions.AsNoTracking().Where(r => r.PartPositionId == p.Id).Select(r => r.Brand).SingleOrDefaultAsync(ct) };
+                brand = condition?.Brand, serialNumber = condition?.SerialNumber, manualPage = p.ComponentManualPage };
             var componentPositions = group?.Descendants().Where(l => l.PositionId.HasValue)
                 .Select(l => new { id = l.PositionId, l.Name, semanticKey = l.Key, l.WorkbookRow });
             body = new
@@ -298,12 +301,12 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
     private static object CurrentSpare(object view, bool jobsView)
     {
         var element = JsonSerializer.SerializeToElement(view, Json);
-        string[] allowed = ["equipment", "position", "sparePartType", "condition", "brand", "modelOrPartNumber", "serialNumber", "itemDescription", "replacedOn", "replacedPartial", "expectedLifeMonths", "expectedLifeSource", "nextPredictedReplacement", "predictionUnavailableReason", "flag", "remarks", "version", "updatedUtc"];
+        string[] allowed = ["equipment", "position", "sparePartType", "condition", "brand", "modelOrPartNumber", "serialNumber", "itemDescription", "replacedOn", "fittedOn", "replacedPartial", "expectedLifeMonths", "expectedLifeSource", "nextPredictedReplacement", "predictionUnavailableReason", "flag", "remarks", "version", "updatedUtc"];
         var result = element.EnumerateObject().Where(p => allowed.Contains(p.Name)).ToDictionary(p => p.Name, p => p.Value.Clone());
         if (jobsView)
         {
             var hasHistory = element.GetProperty("revision").GetInt32() > 0 &&
-                (element.GetProperty("condition").ValueKind != JsonValueKind.Null || element.GetProperty("lastSource").GetString() != QcPartImporter.SourceKind);
+                (element.GetProperty("condition").ValueKind != JsonValueKind.Null || !PartWorkbookImporter.IsWorkbookSource(element.GetProperty("lastSource").GetString()));
             result["hasHistory"] = JsonSerializer.SerializeToElement(hasHistory);
         }
         return result;

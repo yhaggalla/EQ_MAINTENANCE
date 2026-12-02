@@ -34,9 +34,7 @@
     {"code":"wire-rope-boom","name":"Wire rope set, boom hoist","life":48},
     {"code":"wire-rope-trolley","name":"Wire rope set, trolley","life":36},
     {"code":"trolley-wheel","name":"Trolley wheel","life":60},
-    {"code":"spreader","name":"Spreader","life":240},
-    {"code":"tyre-set","name":"Tyre set","life":36},
-    {"code":"engine","name":"Engine","life":null}
+    {"code":"spreader","name":"Spreader","life":240}
   ],
   "spares": [
     {"equipment":"QC01","position":"hoist.drive.motor.a","type":"hoist-motor","life":null,"original":{"description":"Original main hoist motor","brand":"Demo Motors","partNumber":"DEMO-HM-A","serial":"DEMO-QC01-M01"},"quantity":1,"remarks":null},
@@ -58,9 +56,7 @@
     {"equipment":"QC02","position":"trolley.rope.set.main","type":"wire-rope-trolley","life":null,"original":null,"quantity":null,"remarks":null},
     {"equipment":"QC02","position":"trolley.wheel.position.a","type":"trolley-wheel","life":null,"original":{"description":"Original trolley wheel","brand":"Demo Wheels","partNumber":"DEMO-TW-A","serial":"DEMO-QC02-W01"},"quantity":1,"remarks":null},
     {"equipment":"QC02","position":"trolley.wheel.position.b","type":"trolley-wheel","life":null,"original":null,"quantity":null,"remarks":null},
-    {"equipment":"QC02","position":"spreader.frame","type":"spreader","life":null,"original":{"description":"Spreader (as supplied)","brand":"Spreaders","partNumber":"DEMO-SP-40","serial":"DEMO-S-0044"},"quantity":1,"remarks":null},
-    {"equipment":"RTG01","position":"gantry.tyre.set.a","type":"tyre-set","life":null,"original":{"description":"Original gantry tyre set","brand":"Demo Tyres","partNumber":"DEMO-TY-A","serial":"DEMO-RTG01-T01"},"quantity":4,"remarks":null},
-    {"equipment":"RTG01","position":"engine.main","type":"engine","life":144,"original":null,"quantity":null,"remarks":null}
+    {"equipment":"QC02","position":"spreader.frame","type":"spreader","life":null,"original":{"description":"Spreader (as supplied)","brand":"Spreaders","partNumber":"DEMO-SP-40","serial":"DEMO-S-0044"},"quantity":1,"remarks":null}
   ],
   "fac": [
     {"row":2,"split":null,"due":null,"hold":null,"picture":false,"updates":[{"kind":"progress","quantity":20,"date":0,"recordedMinutes":-12,"note":"Panel boards, level 3 east","photos":2,"completed":false}]},

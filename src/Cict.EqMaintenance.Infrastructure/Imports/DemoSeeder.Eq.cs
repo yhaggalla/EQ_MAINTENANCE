@@ -59,7 +59,7 @@ public sealed partial class DemoSeeder
                 types.Add(source.Code, FromOutcome<Guid>(await fleet.CreateSparePartTypeAsync(actor,
                     new CreateSparePartType(source.Code, source.Name, source.Life, null), ct), "id"));
         }
-        foreach (var spare in data.Spares.Where(spare => !spare.Equipment.StartsWith("QC", StringComparison.Ordinal)))
+        foreach (var spare in data.Spares.Where(spare => !spare.Equipment.StartsWith("QC", StringComparison.Ordinal) && !spare.Equipment.StartsWith("RTG", StringComparison.Ordinal)))
         {
             var id = equipment[spare.Equipment].Id;
             var pos = positions[(id, spare.Position)];

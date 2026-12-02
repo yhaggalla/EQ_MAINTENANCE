@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import type { AdminClient, EqDataSource } from '../api/dataSource';
@@ -110,8 +110,19 @@ it('FAC ticker labels time, who, quantity, job and completion', async () => {
   expect(document.querySelectorAll('.ticker .sr-only').length).toBe(0); expect(document.querySelector('.ticker-duplicate')!.hasAttribute('inert')).toBe(true);
 });
 it('a changed Fleet filter keeps the toolbar and previous cards visible (marked refreshing) until the new population arrives', async () => {
-  let release: ((v: unknown) => void) | undefined; const { router } = mount('/eq/fleet', async path => path.includes('type=ES') ? new Promise(r => { release = r; }) : fleet);
-  await screen.findByRole('link', { name: /^QC01/ }); await router.navigate('/eq/fleet?type=ES');
-  await screen.findByText(/Refreshing/); expect(screen.getByLabelText('Equipment type')).toBeTruthy(); expect(screen.queryByText('Loading fleet')).toBeNull();
-  release?.({ ...fleet, groups: [] }); await screen.findByText('No equipment matches these filters.');
+  let release!: (value: unknown) => void;
+  const response = new Promise<unknown>(resolve => { release = resolve; });
+  const get = vi.fn(async (path: string) => path.includes('type=ES') ? response : fleet);
+  const { router } = mount('/eq/fleet', get);
+
+  await screen.findByRole('link', { name: /^QC01/ });
+  await act(async () => { await router.navigate('/eq/fleet?type=ES'); });
+  await waitFor(() => expect(get).toHaveBeenCalledWith(expect.stringContaining('type=ES'), expect.any(AbortSignal)));
+  await screen.findByText(/Refreshing/);
+  expect(screen.getByLabelText('Equipment type')).toBeTruthy();
+  expect(screen.getByRole('link', { name: /^QC01/ })).toBeTruthy();
+  expect(screen.queryByText('Loading fleet')).toBeNull();
+
+  await act(async () => { release({ ...fleet, groups: [] }); });
+  await screen.findByText('No equipment matches these filters.');
 });

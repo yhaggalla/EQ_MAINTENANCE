@@ -10,13 +10,13 @@ import { Icon } from '../ui/u1';
 import type { EquipmentData, Hierarchy, Selection } from '../fleet/types';
 import { isWorkbookSelection, workbookPath } from '../fleet/workbook';
 import { SearchableSelect } from '../ui/SearchableSelect';
-import { QcViewer, sha256Hex, webglAvailable, SPARE_TINTS, type LabelCandidate, type SpareTintFlag } from './viewerCore';
+import { QcViewer, sha256Hex, webglAvailable, SPARE_TINTS, type LabelCandidate } from './viewerCore';
 import {
   SceneVersionMismatch, buildIndex, checkManifest, containerContents, isDescendant, keysForSelection, labelCandidates, representation, resolvePick, workMarkers,
   type LabelMode, type Manifest, type SceneBinding, type SceneIndex, type SceneInfo,
 } from './sceneIndex';
-import { workbookGroupKeys, workbookItemNode, workbookLabels } from './workbookScene';
-import { withSpareTags, type SpareTag } from './spareTags';
+import { spareHighlights, workbookGroupKeys, workbookItemNode, workbookLabels } from './workbookScene';
+import { withSpareTags } from './spareTags';
 
 export interface QcViewProps {
   equipment: EquipmentData;
@@ -200,15 +200,10 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
   const branch = workbook ? workbookPath(workbook, selection).at(-1) : undefined;
   const workbookPart = branch?.items.find(item => isWorkbookSelection(item, selection));
   const revealSelection = focusPart || selection.scope === 'item';
-  const { spareFlags, spareTags } = useMemo(() => {
-    const flags = new Map<string, SpareTintFlag>(); const tags: SpareTag[] = [];
-    for (const row of spareRows ?? []) {
-      if (row.flag !== 'overdue' && row.flag !== 'dueSoon') continue;
-      const key = index?.positionToNode.get(row.position.id);
-      if (key) { flags.set(key, row.flag); tags.push({ key, positionId: row.position.id, name: row.position.displayName, flag: row.flag }); }
-    }
-    return { spareFlags: flags, spareTags: tags };
-  }, [index, spareRows]);
+  const { spareFlags, spareTags } = useMemo(
+    () => spareHighlights(index, spareRows ?? [], equipment.type === 'RTG' ? workbook : undefined),
+    [index, spareRows, equipment.type, workbook],
+  );
   // A spare opened from the panel or from Jobs (focusPart, U2-C10 / D-409) resolves exactly as a tree selection of the same part: its
   // bound node, else its approved workbook unit anchor ("At unit"), else nothing (records only, the camera stays where it is).
   const keys = useMemo(() => {

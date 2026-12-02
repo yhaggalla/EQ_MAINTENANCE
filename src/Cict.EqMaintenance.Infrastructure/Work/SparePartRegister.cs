@@ -46,7 +46,8 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
 
     // ================================================================ reads
     private async Task<List<RowView>> BuildAsync(List<PartPosition> positions, CancellationToken ct,
-        Dictionary<Guid, Dictionary<Guid, ComponentGroup>>? byType = null, (DateOnly Today, int DueSoonDays)? timing = null)
+        Dictionary<(Guid TypeId, bool Workbook), Dictionary<Guid, ComponentGroup>>? byType = null,
+        (DateOnly Today, int DueSoonDays)? timing = null, HashSet<Guid>? workbookAssets = null)
     {
         if (positions.Count == 0) return [];
         var ids = positions.Select(p => p.Id).ToList();
@@ -54,12 +55,13 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         var rows = await db.SparePartConditions.AsNoTracking().Where(r => ids.Contains(r.PartPositionId)).ToDictionaryAsync(r => r.PartPositionId, ct);
         var equipment = await db.Equipment.AsNoTracking().Where(e => eqIds.Contains(e.Id)).ToDictionaryAsync(e => e.Id, ct);
         var types = await db.EquipmentTypes.AsNoTracking().ToDictionaryAsync(t => t.Id, t => t.Code, ct);
+        workbookAssets ??= (await PartWorkbookImporter.WorkbookEquipment(db).Where(id => eqIds.Contains(id)).ToListAsync(ct)).ToHashSet();
         if (byType is null)
         {
             var hierarchy = new ComponentHierarchy(db, clock);
-            byType = new Dictionary<Guid, Dictionary<Guid, ComponentGroup>>();
-            foreach (var type in equipment.Values.Select(e => e.EquipmentTypeId).Distinct())
-                byType[type] = await hierarchy.GroupsAsync(type, types[type] == "QC", false, ct);
+            byType = [];
+            foreach (var mode in equipment.Values.Select(e => (e.EquipmentTypeId, Workbook: workbookAssets.Contains(e.Id))).Distinct())
+                byType[mode] = await hierarchy.GroupsAsync(mode.EquipmentTypeId, mode.Workbook, false, ct);
         }
         var spareTypes = await db.SparePartTypes.AsNoTracking().ToDictionaryAsync(t => t.Id, ct);
         var subIds = positions.Select(p => p.SubInstanceId).ToList();
@@ -73,16 +75,19 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
             var r = rows.GetValueOrDefault(p.Id);
             var st = p.SparePartTypeId is { } t ? spareTypes.GetValueOrDefault(t) : null;
             var life = InstallationEngine.EffectiveLife(p, st);
-            var (predicted, why) = Predict(r?.Condition, r?.ReplacedOn, e.CommissionedOn, life);
-            if (r?.Condition == "replaced" && r.ReplacedOn == p.ComponentWorkbookReplacedOn && p.ComponentWorkbookDueOn is { } approvedDue)
+            var originalFittedOn = r?.Condition == "original" && r.CurrentInstallationId == null && p.ComponentWorkbookReplacedOn == null
+                ? p.ComponentWorkbookFittedOn : null;
+            var (predicted, why) = Predict(r?.Condition, r?.ReplacedOn, originalFittedOn ?? e.CommissionedOn, life);
+            if ((originalFittedOn.HasValue || r?.Condition == "replaced" && r.ReplacedOn == p.ComponentWorkbookReplacedOn)
+                && p.ComponentWorkbookDueOn is { } approvedDue)
                 (predicted, why) = (approvedDue, null);
             var flag = Flag(predicted, today, dueSoon);
             var def = subDefs[subs[p.SubInstanceId].SubDefinitionId];
-            var groups = byType[e.EquipmentTypeId];
-            var qc = types[e.EquipmentTypeId] == "QC";
-            var group = ComponentHierarchy.ForPosition(p, qc ? null : def.Code, groups);
+            var workbook = workbookAssets.Contains(e.Id);
+            var groups = byType[(e.EquipmentTypeId, workbook)];
+            var group = ComponentHierarchy.ForPosition(p, workbook ? null : def.Code, groups);
             var path = ComponentHierarchy.Names(group, groups);
-            var available = p.State == PositionStates.Active && (group is null ? !qc || groups.Count == 0 : ComponentHierarchy.Active(group, groups));
+            var available = p.State == PositionStates.Active && (group is null ? !workbook || groups.Count == 0 : ComponentHierarchy.Active(group, groups));
             var view = new
             {
                 equipment = new { id = e.Id, code = e.Code, type = types[e.EquipmentTypeId], lifecycle = e.Lifecycle, commissionedOn = BusinessDate.Text(e.CommissionedOn) },
@@ -91,7 +96,7 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
                     quantity = p.ComponentSubAssemblyId is not null ? p.ComponentQuantity : p.NominalQuantity, specification = p.ComponentSpecification },
                 sparePartType = st is null ? null : new { id = st.Id, code = st.Code, name = st.Name },
                 condition = r?.Condition, brand = r?.Brand, modelOrPartNumber = r?.ModelOrPartNumber, serialNumber = r?.SerialNumber, itemDescription = r?.ItemDescription,
-                replacedOn = BusinessDate.Text(r?.ReplacedOn), replacedPartial = r?.ReplacedPartial ?? false,
+                replacedOn = BusinessDate.Text(r?.ReplacedOn), fittedOn = BusinessDate.Text(r?.ReplacedOn ?? originalFittedOn), replacedPartial = r?.ReplacedPartial ?? false,
                 expectedLifeMonths = life, expectedLifeSource = life is null ? null : p.ComponentWorkbookRow is not null ? "workbook" : p.ComponentLifeMonths is not null || p.ExpectedLifeMonthsOverride is not null ? "position" : "type",
                 nextPredictedReplacement = BusinessDate.Text(predicted), predictionUnavailableReason = why, flag,
                 predictionNote = "Calendar estimate from expected life, not a condition assessment.",
@@ -111,7 +116,8 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     public async Task<object> ComponentGroupsAsync(Guid equipmentId, CancellationToken ct)
     {
         var asset = await db.Equipment.AsNoTracking().SingleOrDefaultAsync(e => e.Id == equipmentId, ct) ?? throw EqProblemException.NotFound();
-        return await new ComponentHierarchy(db, clock).ForTypeAsync(asset.EquipmentTypeId, false, ct);
+        var workbook = await PartWorkbookImporter.WorkbookEquipment(db).ContainsAsync(equipmentId, ct);
+        return await new ComponentHierarchy(db, clock).ForTypeAsync(asset.EquipmentTypeId, false, ct, workbook);
     }
 
     public async Task<List<RowView>> RowsForPositionsAsync(IReadOnlyCollection<Guid> positionIds, CancellationToken ct)
@@ -150,26 +156,30 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
                     select x;
         }
         if (!string.IsNullOrWhiteSpace(type)) query = query.Where(x => db.EquipmentTypes.Any(t => t.Id == x.e.EquipmentTypeId && t.Code == type));
-        var scopeTypes = await db.EquipmentTypes.AsNoTracking().Where(t => (type == null || type == "" || t.Code == type) &&
-            (equipmentId == null || db.Equipment.Any(e => e.Id == equipmentId && e.EquipmentTypeId == t.Id))).ToListAsync(ct);
+        var workbookEquipment = PartWorkbookImporter.WorkbookEquipment(db);
+        var assets = await (from asset in db.Equipment.AsNoTracking()
+                            join assetType in db.EquipmentTypes on asset.EquipmentTypeId equals assetType.Id
+                            where (equipmentId == null || asset.Id == equipmentId) && (type == null || type == "" || assetType.Code == type)
+                            select new { asset.Id, asset.EquipmentTypeId, Workbook = workbookEquipment.Contains(asset.Id) }).ToListAsync(ct);
         var hierarchy = new ComponentHierarchy(db, clock);
-        var groupsByType = new Dictionary<Guid, Dictionary<Guid, ComponentGroup>>();
+        var groupsByType = new Dictionary<(Guid, bool), Dictionary<Guid, ComponentGroup>>();
         var needle = q?.Trim();
         var matches = query.Where(_ => false).Select(x => new { x.p, x.e.NormalizedCode, x.e.CommissionedOn });
-        foreach (var assetType in scopeTypes)
+        foreach (var assetsInMode in assets.GroupBy(a => (a.EquipmentTypeId, a.Workbook)))
         {
-            var qc = assetType.Code == "QC";
-            var groups = await hierarchy.GroupsAsync(assetType.Id, qc, false, ct);
-            groupsByType.Add(assetType.Id, groups);
+            var mode = assetsInMode.Key;
+            var assetIds = assetsInMode.Select(a => a.Id).ToArray();
+            var groups = await hierarchy.GroupsAsync(mode.EquipmentTypeId, mode.Workbook, false, ct);
+            groupsByType.Add((mode.EquipmentTypeId, mode.Workbook), groups);
             var subs = groups.Values.Where(g => g.Level == 3).ToArray();
-            var legacy = qc ? [] : subs.Select(g => g.LegacySubCode).OfType<string>().Distinct()
+            var legacy = mode.Workbook ? [] : subs.Select(g => g.LegacySubCode).OfType<string>().Distinct()
                 .Select(code => (Code: code, Group: ComponentHierarchy.LegacyGroup(code, groups))).Where(pair => pair.Group != null).ToArray();
             var available = subs.Where(g => ComponentHierarchy.Active(g, groups)).Where(g => groupId is null ||
                 groupId == g.Id || groupId == g.ParentId || groupId == groups[g.ParentId!.Value].ParentId).Select(g => g.Id).ToArray();
             var unavailableLegacy = legacy.Where(pair => !available.Contains(pair.Group!.Id)).Select(pair => pair.Code).ToArray();
             var availableLegacy = legacy.Where(pair => available.Contains(pair.Group!.Id)).Select(pair => pair.Code).ToArray();
-            var allowUngrouped = groupId is null && (!qc || groups.Count == 0);
-            var forType = query.Where(x => x.e.EquipmentTypeId == assetType.Id &&
+            var allowUngrouped = groupId is null && (!mode.Workbook || groups.Count == 0);
+            var forType = query.Where(x => assetIds.Contains(x.e.Id) &&
                 (x.p.ComponentSubAssemblyId != null && available.Contains(x.p.ComponentSubAssemblyId.Value)
                  || x.p.ComponentSubAssemblyId == null && (allowUngrouped && !unavailableLegacy.Contains(x.d.Code) || availableLegacy.Contains(x.d.Code))));
             if (!string.IsNullOrEmpty(needle))
@@ -197,8 +207,11 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
                          where string.IsNullOrEmpty(condition) || c!.Condition == condition
                          let life = x.p.ComponentLifeMonths ?? (x.p.ComponentWorkbookRow != null ? null
                              : x.p.ExpectedLifeMonthsOverride ?? (decimal?)t!.DefaultExpectedLifeMonths)
-                         let baseDate = c!.Condition == "replaced" ? c.ReplacedOn : x.CommissionedOn
-                         let predicted = c.Condition == "replaced" && c.ReplacedOn == x.p.ComponentWorkbookReplacedOn && x.p.ComponentWorkbookDueOn != null
+                         let originalFittedOn = c!.Condition == "original" && c.CurrentInstallationId == null && x.p.ComponentWorkbookReplacedOn == null
+                             ? x.p.ComponentWorkbookFittedOn : null
+                         let baseDate = c.Condition == "replaced" ? c.ReplacedOn : originalFittedOn ?? x.CommissionedOn
+                         let predicted = (originalFittedOn != null || c.Condition == "replaced" && c.ReplacedOn == x.p.ComponentWorkbookReplacedOn)
+                             && x.p.ComponentWorkbookDueOn != null
                              ? x.p.ComponentWorkbookDueOn
                              : baseDate == null || life == null ? null
                              : life % 1 == 0 ? baseDate.Value.AddMonths((int)life.Value)
@@ -218,10 +231,20 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         var ordered = visible.OrderBy(x => x.NormalizedCode).ThenBy(x => x.p.ComponentWorkbookRow).ThenBy(x => x.p.SemanticKey).Select(x => x.p);
         var capped = limitUnfiltered && equipmentId is null && string.IsNullOrWhiteSpace(type) && string.IsNullOrEmpty(needle)
             && string.IsNullOrEmpty(flag) && string.IsNullOrEmpty(condition);
-        var positions = await (capped ? ordered.Take(UnfilteredLimit + 1) : ordered).ToListAsync(ct);
-        var truncated = capped && positions.Count > UnfilteredLimit;
-        if (truncated) positions.RemoveAt(UnfilteredLimit);
-        var rows = await BuildAsync(positions, ct, groupsByType, (today, dueSoonDays));
+        var truncated = false;
+        List<PartPosition> positions;
+        if (capped)
+        {
+            // Sort and cap IDs before fetching full position records to keep the SQL sort narrow.
+            var ids = await ordered.Select(p => p.Id).Take(UnfilteredLimit + 1).ToListAsync(ct);
+            truncated = ids.Count > UnfilteredLimit;
+            if (truncated) ids.RemoveAt(UnfilteredLimit);
+            var byId = await db.PartPositions.AsNoTracking().Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id, ct);
+            positions = ids.Where(byId.ContainsKey).Select(id => byId[id]).ToList();
+        }
+        else positions = await ordered.ToListAsync(ct);
+        var rows = await BuildAsync(positions, ct, groupsByType, (today, dueSoonDays),
+            assets.Where(a => a.Workbook).Select(a => a.Id).ToHashSet());
         return new { rows = rows.Select(r => r.View), counts, truncated, businessDate = BusinessDate.Text(today), dueSoonDays };
     }
 
@@ -230,32 +253,48 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     {
         var p = await db.PartPositions.AsNoTracking().SingleOrDefaultAsync(x => x.Id == positionId, ct) ?? throw EqProblemException.NotFound("Unknown position.");
         if (p.EquipmentId != equipmentId) throw EqProblemException.Unprocessable("target_not_in_equipment", "The position belongs to another equipment item.");
-        var history = await db.SparePartConditionHistory.AsNoTracking().Where(h => h.PartPositionId == positionId).OrderByDescending(h => h.Revision).ToListAsync(ct);
+        var history = await db.SparePartConditionHistory.AsNoTracking().Where(h => h.PartPositionId == positionId).ToListAsync(ct);
         if (p.ComponentWorkbookRow.HasValue && history.Count > 0 && await db.Equipment.AsNoTracking()
             .AnyAsync(e => e.Id == equipmentId && e.DataOrigin == DataOrigins.DevelopmentFixture, ct))
         {
             var demoProfiles = await Imports.QcPartImporter.DemoProfileIdsAsync(db, ct);
-            history.RemoveAll(entry => entry.Source != QcPartImporter.SourceKind && entry.JobId is null && entry.ReplacementLineId is null
+            history.RemoveAll(entry => !PartWorkbookImporter.IsWorkbookSource(entry.Source) && entry.JobId is null && entry.ReplacementLineId is null
                 && entry.ActorProfileId is { } by && demoProfiles.Contains(by));
         }
         var jobIds = history.Where(h => h.JobId != null).Select(h => h.JobId!.Value).ToList();
         var jobs = await db.Jobs.AsNoTracking().Where(j => jobIds.Contains(j.Id)).ToDictionaryAsync(j => j.Id, j => j.Number, ct);
         var names = await db.UserProfiles.AsNoTracking().Where(u => history.Select(h => h.ActorProfileId).Contains(u.ProfileId)).ToDictionaryAsync(u => u.ProfileId, u => u.DisplayName, ct);
         var installations = await db.Installations.AsNoTracking().Where(i => i.PartPositionId == positionId).ToListAsync(ct);
+        var eventIds = history.Select(h => h.InstallationEventId).OfType<Guid>().ToArray();
+        var businessDates = await db.InstallationEvents.AsNoTracking().Where(e => eventIds.Contains(e.Id) && e.BusinessDate != null)
+            .ToDictionaryAsync(e => e.Id, e => e.BusinessDate!.Value, ct);
         var current = (await RowsForPositionsAsync([positionId], ct)).FirstOrDefault()?.View;
         static JsonElement? Parse(string? s) => s is null ? null : JsonDocument.Parse(s).RootElement.Clone();
         return new
         {
             equipmentId, positionId, current, designated = p.IsMajorSparePart,
-            history = history.Select(h => new
+            history = history.Select(h => (Entry: h, After: Parse(h.AfterJson)))
+                .OrderByDescending(item => EffectiveDate(item.Entry, item.After)).ThenByDescending(item => item.Entry.Revision).Select(item => new
             {
-                id = h.Id, revision = h.Revision, source = h.Source, before = Parse(h.BeforeJson), after = Parse(h.AfterJson), reason = h.Reason,
-                job = h.JobId is { } j ? new { id = j, number = jobs.GetValueOrDefault(j) } : null, replacementLineId = h.ReplacementLineId,
-                installationEventId = h.InstallationEventId, correctionId = h.JobCorrectionId,
-                actor = h.ActorProfileId is { } a ? new { profileId = a, displayName = names.GetValueOrDefault(a, "Unknown profile") } : null, occurredUtc = h.OccurredUtc,
+                id = item.Entry.Id, revision = item.Entry.Revision, source = item.Entry.Source, before = Parse(item.Entry.BeforeJson), after = item.After, reason = item.Entry.Reason,
+                job = item.Entry.JobId is { } j ? new { id = j, number = jobs.GetValueOrDefault(j) } : null, replacementLineId = item.Entry.ReplacementLineId,
+                installationEventId = item.Entry.InstallationEventId, correctionId = item.Entry.JobCorrectionId,
+                actor = item.Entry.ActorProfileId is { } a ? new { profileId = a, displayName = names.GetValueOrDefault(a, "Unknown profile") } : null, occurredUtc = item.Entry.OccurredUtc,
             }),
             installationPeriods = installations.Where(i => i.State != InstallationStates.Voided).OrderByDescending(i => i.InstalledOn ?? DateOnly.MinValue).Select(i => InstallationEngine.InstallationView(i)),
         };
+
+        DateOnly EffectiveDate(SparePartConditionHistory entry, JsonElement? after)
+        {
+            if (PartWorkbookImporter.IsWorkbookSource(entry.Source) && after is { ValueKind: JsonValueKind.Object } snapshot)
+            {
+                foreach (var field in new[] { "fittedOn", "replacedOn" })
+                    if (snapshot.TryGetProperty(field, out var date) && date.ValueKind == JsonValueKind.String
+                        && DateOnly.TryParseExact(date.GetString(), "yyyy-MM-dd", out var fitted)) return fitted;
+            }
+            if (entry.InstallationEventId is { } id && businessDates.TryGetValue(id, out var effective)) return effective;
+            return BusinessDate.Of(entry.OccurredUtc);
+        }
     }
 
     // ================================================================ commands (s16.3)
@@ -354,7 +393,8 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         if (body.SubAssemblyId is { } groupId) return await AddComponentAsync(actor, equipmentId, groupId, body, ct);
         var positionId = body.PositionId ?? throw EqProblemException.Validation("positionId", "Choose the position.");
         var (p, asset) = await PositionAsync(equipmentId, positionId, false, ct);
-        if (await db.EquipmentTypes.AnyAsync(t => t.Id == asset.EquipmentTypeId && t.Code == "QC", ct) && await db.ComponentGroups.AnyAsync(g => g.EquipmentTypeId == asset.EquipmentTypeId, ct))
+        if (await PartWorkbookImporter.WorkbookEquipment(db).ContainsAsync(asset.Id, ct)
+            && await db.ComponentGroups.AnyAsync(g => g.EquipmentTypeId == asset.EquipmentTypeId, ct))
             throw EqProblemException.Validation("subAssemblyId", "Choose a sub assembly to add a major component.");
         if (p.IsMajorSparePart) throw EqProblemException.Conflict("already_major_spare_part", "This position is already in the register.");
         var typeId = body.SparePartTypeId ?? throw EqProblemException.Validation("sparePartTypeId", "Choose the spare-part type.");
@@ -412,7 +452,8 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         if (asset.Lifecycle != Lifecycles.Active) throw EqProblemException.Conflict("equipment_retired", "Retired equipment accepts no register changes.");
         var type = await db.EquipmentTypes.SingleAsync(t => t.Id == asset.EquipmentTypeId, ct);
         var hierarchy = new ComponentHierarchy(db, clock);
-        var groups = await hierarchy.GroupsAsync(type.Id, type.Code == "QC", true, ct);
+        var workbook = await PartWorkbookImporter.WorkbookEquipment(db).ContainsAsync(asset.Id, ct);
+        var groups = await hierarchy.GroupsAsync(type.Id, workbook, true, ct);
         if (!groups.TryGetValue(groupId, out var sub) || sub.Level != 3)
             throw EqProblemException.Validation("subAssemblyId", "Choose an active sub assembly of this equipment type.");
         var errors = new FieldErrors();
@@ -435,7 +476,7 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
             throw EqProblemException.Conflict("duplicate_major_component", "This major component already exists in the selected sub assembly.");
         if (!activeGroup) throw EqProblemException.Validation("subAssemblyId", "Choose an active sub assembly of this equipment type.");
         var code = ComponentHierarchy.LegacyCode(sub, groups);
-        if (code is null && type.Code == "QC")
+        if (code is null && workbook)
             code = await (from p in db.PartPositions
                           join s in db.SubMechanismInstances on p.SubInstanceId equals s.Id
                           join d in db.SubMechanismDefinitions on s.SubDefinitionId equals d.Id

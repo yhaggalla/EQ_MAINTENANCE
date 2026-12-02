@@ -22,14 +22,17 @@ export function ComponentHierarchyPage() {
   const [result, setResult] = useState<Report | null>(null);
   const types = useQuery({ queryKey: ['admin', 'types'], queryFn: ({ signal }) => admin!.get<EquipmentType[]>('/equipment-types', signal), enabled: !!admin });
   const type = types.data?.find(item => item.id === typeId) ?? types.data?.find(item => item.code === 'QC') ?? types.data?.[0];
+  const workbook = type?.code === 'QC' || type?.code === 'RTG' ? type.code : null;
+  const importPath = `/admin/${workbook?.toLowerCase()}-parts`;
+  const previewKey = ['admin', 'parts-preview', workbook] as const;
   const base = `/admin/equipment-types/${type?.id ?? ''}/component-groups`;
   const hierarchy = useQuery({ queryKey: [...KEY, type?.id], queryFn: ({ signal }) => admin!.get<{ groups: ComponentGroup[]; legacySubCodes: Array<{ code: string; name: string | null }> }>(base, signal), enabled: !!admin && !!type });
-  const preview = useQuery({ queryKey: ['admin', 'qc-parts-preview'], queryFn: ({ signal }) => admin!.get<Report>('/admin/qc-parts/import-preview', signal), enabled: !!admin && showPreview, staleTime: 0 });
+  const preview = useQuery({ queryKey: previewKey, queryFn: ({ signal }) => admin!.get<Report>(`${importPath}/import-preview`, signal), enabled: !!admin && !!workbook && showPreview, staleTime: 0 });
   const save = useCommand((client, input: { group?: ComponentGroup; parentId: string | null; name: string; active?: boolean; legacySubCode?: string }) =>
     client.command(input.group ? 'PUT' : 'POST', input.group ? `${base}/${input.group.id}` : base,
       { parentId: input.parentId, name: input.name, active: input.active, version: input.group?.version, legacySubCode: input.legacySubCode }), INVALIDATE, () => setEditor(null));
-  const apply = useCommand((client, sourceSha256: string) => client.command<Report>('POST', '/admin/qc-parts/import', { sourceSha256 }),
-    [...INVALIDATE, ['admin', 'qc-parts-preview']], value => { setResult(value); setShowPreview(false); });
+  const apply = useCommand((client, sourceSha256: string) => client.command<Report>('POST', `${importPath}/import`, { sourceSha256 }),
+    [...INVALIDATE, previewKey], value => { setResult(value); setShowPreview(false); });
   if (!admin) return <AdminUnavailable />;
   const groups = hierarchy.data?.groups ?? [];
   const byId = new Map(groups.map(group => [group.id, group]));
@@ -47,8 +50,8 @@ export function ComponentHierarchyPage() {
       </select></Field>
       {LEVELS.map((level, index) => <button type="button" key={level} disabled={!type || (index > 0 && !groups.some(group => group.level === index && group.available))}
         onClick={() => { save.reset(); setEditor({ level: index + 1, name: '', parentId: '' }); }}>Add {level.toLowerCase()}</button>)}
-      {type?.code === 'QC' ? <button type="button" className="primary" onClick={() => { apply.reset(); setShowPreview(true); }}>Preview QC workbook</button> : null}</div>
-      {result ? <p role="status">QC import {result.outcome}. {result.equipment.length} cranes · {result.equipment.reduce((count, row) => count + row.sourceRows, 0)} workbook rows · {result.preservedCurrentRecords} existing current records preserved.</p> : null}
+      {workbook ? <button type="button" className="primary" onClick={() => { apply.reset(); setShowPreview(true); }}>Preview {workbook} workbook</button> : null}</div>
+      {result ? <p role="status">{workbook} import {result.outcome}. {result.equipment.length} cranes · {result.equipment.reduce((count, row) => count + row.sourceRows, 0)} workbook rows · {result.preservedCurrentRecords} existing current records preserved.</p> : null}
       <ProblemText error={!editor ? save.error : null} />
     </section>
     {types.isError || hierarchy.isError ? <ErrorState error={types.error ?? hierarchy.error} onRetry={() => void (types.isError ? types.refetch() : hierarchy.refetch())} /> :
@@ -76,10 +79,10 @@ export function ComponentHierarchyPage() {
         <ProblemText error={save.error} />
       </form>
     </Dialog> : null}
-    {showPreview ? <Dialog title="Preview QC workbook import" labelledBy="qc-workbook-preview" onClose={() => setShowPreview(false)}
+    {showPreview ? <Dialog title={`Preview ${workbook} workbook import`} labelledBy="part-workbook-preview" onClose={() => setShowPreview(false)}
       foot={<><button type="button" onClick={() => setShowPreview(false)}>Cancel</button><button type="button" className="primary" disabled={!preview.data || preview.isFetching || preview.data.missingEquipment.length > 0 || apply.isPending}
         onClick={() => { if (preview.data) apply.mutate(preview.data.sourceSha256); }}>{apply.isPending ? 'Importing...' : 'Confirm import'}</button></>}>
-      {preview.isPending ? <LoadingState label="Preparing QC workbook preview" /> : <ProblemText error={preview.error ?? apply.error} />}
+      {preview.isPending ? <LoadingState label={`Preparing ${workbook} workbook preview`} /> : <ProblemText error={preview.error ?? apply.error} />}
       {preview.data ? <><p>{preview.data.source}</p><p className="small muted">Keeps matched position IDs and existing user history. Retires unmatched legacy positions, without deleting history.</p>
         {preview.data.missingEquipment.length ? <p role="alert">Register these assets first: {preview.data.missingEquipment.join(', ')}.</p> : null}
         <div className="table-wrap"><table><thead><tr>{['Crane', 'Rows', 'Matched', 'New', 'Retire'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>

@@ -10,7 +10,8 @@ import { buildRoutes } from '../app/routes';
 import { addJobLink } from '../fleet/EquipmentPage';
 import type { Hierarchy, TreePosition, WorkbookGroup } from '../fleet/types';
 import { SceneVersionMismatch, areaLabelAnchor, buildIndex, checkManifest, containerContents, keysForSelection, labelCandidates, representation, resolvePick, workMarkers, type Manifest, type ManifestNode, type SceneBinding } from './sceneIndex';
-import { workbookLabels } from './workbookScene';
+import { spareHighlights, workbookLabels } from './workbookScene';
+import { withSpareTags } from './spareTags';
 
 // Two synthetic QCs share one model version (same node keys) but have their own position/sub IDs (HIS01, B8).
 const node = (key: string, kind: ManifestNode['kind'], extra: Partial<ManifestNode> = {}): ManifestNode => ({ key, kind, label: key, parentKey: null, classification: null, instancing: null, pickable: true, modes: ['overall', 'technical'], bounds: { min: [0, 0, 0], max: [1, 1, 1] }, ...extra });
@@ -51,6 +52,33 @@ function binding(prefix: string, extra: Partial<SceneBinding> = {}): SceneBindin
 }
 
 describe('scene identity mapping', () => {
+  it('uses the bound RTG tyre and shares one trolley area tint with clickable wheel tags', () => {
+    const tyreKey = 'gantry.tyre.left.rear.outer';
+    const areaKey = 'container.trolley';
+    const rtgTree = tree('rtg1');
+    const positions = rtgTree.mains[0]!.subs[0]!.positions;
+    positions[0] = { ...positions[0]!, semanticKey: tyreKey, displayName: 'Gantry tyre 01' };
+    const index = buildIndex(binding('rtg1', { entries: [
+      { nodeKey: tyreKey, partPositionId: 'rtg1-pa', subInstanceId: null, source: 'exactKey' },
+    ] }), { ...manifest, nodes: [node(tyreKey, 'position'), node(areaKey, 'container')] }, rtgTree);
+    const wheels = [{ number: '01', kind: 'driving' }, { number: '03', kind: 'driven' }].map(({ number, kind }) => ({
+      key: `major-component.${number}`, name: `Trolley wheel ${number} (${kind} wheel)`, positionId: `wheel-${number}`, workbookRow: 1,
+      excel: true, major: true, tag: null, anchorKey: null,
+    }));
+    const group = { id: 'trolley', name: 'Trolley', anchorKey: areaKey, groups: [], items: wheels };
+    const position = (id: string, displayName: string) => ({ id, displayName });
+    const { spareFlags, spareTags } = spareHighlights(index, [
+      { position: position('rtg1-pa', 'Gantry tyre 01'), flag: 'overdue' },
+      { position: position('wheel-01', wheels[0]!.name), flag: 'overdue' },
+      { position: position('wheel-03', wheels[1]!.name), flag: 'dueSoon' },
+    ], [group]);
+    expect([...spareFlags]).toEqual([[tyreKey, 'overdue'], [areaKey, 'overdue']]);
+    expect(resolvePick(index, tyreKey)).toEqual({ kind: 'select', scope: 'part', targetId: 'rtg1-pa' });
+    expect(resolvePick(index, areaKey)).toEqual({ kind: 'container', key: areaKey });
+    expect(withSpareTags([{ id: group.id, keys: [areaKey], text: group.name, priority: 50, next: { grp: group.id } }],
+      spareTags, new Set(), 'key').filter(tag => tag.next?.part).map(tag => [tag.keys[0], tag.next?.part, tag.flag]))
+      .toEqual([[tyreKey, 'rtg1-pa', 'overdue'], [areaKey, 'wheel-01', 'overdue'], [areaKey, 'wheel-03', 'dueSoon']]);
+  });
   it('resolves the same node key to each equipment item\'s own position (shared geometry never shares history)', () => {
     const a = buildIndex(binding('qc1'), manifest, tree('qc1')), b = buildIndex(binding('qc2'), manifest, tree('qc2'));
     expect(resolvePick(a, 'hoist.drive.motor.a')).toEqual({ kind: 'select', scope: 'part', targetId: 'qc1-pa' });

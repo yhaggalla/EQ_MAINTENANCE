@@ -10,7 +10,7 @@ import { WORK_KEY, WorkUnavailable, query, useEquipmentList, useWork, useWorkCom
 import { JobsFrame, JobsFilterBar } from './JobsFrame';
 import type { SparePartRegisterPage, SparePartRow, TargetLevel } from './types';
 import { AddMajorComponent } from './AddMajorComponent';
-import { RegisterExistingPart } from './RegisterExistingPart';
+import { canRegisterExistingPart, RegisterExistingPart } from './RegisterExistingPart';
 
 export function sparePartsLink(equipmentId: string, scope: TargetLevel | 'group', targetId: string | null): string {
   return `/eq/jobs/spare-parts${query({ equipment: equipmentId, ...(scope === 'equipment' ? {} : { [scope]: targetId }) })}`;
@@ -22,7 +22,7 @@ const WHY: Record<string, string> = {
   expectedLifeNotSet: 'No prediction (expected life not set)',
 };
 
-const RULE = 'Next replacement = fitted date + expected life (Original parts count from the commissioning date). No date or life: no estimate. Calendar estimate only, not a condition assessment.';
+const RULE = 'Next replacement uses the fitted date and expected life. Original records with an unknown fitted date use the commissioning date. A prediction requires both a date and an expected life.';
 const FLAG: Record<string, [string, string, string]> = { overdue: ['Overdue', 'red', 'alert'], dueSoon: ['Due soon', 'gold', 'clock'] };
 const flagChoices = [['', 'All'], ['overdue', 'Overdue'], ['dueSoon', 'Due soon'], ['ok', 'OK'], ['notRecorded', 'Not recorded']] as const;
 const flagOf = (row: SparePartRow) => row.condition ? row.flag ?? 'ok' : 'notRecorded';
@@ -53,7 +53,7 @@ export function SparePartsPart() {
   const [updating, setUpdating] = useState<SparePartRow | null>(null);
   const [historyOpen, setHistoryOpen] = useState<Set<string>>(() => new Set());
   const equipment = useEquipmentList();
-  const hasLegacyAssets = equipment.data?.items.some(asset => asset.lifecycle === 'active' && asset.type !== 'QC'
+  const hasLegacyAssets = equipment.data?.items.some(asset => canRegisterExistingPart(asset)
     && (!filter.type || asset.type === filter.type) && (!filter.equipmentId || asset.id === filter.equipmentId));
   const qs = query({ equipmentId: filter.equipmentId, type: filter.type, q: filter.q, groupId,
     ...(scoped ? { mainId, subId, positionId: partId } : {}) });
@@ -121,7 +121,7 @@ export function SparePartsPart() {
               <table className="spare-table compact" data-testid="spare-parts-table">
                 <caption className="sr-only">Spare-part condition register, grouped by equipment</caption>
                 <thead><tr>
-                  {([['Part', null], ['Condition', null], ['Brand · model', 'Serial number on hover'], ['Fitted', 'Replacement date; Original parts count from the commissioning date'], ['Life', 'Expected life in months (* = equipment override)'], ['Next replacement', RULE], ['Flag', null]] as const).map(([t, tip]) => <th key={t} scope="col" title={tip ?? undefined}>{t}</th>)}
+                  {([['Part', null], ['Condition', null], ['Brand · model', 'Serial number on hover'], ['Fitted', 'Date the original or replacement part was fitted'], ['Life', 'Expected life in months (* = equipment override)'], ['Next replacement', RULE], ['Flag', null]] as const).map(([t, tip]) => <th key={t} scope="col" title={tip ?? undefined}>{t}</th>)}
                   <th scope="col" className="act-col"><span className="sr-only">Actions</span></th>
                 </tr></thead>
                 <tbody>
@@ -148,8 +148,8 @@ export function SparePartsPart() {
                             </th>
                             <td>{r.condition ? <span className={`tag ${r.condition === 'replaced' ? 'green' : ''}`}>{r.condition === 'replaced' ? (r.replacedPartial ? 'Replaced (partial)' : 'Replaced') : 'Original'}</span> : <span className="tag dashed">Not recorded</span>}</td>
                             <td title={r.condition ? `Serial: ${r.serialNumber ?? 'unknown'}${r.itemDescription ? ` · ${r.itemDescription}` : ''}` : undefined}>{r.condition ? <>{r.brand ?? 'Unknown brand'}{r.modelOrPartNumber ? <span className="muted"> · {r.modelOrPartNumber}</span> : null}</> : r.brand ?? '—'}</td>
-                            <td title={r.condition === 'original' ? (r.equipment.commissionedOn ? `Commissioned ${fmtDate(r.equipment.commissionedOn)}` : 'Commissioning date unknown') : undefined}>{r.replacedOn ? fmtDate(r.replacedOn) : r.condition === 'original' ? 'Original' : '—'}</td>
-                            <td title={r.expectedLifeSource === 'workbook' ? 'QC workbook' : r.expectedLifeSource === 'position' ? 'Expected life set for this equipment' : r.expectedLifeMonths == null ? 'Expected life not set' : 'Part-type default'}>{r.expectedLifeMonths != null ? `${r.expectedLifeMonths} mo${r.expectedLifeSource === 'position' ? '*' : ''}` : '—'}</td>
+                            <td title={r.condition === 'original' ? (r.fittedOn ? `Fitted ${fmtDate(r.fittedOn)}` : r.equipment.commissionedOn ? `Commissioned ${fmtDate(r.equipment.commissionedOn)}` : 'Commissioning date unknown') : undefined}>{r.replacedOn ? fmtDate(r.replacedOn) : r.condition === 'original' ? r.fittedOn ? `Original · ${fmtDate(r.fittedOn)}` : 'Original' : '—'}</td>
+                            <td title={r.expectedLifeSource === 'workbook' ? `${r.equipment.type} workbook` : r.expectedLifeSource === 'position' ? 'Expected life set for this equipment' : r.expectedLifeMonths == null ? 'Expected life not set' : 'Part-type default'}>{r.expectedLifeMonths != null ? `${r.expectedLifeMonths} mo${r.expectedLifeSource === 'position' ? '*' : ''}` : '—'}</td>
                             <td title={r.nextPredictedReplacement ? undefined : WHY[r.predictionUnavailableReason ?? ''] ?? undefined}>{r.nextPredictedReplacement ? <>{fmtDate(r.nextPredictedReplacement)}{days !== null ? <span className="small muted"> · {days < 0 ? `${Math.abs(days)} d ago` : `in ${days} d`}</span> : null}</> : <span className="muted">—</span>}</td>
                             <td>{r.flag ? <span className={`tag ${FLAG[r.flag]![1]}`}><Icon name={FLAG[r.flag]![2]} /> {FLAG[r.flag]![0]}</span> : null}</td>
                             <td className="act-col"><div className="row-acts">
@@ -174,7 +174,7 @@ export function SparePartsPart() {
   );
 }
 
-type HistorySnapshot = Pick<SparePartRow, 'condition' | 'replacedPartial' | 'itemDescription' | 'brand' | 'modelOrPartNumber' | 'serialNumber' | 'replacedOn' | 'remarks'>;
+type HistorySnapshot = Pick<SparePartRow, 'condition' | 'replacedPartial' | 'itemDescription' | 'brand' | 'modelOrPartNumber' | 'serialNumber' | 'replacedOn' | 'fittedOn' | 'remarks'>;
 interface HistoryRow { id: string; revision: number; source: string; after: Partial<HistorySnapshot> | null; reason: string | null; job: { id: string; number: string } | null; actor: { displayName: string } | null; occurredUtc: string }
 interface SpareHistoryData { history: HistoryRow[] }
 
@@ -195,14 +195,14 @@ export function SpareHistory({ row, onEmpty }: { row: SparePartRow; onEmpty?: ()
     <div className="stack spare-history">
       <div className="table-wrap spare-history-table" role="region" aria-label="Part register changes" tabIndex={0}>
         <table data-testid="spare-history">
-          <thead><tr>{['Rev', 'When (Colombo)', 'Who', 'Source', 'Condition', 'Item', 'Brand', 'Model / part no.', 'Serial', 'Replaced date', 'Reason / job'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+          <thead><tr>{['Rev', 'When (Colombo)', 'Who', 'Source', 'Condition', 'Item', 'Brand', 'Model / part no.', 'Serial', row.equipment.type === 'RTG' ? 'Fitted date' : 'Replaced date', row.equipment.type === 'RTG' ? 'Reference / job' : 'Reason / job'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
           <tbody>{history.data.history.map(h => {
             const item = h.after;
             const condition = item?.condition === 'replaced' ? (item.replacedPartial ? 'Replaced (partial)' : 'Replaced') : item?.condition === 'original' ? 'Original' : item?.condition ?? 'Not recorded';
             const reason = [h.reason, h.job?.number, item?.remarks ? `Remarks: ${item.remarks}` : null].filter(Boolean).join(' · ');
-            return <tr key={h.id}><td>{h.revision}</td><td>{fmtInstant(h.occurredUtc)}</td><td>{h.actor?.displayName ?? '—'}</td><td>{h.source}</td>
+            return <tr key={h.id}><td>{h.revision}</td><td>{h.source === 'rtgWorkbook' ? fmtDate(item?.fittedOn ?? item?.replacedOn) : fmtInstant(h.occurredUtc)}</td><td>{h.actor?.displayName ?? '—'}</td><td>{h.source}</td>
               <td>{condition}</td><td>{item?.itemDescription ?? '—'}</td><td>{item?.brand ?? '—'}</td><td>{item?.modelOrPartNumber ?? '—'}</td>
-              <td>{item?.serialNumber ?? '—'}</td><td>{fmtDate(item?.replacedOn)}</td><td>{reason || '—'}</td></tr>;
+              <td>{item?.serialNumber ?? '—'}</td><td>{fmtDate(item?.fittedOn ?? item?.replacedOn)}</td><td>{reason || '—'}</td></tr>;
           })}</tbody>
         </table>
       </div>

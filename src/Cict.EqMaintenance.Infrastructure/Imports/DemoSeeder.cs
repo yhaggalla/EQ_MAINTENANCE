@@ -83,16 +83,16 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
             var saved = recorded is null ? null : JsonSerializer.Deserialize<DemoSeedReport>(recorded.ReportJson, SeedJson)!;
             if (saved is { DemoApprovalHistoryRecorded: true, SceneBindings: not null })
             {
-                var import = await new QcPartImporter(db, clock).RunCoreAsync(null, true, ct);
-                if (import.Outcome != "unchanged")
+                var changed = await ImportPartWorkbooksAsync(null, ct);
+                if (changed)
                 {
                     var reconciled = await ReportAsync(today, equipment.Count, ct);
-                    saved = saved with { SpareParts = reconciled.SpareParts, SparesByDueState = reconciled.SparesByDueState };
+                    saved = saved with { SpareParts = reconciled.SpareParts, SparesByDueState = reconciled.SparesByDueState, SparesByCondition = reconciled.SparesByCondition };
                     (await db.ReferenceImportBatches.SingleAsync(batch => batch.Id == recorded!.Id, ct)).ReportJson = Json.Serialize(saved);
                     await db.SaveChangesAsync(ct);
                 }
                 await tx.CommitAsync(ct);
-                return import.Outcome == "unchanged" ? saved with { Outcome = "noChange" } : saved;
+                return changed ? saved : saved with { Outcome = "noChange" };
             }
 
             if (saved is null && (await db.Jobs.AnyAsync(ct) || await db.SparePartConditions.AnyAsync(ct) || await db.ParameterValues.AnyAsync(ct)
@@ -123,11 +123,11 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
                         step = "scene bindings";
                         report = report with { SceneBindings = await BindScenesAsync(equipment, ct) };
                     }
-                    step = "final QC part workbook";
-                    if ((await new QcPartImporter(db, clock).RunCoreAsync(null, true, ct)).Outcome != "unchanged")
+                    step = "part workbooks";
+                    if (await ImportPartWorkbooksAsync(null, ct))
                     {
                         var reconciled = await ReportAsync(today, equipment.Count, ct);
-                        report = report with { SpareParts = reconciled.SpareParts, SparesByDueState = reconciled.SparesByDueState };
+                        report = report with { SpareParts = reconciled.SpareParts, SparesByDueState = reconciled.SparesByDueState, SparesByCondition = reconciled.SparesByCondition };
                     }
                     var batchRow = await db.ReferenceImportBatches.SingleAsync(batch => batch.Id == recorded!.Id, ct);
                     batchRow.ReportJson = Json.Serialize(report);
@@ -150,8 +150,8 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
                     await ReplayApprovalsAsync(demoActors, ct);
                     step = "scene bindings";
                     var sceneBindings = await BindScenesAsync(equipment, ct);
-                    step = "final QC part workbook";
-                    await new QcPartImporter(db, clock).RunCoreAsync(actor, true, ct);
+                    step = "part workbooks";
+                    await ImportPartWorkbooksAsync(actor, ct);
                     report = await WithDemoApprovalCountsAsync(await ReportAsync(today, equipment.Count, ct), demoActors, ct);
                     report = report with { SceneBindings = sceneBindings };
                     var batch = new ReferenceImportBatch
@@ -181,6 +181,13 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
             await tx.CommitAsync(ct);
             return report;
         });
+    }
+
+    private async Task<bool> ImportPartWorkbooksAsync(ActorContext? actor, CancellationToken ct)
+    {
+        var qc = await new QcPartImporter(db, clock).RunCoreAsync(actor, true, ct);
+        var rtg = await new RtgPartImporter(db, clock).RunCoreAsync(actor, true, ct);
+        return qc.Outcome != "unchanged" || rtg.Outcome != "unchanged";
     }
 
     private async Task<DemoSeedReport> ReportAsync(DateOnly today, int equipment, CancellationToken ct)

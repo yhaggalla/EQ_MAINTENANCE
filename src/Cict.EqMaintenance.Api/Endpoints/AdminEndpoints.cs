@@ -64,6 +64,9 @@ public static class AdminEndpoints
         admin.MapGet("/qc-parts/import-preview", (HttpContext ctx, QcPartImporter service) => Query(ctx, [], () => service.PreviewAsync(ctx.RequestAborted)));
         admin.MapPost("/qc-parts/import", (HttpContext ctx, QcPartImporter service) =>
             Command<QcPartImportRequest>(ctx, "qcParts.import", null, true, service.ConfirmAsync));
+        admin.MapGet("/rtg-parts/import-preview", (HttpContext ctx, RtgPartImporter service) => Query(ctx, [], () => service.PreviewAsync(ctx.RequestAborted)));
+        admin.MapPost("/rtg-parts/import", (HttpContext ctx, RtgPartImporter service) =>
+            Command<QcPartImportRequest>(ctx, "rtgParts.import", null, true, service.ConfirmAsync));
 
         // ---------------------------------------------------------------- catalogue (s4.12)
         admin.MapGet("/catalog/import-report", (HttpContext ctx, CatalogueAdmin s) => Query(ctx, [], () => s.LastImportReportAsync(ctx.RequestAborted)));
