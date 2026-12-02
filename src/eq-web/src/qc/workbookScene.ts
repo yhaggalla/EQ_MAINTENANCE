@@ -12,6 +12,7 @@ export function workbookItemNode(index: SceneIndex, item: WorkbookItem, subgroup
 
 function workbookGroupAnchor(index: SceneIndex, group: WorkbookGroup): string | undefined {
   return areaLabelAnchor(index, `group:${group.anchorKey ?? group.id}`)
+    ?? areaLabelAnchor(index, `group:${group.name}`)
     ?? (group.legacySubCode ? areaLabelAnchor(index, `main:${group.legacySubCode.slice(0, 2)}`) : undefined)
     ?? workbookItems(group).map(item => workbookItemNode(index, item)).find(Boolean);
 }

@@ -1678,3 +1678,11 @@ Lane B (schema, import, Admin and Jobs). Runner (D-443): Codex CLI builder at xh
 Lane B, Codex CLI builder (gpt-6.2-sol / high). [Isolated verification](evidence/Repair-U2r/REPORT.md).
 
 Repair-U2r focused review (`docs/evidence/Repair-U2r/review-claude-20261202.md`): NEEDS FIXES. H1, M2, L3-L6 and Q were fixed by Repair-U2r2 (D-457..D-462). Re-check: PASS. Two Low items remain open: uncapped flag counts for the unfiltered Jobs register, and an asset-type lock for the first non-QC component adds.
+
+### 2026-12-02 QC mechanism labels after the Excel import (U2-C45, user report)
+
+| ID | Change | Why / files |
+|---|---|---|
+| D-463 | **U2-C45:** the J526A label anchor table also matches mechanism names, so the imported register groups (new IDs) keep their label areas. "M House (Machinery House)" stays on `container.machinery-house` (U1-C90 / D-244). "Boom & Apex" moves to `container.a-frame` (the apex) instead of the middle of its spread parts, which put it on the landside back reach. Trolley and Gantry keep their member placement (D-408). Display only; label clicks and fit keys unchanged. | The user saw the Boom & Apex label at the wrong place, and the import would have lost the M House anchor. `qc/sceneIndex.ts`, `qc/workbookScene.ts`, `qc/qc.test.tsx`. |
+
+Lane A (D-418). Runner (D-443): inline. Checks: vitest 251/251, typecheck, lint. Isolated Chrome with the imported register (QC01: 341 registered, 7 overdue): labels on the apex and machinery house. [QC01 at 1440 px](evidence/Repair-U2r/screens/qc01-mechanism-labels-1440.png). The user's preview still showed the old 575-item tree because the QC workbook import had not been confirmed there yet.

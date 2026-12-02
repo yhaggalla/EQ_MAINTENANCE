@@ -116,6 +116,15 @@ describe('scene identity mapping', () => {
     expect(house.next).toEqual({ grp: 'm-mhouse' });
     expect(labels.find((label) => label.id === 'm-trolley')!.anchorKey).toBe('hoist.drive.motor.b');
     expect(areaLabelAnchor(ix, 'main:04')).toBeUndefined(); // the J526A gantry label keeps its member placement
+    // U2-C45 / D-463: imported register groups have new IDs; the label anchor follows the mechanism name.
+    const imported = workbookLabels(ix, [{ ...groups[0]!, id: '6f1c2d3e-0000-4000-8000-000000000001' },
+      { id: '6f1c2d3e-0000-4000-8000-000000000002', name: 'Boom & Apex', groups: [], items: [item('hoist.drive.motor.b', 'qc1-pb')] }],
+      { scope: 'equipment', targetId: null }, 'key', new Map());
+    expect(imported.find((label) => label.text === 'M House (Machinery House)')!.anchorKey).toBe('container.machinery-house');
+    expect(imported.find((label) => label.text === 'Boom & Apex')!.anchorKey).toBe('hoist.drive.motor.b'); // no A-frame in this fixture: member placement
+    const withFrame = { equipmentModelCode: 'CICT-J526A-STS', nodes: new Map([['container.a-frame', { kind: 'container' }]]) } as unknown as Parameters<typeof areaLabelAnchor>[0];
+    expect(areaLabelAnchor(withFrame, 'group:Boom & Apex')).toBe('container.a-frame');
+    expect(areaLabelAnchor(withFrame, 'group:m-boom-apex')).toBe('container.a-frame');
 
     const rtgManifest: Manifest = { ...manifest, modelCode: 'cict-zp12-1874-rtg-provisional', equipmentModelCode: 'CICT-ZP12-1874-RTG-PROVISIONAL',
       nodes: [node('container.bogie.right.front', 'container'), node('gantry.tyre.right.front.outer', 'position', { parentKey: 'container.bogie.right.front', classification: { main: '04', sub: '044' } }),

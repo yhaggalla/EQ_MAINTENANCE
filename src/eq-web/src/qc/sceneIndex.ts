@@ -102,7 +102,13 @@ export function buildIndex(binding: SceneBinding, manifest: Manifest, hierarchy:
  * instead of mid-span above the yard. Anchors are existing manifest container keys: placement only, never a selection, fit or identity.
  */
 const AREA_LABEL_ANCHORS: Record<string, Record<string, string>> = {
-  'CICT-J526A-STS': { 'group:m-mhouse': 'container.machinery-house' },
+  // U2-C45 (D-463): matched by workbook ID (before the Excel import) or by mechanism name (imported register groups have new
+  // IDs), so M House keeps its U1-C90 placement after the import. Boom & Apex sits on the A-frame top instead of the middle of
+  // its spread parts (it landed on the landside back reach). Trolley and Gantry keep their member placement (D-408).
+  'CICT-J526A-STS': {
+    'group:m-mhouse': 'container.machinery-house', 'group:M House (Machinery House)': 'container.machinery-house',
+    'group:m-boom-apex': 'container.a-frame', 'group:Boom & Apex': 'container.a-frame',
+  },
   'CICT-ZP12-1874-RTG-PROVISIONAL': { 'main:04': 'container.bogie.right.front' },
 };
 export function areaLabelAnchor(index: SceneIndex, label: `group:${string}` | `main:${string}`): string | undefined {
