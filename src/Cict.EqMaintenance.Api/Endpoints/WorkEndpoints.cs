@@ -36,6 +36,8 @@ public static class WorkEndpoints
 
         // ---------------------------------------------------------------- EQ Jobs tab reads (eq.jobs.view)
         var jobsView = api.MapGroup("").RequireAuthorization(EqPolicies.Feature(EqFeatures.EqJobsView));
+        jobsView.MapGet("/equipment/{id:guid}/component-groups", (Guid id, HttpContext ctx, SparePartRegister service) =>
+            Query(ctx, [], () => service.ComponentGroupsAsync(id, ctx.RequestAborted)));
         string[] jobParams = ["status", "includeCancelled", "equipmentId", "type", "kind", "mainCode", "subCode", "targetLevel", "dateField", "from", "to", "q", "mine", "display", "limit", "cursor", "sort"];
         jobsView.MapGet("/jobs", (HttpContext ctx, JobWork s, EqRequestContext eq) =>
             Query(ctx, jobParams, async () => await s.ListAsync(JobFilterFrom(ctx), await CallerAsync(ctx, eq), Limit(ctx), Str(ctx, "cursor"), ctx.RequestAborted)));
@@ -55,8 +57,8 @@ public static class WorkEndpoints
             Query(ctx, ["equipmentId", "type", "from", "to", "limit", "cursor"], () => s.ChangesAsync(GuidParam(ctx, "equipmentId"), Str(ctx, "type"),
                 BusinessDate.Optional(Str(ctx, "from"), "from"), BusinessDate.Optional(Str(ctx, "to"), "to"), Limit(ctx), Str(ctx, "cursor"), ctx.RequestAborted)));
         jobsView.MapGet("/spare-parts", (HttpContext ctx, SparePartRegister s) =>
-            Query(ctx, ["equipmentId", "type", "flag", "condition", "q", "includeRetired"], () => s.ListAsync(GuidParam(ctx, "equipmentId"), Str(ctx, "type"), Str(ctx, "flag"),
-                Str(ctx, "condition"), Str(ctx, "q"), Str(ctx, "includeRetired") == "true", ctx.RequestAborted)));
+            Query(ctx, ["equipmentId", "type", "flag", "condition", "q", "includeRetired", "groupId"], () => s.ListAsync(GuidParam(ctx, "equipmentId"), Str(ctx, "type"), Str(ctx, "flag"),
+                Str(ctx, "condition"), Str(ctx, "q"), Str(ctx, "includeRetired") == "true", ctx.RequestAborted, GuidParam(ctx, "groupId"))));
         jobsView.MapGet("/equipment/{id:guid}/positions/{positionId:guid}/spare-part/history", (Guid id, Guid positionId, HttpContext ctx, SparePartRegister s) =>
             Query(ctx, [], () => s.HistoryAsync(id, positionId, ctx.RequestAborted)));
 
@@ -88,7 +90,8 @@ public static class WorkEndpoints
 
         // ---------------------------------------------------------------- spare-part register (eq.work; void eq.work.admin)
         work.MapPost("/equipment/{id:guid}/spare-parts", (Guid id, HttpContext ctx, SparePartRegister s) =>
-            Command<AddSparePart>(ctx, "sparepart.add", id, true, b => b.PositionId is { } pid ? c => s.LockAsync(pid, c) : null, (a, b, _, c) => s.AddAsync(a, id, b, c)));
+            Command<AddSparePart>(ctx, "sparepart.add", id, true, b => b.SubAssemblyId is { } groupId ? c => s.LockComponentAddAsync(id, groupId, c)
+                : b.PositionId is { } pid ? c => s.LockAsync(pid, c) : null, (a, b, _, c) => s.AddAsync(a, id, b, c)));
         work.MapPost("/equipment/{id:guid}/positions/{positionId:guid}/spare-part/record-original", (Guid id, Guid positionId, HttpContext ctx, SparePartRegister s) =>
             Command<RecordOriginal>(ctx, "sparepart.recordOriginal", positionId, true, _ => c => s.LockAsync(positionId, c), (a, b, _, c) => s.RecordOriginalAsync(a, id, positionId, b, c)));
         work.MapPost("/equipment/{id:guid}/positions/{positionId:guid}/spare-part/record-replacement", (Guid id, Guid positionId, HttpContext ctx, SparePartRegister s) =>

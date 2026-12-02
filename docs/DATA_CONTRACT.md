@@ -1,5 +1,11 @@
 # Data contract
 
+## Major component register (U2-C39..C44)
+
+- `eq.ComponentGroup` stores Equipment Type > Mechanism > Major Assembly > Sub Assembly, with normalized sibling uniqueness, active state and row version. A deactivated group hides its descendants from active selections, not from historical work records. Non-QC legacy positions get a compatibility path; no workbook facts are fabricated for them.
+- `eq.PartPosition` keeps its stable ID and legacy work chain. New register fields store the subgroup, normalized component identity, Qty, Type / Spec, decimal expected life, workbook row/dates and optional approved scene anchor. Qty is one component row, not duplicated positions. The physical-installation identity and historical quantity are not rewritten.
+- The embedded QC workbook supplies 341 unique paths per crane. A dated source row contributes one `qcWorkbook` replacement snapshot when it supplies the current record. Retained job installations and their linked history take precedence, including jobs from the fixture seed. A re-import repairs earlier workbook writes that cleared the pointer to a retained installation. Stored source due dates apply to the unchanged source replacement date. Retired positions and their linked records remain available in job history. Migration rollback requires a pre-migration backup once the register has data.
+
 ## Engineering hierarchy and approval ledger (U2-C06)
 
 - `eq.UserProfile` stores nullable `EngineeringSection`, default `EngineeringLevel = user`, and `HierarchyVersion`. Filtered unique indexes enforce one active Engineering HOD and one active head per section. Assignment changes are version-checked and audit both values; the Portal projection does not assign these fields. Approval authority requires the matching Portal Team role (either team for HOD) or Admin; an assignment alone does not confer authority after a role is removed.

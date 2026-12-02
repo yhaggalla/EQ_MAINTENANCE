@@ -37,7 +37,7 @@ public sealed partial class DemoSeeder
         var approvals = new ApprovalWork(db, replayClock);
         var baseDates = new (string Code, DateOnly Date)[]
         {
-            ("QC01", today.AddDays(50).AddMonths(-data.Spares.Single(s => s.Equipment == "QC01" && s.Position == "boom.rope.set.main").Life!.Value)),
+            ("QC01", today.AddMonths(-130)),
             ("QC02", today.AddMonths(-88)),
             ("RTG01", today.AddMonths(-130)),
         };
@@ -59,7 +59,7 @@ public sealed partial class DemoSeeder
                 types.Add(source.Code, FromOutcome<Guid>(await fleet.CreateSparePartTypeAsync(actor,
                     new CreateSparePartType(source.Code, source.Name, source.Life, null), ct), "id"));
         }
-        foreach (var spare in data.Spares)
+        foreach (var spare in data.Spares.Where(spare => !spare.Equipment.StartsWith("QC", StringComparison.Ordinal)))
         {
             var id = equipment[spare.Equipment].Id;
             var pos = positions[(id, spare.Position)];
@@ -140,13 +140,6 @@ public sealed partial class DemoSeeder
         await RecordDemoApprovalAsync(approvals, actors.Admin, "job.correct", $"job:{corrected.Id}", corrected.Id, corrected.EquipmentId,
             Versions.Token(corrected.RowVersion), $"Correct job: {corrected.Number}", new { lineToCorrect.Id, lineToCorrect.SerialNumber },
             correction, correction.Reason, token => work.CorrectAsync(actors.Admin, corrected.Id, correction, token), ct);
-
-        var notePosition = positions[(equipment["QC01"].Id, "hoist.drive.motor.a")];
-        var spareRow = await db.SparePartConditions.SingleAsync(r => r.PartPositionId == notePosition.Id, ct);
-        var amend = new AmendCurrent(Versions.Token(spareRow.RowVersion), null, null, "DEMO-HM-450-R2", null, "Part number corrected from the nameplate.");
-        await RecordDemoApprovalAsync(approvals, actors.EqHead, "sparepart.amend", $"position:{notePosition.Id}", notePosition.Id, notePosition.EquipmentId,
-            Versions.Token(spareRow.RowVersion), "Amend spare-part record", new { spareRow.ModelOrPartNumber }, amend, amend.Reason,
-            token => register.AmendAsync(actors.EqHead, notePosition.EquipmentId, notePosition.Id, amend, token), ct);
 
         var document = Guid.CreateVersion7();
         var key = ProtectedFiles.EvidenceKey(document, started);

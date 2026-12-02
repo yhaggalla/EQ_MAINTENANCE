@@ -28,6 +28,7 @@ export function JobDetailPage() {
   if (job.isError) return <ErrorState error={job.error} onRetry={() => void job.refetch()} />;
   const j = job.data;
   const open = !j.isCancelled && j.workStatus !== 'completed';
+  const retiredPart = j.target.partState === 'deactivated';
   const canCancel = open && (rights.admin || (j.createdBy.profileId === rights.profileId && j.reopenCount === 0));
   const close = () => setPanel('none');
   const known = j.progressPercent !== null || j.workStatus === 'completed';
@@ -48,7 +49,7 @@ export function JobDetailPage() {
             <button type="button" className="btn-sm primary" onClick={() => setPanel('progress')}><Icon name="plus" />Update progress</button>
             {j.workStatus === 'pending' ? <button type="button" className="btn-sm" disabled={move.isPending} onClick={() => move.mutate({ to: 'start', version: j.version })}>Start</button>
               : <button type="button" className="btn-sm" disabled={move.isPending} onClick={() => move.mutate({ to: 'return-to-pending', version: j.version })}>Return to Pending</button>}
-            <button type="button" className="btn-sm" onClick={() => setPanel('complete')}><Icon name="check-circle" />Complete...</button>
+            <button type="button" className="btn-sm" disabled={retiredPart && j.kind === 'replacement'} onClick={() => setPanel('complete')}><Icon name="check-circle" />Complete...</button>
             <button type="button" className="btn-sm danger-btn" aria-disabled={canCancel ? undefined : true} title={canCancel ? 'Cancel job' : 'Cancel unavailable: EQ Team can cancel only jobs they created, and never a reopened (previously completed) job.'} onClick={() => { if (canCancel) setPanel('cancel'); }}><Icon name="cancel" />Cancel...</button>
           </> : null}
           {rights.admin && !j.isCancelled && j.workStatus === 'completed' ? <button type="button" className="btn-sm" onClick={() => setPanel('reopen')}>Reopen (Admin)...</button> : null}
@@ -70,7 +71,7 @@ export function JobDetailPage() {
           <h2>Details</h2>
           {kv([
             ['Equipment', j.equipment ? <Link to={`/eq/equipment/${j.equipment.id}`}>{j.equipment.code}</Link> : <div className="stack"><strong>All {j.equipmentTypeCode} equipment</strong><span className="small muted">Includes equipment added later. One shared progress and completion.</span>{(j.members ?? []).map((m) => <Link key={m.id} to={`/eq/equipment/${m.id}`}>{m.code}</Link>)}</div>],
-            ['Target', <>{targetText(j)}{j.equipment ? <> · <Link to={historyLink(j.equipment.id, j.target.level, j.target.partPositionId ?? j.target.subInstanceId ?? j.target.mainInstanceId)}>Scoped history</Link></> : null}</>],
+            ['Target', <>{targetText(j)}{retiredPart ? <> <span className="tag dashed">Retired part · Read-only</span></> : null}{j.equipment ? <> · <Link to={historyLink(j.equipment.id, j.target.level, j.target.partPositionId ?? j.target.subInstanceId ?? j.target.mainInstanceId)}>Scoped history</Link></> : null}</>],
             ['Kind', KIND_LABEL[j.kind]], ['Priority', j.priority ?? 'Not set'], ['Planned', j.plannedOn ? fmtDate(j.plannedOn) : 'Not set'], ['Responsible', j.responsiblePerson ?? 'Not set'],
             ['Created', `${fmtInstant(j.createdUtc)} by ${j.createdBy.displayName}`],
             j.completion ? [j.completion.previouslyCompleted ? 'Previously completed' : 'Completed on', `${fmtDate(j.completion.completedOn)} (business date) · recorded ${fmtInstant(j.completion.completedUtc)} by ${j.completion.completedBy?.displayName ?? '—'}`] : null,

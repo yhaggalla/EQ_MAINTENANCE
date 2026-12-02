@@ -1,7 +1,10 @@
+using System.Net;
 using System.Runtime.Versioning;
 using System.Text.Json;
 using Cict.EqMaintenance.Api.IntegrationTests.P06;
+using Cict.EqMaintenance.Api.IntegrationTests.P07;
 using Cict.EqMaintenance.Application.Abstractions;
+using Cict.EqMaintenance.Domain.Access;
 using Cict.EqMaintenance.Domain.Common;
 using Cict.EqMaintenance.Domain.Fleet;
 using Cict.EqMaintenance.Domain.Scene;
@@ -12,6 +15,7 @@ using Cict.EqMaintenance.Infrastructure.Persistence;
 using Cict.EqMaintenance.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
+using HttpApi = Cict.EqMaintenance.Api.IntegrationTests.P06.Api;
 
 namespace Cict.EqMaintenance.Api.IntegrationTests.RepairU2f;
 
@@ -68,6 +72,19 @@ public sealed class LegacyDemoSeedTests
             Assert.Null(register["ES01"].EquipmentModelId);
             Assert.False(await db.PartPositions.AnyAsync(row => row.EquipmentId == legacy["ES01"]));
 
+            var qcIds = register.Where(row => row.Key.StartsWith("QC", StringComparison.Ordinal)).Select(row => row.Value.Id).ToArray();
+            var qcPositions = await db.PartPositions.AsNoTracking().Where(row => qcIds.Contains(row.EquipmentId)).ToListAsync();
+            Assert.All(qcIds, id => Assert.Equal(341, qcPositions.Count(row => row.EquipmentId == id && row.ComponentWorkbookRow.HasValue && row.State == PositionStates.Active)));
+            Assert.DoesNotContain(qcPositions, row => row.State == PositionStates.Active && !row.ComponentWorkbookRow.HasValue);
+            var workbookReplacementRowsWithJobs = await (from part in db.PartPositions
+                                                        join condition in db.SparePartConditions on part.Id equals condition.PartPositionId
+                                                        where qcIds.Contains(part.EquipmentId) && part.ComponentWorkbookReplacedOn != null
+                                                            && condition.CurrentInstallationId != null
+                                                        select part.Id).CountAsync();
+            Assert.Equal(353 - workbookReplacementRowsWithJobs,
+                await db.SparePartConditionHistory.CountAsync(row => qcIds.Contains(row.EquipmentId) && row.Source == "qcWorkbook"));
+            Assert.False(await db.SparePartConditionHistory.AnyAsync(row => qcIds.Contains(row.EquipmentId) && row.Source == "registerAdd"));
+
             var activeBindings = await (from binding in db.EquipmentSceneBindings.AsNoTracking()
                                         join version in db.SceneModelVersions on binding.SceneModelVersionId equals version.Id
                                         join model in db.SceneModels on version.SceneModelId equals model.Id
@@ -94,6 +111,123 @@ public sealed class LegacyDemoSeedTests
             Assert.Equal(JsonSerializer.Serialize(seeded), JsonSerializer.Serialize(repeated with { Outcome = "applied" }));
             Assert.Equal(beforeRepeat, await CountsAsync(db));
             Assert.Equal(files, FileList(storage));
+        }
+        finally { storage.Delete(recursive: true); }
+    }
+
+    [Fact]
+    [SupportedOSPlatform("windows")]
+    public async Task Qc_import_keeps_seeded_job_installation_and_history_available_for_the_next_replacement()
+    {
+        if (!OperatingSystem.IsWindows()) { Assert.Skip("The FAC demo image processor needs Windows."); return; }
+        await using var database = new P07Database();
+        await database.InitializeAsync();
+        database.RequireDb();
+        await using var db = database.NewContext();
+        var storage = Directory.CreateTempSubdirectory("eq-u2r2-test-");
+        try
+        {
+            var source = await File.ReadAllBytesAsync(P06Database.Ref("assets/demo/u1-records.json"));
+            await new DemoSeeder(db, Clock, new FileSystemFileStore(storage.FullName)).SeedAsync(source, P06Database.RepoRoot, "u2r2-test", default);
+            var qc = await database.EquipmentIdAsync("QC01");
+            var motor = await db.PartPositions.AsNoTracking().SingleAsync(p => p.EquipmentId == qc && p.SemanticKey == "hoist.drive.motor.a");
+            Assert.Equal("Motor 2", motor.DisplayName);
+            Assert.NotNull(motor.ComponentWorkbookRow);
+            var job = await db.Jobs.AsNoTracking().SingleAsync(j => j.EquipmentId == qc && j.PartPositionId == motor.Id && j.WorkStatus == "completed");
+            var installed = await db.Installations.AsNoTracking().SingleAsync(i => i.PartPositionId == motor.Id && i.State == "open");
+            Assert.Equal(installed.Id, await db.SparePartConditions.Where(r => r.PartPositionId == motor.Id).Select(r => r.CurrentInstallationId).SingleAsync());
+
+            // Simulate the earlier import that replaced the current row but left the installation open.
+            await db.SparePartConditions.Where(r => r.PartPositionId == motor.Id).ExecuteUpdateAsync(update => update
+                .SetProperty(r => r.CurrentInstallationId, (Guid?)null).SetProperty(r => r.LastSource, "qcWorkbook")
+                .SetProperty(r => r.Condition, (string?)null).SetProperty(r => r.ReplacedOn, (DateOnly?)null)
+                .SetProperty(r => r.Brand, "Previous workbook brand"));
+            var importer = new QcPartImporter(db, Clock);
+            Assert.Equal("imported", (await importer.ImportAsync(default)).Outcome);
+            Assert.Equal("unchanged", (await importer.ImportAsync(default)).Outcome);
+
+            var work = await Work.StartAsync(database);
+            await using var host = work.Factory;
+            var path = $"{Work.A}/equipment/{qc}/positions/{motor.Id}/spare-part";
+            var before = await work.Api.Ok(work.Api.Get($"{path}/history"));
+            var current = before.GetProperty("current");
+            Assert.Equal(installed.Id, current.GetProperty("currentInstallationId").GetGuid());
+            Assert.Equal(installed.Manufacturer, current.GetProperty("brand").GetString());
+            Assert.Contains(before.GetProperty("history").EnumerateArray(), entry => entry.GetProperty("job").ValueKind == JsonValueKind.Object
+                && entry.GetProperty("job").GetProperty("id").GetGuid() == job.Id);
+            var replacement = await work.Api.Post($"{path}/record-replacement", new { version = current.GetProperty("version").GetString(),
+                expectedCurrentInstallationId = installed.Id, replacedOn = Work.Today, itemDescription = "Review-fix replacement motor" });
+            Assert.True(replacement.Status == HttpStatusCode.OK, replacement.Body.ToString());
+            Assert.NotEqual(installed.Id, replacement.Body.GetProperty("currentInstallationId").GetGuid());
+            var after = await work.Api.Ok(work.Api.Get($"{path}/history"));
+            Assert.Equal("registerReplacement", after.GetProperty("history")[0].GetProperty("source").GetString());
+            Assert.Contains(after.GetProperty("history").EnumerateArray(), entry => entry.GetProperty("job").ValueKind == JsonValueKind.Object
+                && entry.GetProperty("job").GetProperty("id").GetGuid() == job.Id);
+
+            var retired = await (from j in db.Jobs.AsNoTracking()
+                                 join p in db.PartPositions.AsNoTracking() on j.PartPositionId equals p.Id
+                                 where p.State == PositionStates.Deactivated
+                                 orderby j.Number
+                                 select new { JobId = j.Id, Position = p }).FirstAsync();
+            var detail = await work.Api.Ok(work.Api.Get($"{Work.A}/jobs/{retired.JobId}"));
+            var target = detail.GetProperty("target");
+            Assert.Equal(retired.Position.Id, target.GetProperty("partPositionId").GetGuid());
+            Assert.Equal(PositionStates.Deactivated, target.GetProperty("partState").GetString());
+            var read = await work.Api.Ok(work.Api.Get($"{Work.A}/equipment/{retired.Position.EquipmentId}/current-state/technical?scope=part&targetId={retired.Position.Id}"));
+            Assert.True(read.GetProperty("readOnly").GetBoolean());
+
+            var admin = await database.AddUserAsync(EqRoles.Admin);
+            var rtg = await database.EquipmentIdAsync("RTG01");
+            var bound = await (from p in db.PartPositions.AsNoTracking()
+                               join binding in db.SceneBindingEntries.AsNoTracking() on p.Id equals binding.PartPositionId
+                               where p.EquipmentId == rtg && p.State == PositionStates.Active && p.PositionKind == PositionKinds.Serialized && !p.IsMajorSparePart
+                               orderby p.SemanticKey
+                               select new { PositionId = p.Id, BindingId = binding.Id, binding.NodeKey }).FirstAsync();
+            var registerPath = $"{Work.A}/equipment/{rtg}/spare-parts";
+            var legacyRegistration = await work.Api.Ok(work.Api.Post(registerPath, new
+            {
+                positionId = bound.PositionId, sparePartTypeId = database.SpareTypeId, condition = "original", itemDescription = "Existing bound RTG spare",
+            }));
+            Assert.Equal(bound.PositionId, legacyRegistration.GetProperty("position").GetProperty("id").GetGuid());
+            Assert.True(await db.SceneBindingEntries.AnyAsync(binding => binding.Id == bound.BindingId && binding.PartPositionId == bound.PositionId && binding.NodeKey == bound.NodeKey));
+
+            var rtgType = await db.EquipmentTypes.Where(t => t.Code == "RTG").Select(t => t.Id).SingleAsync();
+            var hierarchyPath = $"{Work.A}/admin/equipment-types/{rtgType}/component-groups";
+            var groups = await work.Api.Ok(work.Api.Get(hierarchyPath, admin));
+            var assembly = groups.GetProperty("groups").EnumerateArray().First(g => g.GetProperty("level").GetInt32() == 2
+                && g.GetProperty("legacySubCode").GetString() is not (null or "171"));
+            var inheritedCode = assembly.GetProperty("legacySubCode").GetString();
+            var subAssembly = await work.Api.Ok(work.Api.Post(hierarchyPath,
+                new { parentId = assembly.GetProperty("id").GetGuid(), name = "Review sub assembly" }, asUser: admin));
+            var subAssemblyId = subAssembly.GetProperty("id").GetGuid();
+            Assert.Equal(inheritedCode, subAssembly.GetProperty("legacySubCode").GetString());
+
+            var input = new { subAssemblyId, name = "Review collision motor", condition = "notRecorded" };
+            var attempts = await Task.WhenAll(work.Api.Post(registerPath, input), work.Api.Post(registerPath, input));
+            var created = Assert.Single(attempts, r => r.Status == HttpStatusCode.Created).Body.GetProperty("position");
+            var conflict = Assert.Single(attempts, r => r.Status == HttpStatusCode.Conflict);
+            Assert.Equal("duplicate_major_component", HttpApi.Code(conflict.Body));
+            Assert.Equal(inheritedCode, created.GetProperty("subCode").GetString());
+            var id = created.GetProperty("id").GetGuid();
+            var scoped = await work.Api.Ok(work.Api.Get($"{Work.A}/spare-parts?equipmentId={rtg}&type=RTG&groupId={subAssemblyId}&q=collision"));
+            Assert.Equal(id, Assert.Single(scoped.GetProperty("rows").EnumerateArray()).GetProperty("position").GetProperty("id").GetGuid());
+            var all = await work.Api.Ok(work.Api.Get($"{Work.A}/spare-parts"));
+            Assert.True(all.GetProperty("truncated").GetBoolean());
+            Assert.Equal(1000, all.GetProperty("rows").GetArrayLength());
+
+            var positionVersion = await db.PartPositions.Where(p => p.Id == id).Select(p => p.RowVersion).SingleAsync();
+            var retire = await work.Api.Ok(work.Api.Post($"{Work.A}/admin/equipment/{rtg}/positions/{id}/deactivate",
+                new { version = Versions.Token(positionVersion), reason = "Verify retired duplicate" }, asUser: admin));
+            Assert.Equal("deactivated", retire.GetProperty("state").GetString());
+            var retiredDuplicate = await work.Api.Post(registerPath, input);
+            Assert.Equal(HttpStatusCode.Conflict, retiredDuplicate.Status);
+            Assert.Equal("retired_major_component", HttpApi.Code(retiredDuplicate.Body));
+            var hiddenInput = input with { name = "Review hidden motor" };
+            await work.Api.Ok(work.Api.Post(registerPath, hiddenInput));
+            await work.Api.Ok(work.Api.Put($"{hierarchyPath}/{subAssemblyId}", new { version = subAssembly.GetProperty("version").GetString(), active = false }, admin));
+            var hiddenDuplicate = await work.Api.Post(registerPath, hiddenInput);
+            Assert.Equal(HttpStatusCode.Conflict, hiddenDuplicate.Status);
+            Assert.Equal("hidden_major_component", HttpApi.Code(hiddenDuplicate.Body));
         }
         finally { storage.Delete(recursive: true); }
     }

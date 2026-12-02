@@ -3,7 +3,9 @@ import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { DrawingList, KIND_TEXT } from '../files/FileViews';
 import { WORK_KEY, query, useWork } from '../jobs/common';
-import { AddSparePart, RowPanel } from '../jobs/SparePartsPart';
+import { RowPanel } from '../jobs/SparePartsPart';
+import { AddMajorComponent } from '../jobs/AddMajorComponent';
+import { RegisterExistingPart } from '../jobs/RegisterExistingPart';
 import type { SparePartRow } from '../jobs/types';
 import { Icon, fmtDate, plural } from '../ui/u1';
 import type { CurrentState, Hierarchy, Selection } from './types';
@@ -133,9 +135,9 @@ export function CurrentPanel({ data, term, canJobs, canWrite, managementOnly, to
     ? <Link className="btn btn-sm" to={jobsLink(tab)}><Icon name="ext" />{(picked ?? data).scope === 'group' ? 'Open equipment in Jobs' : 'Open in Jobs'}</Link>
     : jobsUnavailable;
 
-  if (data.tab === 'spare-parts') return <SparePanel data={data} term={term} canJobs={canJobs} canWrite={canWrite} today={today} footer={openInJobs('spare-parts')} onSelectPart={onSelectPart} onOpenSpare={onOpenSpare} picked={picked} resetSignal={resetSignal} onHistory={onHistory} historyOpen={historyOpen} noMatches={noMatches} />;
+  if (data.tab === 'spare-parts') return <SparePanel data={data} term={term} canJobs={canJobs} canWrite={canWrite && !data.readOnly} today={today} footer={openInJobs('spare-parts')} onSelectPart={onSelectPart} onOpenSpare={onOpenSpare} picked={picked} resetSignal={resetSignal} onHistory={onHistory} historyOpen={historyOpen} noMatches={noMatches} />;
 
-  if (data.tab === 'special') return <SpecialPanel data={data} term={term} canJobs={canJobs} managementOnly={managementOnly} jobsLink={jobsLink('special')} onAddJob={onAddJob} noMatches={noMatches} jobTarget={jobTarget} onSelectJob={onSelectJob} jobSelection={jobSelection} picked={picked} />;
+  if (data.tab === 'special') return <SpecialPanel data={data} term={term} canJobs={canJobs} managementOnly={managementOnly} jobsLink={jobsLink('special')} onAddJob={data.readOnly ? null : onAddJob} noMatches={noMatches} jobTarget={jobTarget} onSelectJob={onSelectJob} jobSelection={jobSelection} picked={picked} />;
 
   return <TechnicalPanel data={data} term={term} noMatches={noMatches} onSelectPart={onSelectPart} picked={picked} resetSignal={resetSignal} refreshMs={refreshMs}
     partJobsLink={!managementOnly && canJobs ? partJobsLink : null} />;
@@ -162,11 +164,15 @@ function TechnicalRecord({ data, term, rows, compact = false, caption }: { data:
   const searching = !!term.trim();
   const { installations, parameters, documents } = rows;
   const H = compact ? 'h4' : 'h3';
+  const component = data.component ? [['Type / Spec', data.component.specification], ['Qty', data.component.quantity], ['Brand', data.component.brand]] as const : [];
   const fold = (kind: string, title: string, count: string | null, body: ReactNode) => compact
     ? <details className="sec component-fold" data-fold={kind}><summary><span className="component-fold-title">{title}</span>{count ? <span className="small muted">{count}</span> : null}</summary>{body}</details>
     : <section className="sec"><h3>{title}{count ? <> <span className="small muted">{count}</span></> : null}</h3>{body}</section>;
   return (
     <>
+      {component.length ? <section className="sec major-component-facts"><H>Major component</H><dl className="kv">
+        {component.filter(([label, value]) => matchesSearch(term, label, value)).map(([label, value]) => <div key={label} className="technical-fact" style={{ display: 'contents' }}><dt>{label}</dt><dd>{value ?? 'Not recorded'}</dd></div>)}
+      </dl></section> : null}
       {data.currentInstallations && (!searching || installations.length > 0) ? (
         <section className="sec"><H>Installed item</H>
           {installations.length ? installations.map(i => <p key={i.id} className="small" style={{ margin: 0 }}>{i.itemDescription} · {i.quantity} {i.uom} · {i.manufacturer ?? 'Brand unknown'} · {i.modelOrPartNumber ?? 'Model unknown'} · {i.serialNumber ?? 'Serial unknown'}</p>) : <p className="small muted">Installed item unknown</p>}
@@ -277,6 +283,7 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
 }) {
   const all = [...(data.rows ?? [])].map((r, i) => [r, i] as const).sort((a, b) => (RANK[a[0].flag ?? ''] ?? 2) - (RANK[b[0].flag ?? ''] ?? 2) || a[1] - b[1]).map(([r]) => r);
   const selectedPart = data.scope === 'part' ? data.targetId : null;
+  const legacyPosition = !!selectedPart && !!data.equipmentType && data.equipmentType !== 'QC';
   // U2-C13 (D-412): the part selected in 3D from a line of this list (the list itself stays); its line is marked and opens in place.
   const pickedPart = picked?.scope === 'part' ? picked.targetId : null;
   const listed = (id: string | null) => !!id && all.some((r) => r.position.id === id);
@@ -297,7 +304,7 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
                 const open = openPos === r.position.id;
                 const id = `spd-${r.position.id}`;
                 const d = r.nextPredictedReplacement ? days(today, r.nextPredictedReplacement) : null;
-                  const showHistory = canJobs && !!r.version;
+                const showHistory = canJobs && !!r.hasHistory;
                 const label = spareLineName(r.position.displayName);
                 const marked = pickedPart === r.position.id;
                 return (
@@ -325,10 +332,12 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
                           <dt>Model / part no.</dt><dd>{r.modelOrPartNumber ?? 'Unknown'}</dd>
                           <dt>Serial</dt><dd>{r.serialNumber ?? 'Unknown'}</dd>
                           <dt>Replaced</dt><dd>{r.replacedOn ? fmtDate(r.replacedOn) : r.condition === 'original' ? 'Not replaced (Original)' : 'Unknown'}</dd>
-                          <dt>Expected life</dt><dd>{r.expectedLifeMonths != null ? `${r.expectedLifeMonths} months (${r.expectedLifeSource === 'position' ? 'set for this equipment' : 'part type default'})` : 'Not set'}</dd>
+                          <dt>Expected life</dt><dd>{r.expectedLifeMonths != null ? `${r.expectedLifeMonths} months (${r.expectedLifeSource === 'workbook' ? 'QC workbook' : r.expectedLifeSource === 'position' ? 'set for this equipment' : 'part type default'})` : 'Expected life not set'}</dd>
                           <dt title="Calendar estimate from expected life, not a condition assessment.">Next predicted replacement</dt><dd>{r.nextPredictedReplacement ? `${fmtDate(r.nextPredictedReplacement)}${d !== null ? (d < 0 ? ` (${Math.abs(d)} d ago)` : ` (in ${d} d)`) : ''}` : WHY[r.predictionUnavailableReason ?? ''] ?? 'No prediction'}</dd>
                         </dl>
-                      ) : <p className="sp-detail-meta">{WHY[r.predictionUnavailableReason ?? ''] ?? 'Condition not recorded'}</p>}
+                      ) : <dl className="kv"><dt>Condition</dt><dd>Condition not recorded</dd><dt>Brand</dt><dd>{r.brand ?? 'Unknown'}</dd>
+                        <dt>Expected life</dt><dd>{r.expectedLifeMonths == null ? 'Expected life not set' : `${r.expectedLifeMonths} months`}</dd>
+                        <dt>Next predicted replacement</dt><dd>{WHY[r.predictionUnavailableReason ?? ''] ?? 'No prediction'}</dd></dl>}
                       {r.remarks ? <p className="sp-remarks">Remarks: {r.remarks}</p> : null}
                       {(canWrite && canJobs) || showHistory ? (
                         <div className="row spare-actions">
@@ -346,10 +355,12 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
       )}
       <div className="row spare-footer">
         {footer}
-        {!selectedRegistered && canWrite && canJobs ? <button type="button" className="btn-sm primary" onClick={() => setAdding(true)}><Icon name="plus" />Add spare part</button> : null}
+        {!selectedRegistered && canWrite && canJobs ? <button type="button" className="btn-sm primary" onClick={() => setAdding(true)}><Icon name="plus" />{legacyPosition ? 'Register existing position' : 'Add major component'}</button> : null}
       </div>
       {updating ? <RowPanel row={updating} onClose={() => setUpdating(null)} /> : null}
-      {adding ? <AddSparePart equipmentId={data.equipmentId} positionId={data.scope === 'part' && data.targetId ? data.targetId : ''} onDone={() => setAdding(false)} /> : null}
+      {adding ? legacyPosition
+        ? <RegisterExistingPart equipmentId={data.equipmentId} positionId={selectedPart ?? ''} onDone={() => setAdding(false)} />
+        : <AddMajorComponent equipmentId={data.equipmentId} onDone={() => setAdding(false)} /> : null}
     </div>
   );
 }

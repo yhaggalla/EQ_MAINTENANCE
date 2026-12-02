@@ -14,13 +14,13 @@ type Node = {
   workbook?: WorkbookItem;
 };
 
-function workbookNodes(groups: WorkbookGroup[], search: string, excelOnly: boolean, parent = ''): Node[] {
+function workbookNodes(groups: WorkbookGroup[], search: string, parent = ''): Node[] {
   return groups.flatMap(group => {
     const name = `${parent} ${group.name}`;
     const parts = group.items
-      .filter(item => (!excelOnly || item.excel) && matchesSearch(search, name, item.name, item.key, item.tag, item.workbookRow))
+      .filter(item => matchesSearch(search, name, item.name, item.key, item.tag, item.workbookRow))
       .map((item): Node => ({ id: item.key, name: item.name, scope: item.positionId ? 'part' : 'item', targetId: item.positionId ?? item.key, workbook: item }));
-    const children = [...workbookNodes(group.groups, search, excelOnly, name), ...parts];
+    const children = [...workbookNodes(group.groups, search, name), ...parts];
     return children.length ? [{ id: group.id, name: group.name, scope: 'group', targetId: group.id, children }] : [];
   });
 }
@@ -39,18 +39,17 @@ function catalogueNodes(mains: Hierarchy['mains'], search: string): Node[] {
   });
 }
 
-export function MechanismTree({ equipmentCode, hierarchy, selection, excelOnly, search, onSelect }: {
+export function MechanismTree({ equipmentCode, hierarchy, selection, search, onSelect }: {
   equipmentCode: string;
   hierarchy?: Hierarchy;
   selection: Selection;
-  excelOnly: boolean;
   search: string;
   onSelect: (scope: Selection['scope'], id: string | null) => void;
 }) {
   const [focused, setFocused] = useState('equipment');
   const [disclosure, setDisclosure] = useState<Record<string, { open: boolean; query: string }>>({});
   const children = hierarchy?.workbook
-    ? workbookNodes(hierarchy.workbook, search, excelOnly)
+    ? workbookNodes(hierarchy.workbook, search)
     : catalogueNodes(hierarchy?.mains ?? [], search);
   const root: Node = { id: 'equipment', name: `${equipmentCode} · whole equipment`, scope: 'equipment', targetId: null, children };
   const current = (node: Node) => node.scope === selection.scope && node.targetId === selection.targetId;
@@ -138,16 +137,7 @@ export function MechanismTree({ equipmentCode, hierarchy, selection, excelOnly, 
   );
 }
 
-export function WorkbookFilter({ groups, excelOnly, onChange }: {
-  groups: WorkbookGroup[];
-  excelOnly: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  const items = groups.flatMap(workbookItems);
-  return (
-    <label className="tree-excel-only">
-      <input type="checkbox" checked={excelOnly} onChange={event => onChange(event.target.checked)} />
-      Excel items only <small className="tree-count">({items.filter(item => item.excel).length} of {items.length})</small>
-    </label>
-  );
+export function WorkbookCount({ groups }: { groups: WorkbookGroup[] }) {
+  const count = groups.flatMap(workbookItems).length;
+  return <p className="small muted tree-count">{count} {count === 1 ? 'component' : 'components'}</p>;
 }

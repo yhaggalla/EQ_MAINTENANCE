@@ -169,7 +169,8 @@ public sealed partial class JobWork
             if (j.MainInstanceId is { } m && mains.TryGetValue(m, out var mi)) crumbs.Add(new { level = "main", id = m, code = mainDefs[mi.MainDefinitionId].Code, name = mainDefs[mi.MainDefinitionId].Name });
             if (j.SubInstanceId is { } s && subs.TryGetValue(s, out var si)) crumbs.Add(new { level = "sub", id = s, code = subDefs[si.SubDefinitionId].Code, name = subDefs[si.SubDefinitionId].Name ?? subDefs[si.SubDefinitionId].Code });
             if (j.PartPositionId is { } p && positions.TryGetValue(p, out var pp)) crumbs.Add(new { level = "part", id = p, code = (string?)null, name = pp.DisplayName });
-            return new { level = j.TargetLevel, mainInstanceId = j.MainInstanceId, subInstanceId = j.SubInstanceId, partPositionId = j.PartPositionId, breadcrumb = crumbs };
+            var partState = j.PartPositionId is { } partId ? positions.GetValueOrDefault(partId)?.State : null;
+            return new { level = j.TargetLevel, mainInstanceId = j.MainInstanceId, subInstanceId = j.SubInstanceId, partPositionId = j.PartPositionId, partState, breadcrumb = crumbs };
         }
 
         object PositionRef(PartPosition p) => new

@@ -203,6 +203,15 @@ public static class PositionStates
 public sealed class PartPosition
 {
     public Guid Id { get; set; }
+    public Guid? ComponentSubAssemblyId { get; set; }
+    public string? ComponentIdentity { get; set; }
+    public decimal? ComponentQuantity { get; set; }
+    public string? ComponentSpecification { get; set; }
+    public decimal? ComponentLifeMonths { get; set; }
+    public int? ComponentWorkbookRow { get; set; }
+    public string? ComponentAnchorKey { get; set; }
+    public DateOnly? ComponentWorkbookDueOn { get; set; }
+    public DateOnly? ComponentWorkbookReplacedOn { get; set; }
     public Guid EquipmentId { get; set; }
     public Guid MainInstanceId { get; set; }
     public Guid SubInstanceId { get; set; }
@@ -223,6 +232,21 @@ public sealed class PartPosition
     public int? ExpectedLifeMonthsOverride { get; set; }
     public DateTime CreatedUtc { get; set; }
     public Guid? CreatedByProfileId { get; set; }
+    public byte[] RowVersion { get; set; } = [];
+}
+
+public sealed class ComponentGroup
+{
+    public Guid Id { get; set; }
+    public Guid EquipmentTypeId { get; set; }
+    public Guid? ParentId { get; set; }
+    public string Name { get; set; } = "";
+    public string NormalizedName { get; set; } = "";
+    public int Level { get; set; }
+    public int SortOrder { get; set; }
+    public bool IsActive { get; set; } = true;
+    public string? LegacySubCode { get; set; }
+    public string? AnchorKey { get; set; }
     public byte[] RowVersion { get; set; } = [];
 }
 

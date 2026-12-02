@@ -9,7 +9,7 @@ export interface EquipmentRef { id: string; code: string; type: string }
 
 export interface Crumb { level: string; id: string | null; code: string | null; name: string }
 
-export interface TargetRef { level: TargetLevel; mainInstanceId: string | null; subInstanceId: string | null; partPositionId: string | null; breadcrumb: Crumb[] }
+export interface TargetRef { level: TargetLevel; mainInstanceId: string | null; subInstanceId: string | null; partPositionId: string | null; partState?: string | null; breadcrumb: Crumb[] }
 
 export interface JobSummary {
   id: string; number: string; version: string; equipment: EquipmentRef | null; equipmentTypeCode: string | null; target: TargetRef; kind: JobKind; title: string;
@@ -25,13 +25,15 @@ export interface InstallationView {
 
 export interface SparePartRow {
   equipment: { id: string; code: string; type: string; lifecycle: string; commissionedOn: string | null };
-  position: { id: string; semanticKey: string; displayName: string; mainCode: string; subCode: string; kind: 'serialized' | 'quantityLot'; uom: string; state: string };
+  position: { id: string; semanticKey: string; displayName: string; mainCode: string; subCode: string; kind: 'serialized' | 'quantityLot'; uom: string; state: string;
+    mechanism?: string | null; majorAssembly?: string | null; subAssembly?: string | null; quantity?: number | null; specification?: string | null };
   sparePartType: { id: string; code: string; name: string } | null;
   condition: 'original' | 'replaced' | null; brand: string | null; modelOrPartNumber: string | null; serialNumber: string | null; itemDescription: string | null;
-  replacedOn: string | null; replacedPartial: boolean; expectedLifeMonths: number | null; expectedLifeSource: 'position' | 'type' | null;
+  replacedOn: string | null; replacedPartial: boolean; expectedLifeMonths: number | null; expectedLifeSource: 'position' | 'type' | 'workbook' | null;
   nextPredictedReplacement: string | null; predictionUnavailableReason: 'conditionNotRecorded' | 'commissioningDateUnknown' | 'expectedLifeNotSet' | null;
   flag: 'overdue' | 'dueSoon' | null; predictionNote: string; remarks: string | null; currentInstallationId: string | null; revision: number; lastSource: string | null;
   updatedUtc: string | null; updatedBy: Actor | null; version: string | null;
+  hasHistory?: boolean;
 }
 
 export interface LineView {

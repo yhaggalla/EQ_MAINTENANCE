@@ -5,6 +5,7 @@ using Cict.EqMaintenance.Domain.Parameters;
 using Cict.EqMaintenance.Domain.Scene;
 using Cict.EqMaintenance.Domain.Work;
 using Cict.EqMaintenance.Infrastructure.Files;
+using Cict.EqMaintenance.Infrastructure.Imports;
 using Cict.EqMaintenance.Infrastructure.Persistence;
 using Cict.EqMaintenance.Infrastructure.Work;
 using Microsoft.EntityFrameworkCore;
@@ -29,7 +30,7 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
         var equipment = await q.OrderBy(e => e.NormalizedCode).ToListAsync(ct);
         var ids = equipment.Select(e => e.Id).ToList();
         var positions = await db.PartPositions.AsNoTracking().Where(p => ids.Contains(p.EquipmentId) && p.State == PositionStates.Active && p.IsMajorSparePart).Select(p => p.Id).ToListAsync(ct);
-        var spareRows = await spares.RowsForPositionsAsync(positions, ct);
+        var spareRows = (await spares.RowsForPositionsAsync(positions, ct)).Where(r => r.Available).ToList();
         var overdue = spareRows.Where(r => r.Flag == "overdue").GroupBy(r => r.EquipmentId).ToDictionary(g => g.Key, g => g.Count());
         var changes = await db.OperationalStatusChanges.AsNoTracking().Where(c => ids.Contains(c.EquipmentId) && db.Equipment.Any(e => e.CurrentStatusChangeId == c.Id)).ToDictionaryAsync(c => c.EquipmentId, ct);
         var bindings = (await AvailableBindings().Where(b => ids.Contains(b.EquipmentId)).Select(b => b.EquipmentId).ToListAsync(ct)).ToHashSet();
@@ -141,10 +142,7 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
         var installations = await db.Installations.AsNoTracking().Where(i => i.EquipmentId == id && i.State == "open").ToListAsync(ct);
         var activeSubs = subs.Where(s => s.State == InstanceStates.Active && mains.Any(m => m.Id == s.MainInstanceId && m.State == InstanceStates.Active))
             .ToDictionary(s => s.Id, s => sd[s.SubDefinitionId].Code);
-        var workbook = QcWorkbook.Applies(type, await VerifiedModelCodeAsync(e, ct)) && activeSubs.Count > 0
-            ? QcWorkbook.Build(positions.Where(p => p.State == PositionStates.Active && activeSubs.ContainsKey(p.SubInstanceId))
-                .Select(p => (p, activeSubs[p.SubInstanceId])))
-            : null;
+        var workbook = await ComponentTreeAsync(e, type, positions, activeSubs, ct);
         return new { equipmentId = id, workbook, mains = mains.Where(m => inactive || m.State == InstanceStates.Active).OrderBy(m => md[m.MainDefinitionId].Code).Select(m => new
         {
             instanceId = m.Id, code = md[m.MainDefinitionId].Code, name = md[m.MainDefinitionId].Name, state = m.State, definitionActive = md[m.MainDefinitionId].IsActive,
@@ -169,19 +167,29 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
         var e = await EquipmentAsync(id, ct);
         var type = await db.EquipmentTypes.Where(t => t.Id == e.EquipmentTypeId).Select(t => t.Code).SingleAsync(ct);
         var mismatch = EqProblemException.Unprocessable("target_not_in_equipment", "Select a workbook group of this equipment.");
-        if (groupId is null || !QcWorkbook.Applies(type, await VerifiedModelCodeAsync(e, ct))) throw mismatch;
+        if (groupId is null) throw mismatch;
         var activeSubs = await (from s in db.SubMechanismInstances
                                 join m in db.MainMechanismInstances on s.MainInstanceId equals m.Id
                                 join d in db.SubMechanismDefinitions on s.SubDefinitionId equals d.Id
                                 where s.EquipmentId == id && s.State == InstanceStates.Active && m.State == InstanceStates.Active
                                 select new { s.Id, d.Code }).ToDictionaryAsync(s => s.Id, s => s.Code, ct);
-        if (activeSubs.Count == 0) throw mismatch;
         var positions = await db.PartPositions.AsNoTracking()
             .Where(p => p.EquipmentId == id && p.State == PositionStates.Active).ToListAsync(ct);
-        var tree = QcWorkbook.Build(positions.Where(p => activeSubs.ContainsKey(p.SubInstanceId)).Select(p => (p, activeSubs[p.SubInstanceId])));
-        var group = QcWorkbook.Find(tree, groupId) ?? throw mismatch;
+        var tree = await ComponentTreeAsync(e, type, positions, activeSubs, ct);
+        var group = QcWorkbook.Find(tree ?? [], groupId) ?? throw mismatch;
         var groupIds = group.Descendants().Select(p => p.PositionId).ToHashSet();
         return (e, positions.Where(p => groupIds.Contains(p.Id)).ToList(), group);
+    }
+
+    private async Task<QcWorkbook.Branch[]?> ComponentTreeAsync(Equipment equipment, string type, List<PartPosition> positions,
+        Dictionary<Guid, string> activeSubs, CancellationToken ct)
+    {
+        var groups = await new ComponentHierarchy(db, clock).GroupsAsync(equipment.EquipmentTypeId, type == "QC", false, ct);
+        if (type == "QC" && groups.Count == 0)
+            return QcWorkbook.Applies(type, await VerifiedModelCodeAsync(equipment, ct)) && activeSubs.Count > 0
+                ? QcWorkbook.Build(positions.Where(p => p.State == PositionStates.Active && activeSubs.ContainsKey(p.SubInstanceId)).Select(p => (p, activeSubs[p.SubInstanceId]))) : null;
+        return ComponentHierarchy.Tree(groups, positions.Where(p => p.ComponentSubAssemblyId is not null || activeSubs.ContainsKey(p.SubInstanceId))
+            .Select(p => (p, activeSubs.GetValueOrDefault(p.SubInstanceId))), type == "QC");
     }
 
     public async Task<object> CurrentAsync(Guid id, string scope, Guid? target, string? groupId, string tab, bool jobsView, CancellationToken ct)
@@ -192,12 +200,17 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
         if (scope == "group") (e, positions, group) = await WorkbookScopeAsync(id, groupId, ct);
         else (e, positions) = await ScopeAsync(id, scope, target, ct);
         var type = await db.EquipmentTypes.Where(t => t.Id == e.EquipmentTypeId).Select(t => t.Code).SingleAsync(ct);
+        var retiredPart = scope == "part" && type == "QC" && positions[0].State == PositionStates.Deactivated;
+        if (retiredPart && (!jobsView || !await db.Jobs.AnyAsync(j => j.PartPositionId == target, ct)
+            && !await db.ReplacementLines.AnyAsync(l => l.PartPositionId == target, ct)))
+            throw EqProblemException.NotFound();
         object body;
         if (tab is "summary" or "spare-parts")
         {
-            var rows = await spares.RowsForPositionsAsync(positions.Where(p => p.State == PositionStates.Active).Select(p => p.Id).ToList(), ct);
+            var rows = (await spares.RowsForPositionsAsync(positions.Where(p => retiredPart || p.State == PositionStates.Active).Select(p => p.Id).ToList(), ct))
+                .Where(r => r.Available || retiredPart).ToList();
             if (tab == "spare-parts")
-                body = new { rows = rows.Select(r => CurrentSpare(r.View)), notMajorSparePart = scope == "part" && !positions[0].IsMajorSparePart };
+                body = new { rows = rows.Select(r => CurrentSpare(r.View, jobsView)), notMajorSparePart = scope == "part" && !positions[0].IsMajorSparePart };
             else
             {
                 var open = await ScopedJobs(e, type, scope, target, positions).CountAsync(j => !j.IsCancelled && j.WorkStatus != WorkStatuses.Completed, ct);
@@ -254,6 +267,8 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
                 return new { code = d.Code, label = d.Label, value = val is not null ? (object?)val.NumericValue ?? val.TextValue : (object?)chosen?.NumericValue ?? chosen?.TextValue, unit = val?.Unit ?? chosen?.Unit ?? d.Unit, condition = val?.Condition ?? chosen?.Condition ?? d.Condition, verification = val?.Basis ?? (conflict ? "conflictingSources" : chosen?.Verification), sourceNote = val?.SourceNote, observations = obs.Select(o => new { value = (object?)o.NumericValue ?? o.TextValue, unit = o.Unit, condition = o.Condition, verification = o.Verification, drawingNumber = o.DrawingNumber, pdfPage = o.PdfPage }) };
             }).ToList();
             var current = p is null ? null : await db.Installations.AsNoTracking().Where(i => i.PartPositionId == p.Id && i.State == "open").Select(i => new { id = i.Id, itemDescription = i.ItemDescription, manufacturer = i.Manufacturer, modelOrPartNumber = i.ModelOrPartNumber, serialNumber = i.SerialNumber, quantity = i.RemainingQuantity, uom = i.Uom }).ToListAsync(ct);
+            var component = p?.ComponentSubAssemblyId is null ? null : new { specification = p.ComponentSpecification, quantity = p.ComponentQuantity,
+                brand = await db.SparePartConditions.AsNoTracking().Where(r => r.PartPositionId == p.Id).Select(r => r.Brand).SingleOrDefaultAsync(ct) };
             var componentPositions = group?.Descendants().Where(l => l.PositionId.HasValue)
                 .Select(l => new { id = l.PositionId, l.Name, semanticKey = l.Key, l.WorkbookRow });
             body = new
@@ -261,6 +276,7 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
                 identity = new { equipmentId = id, code = e.Code, scope, targetId = (object?)groupId ?? target, displayName = group?.Name ?? p?.DisplayName, semanticKey = p?.SemanticKey },
                 attributes = scope == "equipment" ? new { commissionedOn = e.CommissionedOn, serialNumber = e.SerialNumber, manufacturer = e.Manufacturer } : null,
                 currentInstallations = current,
+                component,
                 componentPositions,
                 parameters,
                 sourceReferences = await documents.EquipmentDocumentsAsync(id, p?.Id, ct),
@@ -270,6 +286,8 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
         else throw EqProblemException.NotFound();
         var result = JsonSerializer.SerializeToElement(body, Json).EnumerateObject().ToDictionary(p => p.Name, p => (object?)p.Value.Clone());
         result["equipmentId"] = id;
+        result["equipmentType"] = type;
+        result["readOnly"] = retiredPart;
         result["scope"] = scope;
         result["targetId"] = (object?)groupId ?? target;
         result["tab"] = tab;
@@ -277,10 +295,17 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
     }
 
     // Explicitly exclude register actors/revisions/history metadata from the Fleet read model.
-    private static object CurrentSpare(object view)
+    private static object CurrentSpare(object view, bool jobsView)
     {
         var element = JsonSerializer.SerializeToElement(view, Json);
         string[] allowed = ["equipment", "position", "sparePartType", "condition", "brand", "modelOrPartNumber", "serialNumber", "itemDescription", "replacedOn", "replacedPartial", "expectedLifeMonths", "expectedLifeSource", "nextPredictedReplacement", "predictionUnavailableReason", "flag", "remarks", "version", "updatedUtc"];
-        return element.EnumerateObject().Where(p => allowed.Contains(p.Name)).ToDictionary(p => p.Name, p => p.Value.Clone());
+        var result = element.EnumerateObject().Where(p => allowed.Contains(p.Name)).ToDictionary(p => p.Name, p => p.Value.Clone());
+        if (jobsView)
+        {
+            var hasHistory = element.GetProperty("revision").GetInt32() > 0 &&
+                (element.GetProperty("condition").ValueKind != JsonValueKind.Null || element.GetProperty("lastSource").GetString() != QcPartImporter.SourceKind);
+            result["hasHistory"] = JsonSerializer.SerializeToElement(hasHistory);
+        }
+        return result;
     }
 }

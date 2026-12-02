@@ -13,7 +13,7 @@ import type { AccessChange, AccessMatrix, AuditItem, Catalogue, EqSettings, Main
  * (Master job list, Import preview, Lists and settings) and Access (Access matrix). The Admin audit log stays available from the Access page.
  */
 const ADMIN_NAV: Array<[string, Array<[string, string, string]>]> = [
-  ['EQ settings', [['/admin/eq/equipment', 'Equipment', 'list'], ['/admin/eq/models', 'Models and applicability', 'cube'], ['/admin/eq/catalogue', 'Mechanism catalogue', 'tree'], ['/admin/eq/positions', 'Main-part positions', 'wrench'], ['/admin/eq/parameters', 'Specifications', 'file'], ['/admin/eq/scene-bindings', 'Model bindings', 'gear'], ['/admin/eq/spare-parts', 'Spare parts', 'cube']]],
+  ['EQ settings', [['/admin/eq/equipment', 'Equipment', 'list'], ['/admin/eq/component-hierarchy', 'Component hierarchy', 'tree'], ['/admin/eq/models', 'Models and applicability', 'cube'], ['/admin/eq/catalogue', 'Mechanism catalogue', 'tree'], ['/admin/eq/positions', 'Main-part positions', 'wrench'], ['/admin/eq/parameters', 'Specifications', 'file'], ['/admin/eq/scene-bindings', 'Model bindings', 'gear'], ['/admin/eq/spare-parts', 'Spare parts', 'cube']]],
   ['FAC settings', [['/admin/fac/master-list', 'Master job list', 'list'], ['/admin/fac/import', 'Import preview', 'download'], ['/admin/fac/settings', 'Lists and settings', 'sliders']]],
   ['Access', [['/admin/access', 'Access matrix', 'lock']]],
 ];

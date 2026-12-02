@@ -138,8 +138,8 @@ public static partial class FacEndpoints
                 ExportAsync(ctx, jobParams, a => s.SpecialJobsAsync(a, WorkEndpoints.JobFilterFrom(ctx), ctx.RequestAborted)))
             .RequireAuthorization(EqPolicies.Feature(EqFeatures.ExportExcel, EqFeatures.EqJobsView));
         api.MapGet("/exports/spare-parts.xlsx", (HttpContext ctx, ExportService s) =>
-                ExportAsync(ctx, ["equipmentId", "type", "flag", "condition", "q", "includeRetired"], a => s.SparePartsAsync(a, WorkEndpoints.GuidParam(ctx, "equipmentId"), WorkEndpoints.Str(ctx, "type"),
-                    WorkEndpoints.Str(ctx, "flag"), WorkEndpoints.Str(ctx, "condition"), WorkEndpoints.Str(ctx, "q"), WorkEndpoints.Str(ctx, "includeRetired") == "true", ctx.RequestAborted)))
+                ExportAsync(ctx, ["equipmentId", "type", "flag", "condition", "q", "includeRetired", "groupId"], a => s.SparePartsAsync(a, WorkEndpoints.GuidParam(ctx, "equipmentId"), WorkEndpoints.Str(ctx, "type"),
+                    WorkEndpoints.Str(ctx, "flag"), WorkEndpoints.Str(ctx, "condition"), WorkEndpoints.Str(ctx, "q"), WorkEndpoints.Str(ctx, "includeRetired") == "true", ctx.RequestAborted, WorkEndpoints.GuidParam(ctx, "groupId"))))
             .RequireAuthorization(EqPolicies.Feature(EqFeatures.ExportExcel, EqFeatures.EqJobsView));
         api.MapGet("/exports/eq-status.xlsx", (HttpContext ctx, ExportService s) =>
                 ExportAsync(ctx, ["type", "q"], a => s.StatusAsync(a, WorkEndpoints.Str(ctx, "type"), WorkEndpoints.Str(ctx, "q"), ctx.RequestAborted)))

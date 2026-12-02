@@ -81,7 +81,19 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
             var recorded = await db.ReferenceImportBatches.AsNoTracking().SingleOrDefaultAsync(
                 b => b.Kind == Kind && b.SourceName == SourceName && b.Outcome == "applied", ct);
             var saved = recorded is null ? null : JsonSerializer.Deserialize<DemoSeedReport>(recorded.ReportJson, SeedJson)!;
-            if (saved is { DemoApprovalHistoryRecorded: true, SceneBindings: not null }) return saved with { Outcome = "noChange" };
+            if (saved is { DemoApprovalHistoryRecorded: true, SceneBindings: not null })
+            {
+                var import = await new QcPartImporter(db, clock).RunCoreAsync(null, true, ct);
+                if (import.Outcome != "unchanged")
+                {
+                    var reconciled = await ReportAsync(today, equipment.Count, ct);
+                    saved = saved with { SpareParts = reconciled.SpareParts, SparesByDueState = reconciled.SparesByDueState };
+                    (await db.ReferenceImportBatches.SingleAsync(batch => batch.Id == recorded!.Id, ct)).ReportJson = Json.Serialize(saved);
+                    await db.SaveChangesAsync(ct);
+                }
+                await tx.CommitAsync(ct);
+                return import.Outcome == "unchanged" ? saved with { Outcome = "noChange" } : saved;
+            }
 
             if (saved is null && (await db.Jobs.AnyAsync(ct) || await db.SparePartConditions.AnyAsync(ct) || await db.ParameterValues.AnyAsync(ct)
                 || await db.FacJobs.AnyAsync(ct)))
@@ -111,6 +123,12 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
                         step = "scene bindings";
                         report = report with { SceneBindings = await BindScenesAsync(equipment, ct) };
                     }
+                    step = "final QC part workbook";
+                    if ((await new QcPartImporter(db, clock).RunCoreAsync(null, true, ct)).Outcome != "unchanged")
+                    {
+                        var reconciled = await ReportAsync(today, equipment.Count, ct);
+                        report = report with { SpareParts = reconciled.SpareParts, SparesByDueState = reconciled.SparesByDueState };
+                    }
                     var batchRow = await db.ReferenceImportBatches.SingleAsync(batch => batch.Id == recorded!.Id, ct);
                     batchRow.ReportJson = Json.Serialize(report);
                 }
@@ -130,9 +148,12 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
                     await ReplayEqAsync(data, equipment, replayClock, actor, demoActors, started, today, keys, ct);
                     step = "approval examples";
                     await ReplayApprovalsAsync(demoActors, ct);
-                    report = await WithDemoApprovalCountsAsync(await ReportAsync(today, equipment.Count, ct), demoActors, ct);
                     step = "scene bindings";
-                    report = report with { SceneBindings = await BindScenesAsync(equipment, ct) };
+                    var sceneBindings = await BindScenesAsync(equipment, ct);
+                    step = "final QC part workbook";
+                    await new QcPartImporter(db, clock).RunCoreAsync(actor, true, ct);
+                    report = await WithDemoApprovalCountsAsync(await ReportAsync(today, equipment.Count, ct), demoActors, ct);
+                    report = report with { SceneBindings = sceneBindings };
                     var batch = new ReferenceImportBatch
                     {
                         Id = Guid.CreateVersion7(), Kind = Kind, SourceName = SourceName, SourceSha256 = Hashing.Sha256Hex(source),
@@ -166,7 +187,7 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
     {
         var states = await db.Jobs.GroupBy(j => j.IsCancelled ? "cancelled" : j.WorkStatus)
             .Select(g => new { State = g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.State, x => x.Count, ct);
-        var spareIds = await db.PartPositions.Where(p => p.IsMajorSparePart).Select(p => p.Id).ToListAsync(ct);
+        var spareIds = await db.PartPositions.Where(p => p.IsMajorSparePart && p.State == PositionStates.Active).Select(p => p.Id).ToListAsync(ct);
         var register = new SparePartRegister(db, clock, new InstallationEngine(db));
         var rows = await register.RowsForPositionsAsync(spareIds, ct);
         var due = rows.GroupBy(r => r.Flag ?? "none").ToDictionary(g => g.Key, g => g.Count());

@@ -264,7 +264,7 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
 
                     b.ToTable("ReferenceImportBatch", "eq", t =>
                         {
-                            t.HasCheckConstraint("CK_ImportBatch_Kind", "[Kind] IN ('mechanisms', 'equipmentTypes', 'parameters', 'sceneVersion', 'fixtures', 'drawings')");
+                            t.HasCheckConstraint("CK_ImportBatch_Kind", "[Kind] IN ('mechanisms', 'equipmentTypes', 'parameters', 'sceneVersion', 'fixtures', 'drawings', 'qcWorkbook')");
 
                             t.HasCheckConstraint("CK_ImportBatch_Outcome", "[Outcome] IN ('applied', 'conflicts', 'noChange', 'refused')");
                         });
@@ -1532,6 +1532,65 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.ComponentGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AnchorKey")
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<Guid>("EquipmentTypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LegacySubCode")
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(3)");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("EquipmentTypeId", "Level", "ParentId", "NormalizedName")
+                        .IsUnique();
+
+                    b.ToTable("ComponentGroup", "eq", t =>
+                        {
+                            t.HasCheckConstraint("CK_ComponentGroup_Level", "([Level] = 1 AND [ParentId] IS NULL) OR ([Level] IN (2, 3) AND [ParentId] IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.EqSettings", b =>
                 {
                     b.Property<int>("Id")
@@ -1973,6 +2032,40 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(32)");
 
+                    b.Property<string>("ComponentAnchorKey")
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<string>("ComponentIdentity")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<decimal?>("ComponentLifeMonths")
+                        .HasPrecision(8, 3)
+                        .HasColumnType("decimal(8,3)");
+
+                    b.Property<decimal?>("ComponentQuantity")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("decimal(12,3)");
+
+                    b.Property<string>("ComponentSpecification")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<Guid?>("ComponentSubAssemblyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("ComponentWorkbookDueOn")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("ComponentWorkbookReplacedOn")
+                        .HasColumnType("date");
+
+                    b.Property<int?>("ComponentWorkbookRow")
+                        .HasColumnType("int");
+
                     b.Property<Guid?>("ConfirmedByProfileId")
                         .HasColumnType("uniqueidentifier");
 
@@ -2060,6 +2153,8 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                     b.HasAlternateKey("Id", "EquipmentId", "SubInstanceId", "MainInstanceId")
                         .HasName("AK_PartPosition_Chain");
 
+                    b.HasIndex("ComponentSubAssemblyId");
+
                     b.HasIndex("ConfirmedByProfileId");
 
                     b.HasIndex("CreatedByProfileId");
@@ -2070,6 +2165,10 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("EquipmentId", "SemanticKey")
                         .IsUnique();
+
+                    b.HasIndex("EquipmentId", "ComponentSubAssemblyId", "ComponentIdentity")
+                        .IsUnique()
+                        .HasFilter("[ComponentSubAssemblyId] IS NOT NULL AND [ComponentIdentity] IS NOT NULL");
 
                     b.HasIndex("SubInstanceId", "EquipmentId", "MainInstanceId");
 
@@ -2085,7 +2184,7 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_PartPosition_Serialized", "[PositionKind] <> 'serialized' OR ([Uom] = 'ea' AND ([NominalQuantity] IS NULL OR [NominalQuantity] = 1))");
 
-                            t.HasCheckConstraint("CK_PartPosition_SparePart", "[IsMajorSparePart] = 0 OR [SparePartTypeId] IS NOT NULL");
+                            t.HasCheckConstraint("CK_PartPosition_SparePart", "[IsMajorSparePart] = 0 OR [SparePartTypeId] IS NOT NULL OR [ComponentSubAssemblyId] IS NOT NULL");
 
                             t.HasCheckConstraint("CK_PartPosition_State", "[State] IN ('draft', 'active', 'deactivated')");
                         });
@@ -4239,6 +4338,20 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.ComponentGroup", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.EquipmentType", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentTypeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.ComponentGroup", null)
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
             modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.EqSettings", b =>
                 {
                     b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
@@ -4353,6 +4466,11 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Cict.EqMaintenance.Domain.Fleet.PartPosition", b =>
                 {
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.ComponentGroup", null)
+                        .WithMany()
+                        .HasForeignKey("ComponentSubAssemblyId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
                         .WithMany()
                         .HasForeignKey("ConfirmedByProfileId")

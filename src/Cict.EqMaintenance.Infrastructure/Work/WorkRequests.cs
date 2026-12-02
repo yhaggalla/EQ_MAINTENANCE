@@ -40,7 +40,8 @@ public sealed record CorrectJob(string? Version, string? Reason, CorrectionJobFi
 public sealed record ChangeStatus(string? Status, string? Reason, Guid? RelatedJobId, Guid? ExpectedCurrentStatusChangeId);
 
 public sealed record AddSparePart(Guid? PositionId, Guid? SparePartTypeId, int? ExpectedLifeMonthsOverride, string? Condition, string? ReplacedOn,
-    string? ItemDescription, string? Brand, string? ModelOrPartNumber, string? SerialNumber, string? Remarks);
+    string? ItemDescription, string? Brand, string? ModelOrPartNumber, string? SerialNumber, string? Remarks,
+    Guid? SubAssemblyId = null, string? Name = null, decimal? Quantity = null, string? Specification = null, decimal? ExpectedLifeMonths = null);
 
 public sealed record RecordOriginal(string? Version, string? ItemDescription, string? Brand, string? ModelOrPartNumber, string? SerialNumber, string? Remarks);
 

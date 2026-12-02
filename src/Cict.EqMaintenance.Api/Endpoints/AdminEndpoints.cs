@@ -1,5 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Cict.EqMaintenance.Infrastructure.Imports;
+using Cict.EqMaintenance.Infrastructure.ReadModels;
 using Cict.EqMaintenance.Api.Http;
 using Cict.EqMaintenance.Api.Options;
 using Cict.EqMaintenance.Api.Security;
@@ -53,6 +55,15 @@ public static class AdminEndpoints
             .RequireFeature(EqFeatures.EqFleetView);
 
         var admin = api.MapGroup("/admin").RequireAuthorization(EqPolicies.Feature(EqFeatures.AdminAccess));
+        admin.MapGet("/equipment-types/{typeId:guid}/component-groups", (Guid typeId, HttpContext ctx, ComponentHierarchy service) =>
+            Query(ctx, [], () => service.ForTypeAsync(typeId, true, ctx.RequestAborted)));
+        admin.MapPost("/equipment-types/{typeId:guid}/component-groups", (Guid typeId, HttpContext ctx, ComponentHierarchy service) =>
+            Command<ComponentGroupInput>(ctx, "componentGroup.create", typeId, true, (actor, body, ct) => service.SaveAsync(actor, typeId, null, body, ct)));
+        admin.MapPut("/equipment-types/{typeId:guid}/component-groups/{id:guid}", (Guid typeId, Guid id, HttpContext ctx, ComponentHierarchy service) =>
+            Command<ComponentGroupInput>(ctx, "componentGroup.edit", id, false, (actor, body, ct) => service.SaveAsync(actor, typeId, id, body, ct)));
+        admin.MapGet("/qc-parts/import-preview", (HttpContext ctx, QcPartImporter service) => Query(ctx, [], () => service.PreviewAsync(ctx.RequestAborted)));
+        admin.MapPost("/qc-parts/import", (HttpContext ctx, QcPartImporter service) =>
+            Command<QcPartImportRequest>(ctx, "qcParts.import", null, true, service.ConfirmAsync));
 
         // ---------------------------------------------------------------- catalogue (s4.12)
         admin.MapGet("/catalog/import-report", (HttpContext ctx, CatalogueAdmin s) => Query(ctx, [], () => s.LastImportReportAsync(ctx.RequestAborted)));

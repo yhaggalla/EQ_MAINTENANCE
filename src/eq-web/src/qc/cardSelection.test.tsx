@@ -92,7 +92,7 @@ function routes(type: string, scene = true, history = false) {
       const tab = path.split('/current-state/')[1]!.split('?')[0];
       const rows = [M, P1, P2, U].filter((id) => inScope(scope, targetId, id, where[id]!.main, where[id]!.sub)).map((id) => {
         const p = tree.mains.flatMap((m) => m.subs.flatMap((s) => s.positions)).find((x) => x.id === id)!;
-        return { equipment: { id: E, code: `${type}01` }, position: { ...p, mainCode: id === M ? '01' : '04', subCode: id === M ? '011' : '044' }, flag: flags[id], condition: 'original', nextPredictedReplacement: '2027-01-01', version: history && id !== M ? 'recorded' : null };
+        return { equipment: { id: E, code: `${type}01` }, position: { ...p, mainCode: id === M ? '01' : '04', subCode: id === M ? '011' : '044' }, flag: flags[id], condition: 'original', nextPredictedReplacement: '2027-01-01', version: history && id !== M ? 'recorded' : null, hasHistory: history && id !== M && id !== U };
       });
       const list = jobs.filter((j) => !j.target ? scope === 'equipment' : inScope(scope, targetId, j.target.partPositionId, j.target.mainInstanceId, j.target.subInstanceId));
       return { equipmentId: E, scope, targetId, tab, rows, jobs: list, parameters: [], sourceReferences: { available: false, family: [], position: [] } };

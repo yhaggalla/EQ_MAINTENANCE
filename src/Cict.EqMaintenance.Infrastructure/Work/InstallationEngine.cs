@@ -226,9 +226,9 @@ public sealed class InstallationEngine(EqDbContext db)
     }
 
     // ================================================================ spare-part register view (s16.5)
-    public static int? EffectiveLife(PartPosition p, SparePartType? type) => p.ExpectedLifeMonthsOverride ?? type?.DefaultExpectedLifeMonths;
+    public static decimal? EffectiveLife(PartPosition p, SparePartType? type) => p.ComponentLifeMonths ?? (p.ComponentWorkbookRow is not null ? null : p.ExpectedLifeMonthsOverride ?? type?.DefaultExpectedLifeMonths);
 
-    public static object Snapshot(SparePartCondition r, int? life) => new
+    public static object Snapshot(SparePartCondition r, decimal? life) => new
     {
         condition = r.Condition, replacedOn = BusinessDate.Text(r.ReplacedOn), replacedPartial = r.ReplacedPartial, brand = r.Brand, modelOrPartNumber = r.ModelOrPartNumber,
         serialNumber = r.SerialNumber, itemDescription = r.ItemDescription, remarks = r.Remarks, currentInstallationId = r.CurrentInstallationId, effectiveLifeMonths = life,

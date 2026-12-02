@@ -3,32 +3,38 @@ import { isWorkbookSelection, workbookItems, workbookPath } from '../fleet/workb
 import { areaLabelAnchor, representation, type Candidate, type LabelMode, type SceneIndex } from './sceneIndex';
 
 /** An approved visual anchor can focus a unit. Picks from that unit still resolve through its active binding. */
-export function workbookItemNode(index: SceneIndex, item: WorkbookItem): string | undefined {
+export function workbookItemNode(index: SceneIndex, item: WorkbookItem, subgroup?: WorkbookGroup): string | undefined {
   const direct = item.positionId ? index.positionToNode.get(item.positionId) : undefined;
-  return direct ?? (item.anchorKey && index.nodes.has(item.anchorKey) && (!item.positionId || index.nodeToPosition.has(item.anchorKey)) ? item.anchorKey : undefined);
+  const registerItem = item.workbookRow != null && !!subgroup?.id.match(/^[\da-f-]{36}$/i) || item.key.startsWith('major-component.');
+  const anchored = item.anchorKey && index.nodes.has(item.anchorKey) && (registerItem || !item.positionId || index.nodeToPosition.has(item.anchorKey)) ? item.anchorKey : undefined;
+  return registerItem ? anchored ?? direct ?? (subgroup ? workbookGroupAnchor(index, subgroup) : undefined) : direct ?? anchored;
 }
 
-export function workbookGroupKeys(index: SceneIndex, group: WorkbookGroup, excelOnly: boolean): string[] {
-  return [...new Set(workbookItems(group)
-    .filter(item => !excelOnly || item.excel)
-    .filter(item => item.positionId || (item.anchorKey && index.nodeToPosition.has(item.anchorKey)))
-    .flatMap(item => workbookItemNode(index, item) ?? []))];
+function workbookGroupAnchor(index: SceneIndex, group: WorkbookGroup): string | undefined {
+  return areaLabelAnchor(index, `group:${group.anchorKey ?? group.id}`)
+    ?? (group.legacySubCode ? areaLabelAnchor(index, `main:${group.legacySubCode.slice(0, 2)}`) : undefined)
+    ?? workbookItems(group).map(item => workbookItemNode(index, item)).find(Boolean);
 }
 
-export function workbookLabels(index: SceneIndex, groups: WorkbookGroup[], selection: Selection, excelOnly: boolean,
+export function workbookGroupKeys(index: SceneIndex, group: WorkbookGroup): string[] {
+  const keyed = workbookItems(group).flatMap(item => workbookItemNode(index, item) ?? []);
+  return [...new Set(keyed.length ? keyed : [workbookGroupAnchor(index, group)].filter((key): key is string => !!key))];
+}
+
+export function workbookLabels(index: SceneIndex, groups: WorkbookGroup[], selection: Selection,
   mode: LabelMode, work: Map<string, number>): Candidate[] {
   const branch = workbookPath(groups, selection).at(-1);
   const selectedItem = branch?.items.find(item => isWorkbookSelection(item, selection));
   const groupLabel = (group: WorkbookGroup): Candidate => ({
-    id: group.id, text: group.name, keys: workbookGroupKeys(index, group, excelOnly), next: { grp: group.id },
-    anchorKey: areaLabelAnchor(index, `group:${group.id}`), tier: 1, allowHidden: true, priority: 50, selected: group.id === selection.targetId, work: 0,
+    id: group.id, text: group.name, keys: workbookGroupKeys(index, group), next: { grp: group.id },
+    anchorKey: workbookGroupAnchor(index, group), tier: 1, allowHidden: true, priority: 50, selected: group.id === selection.targetId, work: 0,
   });
   const partLabel = (item: WorkbookItem): Candidate | null => {
     const selected = item === selectedItem;
     if (!item.positionId && !selected) return null;
     const boundKey = item.positionId ? index.positionToNode.get(item.positionId) : undefined;
-    const key = boundKey ?? (selected ? workbookItemNode(index, item) : undefined);
-    if (!key || (!selected && excelOnly && !item.excel)) return null;
+    const key = selected ? workbookItemNode(index, item, branch) : boundKey;
+    if (!key) return null;
     return {
       id: item.positionId ?? item.key, text: item.name, keys: [key], next: item.positionId ? { part: item.positionId } : { item: item.key },
       tier: 3, allowHidden: true, priority: selected ? 100 : 50, selected, work: boundKey ? work.get(boundKey) ?? 0 : 0,

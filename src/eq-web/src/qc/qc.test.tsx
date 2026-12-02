@@ -109,12 +109,12 @@ describe('scene identity mapping', () => {
       { id: 'm-mhouse', name: 'M House (Machinery House)', groups: [], items: [item('hoist.drive.motor.a', 'qc1-pa'), item('hoist.rope.main', 'qc1-rope')] },
       { id: 'm-trolley', name: 'Trolley', groups: [], items: [item('hoist.drive.motor.b', 'qc1-pb')] },
     ];
-    const labels = workbookLabels(ix, groups, { scope: 'equipment', targetId: null }, true, 'key', new Map());
+    const labels = workbookLabels(ix, groups, { scope: 'equipment', targetId: null }, 'key', new Map());
     const house = labels.find((label) => label.id === 'm-mhouse')!;
     expect(house.anchorKey).toBe('container.machinery-house'); // U1-C90 / D-244: the enclosure, not the 40 m rope or a motor
     expect(house.keys).toEqual(['hoist.drive.motor.a', 'hoist.rope.main']);
     expect(house.next).toEqual({ grp: 'm-mhouse' });
-    expect(labels.find((label) => label.id === 'm-trolley')!.anchorKey).toBeUndefined();
+    expect(labels.find((label) => label.id === 'm-trolley')!.anchorKey).toBe('hoist.drive.motor.b');
     expect(areaLabelAnchor(ix, 'main:04')).toBeUndefined(); // the J526A gantry label keeps its member placement
 
     const rtgManifest: Manifest = { ...manifest, modelCode: 'cict-zp12-1874-rtg-provisional', equipmentModelCode: 'CICT-ZP12-1874-RTG-PROVISIONAL',
@@ -204,18 +204,14 @@ describe('QC view in the equipment page', () => {
     // U1-C89: Mechanisms starts collapsed behind its toggle.
     expect((document.getElementById('equipment-mechanisms') as HTMLElement).hidden).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Mechanisms' }));
-    const filter = await screen.findByLabelText(/Excel items only/) as HTMLInputElement;
-    expect(filter.checked).toBe(true);
+    expect(screen.queryByLabelText(/Excel items only/)).toBeNull();
     expect(screen.queryByText('Additional Motor B')).toBeNull();
-    fireEvent.click(filter);
     // U1 tree (prototype views-equipment.js): groups stay folded until opened; the twist opens without selecting.
     const twist = (id: string) => document.querySelector(`[data-node-id="${id}"] > .ti > .twist`) as HTMLElement;
     fireEvent.click(twist('m-mhouse'));
     fireEvent.click(twist('g-hoist'));
     expect(screen.getByText('Additional Motor B')).toBeTruthy();
     expect(router.state.location.search).not.toContain('grp=');
-    fireEvent.click(filter);
-    expect(screen.queryByText('Additional Motor B')).toBeNull();
     expect(screen.getByText('Workbook Motor A')).toBeTruthy();
     fireEvent.click(screen.getByText('Hoist Drive'));
     await screen.findByText('Spare Alpha');

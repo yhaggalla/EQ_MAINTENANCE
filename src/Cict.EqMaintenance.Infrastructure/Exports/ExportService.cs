@@ -143,11 +143,12 @@ public sealed class ExportService(EqDbContext db, IClock clock, FacQuery fac, Jo
     [
         "Equipment", "Type", "Main", "Sub", "Position", "Spare-part type", "Condition", "Brand", "Model/part no.", "Serial", "Replaced date",
         "Expected life (months)", "Next predicted replacement", "Flag", "Remarks", "Last change (Colombo)",
+        "Mechanism", "Major Assembly", "Sub Assembly", "Qty", "Type / Spec",
     ];
 
-    public async Task<ExportFile> SparePartsAsync(ActorContext actor, Guid? equipmentId, string? type, string? flag, string? condition, string? q, bool includeRetired, CancellationToken ct)
+    public async Task<ExportFile> SparePartsAsync(ActorContext actor, Guid? equipmentId, string? type, string? flag, string? condition, string? q, bool includeRetired, CancellationToken ct, Guid? groupId = null)
     {
-        var page = JsonSerializer.SerializeToElement(await register.ListAsync(equipmentId, type, flag, condition, q, includeRetired, ct), Json.Web);
+        var page = JsonSerializer.SerializeToElement(await register.ListAsync(equipmentId, type, flag, condition, q, includeRetired, ct, groupId, limitUnfiltered: false), Json.Web);
         var rows = page.GetProperty("rows").EnumerateArray().ToList();
         if (rows.Count > MaxRows) throw TooLarge(rows.Count);
         static string? S(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
@@ -162,12 +163,13 @@ public sealed class ExportService(EqDbContext db, IClock clock, FacQuery fac, Jo
             {
                 S(e, "code"), S(e, "type"), S(p, "mainCode"), S(p, "subCode"), S(p, "displayName"), st.ValueKind == JsonValueKind.Object ? S(st, "name") : null,
                 S(r, "condition") switch { "original" => "Original", "replaced" => "Replaced", _ => "Not recorded" }, S(r, "brand"), S(r, "modelOrPartNumber"),
-                S(r, "serialNumber"), Date(S(r, "replacedOn")), life.ValueKind == JsonValueKind.Number ? life.GetInt32() : null, Date(S(r, "nextPredictedReplacement")),
+                S(r, "serialNumber"), Date(S(r, "replacedOn")), life.ValueKind == JsonValueKind.Number ? life.GetDecimal() : null, Date(S(r, "nextPredictedReplacement")),
                 S(r, "flag") switch { "overdue" => "Overdue", "dueSoon" => "Due soon", _ => null }, S(r, "remarks"),
                 updated.ValueKind == JsonValueKind.String ? Local(updated.GetDateTime()) : null,
+                S(p, "mechanism"), S(p, "majorAssembly"), S(p, "subAssembly"), p.GetProperty("quantity") is { ValueKind: JsonValueKind.Number } qty ? qty.GetDecimal() : null, S(p, "specification"),
             };
         }).ToList();
-        await AuditAsync(actor, "eq.jobs.view", "spare-parts", new { equipmentId, type, flag, condition, q, includeRetired }, data.Count, ct);
+        await AuditAsync(actor, "eq.jobs.view", "spare-parts", new { equipmentId, type, flag, condition, q, includeRetired, groupId }, data.Count, ct);
         return new ExportFile($"spare-parts-{Stamp()}.xlsx", XlsxWriter.Write("Spare parts", SpareHeaders, data), data.Count);
     }
 }

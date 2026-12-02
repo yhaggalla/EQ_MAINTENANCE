@@ -13,7 +13,7 @@ import { Icon, Notice, StatusBadge, fmtInstant } from '../ui/u1';
 import { ModelAreaPending, useReducedMotion } from './common';
 import { CurrentPanel, SpareFlags, WorkbookReferenceNote, currentJobSelection, currentJobTarget, type CurrentJob } from './CurrentPanel';
 import type { CurrentState, EquipmentData, Hierarchy, Selection, TreeMain, TreePosition, TreeSub, WorkbookGroup } from './types';
-import { MechanismTree, WorkbookFilter } from './WorkbookTree';
+import { MechanismTree, WorkbookCount } from './WorkbookTree';
 import { isWorkbookSelection, workbookItems, workbookPath } from './workbook';
 
 // Fleet and other pages never download the QC viewer or start WebGL (VIS10).
@@ -106,7 +106,6 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const work = useWork();
   const session = useWorkSession();
   const [search, setSearch] = useState('');
-  const [excelOnly, setExcelOnly] = useState(true);
   // U1-C89: the Mechanisms panel starts collapsed behind its toggle; U1-C39: one compact search below the tabs.
   const [treeOpen, setTreeOpen] = useState(false);
   const [treeReset, setTreeReset] = useState(0);
@@ -255,13 +254,13 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const spareRows = panel === 'spareParts' && valid && data.tab === 'spare-parts' ? data.rows : undefined;
   const selectionKey = `${equipmentId}|${selection.scope}|${selection.targetId ?? ''}`;
   const historyTarget = spareHistory?.selectionKey === selectionKey ? spareHistory.positionId : selection.scope === 'part' ? selection.targetId : null;
-  const historyRow = spareHistory && canJobs ? spareRows?.find(row => row.position.id === historyTarget && row.version) : undefined;
+  const historyRow = spareHistory && canJobs ? spareRows?.find(row => row.position.id === historyTarget && row.hasHistory) : undefined;
   if (spareHistory && (!canJobs || panel !== 'spareParts' || !historyTarget || (valid && !historyRow))) {
     setSpareHistory(null);
   } else if (spareHistory && historyTarget && spareHistory.selectionKey !== selectionKey) {
     setSpareHistory({ positionId: historyTarget, selectionKey });
   }
-  const historyFor = (row: SparePartRow) => row.version ? { positionId: row.position.id, selectionKey } : null;
+  const historyFor = (row: SparePartRow) => row.hasHistory ? { positionId: row.position.id, selectionKey } : null;
   const closeHistory = () => {
     setSpareHistory(null);
     const target = document.querySelector<HTMLButtonElement>('#equipment-details button[aria-controls="equipment-history"]') ?? historyOpener.current;
@@ -280,7 +279,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
 
   const viewer = hasViewer ? (
     <Suspense fallback={<ModelAreaPending />}>
-      <QcView equipment={e} hierarchy={tree.data} selection={selection} mode={viewMode} flat={flat} excelOnly={excelOnly}
+      <QcView equipment={e} hierarchy={tree.data} selection={selection} mode={viewMode} flat={flat}
         area={params.get('area')} container={params.get('container')} focusPart={focusPart} isAdmin={isAdmin} spareRows={equipmentSpareRows.data?.rows}
         onSelect={select} onView={setView} onReset={resetView} onWebgl={setWebgl} />
     </Suspense>
@@ -352,10 +351,10 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
             <div className="tp-head">
               <div className="row between"><h2>Mechanisms</h2><button type="button" className="btn-sm" aria-label="Collapse mechanisms" onClick={closeMechanisms}><Icon name="x" /></button></div>
               <div className="field" style={{ marginTop: '.4rem' }}><label htmlFor="tf" className="sr-only">Filter mechanisms</label><input id="tf" type="search" placeholder="Filter mechanisms" value={search} autoComplete="off" onChange={event => setSearch(event.target.value)} /></div>
-              {workbook ? <WorkbookFilter groups={workbook} excelOnly={excelOnly} onChange={setExcelOnly} /> : null}
+              {workbook ? <WorkbookCount groups={workbook} /> : null}
             </div>
             {tree.isError ? <ErrorState error={tree.error} onRetry={() => void tree.refetch()} />
-              : <MechanismTree key={treeReset} equipmentCode={e.code} hierarchy={tree.data} selection={selection} excelOnly={excelOnly} search={search} onSelect={select} />}
+              : <MechanismTree key={treeReset} equipmentCode={e.code} hierarchy={tree.data} selection={selection} search={search} onSelect={select} />}
             {tree.data?.mains.length === 0 ? <p className="panel-pad small muted">No mechanism instances: this equipment has no verified model association or instantiated template.</p> : null}
           </aside>
         </div>
@@ -388,7 +387,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
           {referenceSelected ? <WorkbookReferenceNote /> : <><div className="sp-body" id="current-state" role="tabpanel" aria-labelledby={`tab-${panel}`}>
             {current.isError && !valid ? <ErrorState error={current.error} onRetry={() => void current.refetch()} />
               : valid ? <CurrentPanel key={`${list.scope}:${list.targetId}:${tab}`} resetSignal={treeReset} data={data} term={term} canJobs={canJobs} canWrite={writer} managementOnly={managementOnly} today={session.businessDate}
-                jobsLink={(tab) => tab === 'spare-parts' ? sparePartsLink(equipmentId, selection.scope === 'group' || selection.scope === 'item' ? 'equipment' : selection.scope, selection.targetId) : historyLink(equipmentId, jobScope === 'equipment' ? undefined : jobScope, list.targetId)} partJobsLink={(id) => historyLink(equipmentId, 'part', id)} refreshMs={interval}
+            jobsLink={(tab) => tab === 'spare-parts' ? sparePartsLink(equipmentId, selection.scope === 'item' || (selection.scope === 'group' && !/^[\da-f-]{36}$/i.test(selection.targetId ?? '')) ? 'equipment' : selection.scope, selection.targetId) : historyLink(equipmentId, jobScope === 'equipment' ? undefined : jobScope, list.targetId)} partJobsLink={(id) => historyLink(equipmentId, 'part', id)} refreshMs={interval}
                 onAddJob={writer && canJobs && jobScope !== 'equipment' ? () => setDialog('jobHere') : null}
                 onSelectPart={cardSelects ? (id) => selectFromCard({ scope: 'part', targetId: id }) : undefined}
                 onSelectJob={cardSelects ? selectFromCard : undefined} jobSelection={jobSelection} picked={holding ? selection : null}

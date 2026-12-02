@@ -9,13 +9,13 @@ internal static class QcWorkbook
     private sealed record AppliesTo(string EquipmentType, string ModelCode);
     private sealed record Mechanism(string Id, string Name);
     private sealed record Assembly(string Id, string Name, string MechanismId);
-    private sealed record SubAssembly(string Id, string Name, string GroupId);
+    private sealed record SubAssembly(string Id, string Name, string GroupId, string? Code);
     private sealed record Item(string Key, string Name, string SubgroupId, bool Excel, bool Major, string? Tag,
-        int? OrigRow, string? ModelPartKey, string? AnchorKey);
+        int? OrigRow, string? ModelPartKey, string? AnchorKey, string? Code, string? ExcelName);
     private sealed record Placement(Dictionary<string, string> ByKey, Dictionary<string, string> ByCode);
     private sealed record Catalog(AppliesTo AppliesTo, Mechanism[] Mechanisms, Assembly[] Groups, SubAssembly[] Subgroups, Item[] Items, Placement SystemPlacement);
 
-    internal sealed record Branch(string Id, string Name, Branch[] Groups, Leaf[] Items)
+    internal sealed record Branch(string Id, string Name, Branch[] Groups, Leaf[] Items, string? AnchorKey = null, string? LegacySubCode = null)
     {
         public IEnumerable<Leaf> Descendants() => Groups.SelectMany(g => g.Descendants()).Concat(Items);
     }
@@ -23,6 +23,30 @@ internal static class QcWorkbook
 
     private static readonly Catalog Source = Load();
     private static readonly HashSet<string> Subgroups = Source.Subgroups.Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
+
+    internal sealed record Mapping(string GroupId, string SubId, string? Key, string? ModelKey, string? AnchorKey, string? Code);
+
+    internal static Dictionary<string, Mapping> ApprovedMappings()
+    {
+        var mechanisms = Source.Mechanisms.ToDictionary(m => m.Id, m => m.Name);
+        var groups = Source.Groups.ToDictionary(g => g.Id);
+        var result = new Dictionary<string, Mapping>(StringComparer.Ordinal);
+        var exact = Source.Items.Select(i => i.Key).ToHashSet(StringComparer.Ordinal);
+        foreach (var sub in Source.Subgroups)
+        {
+            var group = groups[sub.GroupId];
+            var items = Source.Items.Where(i => i.SubgroupId == sub.Id).ToArray();
+            var path = ComponentHierarchy.PathKey(mechanisms[group.MechanismId], group.Name, sub.Name);
+            result.TryAdd(path, new Mapping(group.Id, sub.Id, null, null, null, sub.Code ?? items.FirstOrDefault(i => i.Code is not null)?.Code));
+            foreach (var item in items)
+            {
+                var mapping = new Mapping(group.Id, sub.Id, item.Key, item.ModelPartKey is { } model && !exact.Contains(model) ? model : null, item.AnchorKey, item.Code);
+                result.TryAdd(path + '\u001f' + ComponentHierarchy.Normal(item.Name), mapping);
+                if (item.ExcelName is { } name) result.TryAdd(path + '\u001f' + ComponentHierarchy.Normal(name), mapping);
+            }
+        }
+        return result;
+    }
 
     private static Catalog Load()
     {

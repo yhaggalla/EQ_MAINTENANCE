@@ -97,6 +97,9 @@ public static class Locks
     public static Task EquipmentAsync(EqDbContext db, Guid id, CancellationToken ct) =>
         db.Database.ExecuteSqlInterpolatedAsync($"SELECT [Id] FROM [eq].[Equipment] WITH (UPDLOCK, HOLDLOCK) WHERE [Id] = {id}", ct);
 
+    public static Task ComponentGroupAsync(EqDbContext db, Guid id, CancellationToken ct) =>
+        db.Database.ExecuteSqlInterpolatedAsync($"SELECT [Id] FROM [eq].[ComponentGroup] WITH (UPDLOCK, HOLDLOCK) WHERE [Id] = {id}", ct);
+
     public static async Task PositionsAsync(EqDbContext db, IEnumerable<Guid> ids, CancellationToken ct)
     {
         foreach (var id in ids.Distinct().OrderBy(i => new SqlGuid(i)))

@@ -27,7 +27,6 @@ export interface QcViewProps {
   focusPart?: boolean;
   area: string | null;
   container: string | null;
-  excelOnly: boolean;
   isAdmin?: boolean;
   spareRows?: SparePartRow[];
   onSelect: (scope: Selection['scope'], targetId: string | null, patch?: Record<string, string | null>) => void;
@@ -67,7 +66,7 @@ type Phase = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; message:
  * mechanism tree: a pick or a label click calls the same onSelect as a tree button. The viewer is recreated for another equipment
  * item (the component is keyed by equipment) and disposes every GPU resource and listener on unmount.
  */
-export function QcView({ equipment, hierarchy, selection, mode, flat = false, focusPart = false, area, container, excelOnly, isAdmin = false, spareRows, onSelect, onView, onReset, onWebgl }: QcViewProps) {
+export function QcView({ equipment, hierarchy, selection, mode, flat = false, focusPart = false, area, container, isAdmin = false, spareRows, onSelect, onView, onReset, onWebgl }: QcViewProps) {
   const work = useWork();
   const reduced = useReducedMotion();
   const scene = useQuery({ queryKey: [...WORK_KEY, 'scene', equipment.id], queryFn: ({ signal }) => work!.get<SceneInfo>(`/equipment/${equipment.id}/scene`, signal), enabled: !!work, retry: false, staleTime: 60_000 });
@@ -214,10 +213,10 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
   // bound node, else its approved workbook unit anchor ("At unit"), else nothing (records only, the camera stays where it is).
   const keys = useMemo(() => {
     if (!index) return [];
-    if (selection.scope === 'group' && branch) return workbookGroupKeys(index, branch, excelOnly);
-    const anchor = workbookPart ? workbookItemNode(index, workbookPart) : undefined;
+    if (selection.scope === 'group' && branch) return workbookGroupKeys(index, branch);
+    const anchor = workbookPart ? workbookItemNode(index, workbookPart, branch) : undefined;
     return anchor ? [anchor] : keysForSelection(index, selection);
-  }, [index, selection, branch, workbookPart, excelOnly]);
+  }, [index, selection, branch, workbookPart]);
   useEffect(() => {
     const v = viewerRef.current;
     if (phase.kind !== 'ready' || !v?.root || !index) return;
@@ -254,9 +253,9 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
     const useWorkbook = workbook && !containerKey && (selection.scope === 'item'
       || (!isoKey && (selection.scope === 'equipment' || selection.scope === 'group' || workbookPart)));
     v.setLabelCandidates(withSpareTags(useWorkbook
-      ? workbookLabels(index, workbook, selection, excelOnly, labelMode, work)
+      ? workbookLabels(index, workbook, selection, labelMode, work)
       : labelCandidates(index, selection, { mode, labelMode, area: isoKey ? area : null, work, showWork }), spareTags, new Set(keys), labelMode));
-  }, [phase.kind, index, keys, selection, containerKey, mode, flat, revealSelection, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, excelOnly, spareFlags, spareTags]);
+  }, [phase.kind, index, keys, selection, containerKey, mode, flat, revealSelection, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, spareFlags, spareTags]);
 
   // U2-C11 (D-410, restoring D-177): Reset clears the selection, area and isolation through the page (URL), restores Key parts and returns
   // to the whole-equipment home framing of the active representation. With nothing selected the URL does not change, so the camera is

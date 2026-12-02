@@ -1,3 +1,7 @@
+**2 December 2026 Repair-U2r2 implemented locally (Lane B, Codex CLI builder).** D-457..D-462 address retained QC job records, existing RTG/ES positions, duplicate handling, scoped register reads, workbook provenance and retired job targets. [Isolated validation](evidence/Repair-U2r/REPORT.md). **U2 NOT APPROVED.**
+
+**2 December 2026 Repair-U2r implemented locally (Lane B, Codex CLI builder).** U2-C39..C44 (D-454..D-456): shared hierarchy, QC workbook register and migration; 4,774 rows and 353 dated histories reconciled on isolated LocalDB. [Validation and preview refresh](evidence/Repair-U2r/REPORT.md). **U2 NOT APPROVED.**
+
 **30 November 2026 U2-C38 COMPLETE locally (Lane A, inline).** D-453: the "Workbook reference" tag is removed from the Mechanisms tree (screen readers: "no record yet"; card eyebrow "Listed item"). Web 248/248, typecheck, lint, isolated Chrome passed. **U2 NOT APPROVED.**
 
 **30 November 2026 Portal launcher short-screen fit (D-452, user-authorized Portal edit).** One CSS block in the Portal `styles.css` keeps the Applications cards in view on screens 820 px tall or less; not committed in the Portal repository. **U2 NOT APPROVED.**

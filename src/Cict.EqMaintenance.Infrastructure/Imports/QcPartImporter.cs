@@ -1,0 +1,275 @@
+using System.Data;
+using System.Text.Json;
+using Cict.EqMaintenance.Application.Abstractions;
+using Cict.EqMaintenance.Domain.Audit;
+using Cict.EqMaintenance.Domain.Common;
+using Cict.EqMaintenance.Domain.Fleet;
+using Cict.EqMaintenance.Domain.Work;
+using Cict.EqMaintenance.Infrastructure.Admin;
+using Cict.EqMaintenance.Infrastructure.Persistence;
+using Cict.EqMaintenance.Infrastructure.ReadModels;
+using Cict.EqMaintenance.Infrastructure.Work;
+using Microsoft.EntityFrameworkCore;
+
+namespace Cict.EqMaintenance.Infrastructure.Imports;
+
+public sealed record QcPartImportRequest(string? SourceSha256);
+public sealed record QcPartImportEquipment(string Code, int SourceRows, int Existing, int New, int Retired);
+public sealed record QcPartImportReport(string Source, string SourceSha256, string Outcome, IReadOnlyList<QcPartImportEquipment> Equipment,
+    IReadOnlyList<string> MissingEquipment, int DatedRows, int PreservedCurrentRecords);
+
+public sealed class QcPartImporter(EqDbContext db, IClock clock)
+{
+    internal const string SourceKind = "qcWorkbook";
+    private static readonly Guid[] DemoSubjects =
+    [
+        new("b8dc49e4-80b2-4a85-a4c5-706ed1c9d54b"), new("5b249283-960f-4d56-8408-91ca5a93bbe1"),
+        new("5b249283-960f-4d56-8408-91ca5a93bbe2"), new("5b249283-960f-4d56-8408-91ca5a93bbe3"),
+        new("5b249283-960f-4d56-8408-91ca5a93bbe4"), new("5b249283-960f-4d56-8408-91ca5a93bbe5"), new("5b249283-960f-4d56-8408-91ca5a93bbe6"),
+    ];
+    private static readonly Lazy<Dictionary<string, QcWorkbook.Mapping>> Mappings = new(QcWorkbook.ApprovedMappings);
+
+    internal static Task<Guid[]> DemoProfileIdsAsync(EqDbContext db, CancellationToken ct) => db.UserProfiles.AsNoTracking()
+        .Where(profile => DemoSubjects.Contains(profile.PortalSubjectId)).Select(profile => profile.ProfileId).ToArrayAsync(ct);
+
+    public async Task<object> PreviewAsync(CancellationToken ct) => await RunCoreAsync(null, false, ct);
+
+    public async Task<CommandOutcome> ConfirmAsync(ActorContext actor, QcPartImportRequest request, CancellationToken ct)
+    {
+        if (request.SourceSha256 != QcPartWorkbook.Reference.Sha256)
+            throw EqProblemException.Conflict("qc_workbook_changed", "Preview the approved workbook before confirming the import.");
+        return new CommandOutcome(200, await RunCoreAsync(actor, true, ct));
+    }
+
+    public Task<QcPartImportReport> ImportAsync(CancellationToken ct) => db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+    {
+        db.ChangeTracker.Clear();
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        var report = await RunCoreAsync(null, true, ct);
+        await transaction.CommitAsync(ct);
+        return report;
+    });
+
+    internal async Task<QcPartImportReport> RunCoreAsync(ActorContext? actor, bool apply, CancellationToken ct)
+    {
+        var source = QcPartWorkbook.Reference;
+        var qc = await db.EquipmentTypes.AsNoTracking().SingleOrDefaultAsync(t => t.Code == "QC", ct);
+        var codes = source.Rows.Select(r => r.Equipment).Distinct().ToArray();
+        var equipment = qc is null ? new Dictionary<string, Equipment>() : await db.Equipment.AsNoTracking()
+            .Where(e => e.EquipmentTypeId == qc.Id && codes.Contains(e.NormalizedCode)).ToDictionaryAsync(e => e.NormalizedCode, ct);
+        var missing = codes.Where(code => !equipment.ContainsKey(code)).ToArray();
+        if (apply && missing.Length > 0) throw EqProblemException.Unprocessable("qc_workbook_missing_equipment", $"Register the missing QC assets: {string.Join(", ", missing)}.");
+        var now = clock.UtcNow;
+        var hierarchy = new ComponentHierarchy(db, clock);
+        var groups = qc is null ? new Dictionary<Guid, ComponentGroup>() : await hierarchy.GroupsAsync(qc.Id, true, apply, ct);
+        var report = new List<QcPartImportEquipment>();
+        var equipmentIds = equipment.Values.Select(e => e.Id).ToArray();
+        var positionsQuery = db.PartPositions.Where(p => equipmentIds.Contains(p.EquipmentId));
+        var positions = (await (apply ? positionsQuery : positionsQuery.AsNoTracking()).ToListAsync(ct)).ToLookup(p => p.EquipmentId);
+        var current = apply ? await db.SparePartConditions.Where(c => equipmentIds.Contains(c.EquipmentId)).ToDictionaryAsync(c => c.PartPositionId, ct) : [];
+        var demoProfiles = apply ? await DemoProfileIdsAsync(db, ct) : [];
+        var history = (apply ? await db.SparePartConditionHistory.AsNoTracking()
+            .Where(h => equipmentIds.Contains(h.EquipmentId) && h.Source != SourceKind).ToListAsync(ct) : [])
+            .ToLookup(h => h.PartPositionId);
+        var events = (apply ? await db.InstallationEvents.Where(e => equipmentIds.Contains(e.EquipmentId) && e.VoidedUtc == null)
+            .OrderBy(e => e.Sequence).ToListAsync(ct) : []).ToLookup(e => e.PartPositionId);
+        var engine = new InstallationEngine(db);
+        var preserved = 0;
+        var dated = 0;
+        var voidedDemoEvents = 0;
+        int order = 0;
+        ComponentGroup Group(Guid type, Guid? parent, int level, string name, string sourcePath, string? code = null, string? anchor = null)
+        {
+            var id = ComponentHierarchy.LegacyId(type, "QC workbook/" + sourcePath);
+            if (groups.TryGetValue(id, out var found)) return found;
+            var normalized = ComponentHierarchy.Normal(name);
+            found = groups.Values.SingleOrDefault(g => g.ParentId == parent && g.Level == level && g.NormalizedName == normalized);
+            if (found is not null) return found;
+            var created = new ComponentGroup { Id = id, ParentId = parent, EquipmentTypeId = type, Name = ComponentHierarchy.Clean(name), NormalizedName = normalized,
+                Level = level, SortOrder = order++, LegacySubCode = code, AnchorKey = anchor };
+            groups.Add(id, created);
+            if (apply) db.ComponentGroups.Add(created);
+            return created;
+        }
+        foreach (var rows in source.Rows.GroupBy(r => r.Equipment))
+        {
+            if (!equipment.TryGetValue(rows.Key, out var asset)) continue;
+            var old = positions[asset.Id].ToDictionary(p => p.SemanticKey, StringComparer.OrdinalIgnoreCase);
+            var byComponent = old.Values.Where(p => p.ComponentSubAssemblyId is not null && p.ComponentIdentity is not null)
+                .ToDictionary(p => (p.ComponentSubAssemblyId, p.ComponentIdentity));
+            var imported = old.Values.Where(p => p.ComponentWorkbookRow.HasValue).ToDictionary(p => p.ComponentWorkbookRow!.Value);
+            var kept = new HashSet<Guid>();
+            var chains = new Dictionary<string, (Guid Main, Guid Sub)>();
+            var existing = 0;
+            foreach (var row in rows)
+            {
+                if (row.ReplacedOn.HasValue) dated++;
+                if (imported.TryGetValue(row.Row, out var importedPosition))
+                {
+                    kept.Add(importedPosition.Id);
+                    existing++;
+                    if (apply && (events.Contains(importedPosition.Id) || history.Contains(importedPosition.Id)))
+                    {
+                        await PreserveAsync(importedPosition, current.GetValueOrDefault(importedPosition.Id), asset, row);
+                    }
+                    continue;
+                }
+                var mapping = Mappings.Value.GetValueOrDefault(row.Path);
+                var subPath = ComponentHierarchy.PathKey(row.Mechanism, row.Assembly, row.SubAssembly);
+                var subMapping = Mappings.Value.GetValueOrDefault(subPath);
+                var main = Group(asset.EquipmentTypeId, null, 1, row.Mechanism, ComponentHierarchy.PathKey(row.Mechanism));
+                var assembly = Group(asset.EquipmentTypeId, main.Id, 2, row.Assembly, ComponentHierarchy.PathKey(row.Mechanism, row.Assembly), anchor: subMapping?.GroupId);
+                var sub = Group(asset.EquipmentTypeId, assembly.Id, 3, row.SubAssembly, subPath, subMapping?.Code, subMapping?.SubId);
+                var identity = ComponentHierarchy.Identity(row.Component);
+                var position = byComponent.GetValueOrDefault((sub.Id, identity)) ??
+                    (mapping?.Key is { } key ? old.GetValueOrDefault(key) : null) ??
+                    (mapping?.ModelKey is { } modelKey ? old.GetValueOrDefault(modelKey) : null);
+                if (position is not null && !kept.Add(position.Id)) position = null;
+                if (position is not null) existing++;
+                if (!apply) continue;
+                if (position is null)
+                {
+                    var code = mapping?.Code ?? sub.LegacySubCode ?? "171";
+                    if (!chains.TryGetValue(code, out var chain)) chains[code] = chain = await hierarchy.EnsureLegacyChainAsync(asset, code, now, actor.By(), ct);
+                    position = NewPosition(asset.Id, chain, row.Component, row.Quantity, now, actor.By());
+                    position.SemanticKey = mapping?.Key is { } approvedKey && !old.ContainsKey(approvedKey) ? approvedKey : position.SemanticKey;
+                    db.PartPositions.Add(position);
+                    kept.Add(position.Id);
+                }
+                position.ComponentSubAssemblyId = sub.Id;
+                position.ComponentIdentity = identity;
+                position.ComponentQuantity = row.Quantity;
+                position.ComponentSpecification = row.Specification;
+                position.ComponentLifeMonths = row.Life;
+                position.ComponentWorkbookDueOn = row.DueOn;
+                position.ComponentWorkbookReplacedOn = row.ReplacedOn;
+                position.ComponentWorkbookRow = row.Row;
+                position.ComponentAnchorKey = mapping?.AnchorKey;
+                position.DisplayName = ComponentHierarchy.Clean(row.Component);
+                position.State = PositionStates.Active;
+                position.ConfirmedUtc ??= now;
+                position.IsMajorSparePart = true;
+                var condition = current.GetValueOrDefault(position.Id);
+                if (await PreserveAsync(position, condition, asset, row)) continue;
+                if (condition is null)
+                {
+                    condition = new SparePartCondition { PartPositionId = position.Id, EquipmentId = asset.Id };
+                    db.SparePartConditions.Add(condition);
+                }
+                condition.Condition = row.ReplacedOn.HasValue ? "replaced" : null;
+                condition.ReplacedOn = row.ReplacedOn;
+                condition.Brand = row.Brand;
+                condition.Remarks = row.Remark;
+                condition.UpdatedUtc = now;
+                condition.UpdatedByProfileId = actor.By();
+                condition.LastSource = SourceKind;
+                condition.LastJobId = null;
+                condition.LastReplacementLineId = null;
+                condition.CurrentInstallationId = null;
+                condition.ItemDescription = null;
+                condition.ModelOrPartNumber = null;
+                condition.SerialNumber = null;
+                condition.ReplacedPartial = false;
+                if (row.ReplacedOn.HasValue)
+                {
+                    condition.Revision++;
+                    db.SparePartConditionHistory.Add(new SparePartConditionHistory { Id = Guid.CreateVersion7(), PartPositionId = position.Id, EquipmentId = asset.Id,
+                        Revision = condition.Revision, Source = SourceKind, OccurredUtc = now, ActorProfileId = actor.By(), AfterJson = Json.Serialize(InstallationEngine.Snapshot(condition, row.Life)) });
+                }
+            }
+            var retired = old.Values.Where(p => p.ComponentSubAssemblyId is null && !kept.Contains(p.Id) && p.State != PositionStates.Deactivated).ToList();
+            if (apply)
+                foreach (var position in retired)
+                {
+                    position.State = PositionStates.Deactivated;
+                    position.ConfirmedUtc ??= now;
+                }
+            report.Add(new QcPartImportEquipment(rows.Key, rows.Count(), existing, rows.Count() - existing, retired.Count));
+        }
+        var changed = apply && (db.ChangeTracker.HasChanges() || voidedDemoEvents > 0);
+        var result = new QcPartImportReport(QcPartWorkbook.FileName, source.Sha256, !apply ? "preview" : changed ? "imported" : "unchanged", report, missing, dated, preserved);
+        if (changed)
+        {
+            var batch = new ReferenceImportBatch { Id = Guid.CreateVersion7(), Kind = SourceKind, SourceName = QcPartWorkbook.FileName, SourceSha256 = source.Sha256,
+                StartedUtc = now, CompletedUtc = clock.UtcNow, Outcome = "applied", ReportJson = Json.Serialize(result), RunBy = actor?.ProfileId.ToString() ?? "AdminCli" };
+            db.ReferenceImportBatches.Add(batch);
+            AuditLog.Add(db, actor, now, "import.qcParts", nameof(ReferenceImportBatch), batch.Id.ToString(), after: result);
+            await db.SaveChangesAsync(ct);
+        }
+        return result;
+
+        async Task<bool> PreserveAsync(PartPosition part, SparePartCondition? condition, Equipment asset, QcWorkbookRow sourceRow)
+        {
+            var fixture = asset.DataOrigin == DataOrigins.DevelopmentFixture;
+            bool DemoActor(Guid? profileId) => fixture && profileId is { } id && demoProfiles.Contains(id);
+            var entries = history[part.Id].Where(h => h.JobId is not null || h.ReplacementLineId is not null || !DemoActor(h.ActorProfileId))
+                .OrderBy(h => h.Revision).ToList();
+            var physical = events[part.Id].ToList();
+            var keptPhysical = physical.Any(e => e.ReplacementLineId is not null || !DemoActor(e.RecordedByProfileId));
+            if (!keptPhysical && entries.Count == 0)
+            {
+                // Old fixture seeds recorded standalone demo installations before the workbook existed.
+                // Clear only fixture-only chains. A retained job may refer to a demo item it removed.
+                foreach (var demoEvent in physical.AsEnumerable().Reverse())
+                    await engine.VoidAsync(demoEvent, false, null, actor ?? Actors.System(SourceKind), now, "Superseded QC spare fixture", ct);
+                voidedDemoEvents += physical.Count;
+                if (condition is null || condition.LastSource == SourceKind || DemoActor(condition.UpdatedByProfileId)
+                    || (condition.Revision == 0 && condition.Condition is null && condition.Brand is null && condition.Remarks is null))
+                    return false;
+            }
+
+            preserved++;
+            if (!keptPhysical) return true;
+            var wasWorkbook = condition?.LastSource == SourceKind;
+            var rebuild = condition is null || wasWorkbook
+                || condition.LastSource == "designation" && condition.CurrentInstallationId is null;
+            if (condition is null)
+            {
+                condition = new SparePartCondition { PartPositionId = part.Id, EquipmentId = part.EquipmentId };
+                db.SparePartConditions.Add(condition);
+            }
+
+            var before = wasWorkbook ? InstallationEngine.Snapshot(condition, sourceRow.Life) : null;
+            var previousRevision = condition.Revision;
+            foreach (var evt in physical.Where(e => e.ReplacementLineId is not null && !entries.Any(h => h.InstallationEventId == e.Id || h.ReplacementLineId == e.ReplacementLineId)))
+            {
+                var line = await db.ReplacementLines.AsNoTracking().SingleAsync(l => l.Id == evt.ReplacementLineId, ct);
+                var item = await db.Installations.AsNoTracking().SingleAsync(i => i.Id == evt.InstalledInstallationId, ct);
+                var snapshot = new SparePartCondition { Condition = "replaced", ReplacedOn = evt.BusinessDate,
+                    ReplacedPartial = line.Mode == InstallationEngine.Partial, CurrentInstallationId = item.Id, Brand = item.Manufacturer,
+                    ItemDescription = item.ItemDescription, ModelOrPartNumber = item.ModelOrPartNumber, SerialNumber = item.SerialNumber, Remarks = line.ConditionRemarks };
+                var entry = new SparePartConditionHistory { Id = Guid.CreateVersion7(), PartPositionId = part.Id, EquipmentId = part.EquipmentId,
+                    Revision = ++condition.Revision, Source = "jobCompletion", JobId = line.JobId, ReplacementLineId = line.Id, InstallationEventId = evt.Id,
+                    OccurredUtc = evt.RecordedUtc, ActorProfileId = evt.RecordedByProfileId,
+                    AfterJson = Json.Serialize(InstallationEngine.Snapshot(snapshot, sourceRow.Life)) };
+                db.SparePartConditionHistory.Add(entry);
+                entries.Add(entry);
+            }
+
+            if (rebuild)
+            {
+                await engine.DeriveAsync(condition, part, ct);
+                var latest = entries.LastOrDefault();
+                condition.LastSource = latest?.Source ?? "installationImport";
+                condition.LastJobId = entries.LastOrDefault(h => h.JobId.HasValue)?.JobId;
+                condition.LastReplacementLineId = entries.LastOrDefault(h => h.ReplacementLineId.HasValue)?.ReplacementLineId;
+                condition.UpdatedByProfileId = latest?.ActorProfileId ?? physical[^1].RecordedByProfileId;
+                condition.UpdatedUtc = latest?.OccurredUtc ?? physical[^1].RecordedUtc;
+                using var snapshot = latest?.AfterJson is { } json ? JsonDocument.Parse(json) : null;
+                condition.Remarks = snapshot?.RootElement.TryGetProperty("remarks", out var remarks) == true ? remarks.GetString() : null;
+                if (wasWorkbook && condition.Revision == previousRevision)
+                    await engine.AppendHistoryAsync(condition, part, "qcWorkbookRepair", before, actor ?? Actors.System(SourceKind), now,
+                        latest?.JobId, latest?.ReplacementLineId, latest?.InstallationEventId, null, "Restored the retained installation after workbook import.", ct);
+            }
+            return true;
+        }
+    }
+
+    internal static PartPosition NewPosition(Guid asset, (Guid Main, Guid Sub) chain, string name, decimal? quantity, DateTime now, Guid? actor) => new()
+    {
+        Id = Guid.CreateVersion7(), EquipmentId = asset, MainInstanceId = chain.Main, SubInstanceId = chain.Sub,
+        SemanticKey = $"major-component.{Guid.CreateVersion7():N}", DisplayName = ComponentHierarchy.Clean(name), State = PositionStates.Active,
+        ConfirmedUtc = now, ConfirmedByProfileId = actor, CreatedUtc = now, CreatedByProfileId = actor, IsMajorSparePart = true,
+        PositionKind = quantity is null or 1 ? PositionKinds.Serialized : PositionKinds.QuantityLot, NominalQuantity = quantity,
+    };
+}

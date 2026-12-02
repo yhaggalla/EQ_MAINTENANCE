@@ -39,6 +39,7 @@ public sealed partial class EqDbContext
     public DbSet<JobCorrection> JobCorrections => Set<JobCorrection>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<SparePartCondition> SparePartConditions => Set<SparePartCondition>();
+    public DbSet<ComponentGroup> ComponentGroups => Set<ComponentGroup>();
     public DbSet<SparePartConditionHistory> SparePartConditionHistory => Set<SparePartConditionHistory>();
     public DbSet<ParameterDefinition> ParameterDefinitions => Set<ParameterDefinition>();
     public DbSet<ParameterObservation> ParameterObservations => Set<ParameterObservation>();
@@ -314,6 +315,21 @@ public sealed partial class EqDbContext
             Actors(e, x => x.CreatedByProfileId);
         });
 
+        b.Entity<ComponentGroup>(e =>
+        {
+            e.ToTable("ComponentGroup", t => t.HasCheckConstraint("CK_ComponentGroup_Level",
+                "([Level] = 1 AND [ParentId] IS NULL) OR ([Level] IN (2, 3) AND [ParentId] IS NOT NULL)"));
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            e.Property(x => x.NormalizedName).HasMaxLength(200).IsRequired();
+            e.Property(x => x.LegacySubCode).HasMaxLength(3).IsUnicode(false);
+            e.Property(x => x.AnchorKey).HasMaxLength(128).IsUnicode(false);
+            e.Property(x => x.RowVersion).IsRowVersion();
+            e.HasIndex(x => new { x.EquipmentTypeId, x.Level, x.ParentId, x.NormalizedName }).IsUnique().HasFilter(null);
+            e.HasOne<EquipmentType>().WithMany().HasForeignKey(x => x.EquipmentTypeId).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne<ComponentGroup>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.NoAction);
+        });
+
         b.Entity<PartPosition>(e =>
         {
             e.ToTable("PartPosition", t =>
@@ -322,7 +338,7 @@ public sealed partial class EqDbContext
                 t.HasCheckConstraint("CK_PartPosition_Kind", $"[PositionKind] IN {In([.. PositionKinds.All])}");
                 t.HasCheckConstraint("CK_PartPosition_NotContainer", "[SemanticKey] NOT LIKE 'container.%'");
                 t.HasCheckConstraint("CK_PartPosition_Serialized", "[PositionKind] <> 'serialized' OR ([Uom] = 'ea' AND ([NominalQuantity] IS NULL OR [NominalQuantity] = 1))");
-                t.HasCheckConstraint("CK_PartPosition_SparePart", "[IsMajorSparePart] = 0 OR [SparePartTypeId] IS NOT NULL");
+                t.HasCheckConstraint("CK_PartPosition_SparePart", "[IsMajorSparePart] = 0 OR [SparePartTypeId] IS NOT NULL OR [ComponentSubAssemblyId] IS NOT NULL");
                 t.HasCheckConstraint("CK_PartPosition_Life", "[ExpectedLifeMonthsOverride] IS NULL OR [ExpectedLifeMonthsOverride] BETWEEN 1 AND 600");
                 t.HasCheckConstraint("CK_PartPosition_Confirmed", "[State] = 'draft' OR [ConfirmedUtc] IS NOT NULL");
             });
@@ -337,6 +353,13 @@ public sealed partial class EqDbContext
             e.Property(x => x.Category).HasMaxLength(32).IsUnicode(false);
             e.Property(x => x.Uom).HasMaxLength(16).IsRequired();
             e.Property(x => x.NominalQuantity).HasPrecision(12, 3);
+            e.Property(x => x.ComponentQuantity).HasPrecision(12, 3);
+            e.Property(x => x.ComponentLifeMonths).HasPrecision(8, 3);
+            e.Property(x => x.ComponentSpecification).HasMaxLength(2000);
+            e.Property(x => x.ComponentIdentity).HasMaxLength(64).IsUnicode(false);
+            e.Property(x => x.ComponentAnchorKey).HasMaxLength(128).IsUnicode(false);
+            e.HasIndex(x => new { x.EquipmentId, x.ComponentSubAssemblyId, x.ComponentIdentity }).IsUnique();
+            e.HasOne<ComponentGroup>().WithMany().HasForeignKey(x => x.ComponentSubAssemblyId).OnDelete(DeleteBehavior.NoAction);
             e.Property(x => x.State).HasMaxLength(16).IsUnicode(false).IsRequired();
             e.Property(x => x.SourceReferencesJson).HasMaxLength(4000).IsRequired();
             Utc(e, x => x.ConfirmedUtc, x => x.CreatedUtc);
@@ -839,7 +862,7 @@ public sealed partial class EqDbContext
         {
             e.ToTable("ReferenceImportBatch", t =>
             {
-                t.HasCheckConstraint("CK_ImportBatch_Kind", $"[Kind] IN {In("mechanisms", "equipmentTypes", "parameters", "sceneVersion", "fixtures", "drawings")}");
+                t.HasCheckConstraint("CK_ImportBatch_Kind", $"[Kind] IN {In("mechanisms", "equipmentTypes", "parameters", "sceneVersion", "fixtures", "drawings", "qcWorkbook")}");
                 t.HasCheckConstraint("CK_ImportBatch_Outcome", $"[Outcome] IN {In("applied", "conflicts", "noChange", "refused")}");
             });
             e.HasKey(x => x.Id);

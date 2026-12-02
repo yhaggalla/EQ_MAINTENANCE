@@ -73,6 +73,15 @@ function client(routes: Record<string, unknown>, command = vi.fn(async () => ({}
   };
 }
 
+const componentGroups = [
+  { id: 'mg1', name: 'Hoist', parentId: null, level: 1 },
+  { id: 'ag1', name: 'Drive', parentId: 'mg1', level: 2 },
+  { id: 'sg1', name: 'Motor', parentId: 'ag1', level: 3 },
+  { id: 'sg2', name: 'Brake', parentId: 'ag1', level: 3 },
+  { id: 'mg2', name: 'Trolley', parentId: null, level: 1 },
+  { id: 'ag2', name: 'Travel', parentId: 'mg2', level: 2 },
+];
+
 describe('EQ Jobs: Spare parts condition', () => {
   it.each([['main=m1', ['Motor A', 'Motor B']], ['sub=s1', ['Motor A']], ['part=p1', ['Motor A']]])('narrows the equipment register by %s without changing the server filter', async (scope, expected) => {
     const entries = [['p1', 'Motor A'], ['p2', 'Motor B'], ['p3', 'Brake C']].map(([id, displayName]) => row({ position: { ...row({}).position, id, displayName } }));
@@ -90,93 +99,89 @@ describe('EQ Jobs: Spare parts condition', () => {
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Export' }).disabled).toBe(true);
   });
 
-  it.each([
-    { scope: '&main=m1', main: 'm1', sub: '', part: '', options: ['p1', 'p2'] },
-    { scope: '&sub=s1', main: 'm1', sub: 's1', part: '', options: ['p1'] },
-    { scope: '&part=p1', main: 'm1', sub: 's1', part: 'p1', options: ['p1'] },
-    { scope: '&part=registered', main: 'm1', sub: 's1', part: 'registered', options: ['p1'] },
-    { scope: '', main: '', sub: '', part: '', options: ['p1', 'p2', 'p3'] },
-  ])('prefills editable spare part fields for equipment=e1$scope', async ({ scope, main, sub, part, options }) => {
-    const position = (id: string, isMajorSparePart = false) => ({ id, displayName: id, isMajorSparePart });
+  it.each(['&main=m1', '&sub=s1', '&part=p1', '&part=registered', '', '&group=sg1'])('preselects the asset and constrains all three hierarchy levels for equipment=e1%s', async (scope) => {
     mount(`/eq/jobs/spare-parts?equipment=e1${scope}`, client({
       '/spare-parts': { rows: [], dueSoonDays: 90, businessDate: '2026-11-22' },
+      '/equipment/e1/component-groups': { groups: componentGroups },
       '/equipment': { items: [row({}).equipment] },
-      '/spare-part-types': [],
-      '/catalog/selectable': { equipmentId: 'e1', mains: [
-        { instanceId: 'm1', code: '01', name: 'Hoist', subs: [
-          { instanceId: 's1', code: '011', name: 'Drive', positions: [position('p1'), position('registered', true)] },
-          { instanceId: 's2', code: '012', name: 'Brake', positions: [position('p2')] },
-        ] },
-        { instanceId: 'm2', code: '02', name: 'Trolley', subs: [{ instanceId: 's3', code: '021', name: 'Drive', positions: [position('p3')] }] },
-      ] },
+      '/catalog/selectable': { equipmentId: 'e1', mains: [] },
     }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Add spare part' }));
-    const dialog = within(await screen.findByRole('dialog', { name: 'Add spare part - QC01' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add major component' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Add major component - QC01' }));
     const equipment = dialog.getByLabelText<HTMLSelectElement>('Equipment');
-    const positionField = dialog.getByRole<HTMLInputElement>('combobox', { name: 'Main-part position' });
-    const positionOptions = () => within(dialog.getByRole('listbox', { name: 'Main-part position' })).getAllByRole('option').filter(option => option.getAttribute('aria-disabled') !== 'true' && option.textContent?.includes(' · ')).map(option => option.textContent?.split(' · ').at(-1));
+    const mechanism = dialog.getByLabelText<HTMLSelectElement>('Mechanism');
+    const assembly = dialog.getByLabelText<HTMLSelectElement>('Major Assembly');
+    const sub = dialog.getByLabelText<HTMLSelectElement>('Sub Assembly');
     expect(equipment.value).toBe('e1');
-    fireEvent.click(positionField);
-    await waitFor(() => expect(positionOptions()).toEqual(options));
-    fireEvent.keyDown(positionField, { key: 'Escape' });
-    if (part) expect(positionField.value).toContain(part);
-    else expect(positionField.value).toBe('');
-    if (!scope) {
-      expect(dialog.queryByLabelText('Main mechanism')).toBeNull();
-      expect(dialog.queryByLabelText('Submechanism')).toBeNull();
-      return;
-    }
-    const mainField = dialog.getByLabelText<HTMLSelectElement>('Main mechanism');
-    const subField = dialog.getByLabelText<HTMLSelectElement>('Submechanism');
-    expect(mainField.value).toBe(main);
-    expect(subField.value).toBe(sub);
-    if (part === 'registered') {
-      fireEvent.click(dialog.getByRole('radio', { name: /^Original/ }));
-      expect(dialog.getByRole<HTMLButtonElement>('button', { name: 'Add spare part' }).disabled).toBe(true);
-    }
-    fireEvent.change(subField, { target: { value: 's2' } });
-    expect(positionField.value).toBe('');
-    fireEvent.click(positionField);
-    expect(positionOptions()).toEqual(['p2']);
-    fireEvent.keyDown(positionField, { key: 'Escape' });
-    fireEvent.change(mainField, { target: { value: 'm2' } });
-    expect(subField.value).toBe('');
-    fireEvent.click(positionField);
-    expect(positionOptions()).toEqual(['p3']);
-    fireEvent.click(dialog.getByRole('option', { name: /p3$/ }));
-    expect(positionField.value).toMatch(/p3$/);
+    expect(assembly.disabled).toBe(true);
+    expect(sub.disabled).toBe(true);
+    await dialog.findByRole('option', { name: 'Hoist' });
+    fireEvent.change(mechanism, { target: { value: 'mg1' } });
+    expect([...assembly.options].slice(1).map(option => option.text)).toEqual(['Drive']);
+    fireEvent.change(assembly, { target: { value: 'ag1' } });
+    expect([...sub.options].slice(1).map(option => option.text)).toEqual(['Motor', 'Brake']);
+    fireEvent.change(sub, { target: { value: 'sg2' } });
+    fireEvent.change(mechanism, { target: { value: 'mg2' } });
+    expect(assembly.value).toBe('');
+    expect(sub.value).toBe('');
+    expect(sub.disabled).toBe(true);
+    expect([...assembly.options].slice(1).map(option => option.text)).toEqual(['Travel']);
+    expect(dialog.getByRole<HTMLButtonElement>('button', { name: 'Add major component' }).disabled).toBe(true);
   });
 
-  it('requires an installed-item description and maps rejected spare-add fields to readable messages', async () => {
-    const command = vi.fn(async () => ({})).mockRejectedValueOnce(new ApiError(422, 'validation_failed', 'One or more fields are invalid.', null, { serialNumber: ['Serial number is invalid.'] }));
+  it('requires a component and replacement date, sends quantity and life, and displays the validation error', async () => {
+    const command = vi.fn(async () => ({})).mockRejectedValueOnce(new ApiError(422, 'validation_failed', 'One or more fields are invalid.', null, { name: ['Component name is already in use.'] }));
     const work = client({
       '/spare-parts': { rows: [], dueSoonDays: 90, businessDate: '2026-11-22' },
+      '/equipment/e1/component-groups': { groups: componentGroups },
       '/equipment': { items: [row({}).equipment] },
-      '/spare-part-types': [{ id: 't1', active: true, name: 'Trolley wheel' }],
-      '/catalog/selectable': { equipmentId: 'e1', mains: [{ instanceId: 'm1', code: '02', subs: [{ instanceId: 's1', code: '021', positions: [{ id: 'p1', displayName: 'Trolley main hoist sheaves, side A' }] }] }] },
     }, command);
     mount('/eq/jobs/spare-parts?equipment=e1&part=p1', work);
-    fireEvent.click(await screen.findByRole('button', { name: 'Add spare part' }));
-    const dialog = within(await screen.findByRole('dialog', { name: 'Add spare part - QC01' }));
-    const type = dialog.getByRole('combobox', { name: /^Spare-part type/ });
-    fireEvent.change(type, { target: { value: 'trolley wheel' } });
-    await dialog.findByRole('option', { name: /^Trolley wheel/ });
-    fireEvent.keyDown(type, { key: 'Enter' });
-    fireEvent.click(dialog.getByRole('radio', { name: 'Replaced' }));
-    fireEvent.change(dialog.getByLabelText(/^Fitted \/ replaced date/), { target: { value: '2026-07-29' } });
-    fireEvent.change(dialog.getByLabelText(/^Expected life/), { target: { value: '2' } });
-    for (const label of ['Brand', 'Model / part number (optional)', 'Serial number (optional)', 'Remarks']) {
-      fireEvent.change(dialog.getByLabelText(label), { target: { value: 'Synthetic value' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Add major component' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Add major component - QC01' }));
+    await dialog.findByRole('option', { name: 'Hoist' });
+    for (const [field, value] of [['Mechanism', 'mg1'], ['Major Assembly', 'ag1'], ['Sub Assembly', 'sg1'], ['Condition', 'replaced'],
+      ['Qty', '2'], ['Expected life (months)', '59.6'], ['Type / Spec', 'ABC-123'], ['Brand', 'ZPMC'], ['Remarks', 'Fit checked']] as const) {
+      fireEvent.change(dialog.getByLabelText(field), { target: { value } });
     }
-    const add = dialog.getByRole<HTMLButtonElement>('button', { name: 'Add spare part' });
-    await waitFor(() => expect(add.disabled).toBe(false));
+    const add = dialog.getByRole<HTMLButtonElement>('button', { name: 'Add major component' });
+    expect(add.disabled).toBe(true);
+    fireEvent.change(dialog.getByLabelText('Major Component'), { target: { value: 'Sheave set' } });
+    expect(add.disabled).toBe(true);
+    fireEvent.change(dialog.getByLabelText('Replacement date'), { target: { value: '2026-07-29' } });
+    expect(add.disabled).toBe(false);
     fireEvent.click(add);
-    expect(dialog.getByText('Describe the installed item.')).toBeTruthy();
-    expect(command).not.toHaveBeenCalled();
-    fireEvent.change(dialog.getByLabelText(/^Item description/), { target: { value: ' Sheave set ' } });
-    fireEvent.click(add);
-    await dialog.findByText('Serial number: Serial number is invalid.');
-    expect(command).toHaveBeenCalledWith('POST', '/equipment/e1/spare-parts', expect.objectContaining({ positionId: 'p1', sparePartTypeId: 't1', condition: 'replaced', expectedLifeMonthsOverride: 2, replacedOn: '2026-07-29', itemDescription: 'Sheave set' }));
+    await dialog.findByText(/Component name is already in use/);
+    expect(command).toHaveBeenCalledWith('POST', '/equipment/e1/spare-parts', {
+      subAssemblyId: 'sg1', name: 'Sheave set', quantity: 2, specification: 'ABC-123', brand: 'ZPMC', expectedLifeMonths: 59.6,
+      condition: 'replaced', replacedOn: '2026-07-29', remarks: 'Fit checked',
+    });
+  });
+
+  it('registers the existing RTG position ID and excludes workbook assets from the picker', async () => {
+    const command = vi.fn(async () => ({}));
+    const rtg = { ...row({}).equipment, id: 'rtg', code: 'RTG01', type: 'RTG' };
+    const boundPosition = { id: 'bound', displayName: 'Existing RTG motor', isMajorSparePart: false };
+    mount('/eq/jobs/spare-parts?equipment=rtg&part=bound', client({
+      '/spare-parts': { rows: [], dueSoonDays: 90, businessDate: '2026-11-22' },
+      '/equipment': { items: [row({}).equipment, rtg] },
+      '/catalog/selectable': { equipmentId: rtg.id, mains: [{ instanceId: 'm1', code: '09', name: 'Engine',
+        subs: [{ instanceId: 's1', code: '091', name: 'Engine', positions: [boundPosition] }] }] },
+      '/spare-part-types': [{ id: 't1', name: 'Motor', active: true, defaultExpectedLifeMonths: 120 }],
+    }, command));
+    expect(await screen.findByRole('button', { name: 'Add major component' })).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Register existing position' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Register existing position - RTG01' }));
+    expect(dialog.queryByRole('option', { name: 'QC01' })).toBeNull();
+    await waitFor(() => expect(dialog.getByLabelText<HTMLInputElement>('Main-part position').value).toContain(boundPosition.displayName));
+    fireEvent.click(dialog.getByRole('combobox', { name: 'Spare-part type *' }));
+    fireEvent.click(await dialog.findByRole('option', { name: 'Motor (120 months)' }));
+    fireEvent.click(dialog.getByRole('radio', { name: 'Original (installation date unknown)' }));
+    fireEvent.change(dialog.getByLabelText(/^Item description/), { target: { value: 'Fitted motor' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Register position' }));
+    await waitFor(() => expect(command).toHaveBeenCalledWith('POST', '/equipment/rtg/spare-parts', expect.objectContaining({
+      positionId: boundPosition.id, sparePartTypeId: 't1', condition: 'original', itemDescription: 'Fitted motor',
+    })));
   });
 
   it('filters all five flag choices beside search with stable priority order and scoped counts', async () => {
@@ -241,14 +246,14 @@ describe('EQ Jobs: Spare parts condition', () => {
     expect(within(table).getByTitle('No prediction (commissioning date unknown)')).toBeTruthy(); // U1 compact register: the reason is the cell tooltip, the cell shows a dash
     expect(within(table).getByText('Overdue')).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Update condition' })).toHaveLength(2);
-    expect(screen.getByRole('button', { name: 'Add spare part' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add major component' })).toBeTruthy();
     cleanup();
     mount('/eq/jobs/spare-parts', client({ '/spare-parts': data, '/equipment/e1/positions/p1/spare-part/history': {
       history: [{ id: 'h1', revision: 1, source: 'registerAdd', occurredUtc: '2026-11-22T04:00:00Z', actor, after: { itemDescription: 'Fitted hoist motor' } }],
     }, '/equipment': { items: [] } }), session('eq-maintenance:management', MANAGEMENT));
     await screen.findByTestId('spare-parts-table');
     expect(screen.queryByRole('button', { name: 'Update condition' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Add spare part' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add major component' })).toBeNull();
     expect(screen.getAllByRole('button', { name: 'History' })).toHaveLength(2);
     const partRow = screen.getByText('Hoist motor A').closest('tr')!;
     fireEvent.click(within(partRow).getByRole('button', { name: 'History' }));
@@ -260,6 +265,16 @@ describe('EQ Jobs: Spare parts condition', () => {
 });
 
 describe('EQ Jobs: Special/Projects', () => {
+  it('opens a job with a retired target and keeps its scoped history available', async () => {
+    mount('/eq/jobs/special/j1', client({ '/jobs/j1': job({
+      target: { level: 'part', mainInstanceId: 'm1', subInstanceId: 's1', partPositionId: 'p1', partState: 'deactivated',
+        breadcrumb: [{ level: 'equipment', id: 'e1', code: 'QC01', name: 'QC01' }, { level: 'part', id: 'p1', code: null, name: 'Old motor' }] },
+    }) }));
+    expect(await screen.findByText('Retired part · Read-only')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Scoped history' }).getAttribute('href')).toContain('p1');
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Complete...' }).disabled).toBe(true);
+  });
+
   it('lists Pending, Current and Completed columns and keeps cancelled jobs out unless Include cancelled', async () => {
     const items = [job({}), job({ id: 'j2', number: 'EQJ-2026-000002', workStatus: 'current' }), job({ id: 'j3', number: 'EQJ-2026-000003', workStatus: 'completed', completedOn: '2026-11-20' }), job({ id: 'j4', number: 'EQJ-2026-000004', isCancelled: true })];
     const work = client({ '/jobs/board-counts': { pending: 1, current: 1, completed: 1, cancelled: 1 }, '/jobs': { items, total: 4 }, '/equipment': { items: [] } });

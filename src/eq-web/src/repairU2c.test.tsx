@@ -337,7 +337,7 @@ describe('Admin as in U1 (F6)', () => {
     }, command);
     mount('/admin/eq/equipment', session(['eq-maintenance:admin'], ADMIN), undefined, admin);
     const nav = await screen.findByRole('navigation', { name: 'Admin sections' });
-    expect([...nav.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['Equipment', 'Models and applicability', 'Mechanism catalogue', 'Main-part positions', 'Specifications', 'Model bindings', 'Spare parts', 'Master job list', 'Import preview', 'Lists and settings', 'Access matrix']);
+    expect([...nav.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['Equipment', 'Component hierarchy', 'Models and applicability', 'Mechanism catalogue', 'Main-part positions', 'Specifications', 'Model bindings', 'Spare parts', 'Master job list', 'Import preview', 'Lists and settings', 'Access matrix']);
     const table = await screen.findByTestId('equipment-table');
     expect([...table.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Code', 'Type', 'Model association', 'Status', 'Lifecycle', 'Open jobs', 'Actions']);
     expect([...table.querySelectorAll('tbody tr')].map((r) => r.getAttribute('data-equipment'))).toEqual(['QC01', 'QC20', 'QC99']); // U1 order: type, then code

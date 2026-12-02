@@ -1644,3 +1644,37 @@ Check: a static render with the real stylesheet and assets: at 1100x560 the bann
 | D-453 | **U2-C38:** the Mechanisms tree no longer shows the "· Workbook reference" tag after items with no part record. Screen readers get "no record yet" in the item name, and the right card's eyebrow for such an item reads "Listed item". Clicking still frames the anchor (U2-C34). | The developer wording was unclear to users. `fleet/WorkbookTree.tsx`, `fleet/EquipmentPage.tsx`, `qc/rtgView.test.tsx`. |
 
 Lane A (D-418). Runner (D-443): inline. Checks: vitest 248/248, typecheck, lint; isolated Chrome QC01 tree shows no tag. [QC01 tree at 1440 px](evidence/Repair-U2q/screens/qc01-tree-no-tag-1440.png).
+
+### 2026-12-01 QC part register from the final Excel list (U2-C39..C44, user decisions)
+
+Source: `outputs/QC Selected Part List - All QCs 27_11_2026 - final.xlsx`, made from the user's `... 27_11_2026.xlsx` by removing the 11 "Other > Oil Replacement" rows per crane and placing the two SCR gearbox bearings under Mechanism "Trolley" (user: "remove all oil replacement items and update final excel"). It has **341 Major Components per QC**, the same structure for QC01-QC14, with crane-specific Last Replacement / Brand / Remark / Next Due values. Status date 1 Dec 2026.
+
+- **U2-C39:** for QC, the Mechanisms tree, the right card (Spare part status, Projects/Special, Technical) and EQ Jobs use only these 341 Major Components per crane (Mechanism > Major Assembly > Sub Assembly > Major Component). Left and right are identical. All other QC tree items and register positions are removed from the QC views. The "Excel items only" filter is no longer needed.
+- **U2-C40:** in EQ Jobs, a Major Component can be added by choosing asset, Mechanism, Major Assembly and Sub Assembly.
+- **U2-C41:** Admin adds and edits assets, Mechanisms, Major Assemblies and Sub Assemblies. The structure is **shared per asset type** (user choice): one QC structure for all 14 QCs.
+- **U2-C42:** no dummy spare history. The QC spare demo records and history are replaced by the Excel. Each row's Last Replacement, Current Component Brand and Remark become that part's only history and current record. Rows without a date are "Condition not recorded". Average Lifetime (months) is the part's expected life, and the app's next due (last replacement + life) matches the Excel's Next Due. Rows without lifetime show "Expected life not set". The demo special jobs stay (user choice: "Remove spare demo only"). Qty above 1 is one part with a quantity (user choice).
+- **U2-C43:** the Technical tab shows the Excel's Type / Spec, Qty and Brand for the selected Major Component. The drawing links are kept, and existing technical data is checked against the Excel.
+- **U2-C44:** other asset types (RTG, ES, ...) use the same four-level method. They keep their current parts until their own Excel is supplied.
+- The Data Accuracy, Manual Check Needed, How derived, Spec / Brand Source and Kept because columns are reference only and are not imported.
+- 3D: the Major Components that match an existing workbook item keep its approved 3D anchor. New ones use their Sub Assembly's anchor until adjusted.
+
+Lane B (schema, import, Admin and Jobs). Runner (D-443): Codex CLI builder at xhigh (hard multi-part change), then a focused Claude review. These user decisions supersede conflicting earlier register/tree rules (D-345, D-409 workbook projection) for QC.
+
+### 2026-12-01 Repair-U2r implementation
+
+- **D-454 (U2-C39/C41/C44):** `MajorComponentRegister` adds type-shared, versioned hierarchy groups and per-asset component facts on stable part-position IDs. Existing work, evidence, model bindings and histories keep their foreign keys. Unmatched QC positions are retired, not deleted. Other types retain their positions and use a compatibility mapping from the existing mechanism definitions. See `ComponentHierarchy.cs`, `FleetRead.cs` and `ComponentHierarchyPage.tsx`.
+- **D-455 (U2-C42):** `QcPartImporter.cs` applies the approved embedded workbook, reuses normalized matches, preserves real current records on upgrade, and excludes superseded demo-only QC history from the workbook register without deleting history. Workbook baseline due dates are retained exactly; blank Qty, dates and lifetime are not manufactured. Preview, confirm and repeated import use the existing permission, audit and idempotency pipeline. Fresh `seed-demo` loads the workbook and retains special jobs.
+- **D-456 (U2-C40/C43):** `WorkbookTree.tsx`, `CurrentPanel.tsx`, `SparePartsPart.tsx` and `AddMajorComponent.tsx` use the shared register. Technical shows Type / Spec, Qty and Brand plus existing drawings. `workbookScene.ts` uses the approved part anchor or subgroup anchor; model files are unchanged. U2 remains unapproved; focused independent review and the U2 repeat are separate gates.
+
+### 2026-12-02 Repair-U2r2 review fixes
+
+- **D-457 (H1):** QC import preserves job-linked installations and history regardless of the fixture actor. Re-import repairs a stale current row. It supersedes standalone QC spare fixture data. See `QcPartImporter.cs` and `SparePartRegister.cs`.
+- **D-458 (M2):** **Register existing position** restores the existing RTG/ES path and keeps 3D bindings. Admin sub assemblies inherit a catalogue sub code from their parent mapping or require an explicit selection. See `RegisterExistingPart.tsx` and `ComponentHierarchy.cs`.
+- **D-459 (L3/L4):** Register adds lock the asset and sub assembly. Duplicate-index conflicts return 409. Retired positions and hidden hierarchy groups have distinct messages with Admin links to reactivation.
+- **D-460 (L5):** Equipment, type, hierarchy and search filters run before register rows are built. Unfiltered Jobs reads show the first 1,000 matches with a filter prompt. Spreadsheet exports keep the existing export limit.
+- **D-461 (L6):** Infrastructure embeds `assets/reference/qc-selected-part-list-final-20261201.xlsx`. SHA-256 `9328a5b79171ce0a1df71c6975961ae408c6c1217a49d15c2b9b9549d8a633c5` matches the source workbook.
+- **D-462 (Q):** A job with a retired QC part still shows the target and scoped history. The target is read-only and stays outside the active QC register and tree. See `JobWork.Views.cs`, `FleetRead.cs` and `JobDetailPage.tsx`.
+
+Lane B, Codex CLI builder (gpt-6.2-sol / high). [Isolated verification](evidence/Repair-U2r/REPORT.md).
+
+Repair-U2r focused review (`docs/evidence/Repair-U2r/review-claude-20261202.md`): NEEDS FIXES. H1, M2, L3-L6 and Q were fixed by Repair-U2r2 (D-457..D-462). Re-check: PASS. Two Low items remain open: uncapped flag counts for the unfiltered Jobs register, and an asset-type lock for the first non-QC component adds.

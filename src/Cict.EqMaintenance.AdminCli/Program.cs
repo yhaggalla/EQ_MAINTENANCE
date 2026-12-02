@@ -44,6 +44,8 @@ if (command is "help" or "-h" or "--help")
           import-mechanisms        import documents/prompt-pack/reference/mechanisms-approved.json (checksum + invariant checks)
                                    [--resolve CODE=keep-admin|take-source ...] explicit decision for a reported conflict
           import-parameters        import the J526A drawing-family observations (major-parameters.json + assets/reference/*.json)
+          preview-qc-parts         preview the bundled approved QC01?QC14 parts workbook, no writes
+          import-qc-parts          apply the bundled approved QC01?QC14 parts workbook (disposable databases only)
           register-scene-version   register a generated scene version [--dir artifacts/models/cict-j526a-sts-scene/1]
           promote-scene-assets     copy a registered version's GLB + manifest into protected storage (checksums must match the
                                    registration) [--dir artifacts/models/cict-j526a-sts-scene/1] --storage-root ABSOLUTE_PATH
@@ -100,6 +102,16 @@ try
             await DisposableGuard.EnsureDisposableAsync(connection, cts.Token);
             await using var db = NewContext();
             Console.WriteLine(JsonSerializer.Serialize(await new ReferenceImporter(db, clock).ImportEquipmentTypesAsync(runBy, cts.Token), json));
+            break;
+        }
+        case "preview-qc-parts":
+        case "import-qc-parts":
+        {
+            await DisposableGuard.EnsureDisposableAsync(connection, cts.Token);
+            await using var db = NewContext();
+            var importer = new QcPartImporter(db, clock);
+            var report = command == "preview-qc-parts" ? await importer.PreviewAsync(cts.Token) : await importer.ImportAsync(cts.Token);
+            Console.WriteLine(JsonSerializer.Serialize(report, json));
             break;
         }
         case "import-mechanisms":

@@ -4,7 +4,9 @@ using Cict.EqMaintenance.Domain.Common;
 using Cict.EqMaintenance.Domain.Fleet;
 using Cict.EqMaintenance.Domain.Work;
 using Cict.EqMaintenance.Infrastructure.Admin;
+using Cict.EqMaintenance.Infrastructure.Imports;
 using Cict.EqMaintenance.Infrastructure.Persistence;
+using Cict.EqMaintenance.Infrastructure.ReadModels;
 using Microsoft.EntityFrameworkCore;
 
 namespace Cict.EqMaintenance.Infrastructure.Work;
@@ -16,20 +18,22 @@ namespace Cict.EqMaintenance.Infrastructure.Work;
 /// </summary>
 public sealed class SparePartRegister(EqDbContext db, IClock clock, InstallationEngine engine)
 {
-    public sealed record RowView(Guid PositionId, Guid EquipmentId, string? Flag, string? Condition, object View);
+    public sealed record RowView(Guid PositionId, Guid EquipmentId, string? Flag, string? Condition, object View, bool Available);
+    private const int UnfilteredLimit = 1000;
 
     public DateOnly Today => BusinessDate.Today(clock);
 
     private async Task<int> DueSoonDaysAsync(CancellationToken ct) =>
         await db.EqSettings.AsNoTracking().Where(s => s.Id == 1).Select(s => (int?)s.SparePartDueSoonDays).SingleOrDefaultAsync(ct) ?? EqSettings.DefaultSparePartDueSoonDays;
 
-    public static (DateOnly? Predicted, string? Why) Predict(string? condition, DateOnly? replacedOn, DateOnly? commissionedOn, int? life)
+    public static (DateOnly? Predicted, string? Why) Predict(string? condition, DateOnly? replacedOn, DateOnly? commissionedOn, decimal? life)
     {
         if (condition is null) return (null, "conditionNotRecorded");
         var baseDate = condition == "replaced" ? replacedOn : commissionedOn;
         if (baseDate is null) return (null, condition == "original" ? "commissioningDateUnknown" : "conditionNotRecorded");
         if (life is null) return (null, "expectedLifeNotSet");
-        return (baseDate.Value.AddMonths(life.Value), null); // calendar months, clamped to month end (DATA s1)
+        return (life == decimal.Truncate(life.Value) ? baseDate.Value.AddMonths((int)life.Value)
+            : baseDate.Value.AddDays((int)decimal.Round(life.Value * 365.25m / 12, MidpointRounding.AwayFromZero)), null);
     }
 
     public static string? Flag(DateOnly? predicted, DateOnly today, int dueSoonDays)
@@ -40,7 +44,7 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     }
 
     // ================================================================ reads
-    private async Task<List<RowView>> BuildAsync(List<PartPosition> positions, CancellationToken ct)
+    private async Task<List<RowView>> BuildAsync(List<PartPosition> positions, CancellationToken ct, Dictionary<Guid, Dictionary<Guid, ComponentGroup>>? byType = null)
     {
         if (positions.Count == 0) return [];
         var ids = positions.Select(p => p.Id).ToList();
@@ -48,6 +52,13 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         var rows = await db.SparePartConditions.AsNoTracking().Where(r => ids.Contains(r.PartPositionId)).ToDictionaryAsync(r => r.PartPositionId, ct);
         var equipment = await db.Equipment.AsNoTracking().Where(e => eqIds.Contains(e.Id)).ToDictionaryAsync(e => e.Id, ct);
         var types = await db.EquipmentTypes.AsNoTracking().ToDictionaryAsync(t => t.Id, t => t.Code, ct);
+        if (byType is null)
+        {
+            var hierarchy = new ComponentHierarchy(db, clock);
+            byType = new Dictionary<Guid, Dictionary<Guid, ComponentGroup>>();
+            foreach (var type in equipment.Values.Select(e => e.EquipmentTypeId).Distinct())
+                byType[type] = await hierarchy.GroupsAsync(type, types[type] == "QC", false, ct);
+        }
         var spareTypes = await db.SparePartTypes.AsNoTracking().ToDictionaryAsync(t => t.Id, ct);
         var subIds = positions.Select(p => p.SubInstanceId).ToList();
         var subs = await db.SubMechanismInstances.AsNoTracking().Where(s => subIds.Contains(s.Id)).ToDictionaryAsync(s => s.Id, ct);
@@ -62,23 +73,32 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
             var st = p.SparePartTypeId is { } t ? spareTypes.GetValueOrDefault(t) : null;
             var life = InstallationEngine.EffectiveLife(p, st);
             var (predicted, why) = Predict(r?.Condition, r?.ReplacedOn, e.CommissionedOn, life);
+            if (r?.Condition == "replaced" && r.ReplacedOn == p.ComponentWorkbookReplacedOn && p.ComponentWorkbookDueOn is { } approvedDue)
+                (predicted, why) = (approvedDue, null);
             var flag = Flag(predicted, today, dueSoon);
             var def = subDefs[subs[p.SubInstanceId].SubDefinitionId];
+            var groups = byType[e.EquipmentTypeId];
+            var qc = types[e.EquipmentTypeId] == "QC";
+            var group = ComponentHierarchy.ForPosition(p, qc ? null : def.Code, groups);
+            var path = ComponentHierarchy.Names(group, groups);
+            var available = p.State == PositionStates.Active && (group is null ? !qc || groups.Count == 0 : ComponentHierarchy.Active(group, groups));
             var view = new
             {
                 equipment = new { id = e.Id, code = e.Code, type = types[e.EquipmentTypeId], lifecycle = e.Lifecycle, commissionedOn = BusinessDate.Text(e.CommissionedOn) },
-                position = new { id = p.Id, semanticKey = p.SemanticKey, displayName = p.DisplayName, mainCode = def.Main!.Code, subCode = def.Code, kind = p.PositionKind, uom = p.Uom, state = p.State },
+                position = new { id = p.Id, semanticKey = p.SemanticKey, displayName = p.DisplayName, mainCode = def.Main!.Code, subCode = def.Code, kind = p.PositionKind, uom = p.Uom, state = p.State,
+                    mechanism = path.ElementAtOrDefault(0), majorAssembly = path.ElementAtOrDefault(1), subAssembly = path.ElementAtOrDefault(2), subAssemblyId = group?.Id,
+                    quantity = p.ComponentSubAssemblyId is not null ? p.ComponentQuantity : p.NominalQuantity, specification = p.ComponentSpecification },
                 sparePartType = st is null ? null : new { id = st.Id, code = st.Code, name = st.Name },
                 condition = r?.Condition, brand = r?.Brand, modelOrPartNumber = r?.ModelOrPartNumber, serialNumber = r?.SerialNumber, itemDescription = r?.ItemDescription,
                 replacedOn = BusinessDate.Text(r?.ReplacedOn), replacedPartial = r?.ReplacedPartial ?? false,
-                expectedLifeMonths = life, expectedLifeSource = p.ExpectedLifeMonthsOverride is not null ? "position" : st?.DefaultExpectedLifeMonths is not null ? "type" : null,
+                expectedLifeMonths = life, expectedLifeSource = life is null ? null : p.ComponentWorkbookRow is not null ? "workbook" : p.ComponentLifeMonths is not null || p.ExpectedLifeMonthsOverride is not null ? "position" : "type",
                 nextPredictedReplacement = BusinessDate.Text(predicted), predictionUnavailableReason = why, flag,
                 predictionNote = "Calendar estimate from expected life, not a condition assessment.",
                 remarks = r?.Remarks, currentInstallationId = r?.CurrentInstallationId, revision = r?.Revision ?? 0, lastSource = r?.LastSource,
                 updatedUtc = r?.UpdatedUtc, updatedBy = r?.UpdatedByProfileId is { } by ? new { profileId = by, displayName = names.GetValueOrDefault(by, "Unknown profile") } : null,
                 version = r is null ? null : Versions.Token(r.RowVersion),
             };
-            return new RowView(p.Id, e.Id, flag, r?.Condition, view);
+            return new RowView(p.Id, e.Id, flag, r?.Condition, view, available);
         }).ToList();
     }
 
@@ -87,6 +107,12 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         (await db.SparePartTypes.AsNoTracking().OrderByDescending(t => t.IsActive).ThenBy(t => t.SortOrder).ThenBy(t => t.Code).ToListAsync(ct))
         .Select(t => new { id = t.Id, code = t.Code, name = t.Name, defaultExpectedLifeMonths = t.DefaultExpectedLifeMonths, active = t.IsActive });
 
+    public async Task<object> ComponentGroupsAsync(Guid equipmentId, CancellationToken ct)
+    {
+        var asset = await db.Equipment.AsNoTracking().SingleOrDefaultAsync(e => e.Id == equipmentId, ct) ?? throw EqProblemException.NotFound();
+        return await new ComponentHierarchy(db, clock).ForTypeAsync(asset.EquipmentTypeId, false, ct);
+    }
+
     public async Task<List<RowView>> RowsForPositionsAsync(IReadOnlyCollection<Guid> positionIds, CancellationToken ct)
     {
         if (positionIds.Count == 0) return [];
@@ -94,22 +120,68 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         return await BuildAsync(positions, ct);
     }
 
-    public async Task<object> ListAsync(Guid? equipmentId, string? type, string? flag, string? condition, string? q, bool includeRetired, CancellationToken ct)
+    public async Task<object> ListAsync(Guid? equipmentId, string? type, string? flag, string? condition, string? q, bool includeRetired, CancellationToken ct,
+        Guid? groupId = null, bool limitUnfiltered = true)
     {
         if (flag is not (null or "" or "overdue" or "dueSoon" or "notRecorded")) throw EqProblemException.Validation("flag", "overdue, dueSoon or notRecorded.");
         if (condition is not (null or "" or "original" or "replaced")) throw EqProblemException.Validation("condition", "original or replaced.");
-        var query = from p in db.PartPositions.AsNoTracking() join e in db.Equipment on p.EquipmentId equals e.Id where p.IsMajorSparePart select new { p, e };
+        if (groupId is not null && equipmentId is null) throw EqProblemException.Validation("equipmentId", "Choose equipment for the component group.");
+        var query = from p in db.PartPositions.AsNoTracking()
+                    join e in db.Equipment on p.EquipmentId equals e.Id
+                    join s in db.SubMechanismInstances on p.SubInstanceId equals s.Id
+                    join d in db.SubMechanismDefinitions on s.SubDefinitionId equals d.Id
+                    where p.IsMajorSparePart && p.State == PositionStates.Active
+                    select new { p, e, subCode = d.Code };
         if (!includeRetired) query = query.Where(x => x.e.Lifecycle == Lifecycles.Active);
         if (equipmentId is { } eid) query = query.Where(x => x.e.Id == eid);
         if (!string.IsNullOrWhiteSpace(type)) query = query.Where(x => db.EquipmentTypes.Any(t => t.Id == x.e.EquipmentTypeId && t.Code == type));
-        if (!string.IsNullOrWhiteSpace(q)) { var n = q.Trim(); var u = n.ToUpperInvariant(); query = query.Where(x => x.p.DisplayName.Contains(n) || x.p.SemanticKey.Contains(n) || x.e.NormalizedCode.Contains(u)); }
-        var positions = await query.OrderBy(x => x.e.NormalizedCode).ThenBy(x => x.p.SemanticKey).Select(x => x.p).Take(2000).ToListAsync(ct);
-        var rows = await BuildAsync(positions, ct);
+        var scopeTypes = await db.EquipmentTypes.AsNoTracking().Where(t => (type == null || type == "" || t.Code == type) &&
+            (equipmentId == null || db.Equipment.Any(e => e.Id == equipmentId && e.EquipmentTypeId == t.Id))).ToListAsync(ct);
+        var hierarchy = new ComponentHierarchy(db, clock);
+        var groupsByType = new Dictionary<Guid, Dictionary<Guid, ComponentGroup>>();
+        var needle = q?.Trim();
+        var matches = query.Where(_ => false);
+        foreach (var assetType in scopeTypes)
+        {
+            var qc = assetType.Code == "QC";
+            var groups = await hierarchy.GroupsAsync(assetType.Id, qc, false, ct);
+            groupsByType.Add(assetType.Id, groups);
+            var subs = groups.Values.Where(g => g.Level == 3).ToArray();
+            var legacy = qc ? [] : subs.Select(g => g.LegacySubCode).OfType<string>().Distinct()
+                .Select(code => (Code: code, Group: ComponentHierarchy.LegacyGroup(code, groups))).Where(pair => pair.Group != null).ToArray();
+            var available = subs.Where(g => ComponentHierarchy.Active(g, groups)).Where(g => groupId is null ||
+                groupId == g.Id || groupId == g.ParentId || groupId == groups[g.ParentId!.Value].ParentId).Select(g => g.Id).ToArray();
+            var unavailableLegacy = legacy.Where(pair => !available.Contains(pair.Group!.Id)).Select(pair => pair.Code).ToArray();
+            var availableLegacy = legacy.Where(pair => available.Contains(pair.Group!.Id)).Select(pair => pair.Code).ToArray();
+            var allowUngrouped = groupId is null && (!qc || groups.Count == 0);
+            var forType = query.Where(x => x.e.EquipmentTypeId == assetType.Id &&
+                (x.p.ComponentSubAssemblyId != null && available.Contains(x.p.ComponentSubAssemblyId.Value)
+                 || x.p.ComponentSubAssemblyId == null && (allowUngrouped && !unavailableLegacy.Contains(x.subCode) || availableLegacy.Contains(x.subCode))));
+            if (!string.IsNullOrEmpty(needle))
+            {
+                var paths = subs.Where(g => string.Join(' ', ComponentHierarchy.Names(g, groups)).Contains(needle, StringComparison.OrdinalIgnoreCase)).Select(g => g.Id).ToArray();
+                var legacyPaths = legacy.Where(pair => paths.Contains(pair.Group!.Id)).Select(pair => pair.Code).ToArray();
+                forType = forType.Where(x => x.e.Code.Contains(needle) || x.p.DisplayName.Contains(needle) || x.p.SemanticKey.Contains(needle)
+                    || x.p.ComponentSpecification != null && x.p.ComponentSpecification.Contains(needle)
+                    || x.p.ComponentSubAssemblyId != null && paths.Contains(x.p.ComponentSubAssemblyId.Value)
+                    || x.p.ComponentSubAssemblyId == null && legacyPaths.Contains(x.subCode)
+                    || db.SparePartTypes.Any(t => t.Id == x.p.SparePartTypeId && t.Name.Contains(needle))
+                    || db.SparePartConditions.Any(c => c.PartPositionId == x.p.Id && c.Brand != null && c.Brand.Contains(needle)));
+            }
+            matches = matches.Concat(forType);
+        }
+        var ordered = matches.OrderBy(x => x.e.NormalizedCode).ThenBy(x => x.p.ComponentWorkbookRow).ThenBy(x => x.p.SemanticKey).Select(x => x.p);
+        var capped = limitUnfiltered && equipmentId is null && string.IsNullOrWhiteSpace(type) && string.IsNullOrEmpty(needle)
+            && string.IsNullOrEmpty(flag) && string.IsNullOrEmpty(condition);
+        var positions = await (capped ? ordered.Take(UnfilteredLimit + 1) : ordered).ToListAsync(ct);
+        var truncated = capped && positions.Count > UnfilteredLimit;
+        if (truncated) positions.RemoveAt(UnfilteredLimit);
+        var rows = await BuildAsync(positions, ct, groupsByType);
         var counts = new { total = rows.Count, overdue = rows.Count(r => r.Flag == "overdue"), dueSoon = rows.Count(r => r.Flag == "dueSoon"), notRecorded = rows.Count(r => r.Condition is null) };
         if (flag == "notRecorded") rows = rows.Where(r => r.Condition is null).ToList();
         else if (!string.IsNullOrEmpty(flag)) rows = rows.Where(r => r.Flag == flag).ToList();
         if (!string.IsNullOrEmpty(condition)) rows = rows.Where(r => r.Condition == condition).ToList();
-        return new { rows = rows.Select(r => r.View), counts, businessDate = BusinessDate.Text(Today), dueSoonDays = await DueSoonDaysAsync(ct) };
+        return new { rows = rows.Select(r => r.View), counts, truncated, businessDate = BusinessDate.Text(Today), dueSoonDays = await DueSoonDaysAsync(ct) };
     }
 
     /// <summary>Append-only register history of one position plus its installation periods (SP04; Jobs tab only).</summary>
@@ -118,6 +190,13 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         var p = await db.PartPositions.AsNoTracking().SingleOrDefaultAsync(x => x.Id == positionId, ct) ?? throw EqProblemException.NotFound("Unknown position.");
         if (p.EquipmentId != equipmentId) throw EqProblemException.Unprocessable("target_not_in_equipment", "The position belongs to another equipment item.");
         var history = await db.SparePartConditionHistory.AsNoTracking().Where(h => h.PartPositionId == positionId).OrderByDescending(h => h.Revision).ToListAsync(ct);
+        if (p.ComponentWorkbookRow.HasValue && history.Count > 0 && await db.Equipment.AsNoTracking()
+            .AnyAsync(e => e.Id == equipmentId && e.DataOrigin == DataOrigins.DevelopmentFixture, ct))
+        {
+            var demoProfiles = await Imports.QcPartImporter.DemoProfileIdsAsync(db, ct);
+            history.RemoveAll(entry => entry.Source != QcPartImporter.SourceKind && entry.JobId is null && entry.ReplacementLineId is null
+                && entry.ActorProfileId is { } by && demoProfiles.Contains(by));
+        }
         var jobIds = history.Where(h => h.JobId != null).Select(h => h.JobId!.Value).ToList();
         var jobs = await db.Jobs.AsNoTracking().Where(j => jobIds.Contains(j.Id)).ToDictionaryAsync(j => j.Id, j => j.Number, ct);
         var names = await db.UserProfiles.AsNoTracking().Where(u => history.Select(h => h.ActorProfileId).Contains(u.ProfileId)).ToDictionaryAsync(u => u.ProfileId, u => u.DisplayName, ct);
@@ -141,6 +220,13 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     // ================================================================ commands (s16.3)
     public Task LockAsync(Guid positionId, CancellationToken ct) => Locks.PositionsAsync(db, [positionId], ct);
 
+    public async Task LockComponentAddAsync(Guid equipmentId, Guid groupId, CancellationToken ct)
+    {
+        // The asset lock also covers new legacy mechanism instances. A compatibility group may not yet have a stored row.
+        await Locks.EquipmentAsync(db, equipmentId, ct);
+        await Locks.ComponentGroupAsync(db, groupId, ct);
+    }
+
     private async Task<(PartPosition P, Equipment E)> PositionAsync(Guid equipmentId, Guid positionId, bool requireDesignated, CancellationToken ct)
     {
         var p = await db.PartPositions.SingleOrDefaultAsync(x => x.Id == positionId, ct) ?? throw EqProblemException.NotFound("Unknown position.");
@@ -148,6 +234,12 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         var e = await db.Equipment.SingleAsync(x => x.Id == equipmentId, ct);
         if (e.Lifecycle != Lifecycles.Active) throw EqProblemException.Conflict("equipment_retired", "Retired equipment accepts no register changes.");
         if (p.State != PositionStates.Active) throw EqProblemException.Unprocessable("position_not_active", "The position is not active.");
+        if (p.ComponentSubAssemblyId is { } subId)
+        {
+            var groups = await db.ComponentGroups.AsNoTracking().Where(g => g.EquipmentTypeId == e.EquipmentTypeId).ToDictionaryAsync(g => g.Id, ct);
+            if (!ComponentHierarchy.Active(groups[subId], groups))
+                throw EqProblemException.Unprocessable("position_not_active", "The component is hidden under an inactive hierarchy group.");
+        }
         if (requireDesignated && !p.IsMajorSparePart) throw EqProblemException.Unprocessable("not_major_spare_part", "This position is not a major spare part of the register.");
         return (p, e);
     }
@@ -173,7 +265,7 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
 
     private async Task<object?> CurrentAsync(Guid positionId, CancellationToken ct) => (await RowsForPositionsAsync([positionId], ct)).FirstOrDefault()?.View;
 
-    private async Task<int?> LifeAsync(PartPosition p, CancellationToken ct) =>
+    private async Task<decimal?> LifeAsync(PartPosition p, CancellationToken ct) =>
         InstallationEngine.EffectiveLife(p, p.SparePartTypeId is { } t ? await db.SparePartTypes.AsNoTracking().SingleOrDefaultAsync(x => x.Id == t, ct) : null);
 
     /// <summary>Quantity of a register entry without a quantity field: 1 ea, or the known nominal of a lot position (never invented).</summary>
@@ -218,8 +310,11 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     /// <summary>EQ Team/Admin add a not-yet-designated active position with its type, optional life and first condition (U1-C21).</summary>
     public async Task<CommandOutcome> AddAsync(ActorContext actor, Guid equipmentId, AddSparePart body, CancellationToken ct)
     {
+        if (body.SubAssemblyId is { } groupId) return await AddComponentAsync(actor, equipmentId, groupId, body, ct);
         var positionId = body.PositionId ?? throw EqProblemException.Validation("positionId", "Choose the position.");
-        var (p, _) = await PositionAsync(equipmentId, positionId, false, ct);
+        var (p, asset) = await PositionAsync(equipmentId, positionId, false, ct);
+        if (await db.EquipmentTypes.AnyAsync(t => t.Id == asset.EquipmentTypeId && t.Code == "QC", ct) && await db.ComponentGroups.AnyAsync(g => g.EquipmentTypeId == asset.EquipmentTypeId, ct))
+            throw EqProblemException.Validation("subAssemblyId", "Choose a sub assembly to add a major component.");
         if (p.IsMajorSparePart) throw EqProblemException.Conflict("already_major_spare_part", "This position is already in the register.");
         var typeId = body.SparePartTypeId ?? throw EqProblemException.Validation("sparePartTypeId", "Choose the spare-part type.");
         var type = await db.SparePartTypes.AsNoTracking().SingleOrDefaultAsync(t => t.Id == typeId, ct) ?? throw EqProblemException.Validation("sparePartTypeId", "Unknown spare-part type.");
@@ -266,6 +361,72 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         }
         AuditLog.Add(db, actor, now, "sparepart.add", "PartPosition", p.Id.ToString(), p.EquipmentId, after: new { sparePartType = type.Code, p.ExpectedLifeMonthsOverride, body.Condition });
         return await Done(p.Id, ct, 201);
+    }
+
+    private async Task<CommandOutcome> AddComponentAsync(ActorContext actor, Guid equipmentId, Guid groupId, AddSparePart body, CancellationToken ct)
+    {
+        if (body.PositionId is not null || body.SparePartTypeId is not null || body.ExpectedLifeMonthsOverride is not null)
+            throw EqProblemException.Validation("subAssemblyId", "Use only the major component fields.");
+        var asset = await db.Equipment.SingleOrDefaultAsync(e => e.Id == equipmentId, ct) ?? throw EqProblemException.NotFound();
+        if (asset.Lifecycle != Lifecycles.Active) throw EqProblemException.Conflict("equipment_retired", "Retired equipment accepts no register changes.");
+        var type = await db.EquipmentTypes.SingleAsync(t => t.Id == asset.EquipmentTypeId, ct);
+        var hierarchy = new ComponentHierarchy(db, clock);
+        var groups = await hierarchy.GroupsAsync(type.Id, type.Code == "QC", true, ct);
+        if (!groups.TryGetValue(groupId, out var sub) || sub.Level != 3)
+            throw EqProblemException.Validation("subAssemblyId", "Choose an active sub assembly of this equipment type.");
+        var errors = new FieldErrors();
+        var name = WorkText.Required(body.Name, 200, "name", errors, "Enter a major component name.");
+        var spec = WorkText.Clean(body.Specification, 2000, "specification", errors);
+        errors.ThrowIfAny();
+        if (body.Quantity is { } quantity && (quantity <= 0 || quantity >= 1_000_000_000 || quantity != decimal.Round(quantity, 3)))
+            throw EqProblemException.Validation("quantity", "Enter a positive quantity with up to three decimal places.");
+        if (body.ExpectedLifeMonths is { } life && (life is < 1 or > 600 || life != decimal.Round(life, 3)))
+            throw EqProblemException.Validation("expectedLifeMonths", "Enter 1 to 600 months with up to three decimal places, or leave blank.");
+        if (body.Condition is not ("original" or "replaced" or "notRecorded"))
+            throw EqProblemException.Validation("condition", "Choose Original, Replaced or Condition not recorded.");
+        var id = ComponentHierarchy.Identity(name);
+        var duplicate = await db.PartPositions.AsNoTracking().SingleOrDefaultAsync(p => p.EquipmentId == equipmentId && p.ComponentSubAssemblyId == sub.Id && p.ComponentIdentity == id, ct);
+        var activeGroup = ComponentHierarchy.Active(sub, groups);
+        if (duplicate is not null && (duplicate.State != PositionStates.Active || !activeGroup))
+            throw EqProblemException.Conflict(!activeGroup ? "hidden_major_component" : "retired_major_component",
+                !activeGroup ? "A major component with this name is hidden under an inactive hierarchy group." : "A retired major component with this name already exists in this sub assembly.");
+        if (duplicate is not null)
+            throw EqProblemException.Conflict("duplicate_major_component", "This major component already exists in the selected sub assembly.");
+        if (!activeGroup) throw EqProblemException.Validation("subAssemblyId", "Choose an active sub assembly of this equipment type.");
+        var code = ComponentHierarchy.LegacyCode(sub, groups);
+        if (code is null && type.Code == "QC")
+            code = await (from p in db.PartPositions
+                          join s in db.SubMechanismInstances on p.SubInstanceId equals s.Id
+                          join d in db.SubMechanismDefinitions on s.SubDefinitionId equals d.Id
+                          where p.ComponentSubAssemblyId == sub.Id && p.ComponentWorkbookRow != null && d.IsActive && d.Main!.IsActive
+                          orderby p.ComponentWorkbookRow, d.Code
+                          select d.Code).FirstOrDefaultAsync(ct);
+        if (code is null) throw EqProblemException.Validation("subAssemblyId", "Ask an Admin to assign a catalogue submechanism to this sub assembly.");
+        var now = clock.UtcNow;
+        var chain = await hierarchy.EnsureLegacyChainAsync(asset, code, now, actor.By(), ct);
+        var part = QcPartImporter.NewPosition(equipmentId, chain, name, body.Quantity, now, actor.By());
+        part.ComponentSubAssemblyId = sub.Id;
+        part.ComponentIdentity = id;
+        part.ComponentQuantity = body.Quantity;
+        part.ComponentSpecification = spec;
+        part.ComponentLifeMonths = body.ExpectedLifeMonths;
+        db.PartPositions.Add(part);
+        var item = ReadItem(body.ItemDescription ?? name, body.Brand, body.ModelOrPartNumber, body.SerialNumber, body.Remarks);
+        var row = (await engine.RowAsync(part, true, actor, now, ct))!;
+        await db.SaveChangesAsync(ct);
+        if (body.Condition == "notRecorded")
+        {
+            row.Brand = item.Brand;
+            row.Remarks = item.Remarks;
+        }
+        else
+        {
+            var date = body.Condition == "replaced" ? BusinessDate.Work(body.ReplacedOn, "replacedOn", Today) : (DateOnly?)null;
+            var physical = new PhysicalChange(part, InstallationEngine.Full, null, null, false, null, null, item.Item, item.Brand, item.Model, item.Serial, RegisterQuantity(part), part.Uom, date);
+            await RecordAsync(part, row, physical, body.Condition == "original" ? EventKinds.Baseline : EventKinds.ConditionReplacement, "registerAdd", item.Remarks, actor, now, ct);
+        }
+        AuditLog.Add(db, actor, now, "sparepart.add", nameof(PartPosition), part.Id.ToString(), equipmentId, after: new { part.DisplayName, part.ComponentSubAssemblyId, body.Condition });
+        return await Done(part.Id, ct, 201);
     }
 
     /// <summary>Record Original: a baseline installation with an unknown installation date (never the commissioning date).</summary>

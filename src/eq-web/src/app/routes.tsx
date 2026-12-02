@@ -6,6 +6,7 @@ import { Feature } from './features';
 import { Landing, RequireFeature, ShellLayout } from './Shell';
 import { NotFoundState } from './states';
 import { EquipmentDetailPage, EquipmentEditorPage, EquipmentListPage } from '../admin/EquipmentPages';
+import { ComponentHierarchyPage } from '../admin/ComponentHierarchyPage';
 import { ModelDetailPage, ModelsPage } from '../admin/ModelPages';
 import { AccessPage, AdminLayout, AuditPage, CataloguePage, SparePartsPage, SpecificationsRedirect } from '../admin/OtherPages';
 import { DocumentPage } from '../files/FileViews';
@@ -124,6 +125,7 @@ export function buildRoutes(banner?: ReactNode): RouteObject[] {
             { path: 'eq/models/:modelId', element: <ModelDetailPage /> },
             { path: 'eq/models/:modelId/:part', element: <ModelDetailPage /> },
             { path: 'eq/catalogue', element: <CataloguePage /> },
+            { path: 'eq/component-hierarchy', element: <ComponentHierarchyPage /> },
             // U2-C04: the U1 Admin navigation has Specifications at section level; it opens the model family's source parameters.
             { path: 'eq/parameters', element: <SpecificationsRedirect /> },
             { path: 'eq/catalog', element: <Navigate to="/admin/eq/catalogue" replace /> },

@@ -1,5 +1,11 @@
 # UX specification
 
+## Major component register (U2-C39..C44)
+
+- The QC Mechanisms tree and scoped Spare part status / Technical / Projects/Special cards use the same Major Component selection. The tree shows all 341 approved rows per crane without an Excel-only toggle. Technical shows Type / Spec, Qty and Brand, and keeps protected drawing links. A part without its own approved node uses the subgroup anchor where rendered.
+- EQ Jobs **Add major component** selects equipment, Mechanism, Major Assembly and Sub Assembly and captures the component name, quantity, specification, brand, expected life and condition. **Register existing position** designates a confirmed position for equipment without a workbook and keeps its model binding. A retired target is marked read-only in its special job, with scoped history available.
+- Admin > Component hierarchy manages the three shared levels per equipment type, with rename and deactivate/reactivate. The existing Equipment page remains the asset entry point. For QC, the Admin previews the approved workbook counts and confirms before applying an import.
+
 ## Engineering approvals (U2-C06)
 
 - Admin > Access adds an Engineering hierarchy panel with profile search, section, level, version-guarded assignment, and assignment history. The form explains the matching Portal Team/Admin role requirements and shows assignment errors without closing. The role matrix stays separate; the shell displays the signed-in user's assignment.

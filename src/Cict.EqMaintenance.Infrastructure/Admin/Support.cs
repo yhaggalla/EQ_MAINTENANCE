@@ -188,6 +188,8 @@ public sealed class CommandRunner(EqDbContext db, IClock clock)
                 EqProblemException.Conflict("hierarchy_slot_taken", "An active profile already holds this leadership assignment."),
             2601 or 2627 when message.Contains("SemanticKey", StringComparison.Ordinal) =>
                 EqProblemException.Conflict("duplicate_semantic_key", "This semantic key already exists for this equipment or model."),
+            2601 or 2627 when message.Contains("IX_PartPosition_EquipmentId_ComponentSubAssemblyId_ComponentIdentity", StringComparison.Ordinal) =>
+                EqProblemException.Conflict("duplicate_major_component", "A major component with this name already exists in the selected sub assembly. Reload the register."),
             // P07 relational backstops of the position event order (s8): a parallel installation lost the race.
             2601 or 2627 when message.Contains("InstallationEvent", StringComparison.Ordinal) || message.Contains("UX_Installation_OneOpenSerialized", StringComparison.Ordinal) =>
                 EqProblemException.Conflict("installation_changed", "The installed item at this position changed before your update was saved. Reload and review."),
