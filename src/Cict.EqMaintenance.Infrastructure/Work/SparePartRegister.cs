@@ -18,7 +18,7 @@ namespace Cict.EqMaintenance.Infrastructure.Work;
 /// </summary>
 public sealed class SparePartRegister(EqDbContext db, IClock clock, InstallationEngine engine)
 {
-    public sealed record RowView(Guid PositionId, Guid EquipmentId, string? Flag, string? Condition, object View, bool Available);
+    public sealed record RowView(Guid PositionId, Guid EquipmentId, string? Flag, string? Condition, object View, bool Available, bool Shown = true, DateOnly? Predicted = null);
     private const int UnfilteredLimit = 1000;
     private const decimal DaysPerMonth = 365.25m / 12;
 
@@ -44,6 +44,31 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         return p.DayNumber - today.DayNumber <= dueSoonDays ? "dueSoon" : null;
     }
 
+    /// <summary>
+    /// U2-C50 (D-472, review M1): whether a part is listed in the right card's Spare part status tab, evaluated at read time.
+    /// No explicit choice: the default (Not recorded hidden, all others shown). A tick: shown. An untick hides the part only while it
+    /// is still in force; it ends for good (the part is "ticked again") when
+    /// <list type="number">
+    /// <item>it was made while the condition was Not recorded and a condition is now recorded (first record, any path);</item>
+    /// <item>the part is Overdue or Due soon and the untick was not made by an Admin during that flag (a flagged part shows again);</item>
+    /// <item>the predicted replacement date differs from the one stored with the untick (a replacement, life or workbook change: a new
+    /// cycle, so an untick made before a flag never returns after the part was replaced).</item>
+    /// </list>
+    /// The Jobs SQL in <see cref="ListAsync"/> evaluates the same expression.
+    /// </summary>
+    public static bool ShownInRightCard(string? condition, string? flag, DateOnly? predicted, SparePartVisibility? choice) =>
+        choice is null ? condition is not null : choice.Shown || UntickEnded(condition, flag, predicted, choice) is not null;
+
+    /// <summary>Why an untick no longer applies (firstRecord, flagged, newPrediction), or null while it holds.</summary>
+    private static string? UntickEnded(string? condition, string? flag, DateOnly? predicted, SparePartVisibility choice) =>
+        choice.HiddenWhileNotRecorded && condition is not null ? "firstRecord"
+        : flag is "overdue" or "dueSoon" && !choice.HiddenWhileFlagged ? "flagged"
+        : choice.HiddenDueOn != predicted ? "newPrediction" : null;
+
+    /// <summary>Why the effective value is what it is: default, choice, or an automatic re-show (firstRecord, flagged, newPrediction).</summary>
+    public static string RightCardBasis(string? condition, string? flag, DateOnly? predicted, SparePartVisibility? choice) =>
+        choice is null ? "default" : choice.Shown ? "choice" : UntickEnded(condition, flag, predicted, choice) ?? "choice";
+
     // ================================================================ reads
     private async Task<List<RowView>> BuildAsync(List<PartPosition> positions, CancellationToken ct,
         Dictionary<(Guid TypeId, bool Workbook), Dictionary<Guid, ComponentGroup>>? byType = null,
@@ -67,7 +92,9 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         var subIds = positions.Select(p => p.SubInstanceId).ToList();
         var subs = await db.SubMechanismInstances.AsNoTracking().Where(s => subIds.Contains(s.Id)).ToDictionaryAsync(s => s.Id, ct);
         var subDefs = await db.SubMechanismDefinitions.AsNoTracking().Include(d => d.Main).ToDictionaryAsync(d => d.Id, ct);
-        var names = await db.UserProfiles.AsNoTracking().Where(u => rows.Values.Select(r => r.UpdatedByProfileId).Contains(u.ProfileId)).ToDictionaryAsync(u => u.ProfileId, u => u.DisplayName, ct);
+        var choices = await db.SparePartVisibility.AsNoTracking().Where(v => ids.Contains(v.PartPositionId)).ToDictionaryAsync(v => v.PartPositionId, ct);
+        var actorIds = rows.Values.Select(r => r.UpdatedByProfileId).Concat(choices.Values.Select(v => v.ChangedByProfileId)).OfType<Guid>().Distinct().ToList();
+        var names = await db.UserProfiles.AsNoTracking().Where(u => actorIds.Contains(u.ProfileId)).ToDictionaryAsync(u => u.ProfileId, u => u.DisplayName, ct);
         var (today, dueSoon) = timing ?? (Today, await DueSoonDaysAsync(ct));
         return positions.Select(p =>
         {
@@ -82,6 +109,8 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
                 && p.ComponentWorkbookDueOn is { } approvedDue)
                 (predicted, why) = (approvedDue, null);
             var flag = Flag(predicted, today, dueSoon);
+            var choice = choices.GetValueOrDefault(p.Id);
+            var shown = ShownInRightCard(r?.Condition, flag, predicted, choice);
             var def = subDefs[subs[p.SubInstanceId].SubDefinitionId];
             var workbook = workbookAssets.Contains(e.Id);
             var groups = byType[(e.EquipmentTypeId, workbook)];
@@ -103,8 +132,15 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
                 remarks = r?.Remarks, currentInstallationId = r?.CurrentInstallationId, revision = r?.Revision ?? 0, lastSource = r?.LastSource,
                 updatedUtc = r?.UpdatedUtc, updatedBy = r?.UpdatedByProfileId is { } by ? new { profileId = by, displayName = names.GetValueOrDefault(by, "Unknown profile") } : null,
                 version = r is null ? null : Versions.Token(r.RowVersion),
+                shownInRightCard = shown,
+                rightCard = new
+                {
+                    shown, choice = choice is null ? null : choice.Shown ? "shown" : "hidden", basis = RightCardBasis(r?.Condition, flag, predicted, choice),
+                    changedUtc = choice?.ChangedUtc,
+                    changedBy = choice?.ChangedByProfileId is { } changer ? new { profileId = changer, displayName = names.GetValueOrDefault(changer, "Unknown profile") } : null,
+                },
             };
-            return new RowView(p.Id, e.Id, flag, r?.Condition, view, available);
+            return new RowView(p.Id, e.Id, flag, r?.Condition, view, available, shown, predicted);
         }).ToList();
     }
 
@@ -128,9 +164,11 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     }
 
     public async Task<object> ListAsync(Guid? equipmentId, string? type, string? flag, string? condition, string? q, bool includeRetired, CancellationToken ct,
-        Guid? groupId = null, bool limitUnfiltered = true, Guid? mainId = null, Guid? subId = null, Guid? positionId = null)
+        Guid? groupId = null, bool limitUnfiltered = true, Guid? mainId = null, Guid? subId = null, Guid? positionId = null, string? visibility = null)
     {
         if (flag is not (null or "" or "overdue" or "dueSoon" or "notRecorded")) throw EqProblemException.Validation("flag", "overdue, dueSoon or notRecorded.");
+        if (visibility is not (null or "" or "all" or "shown" or "hidden")) throw EqProblemException.Validation("visibility", "all, shown or hidden.");
+        if (visibility == "all") visibility = null;
         if (condition is not (null or "" or "original" or "replaced")) throw EqProblemException.Validation("condition", "original or replaced.");
         if (groupId is not null && equipmentId is null) throw EqProblemException.Validation("equipmentId", "Choose equipment for the component group.");
         if (equipmentId is null && (mainId is not null || subId is not null || positionId is not null))
@@ -204,6 +242,8 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
                          from c in conditions.DefaultIfEmpty()
                          join t in db.SparePartTypes on x.p.SparePartTypeId equals t.Id into spareTypes
                          from t in spareTypes.DefaultIfEmpty()
+                         join v in db.SparePartVisibility on x.p.Id equals v.PartPositionId into choices
+                         from v in choices.DefaultIfEmpty()
                          where string.IsNullOrEmpty(condition) || c!.Condition == condition
                          let life = x.p.ComponentLifeMonths ?? (x.p.ComponentWorkbookRow != null ? null
                              : x.p.ExpectedLifeMonthsOverride ?? (decimal?)t!.DefaultExpectedLifeMonths)
@@ -218,16 +258,25 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
                              : baseDate.Value.AddDays((int)Math.Round(life.Value * DaysPerMonth))
                          let category = c.Condition == null ? "notRecorded" : predicted < today ? "overdue"
                              : predicted <= dueSoonThrough ? "dueSoon" : "ok"
-                         select new { x.p, x.NormalizedCode, category };
+                         // Keep this in step with ShownInRightCard (U2-C50, D-472, review M1).
+                         let flagged = c.Condition != null && predicted <= dueSoonThrough
+                         let shown = v == null ? c.Condition != null
+                             : v.Shown || v.HiddenWhileNotRecorded && c.Condition != null || flagged && !v.HiddenWhileFlagged
+                               || !(v.HiddenDueOn == predicted || v.HiddenDueOn == null && predicted == null)
+                         select new { x.p, x.NormalizedCode, category, shown };
 
-        var byCategory = await classified.GroupBy(x => x.category)
-            .Select(g => new { Category = g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Category, x => x.Count, ct);
+        // One grouped read gives the tiles (after the Shown / Hidden filter) and the Shown / Hidden option counts (U2-C50).
+        var grouped = await classified.GroupBy(x => new { x.category, x.shown })
+            .Select(g => new { g.Key.category, g.Key.shown, Count = g.Count() }).ToListAsync(ct);
+        var inView = grouped.Where(g => visibility is null || g.shown == (visibility == "shown")).ToList();
+        int Count(string category) => inView.Where(g => g.category == category).Sum(g => g.Count);
         var counts = new
         {
-            total = byCategory.Values.Sum(), overdue = byCategory.GetValueOrDefault("overdue"), dueSoon = byCategory.GetValueOrDefault("dueSoon"),
-            notRecorded = byCategory.GetValueOrDefault("notRecorded"), ok = byCategory.GetValueOrDefault("ok"),
+            total = inView.Sum(g => g.Count), overdue = Count("overdue"), dueSoon = Count("dueSoon"), notRecorded = Count("notRecorded"), ok = Count("ok"),
         };
+        var visibilityCounts = new { all = grouped.Sum(g => g.Count), shown = grouped.Where(g => g.shown).Sum(g => g.Count), hidden = grouped.Where(g => !g.shown).Sum(g => g.Count) };
         var visible = string.IsNullOrEmpty(flag) ? classified : classified.Where(x => x.category == flag);
+        if (visibility is not null) visible = visible.Where(x => x.shown == (visibility == "shown"));
         var ordered = visible.OrderBy(x => x.NormalizedCode).ThenBy(x => x.p.ComponentWorkbookRow).ThenBy(x => x.p.SemanticKey).Select(x => x.p);
         var capped = limitUnfiltered && equipmentId is null && string.IsNullOrWhiteSpace(type) && string.IsNullOrEmpty(needle)
             && string.IsNullOrEmpty(flag) && string.IsNullOrEmpty(condition);
@@ -245,7 +294,7 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         else positions = await ordered.ToListAsync(ct);
         var rows = await BuildAsync(positions, ct, groupsByType, (today, dueSoonDays),
             assets.Where(a => a.Workbook).Select(a => a.Id).ToHashSet());
-        return new { rows = rows.Select(r => r.View), counts, truncated, businessDate = BusinessDate.Text(today), dueSoonDays };
+        return new { rows = rows.Select(r => r.View), counts, visibilityCounts, truncated, businessDate = BusinessDate.Text(today), dueSoonDays };
     }
 
     /// <summary>Append-only register history of one position plus its installation periods (SP04; Jobs tab only).</summary>
@@ -578,6 +627,42 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         var before = InstallationEngine.Snapshot(row, await LifeAsync(p, ct));
         row.Remarks = remarks;
         await engine.AppendHistoryAsync(row, p, "registerRemarks", before, actor, now, null, null, null, null, null, ct);
+        return await Done(p.Id, ct);
+    }
+
+    /// <summary>
+    /// U2-C50 (D-472): ticks or unticks "show in the right card" for one major spare part (Jobs &gt; Spare parts condition). EQ write
+    /// rights or Admin; an Overdue / Due soon part is hidden only by an Admin. The choice records who and when and is audit-logged
+    /// (no reason, no approval); it changes nothing else (register row, history, flags, 3D, Fleet, exports).
+    /// </summary>
+    public async Task<CommandOutcome> VisibilityAsync(ActorContext actor, Guid equipmentId, Guid positionId, SparePartVisibilityBody body, bool admin, CancellationToken ct)
+    {
+        var shown = body.Shown ?? throw EqProblemException.Validation("shown", "Required (true or false).");
+        var (p, _) = await PositionAsync(equipmentId, positionId, true, ct);
+        var current = (await RowsForPositionsAsync([p.Id], ct)).Single();
+        var flagged = current.Flag is "overdue" or "dueSoon";
+        if (!shown && flagged && !admin)
+            throw new EqProblemException(403, "visibility_admin_only",
+                "Overdue and Due soon parts stay in the right card. Only an Admin can hide them.");
+        var choice = await db.SparePartVisibility.SingleOrDefaultAsync(v => v.PartPositionId == p.Id, ct);
+        // No-op (no row, no audit) when nothing would change: the request equals the default with no stored choice (review L3), or the
+        // same choice is stored and in force.
+        if (current.Shown == shown && (choice is null || choice.Shown == shown)) return new CommandOutcome(200, current.View);
+        var before = new { shownInRightCard = current.Shown, choice = choice is null ? null : choice.Shown ? "shown" : "hidden", flag = current.Flag, condition = current.Condition };
+        var now = clock.UtcNow;
+        if (choice is null)
+        {
+            choice = new SparePartVisibility { PartPositionId = p.Id, EquipmentId = p.EquipmentId };
+            db.SparePartVisibility.Add(choice);
+        }
+        choice.Shown = shown;
+        choice.HiddenWhileNotRecorded = !shown && current.Condition is null;
+        choice.HiddenWhileFlagged = !shown && flagged;
+        choice.HiddenDueOn = shown ? null : current.Predicted;
+        choice.ChangedUtc = now;
+        choice.ChangedByProfileId = actor.By();
+        AuditLog.Add(db, actor, now, "sparepart.visibility", nameof(PartPosition), p.Id.ToString(), p.EquipmentId, before: before,
+            after: new { shownInRightCard = shown, choice = shown ? "shown" : "hidden", flag = current.Flag, condition = current.Condition, hiddenDueOn = BusinessDate.Text(choice.HiddenDueOn), choice.HiddenWhileFlagged });
         return await Done(p.Id, ct);
     }
 

@@ -1,5 +1,10 @@
 # Data contract
 
+## Spare part right-card visibility (U2-C50, D-472)
+
+- `eq.SparePartVisibility` (migration `20261202170726_SparePartRightCardVisibility`, idempotent): one row per major spare part with an explicit choice: `PartPositionId` (PK, FK with `EquipmentId` to `PartPosition`), `Shown`, `HiddenWhileNotRecorded`, `HiddenWhileFlagged`, `HiddenDueOn` (predicted date at the untick), `ChangedUtc`, `ChangedByProfileId`. `Down` refuses (THROW 50001) while choices exist. No row means no choice. Existing parts get no row, so the default applies to them. Imports never write the table, so a re-import keeps every choice.
+- Read rule (`SparePartRegister.ShownInRightCard`, mirrored in the Jobs SQL): with no row the default applies (Not recorded hidden, others shown), and a tick shows the part. An untick hides it only while it is in force. It ends for good, so the part is "ticked again", when: (1) it was made while Not recorded and a condition is now recorded, from any path (register, job completion, import); (2) the part is Overdue or Due soon and the untick was not an Admin's during the flag; or (3) the predicted date differs from `HiddenDueOn`. A replacement, life or workbook change therefore ends any untick. Known edge: only a smaller Admin due-soon window can unflag a part on the same predicted date, so an earlier EQ untick would apply again.
+
 ## Major component register (U2-C39..C44)
 
 - `eq.ComponentGroup` stores Equipment Type > Mechanism > Major Assembly > Sub Assembly, with normalized sibling uniqueness, active state and row version. A deactivated group hides its descendants from active selections, not from historical work records. Non-QC legacy positions get a compatibility path; no workbook facts are fabricated for them.

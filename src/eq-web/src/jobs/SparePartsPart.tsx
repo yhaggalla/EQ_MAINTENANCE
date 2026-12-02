@@ -25,6 +25,7 @@ const WHY: Record<string, string> = {
 const RULE = 'Next replacement uses the fitted date and expected life. Original records with an unknown fitted date use the commissioning date. A prediction requires both a date and an expected life.';
 const FLAG: Record<string, [string, string, string]> = { overdue: ['Overdue', 'red', 'alert'], dueSoon: ['Due soon', 'gold', 'clock'] };
 const flagChoices = [['', 'All'], ['overdue', 'Overdue'], ['dueSoon', 'Due soon'], ['ok', 'OK'], ['notRecorded', 'Not recorded']] as const;
+const visibilityChoices = [['', 'All'], ['shown', 'Shown'], ['hidden', 'Hidden']] as const;
 const flagOf = (row: SparePartRow) => row.condition ? row.flag ?? 'ok' : 'notRecorded';
 const flagRank = (row: SparePartRow) => flagOf(row) === 'overdue' ? 0 : flagOf(row) === 'dueSoon' ? 1 : 2;
 
@@ -41,7 +42,7 @@ export function SparePartsPart() {
   const work = useWork();
   const rights = useWorkRights();
   const [params, setParams] = useSearchParams();
-  const filter = { equipmentId: params.get('equipment') ?? '', type: params.get('type') ?? '', flag: params.get('flag') ?? '', q: params.get('q') ?? '' };
+  const filter = { equipmentId: params.get('equipment') ?? '', type: params.get('type') ?? '', flag: params.get('flag') ?? '', q: params.get('q') ?? '', vis: params.get('vis') ?? '' };
   const mainId = params.get('main');
   const subId = params.get('sub');
   const partId = params.get('part');
@@ -55,14 +56,18 @@ export function SparePartsPart() {
   const equipment = useEquipmentList();
   const hasLegacyAssets = equipment.data?.items.some(asset => canRegisterExistingPart(asset)
     && (!filter.type || asset.type === filter.type) && (!filter.equipmentId || asset.id === filter.equipmentId));
+  // U2-C50 (D-472): the Right card filter narrows the rows and the tiles on the server; exports stay unchanged (no visibility filter).
   const qs = query({ equipmentId: filter.equipmentId, type: filter.type, q: filter.q, groupId,
-    ...(scoped ? { mainId, subId, positionId: partId } : {}) });
+    ...(scoped ? { mainId, subId, positionId: partId } : {}), visibility: filter.vis });
   const exportQs = query({ equipmentId: filter.equipmentId, type: filter.type, q: filter.q, flag: filter.flag, groupId });
   const list = useQuery({
     queryKey: [...WORK_KEY, 'spare-parts', qs],
     queryFn: ({ signal }) => work!.get<SparePartRegisterPage>(`/spare-parts${qs}`, signal),
     enabled: !!work,
   });
+  const visibility = useWorkCommand((w, x: { row: SparePartRow; shown: boolean }) =>
+    w.command('PUT', `/equipment/${x.row.equipment.id}/positions/${x.row.position.id}/spare-part/visibility`, { shown: x.shown }));
+  const busyTick = visibility.isPending ? visibility.variables?.row.position.id : undefined;
   const toggleHistory = (id: string) => setHistoryOpen((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const pick = (flag: string) => () => setFilter({ ...filter, flag: flag && filter.flag === flag ? '' : flag });
   const rows = list.data?.rows ?? [];
@@ -78,7 +83,8 @@ export function SparePartsPart() {
   }
   const groups = [...byEquipment.values()].filter(group => group.rows.length);
   for (const group of groups) group.rows.sort((first, second) => flagRank(first) - flagRank(second));
-  const COLS = 8;
+  const COLS = 9;
+  const visibilityCounts = list.data?.visibilityCounts;
 
   return (
     <JobsFrame part="spare-parts">
@@ -93,13 +99,20 @@ export function SparePartsPart() {
             ]} />
           ) : null}
           <JobsFilterBar type={filter.type} equipmentId={filter.equipmentId} q={filter.q} placeholder="Part, hierarchy or equipment"
-            active={!!(filter.type || filter.equipmentId || filter.q || filter.flag || groupId)} onClear={() => setParams(new URLSearchParams())}
+            active={!!(filter.type || filter.equipmentId || filter.q || filter.flag || filter.vis || groupId)} onClear={() => setParams(new URLSearchParams())}
             onChange={(patch) => setFilter({ ...filter, ...patch })}
-            fields={<div className="field"><label htmlFor="spare-flag">Flag</label>
-              <select id="spare-flag" aria-label="Filter spare parts by flag" title="Not recorded means no condition is recorded" value={filter.flag} onChange={event => setFilter({ ...filter, flag: event.target.value })}>
-                {flagChoices.map(([value, label]) => <option key={value} value={value}>{counts ? `${label} (${counts[value || 'total']})` : label}</option>)}
-              </select>
-            </div>}
+            fields={<>
+              <div className="field"><label htmlFor="spare-vis">Right card</label>
+                <select id="spare-vis" aria-label="Filter spare parts by right card visibility" title="Shown: listed in the Spare part status tab of the equipment page. Hidden: not listed there." value={filter.vis} onChange={event => setFilter({ ...filter, vis: event.target.value })}>
+                  {visibilityChoices.map(([value, label]) => <option key={value} value={value}>{visibilityCounts ? `${label} (${visibilityCounts[value || 'all']})` : label}</option>)}
+                </select>
+              </div>
+              <div className="field"><label htmlFor="spare-flag">Flag</label>
+                <select id="spare-flag" aria-label="Filter spare parts by flag" title="Not recorded means no condition is recorded" value={filter.flag} onChange={event => setFilter({ ...filter, flag: event.target.value })}>
+                  {flagChoices.map(([value, label]) => <option key={value} value={value}>{counts ? `${label} (${counts[value || 'total']})` : label}</option>)}
+                </select>
+              </div>
+            </>}
             actions={<>
               {rights.export && (scoped || filter.flag === 'ok'
                 ? <button type="button" className="btn-sm" disabled title={scoped ? 'Export is not available for a component scope' : 'Export is not available for the OK filter'}><Icon name="download" />Export</button>
@@ -114,6 +127,7 @@ export function SparePartsPart() {
           {adding === 'component' ? <AddMajorComponent equipmentId={filter.equipmentId} onDone={() => setAdding(null)} /> : null}
           {adding === 'position' ? <RegisterExistingPart equipmentId={filter.equipmentId} scope={scoped ? { mainId, subId, partId } : undefined} onDone={() => setAdding(null)} /> : null}
           {updating ? <RowPanel row={updating} onClose={() => setUpdating(null)} /> : null}
+          <ProblemText error={visibility.error} fallback="The right card setting was not changed." />
           {list.isPending ? <LoadingState label="Loading the spare-part register" /> : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : groups.length === 0 ? (
             <div className="panel empty"><Icon name="cube" /><p>No major spare parts match. {rights.write ? 'Use Add major component to register one.' : 'The EQ Team or an Admin adds them.'} Nothing is assumed original or healthy.</p></div>
           ) : (
@@ -121,7 +135,7 @@ export function SparePartsPart() {
               <table className="spare-table compact" data-testid="spare-parts-table">
                 <caption className="sr-only">Spare-part condition register, grouped by equipment</caption>
                 <thead><tr>
-                  {([['Part', null], ['Condition', null], ['Brand · model', 'Serial number on hover'], ['Fitted', 'Date the original or replacement part was fitted'], ['Life', 'Expected life in months (* = equipment override)'], ['Next replacement', RULE], ['Flag', null]] as const).map(([t, tip]) => <th key={t} scope="col" title={tip ?? undefined}>{t}</th>)}
+                  {([['Part', null], ['Condition', null], ['Brand · model', 'Serial number on hover'], ['Fitted', 'Date the original or replacement part was fitted'], ['Life', 'Expected life in months (* = equipment override)'], ['Next replacement', RULE], ['Flag', null], ['Card', CARD_RULE]] as const).map(([t, tip]) => <th key={t} scope="col" title={tip ?? undefined}>{t}</th>)}
                   <th scope="col" className="act-col"><span className="sr-only">Actions</span></th>
                 </tr></thead>
                 <tbody>
@@ -145,6 +159,7 @@ export function SparePartsPart() {
                             <th scope="row" title={tip}>
                               {r.position.displayName} <ApprovalBadge target={`position:${r.position.id}`} />
                               {r.remarks ? <span className="rem-ic" tabIndex={0} role="img" aria-label={`Remarks: ${r.remarks}`} title={r.remarks}><Icon name="file" /></span> : null}
+                              {r.shownInRightCard === false ? <span className="tag dashed card-hidden" title="Not listed in the Spare part status tab of the equipment page. 3D, Fleet, Jobs, history and exports are unchanged.">Hidden</span> : null}
                             </th>
                             <td>{r.condition ? <span className={`tag ${r.condition === 'replaced' ? 'green' : ''}`}>{r.condition === 'replaced' ? (r.replacedPartial ? 'Replaced (partial)' : 'Replaced') : 'Original'}</span> : <span className="tag dashed">Not recorded</span>}</td>
                             <td title={r.condition ? `Serial: ${r.serialNumber ?? 'unknown'}${r.itemDescription ? ` · ${r.itemDescription}` : ''}` : undefined}>{r.condition ? <>{r.brand ?? 'Unknown brand'}{r.modelOrPartNumber ? <span className="muted"> · {r.modelOrPartNumber}</span> : null}</> : r.brand ?? '—'}</td>
@@ -152,6 +167,7 @@ export function SparePartsPart() {
                             <td title={r.expectedLifeSource === 'workbook' ? `${r.equipment.type} workbook` : r.expectedLifeSource === 'position' ? 'Expected life set for this equipment' : r.expectedLifeMonths == null ? 'Expected life not set' : 'Part-type default'}>{r.expectedLifeMonths != null ? `${r.expectedLifeMonths} mo${r.expectedLifeSource === 'position' ? '*' : ''}` : '—'}</td>
                             <td title={r.nextPredictedReplacement ? undefined : WHY[r.predictionUnavailableReason ?? ''] ?? undefined}>{r.nextPredictedReplacement ? <>{fmtDate(r.nextPredictedReplacement)}{days !== null ? <span className="small muted"> · {days < 0 ? `${Math.abs(days)} d ago` : `in ${days} d`}</span> : null}</> : <span className="muted">—</span>}</td>
                             <td>{r.flag ? <span className={`tag ${FLAG[r.flag]![1]}`}><Icon name={FLAG[r.flag]![2]} /> {FLAG[r.flag]![0]}</span> : null}</td>
+                            <td className="card-col"><CardTick row={r} write={rights.write} admin={rights.admin} busy={busyTick === r.position.id} onChange={(shown) => visibility.mutate({ row: r, shown })} /></td>
                             <td className="act-col"><div className="row-acts">
                               <button type="button" className="btn-sm icon-btn" aria-expanded={open} title={`${open ? 'Hide' : 'Show'} change history`} onClick={() => toggleHistory(r.position.id)}><Icon name="history" /><span className="sr-only">History</span></button>
                               {rights.write && r.equipment.lifecycle === 'active' ? <button type="button" className="btn-sm icon-btn" title="Update condition (replacement, amendment or remarks)" onClick={() => setUpdating(r)}><Icon name="edit" /><span className="sr-only">Update condition</span></button> : null}
@@ -171,6 +187,36 @@ export function SparePartsPart() {
         </>
       )}
     </JobsFrame>
+  );
+}
+
+const CARD_RULE = 'Card: listed in the Spare part status tab of the equipment page (right card). Not recorded parts start hidden. An untick ends when the first condition is recorded, the part becomes Overdue or Due soon, or its next replacement date changes. Selecting a part in 3D or the tree always shows it.';
+
+/**
+ * U2-C50 (D-472): the right-card tick of one register row. EQ writers and Admin change it; an Overdue / Due soon part that is shown can be
+ * unticked only by an Admin (the server enforces it). The tooltip explains the current state, an automatic re-show and the last change.
+ */
+function CardTick({ row, write, admin, busy, onChange }: { row: SparePartRow; write: boolean; admin: boolean; busy: boolean; onChange: (shown: boolean) => void }) {
+  const shown = row.shownInRightCard !== false;
+  const flagged = row.flag === 'overdue' || row.flag === 'dueSoon';
+  const locked = shown && flagged && !admin;
+  const active = row.equipment.lifecycle === 'active';
+  const canSet = write && active && !locked;
+  const card = row.rightCard;
+  const why = card?.basis === 'firstRecord' ? 'Shown again automatically: its first condition was recorded.'
+    : card?.basis === 'flagged' ? 'Shown again automatically: it became Overdue or Due soon.'
+    : card?.basis === 'newPrediction' ? 'Shown again automatically: its next replacement date changed.'
+    : card?.basis === 'default' ? (row.condition ? 'Default for recorded parts: shown.' : 'Default for Not recorded parts: hidden.') : null;
+  const who = card?.changedUtc ? `Last changed by ${card.changedBy?.displayName ?? 'Unknown profile'} on ${fmtInstant(card.changedUtc)}.` : null;
+  const limit = !write ? 'Read-only for your role.' : !active ? 'Retired equipment accepts no changes.'
+    : locked ? 'Overdue and Due soon parts stay in the right card. Only an Admin can hide them.' : null;
+  const note = [shown ? 'Shown in the Spare part status tab of the equipment page.' : 'Hidden from the Spare part status tab of the equipment page.', why, who, limit].filter(Boolean).join(' ');
+  return (
+    <label className="card-tick" title={note}>
+      <input type="checkbox" checked={shown} disabled={!canSet || busy} aria-label={`Show ${row.position.displayName} (${row.equipment.code}) in the right card`}
+        aria-describedby={`card-note-${row.position.id}`} onChange={(event) => onChange(event.target.checked)} />
+      <span className="sr-only" id={`card-note-${row.position.id}`}>{note}</span>
+    </label>
   );
 }
 

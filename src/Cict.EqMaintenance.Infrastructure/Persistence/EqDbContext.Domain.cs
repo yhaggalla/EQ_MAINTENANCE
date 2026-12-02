@@ -41,6 +41,7 @@ public sealed partial class EqDbContext
     public DbSet<SparePartCondition> SparePartConditions => Set<SparePartCondition>();
     public DbSet<ComponentGroup> ComponentGroups => Set<ComponentGroup>();
     public DbSet<SparePartConditionHistory> SparePartConditionHistory => Set<SparePartConditionHistory>();
+    public DbSet<SparePartVisibility> SparePartVisibility => Set<SparePartVisibility>();
     public DbSet<ParameterDefinition> ParameterDefinitions => Set<ParameterDefinition>();
     public DbSet<ParameterObservation> ParameterObservations => Set<ParameterObservation>();
     public DbSet<ParameterObservationSource> ParameterObservationSources => Set<ParameterObservationSource>();
@@ -597,6 +598,18 @@ public sealed partial class EqDbContext
                 .HasConstraintName("FK_SparePartCondition_PartPosition_Equipment").OnDelete(DeleteBehavior.NoAction);
             e.HasOne<Installation>().WithMany().HasForeignKey(x => x.CurrentInstallationId).OnDelete(DeleteBehavior.NoAction);
             Actors(e, x => x.UpdatedByProfileId);
+        });
+
+        // U2-C50 (D-472): explicit right-card visibility choices; no row = the default.
+        b.Entity<SparePartVisibility>(e =>
+        {
+            e.ToTable("SparePartVisibility");
+            e.HasKey(x => x.PartPositionId);
+            Utc(e, x => x.ChangedUtc);
+            e.HasOne<PartPosition>().WithMany()
+                .HasForeignKey(x => new { x.PartPositionId, x.EquipmentId }).HasPrincipalKey(p => new { p.Id, p.EquipmentId })
+                .HasConstraintName("FK_SparePartVisibility_PartPosition_Equipment").OnDelete(DeleteBehavior.NoAction);
+            Actors(e, x => x.ChangedByProfileId);
         });
 
         b.Entity<SparePartConditionHistory>(e =>

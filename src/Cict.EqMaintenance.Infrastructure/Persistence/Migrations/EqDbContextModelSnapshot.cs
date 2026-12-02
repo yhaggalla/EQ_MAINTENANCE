@@ -4067,6 +4067,41 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                     b.ToTable("SparePartConditionHistory", "eq");
                 });
 
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.SparePartVisibility", b =>
+                {
+                    b.Property<Guid>("PartPositionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ChangedByProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ChangedUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("EquipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("HiddenDueOn")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("HiddenWhileFlagged")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HiddenWhileNotRecorded")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Shown")
+                        .HasColumnType("bit");
+
+                    b.HasKey("PartPositionId");
+
+                    b.HasIndex("ChangedByProfileId");
+
+                    b.HasIndex("PartPositionId", "EquipmentId");
+
+                    b.ToTable("SparePartVisibility", "eq");
+                });
+
             modelBuilder.Entity("Cict.EqMaintenance.Domain.Access.AccessPolicyChange", b =>
                 {
                     b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
@@ -4992,6 +5027,22 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("FK_SparePartHistory_PartPosition_Equipment");
+                });
+
+            modelBuilder.Entity("Cict.EqMaintenance.Domain.Work.SparePartVisibility", b =>
+                {
+                    b.HasOne("Cict.EqMaintenance.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ChangedByProfileId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Cict.EqMaintenance.Domain.Fleet.PartPosition", null)
+                        .WithMany()
+                        .HasForeignKey("PartPositionId", "EquipmentId")
+                        .HasPrincipalKey("Id", "EquipmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_SparePartVisibility_PartPosition_Equipment");
                 });
 
             modelBuilder.Entity("Cict.EqMaintenance.Domain.Parameters.ParameterObservation", b =>

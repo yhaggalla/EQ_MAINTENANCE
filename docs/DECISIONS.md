@@ -1775,3 +1775,22 @@ QC history step 1 review (user, 2 Dec 2026), file `outputs/QC Selected Part List
 - **D-471 (U2-C49)** Admin preview counts workbook events and additions. Confirmation matches the earlier QC entries by position, event type and effective date, retaining their IDs and revisions and adding source references. Workbook-owned current records use the latest event. Real user records and job installations retain their history and identity. The existing schema supports the upgrade.
 
 Repair-U2u focused review (`docs/evidence/Repair-U2u/review-claude-20261202.md`): NEEDS FIXES (M1 current brand blanked on 206 parts; L2 duplicate-key lookup). Fixed inline: the main sheet's "Current Component Brand" and remark stay current, and duplicate events are safe. Integration 9/9 and the layout and reconciliation run 26/26 pass. Final PASS.
+
+### 2026-12-02 Repair-U2v implementation
+
+- **D-472 (U2-C50):** The new table `eq.SparePartVisibility` stores the right-card tick, added by the idempotent migration `20261202170726_SparePartRightCardVisibility`. It holds one row per part with an explicit choice, plus who and when. A row is written only for an explicit choice, so existing and imported parts need no backfill and keep the default. A re-import keeps every choice. The effective value is evaluated at read time, in C# and in the Jobs SQL:
+  1. An Overdue or Due soon part is shown, unless an Admin unticked it while it was flagged and its predicted date is unchanged. A new predicted date shows it again.
+  2. A Not recorded part is shown only when ticked.
+  3. Any other part is shown unless unticked. An untick made while the part was Not recorded is overridden by its first recorded condition, from any path (register, job completion or import).
+
+  (Superseded by the review fixes below: an untick now ends for good.)
+
+  Only Jobs > Spare parts condition changes the tick (`PUT .../spare-part/visibility`, `eq.work`), with no reason or approval. Each change writes the `sparepart.visibility` audit entry. Hiding a flagged part needs `eq.work.admin`; otherwise the server answers 403 `visibility_admin_only`, and the UI disables the tick with that message. Jobs adds the Card column, a Hidden tag and the Right card filter (All / Shown / Hidden with counts). The tiles follow that filter through SQL counts. The right card's Spare part status list leaves hidden parts out, except a selected part, and notes how many are not listed. Count chips, 3D, Fleet, history and exports are unchanged.
+
+Repair-U2v focused review: NEEDS FIXES (M1, L2, L3). Fixed in the same uncommitted tree:
+- **M1:** a re-show is lasting, as the user decided ("ticked again"). Every untick stores the predicted date at that moment (`HiddenDueOn`) and whether an Admin made it during a flag (`HiddenWhileFlagged`). An untick ends for good when the first condition is recorded, when the part becomes Overdue or Due soon (unless an Admin unticked it during that flag), or when the predicted date changes. A replacement after a flag therefore never brings an old untick back. C# and the Jobs SQL use the same expression. The Jobs tooltip basis adds `newPrediction`. Known edge: only a smaller Admin due-soon window can unflag a part on the same predicted date, so an earlier EQ untick would apply again.
+- **L2:** `Down` throws while choices exist.
+- **L3:** a request equal to the effective state with no stored choice writes no row and no audit.
+- Migration `20261202170726_SparePartRightCardVisibility` was edited in place (columns `HiddenWhileFlagged`, `HiddenDueOn` replace `HiddenFlaggedDueOn`; Down guard). This is safe because it had only been applied to this run's disposable task databases (`EqU2pV1`, since deleted, and `EqU2pV2`). It was never applied to the user's preview or any shared database.
+
+Repair-U2v focused review (`docs/evidence/Repair-U2v/review-claude-20261202.md`): NEEDS FIXES (M1 lasting re-show, L2 Down guard, L3 default no-op). Fixed by the builder. Re-check: PASS. Two Low edge cases accepted: the in-place migration edit affected only deleted task databases; an Admin void-latest or a shorter due-soon window can bring an earlier untick back.

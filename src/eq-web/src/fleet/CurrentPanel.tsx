@@ -281,21 +281,24 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
   data: CurrentState; term: string; canJobs: boolean; canWrite: boolean; today: string; footer: ReactNode; onHistory: (row: SparePartRow, button: HTMLButtonElement) => void; historyOpen: string | null; noMatches: ReactNode;
   onSelectPart?: (id: string) => void; onOpenSpare?: (row: SparePartRow) => void; picked: Selection | null; resetSignal: number;
 }) {
-  const all = [...(data.rows ?? [])].map((r, i) => [r, i] as const).sort((a, b) => (RANK[a[0].flag ?? ''] ?? 2) - (RANK[b[0].flag ?? ''] ?? 2) || a[1] - b[1]).map(([r]) => r);
+  const registered = [...(data.rows ?? [])].map((r, i) => [r, i] as const).sort((a, b) => (RANK[a[0].flag ?? ''] ?? 2) - (RANK[b[0].flag ?? ''] ?? 2) || a[1] - b[1]).map(([r]) => r);
   const selectedPart = data.scope === 'part' ? data.targetId : null;
   const legacyPosition = !!selectedPart && !!data.equipmentType && data.equipmentType !== 'QC' && data.equipmentType !== 'RTG';
   // U2-C13 (D-412): the part selected in 3D from a line of this list (the list itself stays); its line is marked and opens in place.
   const pickedPart = picked?.scope === 'part' ? picked.targetId : null;
+  // U2-C50 (D-472): only this list follows the Jobs "show in the right card" tick; a part selected in 3D or the tree is always listed.
+  const all = registered.filter((r) => r.shownInRightCard !== false || r.position.id === selectedPart || r.position.id === pickedPart);
+  const hiddenCount = registered.length - all.length;
   const listed = (id: string | null) => !!id && all.some((r) => r.position.id === id);
   const [openPos, setOpenPos] = useOpenLine(pickedPart, listed, () => historyOpen ?? (listed(pickedPart ?? selectedPart) ? (pickedPart ?? selectedPart)! : ''), resetSignal);
   const [updating, setUpdating] = useState<SparePartRow | null>(null);
   const [adding, setAdding] = useState(false);
   const rows = all.filter((r) => matchesSearch(term, r.position.displayName, r.position.semanticKey, r.position.mainCode, r.position.subCode, spareStatus(r)[0],
     r.sparePartType?.name, r.itemDescription, r.brand, r.modelOrPartNumber, r.serialNumber, r.replacedOn, r.fittedOn, r.expectedLifeMonths, r.nextPredictedReplacement, r.remarks));
-  const selectedRegistered = !!selectedPart && all.some((r) => r.position.id === selectedPart);
+  const selectedRegistered = !!selectedPart && registered.some((r) => r.position.id === selectedPart);
   return (
     <div className="stack">
-      {!all.length ? <div className="nonwork"><strong>{data.scope === 'part' || data.notMajorSparePart ? 'Not a major spare part' : 'No major spare parts in this selection'}</strong></div> : (
+      {!all.length ? <div className="nonwork"><strong>{hiddenCount ? 'No spare parts are shown in this card' : data.scope === 'part' || data.notMajorSparePart ? 'Not a major spare part' : 'No major spare parts in this selection'}</strong></div> : (
         <>
           {rows.length ? (
             <ul className="sp-lines" aria-label="Spare parts">
@@ -353,6 +356,7 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
           ) : noMatches}
         </>
       )}
+      {hiddenCount ? <p className="small muted spare-hidden-note" role="note">{plural(hiddenCount, 'part')} not listed here (Jobs › Spare parts condition). Select a part in 3D or the tree to see it.</p> : null}
       <div className="row spare-footer">
         {footer}
         {!selectedRegistered && canWrite && canJobs ? <button type="button" className="btn-sm primary" onClick={() => setAdding(true)}><Icon name="plus" />{legacyPosition ? 'Register existing position' : 'Add major component'}</button> : null}

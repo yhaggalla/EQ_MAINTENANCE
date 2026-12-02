@@ -52,5 +52,7 @@ public sealed record RecordReplacement(string? Version, Guid? ExpectedCurrentIns
 public sealed record AmendCurrent(string? Version, string? ItemDescription, string? Brand, string? ModelOrPartNumber, string? SerialNumber, string? Reason);
 
 public sealed record EditRemarks(string? Version, string? Remarks);
+/// <summary>U2-C50 (D-472): the right-card visibility tick of one major spare part.</summary>
+public sealed record SparePartVisibilityBody(bool? Shown);
 
 public sealed record RegisterVoid(string? Version, string? Reason);

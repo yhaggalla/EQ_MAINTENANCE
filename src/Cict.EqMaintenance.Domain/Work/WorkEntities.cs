@@ -183,6 +183,28 @@ public sealed class SparePartCondition
     public byte[] RowVersion { get; set; } = [];
 }
 
+/// <summary>
+/// U2-C50 (D-472): an explicit "show in the right card" choice for one major spare part, made in Jobs &gt; Spare parts condition. No row
+/// means no explicit choice, so the default applies (Not recorded hidden, all others shown). The effective value is evaluated at read
+/// time by <c>SparePartRegister.ShownInRightCard</c>: an untick ends for good once the first condition is recorded, the part becomes
+/// Overdue / Due soon or its predicted replacement date changes (Repair-U2v review M1).
+/// </summary>
+public sealed class SparePartVisibility
+{
+    public Guid PartPositionId { get; set; }
+    public Guid EquipmentId { get; set; }
+    /// <summary>The explicit tick: true shown, false hidden.</summary>
+    public bool Shown { get; set; }
+    /// <summary>Hidden while the condition was not recorded; the first recorded condition shows the part again.</summary>
+    public bool HiddenWhileNotRecorded { get; set; }
+    /// <summary>Unticked while Overdue / Due soon (Admin only): the untick holds through that flag cycle.</summary>
+    public bool HiddenWhileFlagged { get; set; }
+    /// <summary>The predicted replacement date when unticked (null = none); a different predicted date ends the untick.</summary>
+    public DateOnly? HiddenDueOn { get; set; }
+    public DateTime ChangedUtc { get; set; }
+    public Guid? ChangedByProfileId { get; set; }
+}
+
 /// <summary>Append-only register history (DATA_CONTRACT s16.6, SP04). Source "designation" explains prediction changes.</summary>
 public sealed class SparePartConditionHistory
 {

@@ -301,7 +301,7 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
     private static object CurrentSpare(object view, bool jobsView)
     {
         var element = JsonSerializer.SerializeToElement(view, Json);
-        string[] allowed = ["equipment", "position", "sparePartType", "condition", "brand", "modelOrPartNumber", "serialNumber", "itemDescription", "replacedOn", "fittedOn", "replacedPartial", "expectedLifeMonths", "expectedLifeSource", "nextPredictedReplacement", "predictionUnavailableReason", "flag", "remarks", "version", "updatedUtc"];
+        string[] allowed = ["equipment", "position", "sparePartType", "condition", "brand", "modelOrPartNumber", "serialNumber", "itemDescription", "replacedOn", "fittedOn", "replacedPartial", "expectedLifeMonths", "expectedLifeSource", "nextPredictedReplacement", "predictionUnavailableReason", "flag", "remarks", "version", "updatedUtc", "shownInRightCard"];
         var result = element.EnumerateObject().Where(p => allowed.Contains(p.Name)).ToDictionary(p => p.Name, p => p.Value.Clone());
         if (jobsView)
         {

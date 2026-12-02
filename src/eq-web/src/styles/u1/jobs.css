@@ -75,6 +75,12 @@ body[data-page="eq-jobs"] { background: var(--pa-page); }
 .spare-table.compact tbody th[scope="row"] { font-weight: 600; }
 .spare-table.compact tbody th[scope="row"] a { color: var(--pa-ink); }
 .spare-table.compact .tag { font-size: .72rem; padding-block: .05rem; }
+/* U2-C50 (D-472): right-card tick column and the Hidden tag of the spare register. */
+.spare-table .card-col { text-align: center; width: 3.2rem; }
+.spare-table .card-tick { display: inline-flex; align-items: center; justify-content: center; min-width: 1.6rem; min-height: 1.6rem; cursor: pointer; }
+.spare-table .card-tick:has(input:disabled) { cursor: not-allowed; }
+.spare-table .card-tick input { margin: 0; width: 1rem; height: 1rem; accent-color: var(--pa-ink); }
+.spare-table .card-hidden { margin-left: .35rem; }
 .spare-table .grp-row th { padding: .45rem .55rem .3rem; background: #f6f6f2; border-top: 1px solid var(--pa-line-strong); text-align: left; }
 .spare-table .grp-row th > * { vertical-align: middle; margin-right: .45rem; }
 .spare-table .grp-row .g-art { display: inline-grid; place-items: end center; width: 2.3rem; height: 1.45rem; }

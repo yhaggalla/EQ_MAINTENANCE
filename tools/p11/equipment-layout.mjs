@@ -26,7 +26,7 @@ try {
   const ready = "document.querySelector('.unified-qc')?.dataset.qcPhase === 'ready'";
   const leaf = `Array.from(document.querySelectorAll('#equipment-mechanisms .ti')).find(node => node.textContent.includes('Trolley wheel 01'))`;
   const click = selector => browser.eval(`document.querySelector(${JSON.stringify(selector)}).click()`);
-  const evidence = new Set(['qc01-tree-current-1440', 'qc01-part-technical-1440', 'jobs-add-spare-1440', 'admin-hierarchy-1440', 'qc01-history-1440', 'qc01-spare-colours-1440', 'rtg01-spare-colours-1440']);
+  const evidence = new Set(['jobs-card-visibility-1440', 'qc01-tree-current-1440', 'qc01-part-technical-1440', 'jobs-add-spare-1440', 'admin-hierarchy-1440', 'qc01-history-1440', 'qc01-spare-colours-1440', 'rtg01-spare-colours-1440']);
   const screenshot = async name => { if (output && evidence.has(name)) await browser.screenshot(path.join(output, `${name}.png`)); };
   const buttonText = label => `[...document.querySelectorAll('button')].find(button => button.textContent.trim() === ${JSON.stringify(label)})`;
   const pickGroup = async (label, group) => {
@@ -201,9 +201,13 @@ try {
   assert(publicRows.every(row => ('hasHistory' in row) === management.access.features.includes('eq.jobs.view') && !('revision' in row) && !('updatedBy' in row)));
   await verifyTints(qc, rows, rows.some(row => row.flag === 'dueSoon'));
   const rank = row => row.flag === 'overdue' ? 0 : row.flag === 'dueSoon' ? 1 : 2;
-  const ordered = [...rows].sort((first, second) => rank(first) - rank(second));
+  // U2-C50 (D-472): the right card lists only parts shown in it (Not recorded parts start hidden); the count chips stay over all parts.
+  assert(rows.every(row => typeof row.shownInRightCard === 'boolean' && row.shownInRightCard === (row.condition !== null || row.flag !== null)), 'demo rows follow the default');
+  const ordered = [...rows].filter(row => row.shownInRightCard).sort((first, second) => rank(first) - rank(second));
   const ids = selector => browser.eval(`[...document.querySelectorAll('${selector}')].map(row => row.dataset.pos)`);
   assert.deepEqual(await ids(spare), ordered.map(row => row.position.id));
+  const hiddenInCard = rows.length - ordered.length;
+  assert.equal(await browser.eval("document.querySelector('#equipment-details .spare-hidden-note')?.textContent.split(' ')[0] ?? '0'"), String(hiddenInCard));
   assert.deepEqual(await browser.eval("[...document.querySelectorAll('#equipment-details .spare-flags .spare-flag')].map(chip => chip.textContent)"), [
     `${rows.length} registered`, `${rows.filter(row => row.flag === 'overdue').length} overdue`, `${rows.filter(row => row.flag === 'dueSoon').length} due soon`,
   ]);
@@ -232,7 +236,7 @@ try {
   const register = await env.need('eq', 'GET', `/spare-parts?equipmentId=${qc.id}`);
   const revisions = new Map(register.rows.map(row => [row.position.id, row.revision]));
   const recorded = ordered.filter(row => (revisions.get(row.position.id) ?? 0) > 0);
-  const none = rows.find(row => revisions.get(row.position.id) === 0);
+  const none = ordered.find(row => revisions.get(row.position.id) === 0);
   const rowSelector = row => `${spare}[data-pos="${row.position.id}"]`;
   await signIn('eq', `${route}?mode=technical`);
   assert(await waitFor(`${ready} && Object.values(${probeTints} ?? {}).includes('#F4A3A8')`, 45000));
@@ -264,7 +268,8 @@ try {
   const opened = await geometry();
   await verifyFit('history open', false);
   assert(opened.stage.height < closed.stage.height && opened.stage.right <= opened.details.left + 1);
-  assert(await browser.eval(`(()=>{
+  // The canvas follows the shrunk stage on its next resize frame; wait for it instead of reading it once (a one-row history opens fast).
+  assert(await waitFor(`(()=>{
     const history = document.querySelector('${historyPanel}'); const model = history.previousElementSibling;
     const stage = model.querySelector('.unified-qc-stage'); const canvas = stage.querySelector('canvas');
     const table = history.querySelector('.spare-history-table');
@@ -325,6 +330,34 @@ try {
     assert.equal(await browser.eval(`document.querySelector('${flag}').selectedOptions[0].textContent`), `${label} (${matching.length})`);
   }
   console.log('PASS: Jobs flag filter choices, counts and stable order.');
+  // U2-C50 (D-472): the right-card tick in Jobs. An EQ user unticks an OK part; it leaves the right card list and appears under the
+  // Hidden filter with its tag; a flagged part cannot be unticked by EQ (disabled, 403 on the server).
+  const tickOf = id => `tr[data-pos="${id}"] .card-col input[type=checkbox]`;
+  const card = jobsRows.find(row => row.condition && !row.flag && row.shownInRightCard && ![after, next, none].some(other => other?.position.id === row.position.id));
+  const flagged = jobsRows.find(row => row.flag);
+  assert(card && flagged, 'QC01 needs an OK part and a flagged part');
+  assert(await browser.eval(`document.querySelector('${tickOf(flagged.position.id)}').disabled && document.querySelector('${tickOf(flagged.position.id)}').closest('label').title.includes('Only an Admin can hide them')`));
+  await env.need('eq', 'PUT', `/equipment/${qc.id}/positions/${flagged.position.id}/spare-part/visibility`, { shown: false }, 403);
+  await browser.click(tickOf(card.position.id));
+  assert(await waitFor(`document.querySelector('${tickOf(card.position.id)}')?.checked === false && document.querySelector('tr[data-pos="${card.position.id}"] .card-hidden')`));
+  const hiddenRows = (await env.need('eq', 'GET', `/spare-parts?equipmentId=${qc.id}&visibility=hidden`));
+  assert(hiddenRows.rows.some(row => row.position.id === card.position.id));
+  await browser.setValue('#spare-vis', 'hidden');
+  assert(await waitFor(`JSON.stringify([...document.querySelectorAll('tr[data-pos]')].map(row => row.dataset.pos)) === ${JSON.stringify(JSON.stringify(hiddenRows.rows.map(row => row.position.id)))}`, 30000));
+  assert.equal(await browser.eval("document.querySelector('#spare-vis').selectedOptions[0].textContent"), `Hidden (${hiddenRows.visibilityCounts.hidden})`);
+  assert.equal(hiddenRows.counts.total, hiddenRows.visibilityCounts.hidden);
+  await browser.eval('window.scrollTo(0, 0); document.activeElement?.blur()'); // filter bar, tiles, Card column and the first hidden rows
+  await screenshot('jobs-card-visibility-1440');
+  await browser.setValue('#spare-vis', '');
+  assert(await waitFor(`document.querySelector('${jobRow}')`));
+  await signIn('eq', route);
+  assert(await waitFor(`${ready} && document.querySelector('${spare}')`, 45000));
+  assert(await browser.eval(`!document.querySelector('${spare}[data-pos="${card.position.id}"]')`));
+  assert.equal(await browser.eval("document.querySelector('#equipment-details .spare-hidden-note')?.textContent.split(' ')[0]"), String(hiddenInCard + 1));
+  await env.need('eq', 'PUT', `/equipment/${qc.id}/positions/${card.position.id}/spare-part/visibility`, { shown: true });
+  await signIn('eq', `/eq/jobs/spare-parts?equipment=${qc.id}`);
+  assert(await waitFor(`document.querySelector('${jobRow}')`));
+  console.log('PASS: Jobs right-card tick, Hidden tag and filter; the right card list follows it.');
   assert(await browser.eval(`!document.querySelector('${jobRow} th a')`));
   await browser.click(`${jobRow} button[title="Show change history"]`);
   assert(await waitFor(`document.querySelector('${table} tbody td')`));

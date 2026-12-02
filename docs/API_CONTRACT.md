@@ -1,5 +1,11 @@
 # API contract
 
+## Spare part right-card visibility (U2-C50, D-472)
+
+- `PUT /equipment/{equipmentId}/positions/{positionId}/spare-part/visibility` with `{ shown: boolean }`, `F:eq.work` (EQ Team, Admin), no Idempotency-Key, no reason, no approval. Hiding an Overdue or Due soon part needs `F:eq.work.admin`: otherwise 403 `visibility_admin_only` ("Overdue and Due soon parts stay in the right card. Only an Admin can hide them."). 422 `not_major_spare_part`, `position_not_active`, `validation_failed` (`shown` missing); 409 `equipment_retired`. Response: the `SparePartRow`. A request that changes nothing is a no-op with no row and no audit: the stored choice repeated, or the default when no choice is stored. Each change is audited as `sparepart.visibility` with who, when, before and after. It never changes the register row, its version or history.
+- `SparePartRow` adds `shownInRightCard` (effective) and, in Jobs reads only, `rightCard: { shown, choice: 'shown' | 'hidden' | null, basis: 'default' | 'choice' | 'firstRecord' | 'flagged' | 'newPrediction', changedUtc, changedBy }`. The Fleet current-state read adds `shownInRightCard` only and filters nothing on the server.
+- `GET /spare-parts` accepts `visibility=all|shown|hidden` (default all). Rows and `counts` follow it; the new `visibilityCounts: { all, shown, hidden }` cover the same scope before the visibility and flag filters. The 1,000-row cap of an otherwise unfiltered read still applies. Exports do not take `visibility`.
+
 ## Major component register (U2-C39..C44)
 
 - `GET /equipment/{id}/component-groups` exposes active hierarchy choices to Jobs readers. Admin reads/creates groups at `/admin/equipment-types/{typeId}/component-groups` and updates them with `PUT /admin/equipment-types/{typeId}/component-groups/{id}` and the observed version. Groups cannot be moved between parents or equipment types.

@@ -34,11 +34,17 @@ export interface SparePartRow {
   flag: 'overdue' | 'dueSoon' | null; predictionNote: string; remarks: string | null; currentInstallationId: string | null; revision: number; lastSource: string | null;
   updatedUtc: string | null; updatedBy: Actor | null; version: string | null;
   hasHistory?: boolean;
+  /** U2-C50 (D-472): listed in the equipment page's Spare part status tab (effective, evaluated by the server). */
+  shownInRightCard?: boolean;
+  /** U2-C50: the Jobs view of that choice (not in the Fleet read). basis: default, choice, or why an untick ended (firstRecord, flagged, newPrediction). */
+  rightCard?: { shown: boolean; choice: 'shown' | 'hidden' | null; basis: 'default' | 'choice' | 'firstRecord' | 'flagged' | 'newPrediction'; changedUtc: string | null; changedBy: Actor | null };
 }
 
 export interface SparePartRegisterPage {
   rows: SparePartRow[];
   counts: { total: number; overdue: number; dueSoon: number; notRecorded: number; ok: number };
+  /** U2-C50: options of the Right card filter (All / Shown / Hidden) over the same scope and Flag-independent. */
+  visibilityCounts?: { all: number; shown: number; hidden: number };
   truncated: boolean;
   dueSoonDays: number;
   businessDate: string;

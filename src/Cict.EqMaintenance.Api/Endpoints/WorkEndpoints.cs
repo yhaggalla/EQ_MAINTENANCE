@@ -57,10 +57,10 @@ public static class WorkEndpoints
             Query(ctx, ["equipmentId", "type", "from", "to", "limit", "cursor"], () => s.ChangesAsync(GuidParam(ctx, "equipmentId"), Str(ctx, "type"),
                 BusinessDate.Optional(Str(ctx, "from"), "from"), BusinessDate.Optional(Str(ctx, "to"), "to"), Limit(ctx), Str(ctx, "cursor"), ctx.RequestAborted)));
         jobsView.MapGet("/spare-parts", (HttpContext ctx, SparePartRegister s) =>
-            Query(ctx, ["equipmentId", "type", "flag", "condition", "q", "includeRetired", "groupId", "mainId", "subId", "positionId"],
+            Query(ctx, ["equipmentId", "type", "flag", "condition", "q", "includeRetired", "groupId", "mainId", "subId", "positionId", "visibility"],
                 () => s.ListAsync(GuidParam(ctx, "equipmentId"), Str(ctx, "type"), Str(ctx, "flag"), Str(ctx, "condition"), Str(ctx, "q"),
                     Str(ctx, "includeRetired") == "true", ctx.RequestAborted, GuidParam(ctx, "groupId"),
-                    mainId: GuidParam(ctx, "mainId"), subId: GuidParam(ctx, "subId"), positionId: GuidParam(ctx, "positionId"))));
+                    mainId: GuidParam(ctx, "mainId"), subId: GuidParam(ctx, "subId"), positionId: GuidParam(ctx, "positionId"), visibility: Str(ctx, "visibility"))));
         jobsView.MapGet("/equipment/{id:guid}/positions/{positionId:guid}/spare-part/history", (Guid id, Guid positionId, HttpContext ctx, SparePartRegister s) =>
             Query(ctx, [], () => s.HistoryAsync(id, positionId, ctx.RequestAborted)));
 
@@ -102,6 +102,10 @@ public static class WorkEndpoints
             Command<AmendCurrent>(ctx, "sparepart.amend", positionId, true, _ => c => s.LockAsync(positionId, c), (a, b, _, c) => s.AmendAsync(a, id, positionId, b, c)));
         work.MapPost("/equipment/{id:guid}/positions/{positionId:guid}/spare-part/remarks", (Guid id, Guid positionId, HttpContext ctx, SparePartRegister s) =>
             Command<EditRemarks>(ctx, "sparepart.remarks", positionId, true, _ => c => s.LockAsync(positionId, c), (a, b, _, c) => s.RemarksAsync(a, id, positionId, b, c)));
+        // U2-C50 (D-472): right-card visibility tick; eq.work, and hiding an Overdue / Due soon part needs eq.work.admin (checked in the service).
+        work.MapPut("/equipment/{id:guid}/positions/{positionId:guid}/spare-part/visibility", (Guid id, Guid positionId, HttpContext ctx, SparePartRegister s) =>
+            Command<SparePartVisibilityBody>(ctx, "sparepart.visibility", positionId, false, _ => c => s.LockAsync(positionId, c),
+                (a, b, r, c) => s.VisibilityAsync(a, id, positionId, b, r.Features.Contains(EqFeatures.EqWorkAdmin), c)));
         workAdmin.MapPost("/equipment/{id:guid}/positions/{positionId:guid}/spare-part/void-latest", (Guid id, Guid positionId, HttpContext ctx, SparePartRegister s) =>
             Command<RegisterVoid>(ctx, "sparepart.voidLatest", positionId, true, _ => c => s.LockAsync(positionId, c), (a, b, _, c) => s.VoidLatestAsync(a, id, positionId, b, c)));
     }

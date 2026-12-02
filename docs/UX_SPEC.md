@@ -1,5 +1,11 @@
 # UX specification
 
+## Spare part right-card visibility (U2-C50, D-472)
+
+- Jobs > Spare parts condition has a **Card** column with one tick per part: ticked parts are listed in the equipment page's Spare part status tab. Hidden rows carry a dashed **Hidden** tag. A **Right card** filter (All / Shown / Hidden, with counts; default All) sits before Flag; the tiles and Flag counts follow it. Export is unchanged.
+- EQ Team and Admin change the tick; Management and FAC Team see it read-only. A shown Overdue or Due soon part is disabled for EQ Team with the tooltip "Overdue and Due soon parts stay in the right card. Only an Admin can hide them." The tooltip also gives the current basis (default; shown again because the first condition was recorded, the part became Overdue or Due soon, or its next replacement date changed) and the last change (who, when). An untick that has ended does not come back. A refused change shows the server message above the table.
+- The equipment page's Spare part status list leaves hidden parts out, except a part selected in 3D, the tree or a list line. A muted note under the list gives the number not listed. The count chips, 3D tints and tags, Fleet tags and KPIs, Jobs, history and exports are unchanged.
+
 ## Major component register (U2-C39..C44)
 
 - The QC Mechanisms tree and scoped Spare part status / Technical / Projects/Special cards use the same Major Component selection. The tree shows all 341 approved rows per crane without an Excel-only toggle. Technical shows Type / Spec, Qty and Brand, and keeps protected drawing links. A part without its own approved node uses the subgroup anchor where rendered.
