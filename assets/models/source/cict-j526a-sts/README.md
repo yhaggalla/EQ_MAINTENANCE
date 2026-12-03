@@ -1,4 +1,4 @@
-# CICT-J526A-STS scene source (model version 1)
+# CICT-J526A-STS scene source (model version 2, draft revision 21)
 
 Editable source of the QC model for the ZPMC J526A drawing family ("Sri Lanka CICT 12 STS Cranes"). Prepared in P03. The template is **not assigned to any equipment**: an EQ Maintenance Admin associates a verified model with each real QC (DATA_CONTRACT s10.5).
 
@@ -29,12 +29,16 @@ Requires Node.js 22.12 or later (P03 used 24.15.0) and the generator dependencie
 cd F:\CODEX\EQ_MAINTENANCE\tools\model-generator
 npm ci                                   # once; installs three 0.186.1 exactly
 cd F:\CODEX\EQ_MAINTENANCE
-node tools/model-generator/generate.mjs  # -> artifacts/models/cict-j526a-sts-scene/1/
-node tools/model-generator/validate.mjs  # registration checks (DATA_CONTRACT s10.4); exit 1 on failure
+node tools/model-generator/generate.mjs  # -> artifacts/models/cict-j526a-sts-scene/2/
+node tools/model-generator/validate.mjs --dir artifacts/models/cict-j526a-sts-scene/2
 node tools/p03/check_bindings.mjs        # binding rules B1-B8 with synthetic equipment, reorder and version-2 simulation
 ```
 
-Outputs in `artifacts/models/cict-j526a-sts-scene/1/`: `scene.glb` (binary glTF 2.0, no external URIs, `EXT_mesh_gpu_instancing` for the 32 gantry wheels and 16 gantry drives), `manifest.json` (nodes, classification, provenance, bounds, instanceMaps, counters, budgets), `provenance.md` (dimension/provenance table and landmark check), `landmarks.json`, `checksums.json` (source and output sha256).
+Outputs in `artifacts/models/cict-j526a-sts-scene/2/`: `scene.glb` (binary glTF 2.0, no external URIs, `EXT_mesh_gpu_instancing` for the 32 gantry wheels and 16 gantry drives), `manifest.json` (nodes, classification, provenance, bounds, instanceMaps, counters, budgets), `provenance.md` (dimension/provenance table and landmark check), `landmarks.json`, `checksums.json` (source and output SHA-256).
+
+## Revision 21 of draft v2 (U2-C53, 3 December 2026)
+
+Added `container.machinery-house.logo-cict-sagt` to the SAGT (+Z) end wall, using the gate-house artwork, size, height and seaside offset. The quad faces +Z, with the artwork reading normally from outside. Placement is estimated per the user's instruction, not confirmed from photography. Both decals are Overall-only and are not maintenance positions. Version 1 (revision 20) stays immutable for active bindings; new demo QC bindings use version 2. Existing bindings change only through explicit Admin validation and activation.
 
 ## Determinism
 

@@ -748,7 +748,7 @@ export class QcViewer {
       for (const k of keys) {
         const n = this.nodeByKey.get(k); if (!n?.bounds) continue;
         const o = this.objByKey.get(k) ?? (n.instancing ? this.carriers.get(n.instancing.gltfNodeName) : undefined);
-        if (this.isolate && o && !this.isoVisible(o)) continue;
+        if (this.isolate && (!o || !this.isoVisible(o))) continue;
         boxes.push(new THREE.Box3(new THREE.Vector3(...n.bounds.min), new THREE.Vector3(...n.bounds.max)));
       }
       hidden = boxes.length > 0;
@@ -775,7 +775,7 @@ export class QcViewer {
     const hit = (r: Placed['r']) => placed.some((q) => r.x < q.x + q.w + 4 && r.x + r.w + 4 > q.x && r.y < q.y + q.h + 2 && r.y + r.h + 2 > q.y);
     let n = 0;
     for (const c of cands) {
-      if (n >= 30) break;
+      if (!c.flag && n >= 30) continue;
       const wa = this.worldAnchor(c); if (!wa) continue;
       const pv = wa.p.clone().applyMatrix4(this.camera.matrixWorldInverse); const behind = pv.z > -0.01;
       const p = wa.p.clone().project(this.camera); if (behind) { p.x = -p.x; p.y = -p.y; }
@@ -809,9 +809,23 @@ export class QcViewer {
         if (cand.x < 2 || cand.x + lw > w - 2 || cand.y < 44 || cand.y + lh > h - 30) continue;
         if (!hit(cand)) { r = { ...cand, moved: dx !== 0 || dy !== 0 }; break; }
       }
+      if (!r && c.flag) {
+        const maxX = w - lw - 2, maxY = h - lh - 30;
+        let bestDistance = Infinity;
+        const xs = [2, Math.min(a.x - lw / 2, maxX), maxX, ...placed.flatMap(q => [q.x - lw - 4, q.x + q.w + 4])];
+        const ys = [44, Math.min(a.y - lh - 6, maxY), maxY, ...placed.flatMap(q => [q.y - lh - 2, q.y + q.h + 2])];
+        for (const y of ys) for (const x of xs) {
+          if (x < 2 || x > maxX || y < 44 || y > maxY) continue;
+          const distance = (x + lw / 2 - a.x) ** 2 + (y + lh / 2 - a.y) ** 2;
+          if (distance >= bestDistance) continue;
+          const candidate = { x, y, w: lw, h: lh, moved: true };
+          if (hit(candidate)) continue;
+          r = candidate; bestDistance = distance;
+        }
+      }
       if (!r) { el.remove(); continue; }
       el.style.transform = `translate(${Math.round(r.x)}px, ${Math.round(r.y)}px)`;
-      if (r.moved && !out) {
+      if (r.moved && (!out || c.flag)) {
         const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
         const ex = Math.min(Math.max(a.x, r.x), r.x + lw), ey = r.y + (a.y > r.y ? lh : 0);
         ln.setAttribute('x1', String(a.x)); ln.setAttribute('y1', String(a.y)); ln.setAttribute('x2', String(ex)); ln.setAttribute('y2', String(ey));
@@ -820,7 +834,7 @@ export class QcViewer {
         const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); dot.setAttribute('cx', String(a.x)); dot.setAttribute('cy', String(a.y)); dot.setAttribute('r', '2.5'); svg.appendChild(dot);
       }
       if (c.id === this.hoverLabel) el.classList.add('hover');
-      placed.push(r); this.placedLabels.push({ r, c }); n++;
+      placed.push(r); this.placedLabels.push({ r, c }); if (!c.flag) n++;
     }
   }
 

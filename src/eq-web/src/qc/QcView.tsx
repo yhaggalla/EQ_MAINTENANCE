@@ -91,7 +91,14 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
   const [attempt, setAttempt] = useState(0);
   const [notice, setNotice] = useState('');
   const [sparesColoured, setSparesColoured] = useState(false);
-  const [labelMode, setLabelMode] = useState<LabelMode>('key');
+  const partSelected = !!selection.targetId && (selection.scope === 'part' || selection.scope === 'item');
+  const labelSelection = JSON.stringify([equipment.id, selection.scope, selection.targetId]);
+  const [previousLabelSelection, setPreviousLabelSelection] = useState(labelSelection);
+  const [labelMode, setLabelMode] = useState<LabelMode>(partSelected ? 'selected' : 'key');
+  if (labelSelection !== previousLabelSelection) {
+    setPreviousLabelSelection(labelSelection);
+    if (partSelected) setLabelMode('selected');
+  }
   const [showWork, setShowWork] = useState(true); // U1 prototype default (EQ.eqUI.showWork: true)
   // U1-C84 (D-234): Full screen / Exit full screen. The viewer panel fills the window (CSS) and the browser goes full screen where
   // allowed; the state survives selection and label changes; Esc, the button or leaving the page returns to normal.
@@ -249,7 +256,7 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
       || (!isoKey && (selection.scope === 'equipment' || selection.scope === 'group' || workbookPart)));
     v.setLabelCandidates(withSpareTags(useWorkbook
       ? workbookLabels(index, workbook, selection, labelMode, work)
-      : labelCandidates(index, selection, { mode, labelMode, area: isoKey ? area : null, work, showWork }), spareTags, new Set(keys), labelMode));
+      : labelCandidates(index, selection, { mode, labelMode, area: isoKey ? area : null, work, showWork }), spareTags, workbookPart?.positionId ?? (selection.scope === 'part' ? selection.targetId : null), labelMode));
   }, [phase.kind, index, keys, selection, containerKey, mode, flat, revealSelection, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, spareFlags, spareTags]);
 
   // U2-C11 (D-410, restoring D-177): Reset clears the selection, area and isolation through the page (URL), restores Key parts and returns

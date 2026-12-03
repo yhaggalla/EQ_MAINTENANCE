@@ -92,9 +92,9 @@ public sealed class LegacyDemoSeedTests
             Assert.Equal(46, activeBindings.Count(row => row.SceneCode == RtgModelReference.SceneCode));
             Assert.All(activeBindings, row =>
             {
-                Assert.Equal(1, row.Version);
                 using var report = JsonDocument.Parse(row.ValidationReportJson);
                 var qc = row.EquipmentCode.StartsWith("QC", StringComparison.Ordinal);
+                Assert.Equal(qc && row.EquipmentCode is not ("QC01" or "QC02") ? 2 : 1, row.Version);
                 Assert.Equal(qc ? 388 : 291, report.RootElement.GetProperty("exactKeyProposals").GetInt32());
                 Assert.Equal(qc ? 19 : 9, report.RootElement.GetProperty("hotspots").GetInt32());
                 Assert.Equal(0, report.RootElement.GetProperty("unboundPositionNodes").GetInt32());

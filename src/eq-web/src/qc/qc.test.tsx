@@ -76,7 +76,7 @@ describe('scene identity mapping', () => {
     expect(resolvePick(index, tyreKey)).toEqual({ kind: 'select', scope: 'part', targetId: 'rtg1-pa' });
     expect(resolvePick(index, areaKey)).toEqual({ kind: 'container', key: areaKey });
     expect(withSpareTags([{ id: group.id, keys: [areaKey], text: group.name, priority: 50, next: { grp: group.id } }],
-      spareTags, new Set(), 'key').filter(tag => tag.next?.part).map(tag => [tag.keys[0], tag.next?.part, tag.flag]))
+      spareTags, null, 'key').filter(tag => tag.next?.part).map(tag => [tag.keys[0], tag.next?.part, tag.flag]))
       .toEqual([[tyreKey, 'rtg1-pa', 'overdue'], [areaKey, 'wheel-01', 'overdue'], [areaKey, 'wheel-03', 'dueSoon']]);
   });
   it('resolves the same node key to each equipment item\'s own position (shared geometry never shares history)', () => {

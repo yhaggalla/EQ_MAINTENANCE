@@ -10,11 +10,14 @@ namespace Cict.EqMaintenance.Infrastructure.Imports;
 
 public sealed partial class DemoSeeder
 {
+    private const string QcDemoSceneCode = "cict-j526a-sts-scene";
+    private const int QcDemoSceneVersion = 2;
+
     private async Task PrepareSceneAssetsAsync(string root, string runBy, List<string> keys, CancellationToken ct)
     {
         var registrar = new SceneRegistrar(db, clock);
         var promoter = new SceneAssetPromoter(db, store, clock);
-        foreach (var source in new[] { "artifacts/models/cict-j526a-sts-scene/1", RtgModelReference.Directory })
+        foreach (var source in new[] { $"artifacts/models/{QcDemoSceneCode}/1", $"artifacts/models/{QcDemoSceneCode}/{QcDemoSceneVersion}", RtgModelReference.Directory })
         {
             var directory = Path.Combine(root, source);
             var manifestSha = Hashing.Sha256Hex(await File.ReadAllBytesAsync(Path.Combine(directory, "manifest.json"), ct));
@@ -34,15 +37,15 @@ public sealed partial class DemoSeeder
         var fleet = new FleetAdmin(db, clock);
         var bindings = new SceneBindingAdmin(db, clock);
         var counts = new Dictionary<string, int>();
-        foreach (var (type, sceneCode) in new[] { ("QC", "cict-j526a-sts-scene"), ("RTG", RtgModelReference.SceneCode) })
+        foreach (var (type, sceneCode, versionNumber) in new[] { ("QC", QcDemoSceneCode, QcDemoSceneVersion), ("RTG", RtgModelReference.SceneCode, 1) })
         {
             var scene = await (from v in db.SceneModelVersions
                                join s in db.SceneModels on v.SceneModelId equals s.Id
                                join m in db.EquipmentModels on s.EquipmentModelId equals m.Id
-                               where s.Code == sceneCode && v.Version == 1
+                               where s.Code == sceneCode && v.Version == versionNumber
                                    && (v.Status == SceneVersionStatuses.Validated || v.Status == SceneVersionStatuses.Active)
                                select new { VersionId = v.Id, Model = m }).SingleOrDefaultAsync(ct)
-                ?? throw new ImportRefusedException($"Refused: the demo needs validated scene {sceneCode} version 1.");
+                ?? throw new ImportRefusedException($"Refused: the demo needs validated scene {sceneCode} version {versionNumber}.");
             var nodes = await db.SceneNodes.AsNoTracking().Where(n => n.SceneModelVersionId == scene.VersionId).ToListAsync(ct);
             if (type == "RTG" && scene.Model.Status == ModelStatuses.Draft)
                 await PrepareRtgTemplatesAsync(actor, fleet, scene.Model, scene.VersionId, nodes, ct);
@@ -73,7 +76,7 @@ public sealed partial class DemoSeeder
                 var currentSubs = await db.SubMechanismInstances.Where(s => s.EquipmentId == asset.Id).Select(s => s.SubDefinitionId).ToListAsync(ct);
                 foreach (var missing in hotspotSubs.Except(currentSubs))
                     await fleet.AddMechanismInstanceAsync(actor, asset.Id, new AddMechanismInstance(missing, "Scene area marker classification"), ct);
-                await BindSceneAsync(actor, bindings, asset, scene.VersionId, nodes, ct);
+                await BindSceneAsync(actor, bindings, asset, sceneCode, scene.VersionId, nodes, ct);
                 // These workflows flush their writes. Keep the tracker small while the outer transaction preserves atomicity.
                 db.ChangeTracker.Clear();
             }
@@ -103,11 +106,20 @@ public sealed partial class DemoSeeder
             "Reviewed development position template for the draft RTG model"), ct);
     }
 
-    private async Task BindSceneAsync(ActorContext actor, SceneBindingAdmin admin, Equipment equipment, Guid versionId, List<SceneNode> nodes, CancellationToken ct)
+    private async Task BindSceneAsync(ActorContext actor, SceneBindingAdmin admin, Equipment equipment, string sceneCode, Guid versionId, List<SceneNode> nodes, CancellationToken ct)
     {
         var previous = await db.EquipmentSceneBindings.AsNoTracking().SingleOrDefaultAsync(b => b.EquipmentId == equipment.Id && b.Status == BindingStatuses.Active, ct);
         if (previous is not null && previous.SceneModelVersionId != versionId)
-            throw new ImportRefusedException($"Refused: {equipment.Code} already has a different active scene version.");
+        {
+            var legacyQc = sceneCode == QcDemoSceneCode && await (
+                from version in db.SceneModelVersions
+                join model in db.SceneModels on version.SceneModelId equals model.Id
+                where version.Id == previous.SceneModelVersionId && model.Code == QcDemoSceneCode && version.Version == 1
+                select version.Id).AnyAsync(ct);
+            if (!legacyQc) throw new ImportRefusedException($"Refused: {equipment.Code} already has a different active scene version.");
+            versionId = previous.SceneModelVersionId;
+            nodes = await db.SceneNodes.AsNoTracking().Where(n => n.SceneModelVersionId == versionId).ToListAsync(ct);
+        }
         var positions = await db.PartPositions.AsNoTracking().Where(p => p.EquipmentId == equipment.Id && p.State == PositionStates.Active)
             .Select(p => new { p.Id, p.SemanticKey }).ToListAsync(ct);
         var positionKeys = nodes.Where(n => n.Kind == SceneNodeKinds.Position).Select(n => n.NodeKey).ToHashSet(StringComparer.Ordinal);

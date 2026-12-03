@@ -130,6 +130,24 @@ it.each([true, false])('shows the model legend only with Admin access (%s)', asy
 });
 
 describe('U2-C13 a click inside the right card keeps its list', () => {
+  it('selects only the part label, allows an override, keeps that mode on mechanism focus and restores Key parts on Reset', async () => {
+    const router = mount(`/eq/equipment/${E}`, routes('QC'));
+    await ready();
+    const labelPressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed');
+    const navigate = async (query: string) => { await act(async () => { await router.navigate(`/eq/equipment/${E}?${query}`); }); };
+    expect(labelPressed('Key parts')).toBe('true');
+    fireEvent.click(await within(card()).findByRole('button', { name: /Right front outer tyre/ }));
+    expect(labelPressed('Selected only')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Selection' }));
+    await navigate(`part=${P2}&focus=part&mode=technical`);
+    expect(labelPressed('Selection')).toBe('true');
+    await navigate(`main=${E}-m04&focus=part`);
+    expect(labelPressed('Selection')).toBe('true');
+    await navigate(`part=${P1}`);
+    expect(labelPressed('Selected only')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(labelPressed('Key parts')).toBe('true');
+  });
   it.each(['QC', 'RTG'])('%s: a spare line frames its part, keeps the whole list, search and DOM, and opens and marks the line in place', async (type) => {
     const router = mount(`/eq/equipment/${E}`, routes(type));
     await ready();

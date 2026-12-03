@@ -1794,3 +1794,9 @@ Repair-U2v focused review: NEEDS FIXES (M1, L2, L3). Fixed in the same uncommitt
 - Migration `20261202170726_SparePartRightCardVisibility` was edited in place (columns `HiddenWhileFlagged`, `HiddenDueOn` replace `HiddenFlaggedDueOn`; Down guard). This is safe because it had only been applied to this run's disposable task databases (`EqU2pV1`, since deleted, and `EqU2pV2`). It was never applied to the user's preview or any shared database.
 
 Repair-U2v focused review (`docs/evidence/Repair-U2v/review-claude-20261202.md`): NEEDS FIXES (M1 lasting re-show, L2 Down guard, L3 default no-op). Fixed by the builder. Re-check: PASS. Two Low edge cases accepted: the in-place migration edit affected only deleted task databases; an Admin void-latest or a shorter due-soon window can bring an earlier untick back.
+
+### 2026-12-03 Repair-U2w
+
+- **D-473 (U2-C51):** Pressed model-bar segments use dark ink with white text. A new part or workbook item selects **Selected only**; mechanism, group and area selection preserve the current mode. Manual overrides last until another part is selected; Reset returns to **Key parts**.
+- **D-474 (U2-C52):** QC/RTG **Key parts** and **Selection** allow mapped spare flags at hidden manifest anchors, respect isolation and do not count tags against the 30 ordinary labels. Tags still declutter and open hidden parts in Technical. Records without a visual anchor remain in the records UI.
+- **D-475 (U2-C53):** QC draft revision 21 (scene version 2) adds one estimated Overall-only SAGT-side CICT decal. No prior node or position key changed. New demo QC bindings use v2; active v1 bindings and their history stay valid. No migration. [Evidence](evidence/Repair-U2w/REPORT.md).

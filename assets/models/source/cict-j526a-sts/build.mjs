@@ -625,6 +625,9 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
     const y1 = WALL - P('logoTopBelowEaves'); const y0 = y1 - h; const z = HZ0 - 0.02;
     S.containerDecal(MH, 'logo-cict', { modes: ['overall'], label: 'CICT logo (machinery-house end wall facing -Z; placement approximate)', prov: 'estimated', sources: [PHOTO('08_44_14 PM / 09_14_39 PM', 'logo on the light house end wall above the A/C units'), src('Portal source', null, 'src/portal-web/src/assets/cict-logo.png, exact artwork')], note: 'Visual identity mark only; not a maintenance position. The opposite end wall is not shown in the photos and carries no logo here.' },
       (g) => g.add('logo', texturedQuad([xc + w / 2, y0, z], [xc - w / 2, y0, z], [xc - w / 2, y1, z], [xc + w / 2, y1, z])));
+    const sagtZ = HZ1 + 0.02;
+    S.containerDecal(MH, 'logo-cict-sagt', { modes: ['overall'], label: 'CICT logo (machinery-house SAGT end wall facing +Z; placement approximate)', prov: 'estimated', sources: [src('User instruction', '2026-12-03', 'Mirror the gate-house logo placement on the SAGT wall using the same artwork and offsets')], note: 'Outward-facing visual identity mark only; not a maintenance position.' },
+      (g) => g.add('logo', texturedQuad([xc - w / 2, y0, sagtZ], [xc + w / 2, y0, sagtZ], [xc + w / 2, y1, sagtZ], [xc - w / 2, y1, sagtZ])));
   }
   S.position('structure.machinery-frame', { parentKey: MH, sub: '151', category: 'structural', label: 'Machinery frame, floor and house walkways', prov: 'drawing-derived', sources: [s0100('machinery frame J526A0107 (item 7) in plan'), src('J526A3000', 1, '1000 seaside / 1200 landside walkways; end platform for the A/C units (B1-B7); service-crane floor hatch 3575 x 2000')] },
     (g) => {

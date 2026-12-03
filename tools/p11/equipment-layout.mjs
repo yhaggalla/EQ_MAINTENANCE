@@ -4,7 +4,7 @@ import path from 'node:path';
 import { startEnv } from './harness.mjs';
 import { reconcileQc } from './qc-register-reconcile.mjs';
 
-assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2p[\w.-]*$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''), 'Use isolated build outputs and a task-owned EqU2p LocalDB instance.');
+assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2(?:p[RTUV]|wU)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''), 'Use isolated build outputs and a task-owned layout LocalDB instance.');
 process.env.EQ_CHROME_LOCAL_ONLY = '1';
 const output = process.argv[2];
 if (output) fs.mkdirSync(output, { recursive: true });
@@ -29,6 +29,52 @@ try {
   const evidence = new Set(['jobs-card-visibility-1440', 'qc01-tree-current-1440', 'qc01-part-technical-1440', 'jobs-add-spare-1440', 'admin-hierarchy-1440', 'qc01-history-1440', 'qc01-spare-colours-1440', 'rtg01-spare-colours-1440']);
   const screenshot = async name => { if (output && evidence.has(name)) await browser.screenshot(path.join(output, `${name}.png`)); };
   const buttonText = label => `[...document.querySelectorAll('button')].find(button => button.textContent.trim() === ${JSON.stringify(label)})`;
+  if (process.env.EQ_U2W_SCREEN_DIR) {
+    const capture = name => browser.screenshot(path.join(process.env.EQ_U2W_SCREEN_DIR, `${name}-1440.png`));
+    const pressed = text => `${buttonText(text)}?.getAttribute('aria-pressed') === 'true'`;
+    const probe = 'window.__EQ_QC_DIAG__?.probe';
+    const checkTags = async (item, expectHidden) => {
+      const scene = await env.need('eq', 'GET', `/equipment/${item.id}/scene`);
+      const rows = (await env.need('eq', 'GET', `/equipment/${item.id}/current-state/spare-parts?scope=equipment`)).rows;
+      const flags = rows.filter(row => row.flag === 'overdue' || row.flag === 'dueSoon');
+      const boundFlags = flags.filter(row => scene.entries.some(entry => entry.partPositionId === row.position.id));
+      const flagLabels = "[...document.querySelectorAll('.qc-label[data-flag]')]";
+      assert(boundFlags.length > 0);
+      assert(await waitFor(`${ready} && ${flagLabels}.length >= ${boundFlags.length}`, 45000));
+      assert.equal(await browser.eval(`${probe}.mode()`), 'overall');
+      const anchored = await browser.eval(`${flagLabels}.filter(node => node.classList.contains('hidden-in-mode')).map(node => node.dataset.id)`);
+      if (expectHidden) assert(anchored.length > 0);
+      await browser.eval(`${buttonText('Selection')}.click()`);
+      assert(await waitFor(`${pressed('Selection')} && ${flagLabels}.length >= ${boundFlags.length}`));
+      if (expectHidden) {
+        await browser.eval(`${buttonText('Key parts')}.click()`);
+        assert(await waitFor(pressed('Key parts')));
+        assert(await browser.eval(`getComputedStyle(${buttonText('Key parts')}).color === 'rgb(255, 255, 255)'`));
+        await capture('qc-label-bar');
+        await capture('qc-overall-hidden-spare-tags');
+        const point = await browser.eval(`(() => { const rect = document.querySelector('.qc-label.hidden-in-mode[data-flag]').getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }; })()`);
+        await browser.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...point, button: 'left', clickCount: 1 });
+        await browser.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...point, button: 'left', clickCount: 1 });
+        assert(await waitFor(`${pressed('Selected only')} && ${probe}?.mode() === 'technical' && !${probe}?.transitioning() && document.querySelectorAll('.qc-label.sel').length === 1 && ${flagLabels}.length === 0`));
+        await capture('qc-selected-only');
+        await browser.eval(`${buttonText('Reset')}.click()`);
+        assert(await waitFor(pressed('Key parts')));
+      }
+      console.log(`U2w ${item.code}: ${boundFlags.length} bound flags, ${anchored.length} hidden anchors in Overall; Key parts and Selection checked.`);
+    };
+    await signIn('eq', route);
+    await checkTags(qc, true);
+    await go(`${route}?container=machinery-house`);
+    assert(await waitFor(`${ready} && document.querySelector('.unified-qc').dataset.modelVersion === '2' && ${probe}?.container() === 'container.machinery-house' && !${probe}?.transitioning()`, 45000));
+    await browser.eval(`${buttonText('Selected only')}.click()`);
+    const camera = await browser.eval(`${probe}.camera()`);
+    assert(camera.position[2] > camera.target[2], 'Expected a view of the SAGT (+Z) end wall');
+    await capture('qc-sagt-logo');
+    const rtg = equipment.find(item => item.code === 'RTG01');
+    await go(`/eq/equipment/${rtg.id}`);
+    await checkTags(rtg, false);
+    console.log('PASS: U2w labels, hidden tag click, reset and QC version 2 SAGT-side evidence.');
+  }
   const pickGroup = async (label, group) => {
     const control = `[...document.querySelectorAll('#add-major-component label')].find(field => field.firstElementChild.textContent === ${JSON.stringify(label)})?.querySelector('select,[role=combobox]')`;
     assert(await waitFor(`${control} && !(${control}).disabled`), `${label} should be available`);

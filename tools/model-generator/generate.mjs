@@ -1,5 +1,5 @@
 // eq-model-generator: deterministic build of the CICT-J526A-STS QC scene (P03).
-// Usage: node tools/model-generator/generate.mjs [--source assets/models/source/cict-j526a-sts] [--out artifacts/models/cict-j526a-sts-scene/1]
+// Usage: node tools/model-generator/generate.mjs [--source assets/models/source/cict-j526a-sts] [--out artifacts/models/cict-j526a-sts-scene/<version>]
 // Inputs: params.json (mm, provenance) + build.mjs (scene definition). Outputs: scene.glb, manifest.json,
 // provenance.md, landmarks.json, checksums.json. No network access, no randomness, no clock in the GLB.
 import fs from 'node:fs';
@@ -16,7 +16,6 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..', '..');
 const arg = (name, def) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : def; };
 const srcDir = path.resolve(repo, arg('--source', 'assets/models/source/cict-j526a-sts'));
-const outDir = path.resolve(repo, arg('--out', 'artifacts/models/cict-j526a-sts-scene/1'));
 const rel = (p) => path.relative(repo, p).split(path.sep).join('/');
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
@@ -27,6 +26,7 @@ globalThis.FileReader ??= class FileReader {
 };
 
 const paramsDoc = JSON.parse(fs.readFileSync(path.join(srcDir, 'params.json'), 'utf8'));
+const outDir = path.resolve(repo, arg('--out', `artifacts/models/cict-j526a-sts-scene/${paramsDoc.version}`));
 const used = new Set();
 const P = (id) => {
   const p = paramsDoc.params[id];
