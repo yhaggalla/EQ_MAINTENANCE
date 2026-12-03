@@ -19,7 +19,7 @@ const historyReader = `
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-if ($env:EQ_RECONCILE_INSTANCE -notmatch '^EqU2(?:p[RTUV]|[wxz]U|z2U)[\\w.-]+$' -or $env:EQ_RECONCILE_DB -notmatch '^EqMaintenanceDisposable_P11[\\w]+_[0-9]+$') { throw 'Not the task database' }
+if ($env:EQ_RECONCILE_INSTANCE -notmatch '^EqU2(?:p[RTUV]|[wxz]U|z2U|y2U)[\\w.-]+$' -or $env:EQ_RECONCILE_DB -notmatch '^EqMaintenanceDisposable_P11[\\w]+_[0-9]+$') { throw 'Not the task database' }
 $connection = [System.Data.SqlClient.SqlConnection]::new("Server=(localdb)\\$env:EQ_RECONCILE_INSTANCE;Database=$env:EQ_RECONCILE_DB;Integrated Security=true;TrustServerCertificate=true")
 try {
   $connection.Open()
@@ -51,7 +51,8 @@ WHERE p.ComponentWorkbookRow IS NOT NULL AND e.NormalizedCode LIKE 'QC%' AND i.S
 
 const clean = value => value == null ? null : String(value).trim() || null;
 const name = value => clean(value)?.replace(/\s+/g, ' ');
-const sourcePath = path.join(root, 'assets', 'reference', 'qc-selected-part-list-history-20261202.xlsx');
+// Repair-U2y step 2 (U2-C58, D-504): the 3 December 2026 list (commissioning Original events, D-487 as amended).
+const sourcePath = path.join(root, 'assets', 'reference', 'qc-selected-part-list-history-20261203.xlsx');
 
 function predictedDate(replacedOn, months) {
   if (months == null) return null;
@@ -74,7 +75,8 @@ export const leaves = (branches, parent = []) => branches.flatMap(branch => {
 export async function reconcileQc(env, equipment) {
   const { rows: source, events } = JSON.parse(execFileSync('python', ['-c', sourceReader, sourcePath], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 }));
   assert.equal(source.length, 4774);
-  assert.equal(events.length, 501);
+  assert.equal(events.length, 5302);
+  assert.deepEqual([events.filter(event => event[5] === 'Original').length, events.filter(event => event[5] === 'Replacement').length], [4769, 533]);
   const byPart = Map.groupBy(events, row => JSON.stringify(row.slice(0, 5)));
   const { history, jobs: jobInstalls } = JSON.parse(execFileSync('powershell', ['-NoProfile', '-EncodedCommand', Buffer.from(historyReader, 'utf16le').toString('base64')], {
     encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, env: { ...process.env, EQ_RECONCILE_INSTANCE: env.LOCALDB, EQ_RECONCILE_DB: env.DB },
@@ -120,21 +122,33 @@ export async function reconcileQc(env, equipment) {
       assert(searched.get(name(component))?.has(leaf.positionId), `${code}:${index} not found by the Jobs search for "${name(component)}"`);
       const entries = histories.get(leaf.positionId) ?? [];
       const expectedHistory = byPart.get(JSON.stringify([code, mechanism, assembly, sub, component])) ?? [];
+      // D-505: an Original event (commissioning or a specific earlier original) carries the fitted date, a Replacement the
+      // replacement date; the import stores Originals first, then by date (an upgraded database may hold them in another revision order).
+      const order = (original, date) => `${original ? 0 : 1}${date}`;
       const workbookEntries = entries.filter(entry => entry.source === 'qcWorkbook')
-        .sort((left, right) => left.after.replacedOn.localeCompare(right.after.replacedOn));
+        .sort((left, right) => order(left.after.condition === 'original', left.after.fittedOn ?? left.after.replacedOn)
+          .localeCompare(order(right.after.condition === 'original', right.after.fittedOn ?? right.after.replacedOn)));
+      const sortedHistory = expectedHistory.toSorted((left, right) => order(left[5] === 'Original', left[6]).localeCompare(order(right[5] === 'Original', right[6])));
       assert.deepEqual(workbookEntries.map(({ after, reason }) =>
-        [after.condition, after.replacedOn, after.brand, after.serialNumber, after.remarks, after.effectiveLifeMonths, reason]),
-        expectedHistory.map(event => ['replaced', event[6], clean(event[7]), clean(event[8]), clean(event[9]), life,
+        [after.condition, after.replacedOn, after.fittedOn, after.brand, after.serialNumber, after.remarks, after.effectiveLifeMonths, reason]),
+        sortedHistory.map(event => [event[5] === 'Original' ? 'original' : 'replaced', event[5] === 'Original' ? null : event[6], event[5] === 'Original' ? event[6] : null,
+          clean(event[7]), clean(event[8]), clean(event[9]), life,
           [event[10].trim() + '!' + event[11], clean(event[12])].filter(Boolean).join(' / ')]), code + ':' + index + ' history');
-      const latestEvent = expectedHistory.at(-1);
+      // D-505: only the latest Replacement fills a blank current brand or remark; the fitted date is the latest event.
+      const latestEvent = sortedHistory.filter(event => event[5] === 'Replacement').at(-1);
+      const fittedOn = sortedHistory.map(event => event[6]).sort().at(-1) ?? null;
       const job = jobByPosition.get(leaf.positionId);
       const expectedDate = job?.replacedOn ?? replacedOn;
       const expectedDue = job && job.replacedOn !== replacedOn ? predictedDate(job.replacedOn, life) : due;
-      const expectedValues = [quantity, clean(spec), expectedDate ? 'replaced' : null, expectedDate, job ? job.brand : clean(brand) ?? clean(latestEvent ? latestEvent[7] : null), job ? job.remark : clean(remark) ?? clean(latestEvent ? latestEvent[9] : null), expectedDue, life];
-      const values = r => [r.position.quantity, r.position.specification, r.condition, r.replacedOn, r.brand, r.remarks, r.nextPredictedReplacement, r.expectedLifeMonths];
+      const expectedCondition = expectedDate ? 'replaced' : fittedOn ? 'original' : null;
+      const expectedValues = [quantity, clean(spec), expectedCondition, expectedDate, expectedDate ?? fittedOn, job ? job.brand : clean(brand) ?? clean(latestEvent ? latestEvent[7] : null), job ? job.remark : clean(remark) ?? clean(latestEvent ? latestEvent[9] : null), expectedDue, life];
+      const values = r => [r.position.quantity, r.position.specification, r.condition, r.replacedOn, r.fittedOn, r.brand, r.remarks, r.nextPredictedReplacement, r.expectedLifeMonths];
       assert.deepEqual(values(record), expectedValues, `${code}:${index} Jobs values`);
       assert.deepEqual(values(rightCard), expectedValues, `${code}:${index} Current values`);
-      assert.equal(rightCard.hasHistory, !!expectedDate, `${code}:${index} Current history marker`);
+      // D-472: a part with a workbook event (Original or Replacement) has history and is shown in the right card by default.
+      assert.equal(rightCard.hasHistory, expectedCondition !== null, `${code}:${index} Current history marker`);
+      if (record.rightCard?.basis === 'default') assert.equal(rightCard.shownInRightCard, expectedCondition !== null || expectedDue !== null, `${code}:${index} right card default`);
+      if (expectedDue) assert.equal(record.predictionSource, job ? 'life' : 'workbook', `${code}:${index} prediction source`);
       if (replacedOn) assetDated++;
       if (job) {
         verifiedJobs++;
@@ -148,9 +162,9 @@ export async function reconcileQc(env, equipment) {
     dated += assetDated;
     console.log(`PASS: ${code}: 341 workbook = tree = Current = Jobs = search; ${assetDated} dated workbook rows verified.`);
   }
-  assert.equal(dated, 360);
+  assert.equal(dated, 389);
   assert.equal(verifiedJobs, jobByPosition.size);
   assert(verifiedJobs >= 2);
   assert.equal(history.filter(entry => entry.source === 'qcWorkbook').length, events.length);
-  console.log(`PASS: 4,774 rows across 14 QCs, ${events.length} workbook histories, ${verifiedJobs} retained current job installations (${history.length} total history entries).`);
+  console.log(`PASS: 4,774 rows across 14 QCs, ${events.length} workbook history events (4,769 Original, 533 Replacement), ${dated} dated rows, ${verifiedJobs} retained current job installations (${history.length} total history entries).`);
 }

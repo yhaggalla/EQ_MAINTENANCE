@@ -77,8 +77,13 @@ public sealed class LegacyDemoSeedTests
             var qcPositions = await db.PartPositions.AsNoTracking().Where(row => qcIds.Contains(row.EquipmentId)).ToListAsync();
             Assert.All(qcIds, id => Assert.Equal(341, qcPositions.Count(row => row.EquipmentId == id && row.ComponentWorkbookRow.HasValue && row.State == PositionStates.Active)));
             Assert.DoesNotContain(qcPositions, row => row.State == PositionStates.Active && !row.ComponentWorkbookRow.HasValue);
-            Assert.Equal(501,
+            // Repair-U2y step 2 (D-504): the 03_12 QC list has 4,769 Original (mostly commissioning, D-487) and 533 Replacement events.
+            Assert.Equal(4769 + 533,
                 await db.SparePartConditionHistory.CountAsync(row => qcIds.Contains(row.EquipmentId) && row.Source == "qcWorkbook"));
+            // D-507: the QC import sets the D-487 commissioning dates once (QC01-QC12 1 Feb 2013, QC13-QC14 1 Feb 2019).
+            var commissioning = await db.Equipment.AsNoTracking().Where(e => qcIds.Contains(e.Id)).ToDictionaryAsync(e => e.Code, e => e.CommissionedOn);
+            Assert.Equal(14, commissioning.Count);
+            Assert.All(commissioning, row => Assert.Equal(PartWorkbookImporter.QcCommissionedOn(row.Key), row.Value));
             Assert.False(await db.SparePartConditionHistory.AnyAsync(row => qcIds.Contains(row.EquipmentId) && row.Source == "registerAdd"));
 
             var activeBindings = await (from binding in db.EquipmentSceneBindings.AsNoTracking()

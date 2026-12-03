@@ -133,23 +133,58 @@ describe('Admin template review', () => {
 });
 
 describe('Admin part workbook import preview', () => {
+  const mountPreview = (report: unknown, list = types, previewPath = '/admin/qc-parts/import-preview') => {
+    const get = vi.fn(async (path: string) => path === '/equipment-types' ? list
+      : path.endsWith('/component-groups') ? { groups: [], legacySubCodes: [] }
+      : path === previewPath ? report : []);
+    mount('/admin/eq/component-hierarchy', { get: get as unknown as AdminClient['get'], command: vi.fn() as unknown as AdminClient['command'] });
+  };
+  const cellsOf = (table: HTMLElement, code: string) => within(within(table).getByRole('rowheader', { name: code }).closest('tr')!).getAllByRole('cell').map(cell => cell.textContent);
+
   it('shows the Restore count per crane and 0 when the server omits it (Repair-U2z2, D-496)', async () => {
     const report = {
       source: 'QC Selected Part List.xlsx', sourceSha256: 'abc', outcome: 'preview', missingEquipment: [], datedRows: 0, historyEvents: 12, newHistoryEvents: 0, preservedCurrentRecords: 0,
       equipment: [{ code: 'QC01', sourceRows: 341, existing: 341, new: 0, retired: 1, restored: 2 }, { code: 'QC02', sourceRows: 341, existing: 341, new: 0, retired: 0 }],
     };
-    const get = vi.fn(async (path: string) => path === '/equipment-types' ? types
-      : path.endsWith('/component-groups') ? { groups: [], legacySubCodes: [] }
-      : path === '/admin/qc-parts/import-preview' ? report : []);
-    mount('/admin/eq/component-hierarchy', { get: get as unknown as AdminClient['get'], command: vi.fn() as unknown as AdminClient['command'] });
+    mountPreview(report);
     fireEvent.click(await screen.findByRole('button', { name: 'Preview QC workbook' }));
     const dialog = await screen.findByRole('dialog');
     const table = await within(dialog).findByRole('table');
-    expect(within(table).getAllByRole('columnheader').map(cell => cell.textContent)).toEqual(['Crane', 'Rows', 'Matched', 'New', 'Retire', 'Restore']);
+    expect(within(table).getAllByRole('columnheader').map(cell => cell.textContent)).toEqual(['Crane', 'Rows', 'Matched', 'New', 'Retire', 'Restore', 'Refresh', '3D remap']);
     expect(within(table).getByRole('columnheader', { name: 'Restore' }).getAttribute('title')).toMatch(/retired, removed from the register or renamed/);
-    const cells = (code: string) => within(within(table).getByRole('rowheader', { name: code }).closest('tr')!).getAllByRole('cell').map(cell => cell.textContent);
-    expect(cells('QC01')).toEqual(['341', '341', '0', '1', '2']);
-    expect(cells('QC02')).toEqual(['341', '341', '0', '0', '0']);
+    expect(cellsOf(table, 'QC01')).toEqual(['341', '341', '0', '1', '2', '0', '0']);
+    expect(cellsOf(table, 'QC02')).toEqual(['341', '341', '0', '0', '0', '0', '0']);
     expect(within(dialog).getByText(/Restores any workbook part that was retired, removed from the register or renamed/)).toBeTruthy();
+  });
+
+  it('shows Refresh and 3D remap per crane, the held parts and the commissioning dates (Repair-U2y step 2, D-506..D-508)', async () => {
+    const report = {
+      source: 'QC Selected Part List.xlsx', sourceSha256: 'abc', outcome: 'preview', missingEquipment: [], datedRows: 0, historyEvents: 12, newHistoryEvents: 4, preservedCurrentRecords: 0,
+      equipment: [{ code: 'QC01', sourceRows: 341, existing: 341, new: 0, retired: 0, restored: 0, refreshed: 7, remapped: 1, held: 1, commissionedOn: '2013-02-01' },
+        { code: 'QC13', sourceRows: 341, existing: 341, new: 0, retired: 0, restored: 0, refreshed: 0, remapped: 0, held: 0, commissionedOn: null }],
+    };
+    mountPreview(report);
+    fireEvent.click(await screen.findByRole('button', { name: 'Preview QC workbook' }));
+    const dialog = await screen.findByRole('dialog');
+    const table = await within(dialog).findByRole('table');
+    expect(within(table).getByRole('columnheader', { name: 'Refresh' }).getAttribute('title')).toMatch(/no one recorded them in the app/);
+    expect(within(table).getByRole('columnheader', { name: '3D remap' }).getAttribute('title')).toMatch(/Short rail - left side/);
+    expect(cellsOf(table, 'QC01')).toEqual(['341', '341', '0', '0', '0', '7', '1']);
+    expect(cellsOf(table, 'QC13')).toEqual(['341', '341', '0', '0', '0', '0', '0']);
+    expect(within(dialog).getByText(/Not refreshed while an approval is pending: QC01 1 part \(D-506\)/)).toBeTruthy();
+    expect(within(dialog).getByText(/Commissioned on, set once from the QC workbook rule: QC01 2013-02-01 \(D-507\)/)).toBeTruthy();
+  });
+
+  it('shows Refresh but not 3D remap for the RTG workbook (D-508 is QC only)', async () => {
+    const report = {
+      source: 'RTG Selected Part List.xlsx', sourceSha256: 'def', outcome: 'preview', missingEquipment: [], datedRows: 0, historyEvents: 3, newHistoryEvents: 0, preservedCurrentRecords: 0,
+      equipment: [{ code: 'RTG01', sourceRows: 164, existing: 164, new: 0, retired: 0, restored: 0, refreshed: 2 }],
+    };
+    mountPreview(report, [{ id: 't-rtg', code: 'RTG', name: 'Rubber tyred gantry (RTG)', active: true, sortOrder: 20, origin: 'referenceImport', version: 'v' }], '/admin/rtg-parts/import-preview');
+    fireEvent.click(await screen.findByRole('button', { name: 'Preview RTG workbook' }));
+    const dialog = await screen.findByRole('dialog');
+    const table = await within(dialog).findByRole('table');
+    expect(within(table).getAllByRole('columnheader').map(cell => cell.textContent)).toEqual(['Crane', 'Rows', 'Matched', 'New', 'Retire', 'Restore', 'Refresh']);
+    expect(cellsOf(table, 'RTG01')).toEqual(['164', '164', '0', '0', '0', '2']);
   });
 });

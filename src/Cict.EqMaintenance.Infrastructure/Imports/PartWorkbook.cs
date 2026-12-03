@@ -22,10 +22,11 @@ internal sealed record PartWorkbook(string FileName, string Sha256, IReadOnlyLis
     private static readonly string[] Hierarchy = ["Mechanism", "Major Assembly", "Sub Assembly", "Major Component"];
     private static readonly string[] Current = ["Qty", "Type / Spec", "Last Replacement", "Current Component Brand"];
     private static readonly string[] Forecast = ["Remark", "Next Due Replacement", "Average Lifetime (months)"];
+    // Repair-U2y step 2 (U2-C58, D-504): the 3 December 2026 lists (commissioning Originals, D-487..D-495 as amended).
     private static readonly Lazy<PartWorkbook> Qc = new(() => Read("QC", "All QCs", "QcPartRegister",
-        "QC Selected Part List - All QCs 02_12_2026 - final with history.xlsx", 14, 341));
+        "QC Selected Part List - All QCs 03_12_2026 - final with history.xlsx", 14, 341));
     private static readonly Lazy<PartWorkbook> Rtg = new(() => Read("RTG", "All RTGs", "RtgPartRegister",
-        "RTG Selected Part List - All RTGs 02_12_2026 - final.xlsx", 46, 164));
+        "RTG Selected Part List - All RTGs 03_12_2026 - final.xlsx", 46, 164));
 
     internal static PartWorkbook ForType(string type) => type == "RTG" ? Rtg.Value : Qc.Value;
 
@@ -75,7 +76,11 @@ internal sealed record PartWorkbook(string FileName, string Sha256, IReadOnlyLis
         }
         var installations = history.OrderByDescending(h => h.Installation.Original).ThenBy(h => h.Installation.FittedOn)
             .ToLookup(h => h.Part, h => h.Installation);
-        if (rows.Any(r => rtg && installations[(r.Equipment, r.Path)].Select(h => (DateOnly?)h.FittedOn).Max() != r.FittedOn
+        // Repair-U2y step 2 (D-505): the QC layout has no Fitted On column. As on RTG, the fitted date is the latest History event:
+        // the Original (commissioning or a specific earlier original) while the current part is the original, else Last Replacement.
+        if (!rtg)
+            rows = rows.Select(r => r with { FittedOn = installations[(r.Equipment, r.Path)].Select(h => (DateOnly?)h.FittedOn).Max() }).ToArray();
+        if (rows.Any(r => installations[(r.Equipment, r.Path)].Select(h => (DateOnly?)h.FittedOn).Max() != r.FittedOn
             || installations[(r.Equipment, r.Path)].Where(h => !h.Original).Select(h => (DateOnly?)h.FittedOn).Max() != r.ReplacedOn))
             throw new ImportRefusedException($"{type} current dates do not reconcile to the History sheet.");
         return new PartWorkbook(fileName, Hashing.Sha256Hex(bytes.ToArray()), rows, installations);

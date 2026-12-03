@@ -155,10 +155,12 @@ public sealed class WorkbookRestoreTests
             Assert.Equal((2, 1), (qc.Equipment.Single(e => e.Code == "QC01").Restored, qc.Equipment.Single(e => e.Code == "QC01").Retired));
             Assert.All(qc.Equipment.Where(e => e.Code != "QC01"), e => Assert.Equal((0, 0), (e.Restored, e.Retired)));
             Assert.All(qc.Equipment, e => Assert.Equal((341, 341, 0), (e.SourceRows, e.Existing, e.New)));
+            // Repair-U2y step 2 (D-506): a restore keeps the workbook facts, so nothing is refreshed on a fresh seed.
+            Assert.All(qc.Equipment, e => Assert.Equal((0, 0), (e.Refreshed, e.Remapped)));
             var rtgReport = await new RtgPartImporter(db, Clock).ImportAsync(default);
             Assert.Equal("imported", rtgReport.Outcome);
             Assert.Equal(1, rtgReport.Equipment.Single(e => e.Code == "RTG07").Restored);
-            Assert.All(rtgReport.Equipment, e => Assert.Equal((164, 164, 0, 0), (e.SourceRows, e.Existing, e.New, e.Retired)));
+            Assert.All(rtgReport.Equipment, e => Assert.Equal((164, 164, 0, 0, 0), (e.SourceRows, e.Existing, e.New, e.Retired, e.Refreshed)));
 
             // Same IDs, names, rows and hierarchy (the twins have their own rows back); scene bindings untouched; nothing deleted.
             Assert.Equal(expected, await WorkbookPartsAsync(db));
@@ -206,7 +208,13 @@ public sealed class WorkbookRestoreTests
             await db.SceneBindingEntries.Where(e => e.EquipmentId == qc02 && e.NodeKey == LeftMesh && active.Contains(e.BindingId)).ExecuteDeleteAsync();
             Assert.Equal("Short rail - left side", (await PickedAsync(db, storage.FullName, qc01))[HingeMesh]);
             var remaps = await db.AuditEntries.CountAsync(a => a.Action == "scene.binding.remap");
-            Assert.Equal("imported", (await new QcPartImporter(db, Clock).ImportAsync(default)).Outcome);
+            // Repair-U2y step 2 (R1, D-508): the preview counts the same remaps without writing them.
+            var remapPreview = JsonSerializer.SerializeToElement(await new QcPartImporter(db, Clock).PreviewAsync(default), JsonOptions);
+            Assert.All(remapPreview.GetProperty("equipment").EnumerateArray(), e => Assert.Equal(1, e.GetProperty("remapped").GetInt32()));
+            Assert.Equal(remaps, await db.AuditEntries.CountAsync(a => a.Action == "scene.binding.remap"));
+            var remapReport = await new QcPartImporter(db, Clock).ImportAsync(default);
+            Assert.Equal("imported", remapReport.Outcome);
+            Assert.All(remapReport.Equipment, e => Assert.Equal(1, e.Remapped));
             await AssertShortRailMeshesAsync(db, storage.FullName);
             Assert.Equal(remaps + 14, await db.AuditEntries.CountAsync(a => a.Action == "scene.binding.remap"));
             Assert.False((await PickedAsync(db, storage.FullName, qc02)).ContainsKey(HingeMesh)); // moved: the hinge mesh is unbound

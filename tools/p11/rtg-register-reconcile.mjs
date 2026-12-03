@@ -5,7 +5,7 @@ import path from 'node:path';
 import { root, startEnv } from './harness.mjs';
 import { leaves } from './qc-register-reconcile.mjs';
 
-assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2(?:pT|xU)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''),
+assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2(?:pT|xU|y2U)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''),
   'Use isolated outputs and a task-owned RTG reconciliation LocalDB instance.');
 process.env.EQ_CHROME_LOCAL_ONLY = '1';
 const screenDir = process.argv[2];
@@ -23,7 +23,7 @@ print(json.dumps({'parts': parts, 'history': history}, default=lambda date: date
 const readHistory = `
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-if ($env:EQ_RECONCILE_INSTANCE -notmatch '^EqU2(?:pT|xU)[\\w.-]+$' -or $env:EQ_RECONCILE_DB -notmatch '^EqMaintenanceDisposable_P11U2t_[0-9]+$') { throw 'Not the task database' }
+if ($env:EQ_RECONCILE_INSTANCE -notmatch '^EqU2(?:pT|xU|y2U)[\\w.-]+$' -or $env:EQ_RECONCILE_DB -notmatch '^EqMaintenanceDisposable_P11U2t_[0-9]+$') { throw 'Not the task database' }
 $connection = [System.Data.SqlClient.SqlConnection]::new("Server=(localdb)\\$env:EQ_RECONCILE_INSTANCE;Database=$env:EQ_RECONCILE_DB;Integrated Security=true;TrustServerCertificate=true")
 try {
   $connection.Open()
@@ -43,11 +43,12 @@ ORDER BY h.PartPositionId, h.Revision;
 const clean = value => value == null ? null : String(value).trim() || null;
 const name = value => clean(value)?.replace(/\s+/g, ' ');
 const key = values => JSON.stringify(values.map(name));
-const sourceFile = path.join(root, 'assets/reference/rtg-selected-part-list-final-20261202.xlsx');
+// Repair-U2y step 2 (U2-C58, D-504): the 3 December 2026 list (an Original event with the fitted date on every part).
+const sourceFile = path.join(root, 'assets/reference/rtg-selected-part-list-final-20261203.xlsx');
 const source = JSON.parse(execFileSync('python', ['-c', readWorkbook, sourceFile], { encoding: 'utf8', maxBuffer: 12 * 1024 * 1024 }));
 const expectedHistory = Map.groupBy(source.history, row => key(row.slice(0, 5)));
 assert.equal(source.parts.length, 7544);
-assert.equal(source.history.length, 1626);
+assert.equal(source.history.length, 8781);
 
 const env = await startEnv({ tag: 'U2t', portalPort: 5991, hostPort: 5992, displaySuffix: '' });
 try {
@@ -108,7 +109,9 @@ try {
       assert.deepEqual(values(card), expectedValues, `${location}: Current values`);
       const entries = expectedHistory.get(key([code, ...expectedPath])) ?? [];
       const stored = historyById.get(leaf.positionId) ?? [];
-      const events = entries.map(row => [row[5] === 'Original' ? 'original' : 'replaced', row[6], clean(row[7]), clean(row[8]), clean(row[9]), [`${row[10]}!${row[11]}`, clean(row[12])].filter(Boolean).join(' / ')]);
+      // The import stores Originals first, then by date (D-505); the 03_12 History sheet has the same order.
+      const events = entries.map(row => [row[5] === 'Original' ? 'original' : 'replaced', row[6], clean(row[7]), clean(row[8]), clean(row[9]), [`${row[10]}!${row[11]}`, clean(row[12])].filter(Boolean).join(' / ')])
+        .toSorted((left, right) => `${left[0] === 'original' ? 0 : 1}${left[1]}`.localeCompare(`${right[0] === 'original' ? 0 : 1}${right[1]}`));
       assert.deepEqual(stored.map(({ after, reference }) => [after.condition, after.fittedOn ?? after.replacedOn, after.brand, after.serialNumber, after.remarks, reference]), events, `${location}: ordered history`);
       assert.equal(card.hasHistory, entries.length > 0, `${location}: History action`);
       dated += Number(!!last);
@@ -122,8 +125,8 @@ try {
     }
     console.log(`PASS ${code}: 164 paths and matching register values and history.`);
   }
-  assert.equal(dated, 978);
-  assert.equal(originals, 29);
+  assert.equal(dated, 981);
+  assert.equal(originals, 6563);
   assert.equal(serials, 346);
   assert(bound > 0);
   const rtg = `/equipment/${tyre.asset.id}`;
@@ -132,7 +135,7 @@ try {
     [...tyre.events].reverse().map(event => event.slice(0, 2)));
   const technical = await env.need('eq', 'GET', `${rtg}/current-state/technical?scope=part&targetId=${tyre.id}`);
   assert.deepEqual(technical.component, { specification: tyre.spec, quantity: tyre.quantity, brand: tyre.brand, serialNumber: tyre.serial, manualPage: tyre.manual });
-  console.log(`PASS RTG fleet: 7,544 parts, 1,626 workbook events (392 Original, 1,234 Replacement), 978 replacement dates, 29 current Original, 346 serials and ${bound} retained 3D-bound IDs.`);
+  console.log(`PASS RTG fleet: 7,544 parts, 8,781 workbook events (7,544 Original, 1,237 Replacement), 981 replacement dates, 6,563 current Original, 346 serials and ${bound} retained 3D-bound IDs.`);
 
   const browser = await env.browser({ port: 9591, gpu: 'swiftshader', width: 1440, height: 960 });
   const { signIn, waitFor } = env.helpers(browser);

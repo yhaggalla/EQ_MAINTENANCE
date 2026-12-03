@@ -15,7 +15,14 @@
 //             symptom); the attempt to take "Short rail - right side" out of the register is refused by the API (400, recorded as
 //             undesignateStatus), so that case is covered by the integration test. The coverage is measured, and the Admin workbook
 //             preview + confirm restores them.
-// Argument 2: output folder for coverage-<scenario>.json and missing-<scenario>.csv. Task LocalDB only (EQ_LOCALDB_INSTANCE=EqU2z*).
+// Argument 2: output folder for coverage-<scenario>.json and missing-<scenario>.csv. Task LocalDB only (EQ_LOCALDB_INSTANCE=EqU2z* or EqU2y2*).
+//
+// Repair-U2y step 2 (U2-C58 / U2-C59, D-504..D-510): the 03_12 lists. The upgraded history adds the Repair-U2z2 build (887ed10, the
+// 02_12 lists) as the last historical step, so the run starts from the user's preview state. Each scenario also records the right-card
+// and due impact at 2026-12-04 (EQ_IMPACT_DATE) for QC and RTG, the stored workbook history against the workbook History sheet (missing,
+// duplicate, extra) and the Admin preview counts (refreshed, remapped, held, commissioning). The upgraded run records user data through the
+// API before the import (a register Original, a register replacement, a manual next replacement date, a correction and an app remark on
+// QC03 and RTG05) and checks the import kept them.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -27,7 +34,7 @@ import { seedLegacyBeforeMigrate } from '../repair-u2f/legacy-fixtures.mjs';
 const scenario = process.argv[2] ?? 'fresh';
 const out = path.resolve(process.argv[3] ?? path.join(root, 'tmp', 'u2z', 'coverage'));
 assert(['fresh', 'upgraded', 'drift'].includes(scenario), 'Scenario: fresh, upgraded or drift.');
-assert(/^EqU2z[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? '') && process.env.EQ_ARTIFACTS, 'Use a task-owned EqU2z* LocalDB instance and isolated build outputs.');
+assert(/^EqU2(?:z|y2)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? '') && process.env.EQ_ARTIFACTS, 'Use a task-owned EqU2z* / EqU2y2* LocalDB instance and isolated build outputs.');
 fs.mkdirSync(out, { recursive: true });
 
 const reader = `
@@ -36,15 +43,45 @@ from openpyxl import load_workbook
 rows = {}
 for kind, file, sheet in (('QC', sys.argv[1], 'All QCs'), ('RTG', sys.argv[2], 'All RTGs')):
     book = load_workbook(file, read_only=True, data_only=True)
-    rows[kind] = [[i, *r[:5]] for i, r in enumerate(book[sheet].iter_rows(min_row=5, max_col=5, values_only=True), 5)
+    due = 10 if kind == 'QC' else 11
+    rows[kind] = [[i, *r[:5], r[due].date().isoformat() if r[due] else None] for i, r in enumerate(book[sheet].iter_rows(min_row=5, max_col=12, values_only=True), 5)
                   if isinstance(r[0], str) and r[0].startswith(kind)]
+    rows[kind + 'History'] = [[*h[:5], h[5], h[6].date().isoformat()] for h in book['History'].iter_rows(min_row=5, max_col=7, values_only=True)
+                              if isinstance(h[0], str) and h[0].startswith(kind)]
 print(json.dumps(rows))
 `;
+// The stored workbook history (task database only; read-only). One line per entry: crane, workbook row, position, kind, date.
+const historyReader = `
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+if ($env:EQ_COVERAGE_INSTANCE -notmatch '^EqU2(?:z|y2)[\\w.-]+$' -or $env:EQ_COVERAGE_DB -notmatch '^EqMaintenanceDisposable_P11U2[zy]\\w*_[0-9]+$') { throw 'Not the task database' }
+$connection = [System.Data.SqlClient.SqlConnection]::new("Server=(localdb)\\$env:EQ_COVERAGE_INSTANCE;Database=$env:EQ_COVERAGE_DB;Integrated Security=true;TrustServerCertificate=true")
+try {
+  $connection.Open()
+  $command = $connection.CreateCommand()
+  $command.CommandTimeout = 300
+  $command.CommandText = @"
+SELECT e.Code + '|' + CONVERT(varchar(12), p.ComponentWorkbookRow) + '|' + LOWER(CONVERT(varchar(36), p.Id)) + '|' + h.Source + '|'
+  + ISNULL(JSON_VALUE(h.AfterJson, '$.condition'), '') + '|'
+  + ISNULL(CASE WHEN JSON_VALUE(h.AfterJson, '$.condition') = 'original' THEN JSON_VALUE(h.AfterJson, '$.fittedOn') ELSE JSON_VALUE(h.AfterJson, '$.replacedOn') END, '')
+FROM eq.SparePartConditionHistory h JOIN eq.PartPosition p ON p.Id = h.PartPositionId JOIN eq.Equipment e ON e.Id = p.EquipmentId
+WHERE h.Source IN ('qcWorkbook', 'rtgWorkbook') AND p.ComponentWorkbookRow IS NOT NULL AND p.State = 'active' AND p.IsMajorSparePart = 1;
+"@
+  $reader = $command.ExecuteReader()
+  $lines = [System.Collections.Generic.List[string]]::new()
+  while ($reader.Read()) { $lines.Add($reader.GetString(0)) }
+  [Console]::Out.Write(($lines -join [Environment]::NewLine))
+} finally { $connection.Dispose() }
+`;
 const clean = (value) => (value == null ? '' : String(value).trim().replace(/\s+/g, ' '));
-const source = JSON.parse(execFileSync('python', ['-c', reader, path.join(root, 'assets/reference/qc-selected-part-list-history-20261202.xlsx'),
-  path.join(root, 'assets/reference/rtg-selected-part-list-final-20261202.xlsx')], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }));
+// Repair-U2y step 2 (U2-C58, D-504): the 03_12 lists embedded in the build.
+const source = JSON.parse(execFileSync('python', ['-I', '-c', reader, path.join(root, 'assets/reference/qc-selected-part-list-history-20261203.xlsx'),
+  path.join(root, 'assets/reference/rtg-selected-part-list-final-20261203.xlsx')], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
 assert.equal(source.QC.length, 14 * 341);
 assert.equal(source.RTG.length, 46 * 164);
+assert.deepEqual([source.QCHistory.length, source.RTGHistory.length], [5302, 8781]);
+const impactDate = process.env.EQ_IMPACT_DATE ?? '2026-12-04';
+const addDays = (date, days) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
 
 function historical(connection, storage) {
   const history = path.resolve(process.env.EQ_U2Z_HISTORY ?? path.join(root, 'tmp', 'u2z'));
@@ -58,19 +95,165 @@ function historical(connection, storage) {
   run('9e2fadd', 'migrate'); run('9e2fadd', 'seed-fixtures'); run('9e2fadd', 'seed-demo');
   run('3122c18', 'migrate'); run('3122c18', 'import-qc-parts');
   run('3eeb4e2', 'migrate'); run('3eeb4e2', 'seed-demo');
+  // Repair-U2y step 2: the Repair-U2z2 build with the 02_12 lists (the user's preview before this step).
+  run('887ed10', 'migrate'); run('887ed10', 'seed-demo');
 }
 
-const ports = { fresh: [5361, 5362], upgraded: [5363, 5364], drift: [5365, 5366] }[scenario];
-const env = await startEnv({ tag: `U2z${scenario[0].toUpperCase()}`, portalPort: ports[0], hostPort: ports[1], displaySuffix: '',
+const ports = { fresh: [5371, 5372], upgraded: [5373, 5374], drift: [5375, 5376] }[scenario];
+const env = await startEnv({ tag: `U2y${scenario[0].toUpperCase()}`, portalPort: ports[0], hostPort: ports[1], displaySuffix: '',
   beforeMigrate: scenario === 'upgraded' ? async ({ connection, storage }) => { await seedLegacyBeforeMigrate({ connection, storage }); historical(connection, storage); } : undefined });
 const result = { scenario, runs: [] };
+const pathKey = (parts) => parts.map(clean).join(' > ');
+const workbookCodes = new Set([...source.QC, ...source.RTG].map((r) => r[1]));
+const floors = { QC: '2027-02-01', RTG: '2027-04-01' };
+
+// Repair-U2y step 2 (D-472 impact): per type, the parts the right card lists by default (a recorded condition or a predicted date) and
+// the due spread at impactDate from the app's own prediction (Jobs > Spare parts rows), plus whether workbook parts use the workbook
+// Next Due (prediction source "workbook" and the same date) and how many sit on the due floor.
+async function impact(equipment) {
+  const soon = addDays(impactDate, 90);
+  const out = { date: impactDate, within: soon, commissionedOn: {} };
+  for (const type of ['QC', 'RTG']) {
+    const due = new Map(source[type].map((r) => [`${r[1]}|${pathKey(r.slice(2, 6))}`, r[6]]));
+    const t = { parts: 0, recorded: 0, notRecorded: 0, dated: 0, visibleByDefault: 0, shownInRightCard: 0, overdue: 0, dueWithin90Days: 0, later: 0, noDate: 0,
+      predictionSource: {}, onFloor: 0, workbookFloorRows: source[type].filter((r) => r[6] === floors[type]).length, workbookDueRows: 0, usesWorkbookDue: 0, otherDate: [] };
+    for (const asset of equipment.filter((e) => e.code.startsWith(type) && workbookCodes.has(e.code))) {
+      const jobs = await env.need('eq', 'GET', `/spare-parts?equipmentId=${asset.id}`);
+      if (type === 'QC') out.commissionedOn[asset.code] = jobs.rows[0]?.equipment?.commissionedOn ?? null;
+      for (const row of jobs.rows) {
+        const next = row.nextPredictedReplacement;
+        t.parts++;
+        if (row.condition) t.recorded++; else t.notRecorded++;
+        if (next) t.dated++;
+        if (row.condition || next) t.visibleByDefault++;
+        if (row.shownInRightCard) t.shownInRightCard++;
+        if (!next) t.noDate++; else if (next < impactDate) t.overdue++; else if (next <= soon) t.dueWithin90Days++; else t.later++;
+        t.predictionSource[row.predictionSource ?? 'none'] = (t.predictionSource[row.predictionSource ?? 'none'] ?? 0) + 1;
+        if (next === floors[type]) t.onFloor++;
+        const workbookDue = due.get(`${asset.code}|${pathKey([row.position.mechanism, row.position.majorAssembly, row.position.subAssembly, row.position.displayName])}`);
+        if (workbookDue) {
+          t.workbookDueRows++;
+          if (next === workbookDue && row.predictionSource === 'workbook') t.usesWorkbookDue++;
+          else if (t.otherDate.length < 40) t.otherDate.push({ crane: asset.code, part: row.position.displayName, workbookDue, app: next, source: row.predictionSource, condition: row.condition, lastSource: row.lastSource });
+        }
+      }
+    }
+    out[type] = t;
+  }
+  return out;
+}
+
+// The stored workbook history of every active workbook part against the History sheet: each event once (no missing, no duplicate);
+// extra entries are older workbook events no longer in the list (kept, never deleted).
+function workbookHistory() {
+  const text = execFileSync('powershell', ['-NoProfile', '-EncodedCommand', Buffer.from(historyReader, 'utf16le').toString('base64')], {
+    encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, env: { ...process.env, EQ_COVERAGE_INSTANCE: env.LOCALDB, EQ_COVERAGE_DB: env.DB } });
+  const stored = text.split(/\r?\n/).filter(Boolean).map((line) => line.split('|'));
+  const out = {};
+  for (const type of ['QC', 'RTG']) {
+    const expected = Map.groupBy(source[`${type}History`], (h) => pathKey(h.slice(0, 5)));
+    const byRow = Map.groupBy(stored.filter((x) => x[3] === `${type.toLowerCase()}Workbook`), (x) => `${x[0]}|${x[1]}`);
+    const t = { expected: 0, stored: 0, missing: 0, duplicate: 0, extra: 0, examples: [] };
+    for (const r of source[type]) {
+      const want = (expected.get(pathKey(r.slice(1, 6))) ?? []).map((h) => `${h[5] === 'Original' ? 'original' : 'replaced'}|${h[6]}`);
+      const have = (byRow.get(`${r[1]}|${r[0]}`) ?? []).map((x) => `${x[4]}|${x[5]}`);
+      t.expected += want.length;
+      t.stored += have.length;
+      const counts = new Map();
+      for (const k of have) counts.set(k, (counts.get(k) ?? 0) + 1);
+      for (const k of want) {
+        const n = counts.get(k) ?? 0;
+        if (n === 0) { t.missing++; if (t.examples.length < 20) t.examples.push({ crane: r[1], row: r[0], component: r[5], missing: k }); }
+        if (n > 1) { t.duplicate += n - 1; if (t.examples.length < 20) t.examples.push({ crane: r[1], row: r[0], component: r[5], duplicate: k, count: n }); }
+        counts.delete(k);
+      }
+      for (const [k, n] of counts) { t.extra += n; if (t.examples.length < 20) t.examples.push({ crane: r[1], row: r[0], component: r[5], extra: k, count: n }); }
+    }
+    out[type] = t;
+  }
+  return out;
+}
+
+const previewSummary = (p) => ({ outcome: p.outcome, historyEvents: p.historyEvents, newHistoryEvents: p.newHistoryEvents,
+  ...Object.fromEntries(['new', 'retired', 'restored', 'refreshed', 'remapped', 'held'].map((k) => [k, p.equipment.reduce((n, e) => n + (e[k] ?? 0), 0)])),
+  commissioned: p.equipment.filter((e) => e.commissionedOn).map((e) => `${e.code} ${e.commissionedOn}`),
+  perCrane: Object.fromEntries(p.equipment.filter((e) => e.refreshed || e.remapped || e.held || e.restored || e.new || e.retired)
+    .map((e) => [e.code, { refreshed: e.refreshed ?? 0, remapped: e.remapped ?? 0, held: e.held ?? 0, restored: e.restored ?? 0, new: e.new, retired: e.retired }])) });
+
+// Upgraded only: user data recorded through the API before the import (Admin, so no request waits for approval).
+async function recordUserData(equipment) {
+  const records = [];
+  for (const code of ['QC03', 'RTG05']) {
+    const asset = equipment.find((e) => e.code === code);
+    const rows = (await env.need('admin', 'GET', `/spare-parts?equipmentId=${asset.id}`)).rows
+      .filter((r) => r.position.kind === 'serialized' && !r.currentInstallationId && r.rightCard?.basis !== 'choice');
+    const pick = (predicate) => rows.find((r) => predicate(r) && !records.some((x) => x.id === r.position.id));
+    const post = async (kind, row, action, body, expect) => {
+      const response = await env.api('admin', 'POST', `/equipment/${asset.id}/positions/${row.position.id}/spare-part/${action}`, { version: row.version, ...body },
+        { headers: { 'X-Eq-Approval-Reason': encodeURIComponent('Repair-U2y step 2 upgraded rehearsal: user data before the import') } });
+      records.push({ kind, crane: code, id: row.position.id, part: row.position.displayName, status: response.status, before: { condition: row.condition, next: row.nextPredictedReplacement }, expect });
+      assert.equal(response.status, 200, `${code} ${kind}: ${response.status} ${JSON.stringify(response.body).slice(0, 300)}`);
+    };
+    const notRecorded = (r) => r.condition === null;
+    const dated = (r) => r.condition === 'replaced' && r.nextPredictedReplacement && r.nextPredictedReplacement > addDays(impactDate, 60);
+    await post('registerOriginal', pick(notRecorded), 'record-original', { itemDescription: 'U2y2 original item', brand: 'U2y2 brand O', remarks: 'U2y2 original remark' },
+      { condition: 'original', brand: 'U2y2 brand O', remarks: 'U2y2 original remark', installation: true });
+    await post('registerReplacement', pick(notRecorded), 'record-replacement', { expectedCurrentInstallationId: null, replacedOn: '2026-11-20', itemDescription: 'U2y2 replacement item',
+      brand: 'U2y2 brand R', remarks: 'U2y2 replacement remark' }, { condition: 'replaced', replacedOn: '2026-11-20', brand: 'U2y2 brand R', remarks: 'U2y2 replacement remark', installation: true });
+    const sched = pick(dated);
+    const manual = addDays(sched.nextPredictedReplacement, -30);
+    await post('manualNextReplacement', sched, 'change-next-replacement', { nextReplacementOn: manual, reason: 'U2y2 manual next replacement date' },
+      { nextPredictedReplacement: manual, predictionSource: 'manual' });
+    await post('correction', pick(notRecorded), 'amend', { currentItemOn: '2014-03-01', brand: 'U2y2 amended brand', reason: 'U2y2 correction of the fitted date' },
+      { condition: 'original', fittedOn: '2014-03-01', brand: 'U2y2 amended brand' });
+    await post('appRemark', pick((r) => r.condition === 'replaced' && r !== sched), 'remarks', { remarks: 'U2y2 app remark' }, { remarks: 'U2y2 app remark' });
+  }
+  return records;
+}
+
+async function checkUserData(equipment, records) {
+  const failures = [];
+  for (const record of records) {
+    const asset = equipment.find((e) => e.code === record.crane);
+    const row = (await env.need('admin', 'GET', `/spare-parts?equipmentId=${asset.id}&positionId=${record.id}`)).rows[0];
+    const actual = { condition: row.condition, replacedOn: row.replacedOn, fittedOn: row.fittedOn, brand: row.brand, remarks: row.remarks,
+      nextPredictedReplacement: row.nextPredictedReplacement, predictionSource: row.predictionSource, installation: !!row.currentInstallationId };
+    record.after = actual;
+    for (const [field, value] of Object.entries(record.expect)) if (actual[field] !== value) failures.push(`${record.crane} ${record.kind} ${record.part}: ${field} ${JSON.stringify(actual[field])} (expected ${JSON.stringify(value)})`);
+  }
+  return failures;
+}
+
 try {
+  if (scenario === 'upgraded') {
+    // The preview state before this step (887ed10 with the 02_12 lists), then user data, then the Admin previews the user would see.
+    const before = (await env.need('mgmt', 'GET', '/fleet')).groups.flatMap((g) => g.items);
+    result.impactBefore = await impact(before);
+    result.historyBefore = workbookHistory();
+    result.userData = await recordUserData(before);
+    result.previewBefore = { qc: previewSummary(await env.need('admin', 'GET', '/admin/qc-parts/import-preview')),
+      rtg: previewSummary(await env.need('admin', 'GET', '/admin/rtg-parts/import-preview')) };
+  }
   env.cli('promote-scene-assets');
   env.cli('seed-fixtures');
   const seeded = env.cli('seed-demo');
   result.seedDemo = typeof seeded === 'string' ? seeded.slice(0, 200) : seeded.outcome;
   const fleet = await env.need('mgmt', 'GET', '/fleet');
   const equipment = fleet.groups.flatMap((g) => g.items);
+  result.impactAfter = await impact(equipment);
+  result.history = workbookHistory();
+  const userFailures = scenario === 'upgraded' ? await checkUserData(equipment, result.userData) : [];
+  result.userDataKept = scenario === 'upgraded' ? userFailures.length === 0 : null;
+  result.userDataFailures = userFailures;
+  // The repeat through the Admin page's API (preview, then confirm with its SHA-256): nothing left to change.
+  result.previewAfter = {};
+  result.repeatImport = {};
+  for (const kind of ['qc', 'rtg']) {
+    const preview = await env.need('admin', 'GET', `/admin/${kind}-parts/import-preview`);
+    result.previewAfter[kind] = previewSummary(preview);
+    result.repeatImport[kind] = (await env.need('admin', 'POST', `/admin/${kind}-parts/import`, { sourceSha256: preview.sourceSha256 })).outcome;
+  }
+  result.commissioning = result.impactAfter.commissionedOn;
 
   async function coverage(label) {
     const problems = [];
@@ -165,6 +348,18 @@ try {
     problems = problems.concat(await coverage('drift-after-import'));
     result.repeat = (await env.need('admin', 'GET', '/admin/qc-parts/import-preview')).equipment.reduce((n, e) => n + (e.restored ?? 0) + e.new + e.retired, 0);
   }
+  // Repair-U2y step 2: history, user data and the repeat import are part of the pass.
+  for (const type of ['QC', 'RTG']) {
+    if (result.history[type].missing || result.history[type].duplicate) problems.push({ scenario, crane: '', type, workbookRow: '', mechanism: '', assembly: '', sub: '', component: '',
+      problem: `workbook history: ${result.history[type].missing} missing, ${result.history[type].duplicate} duplicate` });
+  }
+  for (const failure of userFailures) problems.push({ scenario, crane: '', type: '', workbookRow: '', mechanism: '', assembly: '', sub: '', component: '', problem: `user data: ${failure}` });
+  for (const [kind, summary] of Object.entries(result.previewAfter)) {
+    if (summary.new || summary.retired || summary.restored || summary.refreshed || summary.remapped || summary.commissioned.length)
+      problems.push({ scenario, crane: '', type: kind.toUpperCase(), workbookRow: '', mechanism: '', assembly: '', sub: '', component: '', problem: `repeat preview not empty: ${JSON.stringify(summary)}` });
+    if (result.repeatImport[kind] !== 'unchanged') problems.push({ scenario, crane: '', type: kind.toUpperCase(), workbookRow: '', mechanism: '', assembly: '', sub: '', component: '', problem: `repeat import ${result.repeatImport[kind]}` });
+  }
+  result.problems = problems.length;
   const csv = ['scenario,crane,type,workbookRow,mechanism,majorAssembly,subAssembly,component,problem',
     ...problems.map((p) => [p.scenario, p.crane, p.type, p.workbookRow, p.mechanism, p.assembly, p.sub, p.component, p.problem]
       .map((v) => `"${String(v).replaceAll('"', '""')}"`).join(','))].join('\n');

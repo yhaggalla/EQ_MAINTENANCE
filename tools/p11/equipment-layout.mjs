@@ -4,7 +4,7 @@ import path from 'node:path';
 import { startEnv } from './harness.mjs';
 import { reconcileQc } from './qc-register-reconcile.mjs';
 
-assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2(?:p[RTUV]|[wxz]U)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''), 'Use isolated build outputs and a task-owned layout LocalDB instance.');
+assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2(?:p[RTUV]|[wxz]U|y2U)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''), 'Use isolated build outputs and a task-owned layout LocalDB instance.');
 process.env.EQ_CHROME_LOCAL_ONLY = '1';
 const output = process.argv[2];
 if (output) fs.mkdirSync(output, { recursive: true });
@@ -20,13 +20,13 @@ try {
   await reconcileQc(env, equipment);
   const repeated = env.cli('import-qc-parts');
   assert.equal(repeated.outcome, 'unchanged');
-  assert(repeated.equipment.every(item => item.existing === 341 && item.new === 0 && item.retired === 0));
+  assert(repeated.equipment.every(item => item.existing === 341 && item.new === 0 && item.retired === 0 && item.refreshed === 0 && item.remapped === 0));
   const browser = await env.browser({ port: Number(process.env.EQ_CHROME_PORT ?? 9581), gpu: 'swiftshader', width: 1440, height: 960 });
   const { signIn, go, waitFor } = env.helpers(browser);
   const ready = "document.querySelector('.unified-qc')?.dataset.qcPhase === 'ready'";
   const leaf = `Array.from(document.querySelectorAll('#equipment-mechanisms .ti')).find(node => node.textContent.includes('Trolley wheel 01'))`;
   const click = selector => browser.eval(`document.querySelector(${JSON.stringify(selector)}).click()`);
-  const evidence = new Set(['jobs-card-visibility-1440', 'qc01-tree-current-1440', 'qc01-part-technical-1440', 'jobs-add-spare-1440', 'admin-hierarchy-1440', 'qc01-history-1440', 'qc01-spare-colours-1440', 'rtg01-spare-colours-1440']);
+  const evidence = new Set(['jobs-card-visibility-1440', 'qc01-tree-current-1440', 'qc01-part-technical-1440', 'jobs-add-spare-1440', 'admin-hierarchy-1440', 'qc01-history-1440', 'qc01-spare-colours-1440', 'rtg01-spare-colours-1440', 'admin-preview-qc-1440']);
   const screenshot = async name => { if (output && evidence.has(name)) await browser.screenshot(path.join(output, `${name}.png`)); };
   const buttonText = label => `[...document.querySelectorAll('button')].find(button => button.textContent.trim() === ${JSON.stringify(label)})`;
   if (process.env.EQ_U2W_SCREEN_DIR) {
@@ -107,8 +107,9 @@ try {
   await screenshot('admin-hierarchy-1440');
   await browser.eval(`${buttonText('Preview QC workbook')}.click()`);
   assert(await waitFor("document.querySelectorAll('dialog[open] tbody tr').length === 14"));
-  assert(await browser.eval("[...document.querySelectorAll('dialog[open] tbody tr')].every(row => [...row.cells].slice(1).map(cell => cell.textContent).join() === '341,341,0,0')"));
-  assert(await browser.eval("document.querySelector('dialog[open]').textContent.includes('501 workbook history events') && document.querySelector('dialog[open]').textContent.includes('0 to add')"));
+  assert(await browser.eval("[...document.querySelectorAll('dialog[open] tbody tr')].every(row => [...row.cells].slice(1).map(cell => cell.textContent).join() === '341,341,0,0,0,0,0')"));
+  assert(await browser.eval("document.querySelector('dialog[open]').textContent.includes('5302 workbook history events') && document.querySelector('dialog[open]').textContent.includes('0 to add')"));
+  await screenshot('admin-preview-qc-1440');
   await browser.eval(`${buttonText('Confirm import')}.click()`);
   assert(await waitFor("[...document.querySelectorAll('[role=status]')].some(status => status.textContent.includes('QC import unchanged'))", 90000),
     await browser.eval("[...document.querySelectorAll('dialog[open] [role=alert], [role=status]')].map(node => node.textContent).join(' | ')"));
@@ -120,9 +121,10 @@ try {
   await browser.eval(`${sheave}.querySelector('.sp-line').click()`);
   await browser.eval(`${sheave}.querySelector('button[aria-label^="Replacement history"]').click()`);
   const sheaveRows = "document.querySelectorAll('#equipment-history tbody tr')";
-  assert(await waitFor(`${sheaveRows}.length === 2`));
-  assert.deepEqual(await browser.eval(`[...${sheaveRows}].map(row => row.cells[9].textContent)`),
-    ['19 Mar 2025', '04 Jan 2019']);
+  // 03_12 list (D-505): the commissioning Original (D-487) joins the two replacements.
+  assert(await waitFor(`${sheaveRows}.length === 3`), await browser.eval(`[...${sheaveRows}].map(row => row.textContent).join(' | ')`));
+  assert.deepEqual(await browser.eval(`[...${sheaveRows}].map(row => [row.cells[4].textContent, row.cells[9].textContent].join(' '))`),
+    ['Replaced 19 Mar 2025', 'Replaced 04 Jan 2019', 'Original 01 Feb 2013']);
   if (output) await browser.screenshot(path.join(output, 'qc03-trolley-sheave-3-history-1440.png'));
   const geometry = () => browser.eval(`(()=>{
     const box = selector => { const node = document.querySelector(selector); const rect = node.getBoundingClientRect();
@@ -342,6 +344,9 @@ try {
     assert(await waitFor(leaf));
     await browser.eval(`${leaf}.click()`);
     assert(await waitFor("document.querySelector('.equipment-record-view')?.dataset.scope === 'part' && document.querySelectorAll('#current-state .sp-row').length === 1"));
+    // 03_12 list (D-505): every listed QC01 part has workbook history now, so the open history follows the selected part; Escape closes it.
+    assert(await waitFor(`document.querySelector('${historyPanel} h2')?.textContent.startsWith('History of Trolley wheel 01') && document.querySelector('${historyReady}')`));
+    await browser.eval(`document.querySelector('${historyPanel} h2').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))`);
   }
   assert(await waitFor(`!document.querySelector('${historyPanel}')`));
   for (const width of [390, 900]) {

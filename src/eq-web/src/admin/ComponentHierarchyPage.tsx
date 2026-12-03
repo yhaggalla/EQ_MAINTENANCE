@@ -7,8 +7,34 @@ import { Dialog } from '../ui/u1';
 import { AdminUnavailable, Field, Pill, ProblemText, useAdmin, useCommand } from './common';
 import type { EquipmentType } from './types';
 
+type ReportRow = { code: string; sourceRows: number; existing: number; new: number; retired: number; restored?: number;
+  refreshed?: number; remapped?: number; held?: number; commissionedOn?: string | null };
 type Report = { source: string; sourceSha256: string; outcome: string; missingEquipment: string[]; datedRows: number; historyEvents: number; newHistoryEvents: number; preservedCurrentRecords: number;
-  equipment: Array<{ code: string; sourceRows: number; existing: number; new: number; retired: number; restored?: number }> };
+  equipment: ReportRow[] };
+
+// Repair-U2y step 2: Refresh (D-506) and, on QC, 3D remap (R1, D-508). Older reports without these fields show 0.
+const COLUMNS: Array<{ label: string; value: (row: ReportRow) => number; title?: string; qcOnly?: boolean }> = [
+  { label: 'Rows', value: row => row.sourceRows },
+  { label: 'Matched', value: row => row.existing },
+  { label: 'New', value: row => row.new },
+  { label: 'Retire', value: row => row.retired },
+  { label: 'Restore', value: row => row.restored ?? 0, title: 'Matched rows whose part was retired, removed from the register or renamed; the import makes them active register parts with the workbook name again (D-496)' },
+  { label: 'Refresh', value: row => row.refreshed ?? 0, title: 'Matched rows whose workbook facts change: quantity, type / spec, life, next due, dates, history events, and the current condition, brand and remark where no one recorded them in the app (D-506)' },
+  { label: '3D remap', value: row => row.remapped ?? 0, title: 'Rows bound to the mesh their approved mapping names, such as Short rail - left side (D-503, D-508)', qcOnly: true },
+];
+const total = (rows: ReportRow[], value: (row: ReportRow) => number) => rows.reduce((count, row) => count + value(row), 0);
+
+function ReportTable({ rows, qc }: { rows: ReportRow[]; qc: boolean }) {
+  const columns = COLUMNS.filter(column => qc || !column.qcOnly);
+  const held = rows.filter(row => (row.held ?? 0) > 0);
+  const commissioned = rows.filter(row => row.commissionedOn);
+  return <>
+    <div className="table-wrap"><table><thead><tr><th scope="col">Crane</th>{columns.map(column => <th key={column.label} scope="col" title={column.title}>{column.label}</th>)}</tr></thead>
+      <tbody>{rows.map(row => <tr key={row.code}><th scope="row">{row.code}</th>{columns.map(column => <td key={column.label}>{column.value(row)}</td>)}</tr>)}</tbody></table></div>
+    {held.length ? <p className="small muted">Not refreshed while an approval is pending: {held.map(row => `${row.code} ${row.held}`).join(', ')} part{total(held, row => row.held ?? 0) === 1 ? '' : 's'} (D-506).</p> : null}
+    {commissioned.length ? <p className="small muted">Commissioned on, set once from the QC workbook rule: {commissioned.map(row => `${row.code} ${row.commissionedOn}`).join(', ')} (D-507).</p> : null}
+  </>;
+}
 
 const LEVELS = ['Mechanism', 'Major Assembly', 'Sub Assembly'];
 const KEY = ['admin', 'component-groups'] as const;
@@ -51,7 +77,7 @@ export function ComponentHierarchyPage() {
       {LEVELS.map((level, index) => <button type="button" key={level} disabled={!type || (index > 0 && !groups.some(group => group.level === index && group.available))}
         onClick={() => { save.reset(); setEditor({ level: index + 1, name: '', parentId: '' }); }}>Add {level.toLowerCase()}</button>)}
       {workbook ? <button type="button" className="primary" onClick={() => { apply.reset(); setShowPreview(true); }}>Preview {workbook} workbook</button> : null}</div>
-      {result ? <p role="status">{workbook} import {result.outcome}. {result.equipment.length} cranes · {result.equipment.reduce((count, row) => count + row.sourceRows, 0)} workbook rows · {result.preservedCurrentRecords} existing current records preserved.</p> : null}
+      {result ? <p role="status">{workbook} import {result.outcome}. {result.equipment.length} cranes · {total(result.equipment, row => row.sourceRows)} workbook rows · {total(result.equipment, row => row.refreshed ?? 0)} refreshed · {result.preservedCurrentRecords} existing current records preserved.</p> : null}
       <ProblemText error={!editor ? save.error : null} />
     </section>
     {types.isError || hierarchy.isError ? <ErrorState error={types.error ?? hierarchy.error} onRetry={() => void (types.isError ? types.refetch() : hierarchy.refetch())} /> :
@@ -85,8 +111,7 @@ export function ComponentHierarchyPage() {
       {preview.isPending ? <LoadingState label={`Preparing ${workbook} workbook preview`} /> : <ProblemText error={preview.error ?? apply.error} />}
       {preview.data ? <><p>{preview.data.source}</p><p>{preview.data.historyEvents} workbook history events · {preview.data.newHistoryEvents} to add.</p><p className="small muted">Keeps matched position IDs and existing user history. Retires unmatched legacy positions, without deleting history. Restores any workbook part that was retired, removed from the register or renamed.</p>
         {preview.data.missingEquipment.length ? <p role="alert">Register these assets first: {preview.data.missingEquipment.join(', ')}.</p> : null}
-        <div className="table-wrap"><table><thead><tr>{(['Crane', 'Rows', 'Matched', 'New', 'Retire', 'Restore'] as const).map(label => <th key={label} scope="col" title={label === 'Restore' ? 'Matched rows whose part was retired, removed from the register or renamed; the import makes them active register parts with the workbook name again (D-496)' : undefined}>{label}</th>)}</tr></thead>
-          <tbody>{preview.data.equipment.map(row => <tr key={row.code}><th scope="row">{row.code}</th><td>{row.sourceRows}</td><td>{row.existing}</td><td>{row.new}</td><td>{row.retired}</td><td>{row.restored ?? 0}</td></tr>)}</tbody></table></div></> : null}
+        <ReportTable rows={preview.data.equipment} qc={workbook === 'QC'} /></> : null}
     </Dialog> : null}
   </>;
 }

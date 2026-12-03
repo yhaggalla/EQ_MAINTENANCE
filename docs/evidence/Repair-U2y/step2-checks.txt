@@ -1,0 +1,97 @@
+Repair-U2y step 2 checks (4 December 2026; task LocalDB EqU2y2U1; isolated outputs tmp/u2y2/; builder Claude Code subagent eq-build-opus-xhigh)
+
+Summary (each line from a run seen in this task):
+- dotnet build Cict.EqMaintenance.sln --artifacts-path tmp/u2y2/art-build: 0 warnings, 0 errors (before and again after deleting the three older reference workbooks)
+- dotnet test (EQ_REQUIRE_SQL=1, task LocalDB): total 463, succeeded 462, skipped 1 (opt-in), failed 0
+- dotnet ef migrations has-pending-model-changes (Infrastructure design-time factory): "No changes have been made to the model since the last migration."
+- web: vitest run --no-file-parallelism: 24 files, 277 tests passed; tsc --noEmit exit 0 (no output); eslint . exit 0 (no output)
+- coverage fresh (tools/repair-u2z/workbook-coverage.mjs): 0 problems, history QC 5302/5302 RTG 8781/8781, repeat unchanged
+- coverage upgraded (9e2fadd -> 3122c18 -> 3eeb4e2 -> 887ed10 replay, then the current import): 0 problems, user data kept (10 records), history 0 missing/duplicate/extra, repeat unchanged
+- QC reconcile (tools/p11/qc-register-reconcile.mjs via tools/repair-u2z/qc-reconcile.mjs): 14 x 341 PASS, repeat unchanged (0 refreshed, 0 remapped)
+- RTG reconcile (tools/p11/rtg-register-reconcile.mjs): 46 x 164 PASS (47 PASS lines), repeat confirmation stable
+- equipment layout (tools/p11/equipment-layout.mjs): PASS after two expectation updates for the 03_12 history (QC03 Trolley sheave 3 now 3 rows incl. Original 01 Feb 2013; open history follows a selected part that has history)
+- check_03.py (step 1 item 1 regeneration): exit 0, see step2-check_03.txt
+
+Log tails:
+===== tmp/u2y2/build.log (tail)
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:30.35
+exit=0
+===== tmp/u2y2/build2.log (tail)
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.99
+exit=0
+===== tmp/u2y2/ef-pending.log (tail)
+Build started...
+Build succeeded.
+No changes have been made to the model since the last migration.
+exit=0
+===== tmp/u2y2/dotnet-test-full.log (tail)
+  F:\CODEX\EQ_MAINTENANCE\tmp\u2y2\art\bin\Cict.EqMaintenance.SharedAuthCompatibility.Tests\debug\Cict.EqMaintenance.SharedAuthCompatibility.Tests.dll (net8.0|x64) passed (13s 354ms)
+
+  total: 463
+  failed: 0
+  succeeded: 462
+  skipped: 1
+  duration: 9m 52s 342ms
+exit=0
+===== tmp/u2y2/vitest.log (tail)
+   Start at  02:28:36
+   Duration  171.44s (environment 48%, tests 32%, import 15%, transform 4%)
+
+Environment  jsdom was created 24 times · 73.08s total, 48% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+exit=0
+===== tmp/u2y2/eslint.log (tail)
+exit=0
+===== tmp/u2y2/qc-reconcile.log (tail)
+PASS: QC11: 341 workbook = tree = Current = Jobs = search; 33 dated workbook rows verified.
+PASS: QC12: 341 workbook = tree = Current = Jobs = search; 21 dated workbook rows verified.
+PASS: QC13: 341 workbook = tree = Current = Jobs = search; 21 dated workbook rows verified.
+PASS: QC14: 341 workbook = tree = Current = Jobs = search; 19 dated workbook rows verified.
+PASS: 4,774 rows across 14 QCs, 5302 workbook history events (4,769 Original, 533 Replacement), 389 dated rows, 3 retained current job installations (5306 total history entries).
+PASS: repeat QC import unchanged (0 new, 0 retired, 0 restored, 0 refreshed, 0 remapped, no commissioning change).
+cleanup {"dropped":true,"storageRemoved":true}
+exit=0
+===== tmp/u2y2/rtg-reconcile.log (tail)
+PASS RTG42: 164 paths and matching register values and history.
+PASS RTG43: 164 paths and matching register values and history.
+PASS RTG44: 164 paths and matching register values and history.
+PASS RTG45: 164 paths and matching register values and history.
+PASS RTG46: 164 paths and matching register values and history.
+PASS RTG fleet: 7,544 parts, 8,781 workbook events (7,544 Original, 1,237 Replacement), 981 replacement dates, 6,563 current Original, 346 serials and 2046 retained 3D-bound IDs.
+PASS RTG browser evidence, linked tyre selection, stable position and binding after repeat confirmation, and retained job installation.
+exit=0
+===== tmp/u2y2/coverage-fresh.log (tail)
+fresh: 0 problem(s); every crane complete
+cleanup {"dropped":true,"storageRemoved":true}
+exit=0
+===== tmp/u2y2/coverage-upgraded.log (tail)
+history: 3122c18 import-qc-parts ok
+history: 3eeb4e2 migrate ok
+history: 3eeb4e2 seed-demo ok
+history: 887ed10 migrate ok
+history: 887ed10 seed-demo ok
+upgraded: 0 problem(s); every crane complete
+cleanup {"dropped":true,"storageRemoved":true}
+exit=0
+===== tmp/u2y2/layout3.log (tail)
+history open {"column":{"left":68,"right":1048,"top":160.9375,"bottom":960,"width":980,"height":799.0625,"client":980,"scroll":980,"inline":""},"viewer":{"left":68,"right":1048,"top":160.9375,"bottom":690,"width":980,"height":529.0625,"client":978,"scroll":978,"inline":""},"stage":{"left":69,"right"
+history closed {"column":{"left":68,"right":1048,"top":160.9375,"bottom":960,"width":980,"height":799.0625,"client":980,"scroll":980,"inline":""},"viewer":{"left":68,"right":1048,"top":160.9375,"bottom":960,"width":980,"height":799.0625,"client":978,"scroll":978,"inline":""},"stage":{"left":69,"righ
+PASS: Jobs flag filter choices, counts and stable order.
+PASS: Jobs right-card tick, Hidden tag and filter; the right card list follows it.
+PASS: all-equipment overdue view/export: 3 equipment groups.
+PASS: shared history table, desktop shrink and canvas restore, panel follows or closes, phone/tablet stacking and focus return, Jobs part plain text, and model information Admin-only.
+Cleanup: {"dropped":true,"storageRemoved":true}
+exit=0
+===== tmp/u2y2/tsc2.log: empty, exit 0

@@ -1,0 +1,31 @@
+QC legacy rebuild equals 02_12 on 18 sheets
+QC shape 14 x 341; 4774 parts; {'Original': 4769, 'Replacement': 533}; 2436 Originals added
+  Added with / without a replacement: Counter({False: 2073, True: 363})
+  Original exceptions: [('QC07', 'Boom & Apex', 'Catenary sheave 07 (back catenary LHS)'), ('QC13', 'Gantry', 'Anti-creeper hydraulic unit'), ('QC13', 'Gantry', 'Anti-creeper hydraulic unit'), ('QC14', 'Gantry', 'Anti-creeper hydraulic unit'), ('QC14', 'Gantry', 'Anti-creeper hydraulic unit')]
+  Measured commissioning Original parts: {'measured, source Original': 184, 'measured, default Original': 56}; due floors: 642 {'measured, source Original': 184, 'design life': 404, 'measured, default Original': 54}
+  Replacement brands: 145 (high 75, medium 67, directed GANGAN 3); engine-maker subset: {}; restored remarks: 0
+  Example new Original: ('QC01', 'Boom & Apex', 'Boom', 'Hoist sheave', 'Boom-tip hoist sheave block 4', 'Original', datetime.date(2013, 2, 1), None, None, 'Commissioning date (D-487)', 'docs/DECISIONS.md')
+  Example floor: ('QC01', 'Trolley', 'Trolley', 'Trolley sheave', 'Trolley sheave 3', 'Next Due Replacement', None, datetime.date(2027, 2, 1), 'QC01!L7', 'Due floor (user 3 Dec 2026)')
+  Changes: 11401; Issues: 267 {'Replacement without a date': 1, 'Brand conflict (list maker kept)': 253, 'Outside the register': 2, 'Not fitted': 1, 'Formula errors filtered': 1, 'Brand-only undated rows ignored': 1, 'Lifetime is a design life': 1, 'App step 2': 1, 'Not matched (new)': 5, 'Not matched (total)': 1}
+  02_12: overdue / due soon / within 6 months / no due = (109, 36, 50, 4552)
+  Step 1b: overdue / due soon / within 6 months / no due = (293, 865, 879, 2115)
+  Step 1c: overdue / due soon / within 6 months / no due = (109, 1105, 1119, 2059)
+  02_12 SHA-256: 1f563ac7b910b0b59b69f52874e1aad3b6872e38ef0be1e58d5331f6fdba2c7f | bytes: 1087912
+  1b SHA-256: 9e84a1823d629feda9d8ea0dc53b93d800c8b36bff0d413d99902cebf03a5a64 | bytes: 1937126
+  1c SHA-256: c6c94b73eb14754b2f1fede83cec95427a8dbd5756bf9296c26c5750a2729815 | bytes: 1964778
+RTG legacy rebuild equals 02_12 on 50 sheets
+RTG shape 46 x 164; 7544 parts; {'Original': 7544, 'Replacement': 1237}; 616 Originals added
+  Added with / without a replacement: Counter({True: 616})
+  Original exceptions: []
+  Measured commissioning Original parts: {}; due floors: 1856 {'design life': 1856}
+  Replacement brands: 251 (high 251, medium 0, directed GANGAN 0); engine-maker subset: {'Radiator': 18, 'Starter Motor': 14}; restored remarks: 6
+  Example new Original: ('RTG01', 'Power & E-Room', 'Power Unit', 'Diesel generator', 'Radiator', 'Original', datetime.date(2013, 2, 1), None, None, 'Commissioning date (D-487)', 'docs/DECISIONS.md')
+  Example floor: ('RTG01', 'Gantry', 'Gantry Travelling (8 wheels / 4 bogies)', 'Wheel assembly', 'Gantry wheel shaft & bearing block 01', 'Next Due Replacement', None, datetime.date(2027, 4, 1), 'RTG 01!K29', 'Due floor (user 3 Dec 2026)')
+  Changes: 37828; Issues: 46 {'Commissioning not used': 30, 'Type / Spec blanked': 12, 'Not matched': 1, 'Generator brand vs spec': 1, 'Template sheets': 1, 'Lifetime is a design life': 1}
+  02_12: overdue / due soon / within 6 months / no due = (39, 2, 15, 7362)
+  Step 1b: overdue / due soon / within 6 months / no due = (39, 2, 1871, 2256)
+  Step 1c: overdue / due soon / within 6 months / no due = (39, 2, 1871, 2256)
+  02_12 SHA-256: 57df306a24cefdc56ad162816635ec298aa3c67179d6caf1cda870e9f44c4f95 | bytes: 1403383
+  1b SHA-256: a5c0bbffd9484e704f401e1acfe7a8c9b09027b279cbd858c061b28c10c0f0ac | bytes: 3733783
+  1c SHA-256: 64a747f364835397f82e6652d38f16480992a8ddebc1c698b5d1af0ac959f88b | bytes: 3762289
+exit=0

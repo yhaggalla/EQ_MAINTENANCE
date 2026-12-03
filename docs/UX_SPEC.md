@@ -1,5 +1,10 @@
 # UX specification
 
+## 72 Repair-U2y step 2: workbook import preview (4 December 2026; U2 not approved)
+
+- **Admin > Component hierarchy > Preview QC / RTG workbook** (D-506..D-508): the per-crane table has Crane, Rows, Matched, New, Retire, Restore, **Refresh** (matched rows whose workbook facts change; tooltip lists quantity, type / spec, life, next due, dates, history events, and the current condition, brand and remark where no one recorded them in the app) and, for QC only, **3D remap** (rows bound to the mesh their approved mapping names). A muted note under the table lists parts not refreshed while an approval is pending ("Not refreshed while an approval is pending: QC03 1 part (D-506)") and, for QC, the commissioning dates the import sets ("Commissioned on, set once from the QC workbook rule: QC05 2013-02-01 (D-507)"). After Confirm the status line adds the refreshed count. A report without the new fields shows 0.
+- Spare part status / Jobs: QC parts that are still the original now show condition Original with the commissioning (or specific earlier) fitted date, and the workbook Next Due (floor 2027-02-01 QC, 2027-04-01 RTG) as the next replacement, so they are listed in the right card by default (D-472) and carry a History entry.
+
 ## 71 Repair-U2w..U2-C57 (3 December 2026; U2 not approved)
 
 - **3D labels (U2-C51, D-473):** the pressed model-bar segment (Labels, Overall/Technical, Flat/3D) is dark ink with white text. Default Key parts. Selecting a part or workbook item (tree, right card, spare list, Jobs) sets **Selected only**, which shows only that part's name and no other spare tags; a mechanism, group or area keeps the mode; Reset returns to Key parts.
