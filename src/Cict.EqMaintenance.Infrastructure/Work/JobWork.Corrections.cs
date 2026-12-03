@@ -45,6 +45,7 @@ public sealed partial class JobWork
         db.JobCorrections.Add(correction);
         await db.SaveChangesAsync(ct);
         var registerPositions = new HashSet<Guid>();
+        var correctedDates = new Dictionary<Guid, Guid>();
 
         // 1. voids (latest-event rule)
         foreach (var (v, i) in voids.Select((v, i) => (v, i)))
@@ -112,6 +113,7 @@ public sealed partial class JobWork
                 if ((prev is not null && date < prev.BusinessDate) || (next is not null && date > next.BusinessDate))
                     throw new EqProblemException(409, "out_of_order_installation", "The new date would move this replacement past a neighbouring event at the position.")
                     { Extensions = new Dictionary<string, object?> { ["previousDate"] = BusinessDate.Text(prev?.BusinessDate), ["nextDate"] = BusinessDate.Text(next?.BusinessDate) } };
+                if (date != ev.BusinessDate) correctedDates[installed.Id] = ev.Id;
                 line.ReplacedOn = date; ev.BusinessDate = date; installed.InstalledOn = date;
                 foreach (var closed in await db.Installations.Where(x => x.ClosedByEventId == ev.Id).ToListAsync(ct)) closed.ClosedOn = date;
             }
@@ -169,7 +171,7 @@ public sealed partial class JobWork
         foreach (var pid in registerPositions)
         {
             var p = await db.PartPositions.SingleAsync(x => x.Id == pid, ct);
-            await engine.RecomputeAsync(p, "correction", actor, now, job.Id, null, null, correction.Id, reason, null, ct);
+            await engine.RecomputeAsync(p, "correction", actor, now, job.Id, null, null, correction.Id, reason, null, ct, correctedDates);
         }
 
         correction.ItemsJson = Json.Serialize(items);

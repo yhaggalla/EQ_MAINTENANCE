@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { startEnv } from './harness.mjs';
 
-assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2xU[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''), 'Use isolated outputs and a task-owned EqU2xU LocalDB instance.');
+assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2x(?:2)?U[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''), 'Use isolated outputs and a task-owned EqU2xU or EqU2x2U LocalDB instance.');
 process.env.EQ_CHROME_LOCAL_ONLY = '1';
 const output = process.argv[2];
 if (output) fs.mkdirSync(output, { recursive: true });

@@ -283,17 +283,20 @@ export function RowPanel({ row, onClose }: { row: SparePartRow; onClose: () => v
   const [schedule, setSchedule] = useState({ mode: 'date', date: row.nextPredictedReplacement ?? '', life: row.expectedLifeMonths == null ? '' : String(row.expectedLifeMonths) });
   const life = Number(schedule.life);
   const validLife = Number.isInteger(life) && life >= 1 && life <= 600;
-  const extension = action === 'schedule' && (schedule.mode === 'date' ? !!schedule.date && (!row.nextPredictedReplacement || schedule.date > row.nextPredictedReplacement)
-    : validLife && (row.expectedLifeMonths == null || life > row.expectedLifeMonths));
-  const reasonRequired = extension || action === 'amend' || action === 'void';
-  const direct = session.roles.includes('eq-maintenance:admin') || session.engineering?.level === 'hod' || (session.engineering?.section === 'EQ' && session.engineering.level === 'sectionHead');
-  const needsApproval = !direct && (extension || action === 'amend');
-  const amendment = Object.fromEntries(Object.entries(amend).filter(([key, value]) => value !== current[key as keyof typeof current] && (key !== 'currentItemOn' || value)));
   const baseDate = current.currentItemOn || (row.condition === 'original' ? row.equipment.commissionedOn : null);
   const proposedNext = action === 'schedule' && schedule.mode === 'date' ? schedule.date || null
     : row.predictionSource === 'manual' ? row.nextPredictedReplacement
       : action === 'schedule' ? validLife ? predictFromLife(baseDate, life) : null
         : amend.currentItemOn && amend.currentItemOn !== current.currentItemOn ? predictFromLife(amend.currentItemOn, row.expectedLifeMonths) : row.nextPredictedReplacement;
+  const dateMovedLater = proposedNext !== null && row.nextPredictedReplacement != null && proposedNext > row.nextPredictedReplacement;
+  const extension = action === 'schedule' && (schedule.mode === 'date' ? !!schedule.date && (!row.nextPredictedReplacement || dateMovedLater)
+    : validLife && (row.expectedLifeMonths == null || life > row.expectedLifeMonths || dateMovedLater));
+  const dateError = schedule.date && schedule.date < current.currentItemOn
+    ? 'The next replacement date cannot be before the current fitted or replaced date.' : null;
+  const reasonRequired = extension || action === 'amend' || action === 'void';
+  const direct = session.roles.includes('eq-maintenance:admin') || session.engineering?.level === 'hod' || (session.engineering?.section === 'EQ' && session.engineering.level === 'sectionHead');
+  const needsApproval = !direct && (extension || action === 'amend');
+  const amendment = Object.fromEntries(Object.entries(amend).filter(([key, value]) => value !== current[key as keyof typeof current] && (key !== 'currentItemOn' || value)));
   const base = `/equipment/${row.equipment.id}/positions/${row.position.id}/spare-part`;
   const cmd = useWorkCommand((w, x: { path: string; body: object }) => w.command('POST', `${base}/${x.path}`, x.body), onClose);
   const title = `${row.position.displayName} (${row.equipment.code})`;
@@ -307,7 +310,7 @@ export function RowPanel({ row, onClose }: { row: SparePartRow; onClose: () => v
     else cmd.mutate({ path: 'void-latest', body: { version: v, reason: f.reason || null } });
   };
   const actions = [['replacement', 'Record replacement', true], ['schedule', 'Change next replacement', true], ['amend', 'Edit current data', true], ['remarks', 'Edit remarks only', true], ['void', 'Void latest entry (Admin)', rights.admin && !!row.condition], ['original', 'Record Original', !row.condition]] as const;
-  const invalid = (reasonRequired && !f.reason.trim()) || (action === 'schedule' && (schedule.mode === 'date' ? !schedule.date : !validLife))
+  const invalid = (reasonRequired && !f.reason.trim()) || (action === 'schedule' && (schedule.mode === 'date' ? !schedule.date || !!dateError : !validLife))
     || (action === 'amend' && (Object.keys(amendment).length === 0 || (row.currentInstallationId != null && !amend.itemDescription.trim())
       || (!!current.currentItemOn && !amend.currentItemOn) || amend.currentItemOn > rights.today));
   return (
@@ -324,7 +327,7 @@ export function RowPanel({ row, onClose }: { row: SparePartRow; onClose: () => v
       {action === 'replacement' && !row.currentInstallationId && f.removedKnown ? <Field label="Removed item description"><input value={f.removedDescription} onChange={(e) => setF({ ...f, removedDescription: e.target.value })} /></Field> : null}
       {action === 'schedule' ? <>
         <Field label="Change by"><select value={schedule.mode} onChange={(event) => setSchedule({ ...schedule, mode: event.target.value })}><option value="date">Fixed date for the current item</option><option value="life">Expected life for this position</option></select></Field>
-        {schedule.mode === 'date' ? <Field label="New next replacement date" hint="Clears when the next replacement is recorded."><input type="date" value={schedule.date} onChange={(event) => setSchedule({ ...schedule, date: event.target.value })} /></Field>
+        {schedule.mode === 'date' ? <Field label="New next replacement date" hint="Clears when the next replacement is recorded." error={dateError}><input type="date" min={current.currentItemOn || undefined} value={schedule.date} onChange={(event) => setSchedule({ ...schedule, date: event.target.value })} /></Field>
           : <Field label="Expected life (months)" hint="The override stays for future replacements."><input type="number" min={1} max={600} step={1} value={schedule.life} onChange={(event) => setSchedule({ ...schedule, life: event.target.value })} /></Field>}
       </> : null}
       {action === 'amend' ? <>

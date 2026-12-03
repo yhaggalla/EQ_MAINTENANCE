@@ -29,6 +29,10 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql("""
+                IF EXISTS (SELECT 1 FROM [eq].[SparePartCondition] WHERE [ManualNextReplacementOn] IS NOT NULL OR [CorrectedItemOn] IS NOT NULL)
+                    THROW 50001, 'Cannot roll back saved spare-part replacement or fitted dates. Restore the pre-migration backup instead.', 1;
+                """);
             migrationBuilder.DropColumn(
                 name: "CorrectedItemOn",
                 schema: "eq",

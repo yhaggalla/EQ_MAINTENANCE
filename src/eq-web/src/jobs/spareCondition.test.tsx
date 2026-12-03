@@ -1,0 +1,140 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router';
+import type { AdminClient, EqDataSource } from '../api/dataSource';
+import type { Session } from '../api/types';
+import { createEqQueryClient } from '../app/App';
+import { DataSourceContext } from '../app/DataSourceContext';
+import { ApprovalsPage } from '../approvals/ApprovalsPage';
+import type { ApprovalItem } from '../approvals/approvalData';
+import { RowPanel } from './SparePartsPart';
+import type { SparePartRow } from './types';
+
+const row: SparePartRow = {
+  equipment: { id: 'eq1', code: 'QC01', type: 'QC', lifecycle: 'active', commissionedOn: null },
+  position: { id: 'p1', semanticKey: 'bearing', displayName: 'Bearing', mainCode: '01', subCode: '011', kind: 'serialized', uom: 'ea', state: 'active' },
+  sparePartType: null, condition: 'replaced', brand: 'Old brand', modelOrPartNumber: 'B-1', serialNumber: 'S-1', itemDescription: 'Bearing',
+  replacedOn: '2026-04-30', fittedOn: '2026-04-30', replacedPartial: false, expectedLifeMonths: 12, expectedLifeSource: 'workbook',
+  nextPredictedReplacement: '2026-10-30', predictionSource: 'workbook', predictionUnavailableReason: null, flag: 'overdue', predictionNote: '',
+  remarks: 'Inspected', currentInstallationId: null, revision: 1, lastSource: 'qcWorkbook', updatedUtc: null, updatedBy: null, version: 'v1',
+};
+
+function session(role: 'member' | 'sectionHead' | 'admin'): Session {
+  const admin = role === 'admin';
+  return {
+    application: { code: 'eq-maintenance', pathBase: '/eq-maintenance', displayName: 'EQ & FAC Asset Management', apiVersion: 'v1' },
+    profile: { profileId: 'me', userName: 'u', displayName: 'Test User', email: null },
+    roles: [admin ? 'eq-maintenance:admin' : 'eq-maintenance:eq-team'],
+    access: { policyVersion: 1, features: ['eq.work', ...(admin ? ['eq.work.admin'] : [])], sections: [], admin, noAccess: false, defaultLanding: '/eq/jobs/spare-parts' },
+    capabilities: {}, settings: { fleetRefreshSeconds: 60, businessTimeZone: 'Asia/Colombo', sessionRefreshSeconds: 60, facDashboardRefreshSeconds: 60 },
+    engineering: { department: 'Engineering', section: 'EQ', level: role === 'sectionHead' ? 'sectionHead' : 'user', approvals: true },
+    businessDate: '2026-12-03', serverTimeUtc: '2026-12-03T00:00:00.000Z',
+  };
+}
+
+function openRow(role: Parameters<typeof session>[0], part = row) {
+  const currentSession = session(role);
+  const command = vi.fn(async () => ({}));
+  const ds: EqDataSource = { getSession: async () => currentSession, work: { command } as unknown as AdminClient };
+  render(<DataSourceContext.Provider value={ds}><QueryClientProvider client={createEqQueryClient()}>
+    <MemoryRouter><Routes><Route element={<Outlet context={currentSession} />}>
+      <Route index element={<RowPanel row={part} onClose={vi.fn()} />} />
+    </Route></Routes></MemoryRouter>
+  </QueryClientProvider></DataSourceContext.Provider>);
+  return command;
+}
+
+const choose = (label: string) => fireEvent.click(screen.getByRole('radio', { name: label }));
+const enter = (label: string | RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const save = (label = 'Save condition') => screen.getByRole<HTMLButtonElement>('button', { name: label });
+
+afterEach(cleanup);
+
+it('keeps the documented action order and offers Void only to Admin', () => {
+  openRow('admin');
+  const actions = () => screen.getAllByRole('radio').map(input => input.closest('label')?.textContent);
+  expect(actions()).toEqual(['Record replacement', 'Change next replacement', 'Edit current data', 'Edit remarks only', 'Void latest entry (Admin)']);
+  cleanup();
+  openRow('member', { ...row, condition: null });
+  expect(actions()).toEqual(['Record replacement', 'Change next replacement', 'Edit current data', 'Edit remarks only', 'Record Original']);
+});
+
+it.each(['member', 'sectionHead', 'admin'] as const)('detects a later date and shows the right action for %s', (role) => {
+  openRow(role);
+  choose('Change next replacement');
+  enter(/^New next replacement date/, '2026-10-29');
+  expect(save().disabled).toBe(false);
+  expect(screen.queryByLabelText(/^Reason \(required\)/)).toBeNull();
+  enter(/^New next replacement date/, '2026-11-01');
+  const button = save(role === 'member' ? 'Send for approval' : 'Save condition');
+  expect(button.disabled).toBe(true);
+  enter(/^Reason \(required\)/, 'Window confirmed');
+  expect(button.disabled).toBe(false);
+});
+
+it('detects both a longer life and a shorter life that pushes a workbook due date later', () => {
+  openRow('member');
+  choose('Change next replacement');
+  enter('Change by', 'life');
+  enter(/^Expected life \(months\)/, '5');
+  expect(save().disabled).toBe(false);
+  enter(/^Expected life \(months\)/, '10');
+  expect(save('Send for approval').disabled).toBe(true);
+  expect(screen.getByLabelText(/^Reason \(required\)/)).toBeTruthy();
+  cleanup();
+  openRow('member', { ...row, predictionSource: 'manual', nextPredictedReplacement: '2090-01-01' });
+  choose('Change next replacement');
+  enter('Change by', 'life');
+  enter(/^Expected life \(months\)/, '13');
+  expect(save('Send for approval').disabled).toBe(true);
+});
+
+it('submits only changed amendment fields, including intentional clearing', async () => {
+  const command = openRow('member');
+  choose('Edit current data');
+  enter(/^Reason \(required\)/, 'Verified at the equipment');
+  expect(save('Send for approval').disabled).toBe(true);
+  enter('Brand', 'New brand');
+  enter('Serial number (optional)', '');
+  fireEvent.click(save('Send for approval'));
+  await waitFor(() => expect(command).toHaveBeenCalledExactlyOnceWith('POST', '/equipment/eq1/positions/p1/spare-part/amend', {
+    version: 'v1', brand: 'New brand', serialNumber: '', reason: 'Verified at the equipment',
+  }));
+});
+
+it('explains and blocks a fixed date before the fitted date', () => {
+  const command = openRow('member');
+  choose('Change next replacement');
+  enter(/^New next replacement date/, '2026-04-29');
+  expect(screen.getByText('The next replacement date cannot be before the current fitted or replaced date.')).toBeTruthy();
+  expect(screen.getByLabelText(/^New next replacement date/).getAttribute('aria-invalid')).toBe('true');
+  expect(save().disabled).toBe(true);
+  fireEvent.click(save());
+  expect(command).not.toHaveBeenCalled();
+  enter(/^New next replacement date/, '2026-04-30');
+  expect(save().disabled).toBe(false);
+});
+
+it('shows current and requested dates, life and amended fields in the approvals inbox', async () => {
+  const base: Omit<ApprovalItem, 'id' | 'operation' | 'label' | 'oldValue' | 'requestedValue'> = {
+    section: 'EQ', state: 'pending', requestedUtc: '2026-12-03T01:00:00Z', requester: 'Planner', reason: 'Verified',
+    decidedBy: null, decidedUtc: null, decisionReason: null,
+  };
+  const pending: ApprovalItem[] = [
+    { ...base, id: '1', operation: 'sparepart.changeNextReplacement', label: 'Extend fixed date', oldValue: { nextReplacementOn: '2026-10-30' }, requestedValue: { nextReplacementOn: '2026-12-03' } },
+    { ...base, id: '2', operation: 'sparepart.changeNextReplacement', label: 'Extend life', oldValue: { expectedLifeMonths: 12 }, requestedValue: { expectedLifeMonths: 18 } },
+    { ...base, id: '3', operation: 'sparepart.amend', label: 'Amend current data', oldValue: { brand: 'Old brand', serialNumber: 'S-1', modelOrPartNumber: 'B-1' }, requestedValue: { brand: 'New brand', serialNumber: '', reason: 'Verified', version: 'v1' } },
+  ];
+  const get = vi.fn(async () => ({ count: pending.length, pending, mine: [] }));
+  const ds: EqDataSource = { getSession: async () => session('sectionHead'), work: { get } as unknown as AdminClient };
+  render(<DataSourceContext.Provider value={ds}><QueryClientProvider client={createEqQueryClient()}>
+    <ApprovalsPage />
+  </QueryClientProvider></DataSourceContext.Provider>);
+  const [date, life, amend] = await screen.findAllByRole('article');
+  const values = (card: HTMLElement) => within(card).getAllByRole('definition').map(value => value.textContent);
+  expect(date!.querySelector('details')?.open).toBe(true);
+  expect(values(date!)).toEqual(['30 Oct 2026 → 03 Dec 2026']);
+  expect(values(life!)).toEqual(['12 months → 18 months']);
+  expect(values(amend!)).toEqual(['Old brand → New brand', 'S-1 → Not recorded']);
+});

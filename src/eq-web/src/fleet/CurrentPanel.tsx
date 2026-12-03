@@ -308,7 +308,8 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
                 const open = openPos === r.position.id;
                 const id = `spd-${r.position.id}`;
                 const d = r.nextPredictedReplacement ? days(today, r.nextPredictedReplacement) : null;
-                const life = r.expectedLifeMonths == null ? 'Expected life not set' : `${r.expectedLifeMonths} months${r.expectedLifeSource === 'override' ? '*' : ''} (${r.expectedLifeSource === 'workbook' ? `${r.equipment.type} workbook` : r.expectedLifeSource === 'position' || r.expectedLifeSource === 'override' ? 'set for this equipment' : 'part type default'})`;
+                const equipmentLife = r.expectedLifeSource === 'position' || r.expectedLifeSource === 'override';
+                const life = r.expectedLifeMonths == null ? 'Expected life not set' : `${r.expectedLifeMonths} months${equipmentLife ? '*' : ''} (${r.expectedLifeSource === 'workbook' ? `${r.equipment.type} workbook` : equipmentLife ? 'set for this equipment' : 'part type default'})`;
                 const next = r.nextPredictedReplacement ? `${fmtDate(r.nextPredictedReplacement)}${d !== null ? (d < 0 ? ` (${Math.abs(d)} d ago)` : ` (in ${d} d)`) : ''}${r.predictionSource === 'manual' ? ' · Set manually' : ''}` : WHY[r.predictionUnavailableReason ?? ''] ?? 'No prediction';
                 const showHistory = canJobs && !!r.hasHistory;
                 const label = spareLineName(r.position.displayName);

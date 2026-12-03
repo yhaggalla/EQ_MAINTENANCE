@@ -276,9 +276,11 @@ public sealed class InstallationEngine(EqDbContext db)
         var current = open.OrderByDescending(i => eventSeq.GetValueOrDefault(i.Id)).FirstOrDefault();
         if (row.CurrentInstallationId != current?.Id)
         {
-            row.ManualNextReplacementOn = null;
-            row.CorrectedItemOn = events.LastOrDefault(e => current is not null && e.InstalledInstallationId == current.Id) is { } installed
-                ? await CorrectedDateAsync(installed.Id, ct) : null;
+            var installed = events.LastOrDefault(e => current is not null && e.InstalledInstallationId == current.Id);
+            var previousWasVoided = row.CurrentInstallationId is { } previous && !eventSeq.ContainsKey(previous);
+            if (previousWasVoided || installed?.Kind is EventKinds.Replacement or EventKinds.ConditionReplacement)
+                row.ManualNextReplacementOn = null;
+            row.CorrectedItemOn = installed is null ? null : await CorrectedDateAsync(installed.Id, ct);
         }
         row.CurrentInstallationId = current?.Id;
         row.Brand = current?.Manufacturer; row.ModelOrPartNumber = current?.ModelOrPartNumber; row.SerialNumber = current?.SerialNumber; row.ItemDescription = current?.ItemDescription;
@@ -286,7 +288,9 @@ public sealed class InstallationEngine(EqDbContext db)
 
     public async Task<DateOnly?> CorrectedDateAsync(Guid eventId, CancellationToken ct)
     {
-        var snapshot = await db.SparePartConditionHistory.Where(h => h.InstallationEventId == eventId && h.Source == "registerAmend")
+        // A linked job date correction has no fitted-date override in its after snapshot.
+        var snapshot = await db.SparePartConditionHistory.Where(h => h.InstallationEventId == eventId
+                && (h.Source == "registerAmend" || (h.Source == "correction" && h.JobCorrectionId != null)))
             .OrderByDescending(h => h.Revision).Select(h => h.AfterJson).FirstOrDefaultAsync(ct);
         if (snapshot is null) return null;
         using var json = System.Text.Json.JsonDocument.Parse(snapshot);
@@ -316,13 +320,18 @@ public sealed class InstallationEngine(EqDbContext db)
     /// when the position was never designated (no row) and is not designated now.
     /// </summary>
     public async Task<SparePartCondition?> RecomputeAsync(PartPosition p, string source, ActorContext actor, DateTime now, Guid? jobId, Guid? lineId, Guid? eventId,
-        Guid? correctionId, string? reason, string? remarks, CancellationToken ct)
+        Guid? correctionId, string? reason, string? remarks, CancellationToken ct, IReadOnlyDictionary<Guid, Guid>? correctedDates = null)
     {
         var row = await RowAsync(p, p.IsMajorSparePart, actor, now, ct);
         if (row is null) return null;
         var type = p.SparePartTypeId is { } t ? await db.SparePartTypes.AsNoTracking().SingleOrDefaultAsync(x => x.Id == t, ct) : null;
         var before = row.Revision == 0 && row.Condition is null && row.CurrentInstallationId is null ? null : Snapshot(row, EffectiveLife(p, type));
         await DeriveAsync(row, p, ct);
+        if (row.CurrentInstallationId is { } current && correctedDates?.TryGetValue(current, out var correctedEvent) == true)
+        {
+            row.CorrectedItemOn = null;
+            eventId = correctedEvent;
+        }
         if (remarks is not null) row.Remarks = remarks;
         await db.SaveChangesAsync(ct);
         await AppendHistoryAsync(row, p, source, before, actor, now, jobId, lineId, eventId, correctionId, reason, ct);

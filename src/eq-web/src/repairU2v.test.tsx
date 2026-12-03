@@ -71,6 +71,18 @@ describe('Right card Spare part status list (U2-C50)', () => {
     panel({ rows: [rows[1]!] });
     expect(screen.getByText('No spare parts are shown in this card')).toBeTruthy();
   });
+
+  it('stars the expected life when it is set for this equipment', () => {
+    panel({ rows: [
+      row('position', { expectedLifeMonths: 12, expectedLifeSource: 'position' }),
+      row('override', { expectedLifeMonths: 18, expectedLifeSource: 'override' }),
+      row('workbook', { expectedLifeMonths: 24, expectedLifeSource: 'workbook' }),
+    ] });
+    for (const name of ['position', 'override', 'workbook']) fireEvent.click(screen.getByRole('button', { name: new RegExp(`Part ${name}`) }));
+    expect(screen.getByText('12 months* (set for this equipment)')).toBeTruthy();
+    expect(screen.getByText('18 months* (set for this equipment)')).toBeTruthy();
+    expect(screen.getByText('24 months (QC workbook)')).toBeTruthy();
+  });
 });
 
 describe('Jobs > Spare parts condition right card tick (U2-C50)', () => {

@@ -47,11 +47,11 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     private static DateOnly? WorkbookFittedOn(PartPosition part, SparePartCondition? row) =>
         row is { Condition: "original", CurrentInstallationId: null } && part.ComponentWorkbookReplacedOn is null ? part.ComponentWorkbookFittedOn : null;
 
-    private static (DateOnly? Predicted, string? Why, string? Source) Schedule(PartPosition part, SparePartCondition? row, DateOnly? commissionedOn, decimal? life)
+    private static (DateOnly? Predicted, string? Why, string? Source) Schedule(PartPosition part, SparePartCondition? row, DateOnly? commissionedOn, decimal? life, bool useWorkbookDue = true)
     {
         if (row?.ManualNextReplacementOn is { } fixedDate) return (fixedDate, null, "manual");
         var workbookFittedOn = WorkbookFittedOn(part, row);
-        if (part.ExpectedLifeMonthsOverride is null && row is { CurrentInstallationId: null, CorrectedItemOn: null }
+        if (useWorkbookDue && part.ExpectedLifeMonthsOverride is null && row is { CurrentInstallationId: null, CorrectedItemOn: null }
             && (workbookFittedOn.HasValue || row.Condition == "replaced" && row.ReplacedOn == part.ComponentWorkbookReplacedOn)
             && part.ComponentWorkbookDueOn is { } workbookDue) return (workbookDue, null, "workbook");
         var (predicted, why) = Predict(row?.Condition, row?.CorrectedItemOn ?? row?.ReplacedOn,
@@ -617,7 +617,12 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
             throw EqProblemException.Validation("nextReplacementOn", "Enter either a next replacement date or an expected life, not both.");
         if (body.ExpectedLifeMonths is < 1 or > 600)
             throw EqProblemException.Validation("expectedLifeMonths", "Use 1 to 600 whole months.");
-        var extension = date is { } next ? predicted is null || next > predicted : life is null || body.ExpectedLifeMonths > life;
+        var currentItemOn = row?.CorrectedItemOn ?? row?.ReplacedOn ?? WorkbookFittedOn(part, row);
+        if (date < currentItemOn)
+            throw EqProblemException.Validation("nextReplacementOn", "The next replacement date cannot be before the current fitted or replaced date.");
+        var extension = date is { } next ? predicted is null || next > predicted
+            : life is null || body.ExpectedLifeMonths > life
+                || Schedule(part, row, asset.CommissionedOn, body.ExpectedLifeMonths, useWorkbookDue: false).Predicted > predicted;
         var version = $"{Versions.Token(part.RowVersion)}:{(row is null ? "none" : Versions.Token(row.RowVersion))}:{BusinessDate.Text(predicted)}:{life}";
         return new(extension, version, predicted, life, $"{asset.Code} · {part.DisplayName}");
     }

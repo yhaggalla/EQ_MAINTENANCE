@@ -1809,8 +1809,20 @@ Repair-U2v focused review (`docs/evidence/Repair-U2v/review-claude-20261202.md`)
 ### 2026-12-03 U2-C56 (Lane A)
 
 User: "if its ready for OPS no need to show reason.. only show in isolated EQ.."
-- **D-478 (U2-C56):** The equipment header line "Reason: ..." and the Fleet card tooltip (also TV) show the status reason only while the equipment is Isolated. A Ready for OPS reason stays recorded in the status history. Jobs > Status board and Admin equipment detail are unchanged (not named by the user; question raised). Test: `src/eq-web/src/fleet/readViews.test.tsx`.
+- **D-478 (U2-C56):** The equipment header line "Reason: ..." and the Fleet card tooltip (also TV) show the status reason only while the equipment is Isolated. A Ready for OPS reason stays recorded in the status history. Jobs > Status board and Admin equipment detail keep showing the reason (user, 3 Dec 2026: "Keep as is"). Test: `src/eq-web/src/fleet/readViews.test.tsx`.
 
 Focused review Part 1 (Claude `eq-review-opus-high`, Repair-U2w db70121 + U2-C56): **PASS**, four Low record/test gaps (records added here, test added).
 
 Focused review Part 2 (same reviewer, Repair-U2x): **PASS**; .NET 438/439 (1 opt-in skip), web 52/52. Seven Low findings (L1 Record Original clears an approved fixed date; L2 migration Down data guard; L3 dialog/inbox web tests; L4 life path judged by value not resulting date; L5 right-card life star; L6 corrected date masks a later job correction; L7 fixed-date lower bound) go to Repair-U2x2.
+
+### 2026-12-03 Repair-U2x2
+
+- **D-479 (L1)** Record Original preserves a fixed next-replacement date. A replacement or void clears it when it changes the current item.
+- **D-480 (L2)** The condition schedule migration blocks rollback while either new date column contains data.
+- **D-481 (L3)** Web tests cover condition actions, approval roles, schedule extensions, changed-field amendment payloads and inbox comparisons.
+- **D-482 (L4)** A life change follows D-387 if it increases the life or moves the effective replacement date later.
+- **D-483 (L5)** The equipment right card marks position-specific life with `*`, matching the register.
+- **D-484 (L6)** A job correction that changes the current event date supersedes the register date amendment. History retains both changes.
+- **D-485 (L7)** The dialog and server reject fixed replacement dates earlier than the current fitted or replaced date. [Checks](evidence/Repair-U2x/FIXES-U2x2.md).
+
+Repair-U2x2 re-check (same reviewer): **PASS**, all seven findings fixed and tested, no assertion weakened; .NET targeted 62/62, web 68/68.

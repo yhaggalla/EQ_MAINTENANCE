@@ -21,6 +21,127 @@ public sealed class SparePartConditionApprovalTests(P07Database db) : IClassFixt
         expectedCurrentInstallationId = row.GetProperty("currentInstallationId"), replacedOn = date, itemDescription = "New bearing" };
 
     [Fact]
+    public async Task Fixed_schedule_survives_recording_original_but_clears_for_replacement_and_void()
+    {
+        db.RequireDb();
+        var work = await Work.StartAsync(db, role: EqRoles.Admin);
+        using var host = work.Factory;
+        var api = work.Api;
+        var equipment = await db.EquipmentIdAsync("QC01");
+        var part = await db.Next("QC01");
+        var path = PathFor(equipment, part.Id);
+        await db.ExecAsync("UPDATE eq.PartPosition SET IsMajorSparePart = 1, SparePartTypeId = {1} WHERE Id = {0}", part.Id, db.SpareTypeId);
+        var row = await Current(api, equipment, part.Id);
+
+        Task<JsonElement> SetFixedDate(JsonElement current) => api.Ok(api.Post(path + "/change-next-replacement",
+            new { version = Version(current), nextReplacementOn = "2090-01-01", reason = "Planned replacement window" }));
+
+        row = await SetFixedDate(row);
+        row = await api.Ok(api.Post(path + "/record-original", new { version = Version(row), itemDescription = "Original bearing" }));
+        Assert.Equal("original", row.GetProperty("condition").GetString());
+        Assert.Equal("2090-01-01", NextDate(row));
+        Assert.Equal("manual", row.GetProperty("predictionSource").GetString());
+
+        row = await api.Ok(api.Post(path + "/record-replacement", Replacement(row, DaysAgo(2))));
+        Assert.Equal("life", row.GetProperty("predictionSource").GetString());
+        row = await SetFixedDate(row);
+        row = await api.Ok(api.Post(path + "/void-latest", new { version = Version(row), reason = "Replacement entered in error" }));
+        Assert.Equal("original", row.GetProperty("condition").GetString());
+        Assert.NotEqual("manual", row.GetProperty("predictionSource").GetString());
+    }
+
+    [Fact]
+    public async Task Shorter_workbook_life_can_extend_the_effective_replacement_date()
+    {
+        db.RequireDb();
+        var work = await Work.StartAsync(db, role: EqRoles.Admin);
+        using var host = work.Factory;
+        var api = work.Api;
+        var member = await db.AddUserAsync(EqRoles.EqTeam);
+        var equipment = await db.EquipmentIdAsync("QC01");
+        var part = await db.Next("QC01");
+        var replaced = DateOnly.Parse(DaysAgo(100));
+        var workbookDue = replaced.AddMonths(6);
+        await db.ExecAsync("UPDATE eq.PartPosition SET IsMajorSparePart = 1, SparePartTypeId = {3}, ComponentWorkbookRow = 90001, ComponentWorkbookReplacedOn = {1}, ComponentWorkbookDueOn = {2}, ComponentLifeMonths = 12 WHERE Id = {0}",
+            part.Id, replaced, workbookDue, db.SpareTypeId);
+        await using (var context = db.NewContext())
+        {
+            context.SparePartConditions.Add(new SparePartCondition { PartPositionId = part.Id, EquipmentId = equipment,
+                Condition = "replaced", ReplacedOn = replaced, LastSource = "qcWorkbook", Revision = 1, UpdatedUtc = DateTime.UtcNow });
+            await context.SaveChangesAsync();
+        }
+
+        var row = await Current(api, equipment, part.Id);
+        Assert.Equal("workbook", row.GetProperty("predictionSource").GetString());
+        var path = PathFor(equipment, part.Id) + "/change-next-replacement";
+        var pending = await api.Post(path, new { version = Version(row), expectedLifeMonths = 10, reason = "Extend the workbook schedule" }, asUser: member);
+        Assert.Equal(HttpStatusCode.Accepted, pending.Status);
+        Assert.Equal(workbookDue.ToString("yyyy-MM-dd"), NextDate(await Current(api, equipment, part.Id)));
+        await api.ApproveAsync(pending);
+        Assert.Equal(replaced.AddMonths(10).ToString("yyyy-MM-dd"), NextDate(await Current(api, equipment, part.Id)));
+    }
+
+    [Fact]
+    public async Task Job_date_correction_supersedes_the_register_date_and_a_later_void_keeps_it_superseded()
+    {
+        db.RequireDb();
+        var work = await Work.StartAsync(db, role: EqRoles.Admin);
+        using var host = work.Factory;
+        var api = work.Api;
+        var equipment = await db.EquipmentIdAsync("QC01");
+        var part = await db.Next("QC01");
+        var path = PathFor(equipment, part.Id);
+        await db.ExecAsync("UPDATE eq.PartPosition SET IsMajorSparePart = 1, SparePartTypeId = {1}, ExpectedLifeMonthsOverride = 12 WHERE Id = {0}", part.Id, db.SpareTypeId);
+        var job = await work.CompletedAsync(await work.CreateJobAsync(equipment, "replacement"), DaysAgo(5), Line(part.Id, DaysAgo(20)));
+        var row = await Current(api, equipment, part.Id);
+        row = await api.Ok(api.Post(path + "/amend", new { version = Version(row), currentItemOn = DaysAgo(18), reason = "Register fitting date review" }));
+        Assert.Equal(DaysAgo(18), row.GetProperty("replacedOn").GetString());
+        var line = job.GetProperty("lines")[0];
+        var corrected = await api.Ok(api.Post($"{A}/jobs/{Id(job)}/corrections", new
+        {
+            version = Version(job), reason = "Verified replacement job date",
+            lineAmendments = new[] { new { lineId = Id(line), lineVersion = Version(line), replacedOn = DaysAgo(16) } },
+        }));
+        Assert.Equal(DaysAgo(16), corrected.GetProperty("correction").GetProperty("items")[0].GetProperty("after").GetProperty("replacedOn").GetString());
+        row = await Current(api, equipment, part.Id);
+        Assert.Equal(DaysAgo(16), row.GetProperty("replacedOn").GetString());
+        Assert.Equal(DateOnly.Parse(DaysAgo(16)).AddMonths(12).ToString("yyyy-MM-dd"), NextDate(row));
+        var history = (await api.Ok(api.Get(path + "/history"))).GetProperty("history");
+        Assert.Equal("correction", history[0].GetProperty("source").GetString());
+        Assert.Equal(DaysAgo(18), history[0].GetProperty("before").GetProperty("replacedOn").GetString());
+        Assert.Equal(DaysAgo(16), history[0].GetProperty("after").GetProperty("replacedOn").GetString());
+        Assert.Equal("registerAmend", history[1].GetProperty("source").GetString());
+        Assert.Equal(DaysAgo(18), history[1].GetProperty("after").GetProperty("replacedOn").GetString());
+
+        row = await api.Ok(api.Post(path + "/record-replacement", Replacement(row, DaysAgo(2))));
+        row = await api.Ok(api.Post(path + "/void-latest", new { version = Version(row), reason = "Wrong replacement record" }));
+        Assert.Equal(DaysAgo(16), row.GetProperty("replacedOn").GetString());
+    }
+
+    [Fact]
+    public async Task Fixed_schedule_cannot_precede_the_effective_fitted_date()
+    {
+        db.RequireDb();
+        var work = await Work.StartAsync(db, role: EqRoles.Admin);
+        using var host = work.Factory;
+        var api = work.Api;
+        var member = await db.AddUserAsync(EqRoles.EqTeam);
+        var equipment = await db.EquipmentIdAsync("QC01");
+        var part = await db.Next("QC01");
+        var path = PathFor(equipment, part.Id);
+        var row = await api.Ok(api.Post($"{A}/equipment/{equipment}/spare-parts", new { positionId = part.Id, sparePartTypeId = db.SpareTypeId,
+            condition = "original", itemDescription = "Bearing" }));
+        row = await api.Ok(api.Post(path + "/amend", new { version = Version(row), currentItemOn = DaysAgo(20), reason = "Verified original fitting date" }));
+
+        var refused = await api.Post(path + "/change-next-replacement", new { version = Version(row), nextReplacementOn = DaysAgo(21) }, asUser: member);
+        Assert.Equal((HttpStatusCode)422, refused.Status);
+        Assert.Equal("The next replacement date cannot be before the current fitted or replaced date.", refused.Body.GetProperty("errors").GetProperty("nextReplacementOn")[0].GetString());
+        Assert.Equal(Version(row), Version(await Current(api, equipment, part.Id)));
+        var sameDay = await api.Ok(api.Post(path + "/change-next-replacement", new { version = Version(row), nextReplacementOn = DaysAgo(20) }, asUser: member));
+        Assert.Equal(DaysAgo(20), NextDate(sameDay));
+    }
+
+    [Fact]
     public async Task Extensions_wait_for_an_Eq_approver_while_earlier_dates_apply_immediately()
     {
         db.RequireDb();
