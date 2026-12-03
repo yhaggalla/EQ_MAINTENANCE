@@ -12,6 +12,7 @@ import type { SparePartRow, TargetLevel } from '../jobs/types';
 import { Icon, Notice, StatusBadge, fmtInstant } from '../ui/u1';
 import { ModelAreaPending, useReducedMotion } from './common';
 import { CurrentPanel, SpareFlags, WorkbookReferenceNote, currentJobSelection, currentJobTarget, type CurrentJob } from './CurrentPanel';
+import type { FleetData } from './types';
 import type { CurrentState, EquipmentData, Hierarchy, Selection, TreeMain, TreePosition, TreeSub, WorkbookGroup } from './types';
 import { MechanismTree, WorkbookCount } from './WorkbookTree';
 import { isWorkbookSelection, workbookItems, workbookPath } from './workbook';
@@ -153,6 +154,15 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
     queryFn: ({ signal }) => work!.get<EquipmentData>(`/equipment/${equipmentId}`, signal),
     enabled: !!work, retry: false, refetchInterval: interval,
   });
+  // U2-C57 (D-486): previous / next equipment of the same type in Fleet order (wraps at the ends); shares the unfiltered Fleet query.
+  const fleetList = useQuery({ queryKey: [...WORK_KEY, 'fleet', ''], queryFn: ({ signal }) => work!.get<FleetData>('/fleet?', signal), enabled: !!work, retry: false, staleTime: 60_000 });
+  const neighbours = (() => {
+    const items = fleetList.data?.groups?.find((g) => g.items.some((i) => i.id === equipmentId))?.items ?? [];
+    const at = items.findIndex((i) => i.id === equipmentId);
+    if (at < 0 || items.length < 2) return null;
+    return { prev: items[(at - 1 + items.length) % items.length]!, next: items[(at + 1) % items.length]! };
+  })();
+  const neighbourLink = (id: string) => { const p = params.get('panel'); return `/eq/equipment/${id}${p ? `?panel=${encodeURIComponent(p)}` : ''}`; };
   const tree = useQuery({
     queryKey: [...WORK_KEY, 'hierarchy', equipmentId],
     queryFn: ({ signal }) => work!.get<Hierarchy>(`/equipment/${equipmentId}/hierarchy`, signal),
@@ -320,6 +330,10 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
           <span>Reason: {e.status.reason}</span>
         </div> : null}
         <div className="actions">
+          {neighbours ? <nav className="eq-step" aria-label="Equipment navigation">
+            <Link className="btn" to={neighbourLink(neighbours.prev.id)} title={`Previous equipment: ${neighbours.prev.code}`} aria-label={`Previous equipment ${neighbours.prev.code}`}><span aria-hidden="true">‹</span>{neighbours.prev.code}</Link>
+            <Link className="btn" to={neighbourLink(neighbours.next.id)} title={`Next equipment: ${neighbours.next.code}`} aria-label={`Next equipment ${neighbours.next.code}`}>{neighbours.next.code}<span aria-hidden="true">›</span></Link>
+          </nav> : null}
           <Link className="btn" to="/eq/fleet"><Icon name="home" />Fleet</Link>
           {writer && canJobs ? <>
             <button type="button" onClick={() => setDialog('status')}><Icon name="refresh" />Update status</button>

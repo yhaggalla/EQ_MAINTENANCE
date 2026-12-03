@@ -20,6 +20,9 @@ body:has(.equipment-page) { background: var(--pa-page); }
 .equipment-page .eq-summary .facts a { color: var(--pa-ink-2); text-decoration: none; }
 .equipment-page .eq-summary .facts a:hover { text-decoration: underline; }
 .equipment-page .eq-summary .actions { gap: 8px; }
+.equipment-page .eq-step { display: inline-flex; gap: 6px; }
+.equipment-page .eq-step .btn { gap: 4px; font-variant-numeric: tabular-nums; }
+.equipment-page .eq-step .btn span { font-size: 15px; line-height: 1; }
 .equipment-page .eq-summary .actions :is(button,.btn) { min-height: 36px; padding: 5px 11px; font-size: 12px; font-weight: 650; }
 .equipment-page .eq-status-source { font-weight: 600; }
 .equipment-page .detail-grid {

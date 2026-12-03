@@ -1826,3 +1826,9 @@ Focused review Part 2 (same reviewer, Repair-U2x): **PASS**; .NET 438/439 (1 opt
 - **D-485 (L7)** The dialog and server reject fixed replacement dates earlier than the current fitted or replaced date. [Checks](evidence/Repair-U2x/FIXES-U2x2.md).
 
 Repair-U2x2 re-check (same reviewer): **PASS**, all seven findings fixed and tested, no assertion weakened; .NET targeted 62/62, web 68/68.
+
+### 2026-12-03 U2-C57 (Lane A)
+
+User: "add next EQ and previous EQ buttons to move quickly.. show EQ number.."
+- **D-486 (U2-C57):** The equipment page header gets two buttons before Fleet, showing the neighbouring codes ("‹ QC14", "QC02 ›"). They step through equipment of the same type in Fleet order and wrap at the ends, keeping the right-card tab (`panel`) and clearing the selection. The list comes from the unfiltered Fleet query (shared cache); the buttons are hidden when the type has one item or the equipment is not listed. Test: `src/eq-web/src/fleet/readViews.test.tsx`.
+

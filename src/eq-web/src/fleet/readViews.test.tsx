@@ -137,3 +137,15 @@ it('shows the status reason only for Isolated equipment (U2-C56)', async () => {
   expect(titles.some((t) => t.includes('Reason: ok'))).toBe(false);
   expect(document.body.textContent).not.toContain('Reason: ok');
 });
+it('steps to the previous and next equipment of the same type, wrapping and keeping the panel (U2-C57)', async () => {
+  const first = fleet.groups[0]!.items[0]!;
+  const ids = ['44444444-4444-4444-8444-444444444444', '55555555-5555-4555-8555-555555555555'];
+  const items = [first, { ...first, id: ids[0]!, code: 'QC02' }, { ...first, id: ids[1]!, code: 'QC14' }];
+  const data = { ...fleet, groups: [{ ...fleet.groups[0]!, items }] };
+  const { router } = mount(`/eq/equipment/${E}?panel=technical`, async path => path.startsWith('/fleet') ? data : equipmentGet(path));
+  const next = await screen.findByRole('link', { name: 'Next equipment QC02' });
+  expect(screen.getByRole('link', { name: 'Previous equipment QC14' }).getAttribute('href')).toBe(`/eq/equipment/${ids[1]}?panel=technical`);
+  expect(next.textContent).toContain('QC02');
+  fireEvent.click(next); await waitFor(() => expect(router.state.location.pathname).toBe(`/eq/equipment/${ids[0]}`));
+  expect(router.state.location.search).toBe('?panel=technical');
+});

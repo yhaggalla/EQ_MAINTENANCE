@@ -1,3 +1,5 @@
+**3 December 2026 U2-C57 COMPLETE (Lane A, inline).** D-486: previous / next equipment buttons with codes on the equipment page (same type, Fleet order, wraps, keeps the panel). Web 274/274, typecheck and lint pass. **U2 NOT APPROVED.**
+
 **3 December 2026 U2-C56 COMPLETE (Lane A, inline).** D-478: status reason shown only for Isolated equipment (equipment header, Fleet card tooltip/TV); Ready for OPS hides it. Fleet tests 15/15, typecheck pass. **U2 NOT APPROVED.**
 
 **3 December 2026 Repair-U2x COMPLETE locally (Lane B, Codex CLI; focused Claude review PASS).** U2-C54/C55 (D-476/D-477): fixed next replacement dates, persistent life overrides and approval-gated current data edits. Repair-U2x2 closes L1–L7 (D-479–D-485). .NET 442 passed, 1 opt-in skip; web 273/273; rollback and Chromium approval checks passed. [Repair-U2x2 checks](evidence/Repair-U2x/FIXES-U2x2.md) · [Preview steps](evidence/Repair-U2x/REPORT.md). **U2 NOT APPROVED.**
