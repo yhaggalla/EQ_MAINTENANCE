@@ -1,0 +1,216 @@
+{
+  "seedDemoSeconds": 74,
+  "voidRecovery": {
+    "part": "Trolley sheave 3",
+    "start": {
+      "condition": "replaced",
+      "replacedOn": "2020-10-27",
+      "fittedOn": "2020-10-27",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": "Replaced a new sheave",
+      "nextPredictedReplacement": "2025-10-15",
+      "predictionSource": "workbook",
+      "flag": "overdue",
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "recordEarlier": {
+      "replacedOn": "2020-01-01",
+      "status": 409,
+      "code": "out_of_order_installation",
+      "latestRecordedOn": "2020-10-27"
+    },
+    "recordLater": {
+      "replacedOn": "2026-11-20",
+      "status": 200
+    },
+    "afterRecord": {
+      "condition": "replaced",
+      "replacedOn": "2026-11-20",
+      "fittedOn": "2026-11-20",
+      "brand": null,
+      "serialNumber": null,
+      "remarks": "Replaced a new sheave",
+      "nextPredictedReplacement": "2031-11-08",
+      "predictionSource": "life",
+      "flag": null,
+      "lastSource": "registerReplacement",
+      "currentInstallationId": "01a23e3a-b02e-7004-afe5-5dd35b7b8733",
+      "shownInRightCard": true
+    },
+    "adminVoid": {
+      "status": 200
+    },
+    "afterVoid": {
+      "condition": "replaced",
+      "replacedOn": "2020-10-27",
+      "fittedOn": "2020-10-27",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": "Replaced a new sheave",
+      "nextPredictedReplacement": "2025-10-15",
+      "predictionSource": "workbook",
+      "flag": "overdue",
+      "lastSource": "correction",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "restoredInPlace": true,
+    "import": {
+      "refreshedQc05": 0,
+      "outcome": "unchanged"
+    },
+    "afterImport": {
+      "condition": "replaced",
+      "replacedOn": "2020-10-27",
+      "fittedOn": "2020-10-27",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": "Replaced a new sheave",
+      "nextPredictedReplacement": "2025-10-15",
+      "predictionSource": "workbook",
+      "flag": "overdue",
+      "lastSource": "correction",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "historySources": [
+      "correction",
+      "registerReplacement",
+      "qcWorkbook",
+      "qcWorkbook"
+    ]
+  },
+  "workbookOrder": {
+    "part": "Trolley sheave 3",
+    "before": {
+      "condition": "replaced",
+      "replacedOn": "2025-03-19",
+      "fittedOn": "2025-03-19",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": "Replaced bearings",
+      "nextPredictedReplacement": "2030-03-07",
+      "predictionSource": "workbook",
+      "flag": null,
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "recordEarlier": {
+      "requestedReplacedOn": "2024-02-13",
+      "status": 409,
+      "code": "out_of_order_installation",
+      "latestRecordedOn": "2025-03-19"
+    },
+    "after": {
+      "condition": "replaced",
+      "replacedOn": "2025-03-19",
+      "fittedOn": "2025-03-19",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": "Replaced bearings",
+      "nextPredictedReplacement": "2030-03-07",
+      "predictionSource": "workbook",
+      "flag": null,
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "unchanged": true,
+    "recordOriginal": {
+      "part": "Trolley sheave 4",
+      "replacedOn": "2024-03-13",
+      "status": 409,
+      "code": "condition_already_recorded"
+    },
+    "originalUnchanged": true,
+    "sameDateAllowed": {
+      "replacedOn": "2025-03-19",
+      "status": 200
+    }
+  },
+  "timing": {
+    "fleet": {
+      "status": 200,
+      "bytes": 28796,
+      "samples": 15,
+      "p50": 101,
+      "min": 97,
+      "max": 119
+    },
+    "fleetQc": {
+      "status": 200,
+      "bytes": 6266,
+      "samples": 15,
+      "p50": 44,
+      "min": 42,
+      "max": 47
+    },
+    "sparePartsQcType": {
+      "status": 200,
+      "bytes": 6861008,
+      "samples": 5,
+      "p50": 375,
+      "min": 358,
+      "max": 379
+    },
+    "sparePartsRtgType": {
+      "status": 200,
+      "bytes": 10384955,
+      "samples": 5,
+      "p50": 461,
+      "min": 451,
+      "max": 480
+    },
+    "exportAll": {
+      "status": 200,
+      "bytes": 973563,
+      "samples": 3,
+      "p50": 1533,
+      "min": 1131,
+      "max": 2589
+    },
+    "exportQc": {
+      "status": 200,
+      "bytes": 414241,
+      "samples": 3,
+      "p50": 547,
+      "min": 494,
+      "max": 595
+    },
+    "exportRtg": {
+      "status": 200,
+      "bytes": 563129,
+      "samples": 3,
+      "p50": 708,
+      "min": 674,
+      "max": 806
+    }
+  },
+  "registerTotal": 12318,
+  "downGuards": {
+    "20261123101518_TechnicalDataRecordedValues": {
+      "guard": "IF EXISTS (SELECT 1 FROM [eq].[ParameterValue] WHERE [Basis] = 'recordedValue') THROW 50001, 'Cannot roll back recorded technical data values. Restore the pre-migration backup instead.', 1;",
+      "result": "refused: Cannot roll back recorded technical data values. Restore the pre-migration backup instead."
+    },
+    "20261125170219_EngineeringApprovals": {
+      "guard": "IF EXISTS (SELECT 1 FROM [eq].[ApprovalRequest]) OR EXISTS (SELECT 1 FROM [eq].[UserProfile] WHERE [EngineeringLevel] <> 'user' OR [EngineeringSection] IS NOT NULL OR [HierarchyVersion] <> 0) THROW 50001, 'Cannot roll back saved approval requests or engineering hierarchy assignments. Restore the pre-migration backup instead.', 1;",
+      "result": "refused: Cannot roll back saved approval requests or engineering hierarchy assignments. Restore the pre-migration backup instead."
+    },
+    "20261201183956_MajorComponentRegister": {
+      "guard": "IF EXISTS (SELECT 1 FROM eq.ReferenceImportBatch WHERE Kind = 'qcWorkbook') OR EXISTS (SELECT 1 FROM eq.PartPosition WHERE ComponentSubAssemblyId IS NOT NULL) OR EXISTS (SELECT 1 FROM eq.ComponentGroup) THROW 50001, 'Cannot roll back a populated major component register. Restore the pre-migration backup instead.', 1;",
+      "result": "refused: Cannot roll back a populated major component register. Restore the pre-migration backup instead."
+    },
+    "20261202082403_EnsureRtgWorkbookImportKind": {
+      "guard": "IF EXISTS (SELECT 1 FROM [eq].[ReferenceImportBatch] WHERE [Kind] = 'rtgWorkbook') THROW 50001, 'Cannot roll back the RTG workbook import. Restore the pre-migration backup instead.', 1; -- Repair-U2ab F5 (D-518): the QC import fills the fitted date too (D-505); never drop saved workbook dates or manual pages. IF EXISTS (SELECT 1 FROM [eq].[PartPosition] WHERE [ComponentWorkbookFittedOn] IS NOT NUL",
+      "result": "refused: Cannot roll back the RTG workbook import. Restore the pre-migration backup instead."
+    }
+  },
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

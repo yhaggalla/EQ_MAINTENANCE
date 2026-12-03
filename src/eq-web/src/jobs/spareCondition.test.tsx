@@ -116,6 +116,29 @@ it('explains and blocks a fixed date before the fitted date', () => {
   expect(save().disabled).toBe(false);
 });
 
+it('limits the replacement date to the latest recorded date (Repair-U2ab F2, D-515)', () => {
+  const command = openRow('member');
+  expect(screen.getByRole('radio', { name: 'Record replacement' })).toHaveProperty('checked', true);
+  const input = screen.getByLabelText(/^Replaced on/);
+  expect(input.getAttribute('min')).toBe('2026-04-30');
+  expect(input.getAttribute('max')).toBe('2026-12-03');
+  enter(/^Replaced on/, '2026-04-29');
+  expect(screen.getByText('Not before the latest recorded date (30 Apr 2026).')).toBeTruthy();
+  expect(input.getAttribute('aria-invalid')).toBe('true');
+  fireEvent.click(save());
+  expect(command).not.toHaveBeenCalled();
+  enter(/^Replaced on/, '2026-04-30');
+  expect(screen.queryByText(/Not before the latest recorded date/)).toBeNull();
+  cleanup();
+  // A workbook Original: the fitted (commissioning) date is the floor; a part without any date has none.
+  openRow('member', { ...row, condition: 'original', replacedOn: null, fittedOn: '2013-02-01' });
+  expect(screen.getByLabelText(/^Replaced on/).getAttribute('min')).toBe('2013-02-01');
+  cleanup();
+  openRow('member', { ...row, condition: null, replacedOn: null, fittedOn: null });
+  choose('Record replacement');
+  expect(screen.getByLabelText(/^Replaced on/).getAttribute('min')).toBeNull();
+});
+
 it('shows current and requested dates, life and amended fields in the approvals inbox', async () => {
   const base: Omit<ApprovalItem, 'id' | 'operation' | 'label' | 'oldValue' | 'requestedValue'> = {
     section: 'EQ', state: 'pending', requestedUtc: '2026-12-03T01:00:00Z', requester: 'Planner', reason: 'Verified',

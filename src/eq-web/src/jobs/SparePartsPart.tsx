@@ -293,6 +293,9 @@ export function RowPanel({ row, onClose }: { row: SparePartRow; onClose: () => v
     : validLife && (row.expectedLifeMonths == null || life > row.expectedLifeMonths || dateMovedLater));
   const dateError = schedule.date && schedule.date < current.currentItemOn
     ? 'The next replacement date cannot be before the current fitted or replaced date.' : null;
+  // Repair-U2ab F2 (D-515): the server refuses a replacement dated before the latest recorded (or workbook) replacement / fitted date.
+  const replacedError = f.replacedOn && current.currentItemOn && f.replacedOn < current.currentItemOn
+    ? `Not before the latest recorded date (${fmtDate(current.currentItemOn)}).` : null;
   const reasonRequired = extension || action === 'amend' || action === 'void';
   const direct = session.roles.includes('eq-maintenance:admin') || session.engineering?.level === 'hod' || (session.engineering?.section === 'EQ' && session.engineering.level === 'sectionHead');
   const needsApproval = !direct && (extension || action === 'amend');
@@ -310,7 +313,7 @@ export function RowPanel({ row, onClose }: { row: SparePartRow; onClose: () => v
     else cmd.mutate({ path: 'void-latest', body: { version: v, reason: f.reason || null } });
   };
   const actions = [['replacement', 'Record replacement', true], ['schedule', 'Change next replacement', true], ['amend', 'Edit current data', true], ['remarks', 'Edit remarks only', true], ['void', 'Void latest entry (Admin)', rights.admin && !!row.condition], ['original', 'Record Original', !row.condition]] as const;
-  const invalid = (reasonRequired && !f.reason.trim()) || (action === 'schedule' && (schedule.mode === 'date' ? !schedule.date || !!dateError : !validLife))
+  const invalid = (reasonRequired && !f.reason.trim()) || (action === 'replacement' && !!replacedError) || (action === 'schedule' && (schedule.mode === 'date' ? !schedule.date || !!dateError : !validLife))
     || (action === 'amend' && (Object.keys(amendment).length === 0 || (row.currentInstallationId != null && !amend.itemDescription.trim())
       || (!!current.currentItemOn && !amend.currentItemOn) || amend.currentItemOn > rights.today));
   return (
@@ -321,7 +324,7 @@ export function RowPanel({ row, onClose }: { row: SparePartRow; onClose: () => v
       <fieldset><legend>Action *</legend><div className="stack">
         {actions.filter((a) => a[2]).map(([v, label]) => <label key={v} className="check"><input type="radio" name="sp-action" checked={action === v} onChange={() => setAction(v)} />{label}</label>)}
       </div></fieldset>
-      {action === 'replacement' ? <Field label="Replaced on" hint="Business date, not in the future, not before the latest recorded replacement."><input type="date" max={rights.today} value={f.replacedOn} onChange={(e) => setF({ ...f, replacedOn: e.target.value })} /></Field> : null}
+      {action === 'replacement' ? <Field label="Replaced on" hint="Business date, not in the future, not before the latest recorded replacement or fitted date." error={replacedError}><input type="date" min={current.currentItemOn || undefined} max={rights.today} value={f.replacedOn} onChange={(e) => setF({ ...f, replacedOn: e.target.value })} /></Field> : null}
       {action === 'replacement' && row.position.kind === 'quantityLot' ? <Field label={`Quantity (${row.position.uom})`}><input inputMode="decimal" value={f.quantity} onChange={(e) => setF({ ...f, quantity: e.target.value })} /></Field> : null}
       {action === 'replacement' && !row.currentInstallationId ? <label className="check"><input type="checkbox" checked={f.removedKnown} onChange={(e) => setF({ ...f, removedKnown: e.target.checked })} />The removed item is known (otherwise it is recorded as Unknown)</label> : null}
       {action === 'replacement' && !row.currentInstallationId && f.removedKnown ? <Field label="Removed item description"><input value={f.removedDescription} onChange={(e) => setF({ ...f, removedDescription: e.target.value })} /></Field> : null}

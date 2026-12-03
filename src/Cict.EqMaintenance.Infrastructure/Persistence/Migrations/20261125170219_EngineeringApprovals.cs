@@ -133,6 +133,12 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            // Repair-U2ab F5 (D-518): never drop saved approvals or engineering hierarchy assignments.
+            migrationBuilder.Sql("""
+                IF EXISTS (SELECT 1 FROM [eq].[ApprovalRequest])
+                    OR EXISTS (SELECT 1 FROM [eq].[UserProfile] WHERE [EngineeringLevel] <> 'user' OR [EngineeringSection] IS NOT NULL OR [HierarchyVersion] <> 0)
+                    THROW 50001, 'Cannot roll back saved approval requests or engineering hierarchy assignments. Restore the pre-migration backup instead.', 1;
+                """);
             migrationBuilder.DropTable(
                 name: "ApprovalRequest",
                 schema: "eq");

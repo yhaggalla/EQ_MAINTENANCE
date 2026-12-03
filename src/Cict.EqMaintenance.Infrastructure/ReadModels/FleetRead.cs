@@ -29,9 +29,8 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
         // No joins and no silent 500-record cap: one equipment contributes once to the population.
         var equipment = await q.OrderBy(e => e.NormalizedCode).ToListAsync(ct);
         var ids = equipment.Select(e => e.Id).ToList();
-        var positions = await db.PartPositions.AsNoTracking().Where(p => ids.Contains(p.EquipmentId) && p.State == PositionStates.Active && p.IsMajorSparePart).Select(p => p.Id).ToListAsync(ct);
-        var spareRows = (await spares.RowsForPositionsAsync(positions, ct)).Where(r => r.Available).ToList();
-        var overdue = spareRows.Where(r => r.Flag == "overdue").GroupBy(r => r.EquipmentId).ToDictionary(g => g.Key, g => g.Count());
+        // Repair-U2ab F3 (D-516): one SQL count with the Jobs list's rules instead of building every major spare part (12,318 rows).
+        var overdue = await spares.OverdueCountsAsync(ids, ct);
         var changes = await db.OperationalStatusChanges.AsNoTracking().Where(c => ids.Contains(c.EquipmentId) && db.Equipment.Any(e => e.CurrentStatusChangeId == c.Id)).ToDictionaryAsync(c => c.EquipmentId, ct);
         var bindings = (await AvailableBindings().Where(b => ids.Contains(b.EquipmentId)).Select(b => b.EquipmentId).ToListAsync(ct)).ToHashSet();
         var work = await db.Jobs.AsNoTracking().Where(j => j.ShowOnDashboard && !j.IsCancelled && j.WorkStatus != WorkStatuses.Completed).Select(j => new { j.Id, j.EquipmentId, j.EquipmentTypeCode, j.WorkStatus }).ToListAsync(ct);

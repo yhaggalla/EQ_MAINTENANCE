@@ -1,5 +1,10 @@
 # UX specification
 
+## 74 Repair-U2ab: replacement date floor and void result (4 December 2026; U2 not approved)
+
+- **Jobs > Spare parts condition > Update condition > Record replacement (D-515):** the Replaced on date input has `min` = the row's current fitted / replaced date (the latest recorded replacement, the workbook's last replacement or fitted date, or the corrected date) and `max` = today. An earlier date shows "Not before the latest recorded date (dd Mon yyyy)." under the field (aria-invalid) and disables Save; the hint reads "Business date, not in the future, not before the latest recorded replacement or fitted date." The server refuses the same dates (409 `out_of_order_installation`), and Record Original on a part with a recorded condition (409 `condition_already_recorded`; the dialog already offers it only without a condition).
+- **Void latest entry (Admin) / Admin job correction void (D-514):** on a QC / RTG workbook part whose only app record is voided, the row shows the workbook's condition, dates, brand, next replacement (and so the Overdue / Due soon flag, KPI counts and right-card listing) again right after the void; the history keeps the voided record and the correction.
+
 ## 73 Repair-U2aa: 3D label word (4 December 2026; U2 not approved)
 
 - **Hidden-part labels (U2-C60, D-511):** a 3D label of a part that is hidden in the current mode (QC and RTG) shows only the part name (plus any explicit badge, Overdue / Due soon flag and work count); the former "Technical" word is removed. The dashed border (also on coloured Overdue / Due soon tags of hidden parts), the tooltip "(inside; opens in Technical mode)" and the click that opens Technical and selects the part stay. The Admin legend explains the dashed border.

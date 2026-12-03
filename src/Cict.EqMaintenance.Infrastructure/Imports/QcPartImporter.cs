@@ -91,7 +91,37 @@ public abstract class PartWorkbookImporter
     {
         public bool Changed => Entry is null || Entry.OccurredUtc != Occurred || Entry.Reason != Reason || Entry.AfterJson != After;
     }
-    private sealed record CurrentValues(string? Condition, DateOnly? ReplacedOn, string? Brand, string? Remarks, string? SerialNumber);
+    internal sealed record CurrentValues(string? Condition, DateOnly? ReplacedOn, string? Brand, string? Remarks, string? SerialNumber);
+
+    /// <summary>
+    /// Repair-U2ab F1 (D-514): with no non-voided installation event left on the part, a register or job record whose installation was
+    /// voided, and the correction rows that voided it, are void history: they do not make the part's current fields app-owned.
+    /// </summary>
+    private static bool VoidHistory(SparePartConditionHistory entry) =>
+        entry.Source == "correction" || entry.InstallationEventId is not null || entry.ReplacementLineId is not null;
+
+    // The current register values a workbook-owned row takes. Repair-U2u review M1: the main sheet's "Current Component Brand" and
+    // Remark are the current values; on QC the latest event only fills a blank. Repair-U2y step 2 (D-505): only the latest Replacement
+    // event, so a commissioning (or other) Original never becomes the current remark or brand.
+    private static CurrentValues WorkbookValues(PartWorkbookRow row, IEnumerable<WorkbookInstallation> installations, bool rtg)
+    {
+        var latest = rtg ? null : installations.LastOrDefault(i => !i.Original);
+        return new CurrentValues(row.ReplacedOn.HasValue ? "replaced" : row.FittedOn.HasValue ? "original" : null, row.ReplacedOn,
+            row.Brand ?? latest?.Brand, row.Remark ?? latest?.Remark, row.SerialNumber);
+    }
+
+    /// <summary>
+    /// Repair-U2ab F1 (D-514): the workbook's current values (condition, last replacement, brand, serial, remark) of a QC / RTG workbook
+    /// part in the approved embedded workbook, the values an import gives a workbook-owned row; null when the part's row (equipment, row
+    /// number and component) is not in it.
+    /// </summary>
+    internal static CurrentValues? WorkbookCurrent(string type, string equipmentCode, PartPosition part)
+    {
+        if (!Supports(type) || part.ComponentWorkbookRow is not { } number) return null;
+        var source = PartWorkbook.ForType(type);
+        var row = source.Rows.FirstOrDefault(r => r.Equipment == equipmentCode && r.Row == number && ComponentHierarchy.Identity(r.Component) == part.ComponentIdentity);
+        return row is null ? null : WorkbookValues(row, source.Installations[(row.Equipment, row.Path)], type == "RTG");
+    }
 
     /// <summary>D-487 as amended (Repair-U2y step 2, D-507): QC01-QC12 were commissioned on 1 Feb 2013, QC13-QC14 on 1 Feb 2019.</summary>
     public static DateOnly? QcCommissionedOn(string code) =>
@@ -434,14 +464,11 @@ public abstract class PartWorkbookImporter
             return list;
         }
 
-        // The current register values a workbook-owned row takes. Repair-U2u review M1: the main sheet's "Current Component Brand" and
-        // Remark are the current values; on QC the latest event only fills a blank. Repair-U2y step 2 (D-505): only the latest Replacement
-        // event, so a commissioning (or other) Original never becomes the current remark or brand.
+        // The current register values a workbook-owned row takes (WorkbookValues); an app remark stays for WorkbookKeepRemark.
         CurrentValues Target(PartWorkbookRow row, IEnumerable<EventMatch> matches, Owner owner, SparePartCondition? condition)
         {
-            var latest = rtg ? null : matches.LastOrDefault(m => !m.Installation.Original)?.Installation;
-            return new CurrentValues(row.ReplacedOn.HasValue ? "replaced" : row.FittedOn.HasValue ? "original" : null, row.ReplacedOn,
-                row.Brand ?? latest?.Brand, owner == Owner.WorkbookKeepRemark ? condition?.Remarks : row.Remark ?? latest?.Remark, row.SerialNumber);
+            var values = WorkbookValues(row, matches.Select(m => m.Installation), rtg);
+            return owner == Owner.WorkbookKeepRemark ? values with { Remarks = condition?.Remarks } : values;
         }
 
         static bool Differs(SparePartCondition? condition, CurrentValues target) => condition is null
@@ -653,7 +680,9 @@ public abstract class PartWorkbookImporter
             if (!keptPhysical && entries.Count == 0)
                 return condition is null || condition.LastSource == sourceKind || DemoActor(asset, condition.UpdatedByProfileId)
                     || (condition.Revision == 0 && condition.Condition is null && condition.Brand is null && condition.Remarks is null) ? Owner.Workbook : Owner.App;
-            if (refresh && physical.Count == 0 && entries.All(h => NonRecordSources.Contains(h.Source)))
+            // Repair-U2ab F1 (D-514): a part whose app installations were all voided (only void / correction history left) is
+            // workbook-owned again, so the import refreshes it.
+            if (refresh && physical.Count == 0 && entries.All(h => NonRecordSources.Contains(h.Source) || VoidHistory(h)))
                 return entries.Any(h => h.Source == "registerRemarks") ? Owner.WorkbookKeepRemark : Owner.Workbook;
             return Owner.App;
         }

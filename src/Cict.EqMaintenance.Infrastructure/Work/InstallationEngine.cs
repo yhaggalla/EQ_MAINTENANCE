@@ -2,6 +2,7 @@ using Cict.EqMaintenance.Application.Abstractions;
 using Cict.EqMaintenance.Domain.Fleet;
 using Cict.EqMaintenance.Domain.Work;
 using Cict.EqMaintenance.Infrastructure.Admin;
+using Cict.EqMaintenance.Infrastructure.Imports;
 using Cict.EqMaintenance.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -91,13 +92,24 @@ public sealed class InstallationEngine(EqDbContext db)
         var latest = await LatestEventAsync(p.Id, ct);
         if (kind == EventKinds.Baseline && latest is not null)
             throw EqProblemException.Conflict("position_has_installation_history", "This position already has recorded installation history; record a replacement instead.");
+        // Repair-U2ab F2 (D-515): a recorded condition (for example a workbook Original or Replaced row) is never replaced by a Baseline.
+        if (kind == EventKinds.Baseline && await db.SparePartConditions.AnyAsync(r => r.PartPositionId == p.Id && r.Condition != null, ct))
+            throw EqProblemException.Conflict("condition_already_recorded", "A condition is already recorded for this part; record a replacement or edit the current data instead.");
         var latestInstallation = latest?.InstalledInstallationId;
         var corrected = c.Date is null ? null : await db.SparePartConditions.AsNoTracking()
             .Where(r => r.PartPositionId == p.Id && r.CurrentInstallationId == latestInstallation)
             .Select(r => r.CorrectedItemOn).SingleOrDefaultAsync(ct);
-        if (c.Date is { } date && (corrected ?? latest?.BusinessDate) is { } latestDate && date < latestDate)
+        // Repair-U2ab F2 (D-515): a workbook part without installation events compares with the workbook's latest recorded date (last
+        // replacement or fitted date), unless its current date was corrected in the app (the corrected date counts instead).
+        var workbookOn = latest is null && p.ComponentWorkbookRow is not null ? Later(p.ComponentWorkbookReplacedOn, p.ComponentWorkbookFittedOn) : null;
+        if (c.Date is { } date && (corrected ?? latest?.BusinessDate ?? workbookOn) is { } latestDate && date < latestDate)
             throw new EqProblemException(409, "out_of_order_installation", "A later replacement is already recorded at this position; an older one cannot be inserted below it (see DATA s5.4).")
-            { Extensions = new Dictionary<string, object?> { ["laterEvent"] = latest is null ? null : EventBrief(latest), ["field"] = prefix + ".replacedOn" } };
+            {
+                Extensions = new Dictionary<string, object?>
+                {
+                    ["laterEvent"] = latest is null ? null : EventBrief(latest), ["latestRecordedOn"] = BusinessDate.Text(latestDate), ["field"] = prefix + ".replacedOn",
+                },
+            };
 
         var removed = new List<Installation>();
         Installation? named = null;
@@ -184,6 +196,8 @@ public sealed class InstallationEngine(EqDbContext db)
             AuditLog.Add(db, actor, now, "installation.reduce", "Installation", named.Id.ToString(), p.EquipmentId, after: new { remaining = named.RemainingQuantity, byEvent = ev.Id });
         return (ev, installed);
     }
+
+    private static DateOnly? Later(DateOnly? a, DateOnly? b) => a is null ? b : b is null ? a : a > b ? a : b;
 
     private static EqProblemException InstallationChanged(List<Installation> open, string prefix) =>
         new(409, "installation_changed", "The installed item at this position is not the one you saw. Reload the position and review.")
@@ -333,9 +347,50 @@ public sealed class InstallationEngine(EqDbContext db)
             eventId = correctedEvent;
         }
         if (remarks is not null) row.Remarks = remarks;
+        var restored = await RestoreWorkbookAsync(row, p, actor, now, reason, ct);
         await db.SaveChangesAsync(ct);
         await AppendHistoryAsync(row, p, source, before, actor, now, jobId, lineId, eventId, correctionId, reason, ct);
+        // A restored row is workbook-owned again: no job or line is its last writer (the history row keeps the job and correction).
+        if (restored) { row.LastJobId = null; row.LastReplacementLineId = null; }
         await db.SaveChangesAsync(ct);
         return row;
+    }
+
+    /// <summary>
+    /// Repair-U2ab F1 (D-514): after a void (register void or Admin job correction) leaves a QC / RTG workbook part with no non-voided
+    /// installation event, its register row returns to the workbook's current values (condition, last replacement and so the fitted
+    /// date and workbook due, brand, serial, remark), in place, as an import would set them. An app remark entered with Edit remarks
+    /// stays (D-506). Every history row stays; the restore is audited (<c>sparepart.workbookRestore</c>). False when nothing applies.
+    /// </summary>
+    public async Task<bool> RestoreWorkbookAsync(SparePartCondition row, PartPosition p, ActorContext actor, DateTime now, string? reason, CancellationToken ct)
+    {
+        if (p.ComponentWorkbookRow is null || row.CurrentInstallationId is not null
+            || await db.InstallationEvents.AnyAsync(e => e.PartPositionId == p.Id && e.VoidedUtc == null, ct)) return false;
+        var asset = await (from e in db.Equipment.AsNoTracking()
+                           join t in db.EquipmentTypes.AsNoTracking() on e.EquipmentTypeId equals t.Id
+                           where e.Id == p.EquipmentId
+                           select new { e.NormalizedCode, Type = t.Code }).SingleAsync(ct);
+        if (PartWorkbookImporter.WorkbookCurrent(asset.Type, asset.NormalizedCode, p) is not { } values) return false;
+        var remark = values.Remarks;
+        var appRemark = await db.SparePartConditionHistory.AsNoTracking().Where(h => h.PartPositionId == p.Id && h.Source == "registerRemarks")
+            .OrderByDescending(h => h.Revision).Select(h => h.AfterJson).FirstOrDefaultAsync(ct);
+        if (appRemark is not null)
+        {
+            using var json = System.Text.Json.JsonDocument.Parse(appRemark);
+            remark = json.RootElement.TryGetProperty("remarks", out var r) && r.ValueKind == System.Text.Json.JsonValueKind.String ? r.GetString() : null;
+        }
+        var before = new { row.Condition, replacedOn = BusinessDate.Text(row.ReplacedOn), row.Brand, row.SerialNumber, row.Remarks, row.ItemDescription };
+        row.Condition = values.Condition;
+        row.ReplacedOn = values.ReplacedOn;
+        row.Brand = values.Brand;
+        row.SerialNumber = values.SerialNumber;
+        row.Remarks = remark;
+        row.ReplacedPartial = false;
+        row.ItemDescription = null;
+        row.ModelOrPartNumber = null;
+        row.CorrectedItemOn = null;
+        AuditLog.Add(db, actor, now, "sparepart.workbookRestore", nameof(PartPosition), p.Id.ToString(), p.EquipmentId, reason: reason, before: before,
+            after: new { row.Condition, replacedOn = BusinessDate.Text(row.ReplacedOn), row.Brand, row.SerialNumber, row.Remarks, workbookRow = p.ComponentWorkbookRow });
+        return true;
     }
 }

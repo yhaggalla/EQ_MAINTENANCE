@@ -15,7 +15,12 @@
 //             symptom); the attempt to take "Short rail - right side" out of the register is refused by the API (400, recorded as
 //             undesignateStatus), so that case is covered by the integration test. The coverage is measured, and the Admin workbook
 //             preview + confirm restores them.
-// Argument 2: output folder for coverage-<scenario>.json and missing-<scenario>.csv. Task LocalDB only (EQ_LOCALDB_INSTANCE=EqU2z* or EqU2y2*).
+// Argument 2: output folder for coverage-<scenario>.json and missing-<scenario>.csv. Task LocalDB only (EQ_LOCALDB_INSTANCE=EqU2z*, EqU2y2*
+// or EqU2ab*).
+//
+// Repair-U2ab (U2-C62, D-514): before the repeat import every scenario also records a register replacement on one QC and one RTG
+// workbook part and has an Admin void it; the part must return to its workbook state (condition, dates, brand, flag, right card) and the
+// repeat preview / import must stay empty / unchanged (voidRestore in the JSON; a mismatch is a problem).
 //
 // Repair-U2y step 2 (U2-C58 / U2-C59, D-504..D-510): the 03_12 lists. The upgraded history adds the Repair-U2z2 build (887ed10, the
 // 02_12 lists) as the last historical step, so the run starts from the user's preview state. Each scenario also records the right-card
@@ -34,7 +39,7 @@ import { seedLegacyBeforeMigrate } from '../repair-u2f/legacy-fixtures.mjs';
 const scenario = process.argv[2] ?? 'fresh';
 const out = path.resolve(process.argv[3] ?? path.join(root, 'tmp', 'u2z', 'coverage'));
 assert(['fresh', 'upgraded', 'drift'].includes(scenario), 'Scenario: fresh, upgraded or drift.');
-assert(/^EqU2(?:z|y2)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? '') && process.env.EQ_ARTIFACTS, 'Use a task-owned EqU2z* / EqU2y2* LocalDB instance and isolated build outputs.');
+assert(/^EqU2(?:z|y2|ab)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? '') && process.env.EQ_ARTIFACTS, 'Use a task-owned EqU2z* / EqU2y2* / EqU2ab* LocalDB instance and isolated build outputs.');
 fs.mkdirSync(out, { recursive: true });
 
 const reader = `
@@ -54,7 +59,7 @@ print(json.dumps(rows))
 const historyReader = `
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-if ($env:EQ_COVERAGE_INSTANCE -notmatch '^EqU2(?:z|y2)[\\w.-]+$' -or $env:EQ_COVERAGE_DB -notmatch '^EqMaintenanceDisposable_P11U2[zy]\\w*_[0-9]+$') { throw 'Not the task database' }
+if ($env:EQ_COVERAGE_INSTANCE -notmatch '^EqU2(?:z|y2|ab)[\\w.-]+$' -or $env:EQ_COVERAGE_DB -notmatch '^EqMaintenanceDisposable_P11U2[zy]\\w*_[0-9]+$') { throw 'Not the task database' }
 $connection = [System.Data.SqlClient.SqlConnection]::new("Server=(localdb)\\$env:EQ_COVERAGE_INSTANCE;Database=$env:EQ_COVERAGE_DB;Integrated Security=true;TrustServerCertificate=true")
 try {
   $connection.Open()
@@ -211,6 +216,26 @@ async function recordUserData(equipment) {
   return records;
 }
 
+// Repair-U2ab (D-514): one QC05 and one RTG05 workbook part (replaced, workbook due, no app record): record, void, compare.
+async function voidRestore(equipment) {
+  const fields = ['condition', 'replacedOn', 'fittedOn', 'brand', 'serialNumber', 'remarks', 'nextPredictedReplacement', 'predictionSource', 'flag', 'shownInRightCard', 'currentInstallationId'];
+  const state = (row) => Object.fromEntries(fields.map((f) => [f, row[f] ?? null]));
+  const out = [];
+  for (const code of ['QC05', 'RTG05']) {
+    const asset = equipment.find((e) => e.code === code);
+    const row = (await env.need('admin', 'GET', `/spare-parts?equipmentId=${asset.id}`)).rows.find((r) => r.position.kind === 'serialized'
+      && r.condition === 'replaced' && r.predictionSource === 'workbook' && !r.currentInstallationId && r.lastSource === `${code.startsWith('QC') ? 'qc' : 'rtg'}Workbook`);
+    const base = `/equipment/${asset.id}/positions/${row.position.id}/spare-part`;
+    const recorded = await env.need('eq', 'POST', `${base}/record-replacement`, { version: row.version, expectedCurrentInstallationId: null, replacedOn: '2026-11-20',
+      itemDescription: 'U2ab coverage item', brand: 'U2ab brand', remarks: 'U2ab remark', quantity: 1, uom: row.position.uom });
+    const voided = await env.need('admin', 'POST', `${base}/void-latest`, { version: recorded.version, reason: 'Repair-U2ab coverage: void restores the workbook state' });
+    const after = (await env.need('admin', 'GET', `/spare-parts?equipmentId=${asset.id}&positionId=${row.position.id}`)).rows[0];
+    out.push({ crane: code, part: row.position.displayName, before: state(row), recorded: state(recorded), voided: state(voided),
+      restored: JSON.stringify(state(row)) === JSON.stringify(state(after)) });
+  }
+  return out;
+}
+
 async function checkUserData(equipment, records) {
   const failures = [];
   for (const record of records) {
@@ -245,6 +270,8 @@ try {
   const userFailures = scenario === 'upgraded' ? await checkUserData(equipment, result.userData) : [];
   result.userDataKept = scenario === 'upgraded' ? userFailures.length === 0 : null;
   result.userDataFailures = userFailures;
+  // Repair-U2ab (D-514): a register replacement voided by an Admin returns the workbook part to its workbook state.
+  result.voidRestore = await voidRestore(equipment);
   // The repeat through the Admin page's API (preview, then confirm with its SHA-256): nothing left to change.
   result.previewAfter = {};
   result.repeatImport = {};
@@ -353,6 +380,8 @@ try {
     if (result.history[type].missing || result.history[type].duplicate) problems.push({ scenario, crane: '', type, workbookRow: '', mechanism: '', assembly: '', sub: '', component: '',
       problem: `workbook history: ${result.history[type].missing} missing, ${result.history[type].duplicate} duplicate` });
   }
+  for (const v of result.voidRestore.filter((x) => !x.restored)) problems.push({ scenario, crane: v.crane, type: '', workbookRow: '', mechanism: '', assembly: '', sub: '',
+    component: v.part, problem: `void did not restore the workbook state: ${JSON.stringify(v.voided)}` });
   for (const failure of userFailures) problems.push({ scenario, crane: '', type: '', workbookRow: '', mechanism: '', assembly: '', sub: '', component: '', problem: `user data: ${failure}` });
   for (const [kind, summary] of Object.entries(result.previewAfter)) {
     if (summary.new || summary.retired || summary.restored || summary.refreshed || summary.remapped || summary.commissioned.length)

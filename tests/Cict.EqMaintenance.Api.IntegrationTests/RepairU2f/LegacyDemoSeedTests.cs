@@ -273,15 +273,24 @@ public sealed class LegacyDemoSeedTests
         Assert.True(events.Length >= 2);
         var date = events[^1].GetProperty("after").GetProperty("fittedOn").GetString();
         Assert.NotNull(date);
-        var replacement = await work.Api.Ok(work.Api.Post($"{path}/record-replacement", new
+        // Repair-U2ab (D-515): a replacement dated before the workbook's latest date is refused for every role; on that date it is
+        // accepted and sorts above the workbook event of the same day (history kept, same-day order by revision).
+        var backdated = await work.Api.Post($"{path}/record-replacement", new
         {
             version = before.GetProperty("current").GetProperty("version").GetString(),
             replacedOn = date, itemDescription = "Backdated replacement to check same-day order",
+        });
+        Assert.Equal((HttpStatusCode.Conflict, "out_of_order_installation"), (backdated.Status, HttpApi.Code(backdated.Body)));
+        var latest = backdated.Body.GetProperty("latestRecordedOn").GetString();
+        Assert.True(string.CompareOrdinal(latest, date) > 0);
+        var replacement = await work.Api.Ok(work.Api.Post($"{path}/record-replacement", new
+        {
+            version = before.GetProperty("current").GetProperty("version").GetString(),
+            replacedOn = latest, itemDescription = "Replacement on the workbook's latest date to check same-day order",
         }));
         var merged = (await work.Api.Ok(work.Api.Get($"{path}/history"))).GetProperty("history").EnumerateArray().ToArray();
-        Assert.Equal(events[..^1].Select(e => e.GetProperty("id").GetGuid()), merged[..^2].Select(e => e.GetProperty("id").GetGuid()));
-        Assert.Equal("registerReplacement", merged[^2].GetProperty("source").GetString());
-        Assert.Equal(events[^1].GetProperty("id").GetGuid(), merged[^1].GetProperty("id").GetGuid());
+        Assert.Equal("registerReplacement", merged[0].GetProperty("source").GetString());
+        Assert.Equal(events.Select(e => e.GetProperty("id").GetGuid()), merged[1..].Select(e => e.GetProperty("id").GetGuid()));
 
         // Simulate the previous import's shape: the workbook ID owns the current and
         // historical records, and a retired fixture ID still owns the scene binding.

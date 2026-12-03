@@ -1,0 +1,176 @@
+{
+ "seedDemoSeconds": 74,
+ "voidRecovery": {
+  "part": "Trolley sheave 3",
+  "start": {
+   "condition": "replaced",
+   "replacedOn": "2020-10-27",
+   "fittedOn": "2020-10-27",
+   "brand": "ZPMC",
+   "serialNumber": null,
+   "remarks": "Replaced a new sheave",
+   "nextPredictedReplacement": "2025-10-15",
+   "predictionSource": "workbook",
+   "flag": "overdue",
+   "lastSource": "qcWorkbook",
+   "currentInstallationId": null,
+   "shownInRightCard": true
+  },
+  "recordEarlier": {
+   "replacedOn": "2020-01-01",
+   "status": 409,
+   "code": "out_of_order_installation",
+   "latestRecordedOn": "2020-10-27"
+  },
+  "recordLater": {
+   "replacedOn": "2026-11-20",
+   "status": 200
+  },
+  "afterRecord": {
+   "condition": "replaced",
+   "replacedOn": "2026-11-20",
+   "fittedOn": "2026-11-20",
+   "brand": null,
+   "serialNumber": null,
+   "remarks": "Replaced a new sheave",
+   "nextPredictedReplacement": "2031-11-08",
+   "predictionSource": "life",
+   "flag": null,
+   "lastSource": "registerReplacement",
+   "currentInstallationId": "01a23e3a-b02e-7004-afe5-5dd35b7b8733",
+   "shownInRightCard": true
+  },
+  "adminVoid": {
+   "status": 200
+  },
+  "afterVoid": {
+   "condition": "replaced",
+   "replacedOn": "2020-10-27",
+   "fittedOn": "2020-10-27",
+   "brand": "ZPMC",
+   "serialNumber": null,
+   "remarks": "Replaced a new sheave",
+   "nextPredictedReplacement": "2025-10-15",
+   "predictionSource": "workbook",
+   "flag": "overdue",
+   "lastSource": "correction",
+   "currentInstallationId": null,
+   "shownInRightCard": true
+  },
+  "restoredInPlace": true,
+  "import": {
+   "refreshedQc05": 0,
+   "outcome": "unchanged"
+  },
+  "afterImport": {
+   "condition": "replaced",
+   "replacedOn": "2020-10-27",
+   "fittedOn": "2020-10-27",
+   "brand": "ZPMC",
+   "serialNumber": null,
+   "remarks": "Replaced a new sheave",
+   "nextPredictedReplacement": "2025-10-15",
+   "predictionSource": "workbook",
+   "flag": "overdue",
+   "lastSource": "correction",
+   "currentInstallationId": null,
+   "shownInRightCard": true
+  },
+  "historySources": [
+   "correction",
+   "registerReplacement",
+   "qcWorkbook",
+   "qcWorkbook"
+  ]
+ },
+ "workbookOrder": {
+  "part": "Trolley sheave 3",
+  "before": {
+   "condition": "replaced",
+   "replacedOn": "2025-03-19",
+   "fittedOn": "2025-03-19",
+   "brand": "ZPMC",
+   "serialNumber": null,
+   "remarks": "Replaced bearings",
+   "nextPredictedReplacement": "2030-03-07",
+   "predictionSource": "workbook",
+   "flag": null,
+   "lastSource": "qcWorkbook",
+   "currentInstallationId": null,
+   "shownInRightCard": true
+  },
+  "recordEarlier": {
+   "requestedReplacedOn": "2024-02-13",
+   "status": 409,
+   "code": "out_of_order_installation",
+   "latestRecordedOn": "2025-03-19"
+  },
+  "after": {
+   "condition": "replaced",
+   "replacedOn": "2025-03-19",
+   "fittedOn": "2025-03-19",
+   "brand": "ZPMC",
+   "serialNumber": null,
+   "remarks": "Replaced bearings",
+   "nextPredictedReplacement": "2030-03-07",
+   "predictionSource": "workbook",
+   "flag": null,
+   "lastSource": "qcWorkbook",
+   "currentInstallationId": null,
+   "shownInRightCard": true
+  },
+  "unchanged": true,
+  "recordOriginal": {
+   "part": "Trolley sheave 4",
+   "replacedOn": "2024-03-13",
+   "status": 409,
+   "code": "condition_already_recorded"
+  },
+  "originalUnchanged": true,
+  "sameDateAllowed": {
+   "replacedOn": "2025-03-19",
+   "status": 200
+  }
+ },
+ "timing": {
+  "fleet": {
+   "status": 200,
+   "bytes": 28796,
+   "samples": 15,
+   "p50": 101,
+   "min": 97,
+   "max": 119
+  },
+  "fleetQc": {
+   "status": 200,
+   "bytes": 6266,
+   "samples": 15,
+   "p50": 44,
+   "min": 42,
+   "max": 47
+  },
+  "sparePartsQcType": {
+   "status": 200,
+   "bytes": 6861008,
+   "samples": 5,
+   "p50": 375,
+   "min": 358,
+   "max": 379
+  },
+  "sparePartsRtgType": {
+   "status": 200,
+   "bytes": 10384955,
+   "samples": 5,
+   "p50": 461,
+   "min": 451,
+   "max": 480
+  },
+  "exportAll": {
+   "status": 200,
+   "bytes": 973563,
+   "samples": 3,
+   "p50": 1533,
+   "min": 1131,
+   "max": 2589
+  },
+  "expo

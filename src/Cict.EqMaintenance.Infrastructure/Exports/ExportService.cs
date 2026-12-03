@@ -13,15 +13,21 @@ public sealed record ExportFile(string FileName, byte[] Content, int Rows);
 
 /// <summary>
 /// Server-generated Excel exports (DATA_CONTRACT s19, API_CONTRACT s4.27, S29, FAC12). Each export takes exactly the filtered rows of
-/// its list endpoint (same query code), at most 10 000 rows (422 export_too_large), is never stored, and writes one AuditEntry
+/// its list endpoint (same query code), at most 10 000 rows (the spare-part register 25 000, D-517; 422 export_too_large), is never
+/// stored, and writes one AuditEntry
 /// `export.generate` with the feature, filter and row count (no file content). The endpoints require export.excel plus the list's
 /// view feature, so an export never contains rows of a tab the caller cannot view.
 /// </summary>
 public sealed class ExportService(EqDbContext db, IClock clock, FacQuery fac, JobWork jobs, SparePartRegister register, StatusWork status)
 {
     public const int MaxRows = 10_000;
+    /// <summary>
+    /// Repair-U2ab F4 (D-517): the spare-part register exports whole in one file (12,318 QC / RTG workbook parts today). The bound is about
+    /// twice that, checked from the SQL count before any row is built, so an oversized request never materialises the rows.
+    /// </summary>
+    public const int SpareMaxRows = 25_000;
 
-    private static EqProblemException TooLarge(int n) => EqProblemException.Unprocessable("export_too_large", $"The filtered list has {n} rows; narrow the filters to at most {MaxRows}.");
+    private static EqProblemException TooLarge(int n, int max = MaxRows) => EqProblemException.Unprocessable("export_too_large", $"The filtered list has {n} rows; narrow the filters to at most {max}.");
 
     private string Stamp() => clock.UtcNow.AddMinutes(BusinessDate.ColomboOffsetMinutes).ToString("yyyyMMdd-HHmm", System.Globalization.CultureInfo.InvariantCulture);
 
@@ -148,9 +154,10 @@ public sealed class ExportService(EqDbContext db, IClock clock, FacQuery fac, Jo
 
     public async Task<ExportFile> SparePartsAsync(ActorContext actor, Guid? equipmentId, string? type, string? flag, string? condition, string? q, bool includeRetired, CancellationToken ct, Guid? groupId = null)
     {
-        var page = JsonSerializer.SerializeToElement(await register.ListAsync(equipmentId, type, flag, condition, q, includeRetired, ct, groupId, limitUnfiltered: false), Json.Web);
+        var page = JsonSerializer.SerializeToElement(await register.ListAsync(equipmentId, type, flag, condition, q, includeRetired, ct, groupId, limitUnfiltered: false,
+            checkRows: n => { if (n > SpareMaxRows) throw TooLarge(n, SpareMaxRows); }), Json.Web);
         var rows = page.GetProperty("rows").EnumerateArray().ToList();
-        if (rows.Count > MaxRows) throw TooLarge(rows.Count);
+        if (rows.Count > SpareMaxRows) throw TooLarge(rows.Count, SpareMaxRows);
         static string? S(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
         var data = rows.Select(r =>
         {

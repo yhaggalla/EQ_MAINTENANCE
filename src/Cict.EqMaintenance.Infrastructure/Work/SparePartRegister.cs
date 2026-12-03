@@ -175,8 +175,36 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         return await BuildAsync(positions, ct);
     }
 
+    /// <summary>One classified register row of the Jobs list query (Repair-U2ab F3: shared by the list, its tiles and the Fleet count).</summary>
+    private sealed class Classified
+    {
+        public PartPosition P { get; init; } = null!;
+        public Guid EquipmentId { get; init; }
+        public string NormalizedCode { get; init; } = "";
+        public string Category { get; init; } = "";
+        public bool Shown { get; init; }
+    }
+
+    private sealed record ClassifiedScope(IQueryable<Classified> Query, DateOnly Today, int DueSoonDays,
+        Dictionary<(Guid, bool), Dictionary<Guid, ComponentGroup>> Groups, HashSet<Guid> WorkbookAssets);
+
+    /// <summary>
+    /// Repair-U2ab F3 (D-516): active major spare parts flagged Overdue per equipment, counted in SQL with the Jobs list's own query (same
+    /// availability, prediction and flag rules as <see cref="BuildAsync"/>), so <c>GET /fleet</c> no longer builds every register row.
+    /// Retired equipment is included (the caller filters).
+    /// </summary>
+    public async Task<Dictionary<Guid, int>> OverdueCountsAsync(IReadOnlyCollection<Guid> equipmentIds, CancellationToken ct)
+    {
+        if (equipmentIds.Count == 0) return [];
+        var scope = await ClassifyAsync(null, null, null, null, true, null, null, null, null, equipmentIds, ct);
+        return await scope.Query.Where(x => x.Category == "overdue").GroupBy(x => x.EquipmentId)
+            .Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count, ct);
+    }
+
+    /// <param name="checkRows">Called with the number of rows the list returns before they are built (the export bound, D-517).</param>
     public async Task<object> ListAsync(Guid? equipmentId, string? type, string? flag, string? condition, string? q, bool includeRetired, CancellationToken ct,
-        Guid? groupId = null, bool limitUnfiltered = true, Guid? mainId = null, Guid? subId = null, Guid? positionId = null, string? visibility = null)
+        Guid? groupId = null, bool limitUnfiltered = true, Guid? mainId = null, Guid? subId = null, Guid? positionId = null, string? visibility = null,
+        Action<int>? checkRows = null)
     {
         if (flag is not (null or "" or "overdue" or "dueSoon" or "notRecorded")) throw EqProblemException.Validation("flag", "overdue, dueSoon or notRecorded.");
         if (visibility is not (null or "" or "all" or "shown" or "hidden")) throw EqProblemException.Validation("visibility", "all, shown or hidden.");
@@ -185,6 +213,48 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         if (groupId is not null && equipmentId is null) throw EqProblemException.Validation("equipmentId", "Choose equipment for the component group.");
         if (equipmentId is null && (mainId is not null || subId is not null || positionId is not null))
             throw EqProblemException.Validation("equipmentId", "Choose equipment for the position scope.");
+        var needle = q?.Trim();
+        var (classified, today, dueSoonDays, groupsByType, workbookAssets) = await ClassifyAsync(equipmentId, type, condition, needle, includeRetired, groupId, mainId, subId, positionId, null, ct);
+
+        // One grouped read gives the tiles (after the Shown / Hidden filter) and the Shown / Hidden option counts (U2-C50).
+        var grouped = await classified.GroupBy(x => new { x.Category, x.Shown })
+            .Select(g => new { g.Key.Category, g.Key.Shown, Count = g.Count() }).ToListAsync(ct);
+        var inView = grouped.Where(g => visibility is null || g.Shown == (visibility == "shown")).ToList();
+        int Count(string category) => inView.Where(g => g.Category == category).Sum(g => g.Count);
+        var counts = new
+        {
+            total = inView.Sum(g => g.Count), overdue = Count("overdue"), dueSoon = Count("dueSoon"), notRecorded = Count("notRecorded"), ok = Count("ok"),
+        };
+        var visibilityCounts = new { all = grouped.Sum(g => g.Count), shown = grouped.Where(g => g.Shown).Sum(g => g.Count), hidden = grouped.Where(g => !g.Shown).Sum(g => g.Count) };
+        var visible = string.IsNullOrEmpty(flag) ? classified : classified.Where(x => x.Category == flag);
+        if (visibility is not null) visible = visible.Where(x => x.Shown == (visibility == "shown"));
+        var ordered = visible.OrderBy(x => x.NormalizedCode).ThenBy(x => x.P.ComponentWorkbookRow).ThenBy(x => x.P.SemanticKey).Select(x => x.P);
+        var capped = limitUnfiltered && equipmentId is null && string.IsNullOrWhiteSpace(type) && string.IsNullOrEmpty(needle)
+            && string.IsNullOrEmpty(flag) && string.IsNullOrEmpty(condition);
+        checkRows?.Invoke(string.IsNullOrEmpty(flag) ? counts.total : Count(flag));
+        var truncated = false;
+        List<PartPosition> positions;
+        if (capped)
+        {
+            // Sort and cap IDs before fetching full position records to keep the SQL sort narrow.
+            var ids = await ordered.Select(p => p.Id).Take(UnfilteredLimit + 1).ToListAsync(ct);
+            truncated = ids.Count > UnfilteredLimit;
+            if (truncated) ids.RemoveAt(UnfilteredLimit);
+            var byId = await db.PartPositions.AsNoTracking().Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id, ct);
+            positions = ids.Where(byId.ContainsKey).Select(id => byId[id]).ToList();
+        }
+        else positions = await ordered.ToListAsync(ct);
+        var rows = await BuildAsync(positions, ct, groupsByType, (today, dueSoonDays), workbookAssets);
+        return new { rows = rows.Select(r => r.View), counts, visibilityCounts, truncated, businessDate = BusinessDate.Text(today), dueSoonDays };
+    }
+
+    /// <summary>
+    /// The Jobs list query: active major spare parts in scope (available component groups or legacy submechanisms), each classified in
+    /// SQL as overdue / dueSoon / notRecorded / ok and shown / hidden in the right card. Keep it in step with BuildAsync.
+    /// </summary>
+    private async Task<ClassifiedScope> ClassifyAsync(Guid? equipmentId, string? type, string? condition, string? needle, bool includeRetired, Guid? groupId,
+        Guid? mainId, Guid? subId, Guid? positionId, IReadOnlyCollection<Guid>? equipmentIds, CancellationToken ct)
+    {
         var query = from p in db.PartPositions.AsNoTracking()
                     join e in db.Equipment on p.EquipmentId equals e.Id
                     join s in db.SubMechanismInstances on p.SubInstanceId equals s.Id
@@ -193,6 +263,7 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
                     select new { p, e, s, d };
         if (!includeRetired) query = query.Where(x => x.e.Lifecycle == Lifecycles.Active);
         if (equipmentId is { } eid) query = query.Where(x => x.e.Id == eid);
+        if (equipmentIds is not null) query = query.Where(x => equipmentIds.Contains(x.e.Id));
         if (positionId is { } pid) query = query.Where(x => x.p.Id == pid);
         if (mainId is not null || subId is not null)
         {
@@ -210,10 +281,10 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         var assets = await (from asset in db.Equipment.AsNoTracking()
                             join assetType in db.EquipmentTypes on asset.EquipmentTypeId equals assetType.Id
                             where (equipmentId == null || asset.Id == equipmentId) && (type == null || type == "" || assetType.Code == type)
+                                && (equipmentIds == null || equipmentIds.Contains(asset.Id))
                             select new { asset.Id, asset.EquipmentTypeId, Workbook = workbookEquipment.Contains(asset.Id) }).ToListAsync(ct);
         var hierarchy = new ComponentHierarchy(db, clock);
         var groupsByType = new Dictionary<(Guid, bool), Dictionary<Guid, ComponentGroup>>();
-        var needle = q?.Trim();
         var matches = query.Where(_ => false).Select(x => new { x.p, x.e.NormalizedCode, x.e.CommissionedOn });
         foreach (var assetsInMode in assets.GroupBy(a => (a.EquipmentTypeId, a.Workbook)))
         {
@@ -274,38 +345,8 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
                          let shown = v == null ? c.Condition != null || predicted != null
                              : v.Shown || v.HiddenWhileNotRecorded && c.Condition != null || flagged && !v.HiddenWhileFlagged
                                || !(v.HiddenDueOn == predicted || v.HiddenDueOn == null && predicted == null)
-                         select new { x.p, x.NormalizedCode, category, shown };
-
-        // One grouped read gives the tiles (after the Shown / Hidden filter) and the Shown / Hidden option counts (U2-C50).
-        var grouped = await classified.GroupBy(x => new { x.category, x.shown })
-            .Select(g => new { g.Key.category, g.Key.shown, Count = g.Count() }).ToListAsync(ct);
-        var inView = grouped.Where(g => visibility is null || g.shown == (visibility == "shown")).ToList();
-        int Count(string category) => inView.Where(g => g.category == category).Sum(g => g.Count);
-        var counts = new
-        {
-            total = inView.Sum(g => g.Count), overdue = Count("overdue"), dueSoon = Count("dueSoon"), notRecorded = Count("notRecorded"), ok = Count("ok"),
-        };
-        var visibilityCounts = new { all = grouped.Sum(g => g.Count), shown = grouped.Where(g => g.shown).Sum(g => g.Count), hidden = grouped.Where(g => !g.shown).Sum(g => g.Count) };
-        var visible = string.IsNullOrEmpty(flag) ? classified : classified.Where(x => x.category == flag);
-        if (visibility is not null) visible = visible.Where(x => x.shown == (visibility == "shown"));
-        var ordered = visible.OrderBy(x => x.NormalizedCode).ThenBy(x => x.p.ComponentWorkbookRow).ThenBy(x => x.p.SemanticKey).Select(x => x.p);
-        var capped = limitUnfiltered && equipmentId is null && string.IsNullOrWhiteSpace(type) && string.IsNullOrEmpty(needle)
-            && string.IsNullOrEmpty(flag) && string.IsNullOrEmpty(condition);
-        var truncated = false;
-        List<PartPosition> positions;
-        if (capped)
-        {
-            // Sort and cap IDs before fetching full position records to keep the SQL sort narrow.
-            var ids = await ordered.Select(p => p.Id).Take(UnfilteredLimit + 1).ToListAsync(ct);
-            truncated = ids.Count > UnfilteredLimit;
-            if (truncated) ids.RemoveAt(UnfilteredLimit);
-            var byId = await db.PartPositions.AsNoTracking().Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id, ct);
-            positions = ids.Where(byId.ContainsKey).Select(id => byId[id]).ToList();
-        }
-        else positions = await ordered.ToListAsync(ct);
-        var rows = await BuildAsync(positions, ct, groupsByType, (today, dueSoonDays),
-            assets.Where(a => a.Workbook).Select(a => a.Id).ToHashSet());
-        return new { rows = rows.Select(r => r.View), counts, visibilityCounts, truncated, businessDate = BusinessDate.Text(today), dueSoonDays };
+                         select new Classified { P = x.p, EquipmentId = x.p.EquipmentId, NormalizedCode = x.NormalizedCode, Category = category, Shown = shown };
+        return new ClassifiedScope(classified, today, dueSoonDays, groupsByType, assets.Where(a => a.Workbook).Select(a => a.Id).ToHashSet());
     }
 
     /// <summary>Append-only register history of one position plus its installation periods (SP04; Jobs tab only).</summary>
@@ -772,6 +813,8 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         var before = InstallationEngine.Snapshot(row, await LifeAsync(p, ct));
         await engine.VoidAsync(latest, false, null, actor, now, reason, ct);
         await engine.DeriveAsync(row, p, ct);
+        // Repair-U2ab F1 (D-514): a workbook part left without any app installation returns to the workbook's current values.
+        await engine.RestoreWorkbookAsync(row, p, actor, now, reason, ct);
         await engine.AppendHistoryAsync(row, p, "correction", before, actor, now, null, null, latest.Id, null, reason, ct);
         return await Done(p.Id, ct);
     }

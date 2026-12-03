@@ -1,0 +1,72 @@
+Repair-U2ab checks (4 Dec 2026, task LocalDB EqU2abU1, outputs tmp/u2ab/)
+
+== .NET full run (final)
+  F:\CODEX\EQ_MAINTENANCE\tmp\u2ab\art\bin\Cict.EqMaintenance.Application.Tests\debug\Cict.EqMaintenance.Application.Tests.dll (net10.0|x64) passed (3s 808ms)
+
+  total: 464
+  failed: 0
+  succeeded: 463
+  skipped: 1
+  duration: 8m 03s 429ms
+EXIT=0
+
+== .NET first full run (before LegacyDemoSeedTests update)
+  total: 464
+  failed: 1
+  succeeded: 462
+  skipped: 1
+
+== LegacyDemoSeedTests rerun
+F:\CODEX\EQ_MAINTENANCE\tmp\u2ab\art\bin\Cict.EqMaintenance.Api.IntegrationTests\debug\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) passed (4m 34s 346ms)
+  total: 5
+  failed: 0
+
+== RepairU2ab test
+  total: 1
+  failed: 0
+  succeeded: 1
+
+== vitest
+
+Environment  jsdom was created 24 times · 34.02s total, 37% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+EXIT=0
+
+== typecheck
+
+== lint
+
+== webbuild
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 4.32s[39m
+
+== bundle
+check-bundle: 5 files scanned in F:\CODEX\EQ_MAINTENANCE\tmp\u2ab\web-dist, 0 failure(s)
+
+== coverage fresh
+fresh: 0 problem(s); every crane complete
+cleanup {"dropped":true,"storageRemoved":true}
+
+== coverage upgraded
+history: 9e2fadd migrate ok
+history: 9e2fadd seed-fixtures ok
+history: 9e2fadd seed-demo ok
+history: 3122c18 migrate ok
+history: 3122c18 import-qc-parts ok
+history: 3eeb4e2 migrate ok
+history: 3eeb4e2 seed-demo ok
+history: 887ed10 migrate ok
+history: 887ed10 seed-demo ok
+upgraded: 0 problem(s); every crane complete
+cleanup {"dropped":true,"storageRemoved":true}
+
+== vitest summary
+ Test Files  24 passed (24)
+      Tests  279 passed (279)
+typecheck (tsc --noEmit) and lint (eslint): exit 0, no output

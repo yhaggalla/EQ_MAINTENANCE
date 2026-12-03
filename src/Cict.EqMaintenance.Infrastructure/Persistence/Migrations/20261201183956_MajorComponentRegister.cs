@@ -172,7 +172,7 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.Sql("IF EXISTS (SELECT 1 FROM eq.ReferenceImportBatch WHERE Kind = 'qcWorkbook') OR EXISTS (SELECT 1 FROM eq.PartPosition WHERE ComponentSubAssemblyId IS NOT NULL) THROW 50001, 'Cannot roll back a populated major component register. Restore the pre-migration backup instead.', 1;");
+            migrationBuilder.Sql("IF EXISTS (SELECT 1 FROM eq.ReferenceImportBatch WHERE Kind = 'qcWorkbook') OR EXISTS (SELECT 1 FROM eq.PartPosition WHERE ComponentSubAssemblyId IS NOT NULL) OR EXISTS (SELECT 1 FROM eq.ComponentGroup) THROW 50001, 'Cannot roll back a populated major component register. Restore the pre-migration backup instead.', 1;");
             migrationBuilder.DropCheckConstraint("CK_ImportBatch_Kind", "ReferenceImportBatch", "eq");
             migrationBuilder.AddCheckConstraint("CK_ImportBatch_Kind", "ReferenceImportBatch",
                 "[Kind] IN ('mechanisms', 'equipmentTypes', 'parameters', 'sceneVersion', 'fixtures', 'drawings')", "eq");

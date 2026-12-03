@@ -28,6 +28,9 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
             migrationBuilder.Sql("""
                 IF EXISTS (SELECT 1 FROM [eq].[ReferenceImportBatch] WHERE [Kind] = 'rtgWorkbook')
                     THROW 50001, 'Cannot roll back the RTG workbook import. Restore the pre-migration backup instead.', 1;
+                -- Repair-U2ab F5 (D-518): the QC import fills the fitted date too (D-505); never drop saved workbook dates or manual pages.
+                IF EXISTS (SELECT 1 FROM [eq].[PartPosition] WHERE [ComponentWorkbookFittedOn] IS NOT NULL OR [ComponentManualPage] IS NOT NULL)
+                    THROW 50001, 'Cannot roll back saved workbook fitted dates or manual pages. Restore the pre-migration backup instead.', 1;
                 """);
             migrationBuilder.DropCheckConstraint(
                 name: "CK_ImportBatch_Kind",
