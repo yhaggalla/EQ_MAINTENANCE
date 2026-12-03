@@ -1,5 +1,17 @@
 # Handover
 
+## 3 December 2026 session: Repair-U2w, U2x, U2x2, U2-C56, U2-C57
+
+**Outcome:** all complete and committed on main (not pushed): `db70121` Repair-U2w (U2-C51..C53, D-473..D-475), `6111ec5` Repair-U2x + U2-C56 (D-476..D-478), `40ae8b0` Repair-U2x2 review fixes (D-479..D-485), `18a48b5` U2-C57 (D-486). Focused Claude review (`eq-review-opus-high`): Part 1 PASS, Part 2 PASS, U2x2 re-check PASS. [Review prompt](runs/Review-U2w-U2x-focused-20261203.md).
+
+**Runtime:** builders Codex CLI `gpt-6.2-sol` / high via `tmp/run-u2f.ps1` (U2w, U2x, U2x2); U2-C56 and U2-C57 inline (Lane A).
+
+**Checks:** .NET 442 passed / 1 opt-in skip (U2x2 builder); reviewer targeted runs 62/62 and full 438/439. Web 274/274, typecheck, lint, build. Model v2 validation 26/26, model diff one decal added, 18/18 checksums. No screenshot for U2-C56 / U2-C57 (preview behind the Portal sign-in).
+
+**For the user's preview:** restart the API so migration `20261203074046_SparePartConditionSchedule` applies. Life precedence changed: a per-equipment life override now beats the workbook life, so a part where an Admin had set an override changes its prediction. Existing QC bindings stay on model v1; switch with `register-scene-version` / `promote-scene-assets` and Admin binding validation (Repair-U2w REPORT step 2).
+
+**Open:** `documents/QC Major Components Update 20_11_2026.xlsx` is modified in the working tree since 2 December and was left out of every commit (protected source; ask the user). Next per plan: one full independent review of all changes since the last full review, then the U2 repeat. U2 NOT APPROVED.
+
 ## Repair-U2v (spare part right-card visibility, U2-C50) · 2 December 2026
 
 **Outcome:** Complete locally (D-472), not committed. Jobs > Spare parts condition gets a Card tick per part, a Hidden tag and a Right card filter with SQL counts. The equipment page's Spare part status list follows the tick. Read rule after the focused-review fixes: with no choice the default applies (Not recorded hidden, others shown). An untick ends for good when the first condition is recorded, when the part becomes Overdue or Due soon (unless an Admin unticked it during that flag), or when its predicted date changes. Also fixed: the Down guard (L2) and a no-op for requests equal to the default (L3). The migration was edited in place; it had only been applied to the task databases. A flagged part is hidden only by an Admin (403 `visibility_admin_only`). Each change is audited as `sparepart.visibility`.

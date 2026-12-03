@@ -1,5 +1,12 @@
 # Data contract
 
+## Condition schedule and current data (U2-C54, U2-C55; D-476, D-477, D-479..D-485)
+
+- `eq.SparePartCondition` adds two nullable `date` columns (migration `20261203074046_SparePartConditionSchedule`; `Down` refuses with THROW 50001 while either holds data): `ManualNextReplacementOn` (fixed next replacement for the current item) and `CorrectedItemOn` (current fitted / replaced date set by Edit current data).
+- Effective life: `PartPosition.ExpectedLifeMonthsOverride`, then workbook component life, then part-type default (the override now wins over workbook life). Effective prediction: `ManualNextReplacementOn`, else workbook due, else (`CorrectedItemOn` ?? replaced / fitted date) + effective life.
+- `ManualNextReplacementOn` is cleared when a Replacement / ConditionReplacement becomes current or a void changes the current item; Record Original keeps it. The life override stays on the position. A job correction that changes the current event's date clears `CorrectedItemOn` (the correction wins; history keeps both, and a later void keeps the corrected date).
+- Edit current data stores the values on the condition row (no installation is created for workbook rows); `LastSource` changes, so a workbook re-import keeps the edits.
+
 ## Spare part right-card visibility (U2-C50, D-472)
 
 - `eq.SparePartVisibility` (migration `20261202170726_SparePartRightCardVisibility`, idempotent): one row per major spare part with an explicit choice: `PartPositionId` (PK, FK with `EquipmentId` to `PartPosition`), `Shown`, `HiddenWhileNotRecorded`, `HiddenWhileFlagged`, `HiddenDueOn` (predicted date at the untick), `ChangedUtc`, `ChangedByProfileId`. `Down` refuses (THROW 50001) while choices exist. No row means no choice. Existing parts get no row, so the default applies to them. Imports never write the table, so a re-import keeps every choice.

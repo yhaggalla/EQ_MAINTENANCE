@@ -1,5 +1,14 @@
 # UX specification
 
+## 71 Repair-U2w..U2-C57 (3 December 2026; U2 not approved)
+
+- **3D labels (U2-C51, D-473):** the pressed model-bar segment (Labels, Overall/Technical, Flat/3D) is dark ink with white text. Default Key parts. Selecting a part or workbook item (tree, right card, spare list, Jobs) sets **Selected only**, which shows only that part's name and no other spare tags; a mechanism, group or area keeps the mode; Reset returns to Key parts.
+- **Spare tags in Overall (U2-C52, D-474):** in Key parts and Selection every Overdue / Due soon part has its tag, also when the part is inside the crane (pinned at its location, marked Technical, respects isolation); tags do not count against the 30-label limit. Clicking opens the part in Technical. QC and RTG.
+- **QC model (U2-C53, D-475):** the CICT logo is on both machinery-house end walls (gate house and SAGT), Overall only; scene version 2 / revision 21.
+- **Update condition (U2-C54, U2-C55, D-476, D-477, D-479..D-485):** actions in order Record Original (Not recorded only), Record replacement, **Change next replacement** (a new date or a new expected life for this part on this equipment; shows the current and resulting next replacement; a date before the fitted date is refused), **Edit current data** (description, brand, model / part number, serial, fitted / replaced date; only changed fields are sent), Edit remarks only, Void latest entry (Admin). The button reads **Send for approval** when the user's level needs approval, else **Save condition**; a pending change shows Awaiting approval on the part. The Approvals inbox shows old -> requested values. The register and right card show "Set manually" for a fixed date and `*` for a life set for this equipment.
+- **Status reason (U2-C56, D-478):** the equipment header reason line and the Fleet card tooltip (and TV) show the reason only for Isolated equipment. Jobs > Status board and Admin equipment detail are unchanged.
+- **Previous / next equipment (U2-C57, D-486):** the equipment header has "‹ QC14" and "QC02 ›" before Fleet: same type, Fleet order, wrapping; the right-card tab is kept and the selection cleared.
+
 ## Spare part right-card visibility (U2-C50, D-472)
 
 - Jobs > Spare parts condition has a **Card** column with one tick per part: ticked parts are listed in the equipment page's Spare part status tab. Hidden rows carry a dashed **Hidden** tag. A **Right card** filter (All / Shown / Hidden, with counts; default All) sits before Flag; the tiles and Flag counts follow it. Export is unchanged.
