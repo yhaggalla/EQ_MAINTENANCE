@@ -1,0 +1,315 @@
+{
+  "steps": [],
+  "seedDemo": {
+    "outcome": "applied",
+    "seconds": 85
+  },
+  "fleetCounts": [
+    "generatedUtc",
+    "refreshSeconds",
+    "totals",
+    "groups"
+  ],
+  "timing": {
+    "fleet": {
+      "status": 200,
+      "bytes": 28800,
+      "ms": [
+        690,
+        660,
+        758
+      ]
+    },
+    "sparePartsQc01": {
+      "status": 200,
+      "bytes": 491185,
+      "ms": [
+        522,
+        144,
+        97
+      ]
+    },
+    "sparePartsAll": {
+      "status": 200,
+      "bytes": 1438726,
+      "ms": [
+        985,
+        323,
+        358
+      ]
+    },
+    "sparePartsRtg": {
+      "status": 200,
+      "bytes": 10384955,
+      "ms": [
+        878,
+        749
+      ]
+    },
+    "sparePartsOverdue": {
+      "status": 200,
+      "bytes": 215699,
+      "ms": [
+        617,
+        442
+      ]
+    },
+    "currentQc01": {
+      "status": 200,
+      "bytes": 378362,
+      "ms": [
+        190,
+        62,
+        65
+      ]
+    },
+    "hierarchyQc01": {
+      "status": 200,
+      "bytes": 205209,
+      "ms": [
+        307,
+        44,
+        43
+      ]
+    },
+    "statusBoard": {
+      "status": 200,
+      "bytes": 24482,
+      "ms": [
+        140,
+        7,
+        6
+      ]
+    }
+  },
+  "repeatImport": {
+    "qc": {
+      "rows": 4774,
+      "cranes": 14,
+      "new": 0,
+      "retired": 0,
+      "restored": 0,
+      "refreshed": 0,
+      "remapped": 0,
+      "held": 0,
+      "newHistoryEvents": 0,
+      "historyEvents": 5302,
+      "confirm": "unchanged"
+    },
+    "rtg": {
+      "rows": 7544,
+      "cranes": 46,
+      "new": 0,
+      "retired": 0,
+      "restored": 0,
+      "refreshed": 0,
+      "remapped": 0,
+      "held": 0,
+      "newHistoryEvents": 0,
+      "historyEvents": 8781,
+      "confirm": "unchanged"
+    }
+  },
+  "qc03Counts": {
+    "counts": {
+      "total": 341,
+      "overdue": 11,
+      "dueSoon": 84,
+      "notRecorded": 0,
+      "ok": 246
+    },
+    "visibility": {
+      "all": 341,
+      "shown": 341,
+      "hidden": 0
+    }
+  },
+  "auth": {
+    "mgmtRecordReplacement": {
+      "status": 403,
+      "code": "forbidden_role"
+    },
+    "mgmtVisibility": {
+      "status": 403,
+      "code": "forbidden_role"
+    },
+    "mgmtRemarks": {
+      "status": 403,
+      "code": "forbidden_role"
+    },
+    "mgmtStatus": {
+      "status": 403,
+      "code": "forbidden_role"
+    },
+    "mgmtImportPreview": {
+      "status": 403,
+      "code": "forbidden_role"
+    },
+    "eqImportPreview": {
+      "status": 403,
+      "code": "forbidden_role"
+    },
+    "eqImport": {
+      "status": 403,
+      "code": "forbidden_role"
+    },
+    "facSpareParts": {
+      "status": 200
+    },
+    "facRecord": {
+      "status": 403,
+      "code": "forbidden_role"
+    },
+    "mgmtApprovals": {
+      "status": 403,
+      "code": "approval_forbidden"
+    },
+    "mgmtHierarchy": {
+      "status": 403,
+      "code": "forbidden_role"
+    },
+    "eqHierarchyPut": {
+      "status": 403,
+      "code": "forbidden_role"
+    },
+    "mgmtTechnical": {
+      "status": 403,
+      "code": "forbidden_role"
+    },
+    "mgmtExport": {
+      "status": 422,
+      "code": "export_too_large"
+    },
+    "eqHideFlagged": {
+      "status": 403,
+      "code": "visibility_admin_only"
+    },
+    "eqExtendNext": {
+      "status": 202,
+      "state": "pending"
+    },
+    "eqExtendNextLiveUnchanged": true,
+    "eqExtendNextSecond": {
+      "status": 409,
+      "code": "approval_already_pending"
+    },
+    "eqApproveOwn": {
+      "status": 403,
+      "code": "approval_own_request"
+    },
+    "eqfacApprove": {
+      "status": 403,
+      "code": "approval_forbidden"
+    },
+    "mgmtApprove": {
+      "status": 403,
+      "code": "approval_forbidden"
+    },
+    "eqAmend": {
+      "status": 202,
+      "state": "pending"
+    },
+    "eqAmendNoReason": {
+      "status": 422,
+      "code": "reason_required"
+    }
+  },
+  "workbookOrderProbe": {
+    "part": "Trolley sheave 3",
+    "before": {
+      "condition": "replaced",
+      "replacedOn": "2025-03-19",
+      "next": "2030-03-07",
+      "source": "workbook"
+    },
+    "historyBefore": [
+      {
+        "source": "qcWorkbook",
+        "condition": "replaced",
+        "replacedOn": "2025-03-19",
+        "fittedOn": null
+      },
+      {
+        "source": "qcWorkbook",
+        "condition": "replaced",
+        "replacedOn": "2019-01-04",
+        "fittedOn": null
+      },
+      {
+        "source": "qcWorkbook",
+        "condition": "original",
+        "replacedOn": null,
+        "fittedOn": "2013-02-01"
+      }
+    ],
+    "recordEarlier": {
+      "requestedReplacedOn": "2024-02-13",
+      "status": 200,
+      "after": {
+        "condition": "replaced",
+        "replacedOn": "2024-02-13",
+        "next": "2029-01-31",
+        "source": "life"
+      }
+    },
+    "historyAfter": [
+      {
+        "source": "qcWorkbook",
+        "condition": "replaced",
+        "replacedOn": "2025-03-19",
+        "fittedOn": null
+      },
+      {
+        "source": "registerReplacement",
+        "condition": "replaced",
+        "replacedOn": "2024-02-13",
+        "fittedOn": null
+      },
+      {
+        "source": "qcWorkbook",
+        "condition": "replaced",
+        "replacedOn": "2019-01-04",
+        "fittedOn": null
+      },
+      {
+        "source": "qcWorkbook",
+        "condition": "original",
+        "replacedOn": null,
+        "fittedOn": "2013-02-01"
+      }
+    ],
+    "recordOriginalOnReplaced": {
+      "part": "Trolley sheave 4",
+      "before": {
+        "condition": "replaced",
+        "replacedOn": "2024-03-13",
+        "next": "2029-03-01"
+      },
+      "status": 200,
+      "after": {
+        "condition": "original",
+        "replacedOn": null,
+        "fittedOn": null,
+        "next": "2018-01-20",
+        "source": "life"
+      }
+    }
+  },
+  "importAfterUserData": {
+    "qc": {
+      "refreshed": 0,
+      "held": 2,
+      "retired": 0,
+      "new": 0,
+      "confirm": "unchanged"
+    },
+    "userReplacementKept": {
+      "replacedOn": "2024-02-13",
+      "installation": true
+    }
+  },
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

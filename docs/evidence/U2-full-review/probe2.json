@@ -1,0 +1,127 @@
+{
+  "timing": {
+    "fleet": {
+      "status": 200,
+      "bytes": 28786,
+      "p50": 427,
+      "max": 837,
+      "min": 385
+    },
+    "fleetQc": {
+      "status": 200,
+      "bytes": 6262,
+      "p50": 157,
+      "max": 192,
+      "min": 143
+    },
+    "sparePartsQcType": {
+      "status": 200,
+      "bytes": 6865711,
+      "p50": 317,
+      "max": 587,
+      "min": 315
+    },
+    "exportAll": {
+      "status": 422,
+      "bytes": 250,
+      "p50": 961,
+      "max": 961,
+      "min": 961
+    },
+    "exportRtg": {
+      "status": 200,
+      "bytes": 563119,
+      "p50": 1493,
+      "max": 1493,
+      "min": 1493
+    },
+    "exportQc": {
+      "status": 200,
+      "bytes": 414322,
+      "p50": 685,
+      "max": 685,
+      "min": 685
+    }
+  },
+  "voidRecovery": {
+    "part": "Trolley sheave 3",
+    "start": {
+      "condition": "replaced",
+      "replacedOn": "2020-10-27",
+      "fittedOn": "2020-10-27",
+      "brand": "ZPMC",
+      "next": "2025-10-15",
+      "source": "workbook",
+      "flag": "overdue",
+      "lastSource": "qcWorkbook",
+      "installation": false,
+      "shown": true
+    },
+    "recordEarlier": {
+      "replacedOn": "2020-01-01",
+      "status": 200
+    },
+    "afterRecord": {
+      "condition": "replaced",
+      "replacedOn": "2020-01-01",
+      "fittedOn": "2020-01-01",
+      "brand": null,
+      "next": "2024-12-19",
+      "source": "life",
+      "flag": "overdue",
+      "lastSource": "registerReplacement",
+      "installation": true,
+      "shown": true
+    },
+    "adminVoid": {
+      "status": 200
+    },
+    "afterVoid": {
+      "condition": null,
+      "replacedOn": null,
+      "fittedOn": null,
+      "brand": null,
+      "next": null,
+      "source": null,
+      "flag": null,
+      "lastSource": "correction",
+      "installation": false,
+      "shown": false
+    },
+    "import": {
+      "refreshedQc05": 0,
+      "outcome": "unchanged"
+    },
+    "afterImport": {
+      "condition": null,
+      "replacedOn": null,
+      "fittedOn": null,
+      "brand": null,
+      "next": null,
+      "source": null,
+      "flag": null,
+      "lastSource": "correction",
+      "installation": false,
+      "shown": false
+    },
+    "recoverByRecord": {
+      "status": 200
+    },
+    "afterRecover": {
+      "condition": "replaced",
+      "replacedOn": "2020-10-27",
+      "fittedOn": "2020-10-27",
+      "brand": null,
+      "next": "2025-10-15",
+      "source": "life",
+      "flag": "overdue",
+      "lastSource": "registerReplacement",
+      "installation": true,
+      "shown": true
+    }
+  },
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}
