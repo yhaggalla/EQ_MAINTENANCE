@@ -4,7 +4,7 @@ import { Field, ProblemText } from '../admin/common';
 import { useDataSource } from '../app/DataSourceContext';
 import { useSession } from '../app/session';
 import { ErrorState, LoadingState, NoAccessState } from '../app/states';
-import { Dialog, fmtInstant } from '../ui/u1';
+import { Dialog, fmtDate, fmtInstant } from '../ui/u1';
 import { PendingApprovalTargets, useApprovalInbox, type ApprovalItem } from './approvalData';
 
 export function ApprovalBadge({ target }: { target: string }) {
@@ -68,11 +68,27 @@ function ApprovalCard({ item, children }: { item: ApprovalItem; children: React.
     <p className="muted small">{item.section}{' \u00b7 '}{item.requester}{' \u00b7 '}{fmtInstant(item.requestedUtc)} <span className="tag">{stateLabels[item.state]}</span></p>
     <p><strong>Reason:</strong> {item.reason}</p>
     {item.decidedUtc ? <p className="muted small">{stateLabels[item.state]} by {item.decidedBy}{' \u00b7 '}{fmtInstant(item.decidedUtc)}{item.decisionReason ? ` \u00b7 ${item.decisionReason}` : ''}</p> : null}
-    <details><summary>Compare current and requested values</summary>
+    <details open={item.operation === 'sparepart.changeNextReplacement' || item.operation === 'sparepart.amend' ? true : undefined}><summary>Compare current and requested values</summary>
+      {item.operation === 'sparepart.changeNextReplacement' || item.operation === 'sparepart.amend' ? <SpareChanges item={item} /> :
       <div className="approval-values"><div><h4>At request time</h4><Values value={item.oldValue} /></div><div><h4>Requested</h4><Values value={item.requestedValue} /></div></div>
+      }
     </details>
     {children ? <div className="row approval-actions">{children}</div> : null}
   </article>;
+}
+
+const spareLabels = { nextReplacementOn: 'Next replacement date', expectedLifeMonths: 'Expected life', currentItemOn: 'Replaced / fitted date',
+  itemDescription: 'Item description', brand: 'Brand', modelOrPartNumber: 'Model / part number', serialNumber: 'Serial number' };
+
+function SpareChanges({ item }: { item: ApprovalItem }) {
+  const values = (value: unknown): Record<string, unknown> => value && typeof value === 'object' ? value as Record<string, unknown> : {};
+  const old = values(item.oldValue);
+  const requested = values(item.requestedValue);
+  const display = (key: string, value: unknown) => value == null || value === '' ? 'Not recorded'
+    : key === 'expectedLifeMonths' ? `${String(value)} months`
+      : key === 'nextReplacementOn' || key === 'currentItemOn' ? fmtDate(String(value)) : String(value);
+  return <dl>{Object.entries(spareLabels).filter(([key]) => requested[key] != null).map(([key, label]) =>
+    <div key={key}><dt>{label}</dt><dd>{display(key, old[key])} → <strong>{display(key, requested[key])}</strong></dd></div>)}</dl>;
 }
 
 function Values({ value }: { value: unknown }) {

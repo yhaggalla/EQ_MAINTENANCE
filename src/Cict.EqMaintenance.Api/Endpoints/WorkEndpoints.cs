@@ -100,6 +100,8 @@ public static class WorkEndpoints
             Command<RecordReplacement>(ctx, "sparepart.recordReplacement", positionId, true, _ => c => s.LockAsync(positionId, c), (a, b, _, c) => s.RecordReplacementAsync(a, id, positionId, b, c)));
         work.MapPost("/equipment/{id:guid}/positions/{positionId:guid}/spare-part/amend", (Guid id, Guid positionId, HttpContext ctx, SparePartRegister s) =>
             Command<AmendCurrent>(ctx, "sparepart.amend", positionId, true, _ => c => s.LockAsync(positionId, c), (a, b, _, c) => s.AmendAsync(a, id, positionId, b, c)));
+        work.MapPost("/equipment/{id:guid}/positions/{positionId:guid}/spare-part/change-next-replacement", (Guid id, Guid positionId, HttpContext ctx, SparePartRegister s) =>
+            Command<ChangeNextReplacement>(ctx, "sparepart.changeNextReplacement", positionId, true, _ => c => s.LockAsync(positionId, c), (a, b, _, c) => s.ChangeScheduleAsync(a, id, positionId, b, c)));
         work.MapPost("/equipment/{id:guid}/positions/{positionId:guid}/spare-part/remarks", (Guid id, Guid positionId, HttpContext ctx, SparePartRegister s) =>
             Command<EditRemarks>(ctx, "sparepart.remarks", positionId, true, _ => c => s.LockAsync(positionId, c), (a, b, _, c) => s.RemarksAsync(a, id, positionId, b, c)));
         // U2-C50 (D-472): right-card visibility tick; eq.work, and hiding an Overdue / Due soon part needs eq.work.admin (checked in the service).

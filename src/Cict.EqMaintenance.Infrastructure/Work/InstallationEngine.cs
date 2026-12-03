@@ -91,9 +91,13 @@ public sealed class InstallationEngine(EqDbContext db)
         var latest = await LatestEventAsync(p.Id, ct);
         if (kind == EventKinds.Baseline && latest is not null)
             throw EqProblemException.Conflict("position_has_installation_history", "This position already has recorded installation history; record a replacement instead.");
-        if (c.Date is { } date && latest?.BusinessDate is { } latestDate && date < latestDate)
+        var latestInstallation = latest?.InstalledInstallationId;
+        var corrected = c.Date is null ? null : await db.SparePartConditions.AsNoTracking()
+            .Where(r => r.PartPositionId == p.Id && r.CurrentInstallationId == latestInstallation)
+            .Select(r => r.CorrectedItemOn).SingleOrDefaultAsync(ct);
+        if (c.Date is { } date && (corrected ?? latest?.BusinessDate) is { } latestDate && date < latestDate)
             throw new EqProblemException(409, "out_of_order_installation", "A later replacement is already recorded at this position; an older one cannot be inserted below it (see DATA s5.4).")
-            { Extensions = new Dictionary<string, object?> { ["laterEvent"] = EventBrief(latest), ["field"] = prefix + ".replacedOn" } };
+            { Extensions = new Dictionary<string, object?> { ["laterEvent"] = latest is null ? null : EventBrief(latest), ["field"] = prefix + ".replacedOn" } };
 
         var removed = new List<Installation>();
         Installation? named = null;
@@ -226,13 +230,20 @@ public sealed class InstallationEngine(EqDbContext db)
     }
 
     // ================================================================ spare-part register view (s16.5)
-    public static decimal? EffectiveLife(PartPosition p, SparePartType? type) => p.ComponentLifeMonths ?? (p.ComponentWorkbookRow is not null ? null : p.ExpectedLifeMonthsOverride ?? type?.DefaultExpectedLifeMonths);
+    public static decimal? EffectiveLife(PartPosition p, SparePartType? type) => p.ExpectedLifeMonthsOverride ?? p.ComponentLifeMonths ?? (p.ComponentWorkbookRow is not null ? null : type?.DefaultExpectedLifeMonths);
 
-    public static object Snapshot(SparePartCondition r, decimal? life, DateOnly? fittedOn = null) => new
+    public static object Snapshot(SparePartCondition r, decimal? life, DateOnly? fittedOn = null)
     {
-        condition = r.Condition, replacedOn = BusinessDate.Text(r.ReplacedOn), replacedPartial = r.ReplacedPartial, brand = r.Brand, modelOrPartNumber = r.ModelOrPartNumber,
-        serialNumber = r.SerialNumber, itemDescription = r.ItemDescription, remarks = r.Remarks, currentInstallationId = r.CurrentInstallationId, effectiveLifeMonths = life, fittedOn = BusinessDate.Text(fittedOn),
-    };
+        var snapshot = new Dictionary<string, object?>
+        {
+            ["condition"] = r.Condition, ["replacedOn"] = BusinessDate.Text(r.Condition == "replaced" ? r.CorrectedItemOn ?? r.ReplacedOn : null),
+            ["replacedPartial"] = r.ReplacedPartial, ["brand"] = r.Brand, ["modelOrPartNumber"] = r.ModelOrPartNumber,
+            ["serialNumber"] = r.SerialNumber, ["itemDescription"] = r.ItemDescription, ["remarks"] = r.Remarks, ["currentInstallationId"] = r.CurrentInstallationId,
+            ["effectiveLifeMonths"] = life, ["fittedOn"] = BusinessDate.Text(r.CorrectedItemOn ?? fittedOn),
+        };
+        if (r.ManualNextReplacementOn is { } manual) snapshot["manualNextReplacementOn"] = BusinessDate.Text(manual);
+        return snapshot;
+    }
 
     /// <summary>The register row of a position, created when a designated position has none yet (null when not designated and absent).</summary>
     public async Task<SparePartCondition?> RowAsync(PartPosition p, bool create, ActorContext actor, DateTime now, CancellationToken ct)
@@ -263,8 +274,23 @@ public sealed class InstallationEngine(EqDbContext db)
         var open = await db.Installations.Where(i => i.PartPositionId == p.Id && i.State == InstallationStates.Open).ToListAsync(ct);
         var eventSeq = events.Where(e => e.InstalledInstallationId != null).ToDictionary(e => e.InstalledInstallationId!.Value, e => e.Sequence);
         var current = open.OrderByDescending(i => eventSeq.GetValueOrDefault(i.Id)).FirstOrDefault();
+        if (row.CurrentInstallationId != current?.Id)
+        {
+            row.ManualNextReplacementOn = null;
+            row.CorrectedItemOn = events.LastOrDefault(e => current is not null && e.InstalledInstallationId == current.Id) is { } installed
+                ? await CorrectedDateAsync(installed.Id, ct) : null;
+        }
         row.CurrentInstallationId = current?.Id;
         row.Brand = current?.Manufacturer; row.ModelOrPartNumber = current?.ModelOrPartNumber; row.SerialNumber = current?.SerialNumber; row.ItemDescription = current?.ItemDescription;
+    }
+
+    public async Task<DateOnly?> CorrectedDateAsync(Guid eventId, CancellationToken ct)
+    {
+        var snapshot = await db.SparePartConditionHistory.Where(h => h.InstallationEventId == eventId && h.Source == "registerAmend")
+            .OrderByDescending(h => h.Revision).Select(h => h.AfterJson).FirstOrDefaultAsync(ct);
+        if (snapshot is null) return null;
+        using var json = System.Text.Json.JsonDocument.Parse(snapshot);
+        return BusinessDate.Optional(json.RootElement.GetProperty("fittedOn").GetString(), "fittedOn");
     }
 
     /// <summary>Appends one register history row (append-only, SP04) for the row's new state and advances its revision.</summary>
@@ -273,14 +299,15 @@ public sealed class InstallationEngine(EqDbContext db)
     {
         var type = p.SparePartTypeId is { } t ? await db.SparePartTypes.AsNoTracking().SingleOrDefaultAsync(x => x.Id == t, ct) : null;
         var h = preCreated ?? new SparePartConditionHistory { Id = Guid.CreateVersion7(), PartPositionId = p.Id, EquipmentId = p.EquipmentId, Revision = row.Revision + 1 };
-        h.Source = source; h.BeforeJson = before is null ? null : Json.Serialize(before); h.AfterJson = Json.Serialize(Snapshot(row, EffectiveLife(p, type)));
+        var after = Snapshot(row, EffectiveLife(p, type), row.Condition == "original" && row.CurrentInstallationId is null ? p.ComponentWorkbookFittedOn : null);
+        h.Source = source; h.BeforeJson = before is null ? null : Json.Serialize(before); h.AfterJson = Json.Serialize(after);
         h.JobId = jobId; h.ReplacementLineId = lineId; h.InstallationEventId = eventId; h.JobCorrectionId = correctionId; h.Reason = reason;
         h.ActorProfileId = actor.By(); h.OccurredUtc = now;
         if (preCreated is null) db.SparePartConditionHistory.Add(h);
         row.Revision = h.Revision; row.LastSource = source; row.UpdatedUtc = now; row.UpdatedByProfileId = actor.By();
         if (jobId is not null) row.LastJobId = jobId;
         if (lineId is not null) row.LastReplacementLineId = lineId;
-        AuditLog.Add(db, actor, now, "sparepart." + source, "SparePartCondition", p.Id.ToString(), p.EquipmentId, reason: reason, before: before, after: Snapshot(row, EffectiveLife(p, type)));
+        AuditLog.Add(db, actor, now, "sparepart." + source, "SparePartCondition", p.Id.ToString(), p.EquipmentId, reason: reason, before: before, after: after);
         return h;
     }
 

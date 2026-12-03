@@ -204,7 +204,7 @@ function EquipmentCard({ item: e, type, tv }: { item: FleetItem; type: string; t
   const over = e.lifecycle === 'active' ? e.overdueParts : 0;
   const durTxt = `For ${duration(e.status.durationSeconds)}`;
   const label = `${e.code}, ${statusLabel(e.status.current)}${over ? `, ${partsTxt(over)} overdue` : ''}${e.lifecycle === 'retired' ? ', retired' : ''}`;
-  const title = [e.name ?? e.code, `Since ${fmtInstant(e.status.sinceUtc)}`, e.status.reason ? `Reason: ${e.status.reason}` : null, `Updated ${fmtInstant(e.lastActivityUtc)}`,
+  const title = [e.name ?? e.code, `Since ${fmtInstant(e.status.sinceUtc)}`, e.status.reason && e.status.current === 'isolated' ? `Reason: ${e.status.reason}` : null, `Updated ${fmtInstant(e.lastActivityUtc)}`,
     e.has3dView ? 'Verified model binding' : type === 'QC' || type === 'RTG' ? 'No verified model binding' : 'No 3D in stage 1'].filter(Boolean).join(' · ');
   const cls = `eq-card equipment-card st-card-${e.status.current}${e.lifecycle === 'retired' ? ' retired' : ''}${isolatedActive ? ' active-isolated' : ''}`;
   const overTag = over ? <span className="tag red spare-over" data-spare-overdue={over} title={`${partsTxt(over)} overdue for replacement`}><Icon name="alert" /> Overdue {over}</span> : null;

@@ -167,6 +167,8 @@ public sealed class SparePartCondition
     /// <summary>original | replaced | null (not recorded).</summary>
     public string? Condition { get; set; }
     public DateOnly? ReplacedOn { get; set; }
+    public DateOnly? CorrectedItemOn { get; set; }
+    public DateOnly? ManualNextReplacementOn { get; set; }
     public bool ReplacedPartial { get; set; }
     public string? Brand { get; set; }
     public string? ModelOrPartNumber { get; set; }

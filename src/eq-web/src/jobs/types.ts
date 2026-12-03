@@ -29,8 +29,9 @@ export interface SparePartRow {
     mechanism?: string | null; majorAssembly?: string | null; subAssembly?: string | null; quantity?: number | null; specification?: string | null };
   sparePartType: { id: string; code: string; name: string } | null;
   condition: 'original' | 'replaced' | null; brand: string | null; modelOrPartNumber: string | null; serialNumber: string | null; itemDescription: string | null;
-  replacedOn: string | null; fittedOn?: string | null; replacedPartial: boolean; expectedLifeMonths: number | null; expectedLifeSource: 'position' | 'type' | 'workbook' | null;
+  replacedOn: string | null; fittedOn?: string | null; replacedPartial: boolean; expectedLifeMonths: number | null; expectedLifeSource: 'override' | 'position' | 'type' | 'workbook' | null;
   nextPredictedReplacement: string | null; predictionUnavailableReason: 'conditionNotRecorded' | 'commissioningDateUnknown' | 'expectedLifeNotSet' | null;
+  predictionSource?: 'manual' | 'workbook' | 'life' | null;
   flag: 'overdue' | 'dueSoon' | null; predictionNote: string; remarks: string | null; currentInstallationId: string | null; revision: number; lastSource: string | null;
   updatedUtc: string | null; updatedBy: Actor | null; version: string | null;
   hasHistory?: boolean;

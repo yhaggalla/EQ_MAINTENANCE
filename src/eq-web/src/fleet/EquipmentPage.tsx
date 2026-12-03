@@ -315,7 +315,8 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
       <header className="panel eq-head eq-summary">
         <div className="eq-identity"><h1 id="page-title">{e.code}<span className="eq-type-name">{e.type === 'QC' ? 'Quay crane' : e.type === 'RTG' ? 'Rubber-tyred gantry crane' : e.type === 'ES' ? 'Empty container stacker' : e.type}</span><StatusBadge status={e.status.current} /><ApprovalBadge target={`equipment:${e.id}`} />{e.lifecycle === 'retired' ? <span className="tag">Retired</span> : null}</h1></div>
         {/* U1-C78 follow-up: status-since, model association and open-job count are not in the header; the reason stays (time in status is in its tooltip). */}
-        {e.status.reason ? <div className="facts" title={`Reason: ${e.status.reason} · ${duration(e.status.durationSeconds)} in current status since ${fmtInstant(e.status.sinceUtc)} · ${e.model?.name ?? 'Model not verified'}`}>
+        {/* U2-C56 (D-478): the status reason shows only for Isolated equipment; a Ready for OPS reason is kept in the history only. */}
+        {e.status.reason && e.status.current === 'isolated' ? <div className="facts" title={`Reason: ${e.status.reason} · ${duration(e.status.durationSeconds)} in current status since ${fmtInstant(e.status.sinceUtc)} · ${e.model?.name ?? 'Model not verified'}`}>
           <span>Reason: {e.status.reason}</span>
         </div> : null}
         <div className="actions">

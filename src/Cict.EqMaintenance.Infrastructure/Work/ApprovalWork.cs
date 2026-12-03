@@ -29,6 +29,10 @@ public sealed class ApprovalWork(EqDbContext db, IClock clock)
         var roles = Roles(profile);
         if (!profile.IsActive || ManagementOnly(roles)) throw Forbidden();
         var direct = CanDecide(profile, roles, change.Section);
+        if (!direct && change.Operation is "sparepart.changeNextReplacement" or "sparepart.amend"
+            && await db.ApprovalRequests.AnyAsync(item => item.TargetKey == change.TargetKey && item.Operation == change.Operation
+                && item.State == ApprovalRequest.Pending, ct))
+            throw EqProblemException.Conflict("approval_already_pending", "A request for this change is already awaiting approval for this part.");
         CommandOutcome? outcome = null;
         if (direct) outcome = await apply(ct);
         else if (validate is not null) await validate(ct);

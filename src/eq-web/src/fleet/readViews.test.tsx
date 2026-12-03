@@ -126,3 +126,14 @@ it('a changed Fleet filter keeps the toolbar and previous cards visible (marked 
   await act(async () => { release({ ...fleet, groups: [] }); });
   await screen.findByText('No equipment matches these filters.');
 });
+it('shows the status reason only for Isolated equipment (U2-C56)', async () => {
+  const isolated = fleet.groups[0]!.items[0]!;
+  const ready = { ...isolated, id: P2, code: 'QC02', status: { ...isolated.status, current: 'readyForOps' as const, reason: 'ok' } };
+  const data = { ...fleet, groups: [{ ...fleet.groups[0]!, items: [isolated, ready] }] };
+  mount('/eq/fleet', async () => data);
+  await screen.findByRole('link', { name: /^QC02/ });
+  const titles = [...document.querySelectorAll('[title]')].map((el) => el.getAttribute('title') ?? '');
+  expect(titles.some((t) => t.includes('Reason: Manual test isolation'))).toBe(true);
+  expect(titles.some((t) => t.includes('Reason: ok'))).toBe(false);
+  expect(document.body.textContent).not.toContain('Reason: ok');
+});

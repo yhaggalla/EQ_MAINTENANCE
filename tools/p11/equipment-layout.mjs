@@ -4,7 +4,7 @@ import path from 'node:path';
 import { startEnv } from './harness.mjs';
 import { reconcileQc } from './qc-register-reconcile.mjs';
 
-assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2(?:p[RTUV]|wU)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''), 'Use isolated build outputs and a task-owned layout LocalDB instance.');
+assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2(?:p[RTUV]|[wx]U)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''), 'Use isolated build outputs and a task-owned layout LocalDB instance.');
 process.env.EQ_CHROME_LOCAL_ONLY = '1';
 const output = process.argv[2];
 if (output) fs.mkdirSync(output, { recursive: true });
@@ -110,7 +110,8 @@ try {
   assert(await browser.eval("[...document.querySelectorAll('dialog[open] tbody tr')].every(row => [...row.cells].slice(1).map(cell => cell.textContent).join() === '341,341,0,0')"));
   assert(await browser.eval("document.querySelector('dialog[open]').textContent.includes('501 workbook history events') && document.querySelector('dialog[open]').textContent.includes('0 to add')"));
   await browser.eval(`${buttonText('Confirm import')}.click()`);
-  assert(await waitFor("[...document.querySelectorAll('[role=status]')].some(status => status.textContent.includes('QC import unchanged'))"));
+  assert(await waitFor("[...document.querySelectorAll('[role=status]')].some(status => status.textContent.includes('QC import unchanged'))", 90000),
+    await browser.eval("[...document.querySelectorAll('dialog[open] [role=alert], [role=status]')].map(node => node.textContent).join(' | ')"));
   console.log('PASS: Jobs Add spare hierarchy selections and Admin preview/confirm for 14 registered cranes.');
   const qc03 = equipment.find(item => item.code === 'QC03');
   await signIn('eq', `/eq/equipment/${qc03.id}`);

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
+import { ApprovalBadge } from '../approvals/ApprovalsPage';
 import { DrawingList, KIND_TEXT } from '../files/FileViews';
 import { WORK_KEY, query, useWork } from '../jobs/common';
 import { RowPanel } from '../jobs/SparePartsPart';
@@ -307,6 +308,8 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
                 const open = openPos === r.position.id;
                 const id = `spd-${r.position.id}`;
                 const d = r.nextPredictedReplacement ? days(today, r.nextPredictedReplacement) : null;
+                const life = r.expectedLifeMonths == null ? 'Expected life not set' : `${r.expectedLifeMonths} months${r.expectedLifeSource === 'override' ? '*' : ''} (${r.expectedLifeSource === 'workbook' ? `${r.equipment.type} workbook` : r.expectedLifeSource === 'position' || r.expectedLifeSource === 'override' ? 'set for this equipment' : 'part type default'})`;
+                const next = r.nextPredictedReplacement ? `${fmtDate(r.nextPredictedReplacement)}${d !== null ? (d < 0 ? ` (${Math.abs(d)} d ago)` : ` (in ${d} d)`) : ''}${r.predictionSource === 'manual' ? ' · Set manually' : ''}` : WHY[r.predictionUnavailableReason ?? ''] ?? 'No prediction';
                 const showHistory = canJobs && !!r.hasHistory;
                 const label = spareLineName(r.position.displayName);
                 const marked = pickedPart === r.position.id;
@@ -322,7 +325,7 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
                       if (onSelectPart && (pickedPart ?? selectedPart) !== r.position.id) onSelectPart(r.position.id);
                     }}>
                       {label.path ? <span className="sp-line-label"><strong className="sp-line-name">{label.name}</strong><span className="sp-line-path"> {label.path}</span></span> : <strong className="sp-line-name">{label.name}</strong>}
-                      <span className={`sp-state ${cls}`}><span className="sp-dot" aria-hidden="true" />{word}</span>
+                      <span className={`sp-state ${cls}`}><span className="sp-dot" aria-hidden="true" />{word} <ApprovalBadge target={`position:${r.position.id}`} /></span>
                       <Icon name="chevron-r" className="sp-chev" />
                     </button>
                     <div className="sp-detail" id={id} hidden={!open}>
@@ -335,12 +338,12 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
                           <dt>Model / part no.</dt><dd>{r.modelOrPartNumber ?? 'Unknown'}</dd>
                           <dt>Serial</dt><dd>{r.serialNumber ?? 'Unknown'}</dd>
                           <dt>{r.condition === 'original' && r.fittedOn ? 'Fitted' : 'Replaced'}</dt><dd>{r.condition === 'original' && r.fittedOn ? fmtDate(r.fittedOn) : r.replacedOn ? fmtDate(r.replacedOn) : r.condition === 'original' ? 'Not replaced (Original)' : 'Unknown'}</dd>
-                          <dt>Expected life</dt><dd>{r.expectedLifeMonths != null ? `${r.expectedLifeMonths} months (${r.expectedLifeSource === 'workbook' ? `${r.equipment.type} workbook` : r.expectedLifeSource === 'position' ? 'set for this equipment' : 'part type default'})` : 'Expected life not set'}</dd>
-                          <dt title="Calendar estimate from expected life, not a condition assessment.">Next predicted replacement</dt><dd>{r.nextPredictedReplacement ? `${fmtDate(r.nextPredictedReplacement)}${d !== null ? (d < 0 ? ` (${Math.abs(d)} d ago)` : ` (in ${d} d)`) : ''}` : WHY[r.predictionUnavailableReason ?? ''] ?? 'No prediction'}</dd>
+                          <dt>Expected life</dt><dd>{life}</dd>
+                          <dt title={r.predictionNote}>Next predicted replacement</dt><dd>{next}</dd>
                         </dl>
                       ) : <dl className="kv"><dt>Condition</dt><dd>Condition not recorded</dd><dt>Brand</dt><dd>{r.brand ?? 'Unknown'}</dd>
-                        <dt>Expected life</dt><dd>{r.expectedLifeMonths == null ? 'Expected life not set' : `${r.expectedLifeMonths} months`}</dd>
-                        <dt>Next predicted replacement</dt><dd>{WHY[r.predictionUnavailableReason ?? ''] ?? 'No prediction'}</dd></dl>}
+                        <dt>Expected life</dt><dd>{life}</dd>
+                        <dt title={r.predictionNote}>Next predicted replacement</dt><dd>{next}</dd></dl>}
                       {r.remarks ? <p className="sp-remarks">Remarks: {r.remarks}</p> : null}
                       {(canWrite && canJobs) || showHistory ? (
                         <div className="row spare-actions">

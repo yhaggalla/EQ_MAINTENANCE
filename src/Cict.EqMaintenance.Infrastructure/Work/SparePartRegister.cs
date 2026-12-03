@@ -44,6 +44,21 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         return p.DayNumber - today.DayNumber <= dueSoonDays ? "dueSoon" : null;
     }
 
+    private static DateOnly? WorkbookFittedOn(PartPosition part, SparePartCondition? row) =>
+        row is { Condition: "original", CurrentInstallationId: null } && part.ComponentWorkbookReplacedOn is null ? part.ComponentWorkbookFittedOn : null;
+
+    private static (DateOnly? Predicted, string? Why, string? Source) Schedule(PartPosition part, SparePartCondition? row, DateOnly? commissionedOn, decimal? life)
+    {
+        if (row?.ManualNextReplacementOn is { } fixedDate) return (fixedDate, null, "manual");
+        var workbookFittedOn = WorkbookFittedOn(part, row);
+        if (part.ExpectedLifeMonthsOverride is null && row is { CurrentInstallationId: null, CorrectedItemOn: null }
+            && (workbookFittedOn.HasValue || row.Condition == "replaced" && row.ReplacedOn == part.ComponentWorkbookReplacedOn)
+            && part.ComponentWorkbookDueOn is { } workbookDue) return (workbookDue, null, "workbook");
+        var (predicted, why) = Predict(row?.Condition, row?.CorrectedItemOn ?? row?.ReplacedOn,
+            row?.CorrectedItemOn ?? workbookFittedOn ?? commissionedOn, life);
+        return (predicted, why, predicted is null ? null : "life");
+    }
+
     /// <summary>
     /// U2-C50 (D-472, review M1): whether a part is listed in the right card's Spare part status tab, evaluated at read time.
     /// No explicit choice: the default (Not recorded hidden, all others shown). A tick: shown. An untick hides the part only while it
@@ -57,7 +72,7 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     /// The Jobs SQL in <see cref="ListAsync"/> evaluates the same expression.
     /// </summary>
     public static bool ShownInRightCard(string? condition, string? flag, DateOnly? predicted, SparePartVisibility? choice) =>
-        choice is null ? condition is not null : choice.Shown || UntickEnded(condition, flag, predicted, choice) is not null;
+        choice is null ? condition is not null || predicted is not null : choice.Shown || UntickEnded(condition, flag, predicted, choice) is not null;
 
     /// <summary>Why an untick no longer applies (firstRecord, flagged, newPrediction), or null while it holds.</summary>
     private static string? UntickEnded(string? condition, string? flag, DateOnly? predicted, SparePartVisibility choice) =>
@@ -102,12 +117,8 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
             var r = rows.GetValueOrDefault(p.Id);
             var st = p.SparePartTypeId is { } t ? spareTypes.GetValueOrDefault(t) : null;
             var life = InstallationEngine.EffectiveLife(p, st);
-            var originalFittedOn = r?.Condition == "original" && r.CurrentInstallationId == null && p.ComponentWorkbookReplacedOn == null
-                ? p.ComponentWorkbookFittedOn : null;
-            var (predicted, why) = Predict(r?.Condition, r?.ReplacedOn, originalFittedOn ?? e.CommissionedOn, life);
-            if ((originalFittedOn.HasValue || r?.Condition == "replaced" && r.ReplacedOn == p.ComponentWorkbookReplacedOn)
-                && p.ComponentWorkbookDueOn is { } approvedDue)
-                (predicted, why) = (approvedDue, null);
+            var fittedOn = r?.CorrectedItemOn ?? r?.ReplacedOn ?? WorkbookFittedOn(p, r);
+            var (predicted, why, predictionSource) = Schedule(p, r, e.CommissionedOn, life);
             var flag = Flag(predicted, today, dueSoon);
             var choice = choices.GetValueOrDefault(p.Id);
             var shown = ShownInRightCard(r?.Condition, flag, predicted, choice);
@@ -125,10 +136,11 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
                     quantity = p.ComponentSubAssemblyId is not null ? p.ComponentQuantity : p.NominalQuantity, specification = p.ComponentSpecification },
                 sparePartType = st is null ? null : new { id = st.Id, code = st.Code, name = st.Name },
                 condition = r?.Condition, brand = r?.Brand, modelOrPartNumber = r?.ModelOrPartNumber, serialNumber = r?.SerialNumber, itemDescription = r?.ItemDescription,
-                replacedOn = BusinessDate.Text(r?.ReplacedOn), fittedOn = BusinessDate.Text(r?.ReplacedOn ?? originalFittedOn), replacedPartial = r?.ReplacedPartial ?? false,
-                expectedLifeMonths = life, expectedLifeSource = life is null ? null : p.ComponentWorkbookRow is not null ? "workbook" : p.ComponentLifeMonths is not null || p.ExpectedLifeMonthsOverride is not null ? "position" : "type",
-                nextPredictedReplacement = BusinessDate.Text(predicted), predictionUnavailableReason = why, flag,
-                predictionNote = "Calendar estimate from expected life, not a condition assessment.",
+                replacedOn = BusinessDate.Text(r?.Condition == "replaced" ? fittedOn : null), fittedOn = BusinessDate.Text(fittedOn), replacedPartial = r?.ReplacedPartial ?? false,
+                expectedLifeMonths = life, expectedLifeSource = life is null ? null : p.ExpectedLifeMonthsOverride is not null && p.ComponentWorkbookRow is not null ? "override"
+                    : p.ComponentWorkbookRow is not null ? "workbook" : p.ComponentLifeMonths is not null || p.ExpectedLifeMonthsOverride is not null ? "position" : "type",
+                nextPredictedReplacement = BusinessDate.Text(predicted), predictionUnavailableReason = why, predictionSource, flag,
+                predictionNote = predictionSource == "manual" ? "Next replacement set manually" : predictionSource == "workbook" ? "Next replacement from workbook" : "Calendar estimate from expected life, not a condition assessment.",
                 remarks = r?.Remarks, currentInstallationId = r?.CurrentInstallationId, revision = r?.Revision ?? 0, lastSource = r?.LastSource,
                 updatedUtc = r?.UpdatedUtc, updatedBy = r?.UpdatedByProfileId is { } by ? new { profileId = by, displayName = names.GetValueOrDefault(by, "Unknown profile") } : null,
                 version = r is null ? null : Versions.Token(r.RowVersion),
@@ -245,22 +257,21 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
                          join v in db.SparePartVisibility on x.p.Id equals v.PartPositionId into choices
                          from v in choices.DefaultIfEmpty()
                          where string.IsNullOrEmpty(condition) || c!.Condition == condition
-                         let life = x.p.ComponentLifeMonths ?? (x.p.ComponentWorkbookRow != null ? null
-                             : x.p.ExpectedLifeMonthsOverride ?? (decimal?)t!.DefaultExpectedLifeMonths)
+                         let life = (decimal?)x.p.ExpectedLifeMonthsOverride ?? x.p.ComponentLifeMonths ?? (x.p.ComponentWorkbookRow != null ? null : t!.DefaultExpectedLifeMonths)
                          let originalFittedOn = c!.Condition == "original" && c.CurrentInstallationId == null && x.p.ComponentWorkbookReplacedOn == null
                              ? x.p.ComponentWorkbookFittedOn : null
-                         let baseDate = c.Condition == "replaced" ? c.ReplacedOn : originalFittedOn ?? x.CommissionedOn
-                         let predicted = (originalFittedOn != null || c.Condition == "replaced" && c.ReplacedOn == x.p.ComponentWorkbookReplacedOn)
+                         let baseDate = c.CorrectedItemOn ?? (c.Condition == "replaced" ? c.ReplacedOn : originalFittedOn ?? x.CommissionedOn)
+                         let predicted = c.ManualNextReplacementOn ?? (x.p.ExpectedLifeMonthsOverride == null && c.CurrentInstallationId == null && c.CorrectedItemOn == null
+                             && (originalFittedOn != null || c.Condition == "replaced" && c.ReplacedOn == x.p.ComponentWorkbookReplacedOn)
                              && x.p.ComponentWorkbookDueOn != null
                              ? x.p.ComponentWorkbookDueOn
-                             : baseDate == null || life == null ? null
+                             : c.Condition == null || baseDate == null || life == null ? null
                              : life % 1 == 0 ? baseDate.Value.AddMonths((int)life.Value)
-                             : baseDate.Value.AddDays((int)Math.Round(life.Value * DaysPerMonth))
-                         let category = c.Condition == null ? "notRecorded" : predicted < today ? "overdue"
-                             : predicted <= dueSoonThrough ? "dueSoon" : "ok"
+                             : baseDate.Value.AddDays((int)Math.Round(life.Value * DaysPerMonth)))
+                         let category = predicted < today ? "overdue" : predicted <= dueSoonThrough ? "dueSoon" : c.Condition == null ? "notRecorded" : "ok"
                          // Keep this in step with ShownInRightCard (U2-C50, D-472, review M1).
-                         let flagged = c.Condition != null && predicted <= dueSoonThrough
-                         let shown = v == null ? c.Condition != null
+                         let flagged = predicted <= dueSoonThrough
+                         let shown = v == null ? c.Condition != null || predicted != null
                              : v.Shown || v.HiddenWhileNotRecorded && c.Condition != null || flagged && !v.HiddenWhileFlagged
                                || !(v.HiddenDueOn == predicted || v.HiddenDueOn == null && predicted == null)
                          select new { x.p, x.NormalizedCode, category, shown };
@@ -593,7 +604,37 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         return await Done(p.Id, ct);
     }
 
-    /// <summary>Amends attributes of the current installation (no event), audited with a reason.</summary>
+    public sealed record ReplacementScheduleChange(bool Extension, string Version, DateOnly? CurrentDate, decimal? CurrentLife, string Label);
+
+    public async Task<ReplacementScheduleChange> InspectScheduleChangeAsync(Guid equipmentId, Guid positionId, ChangeNextReplacement body, CancellationToken ct)
+    {
+        var (part, asset) = await PositionAsync(equipmentId, positionId, true, ct);
+        var row = await db.SparePartConditions.AsNoTracking().SingleOrDefaultAsync(item => item.PartPositionId == positionId, ct);
+        var life = await LifeAsync(part, ct);
+        var (predicted, _, _) = Schedule(part, row, asset.CommissionedOn, life);
+        var date = BusinessDate.Optional(body.NextReplacementOn, "nextReplacementOn");
+        if (date.HasValue == body.ExpectedLifeMonths.HasValue)
+            throw EqProblemException.Validation("nextReplacementOn", "Enter either a next replacement date or an expected life, not both.");
+        if (body.ExpectedLifeMonths is < 1 or > 600)
+            throw EqProblemException.Validation("expectedLifeMonths", "Use 1 to 600 whole months.");
+        var extension = date is { } next ? predicted is null || next > predicted : life is null || body.ExpectedLifeMonths > life;
+        var version = $"{Versions.Token(part.RowVersion)}:{(row is null ? "none" : Versions.Token(row.RowVersion))}:{BusinessDate.Text(predicted)}:{life}";
+        return new(extension, version, predicted, life, $"{asset.Code} · {part.DisplayName}");
+    }
+
+    public async Task<CommandOutcome> ChangeScheduleAsync(ActorContext actor, Guid equipmentId, Guid positionId, ChangeNextReplacement body, CancellationToken ct)
+    {
+        var (part, _) = await PositionAsync(equipmentId, positionId, true, ct);
+        var now = clock.UtcNow;
+        var row = await CheckedRowAsync(part, body.Version, actor, now, ct);
+        var before = InstallationEngine.Snapshot(row, await LifeAsync(part, ct), WorkbookFittedOn(part, row));
+        if (body.ExpectedLifeMonths is { } life) part.ExpectedLifeMonthsOverride = life;
+        else row.ManualNextReplacementOn = BusinessDate.Optional(body.NextReplacementOn, "nextReplacementOn");
+        var reason = string.IsNullOrWhiteSpace(body.Reason) ? null : WorkText.Reason(body.Reason);
+        await engine.AppendHistoryAsync(row, part, "registerSchedule", before, actor, now, null, null, null, null, reason, ct);
+        return await Done(positionId, ct);
+    }
+
     public async Task<CommandOutcome> AmendAsync(ActorContext actor, Guid equipmentId, Guid positionId, AmendCurrent body, CancellationToken ct)
     {
         var (p, _) = await PositionAsync(equipmentId, positionId, true, ct);
@@ -601,20 +642,66 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         var row = await CheckedRowAsync(p, body.Version, actor, now, ct);
         var reason = WorkText.Reason(body.Reason);
         var open = await engine.OpenAsync(p.Id, ct);
-        var current = await engine.NewestAsync(open, ct) ?? throw EqProblemException.Unprocessable("validation_failed", "No current installation is recorded at this position.");
+        var current = await engine.NewestAsync(open, ct);
         var item = ReadItem(body.ItemDescription, body.Brand, body.ModelOrPartNumber, body.SerialNumber, null, itemRequired: false);
-        var before = InstallationEngine.Snapshot(row, await LifeAsync(p, ct));
-        var instBefore = new { current.ItemDescription, current.Manufacturer, current.ModelOrPartNumber, current.SerialNumber };
-        if (body.ItemDescription is not null) current.ItemDescription = item.Item.Length > 0 ? item.Item : throw EqProblemException.Validation("itemDescription", "Cannot be empty.");
-        if (body.Brand is not null) current.Manufacturer = item.Brand;
-        if (body.ModelOrPartNumber is not null) current.ModelOrPartNumber = item.Model;
-        if (body.SerialNumber is not null) current.SerialNumber = item.Serial;
-        AuditLog.Add(db, actor, now, "installation.amend", "Installation", current.Id.ToString(), p.EquipmentId, reason: reason, before: instBefore,
-            after: new { current.ItemDescription, current.Manufacturer, current.ModelOrPartNumber, current.SerialNumber });
-        await db.SaveChangesAsync(ct);
-        await engine.DeriveAsync(row, p, ct);
-        await engine.AppendHistoryAsync(row, p, "registerAmend", before, actor, now, null, null, null, null, reason, ct);
+        var workbookFittedOn = WorkbookFittedOn(p, row);
+        var before = InstallationEngine.Snapshot(row, await LifeAsync(p, ct), workbookFittedOn);
+        var currentEvent = current is null ? null : await db.InstallationEvents.SingleAsync(e => e.InstalledInstallationId == current.Id, ct);
+        if (body.CurrentItemOn is not null)
+        {
+            var date = BusinessDate.Work(body.CurrentItemOn, "currentItemOn", Today);
+            if (date != (row.CorrectedItemOn ?? row.ReplacedOn ?? workbookFittedOn))
+            {
+                var previousOn = await PreviousWorkbookReplacementAsync(p, row, currentEvent, ct);
+                if (currentEvent is not null)
+                {
+                    var previous = await db.InstallationEvents.Where(e => e.PartPositionId == p.Id && e.VoidedUtc == null && e.Sequence < currentEvent.Sequence
+                        && (e.Kind == EventKinds.Replacement || e.Kind == EventKinds.ConditionReplacement))
+                        .OrderByDescending(e => e.Sequence).FirstOrDefaultAsync(ct);
+                    if (previous is not null && (await engine.CorrectedDateAsync(previous.Id, ct) ?? previous.BusinessDate) is { } nativeDate
+                        && (previousOn is null || nativeDate > previousOn)) previousOn = nativeDate;
+                }
+                if (date < previousOn) throw EqProblemException.Validation("currentItemOn", "The date cannot be before the previous recorded replacement.");
+                row.CorrectedItemOn = date;
+                row.Condition ??= "original";
+            }
+        }
+        if (body.ItemDescription is not null) row.ItemDescription = item.Item.Length == 0 ? null : item.Item;
+        if (body.Brand is not null) row.Brand = item.Brand;
+        if (body.ModelOrPartNumber is not null) row.ModelOrPartNumber = item.Model;
+        if (body.SerialNumber is not null) row.SerialNumber = item.Serial;
+        if (current is not null)
+        {
+            var instBefore = new { current.ItemDescription, current.Manufacturer, current.ModelOrPartNumber, current.SerialNumber };
+            current.ItemDescription = row.ItemDescription ?? throw EqProblemException.Validation("itemDescription", "Cannot be empty.");
+            current.Manufacturer = row.Brand;
+            current.ModelOrPartNumber = row.ModelOrPartNumber;
+            current.SerialNumber = row.SerialNumber;
+            AuditLog.Add(db, actor, now, "installation.amend", "Installation", current.Id.ToString(), p.EquipmentId, reason: reason, before: instBefore,
+                after: new { current.ItemDescription, current.Manufacturer, current.ModelOrPartNumber, current.SerialNumber });
+        }
+        await engine.AppendHistoryAsync(row, p, "registerAmend", before, actor, now, null, null, currentEvent?.Id, null, reason, ct);
         return await Done(p.Id, ct);
+    }
+
+    private async Task<DateOnly?> PreviousWorkbookReplacementAsync(PartPosition part, SparePartCondition row, InstallationEvent? current, CancellationToken ct)
+    {
+        if (part.ComponentWorkbookRow is null) return null;
+        var currentDate = current?.BusinessDate ?? row.ReplacedOn;
+        if (currentDate is null) return null;
+        var entries = await db.SparePartConditionHistory.Where(h => h.PartPositionId == part.Id && (h.Source == "qcWorkbook" || h.Source == "rtgWorkbook"))
+            .Select(h => h.AfterJson).ToListAsync(ct);
+        var prior = current is not null && part.ComponentWorkbookReplacedOn <= currentDate
+            ? part.ComponentWorkbookReplacedOn : null;
+        foreach (var entry in entries)
+        {
+            if (entry is null) continue;
+            using var snapshot = JsonDocument.Parse(entry);
+            if (snapshot.RootElement.TryGetProperty("replacedOn", out var replaced) && replaced.ValueKind == JsonValueKind.String
+                && DateOnly.TryParseExact(replaced.GetString(), "yyyy-MM-dd", out var date)
+                && (date < currentDate || current is not null && date == currentDate) && (prior is null || date > prior)) prior = date;
+        }
+        return prior;
     }
 
     public async Task<CommandOutcome> RemarksAsync(ActorContext actor, Guid equipmentId, Guid positionId, EditRemarks body, CancellationToken ct)

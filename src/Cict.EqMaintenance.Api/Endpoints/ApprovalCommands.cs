@@ -35,6 +35,10 @@ internal sealed class ApprovalCommands(EqDbContext db, ApprovalWork approvals, J
                 new FacCaller(actor.ProfileId, resolution.Features, resolution.Roles, resolution.Overrides), facQuery, token);
         if (suppliedReason is not null && body is ChangeStatus changeStatus)
             apply = token => status.ChangeAsync(actor, target!.Value, changeStatus with { Reason = reason }, token);
+        if (suppliedReason is not null && body is AmendCurrent amend)
+            apply = token => spares.AmendAsync(actor, equipmentId!.Value, target!.Value, amend with { Reason = reason }, token);
+        if (suppliedReason is not null && body is ChangeNextReplacement schedule)
+            apply = token => spares.ChangeScheduleAsync(actor, equipmentId!.Value, target!.Value, schedule with { Reason = reason }, token);
         return await approvals.GateAsync(actor, change, requested, reason, apply, ct,
             body is CreateJob create ? ct => jobs.ValidateCreateAsync(create, ct) : null);
     }
@@ -52,7 +56,7 @@ internal sealed class ApprovalCommands(EqDbContext db, ApprovalWork approvals, J
             "fac.job.deactivate" => Has(EqFeatures.FacMasterListManage),
             "fac.undo" => Has(EqFeatures.FacWork),
             "fac.photo.remove" => Has(EqFeatures.FacWork) || Has(EqFeatures.FacWorkAdmin),
-            "job.create" or "job.edit" or "job.cancel" or "status.change" or "sparepart.amend" => Has(EqFeatures.EqWork),
+            "job.create" or "job.edit" or "job.cancel" or "status.change" or "sparepart.amend" or "sparepart.changeNextReplacement" => Has(EqFeatures.EqWork),
             _ => false,
         };
         if (!requester.IsActive || !stillAllowed)
@@ -89,7 +93,12 @@ internal sealed class ApprovalCommands(EqDbContext db, ApprovalWork approvals, J
                 case "sparepart.amend":
                     var amend = Read<AmendCurrent>();
                     await CheckAsync(amend);
-                    await spares.AmendAsync(requesterActor, equipment, target, amend, ct);
+                    await spares.AmendAsync(requesterActor, equipment, target, amend with { Reason = request.Reason }, ct);
+                    break;
+                case "sparepart.changeNextReplacement":
+                    var schedule = Read<ChangeNextReplacement>();
+                    await CheckAsync(schedule);
+                    await spares.ChangeScheduleAsync(requesterActor, equipment, target, schedule with { Reason = request.Reason }, ct);
                     break;
                 case "parameter.record":
                     var record = Read<RecordTechnicalValue>();
@@ -196,6 +205,12 @@ internal sealed class ApprovalCommands(EqDbContext db, ApprovalWork approvals, J
                 var equipmentVersion = operation == "status.change" ? asset.CurrentStatusChangeId?.ToString() : Versions.Token(asset.RowVersion);
                 return Eq($"equipment:{id}", equipmentVersion ?? "none", $"{equipmentLabel}: {asset.Code}", new { asset.CurrentStatus, asset.Lifecycle }, id);
 
+            case "sparepart.changeNextReplacement" when body is ChangeNextReplacement schedule:
+                await spares.LockAsync(id, ct);
+                var next = await spares.InspectScheduleChangeAsync(equipmentId!.Value, id, schedule, ct);
+                return next.Extension ? Eq($"position:{id}", next.Version, $"Extend next replacement: {next.Label}",
+                    schedule.ExpectedLifeMonths is null ? new { nextReplacementOn = BusinessDate.Text(next.CurrentDate) } : (object)new { expectedLifeMonths = next.CurrentLife }) : null;
+
             case "sparepart.amend":
             case "sparepart.voidLatest":
             case "sparepart.designation":
@@ -211,9 +226,11 @@ internal sealed class ApprovalCommands(EqDbContext db, ApprovalWork approvals, J
                     if (!(newLife > oldLife)) return null;
                     return Eq($"position:{id}", Versions.Token(position.RowVersion), "Extend spare-part expected life", new { expectedLifeMonths = oldLife });
                 }
-                var spareLabel = operation == "sparepart.amend" ? "Amend spare-part record" : "Void latest spare-part record";
+                var spareLabel = operation == "sparepart.amend" ? $"Edit current spare-part data: {position.DisplayName}" : "Void latest spare-part record";
                 return Eq($"position:{id}", condition is null ? "none" : Versions.Token(condition.RowVersion), spareLabel,
-                    condition is null ? null : new { condition.ReplacedOn, condition.Condition, condition.ItemDescription, condition.Brand, condition.ModelOrPartNumber, condition.SerialNumber });
+                    condition is null ? null : new { currentItemOn = condition.CorrectedItemOn ?? condition.ReplacedOn
+                        ?? (condition.Condition == "original" && condition.CurrentInstallationId is null ? position.ComponentWorkbookFittedOn : null),
+                        condition.Condition, condition.ItemDescription, condition.Brand, condition.ModelOrPartNumber, condition.SerialNumber });
 
             case "sparepart.type.edit" when body is EditSparePartType spareType:
                 var previous = await db.SparePartTypes.AsNoTracking().SingleOrDefaultAsync(item => item.Id == id, ct) ?? throw EqProblemException.NotFound();

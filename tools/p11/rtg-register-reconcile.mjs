@@ -5,8 +5,8 @@ import path from 'node:path';
 import { root, startEnv } from './harness.mjs';
 import { leaves } from './qc-register-reconcile.mjs';
 
-assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2pT[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''),
-  'Use isolated outputs and a task-owned EqU2pT LocalDB instance.');
+assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2(?:pT|xU)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''),
+  'Use isolated outputs and a task-owned RTG reconciliation LocalDB instance.');
 process.env.EQ_CHROME_LOCAL_ONLY = '1';
 const screenDir = process.argv[2];
 if (screenDir) fs.mkdirSync(screenDir, { recursive: true });
@@ -23,7 +23,7 @@ print(json.dumps({'parts': parts, 'history': history}, default=lambda date: date
 const readHistory = `
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-if ($env:EQ_RECONCILE_INSTANCE -notmatch '^EqU2pT[\\w.-]+$' -or $env:EQ_RECONCILE_DB -notmatch '^EqMaintenanceDisposable_P11U2t_[0-9]+$') { throw 'Not the task database' }
+if ($env:EQ_RECONCILE_INSTANCE -notmatch '^EqU2(?:pT|xU)[\\w.-]+$' -or $env:EQ_RECONCILE_DB -notmatch '^EqMaintenanceDisposable_P11U2t_[0-9]+$') { throw 'Not the task database' }
 $connection = [System.Data.SqlClient.SqlConnection]::new("Server=(localdb)\\$env:EQ_RECONCILE_INSTANCE;Database=$env:EQ_RECONCILE_DB;Integrated Security=true;TrustServerCertificate=true")
 try {
   $connection.Open()
@@ -141,7 +141,10 @@ try {
   const screen = async name => { if (screenDir) await browser.screenshot(path.join(screenDir, name + '.png')); };
   const route = `/eq${rtg}`;
   await signIn('eq', route);
-  assert(await waitFor("document.querySelector('.unified-qc')?.dataset.qcPhase === 'ready' && document.querySelectorAll('#current-state .sp-row').length === 164", 45000),
+  const current = await env.need('eq', 'GET', `${rtg}/current-state/spare-parts?scope=equipment`);
+  const shown = current.rows.filter(row => row.shownInRightCard).length;
+  assert(shown > 0);
+  assert(await waitFor(`document.querySelector('.unified-qc')?.dataset.qcPhase === 'ready' && document.querySelectorAll('#current-state .sp-row').length === ${shown}`, 45000),
     await browser.eval("location.pathname + ' | ' + document.querySelector('.equipment-model-slot')?.innerText.slice(0, 550)")
     + ' | ' + browser.errors().slice(-3).join(' | '));
   if (await browser.eval("document.querySelector('#equipment-mechanisms').hidden")) await click('[aria-controls="equipment-mechanisms"]');
@@ -172,7 +175,7 @@ try {
   assert(await waitFor("document.querySelectorAll('dialog[open] tbody tr').length === 46"));
   if (!screenDir || !fs.existsSync(path.join(screenDir, 'admin-preview-rtg-1440.png'))) await screen('admin-preview-rtg-1440');
   await browser.eval(`${button('Confirm import')}.click()`);
-  assert(await waitFor("[...document.querySelectorAll('[role=status]')].some(status => status.textContent.includes('RTG import unchanged'))"));
+  assert(await waitFor("[...document.querySelectorAll('[role=status]')].some(status => status.textContent.includes('RTG import unchanged'))", 90000));
   const repeatedHistory = await env.need('eq', 'GET', `${rtg}/positions/${tyre.id}/spare-part/history`);
   assert.deepEqual(repeatedHistory.history, body.history);
   const repeatedTree = await env.need('eq', 'GET', `${rtg}/hierarchy`);

@@ -1800,3 +1800,17 @@ Repair-U2v focused review (`docs/evidence/Repair-U2v/review-claude-20261202.md`)
 - **D-473 (U2-C51):** Pressed model-bar segments use dark ink with white text. A new part or workbook item selects **Selected only**; mechanism, group and area selection preserve the current mode. Manual overrides last until another part is selected; Reset returns to **Key parts**.
 - **D-474 (U2-C52):** QC/RTG **Key parts** and **Selection** allow mapped spare flags at hidden manifest anchors, respect isolation and do not count tags against the 30 ordinary labels. Tags still declutter and open hidden parts in Technical. Records without a visual anchor remain in the records UI.
 - **D-475 (U2-C53):** QC draft revision 21 (scene version 2) adds one estimated Overall-only SAGT-side CICT decal. No prior node or position key changed. New demo QC bindings use v2; active v1 bindings and their history stay valid. No migration. [Evidence](evidence/Repair-U2w/REPORT.md).
+
+### 2026-12-03 Repair-U2x
+
+- **D-476 (U2-C54):** Change next replacement sets a fixed date for the current item or a persistent expected-life override per position, including workbook parts. Extensions require a reason and follow D-387; earlier dates and shorter life apply immediately. A replacement clears the fixed date, not the life override. All due flags and D-472 right-card visibility use the effective prediction.
+- **D-477 (U2-C55):** Edit current data follows D-387 for description, brand, model/part number, serial and fitted/replaced date, including workbook rows without an installation. Dates cannot be future or before the previous recorded replacement. Amendments preserve prior values and recalculate life-based predictions; remarks remain immediate. [Evidence](evidence/Repair-U2x/REPORT.md).
+
+### 2026-12-03 U2-C56 (Lane A)
+
+User: "if its ready for OPS no need to show reason.. only show in isolated EQ.."
+- **D-478 (U2-C56):** The equipment header line "Reason: ..." and the Fleet card tooltip (also TV) show the status reason only while the equipment is Isolated. A Ready for OPS reason stays recorded in the status history. Jobs > Status board and Admin equipment detail are unchanged (not named by the user; question raised). Test: `src/eq-web/src/fleet/readViews.test.tsx`.
+
+Focused review Part 1 (Claude `eq-review-opus-high`, Repair-U2w db70121 + U2-C56): **PASS**, four Low record/test gaps (records added here, test added).
+
+Focused review Part 2 (same reviewer, Repair-U2x): **PASS**; .NET 438/439 (1 opt-in skip), web 52/52. Seven Low findings (L1 Record Original clears an approved fixed date; L2 migration Down data guard; L3 dialog/inbox web tests; L4 life path judged by value not resulting date; L5 right-card life star; L6 corrected date masks a later job correction; L7 fixed-date lower bound) go to Repair-U2x2.

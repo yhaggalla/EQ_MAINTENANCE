@@ -3932,6 +3932,9 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(16)");
 
+                    b.Property<DateOnly?>("CorrectedItemOn")
+                        .HasColumnType("date");
+
                     b.Property<Guid?>("CurrentInstallationId")
                         .HasColumnType("uniqueidentifier");
 
@@ -3953,6 +3956,9 @@ namespace Cict.EqMaintenance.Infrastructure.Persistence.Migrations
                         .HasMaxLength(24)
                         .IsUnicode(false)
                         .HasColumnType("varchar(24)");
+
+                    b.Property<DateOnly?>("ManualNextReplacementOn")
+                        .HasColumnType("date");
 
                     b.Property<string>("ModelOrPartNumber")
                         .HasMaxLength(200)
