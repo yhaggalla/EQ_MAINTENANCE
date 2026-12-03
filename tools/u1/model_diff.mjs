@@ -1,11 +1,12 @@
 // U1 repair: report the node changes between the committed P03 manifest (git HEAD) and the regenerated draft v1 rev 2.
 // Orphaned keys (removed) would need Admin repair before any binding could be activated; none is expected.
-// Usage: node tools/u1/model_diff.mjs [--base HEAD] [--manifest FILE] [--out FILE] -> docs/evidence/U1/repair/model-revision-diff.json by default
+// Usage: node tools/u1/model_diff.mjs [--base HEAD] [--base-file FILE] [--manifest FILE] [--out FILE] -> docs/evidence/U1/repair/model-revision-diff.json by default
 // (U1 round 2 added --out; the round-2 report compares the committed revision 2 with revision 3)
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 const base = process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : 'HEAD';
-const file = 'artifacts/models/cict-j526a-sts-scene/1/manifest.json';
+// U2-C61: --base-file compares another committed manifest (for example scene/2) with the revised one.
+const file = process.argv.includes('--base-file') ? process.argv[process.argv.indexOf('--base-file') + 1] : 'artifacts/models/cict-j526a-sts-scene/1/manifest.json';
 const oldM = JSON.parse(execFileSync('git', ['show', `${base}:${file}`], { encoding: 'utf8', maxBuffer: 64 << 20 }));
 const revisedFile = process.argv.includes('--manifest') ? process.argv[process.argv.indexOf('--manifest') + 1] : file;
 const newM = JSON.parse(fs.readFileSync(revisedFile, 'utf8'));

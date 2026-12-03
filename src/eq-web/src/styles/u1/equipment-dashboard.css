@@ -241,6 +241,8 @@ body:has(.equipment-page) { background: var(--pa-page); }
 /* U2-C32: name tags on overdue / due-soon parts, border and status chip in the model tint colours (the selection label stays blue). */
 .equipment-page .qc-label.spare-overdue { border: 2px solid #F4A3A8; background: #fff; font-weight: 600; }
 .equipment-page .qc-label.spare-dueSoon { border: 2px solid #F6D27A; background: #fff; font-weight: 600; }
+/* U2-C60 (D-511): without the former "Technical" word the dashed border marks a flagged part hidden in the current mode. */
+.equipment-page .qc-label.hidden-in-mode.spare-overdue, .equipment-page .qc-label.hidden-in-mode.spare-dueSoon { border-style: dashed; }
 .qc-label .qc-flag { margin-left: 5px; padding: 0 4px; border-radius: 3px; font-size: 10px; font-weight: 700; }
 .qc-label.spare-overdue .qc-flag { background: #F4A3A8; color: #6b1018; }
 .qc-label.spare-dueSoon .qc-flag { background: #F6D27A; color: #5a3d00; }

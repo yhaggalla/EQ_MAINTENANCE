@@ -1,0 +1,36 @@
+PASS: QC01: 341 workbook = tree = Current = Jobs = search; 29 dated workbook rows verified.
+PASS: QC02: 341 workbook = tree = Current = Jobs = search; 26 dated workbook rows verified.
+PASS: QC03: 341 workbook = tree = Current = Jobs = search; 34 dated workbook rows verified.
+PASS: QC04: 341 workbook = tree = Current = Jobs = search; 30 dated workbook rows verified.
+PASS: QC05: 341 workbook = tree = Current = Jobs = search; 29 dated workbook rows verified.
+PASS: QC06: 341 workbook = tree = Current = Jobs = search; 25 dated workbook rows verified.
+PASS: QC07: 341 workbook = tree = Current = Jobs = search; 31 dated workbook rows verified.
+PASS: QC08: 341 workbook = tree = Current = Jobs = search; 42 dated workbook rows verified.
+PASS: QC09: 341 workbook = tree = Current = Jobs = search; 27 dated workbook rows verified.
+PASS: QC10: 341 workbook = tree = Current = Jobs = search; 22 dated workbook rows verified.
+PASS: QC11: 341 workbook = tree = Current = Jobs = search; 33 dated workbook rows verified.
+PASS: QC12: 341 workbook = tree = Current = Jobs = search; 21 dated workbook rows verified.
+PASS: QC13: 341 workbook = tree = Current = Jobs = search; 21 dated workbook rows verified.
+PASS: QC14: 341 workbook = tree = Current = Jobs = search; 19 dated workbook rows verified.
+PASS: 4,774 rows across 14 QCs, 5302 workbook history events (4,769 Original, 533 Replacement), 389 dated rows, 3 retained current job installations (5306 total history entries).
+PASS: U2aa 34 hidden-part labels in Overall without "Technical" (dashed; example "Trolley Wheel Bearing 04Overdue"), click opens Technical; QC01 on scene version 3.
+PASS: Jobs Add spare hierarchy selections and Admin preview/confirm for 14 registered cranes.
+picked 1440 {"column":{"left":237,"right":1048,"top":160.9375,"bottom":960,"width":811,"height":799.0625,"client":811,"scroll":811,"inline":""},"viewer":{"left":237,"right":1048,"top":160.9375,"bottom":960,"width":811,"height":799.0625,"client":809,"scroll":809,"inline":""},"stage":{"left":238,"right":1047,"top":218.9375,"bottom":825.15625,"width":809,"height":606.21875,"client":809,"scroll":809,"inline":""},"canvas":{"left":238,"right":1047,"top":218.9375,"bottom":825.15625,"width":809,"height":606.21875,"client":809,"scroll":809,"inline":""},"details":{"left":1062,"right":1422,"top":160.9375,"bottom":960,"width":360,"height":799.0625,"client":358,"scroll":358,"inline":""},"width":1440,"height":960}
+reset 1440 {"column":{"left":237,"right":1048,"top":133.59375,"bottom":960,"width":811,"height":826.40625,"client":811,"scroll":811,"inline":""},"viewer":{"left":237,"right":1048,"top":133.59375,"bottom":960,"width":811,"height":826.40625,"client":809,"scroll":809,"inline":""},"stage":{"left":238,"right":1047,"top":191.59375,"bottom":859.5625,"width":809,"height":667.96875,"client":809,"scroll":809,"inline":""},"canvas":{"left":238,"right":1047,"top":191.59375,"bottom":859.5625,"width":809,"height":667.96875,"client":809,"scroll":809,"inline":""},"details":{"left":1062,"right":1422,"top":133.59375,"bottom":960,"width":360,"height":826.40625,"client":358,"scroll":358,"inline":""},"width":1440,"height":960}
+picked 390 {"column":{"left":12,"right":378,"top":504.453125,"bottom":1234.890625,"width":366,"height":730.4375,"client":366,"scroll":366,"inline":""},"viewer":{"left":12,"right":378,"top":504.453125,"bottom":1234.890625,"width":366,"height":730.4375,"client":364,"scroll":364,"inline":""},"stage":{"left":13,"right":377,"top":628.453125,"bottom":988.453125,"width":364,"height":360,"client":364,"scroll":364,"inline":""},"canvas":{"left":13,"right":377,"top":628.453125,"bottom":988.453125,"width":364,"height":360,"client":364,"scroll":364,"inline":""},"details":{"left":408.3296813964844,"right":774.9234619140625,"top":0,"bottom":960,"width":366.5937805175781,"height":960,"client":367,"scroll":367,"inline":""},"width":390,"height":960}
+reset 390 {"column":{"left":12,"right":378,"top":452.359375,"bottom":1129.359375,"width":366,"height":677,"client":366,"scroll":366,"inline":""},"viewer":{"left":12,"right":378,"top":452.359375,"bottom":1129.359375,"width":366,"height":677,"client":364,"scroll":364,"inline":""},"stage":{"left":13,"right":377,"top":576.359375,"bottom":936.359375,"width":364,"height":360,"client":364,"scroll":364,"inline":""},"canvas":{"left":13,"right":377,"top":576.359375,"bottom":936.359375,"width":364,"height":360,"client":364,"scroll":364,"inline":""},"details":{"left":408.3296813964844,"right":774.9234619140625,"top":0,"bottom":960,"width":366.5937805175781,"height":960,"client":367,"scroll":367,"inline":""},"width":390,"height":960}
+PASS: viewer fits after tree pick and Reset; Technical wraps at both widths.
+PASS: RTG01 has the QC layout (no Records summary); model and Details reach the 1440×960 viewport bottom.
+PASS: RTG01 spare colours match bound rows; 1 Overall, 1 Technical.
+PASS: ES01 has the QC layout (no Records summary); model and Details reach the 1440×960 viewport bottom.
+PASS: QC01 spare colours match bound rows; 40 Overall, 84 Technical.
+PASS: count chips, order, selected marking, motion=off and reduced motion.
+PASS: QC01 blue selection takes precedence, then the coral tint returns.
+history open {"column":{"left":68,"right":1048,"top":160.9375,"bottom":960,"width":980,"height":799.0625,"client":980,"scroll":980,"inline":""},"viewer":{"left":68,"right":1048,"top":160.9375,"bottom":690,"width":980,"height":529.0625,"client":978,"scroll":978,"inline":""},"stage":{"left":69,"right":1047,"top":218.9375,"bottom":536.125,"width":978,"height":317.1875,"client":978,"scroll":978,"inline":""},"canvas":{"left":69,"right":1047,"top":218.9375,"bottom":536.125,"width":978,"height":317.1875,"client":978,"scroll":978,"inline":""},"details":{"left":1062,"right":1422,"top":160.9375,"bottom":960,"width":360,"height":799.0625,"client":358,"scroll":358,"inline":""},"width":1440,"height":960}
+history closed {"column":{"left":68,"right":1048,"top":160.9375,"bottom":960,"width":980,"height":799.0625,"client":980,"scroll":980,"inline":""},"viewer":{"left":68,"right":1048,"top":160.9375,"bottom":960,"width":980,"height":799.0625,"client":978,"scroll":978,"inline":""},"stage":{"left":69,"right":1047,"top":218.9375,"bottom":806.125,"width":978,"height":587.1875,"client":978,"scroll":978,"inline":""},"canvas":{"left":69,"right":1047,"top":218.9375,"bottom":806.125,"width":978,"height":587.1875,"client":978,"scroll":978,"inline":""},"details":{"left":1062,"right":1422,"top":160.9375,"bottom":960,"width":360,"height":799.0625,"client":358,"scroll":358,"inline":""},"width":1440,"height":960}
+PASS: Jobs flag filter choices, counts and stable order.
+PASS: Jobs right-card tick, Hidden tag and filter; the right card list follows it.
+PASS: all-equipment overdue view/export: 3 equipment groups.
+PASS: shared history table, desktop shrink and canvas restore, panel follows or closes, phone/tablet stacking and focus return, Jobs part plain text, and model information Admin-only.
+Cleanup: {"dropped":true,"storageRemoved":true}
+exit=0

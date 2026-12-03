@@ -1,0 +1,74 @@
+{
+  "base": "HEAD",
+  "baseAsset": {
+    "sha256": "d92cedf0ae24eb4cada3f7c08b1b1c3eb676593a10fce2c1daafa9fe1230a181",
+    "bytes": 4197140,
+    "nodes": 423
+  },
+  "revised": {
+    "revision": 22,
+    "sha256": "f2dbba90fe1d6eb4b6efdbd78d6a5617008afdbdccc33d074ebae83e35d7911d",
+    "bytes": 4197124,
+    "nodes": 423
+  },
+  "summary": {
+    "added": 0,
+    "removed": 0,
+    "changed": 11,
+    "identityChanges": 0
+  },
+  "note": "Keys, kinds, classification and instancing of existing nodes are unchanged unless listed; bounds changes are geometry corrections.",
+  "added": [],
+  "removed": [],
+  "changed": [
+    {
+      "key": "trolley.catenary.landside",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.7",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.8",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.4",
+      "boundsChanged": true
+    }
+  ],
+  "decals": {
+    "added": [],
+    "removed": [],
+    "changed": []
+  }
+}

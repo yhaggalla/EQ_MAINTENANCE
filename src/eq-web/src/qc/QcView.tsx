@@ -350,7 +350,7 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
             <li><span className="swatch swatch-paint" aria-hidden="true" /> Red: normal CICT crane paint. It is not a status; the status badge in the equipment header shows Ready for OPS or Isolated.</li>
             <li><span className="swatch swatch-sel" aria-hidden="true" /> Blue tint and outline: current selection. Purple outline: a selected area.</li>
             <li><span className="swatch swatch-work" aria-hidden="true" /> Purple number (Open work): open special jobs recorded for that position or mechanism now. It is not a health score and not history.</li>
-            <li>Approx. / Est.: approximate location or estimated, simplified geometry. Technical: inside the crane, opens in Technical mode.</li>
+            <li>Approx. / Est.: approximate location or estimated, simplified geometry. Dashed label border: inside the crane, opens in Technical mode.</li>
           </ul>
           <p className="small">Model {b.modelCode} version {b.version}{b.revision ? ` (manifest revision ${b.revision})` : ''}: drawing-derived visual maintenance reference, not an engineering survey or live equipment state. Bound to {equipment.code}'s own positions ({b.entries.length} node bindings{b.noVisualPositionIds.length ? `, ${b.noVisualPositionIds.length} without visual` : ''}).</p>
           {b.issues.newerVersion ? <p className="small" role="note">A newer model version ({b.issues.newerVersion.version}) is registered. This equipment keeps version {b.version} until Admin validates and activates a binding; history is never moved by mesh order or name.</p> : null}

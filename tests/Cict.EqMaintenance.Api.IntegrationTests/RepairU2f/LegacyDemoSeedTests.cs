@@ -99,7 +99,9 @@ public sealed class LegacyDemoSeedTests
             {
                 using var report = JsonDocument.Parse(row.ValidationReportJson);
                 var qc = row.EquipmentCode.StartsWith("QC", StringComparison.Ordinal);
-                Assert.Equal(qc && row.EquipmentCode is not ("QC01" or "QC02") ? 2 : 1, row.Version);
+                // Repair-U2aa (D-513): new demo QC bindings use scene version 3; a QC already bound to version 1 (QC01) or
+                // version 2 (QC02) keeps its active binding and history.
+                Assert.Equal(!qc ? 1 : row.EquipmentCode switch { "QC01" => 1, "QC02" => 2, _ => 3 }, row.Version);
                 Assert.Equal(qc ? 388 : 291, report.RootElement.GetProperty("exactKeyProposals").GetInt32());
                 Assert.Equal(qc ? 19 : 9, report.RootElement.GetProperty("hotspots").GetInt32());
                 Assert.Equal(0, report.RootElement.GetProperty("unboundPositionNodes").GetInt32());
@@ -441,6 +443,12 @@ public sealed class LegacyDemoSeedTests
         await fleet.ReplaceApplicabilityAsync(Actor, model.Id, new ReplaceApplicability(Versions.Token(model.RowVersion), entries), default);
         await fleet.ConfirmTemplatesAsync(Actor, model.Id, new ConfirmTemplates(drafts.Select(row => row.Id).ToList()), default);
         await fleet.SetModelStatusAsync(Actor, model.Id, ModelStatuses.Active, new VersionReason(Versions.Token(model.RowVersion), "Legacy verified model"), default);
+        // Repair-U2aa: QC02 is prebound to the earlier scene version 2 (same keys as version 1) to prove that the demo seed keeps it.
+        const string versionTwo = "artifacts/models/cict-j526a-sts-scene/2";
+        var registeredTwo = await new SceneRegistrar(db, Clock).RegisterAsync(P06Database.Ref(versionTwo), versionTwo, "legacy-test", default);
+        Assert.Equal(SceneVersionStatuses.Validated, registeredTwo.Status);
+        var versionTwoId = await (from v in db.SceneModelVersions join m in db.SceneModels on v.SceneModelId equals m.Id
+                                  where m.Code == "cict-j526a-sts-scene" && v.Version == 2 select v.Id).SingleAsync();
 
         var types = await db.EquipmentTypes.ToDictionaryAsync(row => row.Code);
         var legacy = new Dictionary<string, Guid>();
@@ -463,7 +471,7 @@ public sealed class LegacyDemoSeedTests
             var missingSubs = await db.SubMechanismDefinitions.Where(sub => hotspotCodes.Contains(sub.Code) && !currentSubs.Contains(sub.Id)).Select(sub => sub.Id).ToListAsync();
             foreach (var subId in missingSubs) await fleet.AddMechanismInstanceAsync(Actor, row.Id, new AddMechanismInstance(subId, "Legacy scene marker"), default);
             var bindings = new SceneBindingAdmin(db, Clock);
-            var outcome = await bindings.ValidateAsync(Actor, row.Id, new ValidateBinding(version.Id, [], []), default);
+            var outcome = await bindings.ValidateAsync(Actor, row.Id, new ValidateBinding(code == "QC02" ? versionTwoId : version.Id, [], []), default);
             var binding = JsonSerializer.SerializeToElement(outcome.Body, JsonOptions);
             await bindings.ActivateAsync(Actor, row.Id, new ActivateBinding(binding.GetProperty("bindingId").GetGuid(), binding.GetProperty("version").GetString()), default);
         }

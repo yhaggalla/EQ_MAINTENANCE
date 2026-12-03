@@ -1,0 +1,78 @@
+# Rear catenary trolley clearance and clash checks (Repair-U2aa, 2026-12-03T21:44:22Z)
+## scene/2: rear catenary set clash report, x -3..9 (eps -0.01)
+trolley.catenary-rope.set.main x structure.portal.waterside.upper-beam                          x -2.65 .. -1.35  n 1322
+subject boxes 37872 other boxes 272553
+## scene/2: geometry near the rear catenary trolley (x -3..8, y 51.9..56, |z| <= 5; rails/hinge/girder omitted)
+access.stair.a-frame                                                   x -2.680 -2.680  y 55.987 55.987  z 4.780 4.780  n 6
+structure.portal.waterside.upper-beam                                  x -2.400 -1.600  y 52.300 52.300  z -3.550 3.550  n 24
+access.platform.portal-top                                             x 0.125 0.175  y 54.100 55.225  z -4.670 4.670  n 528
+access.walkway.girder-boom                                             x 0.126 6.030  y 52.200 55.117  z -4.605 4.605  n 2016
+boom.main.girder                                                       x 0.300 0.945  y 52.300 53.048  z -3.740 3.740  n 60
+trolley.catenary.landside                                              x 0.525 2.075  y 52.420 53.589  z -3.320 3.320  n 1680
+trolley.catenary-rear.wheel.1 [trolley.catenary-wheels.instanced]      x 0.617 0.933  y 52.420 52.740  z -3.300 -3.000  n 164
+trolley.catenary-rear.wheel.4 [trolley.catenary-wheels.instanced]      x 0.617 0.933  y 52.420 52.740  z 3.000 3.300  n 164
+trolley.catenary-rear.bearing.1 [reference.trolley-runway.instanced]   x 0.685 0.865  y 52.490 52.670  z -3.305 -3.235  n 76
+trolley.catenary-rear.bearing.4 [reference.trolley-runway.instanced]   x 0.685 0.865  y 52.490 52.670  z 3.235 3.305  n 76
+boom.collision.switches.1 [reference.boom.instanced]                   x 0.850 0.950  y 52.670 52.790  z -3.795 -3.695  n 76
+boom.collision.switches.2 [reference.boom.instanced]                   x 0.850 0.950  y 52.670 52.790  z 3.695 3.795  n 76
+reeving.catenary-sheave.7 [reeving.catenary-trolley-sheaves.instanced] x 1.042 1.558  y 52.720 53.236  z -1.564 -1.436  n 188
+reeving.catenary-sheave.8 [reeving.catenary-trolley-sheaves.instanced] x 1.042 1.558  y 52.720 53.236  z 1.436 1.564  n 188
+trolley.catenary-rope.set.main                                         x 1.297 1.623  y 52.655 53.301  z -1.535 1.535  n 1200
+trolley.catenary-rear.wheel.2 [trolley.catenary-wheels.instanced]      x 1.667 1.983  y 52.420 52.740  z -3.300 -3.000  n 164
+trolley.catenary-rear.wheel.3 [trolley.catenary-wheels.instanced]      x 1.667 1.983  y 52.420 52.740  z 3.000 3.300  n 164
+trolley.catenary-rear.bearing.2 [reference.trolley-runway.instanced]   x 1.735 1.915  y 52.490 52.670  z -3.305 -3.235  n 76
+trolley.catenary-rear.bearing.3 [reference.trolley-runway.instanced]   x 1.735 1.915  y 52.490 52.670  z 3.235 3.305  n 76
+## scene/2: walkway crossing stair extent seaside of the hinge (x 1.5..2.5)
+access.walkway.girder-boom                                             x 1.644 2.274  y 52.372 53.410  z -4.605 4.605  n 624
+## scene/3: rear catenary set clash report, x -3..9 (eps -0.01)
+trolley.catenary-rope.set.main x structure.portal.waterside.upper-beam                          x -2.65 .. -1.35  n 1616
+subject boxes 25896 other boxes 272553
+## scene/3: geometry near the rear catenary trolley (x -3..8, y 51.9..56, |z| <= 5; rails/hinge/girder omitted)
+access.stair.a-frame                                                   x -2.680 -2.680  y 55.987 55.987  z 4.780 4.780  n 6
+structure.portal.waterside.upper-beam                                  x -2.400 -1.600  y 52.300 52.300  z -3.550 3.550  n 24
+access.platform.portal-top                                             x 0.125 0.175  y 54.100 55.225  z -4.670 4.670  n 528
+access.walkway.girder-boom                                             x 0.126 6.030  y 52.200 55.117  z -4.605 4.605  n 2016
+boom.main.girder                                                       x 0.300 0.945  y 52.300 53.048  z -3.740 3.740  n 60
+boom.collision.switches.1 [reference.boom.instanced]                   x 0.850 0.950  y 52.670 52.790  z -3.795 -3.695  n 76
+boom.collision.switches.2 [reference.boom.instanced]                   x 0.850 0.950  y 52.670 52.790  z 3.695 3.795  n 76
+trolley.catenary.landside                                              x 3.725 5.275  y 52.420 53.589  z -3.320 3.320  n 1680
+trolley.catenary-rear.wheel.1 [trolley.catenary-wheels.instanced]      x 3.817 4.133  y 52.420 52.740  z -3.300 -3.000  n 164
+trolley.catenary-rear.wheel.4 [trolley.catenary-wheels.instanced]      x 3.817 4.133  y 52.420 52.740  z 3.000 3.300  n 164
+trolley.catenary-rear.bearing.1 [reference.trolley-runway.instanced]   x 3.885 4.065  y 52.490 52.670  z -3.305 -3.235  n 76
+trolley.catenary-rear.bearing.4 [reference.trolley-runway.instanced]   x 3.885 4.065  y 52.490 52.670  z 3.235 3.305  n 76
+reeving.catenary-sheave.7 [reeving.catenary-trolley-sheaves.instanced] x 4.242 4.758  y 52.720 53.236  z -1.564 -1.436  n 188
+reeving.catenary-sheave.8 [reeving.catenary-trolley-sheaves.instanced] x 4.242 4.758  y 52.720 53.236  z 1.436 1.564  n 188
+trolley.catenary-rope.set.main                                         x 4.497 4.823  y 52.655 53.301  z -1.535 1.535  n 1200
+trolley.catenary-rear.wheel.2 [trolley.catenary-wheels.instanced]      x 4.867 5.183  y 52.420 52.740  z -3.300 -3.000  n 164
+trolley.catenary-rear.wheel.3 [trolley.catenary-wheels.instanced]      x 4.867 5.183  y 52.420 52.740  z 3.000 3.300  n 164
+trolley.catenary-rear.bearing.2 [reference.trolley-runway.instanced]   x 4.935 5.115  y 52.490 52.670  z -3.305 -3.235  n 76
+trolley.catenary-rear.bearing.3 [reference.trolley-runway.instanced]   x 4.935 5.115  y 52.490 52.670  z 3.235 3.305  n 76
+## scene/3: walkway crossing stair extent seaside of the hinge (x 1.5..2.5)
+access.walkway.girder-boom                                             x 1.644 2.274  y 52.372 53.410  z -4.605 4.605  n 624
+## pre-existing: other girder ropes / rails vs the waterside upper beam box (scene/3, x -3..-1)
+hoist.rope.set.main x structure.portal.waterside.upper-beam                                     x -2.65 .. -1.35  n 2832
+trolley.rail.long-rail x structure.portal.waterside.upper-beam                                  x -2.65 .. -2.67  n 113
+trolley.rail.long-rail.right x structure.portal.waterside.upper-beam                            x -2.65 .. -2.67  n 113
+trolley.rope.set.main x structure.portal.waterside.upper-beam                                   x -2.65 .. -1.35  n 2896
+subject boxes 28448 other boxes 22899
+## mesh diff scene/2 -> scene/3
+{
+ "nodesA": 456,
+ "nodesB": 456,
+ "changed": [
+  "trolley.catenary.landside",
+  "instance trolley.catenary-rear.wheel.1",
+  "instance trolley.catenary-rear.wheel.2",
+  "instance trolley.catenary-rear.wheel.3",
+  "instance trolley.catenary-rear.wheel.4",
+  "instance reeving.catenary-sheave.7",
+  "instance reeving.catenary-sheave.8",
+  "instance trolley.catenary-rear.bearing.1",
+  "instance trolley.catenary-rear.bearing.2",
+  "instance trolley.catenary-rear.bearing.3",
+  "instance trolley.catenary-rear.bearing.4",
+  "trolley.catenary-rope.set.main"
+ ],
+ "added": [],
+ "removed": []
+}

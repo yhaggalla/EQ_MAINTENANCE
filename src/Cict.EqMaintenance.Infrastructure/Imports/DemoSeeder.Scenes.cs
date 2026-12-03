@@ -11,13 +11,15 @@ namespace Cict.EqMaintenance.Infrastructure.Imports;
 public sealed partial class DemoSeeder
 {
     private const string QcDemoSceneCode = "cict-j526a-sts-scene";
-    private const int QcDemoSceneVersion = 2;
+    // D-475 / D-513: new demo QC bindings use the newest QC scene version; equipment already bound to an earlier version keeps it.
+    private const int QcDemoSceneVersion = 3;
 
     private async Task PrepareSceneAssetsAsync(string root, string runBy, List<string> keys, CancellationToken ct)
     {
         var registrar = new SceneRegistrar(db, clock);
         var promoter = new SceneAssetPromoter(db, store, clock);
-        foreach (var source in new[] { $"artifacts/models/{QcDemoSceneCode}/1", $"artifacts/models/{QcDemoSceneCode}/{QcDemoSceneVersion}", RtgModelReference.Directory })
+        var qcSources = Enumerable.Range(1, QcDemoSceneVersion).Select(version => $"artifacts/models/{QcDemoSceneCode}/{version}");
+        foreach (var source in qcSources.Append(RtgModelReference.Directory))
         {
             var directory = Path.Combine(root, source);
             var manifestSha = Hashing.Sha256Hex(await File.ReadAllBytesAsync(Path.Combine(directory, "manifest.json"), ct));
@@ -114,7 +116,7 @@ public sealed partial class DemoSeeder
             var legacyQc = sceneCode == QcDemoSceneCode && await (
                 from version in db.SceneModelVersions
                 join model in db.SceneModels on version.SceneModelId equals model.Id
-                where version.Id == previous.SceneModelVersionId && model.Code == QcDemoSceneCode && version.Version == 1
+                where version.Id == previous.SceneModelVersionId && model.Code == QcDemoSceneCode && version.Version < QcDemoSceneVersion
                 select version.Id).AnyAsync(ct);
             if (!legacyQc) throw new ImportRefusedException($"Refused: {equipment.Code} already has a different active scene version.");
             versionId = previous.SceneModelVersionId;

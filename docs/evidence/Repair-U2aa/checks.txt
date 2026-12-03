@@ -1,0 +1,13 @@
+Repair-U2aa checks (4 December 2026; task LocalDB EqU2aaU1, created and deleted; isolated outputs tmp/u2aa/; builder Claude Code subagent eq-build-opus-high)
+
+- Model: node tools/model-generator/generate.mjs -> artifacts/models/cict-j526a-sts-scene/3 (revision 22); a trial generation of the same inputs into tmp/u2aa/trial-4500 gave a byte-identical scene.glb
+- Validation: node tools/model-generator/validate.mjs --dir artifacts/models/cict-j526a-sts-scene/3 -> 26/26 PASS, status validated (423 nodes, 388 positions, 19 hotspots, 12 containers, 4 decorative); 96,352 triangles, 249 draw calls (budget 350), 4,197,124 bytes
+- Floating parts: node tools/u1/find_floating_parts.mjs artifacts/models/cict-j526a-sts-scene/3 -> 0 islands (floating-v3.json)
+- Diff: node tools/u1/model_diff.mjs --base HEAD --base-file .../2/manifest.json --manifest .../3/manifest.json -> 0 added, 0 removed, 11 changed (bounds only: trolley.catenary.landside, trolley.catenary-rear.wheel.1-4, trolley.catenary-rear.bearing.1-4, reeving.catenary-sheave.7-8), 0 identity changes, decals unchanged (model-revision-diff.json)
+- Mesh diff: node tools/repair-u2aa/mesh-diff.mjs .../2 .../3 -> 456 nodes each; changed only trolley.catenary.landside, the 10 rear instances above and trolley.catenary-rope.set.main (mesh-diff-v2-v3.json)
+- Clash: node tools/repair-u2aa/catenary-clash.mjs (x -3..9, boxes shrunk 10 mm) -> rear catenary set touches nothing new; the only hit in v2 and v3 is the catenary rope bottom run through the waterside upper portal beam box, which the hoist and trolley ropes and the trolley rails share (pre-existing) (clearance-v2-v3.txt)
+- dotnet build Cict.EqMaintenance.sln --artifacts-path tmp/u2aa/art: 0 warnings, 0 errors
+- dotnet test (EQ_REQUIRE_SQL=1, task LocalDB): total 463, succeeded 462, skipped 1 (opt-in), failed 0 (LegacyDemoSeedTests 5/5 also run alone)
+- web: vitest run --no-file-parallelism 24 files, 278 tests passed; tsc --noEmit exit 0; eslint . exit 0; vite build (outDir tmp/u2aa/web-dist) exit 0 (chunk-size advisory only)
+- tools/p11/equipment-layout.mjs (EQ_U2AA_SCREEN_DIR set): exit 0, 28 PASS lines incl. "U2aa 34 hidden-part labels in Overall without "Technical" (dashed), click opens Technical; QC01 on scene version 3" (equipment-layout.log). The optional EQ_U2W_SCREEN_DIR branch was not run: it fails before this repair's code at its first step because QC01 now has 99 flagged parts that cannot all be placed (03_12 data)
+- Captures: node tools/repair-u2aa/capture-catenary.mjs docs/evidence/Repair-U2aa/screens -> 4 images, no page errors

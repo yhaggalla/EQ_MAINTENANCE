@@ -1,0 +1,20 @@
+{
+ "nodesA": 456,
+ "nodesB": 456,
+ "changed": [
+  "trolley.catenary.landside",
+  "instance trolley.catenary-rear.wheel.1",
+  "instance trolley.catenary-rear.wheel.2",
+  "instance trolley.catenary-rear.wheel.3",
+  "instance trolley.catenary-rear.wheel.4",
+  "instance reeving.catenary-sheave.7",
+  "instance reeving.catenary-sheave.8",
+  "instance trolley.catenary-rear.bearing.1",
+  "instance trolley.catenary-rear.bearing.2",
+  "instance trolley.catenary-rear.bearing.3",
+  "instance trolley.catenary-rear.bearing.4",
+  "trolley.catenary-rope.set.main"
+ ],
+ "added": [],
+ "removed": []
+}

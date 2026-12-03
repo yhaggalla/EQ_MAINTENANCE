@@ -4,7 +4,7 @@ import path from 'node:path';
 import { startEnv } from './harness.mjs';
 import { reconcileQc } from './qc-register-reconcile.mjs';
 
-assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2(?:p[RTUV]|[wxz]U|y2U)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''), 'Use isolated build outputs and a task-owned layout LocalDB instance.');
+assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2(?:p[RTUV]|[wxz]U|y2U|aaU)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''), 'Use isolated build outputs and a task-owned layout LocalDB instance.');
 process.env.EQ_CHROME_LOCAL_ONLY = '1';
 const output = process.argv[2];
 if (output) fs.mkdirSync(output, { recursive: true });
@@ -65,7 +65,7 @@ try {
     await signIn('eq', route);
     await checkTags(qc, true);
     await go(`${route}?container=machinery-house`);
-    assert(await waitFor(`${ready} && document.querySelector('.unified-qc').dataset.modelVersion === '2' && ${probe}?.container() === 'container.machinery-house' && !${probe}?.transitioning()`, 45000));
+    assert(await waitFor(`${ready} && document.querySelector('.unified-qc').dataset.modelVersion === '3' && ${probe}?.container() === 'container.machinery-house' && !${probe}?.transitioning()`, 45000));
     await browser.eval(`${buttonText('Selected only')}.click()`);
     const camera = await browser.eval(`${probe}.camera()`);
     assert(camera.position[2] > camera.target[2], 'Expected a view of the SAGT (+Z) end wall');
@@ -73,7 +73,26 @@ try {
     const rtg = equipment.find(item => item.code === 'RTG01');
     await go(`/eq/equipment/${rtg.id}`);
     await checkTags(rtg, false);
-    console.log('PASS: U2w labels, hidden tag click, reset and QC version 2 SAGT-side evidence.');
+    console.log('PASS: U2w labels, hidden tag click, reset and QC version 3 SAGT-side evidence.');
+  }
+  if (process.env.EQ_U2AA_SCREEN_DIR) {
+    // Repair-U2aa (U2-C60, D-511; D-513): hidden-part labels in Overall carry no "Technical" word; a freshly seeded QC binds scene version 3.
+    const probe = 'window.__EQ_QC_DIAG__?.probe';
+    const hiddenLabels = "[...document.querySelectorAll('.qc-label.hidden-in-mode')]";
+    await signIn('eq', route);
+    assert(await waitFor(`${ready} && document.querySelector('.unified-qc').dataset.modelVersion === '3' && ${probe}?.mode() === 'overall' && ${hiddenLabels}.length > 0 && !${probe}?.transitioning()`, 45000), 'Expected QC01 on scene version 3 with hidden-part labels in Overall');
+    const labels = await browser.eval(`${hiddenLabels}.map(node => ({ text: node.textContent, badges: [...node.querySelectorAll('.qc-badge')].map(b => b.textContent), title: node.title, edge: node.classList.contains('edge'), dashed: getComputedStyle(node).borderStyle }))`);
+    assert(labels.every(label => !label.text.includes('Technical') && !label.badges.includes('Technical')), 'Hidden-part labels must not carry the word Technical');
+    // off-screen (edge) labels keep their dotted border; every other hidden-part label stays dashed
+    assert(labels.some(label => !label.edge) && labels.every(label => label.edge || label.dashed.includes('dashed')), `Hidden-part labels keep the dashed border: ${JSON.stringify(labels.slice(0, 5))}`);
+    await browser.screenshot(path.join(process.env.EQ_U2AA_SCREEN_DIR, 'qc-overall-hidden-label-no-technical-1440.png'));
+    const point = await browser.eval(`(() => { const rect = document.querySelector('.qc-label.hidden-in-mode').getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }; })()`);
+    await browser.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...point, button: 'left', clickCount: 1 });
+    await browser.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...point, button: 'left', clickCount: 1 });
+    assert(await waitFor(`${probe}?.mode() === 'technical' && !${probe}?.transitioning() && document.querySelectorAll('.qc-label.sel').length === 1`), 'Clicking a hidden-part label opens Technical and selects the part');
+    await browser.eval(`${buttonText('Reset')}.click()`);
+    await browser.eval(`${buttonText('Overall')}?.click()`);
+    console.log(`PASS: U2aa ${labels.length} hidden-part labels in Overall without "Technical" (dashed; example "${labels[0].text}"), click opens Technical; QC01 on scene version 3.`);
   }
   const pickGroup = async (label, group) => {
     const control = `[...document.querySelectorAll('#add-major-component label')].find(field => field.firstElementChild.textContent === ${JSON.stringify(label)})?.querySelector('select,[role=combobox]')`;

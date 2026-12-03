@@ -796,7 +796,9 @@ export class QcViewer {
       if (c.flag) el.dataset.flag = c.flag;
       if (out) { const s = document.createElement('span'); s.className = 'qc-arrow'; s.textContent = arrow; el.appendChild(s); el.dataset.offscreen = '1'; }
       el.appendChild(document.createTextNode(c.text));
-      const badge = c.badge || (wa.hidden ? 'Technical' : null);
+      // U2-C60 (D-511): a part hidden in the current mode keeps the dashed border, the tooltip and the Technical click,
+      // but no longer carries a "Technical" word; only explicit badges (c.badge) are drawn.
+      const badge = c.badge;
       if (badge) { const b = document.createElement('span'); b.className = 'qc-badge'; b.textContent = badge; el.appendChild(b); }
       if (c.flag) { const f = document.createElement('span'); f.className = 'qc-flag'; f.textContent = c.flag === 'overdue' ? 'Overdue' : 'Due soon'; el.appendChild(f); }
       if (c.work) { const b = document.createElement('span'); b.className = 'qc-work'; b.textContent = String(c.work); el.appendChild(b); }

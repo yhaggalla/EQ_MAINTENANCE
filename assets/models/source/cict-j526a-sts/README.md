@@ -1,4 +1,4 @@
-# CICT-J526A-STS scene source (model version 2, draft revision 21)
+# CICT-J526A-STS scene source (model version 3, draft revision 22)
 
 Editable source of the QC model for the ZPMC J526A drawing family ("Sri Lanka CICT 12 STS Cranes"). Prepared in P03. The template is **not assigned to any equipment**: an EQ Maintenance Admin associates a verified model with each real QC (DATA_CONTRACT s10.5).
 
@@ -29,12 +29,16 @@ Requires Node.js 22.12 or later (P03 used 24.15.0) and the generator dependencie
 cd F:\CODEX\EQ_MAINTENANCE\tools\model-generator
 npm ci                                   # once; installs three 0.186.1 exactly
 cd F:\CODEX\EQ_MAINTENANCE
-node tools/model-generator/generate.mjs  # -> artifacts/models/cict-j526a-sts-scene/2/
-node tools/model-generator/validate.mjs --dir artifacts/models/cict-j526a-sts-scene/2
+node tools/model-generator/generate.mjs  # -> artifacts/models/cict-j526a-sts-scene/<params.json version>/ (now 3)
+node tools/model-generator/validate.mjs --dir artifacts/models/cict-j526a-sts-scene/3
 node tools/p03/check_bindings.mjs        # binding rules B1-B8 with synthetic equipment, reorder and version-2 simulation
 ```
 
-Outputs in `artifacts/models/cict-j526a-sts-scene/2/`: `scene.glb` (binary glTF 2.0, no external URIs, `EXT_mesh_gpu_instancing` for the 32 gantry wheels and 16 gantry drives), `manifest.json` (nodes, classification, provenance, bounds, instanceMaps, counters, budgets), `provenance.md` (dimension/provenance table and landmark check), `landmarks.json`, `checksums.json` (source and output SHA-256).
+Outputs in `artifacts/models/cict-j526a-sts-scene/3/`: `scene.glb` (binary glTF 2.0, no external URIs, `EXT_mesh_gpu_instancing` for the 32 gantry wheels and 16 gantry drives), `manifest.json` (nodes, classification, provenance, bounds, instanceMaps, counters, budgets), `provenance.md` (dimension/provenance table and landmark check), `landmarks.json`, `checksums.json` (source and output SHA-256).
+
+## Revision 22 = scene version 3 (U2-C61, 4 December 2026)
+
+`catenaryLandsideX` 1300 -> 4500 mm on the user's instruction of 4 Dec 2026 (estimated display pose): the rear (landside) catenary trolley now sits seaside of the walkway crossing stair at the boom hinge (trolley X 3.73-5.28 m; stair foot 2.27 m; portal-top platform edge 0.20 m; waterside upper portal beam seaside face -1.33 m). Wheels, bearings, sheaves 7 / 8 and the catenary rope runs follow the parameter. `node tools/u1/model_diff.mjs --base-file artifacts/models/cict-j526a-sts-scene/2/manifest.json --manifest artifacts/models/cict-j526a-sts-scene/3/manifest.json`: 0 added, 0 removed, 11 changed (bounds of the rear catenary set), 0 identity changes; `tools/repair-u2aa/mesh-diff.mjs` shows only those meshes / instances and the catenary rope set changed. Validation 26/26, floating parts 0. Clearances and clash check: `tools/repair-u2aa/catenary-clash.mjs`, `geometry-near.mjs`, captures `capture-catenary.mjs`. Versions 1 and 2 stay immutable for active bindings; new demo QC bindings use version 3. Evidence `docs/evidence/Repair-U2aa/`.
 
 ## Revision 21 of draft v2 (U2-C53, 3 December 2026)
 
