@@ -19,7 +19,7 @@ const historyReader = `
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-if ($env:EQ_RECONCILE_INSTANCE -notmatch '^EqU2(?:p[RTUV]|[wx]U)[\\w.-]+$' -or $env:EQ_RECONCILE_DB -notmatch '^EqMaintenanceDisposable_P11[\\w]+_[0-9]+$') { throw 'Not the task database' }
+if ($env:EQ_RECONCILE_INSTANCE -notmatch '^EqU2(?:p[RTUV]|[wxz]U|z2U)[\\w.-]+$' -or $env:EQ_RECONCILE_DB -notmatch '^EqMaintenanceDisposable_P11[\\w]+_[0-9]+$') { throw 'Not the task database' }
 $connection = [System.Data.SqlClient.SqlConnection]::new("Server=(localdb)\\$env:EQ_RECONCILE_INSTANCE;Database=$env:EQ_RECONCILE_DB;Integrated Security=true;TrustServerCertificate=true")
 try {
   $connection.Open()
@@ -83,6 +83,13 @@ export async function reconcileQc(env, equipment) {
   for (const entry of history) histories.set(entry.id, [...(histories.get(entry.id) ?? []), entry]);
   const jobByPosition = new Map(jobInstalls.map(install => [install.id, install]));
   assert.equal(jobByPosition.size, jobInstalls.length, 'Expected a single open retained job installation at each fixture position');
+  // Repair-U2z (D-498): the user's search path. Every workbook row must be found by the Jobs search for its component name on its crane
+  // (one type-wide search per distinct name). A fresh-database count match alone missed parts that an existing database had lost.
+  const searched = new Map();
+  for (const component of new Set(source.map(row => name(row[5])))) {
+    const hits = await env.need('eq', 'GET', `/spare-parts?type=QC&q=${encodeURIComponent(component)}`);
+    searched.set(component, new Set(hits.rows.map(row => row.position.id)));
+  }
   let dated = 0;
   let verifiedJobs = 0;
   for (const [code, expected] of Map.groupBy(source, row => row[1])) {
@@ -110,6 +117,7 @@ export async function reconcileQc(env, equipment) {
       const approved = [mechanism, assembly, sub, component].map(name);
       assert.deepEqual([...leaf.names, leaf.name], approved, `${code}:${index} tree path`);
       assert.deepEqual([record.position.mechanism, record.position.majorAssembly, record.position.subAssembly, record.position.displayName], approved, `${code}:${index} Jobs path`);
+      assert(searched.get(name(component))?.has(leaf.positionId), `${code}:${index} not found by the Jobs search for "${name(component)}"`);
       const entries = histories.get(leaf.positionId) ?? [];
       const expectedHistory = byPart.get(JSON.stringify([code, mechanism, assembly, sub, component])) ?? [];
       const workbookEntries = entries.filter(entry => entry.source === 'qcWorkbook')
@@ -138,7 +146,7 @@ export async function reconcileQc(env, equipment) {
       }
     }
     dated += assetDated;
-    console.log(`PASS: ${code}: 341 workbook = tree = Current = Jobs; ${assetDated} dated workbook rows verified.`);
+    console.log(`PASS: ${code}: 341 workbook = tree = Current = Jobs = search; ${assetDated} dated workbook rows verified.`);
   }
   assert.equal(dated, 360);
   assert.equal(verifiedJobs, jobByPosition.size);

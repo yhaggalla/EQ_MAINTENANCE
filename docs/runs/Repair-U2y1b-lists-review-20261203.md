@@ -1,0 +1,19 @@
+Runner: Codex CLI gpt-6.2-sol / high, started by the orchestrator | Repair-U2y step 1b: apply the user's review of the 03_12 QC / RTG lists
+
+Builder in F:\CODEX\EQ_MAINTENANCE. Data work only (Python, run with -I). Keep records short.
+
+Authority: docs/DECISIONS.md D-487..D-495 and the paragraph "Repair-U2y step 1 review (user, 3 Dec 2026), amending D-487..D-489" at the end. Context: docs/evidence/Repair-U2y/STEP0-analysis.md and STEP1.md. Builders: tmp/u2y/make_qc_03.py, tmp/u2y/make_rtg_03.py, checks tmp/u2y/check_03.py (written by a Claude agent from tmp/u2u and tmp/u2t). Sources (read-only): documents/QC_Component_Auto_Update_for_Dashboard_03_12_2026_updated_2.xlsx, documents/RTG_Major_Components_46_RTG_Updated_5.xlsx.
+
+Change the builders and regenerate (overwrite) only:
+- outputs/QC Selected Part List - All QCs 03_12_2026 - final with history.xlsx
+- outputs/RTG Selected Part List - All RTGs 03_12_2026 - final.xlsx
+
+1. Commissioning Original also for replaced parts: every part gets an Original event at its crane's commissioning date (2013-02-01 QC01-12 / RTG01-40, 2019-02-01 QC13-14 / RTG41-46) before its first replacement, unless a specific earlier original exists (RTG tyre batches, RTG41-46 2019-05-15 etc.) or the first replacement is on/before the commissioning date (then no Original; list in Issues). Still at most one Original per part; Last Replacement stays the latest real Replacement.
+2. Due-date floor: where Next Due comes from commissioning + design life (no real replacement and the lifetime came from the new years x 12, per D-488), and it is before the floor, set Next Due to the floor: QC 2027-02-01, RTG 2027-04-01. Leave due dates from real replacements and from measured months unchanged. Remark/Changes row: "Due floor (user 3 Dec 2026)". The app must show this date (it uses the workbook Next Due as the prediction for workbook parts; confirm by reading SparePartRegister.Schedule / PartWorkbook.cs and say if a part would still compute fitted + life instead).
+3. Wheel brakes: the 221 QC wheel brakes take GANGAN (current brand; and Original-event brand where the current part is the original).
+4. Inferred brands for past replacements without a maker (145 QC, 251 RTG incl. the 3 RTG seats): use the brand recorded for the same component (same sub assembly and component name, ignoring the position number/side) on replacement events of other cranes of the same type; prefer events closest in date; if several brands tie, take the most frequent and flag it. Mark each as inferred (History remark "Brand inferred from <crane> <date> (<n> of <m> events)") and list it in Changes 03_12 with confidence high (single brand everywhere) / medium (majority) / low (tie). No evidence = leave blank and list in Issues. Never overwrite a recorded brand.
+5. Update the Changes 03_12 and Issues sheets accordingly.
+
+Checks (extend tmp/u2y/check_03.py): old sources still reproduce the 02_12 files; shape QC 14 x 341 / RTG 46 x 164 and paths/headers identical to 02_12; importer rules (Last Replacement = latest Replacement in History; RTG Fitted On = latest event; lifetime > 0; at most one Original per part; no Replacement on 2013-02-01/2019-02-01); no due date derived from commissioning before the floors; counts: Originals added (new vs step 1), due floors applied, brands inferred by confidence, GANGAN 221; due impact at 2026-12-03 (overdue / due soon 90 days / within 6 months) before (02_12), step 1 and now, QC and RTG.
+Records: docs/evidence/Repair-U2y/STEP1b.md (counts, examples, SHA-256 of both files). Do not touch the app, assets/, documents/, the 02_12 outputs, tmp/u2t, tmp/u2u, or anything another agent (Repair-U2z in src/ and tests/) is editing. Do not commit. Usage limit: write tmp/repair-u2y1b-handover.md and stop.
+Final message: counts, due impact table, any new issues.

@@ -1,0 +1,5 @@
+scenario,crane,type,workbookRow,mechanism,majorAssembly,subAssembly,component,problem
+"drift-before-import","QC01","QC","69","Trolley","Trolley Rail System","Short rail","Short rail - left side","not an active major spare part with this path and workbook name (missing from Jobs > Spare parts for the crane)"
+"drift-before-import","QC01","QC","","Trolley","Trolley Rail System","Short rail","Short rail - left side","3D: the left short-rail mesh does not open this part"
+"drift-before-import","RTG07","RTG","989","Gantry","Gantry Travelling (8 wheels / 4 bogies)","Tyre & rim","Gantry tyre 01","not an active major spare part with this path and workbook name (missing from Jobs > Spare parts for the crane)"
+"drift-before-import","RTG07","RTG","","Gantry","Gantry Travelling (8 wheels / 4 bogies)","Tyre & rim","Renamed by an earlier step","active major spare part whose path and name match no workbook row: renamed, leftover or duplicate (gantry.tyre.left.rear.outer)"

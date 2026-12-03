@@ -16,7 +16,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Cict.EqMaintenance.Infrastructure.Imports;
 
 public sealed record QcPartImportRequest(string? SourceSha256);
-public sealed record QcPartImportEquipment(string Code, int SourceRows, int Existing, int New, int Retired);
+public sealed record QcPartImportEquipment(string Code, int SourceRows, int Existing, int New, int Retired, int Restored = 0);
 public sealed record QcPartImportReport(string Source, string SourceSha256, string Outcome, IReadOnlyList<QcPartImportEquipment> Equipment,
     IReadOnlyList<string> MissingEquipment, int DatedRows, int PreservedCurrentRecords, int HistoryEvents, int NewHistoryEvents);
 
@@ -53,6 +53,7 @@ public abstract class PartWorkbookImporter
         new("5b249283-960f-4d56-8408-91ca5a93bbe4"), new("5b249283-960f-4d56-8408-91ca5a93bbe5"), new("5b249283-960f-4d56-8408-91ca5a93bbe6"),
     ];
     private static readonly Lazy<Dictionary<string, QcWorkbook.Mapping>> Mappings = new(QcWorkbook.ApprovedMappings);
+    public const string RestoreReasonPrefix = "Restored by the workbook import";
 
     internal static Task<Guid[]> DemoProfileIdsAsync(EqDbContext db, CancellationToken ct) => db.UserProfiles.AsNoTracking()
         .Where(profile => DemoSubjects.Contains(profile.PortalSubjectId)).Select(profile => profile.ProfileId).ToArrayAsync(ct);
@@ -98,8 +99,11 @@ public abstract class PartWorkbookImporter
         var maxRevisions = apply ? await db.SparePartConditionHistory.AsNoTracking()
             .Where(h => equipmentIds.Contains(h.EquipmentId) && !db.SparePartConditions.Any(c => c.PartPositionId == h.PartPositionId))
             .GroupBy(h => h.PartPositionId).ToDictionaryAsync(g => g.Key, g => g.Max(h => h.Revision), ct) : [];
+        // Repair-U2z2 (D-501): the designation row an import writes when it restores a workbook part carries no condition, so it
+        // never turns the part into a preserved (user-owned) record.
         var history = (apply ? await db.SparePartConditionHistory.AsNoTracking()
-            .Where(h => equipmentIds.Contains(h.EquipmentId) && h.Source != sourceKind).ToListAsync(ct) : [])
+            .Where(h => equipmentIds.Contains(h.EquipmentId) && h.Source != sourceKind
+                && !(h.Source == "designation" && h.Reason != null && h.Reason.StartsWith(RestoreReasonPrefix))).ToListAsync(ct) : [])
             .ToLookup(h => h.PartPositionId);
         var workbookQuery = db.SparePartConditionHistory.Where(h => equipmentIds.Contains(h.EquipmentId) && h.Source == sourceKind);
         // Repair-U2u review L2: grouped, so two entries with the same part, kind and date never throw; matched in revision order.
@@ -119,6 +123,12 @@ public abstract class PartWorkbookImporter
             where equipmentIds.Contains(binding.EquipmentId) && binding.Status == BindingStatuses.Active
                 && entry.PartPositionId != null
             select entry).ToListAsync(ct)).ToDictionary(e => e.PartPositionId!.Value) : [];
+        // Repair-U2z2 (D-503): the QC import binds a workbook row with an approved model part to that mesh. Read untracked and
+        // changed with single-statement updates, so a swap never trips the one-node / one-position unique indexes midway.
+        var qcScene = !rtg && apply ? (await (from binding in db.EquipmentSceneBindings.AsNoTracking()
+            join entry in db.SceneBindingEntries.AsNoTracking() on binding.Id equals entry.BindingId
+            where equipmentIds.Contains(binding.EquipmentId) && binding.Status == BindingStatuses.Active && entry.NodeKey != null
+            select new { entry, binding.SceneModelVersionId }).ToListAsync(ct)).ToLookup(x => x.entry.EquipmentId) : null;
         var events = (apply ? await db.InstallationEvents.Where(e => equipmentIds.Contains(e.EquipmentId) && e.VoidedUtc == null)
             .OrderBy(e => e.Sequence).ToListAsync(ct) : []).ToLookup(e => e.PartPositionId);
         var engine = new InstallationEngine(db);
@@ -139,29 +149,61 @@ public abstract class PartWorkbookImporter
             if (apply) db.ComponentGroups.Add(created);
             return created;
         }
+        // Repair-U2z2 (D-500): the same lookup as Group without creating, so a preview never adds groups.
+        ComponentGroup? FindGroup(Guid type, Guid? parent, int level, string name, string sourcePath)
+        {
+            if (groups.TryGetValue(ComponentHierarchy.LegacyId(type, $"{type} workbook/" + sourcePath), out var found)) return found;
+            var normalized = ComponentHierarchy.Normal(name);
+            return groups.Values.SingleOrDefault(g => g.ParentId == parent && g.Level == level && g.NormalizedName == normalized);
+        }
+        ComponentGroup? FindSub(Guid type, PartWorkbookRow row)
+        {
+            var main = FindGroup(type, null, 1, row.Mechanism, ComponentHierarchy.PathKey(row.Mechanism));
+            var assembly = main is null ? null : FindGroup(type, main.Id, 2, row.Assembly, ComponentHierarchy.PathKey(row.Mechanism, row.Assembly));
+            return assembly is null ? null : FindGroup(type, assembly.Id, 3, row.SubAssembly, ComponentHierarchy.PathKey(row.Mechanism, row.Assembly, row.SubAssembly));
+        }
         foreach (var rows in source.Rows.GroupBy(r => r.Equipment))
         {
             if (!equipment.TryGetValue(rows.Key, out var asset)) continue;
             var old = positions[asset.Id].ToDictionary(p => p.SemanticKey, StringComparer.OrdinalIgnoreCase);
             var byComponent = old.Values.Where(p => p.ComponentSubAssemblyId is not null && p.ComponentIdentity is not null)
                 .ToDictionary(p => (p.ComponentSubAssemblyId, p.ComponentIdentity));
-            var imported = old.Values.Where(p => p.ComponentWorkbookRow.HasValue).ToDictionary(p => p.ComponentWorkbookRow!.Value);
+            // Repair-U2z (D-496): a stored row number is a link only while the position still carries that row's component.
+            // Grouped, so a duplicate or stale row link never throws; the active claimant wins and the rest retire below.
+            var imported = old.Values.Where(p => p.ComponentWorkbookRow.HasValue).GroupBy(p => p.ComponentWorkbookRow!.Value)
+                .ToDictionary(g => g.Key, g => g.OrderBy(p => p.State == PositionStates.Active ? 0 : 1).ThenBy(p => p.Id).ToList());
+            var restored = 0;
             var legacyByName = old.Values.Where(p => p.ComponentSubAssemblyId is null)
                 .ToLookup(p => ComponentHierarchy.Normal(p.DisplayName));
             var kept = new HashSet<Guid>();
             var chains = new Dictionary<string, (Guid Main, Guid Sub)>();
             var existing = 0;
+            var modelParts = new List<(PartPosition Part, string Node, int Row)>();
             foreach (var row in rows)
             {
                 if (row.ReplacedOn.HasValue) dated++;
                 var rtgKey = rtg ? RtgWorkbookMapping.PositionKey(row) : null;
                 var installations = source.Installations[(row.Equipment, row.Path)];
-                if (imported.TryGetValue(row.Row, out var importedPosition))
+                var identity = ComponentHierarchy.Identity(row.Component);
+                // Repair-U2z2 (D-500): the row link also needs the row's sub-assembly, since one crane repeats component names.
+                var linkSub = imported.ContainsKey(row.Row) ? FindSub(asset.EquipmentTypeId, row) : null;
+                var importedPosition = linkSub is null ? null : imported[row.Row]
+                    .FirstOrDefault(p => p.ComponentIdentity == identity && p.ComponentSubAssemblyId == linkSub.Id && !kept.Contains(p.Id));
+                if (importedPosition is not null)
                 {
                     kept.Add(importedPosition.Id);
                     existing++;
                     var missingEvents = installations.Count(i => !storedEvents.ContainsKey((importedPosition.Id, i.Original, i.FittedOn)));
                     newHistoryEvents += missingEvents;
+                    if (!rtg && Mappings.Value.GetValueOrDefault(row.Path)?.ModelKey is { } linkedModel) modelParts.Add((importedPosition, linkedModel, row.Row));
+                    // Repair-U2z (D-496): a workbook row is always an active major spare part with its workbook name, even when an
+                    // earlier step retired, undesignated or renamed its position. The ID, history, condition and bindings stay.
+                    var name = ComponentHierarchy.Clean(row.Component);
+                    if (importedPosition.State != PositionStates.Active || !importedPosition.IsMajorSparePart || importedPosition.DisplayName != name)
+                    {
+                        restored++;
+                        if (apply) Restore(importedPosition, name, asset, row);
+                    }
                     if (!apply) continue;
                     LinkRtgPosition(importedPosition, rtgKey, old);
                     var condition = current.GetValueOrDefault(importedPosition.Id);
@@ -184,7 +226,6 @@ public abstract class PartWorkbookImporter
                 var main = Group(asset.EquipmentTypeId, null, 1, row.Mechanism, ComponentHierarchy.PathKey(row.Mechanism));
                 var assembly = Group(asset.EquipmentTypeId, main.Id, 2, row.Assembly, ComponentHierarchy.PathKey(row.Mechanism, row.Assembly), anchor: subMapping?.GroupId);
                 var sub = Group(asset.EquipmentTypeId, assembly.Id, 3, row.SubAssembly, subPath, subMapping?.Code ?? rtgMapping.Code, subMapping?.SubId ?? rtgMapping.Anchor);
-                var identity = ComponentHierarchy.Identity(row.Component);
                 var position = (rtgKey is not null ? old.GetValueOrDefault(rtgKey) : null) ??
                     byComponent.GetValueOrDefault((sub.Id, identity)) ??
                     (mapping?.Key is { } key ? old.GetValueOrDefault(key) : null) ??
@@ -219,6 +260,7 @@ public abstract class PartWorkbookImporter
                 position.ComponentManualPage = row.ManualPage;
                 if (rtg) LinkRtgPosition(position, rtgKey, old);
                 else position.ComponentAnchorKey = mapping?.AnchorKey;
+                if (mapping?.ModelKey is { } modelNode) modelParts.Add((position, modelNode, row.Row));
                 position.DisplayName = ComponentHierarchy.Clean(row.Component);
                 position.State = PositionStates.Active;
                 position.ConfirmedUtc ??= now;
@@ -226,7 +268,12 @@ public abstract class PartWorkbookImporter
                 var preserveCurrent = await PreserveAsync(position, current.GetValueOrDefault(position.Id), asset, row);
                 ApplyWorkbookCondition(position, row, installations, preserveCurrent);
             }
-            var retired = old.Values.Where(p => (rtg ? !p.ComponentWorkbookRow.HasValue : p.ComponentSubAssemblyId is null) && !kept.Contains(p.Id) && p.State != PositionStates.Deactivated).ToList();
+            // A stale workbook link (a row number no row claimed this run) retires too, so the register never lists a row twice.
+            // Repair-U2z2 (D-499): a major component a user added under a sub-assembly (no workbook row) is never retired, on QC
+            // or RTG; only legacy catalogue positions (no sub-assembly) and stale workbook links are.
+            var retired = old.Values.Where(p => (p.ComponentWorkbookRow.HasValue || p.ComponentSubAssemblyId is null)
+                && !kept.Contains(p.Id) && p.State != PositionStates.Deactivated).ToList();
+            if (apply && qcScene is not null) await BindModelPartsAsync(asset, modelParts, kept, old.Values.Select(p => p.Id).ToHashSet());
             if (apply)
                 foreach (var position in retired)
                 {
@@ -255,7 +302,7 @@ public abstract class PartWorkbookImporter
                         }
                     }
                 }
-            report.Add(new QcPartImportEquipment(rows.Key, rows.Count(), existing, rows.Count() - existing, retired.Count));
+            report.Add(new QcPartImportEquipment(rows.Key, rows.Count(), existing, rows.Count() - existing, retired.Count, restored));
         }
         var changed = apply && (db.ChangeTracker.HasChanges() || voidedDemoEvents > 0);
         var result = new QcPartImportReport(source.FileName, source.Sha256, !apply ? "preview" : changed ? "imported" : "unchanged", report, missing, dated, preserved, source.Installations.Sum(g => g.Count()), newHistoryEvents);
@@ -273,6 +320,77 @@ public abstract class PartWorkbookImporter
         {
             PartPositionId = position.Id, EquipmentId = position.EquipmentId, Revision = maxRevisions.GetValueOrDefault(position.Id),
         };
+
+        // Repair-U2z2 (D-501): a restore is audited per position. When the major spare part flag comes back, the register also
+        // gets a designation history row and revision, as an Admin designation would write.
+        void Restore(PartPosition part, string name, Equipment asset, PartWorkbookRow row)
+        {
+            var before = new { part.State, part.IsMajorSparePart, part.DisplayName };
+            var designated = !part.IsMajorSparePart;
+            part.State = PositionStates.Active;
+            part.ConfirmedUtc ??= now;
+            part.IsMajorSparePart = true;
+            part.DisplayName = name;
+            var reason = $"{RestoreReasonPrefix} ({type} row {row.Row})";
+            AuditLog.Add(db, actor, now, "position.restore", "PartPosition", part.Id.ToString(), asset.Id, reason: reason,
+                before: before, after: new { part.State, part.IsMajorSparePart, part.DisplayName });
+            if (!designated || current.GetValueOrDefault(part.Id) is not { } register) return;
+            register.Revision++;
+            register.UpdatedUtc = now;
+            register.UpdatedByProfileId = actor.By();
+            db.SparePartConditionHistory.Add(new SparePartConditionHistory
+            {
+                Id = Guid.CreateVersion7(), PartPositionId = part.Id, EquipmentId = part.EquipmentId, Revision = register.Revision, Source = "designation",
+                BeforeJson = Json.Serialize(new { IsMajorSparePart = false, part.SparePartTypeId, part.ExpectedLifeMonthsOverride }),
+                AfterJson = Json.Serialize(new { IsMajorSparePart = true, part.SparePartTypeId, part.ExpectedLifeMonthsOverride }),
+                Reason = reason, ActorProfileId = actor.By(), OccurredUtc = now,
+            });
+        }
+
+        // Repair-U2z2 (D-503): a QC workbook row whose approved mapping names a model part (QC "Short rail - left side" ->
+        // trolley.rail.short-rail.left) is bound to that mesh. The row's entry and the mesh's entry swap positions, so the mesh's
+        // earlier owner (never another workbook part) takes the row's previous node, keeping IDs, history and every other binding.
+        // When the mesh is unbound the row's entry moves onto it. Both nodes share one sub mechanism (B4). A bound row is skipped.
+        async Task BindModelPartsAsync(Equipment asset, List<(PartPosition Part, string Node, int Row)> parts, HashSet<Guid> keptIds, HashSet<Guid> storedIds)
+        {
+            var entries = qcScene![asset.Id].ToList();
+            foreach (var (part, node, row) in parts)
+            {
+                var target = entries.FirstOrDefault(x => x.entry.NodeKey == node);
+                var own = entries.FirstOrDefault(x => x.entry.PartPositionId == part.Id);
+                if (target?.entry.PartPositionId == part.Id || own is null || !storedIds.Contains(part.Id)) continue;
+                var owner = target?.entry.PartPositionId;
+                if (target is not null && (owner is null || keptIds.Contains(owner.Value))) continue;
+                var ownNode = own.entry.NodeKey!;
+                var nodes = await db.SceneNodes.AsNoTracking()
+                    .Where(n => n.SceneModelVersionId == own.SceneModelVersionId && (n.NodeKey == node || n.NodeKey == ownNode))
+                    .Select(n => new { n.NodeKey, n.Kind, n.SubCode }).ToListAsync(ct);
+                var to = nodes.SingleOrDefault(n => n.NodeKey == node);
+                var from = nodes.SingleOrDefault(n => n.NodeKey == ownNode);
+                if (to is null || from is null || to.Kind != SceneNodeKinds.Position || to.SubCode != from.SubCode) continue;
+                var reason = $"{type} workbook row {row} binds to its approved model part {node}";
+                var (ownId, partId) = (own.entry.Id, part.Id);
+                if (target is not null)
+                {
+                    // One statement, so the unique (binding, position) index never sees the half-swapped state.
+                    var targetId = target.entry.Id;
+                    await db.SceneBindingEntries.Where(x => x.Id == targetId || x.Id == ownId).ExecuteUpdateAsync(s => s
+                        .SetProperty(x => x.PartPositionId, x => x.Id == targetId ? (Guid?)partId : owner)
+                        .SetProperty(x => x.Source, BindingSources.AdminMapping)
+                        .SetProperty(x => x.Note, reason), ct);
+                    target.entry.PartPositionId = partId;
+                    own.entry.PartPositionId = owner;
+                }
+                else
+                {
+                    await db.SceneBindingEntries.Where(x => x.Id == ownId).ExecuteUpdateAsync(s => s
+                        .SetProperty(x => x.NodeKey, node).SetProperty(x => x.Source, BindingSources.AdminMapping).SetProperty(x => x.Note, reason), ct);
+                    own.entry.NodeKey = node;
+                }
+                AuditLog.Add(db, actor, now, "scene.binding.remap", "PartPosition", partId.ToString(), asset.Id, reason: reason,
+                    before: new { node = ownNode, meshOwner = owner }, after: new { node, previousNodeOwner = owner });
+            }
+        }
 
         void ApplyWorkbookCondition(PartPosition position, PartWorkbookRow row, IEnumerable<WorkbookInstallation> installations, bool preserve)
         {

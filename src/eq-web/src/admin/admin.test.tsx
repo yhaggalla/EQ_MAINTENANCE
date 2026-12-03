@@ -131,3 +131,25 @@ describe('Admin template review', () => {
     expect(command.mock.calls[0]).toEqual(['POST', '/admin/equipment-models/m1/position-templates/confirm', { templateIds: ['tp1'] }]);
   });
 });
+
+describe('Admin part workbook import preview', () => {
+  it('shows the Restore count per crane and 0 when the server omits it (Repair-U2z2, D-496)', async () => {
+    const report = {
+      source: 'QC Selected Part List.xlsx', sourceSha256: 'abc', outcome: 'preview', missingEquipment: [], datedRows: 0, historyEvents: 12, newHistoryEvents: 0, preservedCurrentRecords: 0,
+      equipment: [{ code: 'QC01', sourceRows: 341, existing: 341, new: 0, retired: 1, restored: 2 }, { code: 'QC02', sourceRows: 341, existing: 341, new: 0, retired: 0 }],
+    };
+    const get = vi.fn(async (path: string) => path === '/equipment-types' ? types
+      : path.endsWith('/component-groups') ? { groups: [], legacySubCodes: [] }
+      : path === '/admin/qc-parts/import-preview' ? report : []);
+    mount('/admin/eq/component-hierarchy', { get: get as unknown as AdminClient['get'], command: vi.fn() as unknown as AdminClient['command'] });
+    fireEvent.click(await screen.findByRole('button', { name: 'Preview QC workbook' }));
+    const dialog = await screen.findByRole('dialog');
+    const table = await within(dialog).findByRole('table');
+    expect(within(table).getAllByRole('columnheader').map(cell => cell.textContent)).toEqual(['Crane', 'Rows', 'Matched', 'New', 'Retire', 'Restore']);
+    expect(within(table).getByRole('columnheader', { name: 'Restore' }).getAttribute('title')).toMatch(/retired, removed from the register or renamed/);
+    const cells = (code: string) => within(within(table).getByRole('rowheader', { name: code }).closest('tr')!).getAllByRole('cell').map(cell => cell.textContent);
+    expect(cells('QC01')).toEqual(['341', '341', '0', '1', '2']);
+    expect(cells('QC02')).toEqual(['341', '341', '0', '0', '0']);
+    expect(within(dialog).getByText(/Restores any workbook part that was retired, removed from the register or renamed/)).toBeTruthy();
+  });
+});
