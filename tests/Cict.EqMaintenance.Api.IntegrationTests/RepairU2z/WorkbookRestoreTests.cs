@@ -193,6 +193,8 @@ public sealed class WorkbookRestoreTests
 
             // D-503 upgrade: an existing database from before Repair-U2z2, where the hinge-joint mesh opens "Short rail - left side" and
             // the left short-rail mesh its retired legacy position (QC02: the left mesh unbound, as after an exact-key validation).
+            // Repair-U2ae (D-544): such a database has the version 3 bindings the seed made before the import (it now moves them to v4).
+            Assert.Equal(14, await RepairU2ae.QcDemoBindings.RestoreVersion3Async(db));
             var active = db.EquipmentSceneBindings.Where(b => b.Status == BindingStatuses.Active).Select(b => b.Id);
             var meshes = await db.SceneBindingEntries.AsNoTracking().Where(e => active.Contains(e.BindingId) && (e.NodeKey == LeftMesh || e.NodeKey == HingeMesh)).ToListAsync();
             Assert.Equal(28, meshes.Count);

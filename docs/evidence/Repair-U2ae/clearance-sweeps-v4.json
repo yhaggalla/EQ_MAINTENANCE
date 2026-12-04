@@ -1,0 +1,2802 @@
+{
+ "tool": "tools/repair-u2ae/sweep-travel.mjs",
+ "travel": {
+  "main": "main trolley XT -50..+70 (J526A0000 / J526A0200), shown at +70 -> offsets -120..0; main-upper = headblock / spreader at the upper limit (+0.538)",
+  "cat-rear": "rear (landside) catenary trolley -57.8..+2.2 (J526A2200), shown at +4.5 (D-512 display pose) -> offsets -62.3..0",
+  "cat-front": "front (seaside) catenary trolley +14.0..+74.0 (J526A2200), shown at +73.9 -> offsets -59.9..+0.1"
+ },
+ "results": {
+  "v4.main": {
+   "summary": {
+    "model": "artifacts/models/cict-j526a-sts-scene/4",
+    "set": "main",
+    "railTop": 51.055,
+    "travelOffsets": [
+     -120,
+     0
+    ],
+    "upperShift": 0,
+    "subjectXAtPose": [
+     63.575,
+     72.66
+    ],
+    "sweptX": [
+     -56.425,
+     72.66
+    ],
+    "subjectY": [
+     44.765,
+     52.18
+    ],
+    "subjectZ": [
+     -6.313,
+     6.313
+    ],
+    "subjectKeys": 99,
+    "profileCells": 10733,
+    "clashes": 0
+   },
+   "clashes": []
+  },
+  "v4.main-upper": {
+   "summary": {
+    "model": "artifacts/models/cict-j526a-sts-scene/4",
+    "set": "main-upper",
+    "railTop": 51.055,
+    "travelOffsets": [
+     -120,
+     0
+    ],
+    "upperShift": 0.538,
+    "subjectXAtPose": [
+     63.575,
+     72.66
+    ],
+    "sweptX": [
+     -56.425,
+     72.66
+    ],
+    "subjectY": [
+     45.303,
+     52.18
+    ],
+    "subjectZ": [
+     -6.313,
+     6.313
+    ],
+    "subjectKeys": 99,
+    "profileCells": 10527,
+    "clashes": 0
+   },
+   "clashes": []
+  },
+  "v4.cat-rear": {
+   "summary": {
+    "model": "artifacts/models/cict-j526a-sts-scene/4",
+    "set": "cat-rear",
+    "railTop": 51.055,
+    "travelOffsets": [
+     -62.3,
+     0
+    ],
+    "upperShift": 0,
+    "subjectXAtPose": [
+     3.725,
+     5.275
+    ],
+    "sweptX": [
+     -58.575,
+     5.275
+    ],
+    "subjectY": [
+     51.055,
+     52.223
+    ],
+    "subjectZ": [
+     -3.32,
+     3.32
+    ],
+    "subjectKeys": 12,
+    "profileCells": 796,
+    "clashes": 0
+   },
+   "clashes": []
+  },
+  "v4.cat-front": {
+   "summary": {
+    "model": "artifacts/models/cict-j526a-sts-scene/4",
+    "set": "cat-front",
+    "railTop": 51.055,
+    "travelOffsets": [
+     -59.9,
+     0.1
+    ],
+    "upperShift": 0,
+    "subjectXAtPose": [
+     73.125,
+     74.675
+    ],
+    "sweptX": [
+     13.225,
+     74.775
+    ],
+    "subjectY": [
+     51.055,
+     52.223
+    ],
+    "subjectZ": [
+     -3.32,
+     3.32
+    ],
+    "subjectKeys": 11,
+    "profileCells": 792,
+    "clashes": 0
+   },
+   "clashes": []
+  },
+  "v3.main": {
+   "summary": {
+    "model": "artifacts/models/cict-j526a-sts-scene/3",
+    "set": "main",
+    "railTop": 52.419999999999995,
+    "travelOffsets": [
+     -120,
+     0
+    ],
+    "upperShift": 0,
+    "subjectXAtPose": [
+     63.575,
+     72.66
+    ],
+    "sweptX": [
+     -56.425,
+     72.66
+    ],
+    "subjectY": [
+     44.765,
+     53.545
+    ],
+    "subjectZ": [
+     -6.313,
+     6.313
+    ],
+    "subjectKeys": 68,
+    "profileCells": 11354,
+    "clashes": 44
+   },
+   "clashes": [
+    {
+     "key": "access.platform.festoon-cab-service",
+     "x": [
+      -56.425,
+      -51.975
+     ],
+     "y": [
+      47.72,
+      50.331
+     ],
+     "z": [
+      -2.53,
+      -0.48
+     ],
+     "hits": [
+      "cabin.access-gate.switches.1",
+      "cabin.floor-window-lighting",
+      "cabin.monitors.1",
+      "cabin.operator.consoles"
+     ]
+    },
+    {
+     "key": "structure.girder.rear.main",
+     "x": [
+      -55.3,
+      -1.7
+     ],
+     "y": [
+      50.5,
+      51.4
+     ],
+     "z": [
+      -1.181,
+      1.575
+     ],
+     "hits": [
+      "cabin.operator.main",
+      "trolley.frame",
+      "trolley.limit.weight-lever-switch",
+      "trolley.spreader-cable"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.1",
+     "x": [
+      -52.464,
+      -50.215
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.24,
+      -3.112
+     ],
+     "hits": [
+      "trolley.wheel.ls-b.1",
+      "trolley.wheel.ws-b.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.1",
+     "x": [
+      -52.464,
+      -50.215
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.24
+     ],
+     "hits": [
+      "trolley.wheel.ls-a.1",
+      "trolley.wheel.ws-a.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.2",
+     "x": [
+      -49.948,
+      -30.382
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.24,
+      -3.112
+     ],
+     "hits": [
+      "trolley.wheel.ls-b.1",
+      "trolley.wheel.ws-b.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.2",
+     "x": [
+      -49.948,
+      -30.382
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.24
+     ],
+     "hits": [
+      "trolley.wheel.ls-a.1",
+      "trolley.wheel.ws-a.1"
+     ]
+    },
+    {
+     "key": "structure.machinery-frame",
+     "x": [
+      -43.565,
+      -30.865
+     ],
+     "y": [
+      52.523,
+      53.554
+     ],
+     "z": [
+      -3.539,
+      3.478
+     ],
+     "hits": [
+      "cabin.operator.main",
+      "reeving.trolley-sheave.1",
+      "reeving.trolley-sheave.2",
+      "reeving.trolley-sheave.3"
+     ]
+    },
+    {
+     "key": "container.machinery-house.shell",
+     "x": [
+      -42.365,
+      -31.865
+     ],
+     "y": [
+      53,
+      53.637
+     ],
+     "z": [
+      -3.37,
+      3.312
+     ],
+     "hits": [
+      "cabin.operator.main",
+      "reeving.trolley-sheave.1",
+      "reeving.trolley-sheave.2",
+      "reeving.trolley-sheave.3"
+     ]
+    },
+    {
+     "key": "hoist.drive.reducer.main",
+     "x": [
+      -41.265,
+      -38.365
+     ],
+     "y": [
+      53,
+      53.62
+     ],
+     "z": [
+      -0.47,
+      0.47
+     ],
+     "hits": [
+      "cabin.operator.main",
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "hoist.oil-point.reducer",
+     "x": [
+      -39.885,
+      -39.745
+     ],
+     "y": [
+      53.02,
+      53.18
+     ],
+     "z": [
+      0.48,
+      0.62
+     ],
+     "hits": [
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "hoist.drive.motor.a",
+     "x": [
+      -39.365,
+      -38.565
+     ],
+     "y": [
+      53,
+      53.353
+     ],
+     "z": [
+      1.25,
+      2.85
+     ],
+     "hits": [
+      "trolley.frame",
+      "trolley.hoist-sheave.3-i",
+      "trolley.hoist-sheave.3-ii",
+      "trolley.hoist-sheave.4-i"
+     ]
+    },
+    {
+     "key": "hoist.drive.motor.b",
+     "x": [
+      -39.365,
+      -38.565
+     ],
+     "y": [
+      53,
+      53.353
+     ],
+     "z": [
+      -2.85,
+      -1.25
+     ],
+     "hits": [
+      "trolley.frame",
+      "trolley.hoist-sheave.1-i",
+      "trolley.hoist-sheave.1-ii",
+      "trolley.hoist-sheave.2-i"
+     ]
+    },
+    {
+     "key": "hoist.drive.brake.hs.a",
+     "x": [
+      -39.215,
+      -38.715
+     ],
+     "y": [
+      53,
+      53.22
+     ],
+     "z": [
+      0.6,
+      1
+     ],
+     "hits": [
+      "reeving.trolley-sheave.3",
+      "reeving.trolley-sheave.4",
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "hoist.drive.brake.hs.b",
+     "x": [
+      -39.215,
+      -38.715
+     ],
+     "y": [
+      53,
+      53.22
+     ],
+     "z": [
+      -1,
+      -0.6
+     ],
+     "hits": [
+      "reeving.trolley-sheave.1",
+      "reeving.trolley-sheave.2",
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "machinery-house.disc-brake-hpu",
+     "x": [
+      -38.952,
+      -38.602
+     ],
+     "y": [
+      52.79,
+      52.965
+     ],
+     "z": [
+      3.358,
+      3.391
+     ],
+     "hits": [
+      "trolley.wheel-bearing.3",
+      "trolley.wheel-bearing.4"
+     ]
+    },
+    {
+     "key": "trolley-drive.reducer.main",
+     "x": [
+      -37.715,
+      -35.715
+     ],
+     "y": [
+      53,
+      53.109
+     ],
+     "z": [
+      -2.45,
+      -1.59
+     ],
+     "hits": [
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "trolley-drive.drum.main",
+     "x": [
+      -37.143,
+      -36.287
+     ],
+     "y": [
+      53.309,
+      53.558
+     ],
+     "z": [
+      -0.536,
+      0.481
+     ],
+     "hits": [
+      "cabin.operator.main"
+     ]
+    },
+    {
+     "key": "trolley-drive.oil-point.reducer",
+     "x": [
+      -36.785,
+      -36.645
+     ],
+     "y": [
+      52.99,
+      53.15
+     ],
+     "z": [
+      -1.58,
+      -1.449
+     ],
+     "hits": [
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "trolley-drive.motor.main",
+     "x": [
+      -36.475,
+      -35.755
+     ],
+     "y": [
+      53,
+      53.173
+     ],
+     "z": [
+      -3.37,
+      -3.25
+     ],
+     "hits": [
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "trolley-drive.brake.main",
+     "x": [
+      -36.365,
+      -35.865
+     ],
+     "y": [
+      53,
+      53.295
+     ],
+     "z": [
+      -3,
+      -2.6
+     ],
+     "hits": [
+      "trolley.frame",
+      "trolley.hoist-sheave.1-i",
+      "trolley.hoist-sheave.2-i"
+     ]
+    },
+    {
+     "key": "boom-hoist.motor.main",
+     "x": [
+      -35.025,
+      -34.305
+     ],
+     "y": [
+      53,
+      53.377
+     ],
+     "z": [
+      1.93,
+      2.97
+     ],
+     "hits": [
+      "trolley.frame",
+      "trolley.hoist-sheave.3-i",
+      "trolley.hoist-sheave.3-ii",
+      "trolley.hoist-sheave.4-i"
+     ]
+    },
+    {
+     "key": "boom-hoist.brake.hs.main",
+     "x": [
+      -34.915,
+      -34.415
+     ],
+     "y": [
+      53,
+      53.127
+     ],
+     "z": [
+      3.2,
+      3.4
+     ],
+     "hits": [
+      "trolley.wheel.ls-a.1",
+      "trolley.wheel.ws-a.1"
+     ]
+    },
+    {
+     "key": "boom-hoist.drum.main",
+     "x": [
+      -33.683,
+      -32.367
+     ],
+     "y": [
+      53.203,
+      53.557
+     ],
+     "z": [
+      -2.789,
+      2.843
+     ],
+     "hits": [
+      "cabin.operator.main",
+      "trolley.frame",
+      "trolley.hoist-sheave.1-i",
+      "trolley.hoist-sheave.1-ii"
+     ]
+    },
+    {
+     "key": "boom-hoist.emergency.brake.main",
+     "x": [
+      -33.275,
+      -32.775
+     ],
+     "y": [
+      53,
+      53.185
+     ],
+     "z": [
+      -3.34,
+      -3.24
+     ],
+     "hits": [
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "access.stair.landside-leg-b",
+     "x": [
+      -31.825,
+      -28.25
+     ],
+     "y": [
+      47.745,
+      48.97
+     ],
+     "z": [
+      -3.613,
+      -3.475
+     ],
+     "hits": [
+      "cabin.operator.main"
+     ]
+    },
+    {
+     "key": "structure.backstay.tie.a",
+     "x": [
+      -30.688,
+      -30.212
+     ],
+     "y": [
+      52.3,
+      53.138
+     ],
+     "z": [
+      3.05,
+      3.418
+     ],
+     "hits": [
+      "trolley.frame",
+      "trolley.wheel-bearing.3",
+      "trolley.wheel-bearing.4",
+      "trolley.wheel.ls-a.1"
+     ]
+    },
+    {
+     "key": "structure.backstay.tie.b",
+     "x": [
+      -30.688,
+      -30.212
+     ],
+     "y": [
+      52.3,
+      53.138
+     ],
+     "z": [
+      -3.418,
+      -3.05
+     ],
+     "hits": [
+      "trolley.frame",
+      "trolley.wheel-bearing.1",
+      "trolley.wheel-bearing.2",
+      "trolley.wheel.ls-b.1"
+     ]
+    },
+    {
+     "key": "structure.portal.landside.upper-beam",
+     "x": [
+      -30.665,
+      -29.335
+     ],
+     "y": [
+      50.9,
+      53.674
+     ],
+     "z": [
+      -3.399,
+      3.399
+     ],
+     "hits": [
+      "cabin.operator.main",
+      "reeving.trolley-sheave.1",
+      "reeving.trolley-sheave.2",
+      "reeving.trolley-sheave.3"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.3",
+     "x": [
+      -29.948,
+      -10.382
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.24,
+      -3.112
+     ],
+     "hits": [
+      "trolley.wheel.ls-b.1",
+      "trolley.wheel.ws-b.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.3",
+     "x": [
+      -29.948,
+      -10.382
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.24
+     ],
+     "hits": [
+      "trolley.wheel.ls-a.1",
+      "trolley.wheel.ws-a.1"
+     ]
+    },
+    {
+     "key": "structure.a-frame.rear-brace.a",
+     "x": [
+      -29.726,
+      -28.062
+     ],
+     "y": [
+      52.263,
+      53.404
+     ],
+     "z": [
+      2.65,
+      3.511
+     ],
+     "hits": [
+      "trolley.frame",
+      "trolley.hoist-sheave.3-ii",
+      "trolley.hoist-sheave.4-ii",
+      "trolley.sheave.set.a"
+     ]
+    },
+    {
+     "key": "structure.a-frame.rear-brace.b",
+     "x": [
+      -29.726,
+      -28.062
+     ],
+     "y": [
+      52.263,
+      53.404
+     ],
+     "z": [
+      -3.511,
+      -2.65
+     ],
+     "hits": [
+      "trolley.frame",
+      "trolley.hoist-sheave.1-i",
+      "trolley.hoist-sheave.2-i",
+      "trolley.sheave.set.b"
+     ]
+    },
+    {
+     "key": "structure.portal.waterside.upper-beam",
+     "x": [
+      -2.665,
+      -1.335
+     ],
+     "y": [
+      51.15,
+      53.688
+     ],
+     "z": [
+      -3.399,
+      3.399
+     ],
+     "hits": [
+      "cabin.operator.main",
+      "reeving.trolley-sheave.1",
+      "reeving.trolley-sheave.2",
+      "reeving.trolley-sheave.3"
+     ]
+    },
+    {
+     "key": "boom.main.girder",
+     "x": [
+      0.3,
+      62.8
+     ],
+     "y": [
+      50.6,
+      51.3
+     ],
+     "z": [
+      -1.181,
+      1.575
+     ],
+     "hits": [
+      "cabin.operator.main",
+      "trolley.frame",
+      "trolley.limit.weight-lever-switch",
+      "trolley.spreader-cable"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.4",
+     "x": [
+      1.717,
+      21.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.24,
+      -3.112
+     ],
+     "hits": [
+      "trolley.wheel.ls-b.1",
+      "trolley.wheel.ws-b.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.4",
+     "x": [
+      1.717,
+      21.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.24
+     ],
+     "hits": [
+      "trolley.wheel.ls-a.1",
+      "trolley.wheel.ws-a.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.5",
+     "x": [
+      21.717,
+      41.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.24,
+      -3.112
+     ],
+     "hits": [
+      "trolley.wheel.ls-b.1",
+      "trolley.wheel.ws-b.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.5",
+     "x": [
+      21.717,
+      41.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.24
+     ],
+     "hits": [
+      "trolley.wheel.ls-a.1",
+      "trolley.wheel.ws-a.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.6",
+     "x": [
+      41.717,
+      61.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.24,
+      -3.112
+     ],
+     "hits": [
+      "trolley.wheel.ls-b.1",
+      "trolley.wheel.ws-b.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.6",
+     "x": [
+      41.717,
+      61.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.24
+     ],
+     "hits": [
+      "trolley.wheel.ls-a.1",
+      "trolley.wheel.ws-a.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.7",
+     "x": [
+      61.55,
+      71.45
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.24,
+      -3.112
+     ],
+     "hits": [
+      "trolley.wheel.ls-b.1",
+      "trolley.wheel.ws-b.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.7",
+     "x": [
+      61.55,
+      71.45
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.24
+     ],
+     "hits": [
+      "trolley.wheel.ls-a.1",
+      "trolley.wheel.ws-a.1"
+     ]
+    },
+    {
+     "key": "boom.sheave.boom-block",
+     "x": [
+      62.176,
+      62.824
+     ],
+     "y": [
+      53.1,
+      53.31
+     ],
+     "z": [
+      -1.57,
+      1.57
+     ],
+     "hits": [
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "trolley.cable-system.main",
+     "x": [
+      65.74,
+      66.16
+     ],
+     "y": [
+      49.36,
+      49.84
+     ],
+     "z": [
+      1.08,
+      1.22
+     ],
+     "hits": [
+      "cabin.operator.consoles",
+      "cabin.operator.main"
+     ]
+    }
+   ]
+  },
+  "v3.main-upper": {
+   "summary": {
+    "model": "artifacts/models/cict-j526a-sts-scene/3",
+    "set": "main-upper",
+    "railTop": 52.419999999999995,
+    "travelOffsets": [
+     -120,
+     0
+    ],
+    "upperShift": 0.538,
+    "subjectXAtPose": [
+     63.575,
+     72.66
+    ],
+    "sweptX": [
+     -56.425,
+     72.66
+    ],
+    "subjectY": [
+     45.303,
+     53.545
+    ],
+    "subjectZ": [
+     -6.313,
+     6.313
+    ],
+    "subjectKeys": 68,
+    "profileCells": 11148,
+    "clashes": 44
+   },
+   "clashes": [
+    {
+     "key": "access.platform.festoon-cab-service",
+     "x": [
+      -56.425,
+      -51.975
+     ],
+     "y": [
+      47.72,
+      50.331
+     ],
+     "z": [
+      -2.53,
+      -0.48
+     ],
+     "hits": [
+      "cabin.access-gate.switches.1",
+      "cabin.floor-window-lighting",
+      "cabin.monitors.1",
+      "cabin.operator.consoles"
+     ]
+    },
+    {
+     "key": "structure.girder.rear.main",
+     "x": [
+      -55.3,
+      -1.7
+     ],
+     "y": [
+      50.5,
+      51.4
+     ],
+     "z": [
+      -1.181,
+      1.575
+     ],
+     "hits": [
+      "cabin.operator.main",
+      "trolley.frame",
+      "trolley.limit.weight-lever-switch",
+      "trolley.spreader-cable"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.1",
+     "x": [
+      -52.464,
+      -50.215
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.24,
+      -3.112
+     ],
+     "hits": [
+      "trolley.wheel.ls-b.1",
+      "trolley.wheel.ws-b.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.1",
+     "x": [
+      -52.464,
+      -50.215
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.24
+     ],
+     "hits": [
+      "trolley.wheel.ls-a.1",
+      "trolley.wheel.ws-a.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.2",
+     "x": [
+      -49.948,
+      -30.382
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.24,
+      -3.112
+     ],
+     "hits": [
+      "trolley.wheel.ls-b.1",
+      "trolley.wheel.ws-b.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.2",
+     "x": [
+      -49.948,
+      -30.382
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.24
+     ],
+     "hits": [
+      "trolley.wheel.ls-a.1",
+      "trolley.wheel.ws-a.1"
+     ]
+    },
+    {
+     "key": "structure.machinery-frame",
+     "x": [
+      -43.565,
+      -30.865
+     ],
+     "y": [
+      52.523,
+      53.554
+     ],
+     "z": [
+      -3.539,
+      3.478
+     ],
+     "hits": [
+      "cabin.operator.main",
+      "reeving.trolley-sheave.1",
+      "reeving.trolley-sheave.2",
+      "reeving.trolley-sheave.3"
+     ]
+    },
+    {
+     "key": "container.machinery-house.shell",
+     "x": [
+      -42.365,
+      -31.865
+     ],
+     "y": [
+      53,
+      53.637
+     ],
+     "z": [
+      -3.37,
+      3.312
+     ],
+     "hits": [
+      "cabin.operator.main",
+      "reeving.trolley-sheave.1",
+      "reeving.trolley-sheave.2",
+      "reeving.trolley-sheave.3"
+     ]
+    },
+    {
+     "key": "hoist.drive.reducer.main",
+     "x": [
+      -41.265,
+      -38.365
+     ],
+     "y": [
+      53,
+      53.62
+     ],
+     "z": [
+      -0.47,
+      0.47
+     ],
+     "hits": [
+      "cabin.operator.main",
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "hoist.oil-point.reducer",
+     "x": [
+      -39.885,
+      -39.745
+     ],
+     "y": [
+      53.02,
+      53.18
+     ],
+     "z": [
+      0.48,
+      0.62
+     ],
+     "hits": [
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "hoist.drive.motor.a",
+     "x": [
+      -39.365,
+      -38.565
+     ],
+     "y": [
+      53,
+      53.353
+     ],
+     "z": [
+      1.25,
+      2.85
+     ],
+     "hits": [
+      "trolley.frame",
+      "trolley.hoist-sheave.3-i",
+      "trolley.hoist-sheave.3-ii",
+      "trolley.hoist-sheave.4-i"
+     ]
+    },
+    {
+     "key": "hoist.drive.motor.b",
+     "x": [
+      -39.365,
+      -38.565
+     ],
+     "y": [
+      53,
+      53.353
+     ],
+     "z": [
+      -2.85,
+      -1.25
+     ],
+     "hits": [
+      "trolley.frame",
+      "trolley.hoist-sheave.1-i",
+      "trolley.hoist-sheave.1-ii",
+      "trolley.hoist-sheave.2-i"
+     ]
+    },
+    {
+     "key": "hoist.drive.brake.hs.a",
+     "x": [
+      -39.215,
+      -38.715
+     ],
+     "y": [
+      53,
+      53.22
+     ],
+     "z": [
+      0.6,
+      1
+     ],
+     "hits": [
+      "reeving.trolley-sheave.3",
+      "reeving.trolley-sheave.4",
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "hoist.drive.brake.hs.b",
+     "x": [
+      -39.215,
+      -38.715
+     ],
+     "y": [
+      53,
+      53.22
+     ],
+     "z": [
+      -1,
+      -0.6
+     ],
+     "hits": [
+      "reeving.trolley-sheave.1",
+      "reeving.trolley-sheave.2",
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "machinery-house.disc-brake-hpu",
+     "x": [
+      -38.952,
+      -38.602
+     ],
+     "y": [
+      52.79,
+      52.965
+     ],
+     "z": [
+      3.358,
+      3.391
+     ],
+     "hits": [
+      "trolley.wheel-bearing.3",
+      "trolley.wheel-bearing.4"
+     ]
+    },
+    {
+     "key": "trolley-drive.reducer.main",
+     "x": [
+      -37.715,
+      -35.715
+     ],
+     "y": [
+      53,
+      53.109
+     ],
+     "z": [
+      -2.45,
+      -1.59
+     ],
+     "hits": [
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "trolley-drive.drum.main",
+     "x": [
+      -37.143,
+      -36.287
+     ],
+     "y": [
+      53.309,
+      53.558
+     ],
+     "z": [
+      -0.536,
+      0.481
+     ],
+     "hits": [
+      "cabin.operator.main"
+     ]
+    },
+    {
+     "key": "trolley-drive.oil-point.reducer",
+     "x": [
+      -36.785,
+      -36.645
+     ],
+     "y": [
+      52.99,
+      53.15
+     ],
+     "z": [
+      -1.58,
+      -1.449
+     ],
+     "hits": [
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "trolley-drive.motor.main",
+     "x": [
+      -36.475,
+      -35.755
+     ],
+     "y": [
+      53,
+      53.173
+     ],
+     "z": [
+      -3.37,
+      -3.25
+     ],
+     "hits": [
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "trolley-drive.brake.main",
+     "x": [
+      -36.365,
+      -35.865
+     ],
+     "y": [
+      53,
+      53.295
+     ],
+     "z": [
+      -3,
+      -2.6
+     ],
+     "hits": [
+      "trolley.frame",
+      "trolley.hoist-sheave.1-i",
+      "trolley.hoist-sheave.2-i"
+     ]
+    },
+    {
+     "key": "boom-hoist.motor.main",
+     "x": [
+      -35.025,
+      -34.305
+     ],
+     "y": [
+      53,
+      53.377
+     ],
+     "z": [
+      1.93,
+      2.97
+     ],
+     "hits": [
+      "trolley.frame",
+      "trolley.hoist-sheave.3-i",
+      "trolley.hoist-sheave.3-ii",
+      "trolley.hoist-sheave.4-i"
+     ]
+    },
+    {
+     "key": "boom-hoist.brake.hs.main",
+     "x": [
+      -34.915,
+      -34.415
+     ],
+     "y": [
+      53,
+      53.127
+     ],
+     "z": [
+      3.2,
+      3.4
+     ],
+     "hits": [
+      "trolley.wheel.ls-a.1",
+      "trolley.wheel.ws-a.1"
+     ]
+    },
+    {
+     "key": "boom-hoist.drum.main",
+     "x": [
+      -33.683,
+      -32.367
+     ],
+     "y": [
+      53.203,
+      53.557
+     ],
+     "z": [
+      -2.789,
+      2.843
+     ],
+     "hits": [
+      "cabin.operator.main",
+      "trolley.frame",
+      "trolley.hoist-sheave.1-i",
+      "trolley.hoist-sheave.1-ii"
+     ]
+    },
+    {
+     "key": "boom-hoist.emergency.brake.main",
+     "x": [
+      -33.275,
+      -32.775
+     ],
+     "y": [
+      53,
+      53.185
+     ],
+     "z": [
+      -3.34,
+      -3.24
+     ],
+     "hits": [
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "access.stair.landside-leg-b",
+     "x": [
+      -31.825,
+      -28.25
+     ],
+     "y": [
+      47.745,
+      48.97
+     ],
+     "z": [
+      -3.613,
+      -3.475
+     ],
+     "hits": [
+      "cabin.operator.main"
+     ]
+    },
+    {
+     "key": "structure.backstay.tie.a",
+     "x": [
+      -30.688,
+      -30.212
+     ],
+     "y": [
+      52.3,
+      53.138
+     ],
+     "z": [
+      3.05,
+      3.418
+     ],
+     "hits": [
+      "trolley.frame",
+      "trolley.wheel-bearing.3",
+      "trolley.wheel-bearing.4",
+      "trolley.wheel.ls-a.1"
+     ]
+    },
+    {
+     "key": "structure.backstay.tie.b",
+     "x": [
+      -30.688,
+      -30.212
+     ],
+     "y": [
+      52.3,
+      53.138
+     ],
+     "z": [
+      -3.418,
+      -3.05
+     ],
+     "hits": [
+      "trolley.frame",
+      "trolley.wheel-bearing.1",
+      "trolley.wheel-bearing.2",
+      "trolley.wheel.ls-b.1"
+     ]
+    },
+    {
+     "key": "structure.portal.landside.upper-beam",
+     "x": [
+      -30.665,
+      -29.335
+     ],
+     "y": [
+      50.9,
+      53.674
+     ],
+     "z": [
+      -3.399,
+      3.399
+     ],
+     "hits": [
+      "cabin.operator.main",
+      "reeving.trolley-sheave.1",
+      "reeving.trolley-sheave.2",
+      "reeving.trolley-sheave.3"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.3",
+     "x": [
+      -29.948,
+      -10.382
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.24,
+      -3.112
+     ],
+     "hits": [
+      "trolley.wheel.ls-b.1",
+      "trolley.wheel.ws-b.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.3",
+     "x": [
+      -29.948,
+      -10.382
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.24
+     ],
+     "hits": [
+      "trolley.wheel.ls-a.1",
+      "trolley.wheel.ws-a.1"
+     ]
+    },
+    {
+     "key": "structure.a-frame.rear-brace.a",
+     "x": [
+      -29.726,
+      -28.062
+     ],
+     "y": [
+      52.263,
+      53.404
+     ],
+     "z": [
+      2.65,
+      3.511
+     ],
+     "hits": [
+      "trolley.frame",
+      "trolley.hoist-sheave.3-ii",
+      "trolley.hoist-sheave.4-ii",
+      "trolley.sheave.set.a"
+     ]
+    },
+    {
+     "key": "structure.a-frame.rear-brace.b",
+     "x": [
+      -29.726,
+      -28.062
+     ],
+     "y": [
+      52.263,
+      53.404
+     ],
+     "z": [
+      -3.511,
+      -2.65
+     ],
+     "hits": [
+      "trolley.frame",
+      "trolley.hoist-sheave.1-i",
+      "trolley.hoist-sheave.2-i",
+      "trolley.sheave.set.b"
+     ]
+    },
+    {
+     "key": "structure.portal.waterside.upper-beam",
+     "x": [
+      -2.665,
+      -1.335
+     ],
+     "y": [
+      51.15,
+      53.688
+     ],
+     "z": [
+      -3.399,
+      3.399
+     ],
+     "hits": [
+      "cabin.operator.main",
+      "reeving.trolley-sheave.1",
+      "reeving.trolley-sheave.2",
+      "reeving.trolley-sheave.3"
+     ]
+    },
+    {
+     "key": "boom.main.girder",
+     "x": [
+      0.3,
+      62.8
+     ],
+     "y": [
+      50.6,
+      51.3
+     ],
+     "z": [
+      -1.181,
+      1.575
+     ],
+     "hits": [
+      "cabin.operator.main",
+      "trolley.frame",
+      "trolley.limit.weight-lever-switch",
+      "trolley.spreader-cable"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.4",
+     "x": [
+      1.717,
+      21.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.24,
+      -3.112
+     ],
+     "hits": [
+      "trolley.wheel.ls-b.1",
+      "trolley.wheel.ws-b.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.4",
+     "x": [
+      1.717,
+      21.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.24
+     ],
+     "hits": [
+      "trolley.wheel.ls-a.1",
+      "trolley.wheel.ws-a.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.5",
+     "x": [
+      21.717,
+      41.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.24,
+      -3.112
+     ],
+     "hits": [
+      "trolley.wheel.ls-b.1",
+      "trolley.wheel.ws-b.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.5",
+     "x": [
+      21.717,
+      41.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.24
+     ],
+     "hits": [
+      "trolley.wheel.ls-a.1",
+      "trolley.wheel.ws-a.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.6",
+     "x": [
+      41.717,
+      61.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.24,
+      -3.112
+     ],
+     "hits": [
+      "trolley.wheel.ls-b.1",
+      "trolley.wheel.ws-b.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.6",
+     "x": [
+      41.717,
+      61.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.24
+     ],
+     "hits": [
+      "trolley.wheel.ls-a.1",
+      "trolley.wheel.ws-a.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.7",
+     "x": [
+      61.55,
+      71.45
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.24,
+      -3.112
+     ],
+     "hits": [
+      "trolley.wheel.ls-b.1",
+      "trolley.wheel.ws-b.1"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.7",
+     "x": [
+      61.55,
+      71.45
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.24
+     ],
+     "hits": [
+      "trolley.wheel.ls-a.1",
+      "trolley.wheel.ws-a.1"
+     ]
+    },
+    {
+     "key": "boom.sheave.boom-block",
+     "x": [
+      62.176,
+      62.824
+     ],
+     "y": [
+      53.1,
+      53.31
+     ],
+     "z": [
+      -1.57,
+      1.57
+     ],
+     "hits": [
+      "trolley.frame"
+     ]
+    },
+    {
+     "key": "trolley.cable-system.main",
+     "x": [
+      65.74,
+      66.16
+     ],
+     "y": [
+      49.36,
+      49.84
+     ],
+     "z": [
+      1.08,
+      1.22
+     ],
+     "hits": [
+      "cabin.operator.consoles",
+      "cabin.operator.main"
+     ]
+    }
+   ]
+  },
+  "v3.cat-rear": {
+   "summary": {
+    "model": "artifacts/models/cict-j526a-sts-scene/3",
+    "set": "cat-rear",
+    "railTop": 52.419999999999995,
+    "travelOffsets": [
+     -62.3,
+     0
+    ],
+    "upperShift": 0,
+    "subjectXAtPose": [
+     3.725,
+     5.275
+    ],
+    "sweptX": [
+     -58.575,
+     5.275
+    ],
+    "subjectY": [
+     52.42,
+     53.589
+    ],
+    "subjectZ": [
+     -3.32,
+     3.32
+    ],
+    "subjectKeys": 11,
+    "profileCells": 872,
+    "clashes": 29
+   },
+   "clashes": [
+    {
+     "key": "trolley.rail.carpet.left.1",
+     "x": [
+      -58.433,
+      -50.215
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.2,
+      -3.112
+     ],
+     "hits": [
+      "trolley.catenary-rear.wheel.1",
+      "trolley.catenary-rear.wheel.2"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.1",
+     "x": [
+      -58.433,
+      -50.215
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.2
+     ],
+     "hits": [
+      "trolley.catenary-rear.wheel.3",
+      "trolley.catenary-rear.wheel.4"
+     ]
+    },
+    {
+     "key": "trolley.skew-system.main",
+     "x": [
+      -58.087,
+      -56.8
+     ],
+     "y": [
+      52.3,
+      53.042
+     ],
+     "z": [
+      -1.612,
+      -0.05
+     ],
+     "hits": [
+      "reeving.catenary-sheave.7",
+      "trolley.catenary.landside"
+     ]
+    },
+    {
+     "key": "structure.backstay.a",
+     "x": [
+      -55.6,
+      -52.738
+     ],
+     "y": [
+      52.3,
+      53.678
+     ],
+     "z": [
+      2.65,
+      3.465
+     ],
+     "hits": [
+      "trolley.catenary-rear.bearing.3",
+      "trolley.catenary-rear.bearing.4",
+      "trolley.catenary-rear.wheel.3",
+      "trolley.catenary-rear.wheel.4"
+     ]
+    },
+    {
+     "key": "structure.backstay.b",
+     "x": [
+      -55.6,
+      -52.738
+     ],
+     "y": [
+      52.3,
+      53.678
+     ],
+     "z": [
+      -3.465,
+      -2.65
+     ],
+     "hits": [
+      "trolley.catenary-rear.bearing.1",
+      "trolley.catenary-rear.bearing.2",
+      "trolley.catenary-rear.wheel.1",
+      "trolley.catenary-rear.wheel.2"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.2",
+     "x": [
+      -49.948,
+      -30.382
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.193,
+      -3.112
+     ],
+     "hits": [
+      "trolley.catenary-rear.wheel.1",
+      "trolley.catenary-rear.wheel.2"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.2",
+     "x": [
+      -49.948,
+      -30.382
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.193
+     ],
+     "hits": [
+      "trolley.catenary-rear.wheel.3",
+      "trolley.catenary-rear.wheel.4"
+     ]
+    },
+    {
+     "key": "structure.machinery-frame",
+     "x": [
+      -43.565,
+      -30.865
+     ],
+     "y": [
+      52.575,
+      53.568
+     ],
+     "z": [
+      -3.484,
+      3.478
+     ],
+     "hits": [
+      "reeving.catenary-sheave.7",
+      "reeving.catenary-sheave.8",
+      "trolley.catenary.landside"
+     ]
+    },
+    {
+     "key": "container.machinery-house.shell",
+     "x": [
+      -42.365,
+      -31.865
+     ],
+     "y": [
+      53,
+      53.717
+     ],
+     "z": [
+      -2.944,
+      3.028
+     ],
+     "hits": [
+      "reeving.catenary-sheave.7",
+      "reeving.catenary-sheave.8",
+      "trolley.catenary.landside"
+     ]
+    },
+    {
+     "key": "hoist.drive.drum.a",
+     "x": [
+      -41.114,
+      -40.016
+     ],
+     "y": [
+      53.315,
+      53.652
+     ],
+     "z": [
+      2.276,
+      2.965
+     ],
+     "hits": [
+      "trolley.catenary.landside"
+     ]
+    },
+    {
+     "key": "hoist.drive.drum.b",
+     "x": [
+      -41.114,
+      -40.016
+     ],
+     "y": [
+      53.315,
+      53.652
+     ],
+     "z": [
+      -2.965,
+      -2.276
+     ],
+     "hits": [
+      "trolley.catenary.landside"
+     ]
+    },
+    {
+     "key": "hoist.drive.motor.a",
+     "x": [
+      -39.465,
+      -38.465
+     ],
+     "y": [
+      53,
+      53.71
+     ],
+     "z": [
+      1.39,
+      3.05
+     ],
+     "hits": [
+      "reeving.catenary-sheave.8",
+      "trolley.catenary.landside"
+     ]
+    },
+    {
+     "key": "hoist.drive.motor.b",
+     "x": [
+      -39.465,
+      -38.465
+     ],
+     "y": [
+      53,
+      53.71
+     ],
+     "z": [
+      -3.05,
+      -1.39
+     ],
+     "hits": [
+      "reeving.catenary-sheave.7",
+      "trolley.catenary.landside"
+     ]
+    },
+    {
+     "key": "trolley-drive.reducer.main",
+     "x": [
+      -37.715,
+      -35.715
+     ],
+     "y": [
+      53,
+      53.651
+     ],
+     "z": [
+      -2.45,
+      -2.215
+     ],
+     "hits": [
+      "trolley.catenary.landside"
+     ]
+    },
+    {
+     "key": "trolley-drive.oil-point.reducer",
+     "x": [
+      -36.785,
+      -36.645
+     ],
+     "y": [
+      52.99,
+      53.15
+     ],
+     "z": [
+      -1.58,
+      -1.449
+     ],
+     "hits": [
+      "reeving.catenary-sheave.7"
+     ]
+    },
+    {
+     "key": "trolley-drive.brake.main",
+     "x": [
+      -36.433,
+      -35.797
+     ],
+     "y": [
+      53,
+      53.655
+     ],
+     "z": [
+      -2.9,
+      -2.6
+     ],
+     "hits": [
+      "trolley.catenary.landside"
+     ]
+    },
+    {
+     "key": "trolley-drive.motor-coupling",
+     "x": [
+      -36.335,
+      -35.895
+     ],
+     "y": [
+      53.449,
+      53.669
+     ],
+     "z": [
+      -2.53,
+      -2.43
+     ],
+     "hits": [
+      "trolley.catenary.landside"
+     ]
+    },
+    {
+     "key": "boom-hoist.motor.main",
+     "x": [
+      -35.093,
+      -34.237
+     ],
+     "y": [
+      53,
+      53.611
+     ],
+     "z": [
+      2.19,
+      2.97
+     ],
+     "hits": [
+      "trolley.catenary.landside"
+     ]
+    },
+    {
+     "key": "boom-hoist.drum.main",
+     "x": [
+      -33.708,
+      -32.342
+     ],
+     "y": [
+      53.203,
+      53.667
+     ],
+     "z": [
+      -2.895,
+      2.949
+     ],
+     "hits": [
+      "reeving.catenary-sheave.7",
+      "reeving.catenary-sheave.8",
+      "trolley.catenary.landside"
+     ]
+    },
+    {
+     "key": "structure.backstay.tie.a",
+     "x": [
+      -30.688,
+      -30.212
+     ],
+     "y": [
+      52.405,
+      52.928
+     ],
+     "z": [
+      3.054,
+      3.363
+     ],
+     "hits": [
+      "trolley.catenary-rear.bearing.3",
+      "trolley.catenary-rear.bearing.4",
+      "trolley.catenary-rear.wheel.3",
+      "trolley.catenary-rear.wheel.4"
+     ]
+    },
+    {
+     "key": "structure.backstay.tie.b",
+     "x": [
+      -30.688,
+      -30.212
+     ],
+     "y": [
+      52.405,
+      52.928
+     ],
+     "z": [
+      -3.363,
+      -3.054
+     ],
+     "hits": [
+      "trolley.catenary-rear.bearing.1",
+      "trolley.catenary-rear.bearing.2",
+      "trolley.catenary-rear.wheel.1",
+      "trolley.catenary-rear.wheel.2"
+     ]
+    },
+    {
+     "key": "structure.portal.landside.upper-beam",
+     "x": [
+      -30.665,
+      -29.335
+     ],
+     "y": [
+      52.274,
+      53.727
+     ],
+     "z": [
+      -3.399,
+      3.399
+     ],
+     "hits": [
+      "reeving.catenary-sheave.7",
+      "reeving.catenary-sheave.8",
+      "trolley.catenary-rear.bearing.1",
+      "trolley.catenary-rear.bearing.2"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.3",
+     "x": [
+      -29.948,
+      -10.382
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.193,
+      -3.112
+     ],
+     "hits": [
+      "trolley.catenary-rear.wheel.1",
+      "trolley.catenary-rear.wheel.2"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.3",
+     "x": [
+      -29.948,
+      -10.382
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.193
+     ],
+     "hits": [
+      "trolley.catenary-rear.wheel.3",
+      "trolley.catenary-rear.wheel.4"
+     ]
+    },
+    {
+     "key": "structure.a-frame.rear-brace.a",
+     "x": [
+      -29.726,
+      -27.689
+     ],
+     "y": [
+      52.285,
+      53.7
+     ],
+     "z": [
+      2.65,
+      3.454
+     ],
+     "hits": [
+      "trolley.catenary-rear.bearing.3",
+      "trolley.catenary-rear.bearing.4",
+      "trolley.catenary-rear.wheel.3",
+      "trolley.catenary-rear.wheel.4"
+     ]
+    },
+    {
+     "key": "structure.a-frame.rear-brace.b",
+     "x": [
+      -29.726,
+      -27.689
+     ],
+     "y": [
+      52.285,
+      53.7
+     ],
+     "z": [
+      -3.454,
+      -2.65
+     ],
+     "hits": [
+      "trolley.catenary-rear.bearing.1",
+      "trolley.catenary-rear.bearing.2",
+      "trolley.catenary-rear.wheel.1",
+      "trolley.catenary-rear.wheel.2"
+     ]
+    },
+    {
+     "key": "structure.portal.waterside.upper-beam",
+     "x": [
+      -2.665,
+      -1.335
+     ],
+     "y": [
+      52.263,
+      53.666
+     ],
+     "z": [
+      -3.399,
+      3.399
+     ],
+     "hits": [
+      "reeving.catenary-sheave.7",
+      "reeving.catenary-sheave.8",
+      "trolley.catenary-rear.bearing.1",
+      "trolley.catenary-rear.bearing.2"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.4",
+     "x": [
+      1.717,
+      5.159
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.193,
+      -3.122
+     ],
+     "hits": [
+      "trolley.catenary-rear.wheel.1",
+      "trolley.catenary-rear.wheel.2"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.4",
+     "x": [
+      1.717,
+      5.159
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.122,
+      3.193
+     ],
+     "hits": [
+      "trolley.catenary-rear.wheel.3",
+      "trolley.catenary-rear.wheel.4"
+     ]
+    }
+   ]
+  },
+  "v3.cat-front": {
+   "summary": {
+    "model": "artifacts/models/cict-j526a-sts-scene/3",
+    "set": "cat-front",
+    "railTop": 52.419999999999995,
+    "travelOffsets": [
+     -59.9,
+     0.1
+    ],
+    "upperShift": 0,
+    "subjectXAtPose": [
+     73.125,
+     74.675
+    ],
+    "sweptX": [
+     13.225,
+     74.775
+    ],
+    "subjectY": [
+     52.42,
+     53.589
+    ],
+    "subjectZ": [
+     -3.32,
+     3.32
+    ],
+    "subjectKeys": 11,
+    "profileCells": 896,
+    "clashes": 13
+   },
+   "clashes": [
+    {
+     "key": "trolley.rail.carpet.left.4",
+     "x": [
+      16.93,
+      21.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.193,
+      -3.112
+     ],
+     "hits": [
+      "trolley.catenary-front.wheel.1",
+      "trolley.catenary-front.wheel.2"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.4",
+     "x": [
+      16.93,
+      21.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.193
+     ],
+     "hits": [
+      "trolley.catenary-front.wheel.3",
+      "trolley.catenary-front.wheel.4"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.5",
+     "x": [
+      21.717,
+      41.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.193,
+      -3.112
+     ],
+     "hits": [
+      "trolley.catenary-front.wheel.1",
+      "trolley.catenary-front.wheel.2"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.5",
+     "x": [
+      21.717,
+      41.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.193
+     ],
+     "hits": [
+      "trolley.catenary-front.wheel.3",
+      "trolley.catenary-front.wheel.4"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.6",
+     "x": [
+      41.717,
+      61.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.193,
+      -3.112
+     ],
+     "hits": [
+      "trolley.catenary-front.wheel.1",
+      "trolley.catenary-front.wheel.2"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.6",
+     "x": [
+      41.717,
+      61.283
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.193
+     ],
+     "hits": [
+      "trolley.catenary-front.wheel.3",
+      "trolley.catenary-front.wheel.4"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.left.7",
+     "x": [
+      61.55,
+      71.45
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      -3.2,
+      -3.112
+     ],
+     "hits": [
+      "trolley.catenary-front.wheel.1",
+      "trolley.catenary-front.wheel.2"
+     ]
+    },
+    {
+     "key": "trolley.rail.carpet.right.7",
+     "x": [
+      61.55,
+      71.45
+     ],
+     "y": [
+      52.425,
+      52.445
+     ],
+     "z": [
+      3.112,
+      3.2
+     ],
+     "hits": [
+      "trolley.catenary-front.wheel.3",
+      "trolley.catenary-front.wheel.4"
+     ]
+    },
+    {
+     "key": "boom.sheave.boom-block",
+     "x": [
+      62.176,
+      62.824
+     ],
+     "y": [
+      53.1,
+      53.31
+     ],
+     "z": [
+      -1.57,
+      1.57
+     ],
+     "hits": [
+      "reeving.catenary-sheave.5",
+      "reeving.catenary-sheave.6"
+     ]
+    },
+    {
+     "key": "auxiliary.jib-cranes.1",
+     "x": [
+      73.81,
+      73.99
+     ],
+     "y": [
+      52.3,
+      53.65
+     ],
+     "z": [
+      2.81,
+      2.99
+     ],
+     "hits": [
+      "trolley.catenary.waterside"
+     ]
+    },
+    {
+     "key": "reeving.sheave.boom-tip",
+     "x": [
+      73.905,
+      74.195
+     ],
+     "y": [
+      52.3,
+      52.85
+     ],
+     "z": [
+      -3,
+      3
+     ],
+     "hits": [
+      "trolley.catenary.waterside"
+     ]
+    },
+    {
+     "key": "trolley.limit.boom-end-lever-switches.1",
+     "x": [
+      74.2,
+      74.4
+     ],
+     "y": [
+      52.3,
+      52.55
+     ],
+     "z": [
+      -3.075,
+      -2.925
+     ],
+     "hits": [
+      "trolley.catenary-front.wheel.1",
+      "trolley.catenary-front.wheel.2",
+      "trolley.catenary.waterside"
+     ]
+    },
+    {
+     "key": "trolley.limit.boom-end-lever-switches.2",
+     "x": [
+      74.2,
+      74.4
+     ],
+     "y": [
+      52.3,
+      52.55
+     ],
+     "z": [
+      2.925,
+      3.075
+     ],
+     "hits": [
+      "trolley.catenary-front.wheel.3",
+      "trolley.catenary-front.wheel.4",
+      "trolley.catenary.waterside"
+     ]
+    }
+   ]
+  }
+ }
+}

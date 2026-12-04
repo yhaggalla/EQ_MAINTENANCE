@@ -181,10 +181,13 @@ chk('backreach + tail: girder end from landside rail', cx(bOf('gantry.rail.lands
 chk('boom tip X from hinge line', bOf('boom.main.girder').max[0] - P('hingeX'), P('boomLength'), 'measured', 1, 'J526A0100 75900');
 chk('overall height (apex head top)', bOf('structure.a-frame.head').max[1], P('apexMarker'), 'measured', 1, 'J526A00 marker 83356, measured on the A-frame head (U1-C76; the aircraft light and anemometer stand above it); NOT the 63 m total lift');
 chk('A-frame structural top', bOf('structure.a-frame.head').min[1] + 1.4, P('portalTopWaterside') + P('aFrameHeight'), 'drawing-derived', 1, '5000 + 49000 + 25640');
-chk('waterside portal top', bOf('structure.portal.waterside.upper-beam').max[1], P('portalTopWaterside'), 'drawing-derived', 1, '5000 + 49000');
-chk('landside portal top', bOf('structure.portal.landside.upper-beam').max[1], P('portalTopLandside'), 'drawing-derived', 1, '5000 + 49250 (U-05)');
+// Repair-U2ae (D-538): the upper portal beams stand on the girders (J526A0100 view B / view A, J526A010100); the 54000 / 54250
+// leg-top datums stay the A-frame datum. Checked against the drawn beam tops (underside about 52190 + 2850 / 3350).
+chk('waterside portal upper-beam top', bOf('structure.portal.waterside.upper-beam').max[1], P('portalBeamTopWaterside'), 'drawing-derived', 1, 'J526A0100 view B: about 52190 + 2850 (Repair-U2ae, Option A)');
+chk('landside portal upper-beam top', bOf('structure.portal.landside.upper-beam').max[1], P('portalBeamTopLandside'), 'drawing-derived', 1, 'J526A0100 view A / J526A010100: about 52190 + 3350 (Repair-U2ae, Option A)');
 chk('girder underside elevation', bOf('structure.girder.rear.main').min[1], P('girderUndersideElevation'), 'drawing-derived', 1, '50500 interpretation (U-19)');
-chk('trolley wheels on the girder rail', bOf('trolley.wheel.ws-a.1').min[1], P('girderUndersideElevation') + P('girderDepth') + 0.12, 'drawing-derived', 1, 'girder underside + 1800 box + rail');
+chk('trolley wheels on the girder rail', bOf('trolley.wheel.ws-a.1').min[1], P('girderUndersideElevation') + P('trolleyRailTopAboveGirderUnderside'), 'drawing-derived', 1, 'Repair-U2ae (D-538, Option A): girder underside + 555 to the rail top on the inner bottom bracket (J526A0100 Z1-Z1, J526A0104)');
+chk('trolley rail top above the cab floor', landmarks.trolleyRail - P('cabinFloorElevation'), P('cabFloorBelowTrolleyRail'), 'measured', 2, 'Repair-U2ae (D-538): J526A0200 end view 3285 (cab floor 47800 estimated, +/-0.5 m)');
 chk('lift above rail: spreader underside', bOf('spreader.frame').min[1], P('liftAboveRail'), 'measured', 1, 'display position at upper limit');
 chk('tie-beam clearance', bOf('structure.portal.tie-beam.a').min[1], P('portalTieBeamUnderside'), 'measured', 1, '12500');
 chk('leg centre spacing (end view)', cx(bOf('structure.portal.landside.leg.a'), 2) - cx(bOf('structure.portal.landside.leg.b'), 2), P('legCentreSpacing'), 'measured', 1, '20400');
@@ -217,7 +220,7 @@ if (manifest.decals.length) {
 fs.writeFileSync(path.join(outDir, 'provenance.md'), lines.join('\n') + '\n');
 
 // ---------- checksums ----------
-const files = [path.join(srcDir, 'params.json'), path.join(srcDir, 'build.mjs'), ...['reference-components.mjs', 'backreach.mjs', 'fitted-components.mjs', 'cabin.mjs'].filter(f => fs.existsSync(path.join(srcDir, f))).map(f => path.join(srcDir, f)), ...embeddedTextures.map((t) => path.join(repo, t.file)), path.join(here, 'generate.mjs'), path.join(here, 'lib', 'kit.mjs'), path.join(here, 'lib', 'scene-builder.mjs'), path.join(here, 'package-lock.json'), path.join(outDir, 'scene.glb'), path.join(outDir, 'manifest.json'), path.join(outDir, 'provenance.md'), path.join(outDir, 'landmarks.json')];
+const files = [path.join(srcDir, 'params.json'), path.join(srcDir, 'build.mjs'), ...['reference-components.mjs', 'backreach.mjs', 'fitted-components.mjs', 'cabin.mjs', 'list-components.mjs'].filter(f => fs.existsSync(path.join(srcDir, f))).map(f => path.join(srcDir, f)), ...embeddedTextures.map((t) => path.join(repo, t.file)), path.join(here, 'generate.mjs'), path.join(here, 'lib', 'kit.mjs'), path.join(here, 'lib', 'scene-builder.mjs'), path.join(here, 'package-lock.json'), path.join(outDir, 'scene.glb'), path.join(outDir, 'manifest.json'), path.join(outDir, 'provenance.md'), path.join(outDir, 'landmarks.json')];
 fs.writeFileSync(path.join(outDir, 'checksums.json'), JSON.stringify(Object.fromEntries(files.map((f) => [rel(f), sha(fs.readFileSync(f))])), null, 2) + '\n');
 
 const failed = checks.filter((c) => !c.pass);

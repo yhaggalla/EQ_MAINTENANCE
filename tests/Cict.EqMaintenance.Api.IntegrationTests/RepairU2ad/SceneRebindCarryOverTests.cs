@@ -81,6 +81,15 @@ public sealed class SceneRebindCarryOverTests
             var (v1, v3) = (await QcVersionAsync(db, 1), await QcVersionAsync(db, 3));
             var qc01 = await database.EquipmentIdAsync("QC01");
 
+            // Repair-U2ae (D-544): the demo seed now moves a new QC binding to version 4 after the workbook import. Test setup only:
+            // QC01's superseded version 3 binding (made before the import, with the import's D-503 remap) is made active again.
+            var moved = await ActiveAsync(db, qc01);
+            Assert.Equal(await QcVersionAsync(db, 4), moved.VersionId);
+            var v3Binding = await db.EquipmentSceneBindings.AsNoTracking().Where(b => b.EquipmentId == qc01 && b.SceneModelVersionId == v3
+                && b.Status == BindingStatuses.Superseded).Select(b => b.Id).SingleAsync();
+            await db.EquipmentSceneBindings.Where(b => b.Id == moved.Id).ExecuteUpdateAsync(u => u.SetProperty(b => b.Status, BindingStatuses.Superseded));
+            await db.EquipmentSceneBindings.Where(b => b.Id == v3Binding).ExecuteUpdateAsync(u => u.SetProperty(b => b.Status, BindingStatuses.Active));
+
             // The seeded state matches the user's preview: QC01 is bound to v3 before the workbook import, so its workbook parts
             // without a model part are not in the binding, and the import's D-503 remap is an Admin mapping on the left short-rail mesh.
             var seeded = await ActiveAsync(db, qc01);
@@ -164,7 +173,8 @@ public sealed class SceneRebindCarryOverTests
             Assert.Equal(shortRail.Id, scene.GetProperty("entries").EnumerateArray().Single(e => e.GetProperty("nodeKey").GetString() == LeftMesh)
                 .GetProperty("partPositionId").GetGuid());
 
-            // 3b. Repair-U2ad2 L1 / L2 / M1: a version 4 whose manifest reclassifies the left short-rail and hinge-joint nodes, and a
+            // 3b. Repair-U2ad2 L1 / L2 / M1: a version 5 (a test copy of version 3; Repair-U2ae made the real version 4) whose
+            // manifest reclassifies the left short-rail and hinge-joint nodes, and a
             // carried mapping (test setup) onto a node of another sub mechanism.
             Assert.Equal(HingeMesh, shortRail.SemanticKey); // the short rail's own key names the hinge-joint node
             var codeOf = await (from s in db.SubMechanismInstances join d in db.SubMechanismDefinitions on s.SubDefinitionId equals d.Id
@@ -184,7 +194,7 @@ public sealed class SceneRebindCarryOverTests
                 var v3Dir = P06Database.Ref($"artifacts/models/{QcScene}/3");
                 File.Copy(Path.Combine(v3Dir, "scene.glb"), Path.Combine(v4Dir.FullName, "scene.glb"));
                 var manifest = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(v3Dir, "manifest.json")))!.AsObject();
-                manifest["version"] = 4;
+                manifest["version"] = 5;
                 foreach (var n in manifest["nodes"]!.AsArray().Where(n => (string?)n!["key"] is LeftMesh or HingeMesh))
                 {
                     n!["classification"]!["main"] = other.Main!.Code;
@@ -196,7 +206,7 @@ public sealed class SceneRebindCarryOverTests
             }
             finally { v4Dir.Delete(recursive: true); }
             db.ChangeTracker.Clear();
-            var v4 = await QcVersionAsync(db, 4);
+            var v4 = await QcVersionAsync(db, 5);
             var toV4 = await ValidateAsync(db, qc01, new ValidateBinding(v4, null, null));
             report = toV4.Report;
             Assert.False(report.GetProperty("ok").GetBoolean());

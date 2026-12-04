@@ -99,11 +99,20 @@ public sealed class LegacyDemoSeedTests
             {
                 using var report = JsonDocument.Parse(row.ValidationReportJson);
                 var qc = row.EquipmentCode.StartsWith("QC", StringComparison.Ordinal);
-                // Repair-U2aa (D-513): new demo QC bindings use scene version 3; a QC already bound to version 1 (QC01) or
-                // version 2 (QC02) keeps its active binding and history.
-                Assert.Equal(!qc ? 1 : row.EquipmentCode switch { "QC01" => 1, "QC02" => 2, _ => 3 }, row.Version);
-                Assert.Equal(qc ? 388 : 291, report.RootElement.GetProperty("exactKeyProposals").GetInt32());
+                // Repair-U2aa (D-513): a QC already bound to version 1 (QC01) or version 2 (QC02) keeps its active binding and history.
+                // Repair-U2ae (D-544): new demo QC bindings are made on version 3 and moved to version 4 after the workbook import with
+                // the Admin default binding: every workbook-list part has a model part (130 list.* parts by key, 30 alias parts).
+                var version = !qc ? 1 : row.EquipmentCode switch { "QC01" => 1, "QC02" => 2, _ => 4 };
+                Assert.Equal(version, row.Version);
                 Assert.Equal(qc ? 19 : 9, report.RootElement.GetProperty("hotspots").GetInt32());
+                if (version == 4)
+                {
+                    Assert.True(report.RootElement.GetProperty("ok").GetBoolean());
+                    Assert.Equal((30, 0, 0), (report.RootElement.GetProperty("aliasMappings").GetInt32(),
+                        report.RootElement.GetProperty("workbookNoVisual").GetInt32(), report.RootElement.GetProperty("unaccountedCount").GetInt32()));
+                    return;
+                }
+                Assert.Equal(qc ? 388 : 291, report.RootElement.GetProperty("exactKeyProposals").GetInt32());
                 Assert.Equal(0, report.RootElement.GetProperty("unboundPositionNodes").GetInt32());
             });
 

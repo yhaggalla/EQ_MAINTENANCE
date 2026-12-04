@@ -9,6 +9,7 @@ import { REFERENCE_COMPONENTS } from './reference-components.mjs';
 import { tlsLayout, drawTlsFrame, drawTlsCylinder } from './backreach.mjs';
 import { fitComponents } from './fitted-components.mjs';
 import { cabinModel } from './cabin.mjs';
+import { listMeta, listKey, drawListParts } from './list-components.mjs'; // Repair-U2ae (U2-C64, D-542)
 
 export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
   const { box, boxMinMax, tube, cyl, beam, taper, gableRoof, sheave, texturedQuad, stairFlight, railing } = kit;
@@ -68,11 +69,22 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
   const XHINGE = P('hingeX'); const XTIP = XHINGE + P('boomLength');
   const XMAST = XWS - P('mastOffsetLandside');
   const G_BOT = P('girderUndersideElevation');             // 50500 interpreted as girder underside (U-19)
-  const G_TOP = G_BOT + P('girderDepth'); const RAIL_T = G_TOP + 0.12; // trolley rail on top of the girder boxes
-  const ZG = P('girderRailSpacing') / 2; const GW = P('girderBoxWidth');
+  const G_TOP = G_BOT + P('girderDepth');
+  // Repair-U2ae (D-538, Option A): the trolley rails sit on the inner bottom brackets between the two girder boxes
+  // (J526A0100 Z1-Z1 / Z2-Z2 / Z3-Z3), not on the box tops (v3, U-19 / U-28). The trolley, both catenary trolleys, the cab
+  // hanger and the rope runs travel in the open passage between the boxes, under the top cross members, both upper portal
+  // beams and the machinery-house frame. RWY is the v3 girder-top datum (rail top - 120) moved down with the rail: the
+  // tail and boom-tip rope equipment keep their v3 heights relative to the rail on it.
+  const RAIL_T = G_BOT + P('trolleyRailTopAboveGirderUnderside'); const RWY = RAIL_T - 0.12;
+  const ZG = P('girderRailSpacing') / 2; // rail half gauge: trolley and catenary wheels
+  const ZBX = P('girderBoxCentreSpacing') / 2, ZBO = ZG + P('girderBoxWidth'), ZBI = 2 * ZBX - ZBO; // box centre, outer face, inner web
+  const GW = ZBO - ZBI; // box width between the webs (about 766)
   const ZL = P('legCentreSpacing') / 2;
   const SILL_PIN = P('sillPinElevation'); const SILL_TOP = SILL_PIN + P('sillDepth');
-  const TOP_WS = P('portalTopWaterside'); const TOP_LS = P('portalTopLandside'); const UB = P('portalUpperBeamDepth'); const UBW = P('portalUpperBeamWidth'); // U1-C77: 1330 (J526A010100 C-C / D-D)
+  const TOP_WS = P('portalTopWaterside'); const TOP_LS = P('portalTopLandside'); const UB = P('portalUpperBeamDepth');
+  // Repair-U2ae (D-538): both upper portal beams stand on the girder top (J526A0100 / J526A00: they cross above the girders);
+  // TOP_WS stays the A-frame datum.
+  const TOPB_WS = G_TOP + UB, TOPB_LS = G_TOP + P('portalUpperBeamDepthLandside'); const UBW = P('portalUpperBeamWidth'); // U1-C77: 1330 (J526A010100 C-C / D-D)
   const TIE_BOT = P('portalTieBeamUnderside'); const TIE_C = P('portalTieBeamCentre');
   const AF_TOP = TOP_WS + P('aFrameHeight');
   const ZA = P('aFrameTopSpacing') / 2;
@@ -81,7 +93,7 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
   const APEX = P('apexMarker');
   const ZB = P('bogieGroupSpacing') / 2;
   const tripX0 = XHINGE + P('collisionRearSupportFromHinge'), tripX1 = tripX0 + P('collisionWireSpan');
-  const tripZ = ZG + GW / 2 + P('collisionWireOutboard');
+  const tripZ = ZBO + P('collisionWireOutboard');
   const REEL_X = XWS + P('cableReelPlaneFromRail'); // U1-C76 (D4): gantry cable reel plane, seaside of the waterside rail
 
   const s0100 = (note) => src('J526A0100', 1, note);
@@ -99,7 +111,7 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
   // ---------- portal frame (15/151) ----------
   S.container('container.portal', { label: 'Portal frame', prov: 'drawing-derived', sources: [s0100('views A/B and side view'), s00('side and end views')] });
   const P_ = 'container.portal';
-  for (const [end, X0, top] of [['waterside', XWS, TOP_WS], ['landside', XLS, TOP_LS]]) {
+  for (const [end, X0, top] of [['waterside', XWS, TOPB_WS], ['landside', XLS, TOPB_LS]]) {
     const UBe = end === 'landside' ? P('portalUpperBeamDepthLandside') : UB; // U1-C77: view A prints 3350 for the landside beam zone
     S.position(`structure.portal.${end}.sill-beam`, { parentKey: P_, sub: '151', category: 'structural', label: `Sill beam, ${end}`, prov: 'drawing-derived', sources: [s0100('3700 + 2600; length 2625 + 15800 + 2625'), src('J526A00', 1, '21050')] },
       (g) => {
@@ -121,14 +133,14 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
           (g) => g.add('paint',
             taper([X0, SILL_TOP, Z], LEG, [X0 - 0.6, TIE_BOT, Z], [2.6, 2.5]),
             boxMinMax([X0 - 0.665, TIE_BOT, Z - 1.25], [X0 + 0.665, yKnee, Z + 1.25]),
-            taper([X0, yKnee, Z], LEG, [XMAST, yKnee + P('watersideLegLeanHeight'), Z], LEG)));
+            taper([X0, yKnee, Z], LEG, [XMAST, yKnee + P('watersideLegLeanHeight'), Z], LEG),
+            boxMinMax([XMAST - LEG[0] / 2, yKnee + P('watersideLegLeanHeight') - 0.05, Z - LEG[1] / 2], [XMAST + LEG[0] / 2, G_TOP, Z + LEG[1] / 2]))); // Repair-U2ae: leg top up to the beam underside
       }
     }
-    S.position(`structure.portal.${end}.upper-beam`, { parentKey: P_, sub: '151', category: 'structural', label: `Upper portal beam, ${end}`, prov: 'drawing-derived', sources: [s0100(end === 'waterside' ? 'view B: 5000 + 49000 to top; depth 2850' : 'view A: 5000 + 49250 to top (U-05); 3350'), src('J526A0100', 3, 'J526A010100 sections C-C / D-D: box 1330 wide (U1-C77)')] },
+    S.position(`structure.portal.${end}.upper-beam`, { parentKey: P_, sub: '151', category: 'structural', label: `Upper portal beam, ${end}`, prov: 'drawing-derived', sources: [s0100(end === 'waterside' ? 'view B: depth 2850; Repair-U2ae: stands on the girders, top about 55040 by the printed chain' : 'view A: 3350; Repair-U2ae: stands on the girders, top about 55540 by the printed chain'), src('J526A0100', 3, 'J526A010100 sections C-C / D-D: box 1330 wide (U1-C77)')] },
       (g) => {
         const Xb = end === 'waterside' ? XMAST : XLS;
         g.add('paint', boxMinMax([Xb - UBW / 2, top - UBe, -ZL - 1.25], [Xb + UBW / 2, top, ZL + 1.25]));
-        for (const s of [1, -1]) g.add('paint', boxMinMax([Xb - 0.4, G_TOP, s * ZG - 0.4], [Xb + 0.4, top - UBe, s * ZG + 0.4])); // girder hangers
         const [hr, hd] = P('portalHaunch'); // U1-C76 (D9): haunched inner corners under the upper beam (J526A00 end views, scaled)
         for (const s of [1, -1]) { const zi = s * (ZL - 1.25); g.add('paint', taper([Xb, top - UBe - hd, zi - s * 0.01], [UBW, 0.02], [Xb, top - UBe, zi - s * hr / 2], [UBW, hr])); }
       });
@@ -140,7 +152,7 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
     S.position(`structure.portal.diagonal.${side}`, { parentKey: P_, sub: '151', category: 'structural', label: `Portal diagonal brace ${side.toUpperCase()}`, prov: 'measured', sources: [s0100('dia 1200 x 14; slope 37060 / 28000')] },
       (g) => g.add('paint', tube([XLS, TIE_C, Z], [XLS + P('diagonalBraceRun'), TIE_C + P('watersideLegLeanHeight'), Z], P('diagonalBraceDia') / 2, 16)));
     S.position(`structure.portal.plan-brace.${side}`, { parentKey: P_, sub: '151', category: 'structural', label: `Horizontal plan brace ${side.toUpperCase()}`, prov: 'drawing-derived', sources: [s0100('plan: dia 800 x 12, 5126 / 15000; elevation estimated')] },
-      (g) => g.add('paint', tube([XMAST - P('planBraceRun'), G_BOT + 1.2, s * ZG], [XMAST, TOP_WS - UB + 0.4, s * (ZG + P('planBraceLateral'))], P('planBraceDia') / 2, 12)));
+      (g) => g.add('paint', tube([XMAST - P('planBraceRun'), G_BOT + 1.2, s * ZBX], [XMAST, G_TOP + 0.4, s * (ZBX + P('planBraceLateral'))], P('planBraceDia') / 2, 12)));
   }
   // U1-C76 (D5): white markings on the outer faces of the portal tie beams and "01" on the waterside legs, as in the
   // cover photo and documents/images2.jpg. Decal only (not a maintenance identity; picks as the portal container).
@@ -182,9 +194,9 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
   }
   S.position('access.platform.portal-top', { parentKey: P_, sub: '151', category: 'structural', label: 'Portal-top platform and handrails (waterside)', prov: 'estimated', sources: [src('J526A00', 1, 'waterside end view platform at portal top'), src('J526A5000', null, 'walkway sheets not detailed in P03')] },
     (g) => {
-      g.add('grating', boxMinMax([XMAST - 2.2, TOP_WS, -ZL - 2.2], [XMAST + 2.2, TOP_WS + 0.1, ZL + 2.2]));
-      const zLane = ZG + GW / 2 + 0.45; // U1-C76 (D8): rail openings where the girder / boom walkway stairs arrive; rails now have posts (the bare bars stood free)
-      for (const x of [XMAST - 2.15, XMAST + 2.15]) for (const [za, zb] of [[-ZL - 2.2, -zLane - 0.5], [-zLane + 0.5, zLane - 0.5], [zLane + 0.5, ZL + 2.2]]) g.add('paint', ...railing([x, TOP_WS + 0.1, za], [x, TOP_WS + 0.1, zb], { step: 2.0 }));
+      g.add('grating', boxMinMax([XMAST - 2.2, TOPB_WS, -ZL - 2.2], [XMAST + 2.2, TOPB_WS + 0.1, ZL + 2.2])); // Repair-U2ae: on the beam top
+      const zLane = ZBO + 0.45; // U1-C76 (D8): rail openings where the girder / boom walkway stairs arrive; rails now have posts (the bare bars stood free)
+      for (const x of [XMAST - 2.15, XMAST + 2.15]) for (const [za, zb] of [[-ZL - 2.2, -zLane - 0.5], [-zLane + 0.5, zLane - 0.5], [zLane + 0.5, ZL + 2.2]]) g.add('paint', ...railing([x, TOPB_WS + 0.1, za], [x, TOPB_WS + 0.1, zb], { step: 2.0 }));
     });
   S.position('access.walkway.tie-beam', { parentKey: P_, sub: '151', category: 'structural', label: 'Tie-beam walkways and handrails', prov: 'estimated', sources: [s00('side view: handrail on top of the portal tie beam (item 32 nameplate beam)'), PHOTO('08_43_55 PM / 09_14_50 PM', 'railing along the top of the tie beam')] },
     (g) => {
@@ -197,24 +209,27 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
 
   // ---------- rear girder (15/151) ----------
   S.container('container.girder', { label: 'Fixed rear girder', prov: 'drawing-derived', sources: [s0100('girder J526A0102; 11000 + 20000 behind the landside rail')] });
-  S.position('structure.girder.rear.main', { parentKey: 'container.girder', sub: '151', category: 'structural', label: 'Fixed rear girder (twin box girders)', prov: 'drawing-derived', sources: [s0100('31000 landside of the landside rail; boxes 1090 wide x 1800 deep at 6300 rail centres (Z1-Z1)'), s00('31000')] },
+  S.position('structure.girder.rear.main', { parentKey: 'container.girder', sub: '151', category: 'structural', label: 'Fixed rear girder (twin box girders)', prov: 'drawing-derived', sources: [s0100('31000 landside of the landside rail; Z1-Z1: boxes 1800 deep at 7714 centres outboard of the 6300 rails, outer face 1090 from the rail, 930 top cross members (Repair-U2ae)'), s00('31000')] },
     (g) => {
       // U1-C65: the trolley rails are their own positions (trolley.rail.*, container.trolley-runway)
-      for (const s of [1, -1]) g.add('paint', boxMinMax([XTAIL, G_BOT, s * ZG - GW / 2], [XHINGE - 0.3, G_TOP, s * ZG + GW / 2]));
-      for (const x of [XTAIL + 0.3, XBS, -42.1, XLS, XMAST - 15, XMAST]) g.add('paint', boxMinMax([x - 0.3, G_BOT, -ZG], [x + 0.3, G_BOT + 0.9, ZG]));
-      g.add('paint', boxMinMax([XTAIL, G_BOT, -ZG - GW / 2], [XTAIL + 0.4, G_TOP, ZG + GW / 2])); // end diaphragm; U1-C67: flush with the girder top (it stood 0.5 m proud across the tail stairs; the trolley end stops are in trolley.rail.girder)
+      for (const s of [1, -1]) g.add('paint', boxMinMax([XTAIL, G_BOT, s * ZBX - GW / 2], [XHINGE - 0.3, G_TOP, s * ZBX + GW / 2]));
+      // Repair-U2ae (D-538): top cross members on the box tops (Z1-Z1, 930 deep; under the house only to the house frame), so the
+      // passage between the boxes stays open below; the upper portal beams join the boxes at XLS and XMAST.
+      for (const x of [XBS, -42.1, XMAST - 15]) g.add('paint', boxMinMax([x - 0.3, G_TOP, -ZBO], [x + 0.3, G_TOP + (x === -42.1 ? 0.55 : P('girderTopCrossMemberDepth')), ZBO]));
+      g.add('paint', boxMinMax([XTAIL, G_BOT, -ZBO], [XTAIL + 0.4, G_TOP, ZBO]));
+      g.add('paint', boxMinMax([XTAIL + 0.4, G_BOT, -ZBI], [XTAIL + 2.6, RWY, ZBI])); // Repair-U2ae: tail cross beam carrying the tail rope equipment at the runway level // end diaphragm; U1-C67: flush with the girder top (it stood 0.5 m proud across the tail stairs; the trolley end stops are in trolley.rail.girder)
     });
   // ---------- back-reach area (U1 repair): girder tail equipment behind the machinery house ----------
   // Sources: J526A00 p1 side view (item 7 anti-snag/LST device at the tail, festoon and cab service platform), J526A1000
   // (anti-snag and trim/list/skew device), J526A5000 p1 (items 5 and 8), J526A7100 (outdoor service crane, Detail C/View A').
   S.container('container.back-reach', { parentKey: 'container.girder', label: 'Back-reach area (girder tail)', prov: 'drawing-derived', sources: [s00('side view: 31000 behind the landside rail; items 7 and 30 at the tail'), src('J526A5000', 1, 'tail platform (5) and festoon and cab service platform (8)')] });
   const BR = 'container.back-reach';
-  const TLS = tlsLayout(P);
+  const TLS = tlsLayout(P, RWY); // Repair-U2ae: on the tail cross beam at the runway level
   const ZR = 2.6; // main hoist rope planes (+/-), as in the trolley and headblock sheaves
   // Pre-C71 coordinates are retained ONLY for cutting the original rope runs at the area boundary.
   // Physical TLS geometry uses TLS above; 2200 is lever travel, never spacing of the new sheaves.
   const XAS0 = XTAIL + P('antiSnagFromTail');
-  const rTS = P('antiSnagSheaveDia') / 2; const yTS = G_TOP + 0.35 + rTS;
+  const rTS = P('antiSnagSheaveDia') / 2; const yTS = RWY + 0.35 + rTS;
   const xTS = [XAS0 + 0.6 + rTS, XAS0 + 0.6 + rTS + P('antiSnagSheaveSpacing')];
   // U1 round 2 (U1-C13): the P03/U1 inclined ladder ended in mid-air below the girder. Re-read from J526A5000 p1 (side
   // view and plan at the tail, item 5 "Platform of girder"): an upper tail platform on top of the girders and a lower end
@@ -223,23 +238,25 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
   const ENDP = P('tailEndPlatformLength'); const yEP = G_BOT + P('tailEndPlatformDeckAboveGirderUnderside');
   S.position('access.platform.girder-tail', { parentKey: BR, sub: '151', category: 'structural', label: 'Girder-tail platforms (upper tail platform, lower end platform) with stairs and handrails', prov: 'estimated', sources: [src('J526A5000', 1, 'item 5 platform of girder: tail platform on the girders, end platform beyond the girder end at girder-underside level, centre stair between them and short flights from the outer walkways; scaled'), s00('side view: tail platform and inclined stair at the girder end')] },
     (g) => {
-      const x0 = XTAIL, x1 = XTAIL + P('tailPlatformLength'); const zw = ZG + GW / 2 + 0.9;
-      // upper tail platform on the girders (deck at girder top), open towards the walkways on +X
-      g.add('grating', boxMinMax([x0, G_TOP - 0.1, -zw], [x1, G_TOP, zw]));
-      g.add('paint', ...railing([x0, G_TOP, zw], [x1, G_TOP, zw]), ...railing([x0, G_TOP, -zw], [x1, G_TOP, -zw]));
-      for (const s of [1, -1]) g.add('paint', ...railing([x0, G_TOP, s * 0.55], [x0, G_TOP, s * (ZG + GW / 2 + 0.05)], { step: 1.2 })); // end rail with openings for the three stairs
+      const x0 = XTAIL, x1 = XTAIL + P('tailPlatformLength'); const zw = ZBO + 0.9;
+      // upper tail platform on the girders (deck on the box tops; Repair-U2ae: it spans the trolley passage, so its underside
+      // stays above the rear catenary trolley), open towards the walkways on +X
+      const yTD = G_TOP + 0.08;
+      g.add('grating', boxMinMax([x0, G_TOP - 0.02, -zw], [x1, yTD, zw]));
+      g.add('paint', ...railing([x0, yTD, zw], [x1, yTD, zw]), ...railing([x0, yTD, -zw], [x1, yTD, -zw]));
+      for (const s of [1, -1]) g.add('paint', ...railing([x0, yTD, s * 0.55], [x0, yTD, s * (ZBO + 0.05)], { step: 1.2 })); // end rail with openings for the three stairs
       // lower end platform beyond the girder end, hung from the girder end plate (deck at about girder-underside level)
-      const xe0 = XTAIL - ENDP, xe1 = XTAIL; const ze = ZG + GW / 2 + 0.9;
+      const xe0 = XTAIL - ENDP, xe1 = XTAIL; const ze = ZBO + 0.9;
       g.add('grating', boxMinMax([xe0, yEP - 0.08, -ze], [xe1, yEP, ze]));
       g.add('paint', boxMinMax([xe0, yEP - 0.3, -ze], [xe0 + 0.12, yEP - 0.08, ze]), boxMinMax([xe0, yEP - 0.3, -ze], [xe1, yEP - 0.08, -ze + 0.12]), boxMinMax([xe0, yEP - 0.3, ze - 0.12], [xe1, yEP - 0.08, ze])); // edge beams
       g.add('paint', ...railing([xe0, yEP, -ze], [xe0, yEP, ze]), ...railing([xe0, yEP, ze], [xe1 - 1.9, yEP, ze]), ...railing([xe0, yEP, -ze], [xe1 - 1.9, yEP, -ze]));
-      for (const s of [1, -1]) for (const z of [s * ZG]) g.add('paint', beam([xe0 + 0.3, yEP - 0.3, z], [XTAIL, G_BOT + 1.2, z], 0.16, 0.16)); // diagonal hangers to the girder end
+      for (const s of [1, -1]) for (const z of [s * ZBX]) g.add('paint', beam([xe0 + 0.3, yEP - 0.3, z], [XTAIL, G_BOT + 1.2, z], 0.16, 0.16)); // diagonal hangers to the girder end
       // centre stair: lower end platform -> upper tail platform (lands at the end-rail opening)
-      const cs = stairFlight([XTAIL - P('tailEndStairRun'), yEP, 0], [XTAIL + 0.05, G_TOP, 0], 1.0);
+      const cs = stairFlight([XTAIL - P('tailEndStairRun'), yEP, 0], [XTAIL + 0.05, yTD, 0], 1.0);
       g.add('grating', ...cs.grating); g.add('paint', ...cs.paint);
       // short flights from the outer girder walkways down to the end platform (one each side)
       for (const s of [1, -1]) {
-        const z = s * (ZG + GW / 2 + 0.45);
+        const z = s * (ZBO + 0.45);
         const f = stairFlight([XTAIL - P('tailEndStairRun') + 0.2, yEP, z], [XTAIL + 0.25, G_TOP - 0.1, z], 0.7);
         g.add('grating', ...f.grating); g.add('paint', ...f.paint);
       }
@@ -249,11 +266,11 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
   S.position('reeving.sheave.girder-tail', { parentKey: BR, sub: '011', classificationNote: 'Hoist-rope tail sheaves on the anti-snag levers: 011 (hoist, "roller") proposed as for the boom-tip sheaves; Admin to confirm', category: 'component', label: 'Main hoist rope tail sheave axles (four independent TLS levers)', prov: 'drawing-derived', sources: [src('J526A1000', 1, 'U1-C71: four sheaves dia 1000 (B-B), two transverse pairs 605 apart with pair centres +/-2450. The four individually selectable sheaves carry the rims; this retained assembly key carries their axles.'), s00('main hoist rope reeving diagram: ropes turn at the tail sheaves and return to the trolley')] },
     (g) => { for (const z of TLS.zs) g.add('steel', cyl(TLS.at(TLS.sheave,z), 'z', .07, .42, 16)); });
   const rTT = P('trolleyTailSheaveDia') / 2; const xTT = XTAIL + 0.9; const yTT = RAIL_T + P('trolleyRopeAboveRail') + rTT; // U1-C66: sheave bottom at the trolley-rope return height
-  S.position('reeving.sheave.trolley-tail', { parentKey: BR, sub: '021', classificationNote: 'Trolley-rope return sheaves: 021 proposed (trolley); Admin to confirm', category: 'component', label: 'Trolley rope tail sheaves and tensioner frame', prov: 'estimated', sources: [s00('trolley rope reeving diagram: return sheaves with tensioners at the tail end'), src('J526A2100', 1, 'Detail III tension device and C-C: 1050 to the boom centreline, symmetrically; sheave size scaled')] },
+  S.position('reeving.sheave.trolley-tail', { parentKey: BR, sub: '022', classificationNote: 'Repair-U2ae (D-543): 022 trolley rope tension, as the 03_12 QC list (row 296, Trolley Rope Tension Device); was 021 proposed', category: 'component', label: 'Trolley rope tail sheaves and tensioner frame', prov: 'estimated', sources: [s00('trolley rope reeving diagram: return sheaves with tensioners at the tail end'), src('J526A2100', 1, 'Detail III tension device and C-C: 1050 to the boom centreline, symmetrically; sheave size scaled')] },
     (g) => {
       // U1 round 3: tension-device sheaves on the trolley rope lanes 1050 either side of the centreline (J526A2100 C-C, Detail III)
       for (const z of [-P('trolleyRopeLaneZ'), P('trolleyRopeLaneZ')]) g.add('steel', sheave([xTT, yTT, z], 'z', 2 * rTT, 0.14));
-      g.add('paint', boxMinMax([xTT - 0.6, G_TOP, -P('trolleyRopeLaneZ') - 0.3], [xTT + 0.6, yTT - rTT - 0.05, P('trolleyRopeLaneZ') + 0.3]), boxMinMax([xTT + 0.5, G_TOP, -0.12], [xTT + 1.6, G_TOP + 0.5, 0.12]));
+      g.add('paint', boxMinMax([xTT - 0.6, RWY, -P('trolleyRopeLaneZ') - 0.3], [xTT + 0.6, yTT - rTT - 0.05, P('trolleyRopeLaneZ') + 0.3]), boxMinMax([xTT + 0.5, RWY, -0.12], [xTT + 1.6, RWY + 0.5, 0.12])); // Repair-U2ae: on the tail cross beam
     });
   S.position('auxiliary.service-crane.girder-tail', { parentKey: BR, sub: '151', category: 'component', label: 'Outdoor service crane at the girder tail (1 t man-hold lift)', prov: 'drawing-derived', sources: [src('J526A7100', 1, 'Detail C: frame 2780 high, 1540 beyond the girder end; View A: 6050 wide; B1 HSZ1 1 t lift; member sizes estimated')] },
     (g) => {
@@ -269,13 +286,15 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
       g.add('paint', boxMinMax([xo + 0.35, yb - 0.32, -1.32], [xo + 0.65, yb - 0.2, 1.32])); // U1-C76: crab beam between the runway beams (the hoist block hung free)
     });
   const XFP0 = XTAIL + P('festoonPlatformStartFromTail'); const XFP1 = XFP0 + P('festoonPlatformLengthX');
-  const yFP = G_BOT - P('festoonPlatformDrop'); const zFP0 = -(ZG - GW / 2) + 0.1, zFP1 = zFP0 + 2.0;
+  // Repair-U2ae (D-541): beside the cab path on the gate-house (-Z) side, outboard of the cab envelope (it hung inside it under the
+  // girder centreline); position along the girder unchanged, Z estimated.
+  const yFP = G_BOT - P('festoonPlatformDrop'); const zFP1 = -P('festoonPlatformInnerEdgeZ'), zFP0 = zFP1 - 2.0;
   S.position('access.platform.festoon-cab-service', { parentKey: BR, sub: '151', category: 'structural', label: 'Festoon and cab service platform (hanging, back-reach)', prov: 'estimated', sources: [src('J526A5000', 1, 'item 8 J526A5008 festoon and cab service platform'), s00('side view: hanging platform where the cab parks at the back-reach limit; drop and side estimated')] },
     (g) => {
       g.add('grating', boxMinMax([XFP0, yFP - 0.08, zFP0], [XFP1, yFP, zFP1]));
       for (const x of [XFP0 + 0.1, XFP1 - 0.1]) for (const z of [zFP0 + 0.1, zFP1 - 0.1]) g.add('paint', boxMinMax([x - 0.08, yFP, z - 0.08], [x + 0.08, G_BOT, z + 0.08])); // hangers
       g.add('paint', ...railing([XFP0, yFP, zFP1], [XFP1, yFP, zFP1]), ...railing([XFP0, yFP, zFP0], [XFP0, yFP, zFP1]), ...railing([XFP1, yFP, zFP0], [XFP1, yFP, zFP1]));
-      const st = stairFlight([XFP1 - 0.5, yFP, zFP0 + 0.5], [XFP1 - 2.6, G_BOT - 0.05, zFP0 + 0.5], 0.6);
+      const st = stairFlight([XFP1 - 0.5, yFP, zFP1 - 0.45], [XFP1 - 2.6, G_BOT - 0.05, zFP1 - 0.45], 0.6);
       g.add('grating', ...st.grating); g.add('paint', ...st.paint);
     });
 
@@ -289,21 +308,21 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
       const yHouseWalk = P('machineryHouseFloorElevation');
       const segs = [[XTAIL + 0.3, xL0], [xL1 + RUN, xW0 - RUN], [xW1 + RUN, XTIP - 1]];
       for (const s of [1, -1]) {
-        const z0 = s * (ZG + GW / 2), z1 = s * (ZG + GW / 2 + 0.9);
+        const z0 = s * ZBO, z1 = s * (ZBO + 0.9);
         const [zmin, zmax] = z0 < z1 ? [z0, z1] : [z1, z0]; const zm = (z0 + z1) / 2;
-        const zr = s * (ZG + GW / 2 + 0.88);
+        const zr = s * (ZBO + 0.88);
         for (const [xa, xb] of segs) {
           g.add('grating', boxMinMax([xa, G_TOP - 0.1, zmin], [xb, G_TOP, zmax])); // U1 round 2: starts after the tail stair head
           g.add('paint', boxMinMax([xa === XTAIL + 0.3 ? XTAIL : xa, G_TOP + 1.05, zr - 0.03], [xb, G_TOP + 1.11, zr + 0.03]));
         }
         for (let x = XTAIL + 1; x < XTIP - 1; x += 3) if (segs.some(([xa, xb]) => x > xa && x < xb)) g.add('paint', boxMinMax([x - 0.03, G_TOP, zr - 0.03], [x + 0.03, G_TOP + 1.08, zr + 0.03]));
-        const flights = [stairFlight([xW0 - RUN, G_TOP, zm], [xW0, TOP_WS + 0.1, zm], 0.75), stairFlight([xW1 + RUN, G_TOP, zm], [xW1, TOP_WS + 0.1, zm], 0.75),
-          stairFlight([xL1 + RUN, G_TOP, zm], [xL1, TOP_LS + 0.05, zm], 0.75),
-          stairFlight([(xL0 + xHW) / 2, yHouseWalk, zm + s * 2.0], [(xL0 + xHW) / 2, TOP_LS + 0.05, zm + s * 0.45], 0.7)]; // down to the house seaside walkway
+        const flights = [stairFlight([xW0 - RUN, G_TOP, zm], [xW0, TOPB_WS + 0.1, zm], 0.75), stairFlight([xW1 + RUN, G_TOP, zm], [xW1, TOPB_WS + 0.1, zm], 0.75),
+          stairFlight([xL1 + RUN, G_TOP, zm], [xL1, TOPB_LS + 0.05, zm], 0.75),
+          stairFlight([(xL0 + xHW) / 2, yHouseWalk, zm + s * 2.0], [(xL0 + xHW) / 2, TOPB_LS + 0.05, zm + s * 0.45], 0.7)]; // Repair-U2ae: up to the beam tops // down to the house seaside walkway
         for (const f of flights) { g.add('grating', ...f.grating); g.add('paint', ...f.paint); }
-        g.add('grating', boxMinMax([xHW, TOP_LS, zm - 0.45], [xL1, TOP_LS + 0.05, zm + 0.45])); // deck over the landside upper beam
-        g.add('paint', ...railing([xHW, TOP_LS + 0.05, zm - s * 0.45], [xL1, TOP_LS + 0.05, zm - s * 0.45], { step: 1.2 }), ...railing([xL0 - 0.1, TOP_LS + 0.05, zm + s * 0.45], [xL1, TOP_LS + 0.05, zm + s * 0.45], { step: 1.2 }),
-          ...railing([xHW, TOP_LS + 0.05, zm - 0.45], [xHW, TOP_LS + 0.05, zm + 0.45], { step: 0.9 }));
+        g.add('grating', boxMinMax([xHW, TOPB_LS, zm - 0.45], [xL1, TOPB_LS + 0.05, zm + 0.45])); // deck over the landside upper beam
+        g.add('paint', ...railing([xHW, TOPB_LS + 0.05, zm - s * 0.45], [xL1, TOPB_LS + 0.05, zm - s * 0.45], { step: 1.2 }), ...railing([xL0 - 0.1, TOPB_LS + 0.05, zm + s * 0.45], [xL1, TOPB_LS + 0.05, zm + s * 0.45], { step: 1.2 }),
+          ...railing([xHW, TOPB_LS + 0.05, zm - 0.45], [xHW, TOPB_LS + 0.05, zm + 0.45], { step: 0.9 }));
       }
     });
 
@@ -315,34 +334,38 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
   S.position('boom.main.girder', { parentKey: B_, sub: '031', category: 'structural', label: 'Boom main girder (twin boxes and lacing)', prov: 'drawing-derived', sources: [s0100('75900 from the hinge line; outreach 70000; plan lacing nodes scaled'), s00('70000 outreach'), src('J526A6300', 1, 'C72: anti-collision wire supports at 69600 spacing; sections A-A/B-B, 1800 outboard and 400 below the girder. Rear datum and member sections estimated.')] },
     (g) => {
       for (const s of [1, -1]) {
-        g.add('paint', boxMinMax([XHINGE + 0.3, G_BOT, s * ZG - GW / 2], [XTIP - 4, G_TOP, s * ZG + GW / 2]));
-        g.add('paint', boxMinMax([XTIP - 4, G_BOT + 0.7, s * ZG - GW / 2], [XTIP, G_TOP, s * ZG + GW / 2]));
+        // Repair-U2ae (D-538): boxes outboard of the rails (Z2-Z2 / Z3-Z3); full depth to the rail end, a short taper beyond it
+        g.add('paint', boxMinMax([XHINGE + 0.3, G_BOT, s * ZBX - GW / 2], [XTIP - 0.75, G_TOP, s * ZBX + GW / 2]));
+        g.add('paint', boxMinMax([XTIP - 0.75, G_BOT + 0.4, s * ZBX - GW / 2], [XTIP, G_TOP, s * ZBX + GW / 2]));
         g.add('paint', boxMinMax([XZ2 - 0.4, G_TOP, s * ZFS - 0.18], [XZ2 + 0.4, G_TOP + P('forestayInnerBracket'), s * ZFS + 0.18])); // U1-C66: outboard of the trolley rail
         g.add('paint', boxMinMax([XZ3 - 0.4, G_TOP, s * ZFS - 0.18], [XZ3 + 0.4, G_TOP + P('forestayOuterBracket'), s * ZFS + 0.18]));
       }
       const nodes = [0.6, 10.4, 19.7, XZ2, 38.4, 46.3, 54.2, XZ3]; // plan lacing panel points, scaled from J526A0100 plan
       for (let i = 0; i < nodes.length - 1; i++) {
         const s = i % 2 === 0 ? 1 : -1;
-        g.add('paint', tube([nodes[i], G_BOT + 0.35, s * (ZG - GW / 2)], [nodes[i + 1], G_BOT + 0.35, -s * (ZG - GW / 2)], 0.2, 8));
+        g.add('paint', tube([nodes[i], G_TOP + 0.2, s * ZBX], [nodes[i + 1], G_TOP + 0.2, -s * ZBX], 0.2, 8)); // Repair-U2ae: plan lacing on the box tops
       }
-      for (const x of [XHINGE + 0.6, XZ2, XZ3, XTIP - 0.4]) g.add('paint', boxMinMax([x - 0.3, G_BOT + 0.1, -ZG], [x + 0.3, G_BOT + 0.8, ZG]));
+      // Repair-U2ae (D-538): top cross members on the box tops (Z2-Z2 890, Z3-Z3 1060 above the boxes); the passage stays open below
+      for (const [x, h] of [[XHINGE + 0.6, 0.89], [XZ2, 0.89], [XZ3, 1.06], [XTIP - 0.4, 0.89]]) g.add('paint', boxMinMax([x - 0.3, G_TOP, -ZBO], [x + 0.3, G_TOP + h, ZBO]));
       // C72: triangular trip-wire brackets connected to the outer girder faces (J526A6300).
       for (const s of [-1, 1]) for (const [x, rise] of [[tripX0, .730], [tripX1, .135]]) {
-        const z = s * (ZG + GW / 2), tip = [x, G_BOT - .4, s * tripZ];
+        const z = s * ZBO, tip = [x, G_BOT - .4, s * tripZ];
         g.add('paint', beam([x, G_BOT + .4, z], tip, .07, .07), beam([x, G_TOP + rise, z], tip, .07, .07),
           beam([x, G_BOT + .4, z], [x, G_TOP + rise, z], .09, .09));
       }
     });
   for (const [side, s] of [['a', 1], ['b', -1]]) {
-    S.position(`boom.hinge.${side}`, { parentKey: B_, sub: '031', category: 'component', label: `Boom hinge ${side.toUpperCase()}`, prov: 'estimated', sources: [s0100('detail III hinge assembly (item 8); pin placed on the waterside-rail line')] },
-      (g) => g.add('machinery', cyl([XHINGE, G_BOT + 0.9, s * ZG], 'z', 0.55, 1.5, 18), boxMinMax([XHINGE - 0.8, G_BOT, s * ZG - 0.4], [XHINGE + 0.8, G_BOT + 1.5, s * ZG + 0.4])));
+    S.position(`boom.hinge.${side}`, { parentKey: B_, sub: '031', category: 'component', label: `Boom hinge ${side.toUpperCase()}`, prov: 'estimated', sources: [s0100('detail III hinge assembly (item 8); pin placed on the waterside-rail line, in the girder box (Repair-U2ae)')] },
+      (g) => g.add('machinery', cyl([XHINGE, G_BOT + 0.9, s * ZBX], 'z', 0.55, 0.9, 18), boxMinMax([XHINGE - 0.8, G_BOT, s * ZBX - 0.38], [XHINGE + 0.8, G_BOT + 1.5, s * ZBX + 0.38]))); // Repair-U2ae: on the box, outboard of the rail
     S.position(`boom.forestay.inner.${side}`, { parentKey: B_, sub: '031', category: 'structural', label: `Inner forestay ${side.toUpperCase()}`, prov: 'drawing-derived', sources: [s0100('Z2 at 28000; segments 18000 + 19617; slope 27540 / 30000; bar section S1-S1')] },
       (g) => g.add('paint', beam([XMAST + P('forestayApexPinOffsetWaterside'), PIN_Y, s * ZA], [XZ2, G_TOP + P('forestayInnerBracket'), s * ZFS], 0.3, 0.3)));
     S.position(`boom.forestay.outer.${side}`, { parentKey: B_, sub: '031', category: 'structural', label: `Outer forestay ${side.toUpperCase()}`, prov: 'drawing-derived', sources: [s0100('Z3 = Z2 + 34500; segments 15800 + 21300 + 30116; slope 27480 / 64500; bar section S2-S2')] },
       (g) => g.add('paint', beam([XMAST + P('forestayApexPinOffsetWaterside'), PIN_Y + 0.3, s * ZA], [XZ3, G_TOP + P('forestayOuterBracket'), s * ZFS], 0.35, 0.42)));
   }
-  const hoistTipX = XTIP - 0.9, hoistTipY = G_TOP + 0.6;
-  const ropeAnchorX = XTIP - P('ropeAnchorPinFromTip'), ropeAnchorY = G_TOP + P('ropeAnchorPinAboveBoomTop');
+  // Repair-U2ae (D-540, Q2): the boom-tip reeving moves down with the rail (RWY) and seaside of the seaside catenary trolley at its
+  // J526A2200 outreach limit; the hoist sheaves project slightly beyond the boom end, as J526A2200 p1 draws them.
+  const hoistTipX = XTIP - P('boomTipHoistSheaveFromTip'), hoistTipY = RWY + 0.6, xTRT = XTIP - P('boomTipTrolleyRopeSheaveFromTip');
+  const ropeAnchorX = XTIP - P('ropeAnchorPinFromTip'), ropeAnchorY = RWY + P('ropeAnchorPinAboveBoomTop');
   const loadCellLength = P('boomTipLoadCellLength');
   const hoistTerminationLanes = [-1, 1].flatMap(s => [-0.15, 0.15].map(dz => s * ZR + dz));
   S.position('reeving.sheave.boom-tip', { parentKey: B_, sub: '011', classificationNote: 'Sheaves carrying hoist rope: 011 (hoist mechanism, "roller") proposed; Admin to confirm', category: 'component', label: 'Boom-tip hoist rope sheaves and rope-end anchors', prov: 'estimated', sources: [s00('main hoist reeving diagram'), src('J526A2000', 1, 'Detail I and View A: four rope-end clamp devices at the boom tip; pin centre 480 above the boom top. Local rope routing and sheave/anchor envelopes simplified.')] },
@@ -350,26 +373,30 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
     // U1-C66: one main hoist sheave per rope (the two rope lanes 150 either side of 2600), and the trolley-rope sheaves raised on
     // pedestals so that their bottoms are at the trolley-rope return height (level run to the trolley equalizer sheaves).
     (g) => {
-      for (const s of [1, -1]) for (const dz of [-0.15, 0.15]) g.add('steel', ...sheave([hoistTipX, hoistTipY, s * (ZR + dz)], 'z', 1.2, 0.12, 28));
-      for (const s of [1, -1]) g.add('steel', cyl([hoistTipX, hoistTipY, s * ZR], 'z', 0.08, 0.6, 10)); // hoist sheave shafts
+      // Repair-U2ae (D-542): the four hoist sheaves with their shaft parts are the QC list parts rows 302-305 (drawn below)
       const rTp = P('trolleyTipSheaveDia') / 2, yTp = RAIL_T + P('trolleyRopeAboveRail') + rTp - 0.04 + 0.032;
       for (const s of [1, -1]) {
         const z = s * P('trolleyRopeLaneZ');
-        g.add('steel', ...sheave([XTIP - 0.9, yTp, z], 'z', 2 * rTp, 0.14, 28), cyl([XTIP - 0.9, yTp, z], 'z', 0.05, 0.4, 10));
-        for (const dz of [-0.13, 0.13]) g.add('paint', boxMinMax([XTIP - 1.2, G_TOP + 0.3, z + dz - 0.02], [XTIP - 0.6, yTp, z + dz + 0.02])); // pedestal cheeks
+        g.add('steel', ...sheave([xTRT, yTp, z], 'z', 2 * rTp, 0.14, 28), cyl([xTRT, yTp, z], 'z', 0.05, 0.4, 10));
+        for (const dz of [-0.13, 0.13]) g.add('paint', boxMinMax([xTRT - 0.3, RWY + 0.3, z + dz - 0.02], [xTRT + 0.3, yTp, z + dz + 0.02])); // pedestal cheeks
       }
-      g.add('paint', boxMinMax([XTIP - 1.8, G_TOP, -3.0], [XTIP - 0.1, G_TOP + 0.3, 3.0]));
+      // tip cross plates between the boxes: the narrow one stays inside the wheel lanes and seaside of the seaside catenary trolley's rope
+      // clamp bracket at its outreach limit (Repair-U2ae sweep); the full one is beyond the rail end stops
+      g.add('paint', boxMinMax([ropeAnchorX, RWY, -2.9], [XTIP - 0.1, RWY + 0.3, 2.9]), boxMinMax([XTIP - 1.0, RWY, -ZBI], [XTIP - 0.1, RWY + 0.3, ZBI]));
       for (const z of hoistTerminationLanes) {
-        g.add('paint', box([ropeAnchorX, G_TOP + 0.18, z], [0.29, 0.36, 0.24]));
+        g.add('paint', box([ropeAnchorX, RWY + 0.18, z], [0.29, 0.36, 0.24]));
         for (const dz of [-0.085, 0.085])
           g.add('paint', box([ropeAnchorX, ropeAnchorY - 0.04, z + dz], [0.22, 0.22, 0.04]));
         g.add('steel', cyl([ropeAnchorX, ropeAnchorY, z], 'z', 0.04, 0.22, 12));
       }
     });
+  // Boom-tip hoist sheave blocks 1-4 numbered from the gate house end (-Z): z -2.75, -2.45, +2.45, +2.75 (Q11)
+  [-(ZR + 0.15), -(ZR - 0.15), ZR - 0.15, ZR + 0.15].forEach((z, i) => S.position(listKey(302 + i), { parentKey: B_, ...listMeta(listKey(302 + i)) },
+    (g) => g.add('steel', ...sheave([hoistTipX, hoistTipY, z], 'z', 1.2, 0.12, 28), cyl([hoistTipX, hoistTipY, z], 'z', 0.08, 0.3, 10))));
   // U1 round 2 (U1-C15): floodlight fittings under both outer edges of the boom and the rear girder, aimed down and
   // outward, instead of one ball under the boom. Count and spacing are not dimensioned in the drawings (estimated);
   // the site photos show dark fittings hanging under the girder.
-  const FLX = P('floodlightStationsX'); const zFL = ZG + GW / 2;
+  const FLX = P('floodlightStationsX'); const zFL = ZBO;
   S.hotspot('auxiliary.lighting.boom', { sub: '131', modes: ['overall', 'technical'], point: [(FLX[0] + FLX[FLX.length - 1]) / 2, G_BOT - 0.5, 0], radius: 0.6, label: `Boom and girder floodlights (${2 * FLX.length} fittings; count and positions estimated)`, sources: [src('J526A00', 1, 'floodlight positions not dimensioned'), PHOTO('08_44_14 PM / 09_14_39 PM', 'dark floodlight fittings hanging under the girder')] },
     (g) => {
       for (const x of FLX) for (const s of [1, -1]) {
@@ -395,7 +422,7 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
   S.container('container.trolley-runway', { label: 'Trolley rails and catenary trolleys', prov: 'drawing-derived', sources: [src('J526A0100', 44, 'J526A0104 trolley rail'), src('J526A2200', 1, 'catenary trolley rope reeving system')] });
   const TR_ = 'container.trolley-runway';
   const RH = P('trolleyRailHeight'), RHW = P('trolleyRailHeadWidth') / 2, RFW = P('trolleyRailFootWidth') / 2, PAD = P('trolleyRailPadThickness');
-  const RB = RAIL_T - RH; // rail foot underside; bedding (support plate, steel pad, rubber pad) fills G_TOP..RB
+  const RB = RAIL_T - RH; // rail foot underside; Repair-U2ae: the rail support beam (inner bottom bracket, J526A0104) fills G_BOT..RB
   const XJ0 = XHINGE - P('trolleyRailHingeJoint'), XJ1 = XHINGE + P('trolleyRailHingeJoint'); // short rails either side of the hinge
   const XRG0 = XHINGE - P('trolleyRailGirderLength'), XRB1 = XHINGE + P('trolleyRailBoomLength');
   const railProfile = (g, x0, x1, z) => g.add('steel',
@@ -405,24 +432,28 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
   const railBed = (g, x0, x1, clips = true) => {
     for (const s of [1, -1]) {
       const z = s * ZG;
-      g.add('steel', boxMinMax([x0, G_TOP, z - 0.13], [x1, RB - PAD, z + 0.13]));
+      g.add('steel', boxMinMax([x0, G_BOT, s > 0 ? z - 0.13 : -ZBI], [x1, RB - PAD, s > 0 ? ZBI : z + 0.13])); // rail support beam from the rail to the inner web
       g.add('rope', boxMinMax([x0, RB - PAD, z - 0.095], [x1, RB, z + 0.095]));
-      if (clips) for (let x = x0 + 0.3; x < x1 - 0.2; x += P('trolleyRailClipPitch')) for (const d of [-1, 1]) g.add('steel', box([x, RB + 0.03, z + d * (RFW + 0.035)], [0.09, 0.05, 0.08]));
+      if (clips) railClips(g, x0, x1, s);
     }
   };
-  const endStop = (g, x) => { for (const s of [1, -1]) g.add('steel', box([x, G_TOP + 0.14, s * ZG], [0.03, 0.275, 0.25])); }; // item 8
+  const railClips = (g, x0, x1, s) => { const z = s * ZG; for (let x = x0 + 0.3; x < x1 - 0.2; x += P('trolleyRailClipPitch')) for (const d of [-1, 1]) g.add('steel', box([x, RB + 0.03, z + d * (RFW + 0.035)], [0.09, 0.05, 0.08])); };
+  const endStop = (g, x) => { for (const s of [1, -1]) g.add('steel', boxMinMax([x - 0.015, RB - PAD, s * ZG - 0.125], [x + 0.015, RAIL_T + 0.16, s * ZG + 0.125])); }; // item 8, on the rail support beam
   const railSrc = (note) => [src('J526A0100', 44, 'J526A0104 trolley rail: ' + note)];
   const railPart = { parentKey: TR_, sub: '021', category: 'component', prov: 'measured' };
   S.position('trolley.rail.girder', { ...railPart, label: 'Girder trolley rail beds, clips and end stops', sources: railSrc('item 3 A75 rail run at 6300 +/-3 gauge; item 6 ZGD190 rubber pad, 8 x 190; item 9 clip pairs at 600; item 8 end stops 250 beyond the rails') },
-    (g) => { railBed(g, XRG0, XJ0); endStop(g, XRG0 - P('trolleyRailEndBeyond')); });
+    (g) => { railBed(g, XRG0, XJ0, false); endStop(g, XRG0 - P('trolleyRailEndBeyond')); }); // Repair-U2ae: clips are list part row 68
   S.position('trolley.rail.boom', { ...railPart, label: 'Boom trolley rail beds, clips and end stops', sources: railSrc('item 2 A75 rail run at 6300 +/-3 gauge; item 5 ZGD190 rubber pad, 8 x 190; item 9 clip pairs at 600; item 8 end stops 250 beyond the rails') },
-    (g) => { railBed(g, XJ1, XRB1); endStop(g, XRB1 + P('trolleyRailEndBeyond')); });
+    (g) => { railBed(g, XJ1, XRB1, false); endStop(g, XRB1 + P('trolleyRailEndBeyond')); }); // Repair-U2ae: clips are list part row 68
   S.position('trolley.rail.hinge-joint', { ...railPart, label: 'Trolley rail hinge joint hardware', sources: railSrc('items 4, 10, 11 and 12: steel pads, joint clips and fix blocks; Detail IV gap 6 +/- 2') },
     (g) => {
       railBed(g, XJ0, XHINGE - 0.003, false);
       railBed(g, XHINGE + 0.003, XJ1, false);
-      for (const s of [1, -1]) for (const x of [XJ0 + 0.3, XJ0 + 0.75, XHINGE - 0.4, XHINGE + 0.4, XJ1 - 0.75, XJ1 - 0.3]) for (const d of [-1, 1]) g.add('steel', box([x, RB + 0.035, s * ZG + d * (RFW + 0.045)], [0.15, 0.06, 0.1]));
+      // Repair-U2ae (D-542): the joint clips and fix blocks on the short rails are list part row 76 (drawn below)
     });
+  S.position(listKey(68), { parentKey: TR_, ...listMeta(listKey(68)) }, (g) => { for (const s of [1, -1]) { railClips(g, XRG0, XJ0, s); railClips(g, XJ1, XRB1, s); } });
+  S.position(listKey(76), { parentKey: TR_, ...listMeta(listKey(76)) },
+    (g) => { for (const s of [1, -1]) for (const x of [XJ0 + 0.3, XJ0 + 0.75, XHINGE - 0.4, XHINGE + 0.4, XJ1 - 0.75, XJ1 - 0.3]) for (const d of [-1, 1]) g.add('steel', box([x, RB + 0.035, s * ZG + d * (RFW + 0.045)], [0.15, 0.06, 0.1])); });
   for (const [side, end, z, longKey] of [['left', 'Gate House', -ZG, 'trolley.rail.long-rail'], ['right', 'SAGT', ZG, 'trolley.rail.long-rail.right']]) {
     S.position(longKey, { ...railPart, label: `Long trolley rails - ${side} (${end})`, sources: railSrc('items 2 and 3: A75 long rails on the boom and girder outside the hinge joint') },
       (g) => { railProfile(g, XRG0, XJ0, z); railProfile(g, XJ1, XRB1, z); });
@@ -444,8 +475,8 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
   const XTd = P('trolleyPositionX'), SOd = P('trolleyMainSheaveOffset');
   const yHTop = RAIL_T + P('trolleyMainSheaveCentreAboveRail') + P('trolleyMainSheaveGrooveDia') / 2 + 0.032;
   const lerpY = (x, x0, y0, x1, y1) => y0 + (y1 - y0) * (x - x0) / (x1 - x0);
-  const hoistRopeY = (x) => x < XTd ? lerpY(x, xTS[1], yTS - rTS, XTd - SOd, yHTop) : lerpY(x, XTd + SOd, yHTop, XTIP - 0.9, G_TOP + 1.2);
-  const catTrolley = (g, xc, ropeClamp = false) => {
+  const hoistRopeY = (x) => x < XTd ? lerpY(x, xTS[1], yTS - rTS, XTd - SOd, yHTop) : lerpY(x, XTd + SOd, yHTop, hoistTipX, hoistTipY + 0.6);
+  const catTrolley = (g, xc, ropeClamp = false, rollers = true) => {
     const pw = P('catenaryWheelPitch') / 2; const yRT = hoistRopeY(xc) - RH_R; // top of the hoist-rope roller
     const yIdl = yTRR - RC_R - 0.08; // idler centre, rope resting on top
     // U1-C83: the four wheels (dia rCW on the rail, axle) and the two catenary rope sheaves are keyed parts drawn in fitted-components.mjs
@@ -455,38 +486,46 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
       const zr = s * ZHR;
       for (const dz of [-0.25, 0.25]) g.add('paint', boxMinMax([xc - 0.33, RAIL_T, zr + dz - 0.02], [xc + 0.33, RAIL_T + P('catenaryRollerHeight'), zr + dz + 0.02])); // roller box side plates
       g.add('paint', boxMinMax([xc - 0.33, RAIL_T + P('catenaryRollerHeight') - 0.06, zr - 0.27], [xc + 0.33, RAIL_T + P('catenaryRollerHeight'), zr + 0.27])); // roller box top
-      g.add('steel', cyl([xc, yRT - 0.13, zr], 'z', 0.13, 0.46, 14), cyl([xc, yRT - 0.13, zr], 'z', 0.04, 0.5, 8)); // hoist-rope support roller under both ropes of the side
-      g.add('steel', cyl([xc, yIdl, s * ZTRL], 'z', 0.08, 0.24, 12)); // trolley-rope guide idler
+      if (rollers) catRollers(g, xc, s); // Repair-U2ae: the rear trolley's rollers are the QC list part row 340
       for (const dz of [-0.14, 0.14]) g.add('paint', boxMinMax([xc - 0.1, RAIL_T + 0.1, s * ZTRL + dz - 0.015], [xc + 0.1, yIdl, s * ZTRL + dz + 0.015])); // idler cheeks
       for (const dz of [-0.07, 0.07]) g.add('paint', boxMinMax([xc - 0.12, RAIL_T + 0.1, s * ZCAT + dz - 0.015], [xc + 0.12, yCSC, s * ZCAT + dz + 0.015])); // sheave cheeks
     }
     g.add('paint', boxMinMax([xc - 0.33, RAIL_T, -ZG + 0.15], [xc + 0.33, RAIL_T + 0.1, ZG - 0.15])); // low cross frame, below every rope run
     if (ropeClamp) for (const s of [1, -1]) g.add('paint', boxMinMax([xc + 0.3, RAIL_T, s * ZCAT - 0.07], [xc + 0.57, yCatBot - 0.055, s * ZCAT + 0.07])); // bracket for the catenary rope end clamp
   };
-  const catSrc = (dwg, note) => [src('J526A2200', 4, dwg + ': ' + note), src('J526A2200', 1, 'catenary trolley rope reeving system; display position = outreach position, scaled')];
+  function catRollers(g, xc, s) { // hoist-rope support roller under both ropes of the side, trolley-rope guide idler
+    const yRT = hoistRopeY(xc) - RH_R, yIdl = yTRR - RC_R - 0.08;
+    g.add('steel', cyl([xc, yRT - 0.13, s * ZHR], 'z', 0.13, 0.46, 14), cyl([xc, yRT - 0.13, s * ZHR], 'z', 0.04, 0.5, 8));
+    g.add('steel', cyl([xc, yIdl, s * ZTRL], 'z', 0.08, 0.24, 12));
+  }
+  const catSrc = (dwg, note) => [src('J526A2200', 4, dwg + ': ' + note), src('J526A2200', 1, 'catenary trolley rope reeving system; display position = outreach position, scaled'),
+    src('J526A2200', 1, `Repair-U2ae (D-539): travel of the trolley centre ${P('catenaryRearTravel').map(v => v.toFixed(1)).join(' .. ')} m (scaled limits); the display pose (D-512) is the user's and lies seaside of the outreach limit`)];
   S.position('trolley.catenary.landside', { parentKey: TR_, sub: '021', classificationNote: 'Catenary trolley: 021 trolley mechanism proposed (the 022 description names the "cate trolley" rope tension); Admin to confirm', category: 'component', label: 'Landside catenary trolley (on the girder / boom rails)', prov: 'drawing-derived', sources: catSrc('J526A220400', 'landside catenary trolley 1781.3 kg: wheel assemblies J526A220401 x 4 (dia 320, 1050 pitch), rollers AJR01b x 4, guide idlers (items 3, 5, 6), sheave assemblies J526A220403 x 2, slap blocks UHMWPE; frame 4960, gauge 6300 +/-3; roller and idler heights follow the rope runs (U1-C66)') },
-    (g) => catTrolley(g, P('catenaryLandsideX')));
-  S.position('trolley.catenary.waterside', { parentKey: TR_, sub: '021', classificationNote: 'Catenary trolley: 021 trolley mechanism proposed; Admin to confirm', category: 'component', label: 'Seaside catenary trolley (on the boom rails)', prov: 'drawing-derived', sources: [src('J526A2200', 5, 'J526A220500: seaside catenary trolley 1680.2 kg: wheel assemblies J526A220401 x 4, rollers AJR01b x 4, guide idlers J526A220501 / 220404 / 220405, sheave assemblies J526A220403 x 2; 5350 over the roller boxes, 1168.5 high, gauge 6300 +/-3; roller and idler heights follow the rope runs (U1-C66)'), src('J526A2200', 1, 'display position = outreach position between the main trolley and the boom tip, scaled')] },
+    (g) => catTrolley(g, P('catenaryLandsideX'), false, false));
+  // Repair-U2ae (D-542): catenary roller (rope support) system, QC list row 340, shown by the rollers and idlers of the rear catenary trolley
+  S.position(listKey(340), { parentKey: TR_, ...listMeta(listKey(340)) }, (g) => { for (const s of [1, -1]) catRollers(g, P('catenaryLandsideX'), s); });
+  S.position('trolley.catenary.waterside', { parentKey: TR_, sub: '021', classificationNote: 'Catenary trolley: 021 trolley mechanism proposed; Admin to confirm', category: 'component', label: 'Seaside catenary trolley (on the boom rails)', prov: 'drawing-derived', sources: [src('J526A2200', 5, 'J526A220500: seaside catenary trolley 1680.2 kg: wheel assemblies J526A220401 x 4, rollers AJR01b x 4, guide idlers J526A220501 / 220404 / 220405, sheave assemblies J526A220403 x 2; 5350 over the roller boxes, 1168.5 high, gauge 6300 +/-3; roller and idler heights follow the rope runs (U1-C66)'), src('J526A2200', 1, 'display position = outreach position between the main trolley and the boom tip, scaled'),
+    src('J526A2200', 1, `Repair-U2ae (D-539): travel of the trolley centre ${P('catenaryFrontTravel').map(v => v.toFixed(1)).join(' .. ')} m (scaled limits); the outreach limit keeps the trolley clear of the boom-tip sheaves (D-540)`)] },
     (g) => catTrolley(g, P('catenaryWatersideX'), true));
   // Boom-tip catenary sheave at the catenary trolley sheave height so the rope runs stay level (U1-C66).
-  const rCT = P('catenaryTipSheaveDia') / 2; const xCT = XTIP - 1.35, yCT = yCSC;
+  const rCT = P('catenaryTipSheaveDia') / 2; const xCT = XTIP - P('catenaryTipSheaveFromTip'), yCT = yCSC; // Repair-U2ae (D-540, Q2)
   S.position('reeving.sheave.catenary-boom-tip', { parentKey: TR_, sub: '021', classificationNote: 'Catenary rope sheaves: 021 proposed; Admin to confirm', category: 'component', label: 'Boom-tip catenary rope sheaves (2 sets, dia 500)', prov: 'drawing-derived', sources: [src('J526A2200', 2, 'J526A2201 sheave assembly, 2 per crane, 137.5 kg: sheave ZT2-013022 dia 500 / 550, bearings NJ2214EC x 2, shaft dia 70, support J526A220101, sheave cover; 1500 either side of the boom centreline, installed symmetrically; position along the tip scaled')] },
-    (g) => { for (const s of [1, -1]) { g.add('steel', ...sheave([xCT, yCT, s * ZCAT], 'z', 2 * rCT, 0.15, 22)); g.add('paint', boxMinMax([xCT - 0.25, G_TOP + 0.3, s * ZCAT - 0.14], [xCT + 0.25, yCT, s * ZCAT - 0.1]), boxMinMax([xCT - 0.25, G_TOP + 0.3, s * ZCAT + 0.1], [xCT + 0.25, yCT, s * ZCAT + 0.14])); } });
+    (g) => { for (const s of [1, -1]) { g.add('steel', ...sheave([xCT, yCT, s * ZCAT], 'z', 2 * rCT, 0.15, 22)); g.add('paint', boxMinMax([xCT - 0.25, RWY + 0.3, s * ZCAT - 0.14], [xCT + 0.25, yCT, s * ZCAT - 0.1]), boxMinMax([xCT - 0.25, RWY + 0.3, s * ZCAT + 0.1], [xCT + 0.25, yCT, s * ZCAT + 0.14])); } });
   // Catenary rope tensioner (J526A2203, 2 per crane, 395 kg) at the girder tail (J526A2200 Detail A): support post on the girder
   // at the tail end, lever carrying two sheaves dia 500 and a tension cylinder (1123 closed, stroke 600). U1-C66: the rope from
   // the landside catenary trolley runs under both sheaves, turns over the landside one and ends at a rope clamp on a bracket.
   const rTN = 0.25, xTN = XTAIL + 1.6, yTN = yCatBot + RC_R + rTN, xTNL = xTN - 0.56; // waterside sheave, landside sheave
-  const xTP = XTAIL + 0.5, yTP = G_TOP + 1.15; const xTA = xTN + 0.65; // support post, rope clamp bracket
+  const xTP = XTAIL + 0.5, yTP = RWY + 1.15; const xTA = xTN + 0.65; // support post, rope clamp bracket (Repair-U2ae: on the tail cross beam)
   S.position('trolley.catenary.tensioner', { parentKey: BR, sub: '022', category: 'component', label: 'Catenary rope tensioners (2 sets, cylinder stroke 600)', prov: 'drawing-derived', sources: [src('J526A2200', 3, 'J526A2203 catenary trolley rope tensioner device, 2 per crane, 395 kg: support J526A220301, tension cylinder (item 2, stroke 600), sheave assembly ZT2-013022 dia 500, adjustable limit switch supports, limit switches B4 x 2; 1500 either side of the girder centreline'), src('J526A2200', 1, 'Detail A at the girder tail: 1294 (stroke 600), 1723, 749, initial position; position along the tail and rope end clamp simplified')] },
     (g) => {
       for (const s of [1, -1]) {
         const z = s * ZCAT;
-        g.add('paint', boxMinMax([xTP - 0.12, G_TOP, z - 0.1], [xTP + 0.12, yTP + 0.1, z + 0.1])); // support post (J526A220301)
+        g.add('paint', boxMinMax([xTP - 0.12, RWY, z - 0.1], [xTP + 0.12, yTP + 0.1, z + 0.1])); // support post (J526A220301)
         for (const dz of [-0.1, 0.1]) g.add('paint', beam([xTP, yTP, z + dz], [xTN, yTN, z + dz], 0.1, 0.14)); // lever plates either side of the sheaves
         for (const x of [xTNL, xTN]) g.add('steel', ...sheave([x, yTN, z], 'z', 2 * rTN, 0.08, 18), cyl([x, yTN, z], 'z', 0.035, 0.22, 8)); // sheave pair
-        g.add('steel', tube([xTP + 0.1, G_TOP + 0.35, z + 0.14], [xTP + 0.75, yTP - 0.05, z + 0.14], 0.065, 10)); // cylinder barrel
+        g.add('steel', tube([xTP + 0.1, RWY + 0.35, z + 0.14], [xTP + 0.75, yTP - 0.05, z + 0.14], 0.065, 10)); // cylinder barrel
         g.add('hydraulic', tube([xTP + 0.75, yTP - 0.05, z + 0.14], [(xTP + xTN) / 2 + 0.2, (yTP + yTN) / 2 + 0.05, z + 0.14], 0.03, 8)); // rod to the lever
-        g.add('paint', boxMinMax([xTA - 0.08, G_TOP, z - 0.08], [xTA + 0.08, yTN + rTN + RC_R + 0.06, z + 0.08])); // rope clamp bracket
+        g.add('paint', boxMinMax([xTA - 0.08, RWY, z - 0.08], [xTA + 0.08, yTN + rTN + RC_R + 0.06, z + 0.08])); // rope clamp bracket
       }
     });
 
@@ -497,12 +536,12 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
     S.position(`structure.a-frame.leg.${side}`, { parentKey: A_, sub: '151', category: 'structural', label: `A-frame front leg ${side.toUpperCase()}`, prov: 'drawing-derived', sources: [s0100('view B: dia 1200 x 14; 6726 inward over 24740 rise from the portal top')] },
       (g) => g.add('paint', tube([XMAST, TOP_WS - 0.5, s * ZL], [XMAST, TOP_WS + 24.74 + 0.4, s * ZA], P('aFrameLegDia') / 2, 16)));
     S.position(`structure.a-frame.rear-brace.${side}`, { parentKey: A_, sub: '151', category: 'structural', label: `A-frame rear brace ${side.toUpperCase()}`, prov: 'drawing-derived', sources: [s0100('slope 28040 / 27375 from the apex to the landside leg top; diameter estimated 1000')] },
-      (g) => g.add('paint', tube([XMAST, PIN_Y, s * ZA], [XMAST - P('rearBraceRun'), PIN_Y - P('rearBraceRise'), s * ZG], 0.5, 14)));
+      (g) => g.add('paint', tube([XMAST, PIN_Y, s * ZA], [XMAST - P('rearBraceRun'), PIN_Y - P('rearBraceRise'), s * ZBX], 0.5, 14))); // Repair-U2ae: lands on the box
     S.position(`structure.backstay.${side}`, { parentKey: A_, sub: '151', category: 'structural', label: `Backstay ${side.toUpperCase()}`, prov: 'drawing-derived', sources: [s0100('dia 1000 x 14; foot 25000 behind landside rail, 600 above girder; slope 27640 / 53000; segments 26948 + 28888')] },
-      (g) => { g.add('paint', tube([XMAST, PIN_Y, s * ZA], [XBS, G_TOP + P('backstayFootAboveGirder'), s * ZG], P('backstayDia') / 2, 14)); g.add('paint', boxMinMax([XBS - 0.6, G_TOP, s * ZG - 0.3], [XBS + 0.6, G_TOP + 0.9, s * ZG + 0.3])); });
+      (g) => { g.add('paint', tube([XMAST, PIN_Y, s * ZA], [XBS, G_TOP + P('backstayFootAboveGirder'), s * ZBX], P('backstayDia') / 2, 14)); g.add('paint', boxMinMax([XBS - 0.6, G_TOP, s * ZBX - 0.3], [XBS + 0.6, G_TOP + 0.9, s * ZBX + 0.3])); }); // Repair-U2ae: foot on the box
     const xt = XLS - 0.45; const yt = G_TOP + P('backstayFootAboveGirder') + (xt - XBS) / P('backstayRun') * P('backstayRise');
     S.position(`structure.backstay.tie.${side}`, { parentKey: A_, sub: '151', category: 'structural', label: `Backstay tie ${side.toUpperCase()}`, prov: 'drawing-derived', sources: [s0100('dia 500 x 10 vertical tie at 450 landside of the landside leg')] },
-      (g) => g.add('paint', tube([xt, G_TOP, s * (ZG + (ZA - ZG) * ((xt - XBS) / (XMAST - XBS)))], [xt, yt, s * (ZG + (ZA - ZG) * ((xt - XBS) / (XMAST - XBS)))], 0.25, 10)));
+      (g) => g.add('paint', tube([xt, G_TOP, s * (ZBX + (ZA - ZBX) * ((xt - XBS) / (XMAST - XBS)))], [xt, yt, s * (ZBX + (ZA - ZBX) * ((xt - XBS) / (XMAST - XBS)))], 0.25, 10)));
   }
   // U1 round 2 (U1-C14): apex re-read from J526A5000 p1 (side view: "Platform of APEX", item 2 J526A5002, a deck with
   // handrails about 1.9 m landside and 3.3 m waterside of the A-frame centreline, stay pins below the deck), J526A2300
@@ -582,10 +621,10 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
       // U1-C76 (D7): J526A00 draws the zig-zag in the waterside END view, so the flights run along the rails (Z) in two
       // lanes side by side just landside of A-frame leg A; the earlier flights ran along X and stood about 1.2 m too far
       // landside. Flight count unchanged; lane positions, run and the two tower posts are scaled estimates.
-      const n = N('aFrameStairFlights'); const h = (AF_TOP - 1.4 - TOP_WS) / n;
+      const n = N('aFrameStairFlights'); const h = (AF_TOP - 1.4 - TOPB_WS) / n; // Repair-U2ae: from the portal-top platform on the beam top
       const xS = XMAST - P('aFrameStairFromMast'), zc = P('aFrameStairCentreZ'), hr = P('aFrameStairRunZ') / 2, lane = 0.42;
       for (let i = 0; i < n; i++) {
-        const y0 = TOP_WS + i * h; const dir = i % 2 === 0 ? -1 : 1; const x = xS + (i % 2 === 0 ? lane : -lane);
+        const y0 = TOPB_WS + i * h; const dir = i % 2 === 0 ? -1 : 1; const x = xS + (i % 2 === 0 ? lane : -lane);
         const f = stairFlight([x, y0 + 0.05, zc - hr * dir], [x, y0 + h, zc + hr * dir], 0.7);
         g.add('grating', ...f.grating); g.add('paint', ...f.paint);
         const zl = zc + hr * dir, ze = zl + 0.9 * dir; // landing across both lanes beyond the flight head
@@ -593,7 +632,7 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
         g.add('paint', ...railing([xS - 0.9, y0 + h, ze], [xS + 0.85, y0 + h, ze], { step: 0.9, mid: false }));
       }
       const yTop = AF_TOP - 1.4;
-      for (const z of [zc - hr - 0.45, zc + hr + 0.45]) g.add('paint', boxMinMax([xS - 1.02, TOP_WS, z - 0.06], [xS - 0.9, yTop + 1.0, z + 0.06])); // tower posts on the portal-top platform
+      for (const z of [zc - hr - 0.45, zc + hr + 0.45]) g.add('paint', boxMinMax([xS - 1.02, TOPB_WS, z - 0.06], [xS - 0.9, yTop + 1.0, z + 0.06])); // tower posts on the portal-top platform
       // final flight from the top landing to the +Z edge of the apex platform
       const ff = stairFlight([xS + lane, yTop + 0.05, zc + hr], [xS + lane, yAP, APZ], 0.7);
       g.add('grating', ...ff.grating); g.add('paint', ...ff.paint);
@@ -680,10 +719,15 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
     g.add('drum', cyl(c, 'z', r, len, 26), cyl([c[0], c[1], c[2] - len / 2 + 0.03], 'z', r + 0.1, 0.06, 26), cyl([c[0], c[1], c[2] + len / 2 - 0.03], 'z', r + 0.1, 0.06, 26));
     g.add('rope', cyl(c, 'z', r + 0.035, len * 0.55, 26));
   };
-  const brake = (g, c, r) => { // disc on the shaft, caliper pair and thruster (axis z)
-    g.add('brake', cyl(c, 'z', r, 0.12, 22));
+  // Repair-U2ae (D-542): the brake discs and thrusters that the QC list names separately are carved out into list parts
+  // (brakeDisc / brakeThruster below); disc: false / thruster: false leave them out of the brake node.
+  const brakeDisc = (g, c, r) => g.add('brake', cyl(c, 'z', r, 0.12, 22));
+  const brakeThruster = (g, c, r) => g.add('brake', cyl([c[0] + r * 0.8, c[1] + r + 0.25, c[2]], 'y', 0.09, 0.45, 10));
+  const brake = (g, c, r, { disc = true, thruster = true } = {}) => { // disc on the shaft, caliper pair and thruster (axis z)
+    if (disc) brakeDisc(g, c, r);
     for (const s of [1, -1]) g.add('brake', boxMinMax([c[0] - 0.14, c[1] + r * 0.55, c[2] + s * 0.08], [c[0] + 0.14, c[1] + r + 0.12, c[2] + s * 0.26]));
-    g.add('brake', cyl([c[0] + r * 0.8, c[1] + r + 0.25, c[2]], 'y', 0.09, 0.45, 10), boxMinMax([c[0] - 0.25, FL, c[2] - 0.2], [c[0] + 0.25, c[1] - r * 0.6, c[2] + 0.2]));
+    if (thruster) brakeThruster(g, c, r);
+    g.add('brake', boxMinMax([c[0] - 0.25, FL, c[2] - 0.2], [c[0] + 0.25, c[1] - r * 0.6, c[2] + 0.2]));
     g.add('brake', boxMinMax([c[0] + 0.1, c[1] + r + 0.03, c[2] - 0.05], [c[0] + r * 0.8 + 0.05, c[1] + r + 0.12, c[2] + 0.05])); // U1-C76: lever arm from the caliper to the thruster (the thruster stood free)
   };
 
@@ -704,18 +748,27 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
     S.position(`hoist.drive.motor.${side}`, { parentKey: MH, sub: '011', category: 'component', modes: TECH, label: `Main hoist motor ${side.toUpperCase()} (450 kW)`, prov: 'approximate-location', sources: hoistSrc('2 x 450 kW Yaskawa BDK-1KMU; motor axis 1600 from drum axis; body size estimated') },
       (g) => motor(g, [HXM, yMot, HZ + s * MZO], 'z', 0.5, 1.4, -s));
     S.position(`hoist.drive.brake.hs.${side}`, { parentKey: MH, sub: '011', category: 'component', modes: TECH, label: `Main hoist high-speed brake ${side.toUpperCase()}`, prov: 'approximate-location', sources: hoistSrc('YP41-Ed4500 disc brake, disc dia 900 between motor and reducer') },
-      (g) => brake(g, [HXM, yMot, HZ + s * BZO], P('mainHoistHsBrakeDiscDia') / 2));
+      (g) => brake(g, [HXM, yMot, HZ + s * BZO], P('mainHoistHsBrakeDiscDia') / 2, { disc: false, thruster: false }));
     S.position(`hoist.emergency.brake.${side}`, { parentKey: MH, sub: '012', classificationNote: 'Low-speed drum (emergency) brake, SB315 hydraulic: 012 "hoist emergency braker" proposed; Admin to confirm', category: 'component', modes: TECH, label: `Main hoist drum (emergency) brake ${side.toUpperCase()}`, prov: 'approximate-location', sources: hoistSrc('SB315 low-speed brake, 2 x 254520 Nm; disc dia 2300 at the outer drum end') },
-      (g) => brake(g, [HXD, yDrum, HZ + s * (DSPAN + 0.1)], P('mainHoistBrakeDiscDia') / 2));
+      (g) => brake(g, [HXD, yDrum, HZ + s * (DSPAN + 0.1)], P('mainHoistBrakeDiscDia') / 2, { disc: false }));
   }
+  const HS2 = [1, -1].map((s) => [HXM, yMot, HZ + s * BZO]), EB2 = [1, -1].map((s) => [HXD, yDrum, HZ + s * (DSPAN + 0.1)]);
+  S.position(listKey(119), { parentKey: MH, modes: TECH, ...listMeta(listKey(119)) }, (g) => { for (const c of EB2) brakeDisc(g, c, P('mainHoistBrakeDiscDia') / 2); });
+  S.position(listKey(123), { parentKey: MH, modes: TECH, ...listMeta(listKey(123)) }, (g) => { for (const c of HS2) brakeThruster(g, c, P('mainHoistHsBrakeDiscDia') / 2); });
+  S.position(listKey(124), { parentKey: MH, modes: TECH, ...listMeta(listKey(124)) }, (g) => { for (const c of HS2) brakeDisc(g, c, P('mainHoistHsBrakeDiscDia') / 2); });
   // U1 round 2 (U1-C16): emergency drive drawn as a small motor and reducer on a frame on top of the main hoist reducer
   // (the P03 marker point); J526A1400 not read in detail, so position and sizes are approximate.
-  S.hotspot('emergency.drive.main', { parentKey: MH, sub: '161', point: [HXD + 0.8, FL + 2.6, HZ], radius: 0.5, label: 'Emergency hoist drive (37 kW motor and FH220 reducer; position approximate)', sources: [src('J526A0300', 1, 'emergency mechanism data: 37 kW, FH220 reducer'), src('J526A1400', 1, 'emergency device main data: 37 kW, 1480 rpm, ratio 30.852; main hoist chain 17/35, 2.35 m/min at 65 t; boom hoist chain 17/25, 76.47 min; stored on top of the main hoist / boom hoist reducer when not in use (U1-C65)')] },
+  S.hotspot('emergency.drive.main', { parentKey: MH, sub: '161', point: [HXD + 0.8, FL + 2.6, HZ], radius: 0.3, label: 'Emergency hoist drive (37 kW motor and FH220 reducer; position approximate)', sources: [src('J526A0300', 1, 'emergency mechanism data: 37 kW, FH220 reducer'), src('J526A1400', 1, 'emergency device main data: 37 kW, 1480 rpm, ratio 30.852; main hoist chain 17/35, 2.35 m/min at 65 t; boom hoist chain 17/25, 76.47 min; stored on top of the main hoist / boom hoist reducer when not in use (U1-C65)')] },
     (g) => {
       g.add('machinery', boxMinMax([HXD + 0.05, FL + 2.0, HZ - 0.38], [HXD + 1.85, FL + 2.1, HZ + 0.38])); // mounting frame on the reducer casing
+      g.add('machinery', cyl([HXD + 0.9, FL + 2.38, HZ], 'x', 0.06, 0.12, 8)); // coupling
+    });
+  // Repair-U2ae (D-542, Q12): the emergency drive motor and FH220 reducer are the QC list part row 113; the hotspot keeps the
+  // mounting frame and coupling with a smaller radius so the part can be picked.
+  S.position(listKey(113), { parentKey: MH, modes: TECH, ...listMeta(listKey(113)) },
+    (g) => {
       reducer(g, [HXD + 0.15, FL + 2.1, HZ - 0.28], [HXD + 0.85, FL + 2.75, HZ + 0.28]);
       g.add('machinery', cyl([HXD + 1.35, FL + 2.38, HZ], 'x', 0.24, 0.85, 16), cyl([HXD + 1.86, FL + 2.38, HZ], 'x', 0.21, 0.18, 16), box([HXD + 1.35, FL + 2.66, HZ], [0.26, 0.12, 0.22]));
-      g.add('machinery', cyl([HXD + 0.9, FL + 2.38, HZ], 'x', 0.06, 0.12, 8)); // coupling
     });
   // U1-C65: wire rope re-reeving device (J526A1500; manual ch. 1.6.3 "mounted over the main hoist"): two driving re-reeving
   // machines WRR04A-J526A (take-up / feed reels with motor 5.5 kW and reducer i = 187) on supports J526A1501 either side of the
@@ -742,7 +795,9 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
   S.position('trolley-drive.reducer.main', { parentKey: MH, sub: '021', category: 'component', modes: TECH, label: 'Trolley drive reducer', prov: 'approximate-location', sources: tSrc('reducer FH955.21.A6A-00; casing simplified') },
     (g) => reducer(g, [TXD - 1.0, FL, TRZ - 0.39], [TXD + 1.0, FL + 1.4, TRZ + 0.39]));
   S.position('trolley-drive.brake.main', { parentKey: MH, sub: '021', category: 'component', modes: TECH, label: 'Trolley drive brake', prov: 'approximate-location', sources: tSrc('brake between motor and reducer; size estimated') },
-    (g) => brake(g, [TMX, yT, TRZ - 0.78], 0.35));
+    (g) => brake(g, [TMX, yT, TRZ - 0.78], 0.35, { disc: false, thruster: false }));
+  S.position(listKey(143), { parentKey: MH, modes: TECH, ...listMeta(listKey(143)) }, (g) => brakeThruster(g, [TMX, yT, TRZ - 0.78], 0.35));
+  S.position(listKey(144), { parentKey: MH, modes: TECH, ...listMeta(listKey(144)) }, (g) => brakeDisc(g, [TMX, yT, TRZ - 0.78], 0.35));
   S.position('trolley-drive.motor.main', { parentKey: MH, sub: '021', category: 'component', modes: TECH, label: 'Trolley drive motor (275 / 270 kW, U-02)', prov: 'approximate-location', sources: tSrc('1 motor; rating 270 kW on J526A04 vs 275 kW on J526A00 (U-02)') },
     (g) => motor(g, [TMX, yT, TMZ], 'z', 0.45, 1.2, 1));
 
@@ -760,17 +815,47 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
   S.position('boom-hoist.brake.hs.main', { parentKey: MH, sub: '031', category: 'component', modes: TECH, label: 'Boom hoist motor brake', prov: 'approximate-location', sources: bSrc('motor (high-speed) brake between motor and reducer') },
     (g) => brake(g, [BMX, FL + 0.75, BMZ + 0.65 + 0.3], 0.4));
   S.position('boom-hoist.emergency.brake.main', { parentKey: MH, sub: '032', classificationNote: 'Drum brake (2 x 254.52 kN.m): 032 "boom emergency braker" proposed; Admin to confirm', category: 'component', modes: TECH, label: 'Boom hoist drum (emergency) brake', prov: 'approximate-location', sources: bSrc('drum brake 2 x 254.52 kN.m at the drum end') },
-    (g) => brake(g, [BXD, yB, BDZ - BDL / 2 - 0.12], 1.05));
+    (g) => brake(g, [BXD, yB, BDZ - BDL / 2 - 0.12], 1.05, { disc: false }));
+  {
+    const c = [BXD, yB, BDZ - BDL / 2 - 0.12], r = 1.05;
+    S.position(listKey(164), { parentKey: MH, modes: TECH, ...listMeta(listKey(164)) }, (g) => brakeDisc(g, c, r));
+    // E-brake 2 (row 163, not located: Q9): a second caliper pair on the landside rim of the same disc, on its own floor pedestal
+    S.position(listKey(163), { parentKey: MH, modes: TECH, ...listMeta(listKey(163)) },
+      (g) => {
+        for (const s of [1, -1]) g.add('brake', boxMinMax([c[0] - r - 0.12, c[1] - 0.14, Math.min(c[2] + s * 0.08, c[2] + s * 0.26)], [c[0] - r * 0.55, c[1] + 0.14, Math.max(c[2] + s * 0.08, c[2] + s * 0.26)]));
+        g.add('brake', boxMinMax([c[0] - r - 0.1, FL, c[2] - 0.2], [c[0] - r * 0.6, c[1] - 0.14, c[2] + 0.2]));
+      });
+  }
 
   // HV equipment (12/121): sizes from the J526A3000 labels; U1 repair: positions re-read from the plan.
-  const hv = (key, label, size, pos, note) => S.position(key, { parentKey: MH, sub: '121', category: 'electrical', modes: TECH, label, prov: 'approximate-location', sources: [src('J526A3000', 1, note)] },
+  const hv = (key, label, size, pos, note, open = false) => S.position(key, { parentKey: MH, sub: '121', category: 'electrical', modes: TECH, label, prov: 'approximate-location', sources: [src('J526A3000', 1, note + (open ? '; Repair-U2ae (D-542, Q6): enclosure drawn as an open frame so the cast-resin internals (QC list parts) show' : ''))] },
     (g) => {
-      g.add('transformer', box([pos[0], FL + size[1] / 2, pos[1]], [size[2], size[1], size[0]]));
+      if (!open) g.add('transformer', box([pos[0], FL + size[1] / 2, pos[1]], [size[2], size[1], size[0]]));
+      else {
+        const hx = size[2] / 2, hz = size[0] / 2, t = 0.06, y1 = FL + size[1];
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add('transformer', box([pos[0] + sx * (hx - t / 2), FL + size[1] / 2, pos[1] + sz * (hz - t / 2)], [t, size[1], t])); // corner posts
+        for (const y of [FL + t / 2, y1 - t / 2]) for (const sx of [-1, 1]) g.add('transformer', box([pos[0] + sx * (hx - t / 2), y, pos[1]], [t, t, size[0]]));
+        for (const zz of [-(hz - t / 2), hz - t / 2, -0.35 * size[0], 0.35 * size[0]]) g.add('transformer', box([pos[0], y1 - t / 2, pos[1] + zz], [size[2], t, t])); // top bars, two under the cable box
+        for (const sx of [-1, 1]) g.add('transformer', boxMinMax([pos[0] + sx * 0.15 - 0.06, FL, pos[1] - hz], [pos[0] + sx * 0.15 + 0.06, FL + 0.15, pos[1] + hz])); // base skids under the core
+      }
       g.add('cabFrame', box([pos[0], FL + size[1] + 0.06, pos[1]], [size[2] * 0.7, 0.12, size[0] * 0.7])); // cable box / lifting lugs
     });
+  // Repair-U2ae (D-542, Q6): cast-resin transformer internals, a typical three-limb layout (no transformer drawing or nameplate in
+  // the as-built set): three coil columns along Z on the core, top and bottom yokes resting on the base skids.
+  const TRF = {};
+  const trafoInside = (pos, coilDia, coilH, pitch, yoke, rows) => {
+    const yYb = FL + 0.15 + yoke[1] / 2, yC = FL + 0.15 + yoke[1] + coilH / 2, yYt = yC + coilH / 2 + yoke[1] / 2;
+    S.position(listKey(rows[0]), { parentKey: MH, modes: TECH, ...listMeta(listKey(rows[0])) },
+      (g) => { for (const k of [-1, 0, 1]) g.add('transformer', cyl([pos[0], yC, pos[1] + k * pitch], 'y', coilDia / 2, coilH, 20)); });
+    S.position(listKey(rows[1]), { parentKey: MH, modes: TECH, ...listMeta(listKey(rows[1])) },
+      (g) => { for (const y of [yYb, yYt]) g.add('steel', box([pos[0], y, pos[1]], yoke)); for (const k of [-1, 0, 1]) g.add('steel', box([pos[0], yC, pos[1] + k * pitch], [0.2, coilH, 0.2])); });
+    TRF[rows[0]] = { pos, coilDia, yC, yYt, yoke };
+  };
   const mt = P('mainTransformerSize'); const at = P('auxTransformerSize'); const sw = P('switchgearSize');
-  hv('electrical.hv.main-transformer', 'Main transformer', mt, P('mainTransformerPos'), 'Main Trans. 2200 x 1450 x 2294H; plan position scaled');
-  hv('electrical.hv.aux-transformer', 'Auxiliary transformer', at, P('auxTransformerPos'), 'Aux. Trans. 1500 x 1200 x 1650H; plan position scaled');
+  hv('electrical.hv.main-transformer', 'Main transformer', mt, P('mainTransformerPos'), 'Main Trans. 2200 x 1450 x 2294H; plan position scaled', true);
+  hv('electrical.hv.aux-transformer', 'Auxiliary transformer', at, P('auxTransformerPos'), 'Aux. Trans. 1500 x 1200 x 1650H; plan position scaled', true);
+  trafoInside(P('mainTransformerPos'), 0.55, 1.5, 0.65, [0.35, 0.2, 2.0], [170, 171]);
+  trafoInside(P('auxTransformerPos'), 0.45, 1.1, 0.4, [0.3, 0.15, 1.45], [175, 176]);
   hv('electrical.hv.switchgear', 'HV switchgear', sw, P('switchgearPos'), 'Switch gear 1950 x 1500 x 2300H; plan position scaled');
 
   // Electrical room (container) with an unlabelled cabinet line-up and qualified hotspots.
@@ -889,20 +974,24 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
       (g) => {
         const c = [xw, RT + rw, s * ZG];
         g.add('steel', cyl(c, 'z', rw, 0.12, 24), cyl([xw, RT + rw, s * ZG - 0.07], 'z', rw + 0.035, 0.025, 24), cyl([xw, RT + rw, s * ZG + 0.07], 'z', rw + 0.035, 0.025, 24)); // tread and double flanges
-        g.add('steel', cyl(c, 'z', 0.07, 0.42, 10)); // axle
-        for (const dz of [-0.17, 0.17]) g.add('steel', box([xw, RT + rw + 0.04, s * ZG + dz], [0.34, 0.26, 0.08])); // bearing housings on the cheek plates
+        // Repair-U2ae (D-542): the axle (QC list row 34) and the two split pillow blocks (row 36) are their own list parts below
       });
   }
+  const TW4 = [[XAX_LS, 1], [XAX_LS, -1], [XAX_WS, 1], [XAX_WS, -1]];
+  S.position(listKey(34), { parentKey: T_, ...listMeta(listKey(34)) }, (g) => { for (const [xw, s] of TW4) g.add('steel', cyl([xw, RT + rw, s * ZG], 'z', 0.07, 0.42, 10)); });
+  S.position(listKey(36), { parentKey: T_, ...listMeta(listKey(36)) }, (g) => { for (const [xw, s] of TW4) for (const dz of [-0.17, 0.17]) g.add('steel', box([xw, RT + rw + 0.04, s * ZG + dz], [0.34, 0.26, 0.08])); });
   for (const [side, s] of [['a', 1], ['b', -1]]) {
     S.position(`trolley.sheave.set.${side}`, { parentKey: T_, sub: '021', classificationNote: 'Trolley-mounted hoist sheaves: 021 proposed; Admin to confirm. Each set = the landside and waterside sheave shaft assemblies on one rope side (J526A0200 items 3 and 4); Admin may split it per shaft in P06', category: 'component', label: `Trolley main hoist sheaves, side ${side.toUpperCase()} (2 shafts x 2 sheaves)`, prov: 'drawing-derived', sources: trSrc('shafts 900 either side of the trolley centre (side view); sheaves dia 1000 / groove 900, 165 apart, 620 between the frame plates, waterside pair offset 80 (C-C, D-D); centre about 350 above the rail (scaled)') },
       (g) => {
         for (const x of [XT - SO, XT + SO]) {
           // C72: the eight individually keyed sheaves own these rims; this assembly retains shafts/housings.
-          g.add('steel', cyl([x, yTSh, s * ZH], 'z', 0.075, 2 * PS + 0.08, 12)); // shaft through both frame plates
+          // Repair-U2ae (D-542): the shaft through both frame plates is the list part row 27 (drawn below)
           for (const dz of [-(PS + 0.05), PS + 0.05]) g.add('steel', box([x, yTSh, s * ZH + dz], [0.3, 0.3, 0.07])); // bearing housings
         }
       });
   }
+  S.position(listKey(27), { parentKey: T_, ...listMeta(listKey(27)) },
+    (g) => { for (const s of [1, -1]) for (const x of [XT - SO, XT + SO]) g.add('steel', cyl([x, yTSh, s * ZH], 'z', 0.075, 2 * PS + 0.08, 12)); });
   S.position('trolley.sheave.equalizer', { parentKey: T_, sub: '021', classificationNote: 'Trolley-rope equalizer sheaves: 021 proposed (trolley); Admin to confirm', category: 'component', label: 'Trolley rope equalizer sheaves (4)', prov: 'estimated', sources: [...trSrc('section E-E: dia 640 / 550, vertical shaft dia 110 (items 14 and 16, 4 off each); positions scaled from the plan'), src('J526A2100', 1, 'trolley rope lanes 1050 either side of the boom centreline')] },
     (g) => {
       for (const x of [XEQ_L, XEQ_W]) for (const z of [-ZEQ, ZEQ]) {
@@ -922,9 +1011,15 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
         g.add('drum', cyl([xR, yR, 0], 'z', 0.45, 0.1, 24)); // monospiral core, inner dia 900
         for (const z of [-0.05, 0.05]) g.add('drum', cyl([xR, yR, z], 'z', rR, 0.02, 32)); // full-wheel flanges, outer dia 2200
         g.add('drum', cyl([xR, yR, 0], 'z', 0.07, 1.2, 10)); // axle
-        g.add('machinery', box([xR, yR, -0.72], [0.45, 0.45, 0.24]), cyl([xR, yR, -1.0], 'z', 0.17, 0.32, 14)); // reducer and motor
+        // Repair-U2ae (D-542): the drive box is the torque unit (QC list row 43) and the cylinder the collector (row 45), drawn below;
+        // the reel motors (rows 51 / 52) are list parts on the torque unit (Cavotec SC-121216-ME2a).
         // C72: the existing wound/hanging cable is owned by trolley.spreader-cable below (no duplicate disc).
       });
+  }
+  {
+    const xR = XT + P('spreaderCableReelX'); const yR = RT - P('spreaderCableReelCentreBelowRail');
+    S.position(listKey(43), { parentKey: T_, ...listMeta(listKey(43)) }, (g) => g.add('machinery', box([xR, yR, -0.72], [0.45, 0.45, 0.24])));
+    S.position(listKey(45), { parentKey: T_, ...listMeta(listKey(45)) }, (g) => g.add('machinery', cyl([xR, yR, -1.0], 'z', 0.17, 0.32, 14)));
   }
   // U1-C74: drawing-grounded cab envelope/interior; existing display pose and semantic keys retained.
   const CX1 = XT - P('cabinOffsetLandside'), CX0 = CX1 - P('cabinLengthX'), CW = P('cabinWidthZ') / 2;
@@ -938,7 +1033,7 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
   const busX0 = XHINGE + P('busbarStartFromHinge'), busX1 = XTIP - P('busbarEndInset');
   const busY = G_BOT - P('busbarDrop'), busZ = ZG; // C74: opposite (+Z) boom girder, explicitly requested by user
   const contactX = CX0 + P('busbarCabConnectionFromRear'), contactY = CY1 - P('busbarCabConnectionBelowRoof');
-  const contactZ = CW + .12;
+  const contactZ = CW + P('busbarCabConnectionOutboard'); // Repair-U2ae (D-541): outboard of the cab envelope (was CW + 120)
   S.hotspot('trolley.cable-system.main', { parentKey: TR_, sub: '023', modes: ['overall', 'technical'],
     point: [contactX, contactY, contactZ], radius: .7,
     label: 'Boom busbar and cabin power / communication slipring connection',
@@ -957,7 +1052,7 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
       // Cabin-mounted connection box and braced carrier arm; contact shoe meets the channel slot above it.
       g.add('lamp', box([contactX, contactY, contactZ], [.42, .48, .28]));
       g.add('steel', beam([contactX, contactY, contactZ], [contactX, contactY, busZ], .07, .09),
-        beam([contactX, contactY - .42, CW + .02], [contactX, contactY, busZ - .12], .05, .06));
+        beam([contactX, contactY - .42, contactZ - .1], [contactX, contactY, busZ - .12], .05, .06));
       g.add('lamp', box([contactX, busY - .15, busZ], [.50, .22, .18]));
       g.add('steel', tube([contactX, contactY, busZ], [contactX, busY - .15, busZ], .045, 12)); // shoe stem to carrier arm
       g.add('steel', box([contactX, busY - .045, busZ], [.36, .07, .09]));
@@ -967,6 +1062,12 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
     });
   S.position('cabin.operator.seat', {parentKey:T_,sub:'141',category:'component',label:'Operator seat with suspension, headrest and footrest',prov:'drawing-derived',sources:[src('J526A3100',1,'U1-C74: item 10 chair installation, A-A/B-B and plan; faces front/floor windows. Cushion and suspension profiles scaled, not vendor fabrication geometry.')]}, CAB.seat);
   S.position('cabin.operator.consoles', {parentKey:T_,sub:'141',category:'component',label:'Twin joystick consoles, rear control cabinets and auxiliary panel',prov:'drawing-derived',sources:[src('J526A3100',1,'U1-C74: plan twin seat consoles; C-C 600 x 1800 reel panel and 1400 x 2000 CAB/spreader panel, 400/405 depth; B-B auxiliary station. Controls and screen faces illustrative, not live status.')]}, CAB.consoles);
+  // Repair-U2ae (D-542): joysticks (QC list rows 57 / 58: left = -Z, the gate house side), the auxiliary panel (row 59) and the
+  // 600 x 1800 reel-control panel taken as the spreader-reel drive panel (row 65, Q7) are their own parts.
+  S.position(listKey(57), { parentKey: T_, ...listMeta(listKey(57)) }, CAB.joystick(1));
+  S.position(listKey(58), { parentKey: T_, ...listMeta(listKey(58)) }, CAB.joystick(-1));
+  S.position(listKey(59), { parentKey: T_, ...listMeta(listKey(59)) }, CAB.auxPanel);
+  S.position(listKey(65), { parentKey: T_, ...listMeta(listKey(65)) }, CAB.reelPanel);
   // U1 round 2 (U1-C16): the cab A/C box (P03 had it inside the cab node plus a ball marker) is now the 152 part itself.
   S.hotspot('cabin.air-conditioning', { parentKey: T_, sub: '152', modes: ['overall', 'technical'], point: [CX0 - P('cabWalkwayWidth') / 2 - 0.05, CY0 + 0.31, 0.65], radius: 0.4, label: 'Cabin air conditioning unit (location from the plan, size approximate)', sources: [src('J526A3100', 1, 'A/C unit beside the cab on the walkway side (plan); exact unit not detailed'), src('J526A0200', 1, 'A/C unit beside the cabin in plan')] },
     (g) => {
@@ -977,14 +1078,21 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
     });
   // U1 round 2 (U1-C16): the trim/list/skew hydraulic power unit is drawn as a tank, motor-pump and accumulators on the
   // tail platform beside the anti-snag/TLS device (J526A1000 does not locate the power unit: position approximate).
-  S.hotspot('trolley.skew-system.main', { parentKey: BR, sub: '111', modes: ['overall', 'technical'], point: [XTAIL + 3.5, G_TOP + 0.6, -0.45], radius: 0.45, label: 'Trim/list/skew hydraulic power unit (position approximate; J526A1000 device at the girder tail)', sources: [src('J526A1000', 1, 'anti-snag and L/S/T device at the girder tail (GA item 7); cylinders 200/140 x 1400; hydraulic power unit not located')] },
+  S.hotspot('trolley.skew-system.main', { parentKey: BR, sub: '111', modes: ['overall', 'technical'], point: [XTAIL + 3.5, G_TOP + 0.6, -0.45], radius: 0.3, label: 'Trim/list/skew hydraulic power unit (position approximate; J526A1000 device at the girder tail)', sources: [src('J526A1000', 1, 'anti-snag and L/S/T device at the girder tail (GA item 7); cylinders 200/140 x 1400; hydraulic power unit not located')] },
     (g) => {
       const x0 = XTAIL + 2.8, x1 = XTAIL + 4.2, z0 = -0.85, z1 = -0.05; // U1-C66: between the centreline and the trolley-rope lane, clear of the catenary rope lane
-      g.add('lamp', boxMinMax([x0, G_TOP, z0], [x1, G_TOP + 0.75, z1])); // oil tank
-      g.add('lamp', cyl([x0 + 1.12, G_TOP + 0.98, (z0 + z1) / 2], 'x', 0.13, 0.35, 12)); // pump; C71 motor and coupling are individually selectable below
+      // Repair-U2ae (D-542, Q12): the oil tank (QC list row 291) and the pump (row 288) are list parts below; the hotspot keeps the
+      // accumulators and lines with a smaller radius
       for (const x of [x1 - 0.35, x1 - 0.15]) g.add('steel', cyl([x, G_TOP + 1.1, z1 - 0.2], 'y', 0.09, 0.7, 12)); // accumulators
       for(const z of TLS.zs) g.add('steel', tube([x1,G_TOP+.45,(z0+z1)/2],[TLS.anchor[0]+.35,TLS.datum+.1,z],.018,6)); // simplified lines to the four TLS supports
     });
+  {
+    const x0 = XTAIL + 2.8, x1 = XTAIL + 4.2, z0 = -0.85, z1 = -0.05;
+    S.position(listKey(291), { parentKey: BR, modes: ['overall', 'technical'], ...listMeta(listKey(291), { qualifier: 'Carved out of the TLS hydraulic power unit; location approximate' }) },
+      (g) => g.add('lamp', boxMinMax([x0, G_TOP, z0], [x1, G_TOP + 0.75, z1])));
+    S.position(listKey(288), { parentKey: BR, modes: ['overall', 'technical'], ...listMeta(listKey(288), { qualifier: 'Carved out of the TLS hydraulic power unit; location approximate' }) },
+      (g) => g.add('lamp', cyl([x0 + 1.12, G_TOP + 0.98, (z0 + z1) / 2], 'x', 0.13, 0.35, 12)));
+  }
   // The manual photographs the load cells beneath the boom-tip sheave blocks, at the four rope terminations.
   const loadCellSources = [
     src('ZPMC mechanical manual chapter 1', 7, 'Section 1.3.1.1 and Figures 1-4 and 1-5: four load cells at the main hoist rope terminations beneath the boom-tip sheave blocks.'),
@@ -1001,10 +1109,10 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
     label: 'Boom-tip load cell system (four rope-end terminations)', sources: loadCellSources },
     (g) => {
       for (const s of [-1, 1]) {
-        const z = s * ZR, x = ropeAnchorX - 0.18;
-        g.add('lamp', box([x, G_TOP + 0.38, z], [0.18, 0.16, 0.28]));
-        for (const dz of [-0.15, 0.15])
-          g.add('lamp', tube([x + 0.09, G_TOP + 0.41, z], [loadCellX, ropeAnchorY, z + dz], 0.012, 6));
+        const z = s * (ZR - 0.45), x = ropeAnchorX + 0.05; // Repair-U2ae (D-540): inboard of the rope lanes, seaside of the catenary trolley
+        g.add('lamp', box([x, RWY + 0.38, z], [0.18, 0.16, 0.28]));
+        for (const dz of [0.3, 0.6])
+          g.add('lamp', tube([x + 0.09, RWY + 0.41, z], [loadCellX, ropeAnchorY, z + s * dz], 0.012, 6));
       }
     });
   S.hotspot('trolley.tension.main', { parentKey: BR, sub: '022', modes: ['overall', 'technical'], point: [xTT, yTT, 0], radius: 0.45, label: 'Trolley rope tensioning cylinders (position approximate; tensioners at the girder-tail end)', sources: [s00('trolley rope reeving diagram: tensioners at the tail end'), src('J526A2100', 3, 'J526A2103 tension device, 2 per crane, 937.3 kg each: cylinder dia 140 / rod 100 / stroke 600, working 25 MPa, test 37.5 MPa; limit switches XCKJ10541H29C x 2; 1050 to the girder centreline; cylinder layout still simplified (U1-C65)')] },
@@ -1015,7 +1123,7 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
         g.add('steel', tube([xTT - 0.25, yTT, z], [xTT + 0.05, yTT, z], 0.045, 10)); // rod to the sheave carriage
         g.add('lamp', boxMinMax([xTT - 0.12, yTT - 0.15, z - 0.1], [xTT + 0.12, yTT + 0.15, z + 0.1])); // carriage block on the sheave axle
       }
-      g.add('lamp', boxMinMax([xTT + 0.55, G_TOP + 0.5, -0.45], [xTT + 1.25, G_TOP + 0.95, 0.45])); // small hydraulic unit on the tensioner base
+      g.add('lamp', boxMinMax([xTT + 0.55, RWY + 0.5, -0.45], [xTT + 1.25, RWY + 0.95, 0.45])); // small hydraulic unit on the tensioner base
     });
 
   // ---------- headblock (06/062) and spreader (06/061) ----------
@@ -1163,7 +1271,7 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
     });
   S.position('trolley.rope.set.main', { sub: '024', positionKind: 'quantityLot', uom: 'rope', category: 'ropeSet', label: 'Trolley rope set (2 ropes; path simplified away from the trolley)', prov: 'estimated', sources: [s00('trolley rope reeving diagram: drum to the boom-tip and girder-tail sheaves, back to both ends of the trolley'), src('J526A2100', 1, 'ropes B1 (landside) and B2 (waterside) dia 25; sheave unit and tension device 1050 either side of the boom centreline'), src('J526A0200', 1, 'equalizer sheaves at both trolley ends (E-E); trolley rope about 310 above the rail (scaled)'), src('J526A0400', 1, 'rope dia 25')] },
     (g) => {
-      const rTp = P('trolleyTipSheaveDia') / 2, rTip = rTp - 0.04 + RT2; const tipX = XTIP - 0.9, tipY = yTR + rTip; // sheave bottom = return-run height
+      const rTp = P('trolleyTipSheaveDia') / 2, rTip = rTp - 0.04 + RT2; const tipX = xTRT, tipY = yTR + rTip; // sheave bottom = return-run height; Repair-U2ae: tip sheave x from boomTipTrolleyRopeSheaveFromTip
       const rE = P('trolleyEqualizerSheaveDia') / 2 - 0.045 + 0.025;
       const zP = P('trolleyRopePassingLaneZ'); const rT = 0.035; // passing run 950 from the centreline (over the trolley), return run 1050
       // passing run: house opening -> lane change over the last 3 m -> tangent onto the sheave top -> half wrap -> level return run
@@ -1233,17 +1341,23 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
   S.position('boom.sheave.boom-block', { parentKey: B_, sub: '031', category: 'component', label: 'Boom hoist sheave blocks on the boom (Z2 and Z3)', prov: 'estimated', sources: [src('J526A2300', 1, 'sections B-B (28000, 1350, 1425 to the boom centreline) and C-C (62500, 1200, 1690); cross-beam and side plates simplified'), s00('boom hoist rope reeving diagram')] },
     (g) => {
       for (const [x, y, zb, nS] of [[XZ2, yBI, zBI, 4], [XZ3, yBO, zBO, 3]]) {
-        const w = 0.17; const rB = P('boomBlockSheaveDia') / 2; const xb = x + rB + 0.3; const zp = ZG + 0.42; const yb0 = y + rB * 0.4, yb1 = y + rB + 0.7;
-        for (const s of [1, -1]) {
-          const z0 = s * zb - ((nS - 1) * w) / 2;
-          for (let k = 0; k < nS; k++) g.add('steel', ...sheave([x, y, z0 + k * w], 'z', 2 * rB, 0.1));
-          g.add('steel', cyl([x, y, s * zb], 'z', 0.07, nS * w + 0.2, 10)); // shaft
-          for (const dz of [-(nS * w) / 2 - 0.05, (nS * w) / 2 + 0.05]) g.add('paint', boxMinMax([x - rB - 0.1, y - 0.15, s * zb + dz - 0.03], [xb + 0.15, yb1, s * zb + dz + 0.03])); // side plates to the cross-beam
-        }
+        const w = 0.17; const rB = P('boomBlockSheaveDia') / 2; const xb = x + rB + 0.3; const zp = ZBX; const yb0 = y + rB * 0.4, yb1 = y + rB + 0.7; // Repair-U2ae: posts on the girder box tops (Option A)
+        // Repair-U2ae (D-542): the sheaves, shaft and side plates of each block are the QC list parts rows 306-309 (drawn below)
         g.add('paint', boxMinMax([xb - 0.15, yb0, -zp - 0.18], [xb + 0.15, yb1, zp + 0.18])); // cross-beam seaside of the sheaves, above the trolley path
-        for (const s of [1, -1]) g.add('paint', boxMinMax([xb - 0.15, G_TOP, s * zp - 0.18], [xb + 0.15, yb1, s * zp + 0.18])); // bracket posts outboard of the rail
+        for (const s of [1, -1]) g.add('paint', boxMinMax([xb - 0.15, G_TOP, s * zp - 0.18], [xb + 0.15, yb1, s * zp + 0.18])); // bracket posts on the girder boxes
       }
     });
+  // Outer boom sheave blocks 1-4 in the D-231 corner order: 1 land GH (Z2, -Z), 2 sea GH (Z3, -Z), 3 sea SAGT (Z3, +Z), 4 land SAGT (Z2, +Z)
+  const BB = { 2: [XZ2, yBI, zBI, 4], 3: [XZ3, yBO, zBO, 3] };
+  [[2, -1], [3, -1], [3, 1], [2, 1]].forEach(([zz, s], i) => S.position(listKey(306 + i), { parentKey: B_, ...listMeta(listKey(306 + i)) },
+    (g) => {
+      const [x, y, zb, nS] = BB[zz]; const w = 0.17; const rB = P('boomBlockSheaveDia') / 2; const xb = x + rB + 0.3; const yb1 = y + rB + 0.7;
+      const z0 = s * zb - ((nS - 1) * w) / 2;
+      for (let k = 0; k < nS; k++) g.add('steel', ...sheave([x, y, z0 + k * w], 'z', 2 * rB, 0.1));
+      g.add('steel', cyl([x, y, s * zb], 'z', 0.07, nS * w + 0.2, 10)); // shaft
+      for (const dz of [-(nS * w) / 2 - 0.05, (nS * w) / 2 + 0.05]) g.add('paint', boxMinMax([x - rB - 0.1, y - 0.15, s * zb + dz - 0.03], [xb + 0.15, yb1, s * zb + dz + 0.03])); // side plates to the cross-beam
+    }));
+  const innerBoomSheave = (() => { const rB = P('boomBlockSheaveDia') / 2; const xb = XZ2 + rB + 0.3; return [xb - 0.15 - 0.47, yBI + (rB * 0.4 + rB + 0.7) / 2, 0]; })(); // row 310: hung on the Z2 cross-beam
 
   // ---------- gantry (04) ----------
   S.container('container.gantry', { label: 'Gantry bogies, drives and cable reel', prov: 'drawing-derived', sources: [src('J526A0600', 1, 'gantry arrangement and side view'), s00('15800 / 21050 / 27000')] });
@@ -1306,11 +1420,12 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
       // Home station/route offsets are provisional; elevator side and boarding relationship user-confirmed.
       const homeRear=P('cabinHomeRearX'), by=P('elevatorLandings')[2], zGate=-P('cabPlatformSpanZ')+P('cabinWidthZ')/2;
       const routeX=XLS-1.35, routeZ=-ZL-2.5, dockX=homeRear-P('cabWalkwayWidth')/2;
-      g.add('paint',boxMinMax([routeX-.45,by-.10,routeZ],[routeX+.45,by,zGate-.45]),boxMinMax([routeX-.45,by-.10,zGate-.9],[dockX+.45,by,zGate]));
+      const zDock=zGate-P('cabDockGapZ'); // Repair-U2ae (D-541): landing edge kept clear of the cab walkway as the trolley passes
+      g.add('paint',boxMinMax([routeX-.45,by-.10,routeZ],[routeX+.45,by,zGate-.45]),boxMinMax([routeX-.45,by-.10,zGate-.9],[dockX+.45,by,zDock]));
       for(const x of [routeX-.45,routeX+.45])g.add('paint',...railing([x,by,routeZ],[x,by,zGate-.9],{step:1.2}));
-      g.add('paint',...railing([routeX-.45,by,zGate-.9],[dockX+.45,by,zGate-.9],{step:1.2}),...railing([routeX-.45,by,zGate],[dockX-.45,by,zGate],{step:1}));
+      g.add('paint',...railing([routeX-.45,by,zGate-.9],[dockX+.45,by,zGate-.9],{step:1.2}),...railing([routeX-.45,by,zDock],[dockX-.45,by,zDock],{step:1}));
       // Suspended fixed platform: hanger rods attach to the fixed girder, not to the moving cabin.
-      for(const x of [routeX-.4,routeX+.4])g.add('paint',beam([x,by-.18,routeZ],[x,by-.18,zGate-.45],.10,.20),beam([x,by-.1,zGate-.45],[x,G_BOT,-ZG],.065,.065));
+      for(const x of [routeX-.4,routeX+.4])g.add('paint',beam([x,by-.18,routeZ],[x,by-.18,zGate-.45],.10,.20),beam([x,by-.1,zGate-.45],[x,G_BOT,-ZBX],.065,.065));
       const lv = P('elevatorLandings'); const levels = [0, ...lv]; const per = N('stairFlightsPerSegment');
       // zIn: J526A5000 View P / J526A00 landside end view put the inner landings over leg B itself (the tower stands on the
       // landside face of the leg, so it overlaps the leg in Z, not in X); the outer landings about 3.1 m beyond the leg axis.
@@ -1373,7 +1488,11 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
       g.add('cabFrame', boxMinMax([xC - 0.42, y0 + 0.05, zC0 - 0.03], [xC + 0.42, y0 + 2.05, zC0 + 0.01])); // door on the outer face
       g.add('cabFrame', boxMinMax([xC - hwC - 0.02, y0 - 0.15, zC0 - 0.02], [xC + hwC + 0.02, y0, zC1 + 0.02])); // floor frame
       g.add('paint', ...railing([xC - hwC, y1, zC0], [xC + hwC, y1, zC0], { step: 1.1, h: 1.0 }), ...railing([xC - hwC, y1, zC0], [xC - hwC, y1, zC1], { step: 1.0, h: 1.0 }), ...railing([xC + hwC, y1, zC0], [xC + hwC, y1, zC1], { step: 1.0, h: 1.0 })); // roof guard rail
-      // drive unit between car and mast: two motors with brakes driving the pinions on the rack
+      // Repair-U2ae (D-542): the drive unit between car and mast is the QC list part row 255 (drawn below)
+    });
+  S.position(listKey(255), { parentKey: AC, ...listMeta(listKey(255)) },
+    (g) => { // two motors with brakes driving the pinions on the rack
+      const y0 = lv[0];
       g.add('machinery', boxMinMax([xC - 0.4, y0 + 0.4, zC1], [xC + 0.4, y0 + 1.9, zM0 - 0.05]));
       for (const y of [y0 + 0.75, y0 + 1.55]) g.add('machinery', cyl([xC + 0.62, y, (zC1 + zM0) / 2], 'x', 0.16, 0.45, 12));
     });
@@ -1384,7 +1503,7 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
   {
     // C71 replaces eight approximate back-reach proxies with actual selectable TLS geometry.
     // Semantic keys and equipment-position identities stay unchanged; only these carriers are remapped.
-    const fitted=fitComponents({S,kit,THREE,P,components:REFERENCE_COMPONENTS,context:{XT,SO,LANE_LS,LANE_WS,yTSh,ZH,HSP,yHS,span,corners,RT,yHB0,G_TOP,G_BOT,tripX0,tripX1,tripZ,ZG,GW,ZB,XMAST,APW,APZ,yAP,XTIP,XTAIL,ZL,cabAccessSwitches:CAB.accessSwitches}});
+    const fitted=fitComponents({S,kit,THREE,P,components:REFERENCE_COMPONENTS,context:{XT,SO,LANE_LS,LANE_WS,yTSh,ZH,HSP,yHS,span,corners,RT,yHB0,G_TOP,G_BOT,tripX0,tripX1,tripZ,ZG,GW,ZB,ZBX,ZBO,ZBI,RWY,XMAST,APW,APZ,yAP,XTIP,XTAIL,ZL,cabAccessSwitches:CAB.accessSwitches}});
     const special=new Set([...fitted.special, 'trolley.rail.long-rail', 'headblock.twistlocks']), byKey=new Map(REFERENCE_COMPONENTS.map(c=>[c.key,c]));
     const cabinHousings=CAB.instruments.filter(p=>p.key!=='cabin.floor-window-lighting').map(({key,c,s})=>{
       special.add(key);const part=byKey.get(key);
@@ -1448,9 +1567,12 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
       'machinery-house.oil-point.service-crane': { c: [HDX - 36.3, WALL - 1.05 + 0.08, HDZ + 7.5], n: 'on the service-crane hoist' },
       'gantry.oil-point.anti-creeper': { d: [-0.19, 0, 0], n: 'on the sill-beam face' },
       'trolley.limit.weight-lever-switch': { d: [0, 0.66, -0.13], n: 'under the trolley frame' },
+      'trolley-drive.limit.absolute-encoder': { d: [0, 0, 0.31], n: 'Repair-U2ae: on the outer face of the trolley drum bearing pedestal (QC list row 146), which now stands where it was' },
       'trolley.oil-point.spreader-cable-reel': { c: [xR76, yR76 + 0.2, -0.72], n: 'on the spreader cable reel drive' },
     };
     for (const c of REFERENCE_COMPONENTS.filter((c) => /^trolley\.buffers\.\d$/.test(c.key))) seat[c.key] = { c: [c.shape.c[0] + (c.shape.c[0] < XT ? 0.1 : -0.1), RT + 0.35, Math.sign(c.shape.c[2]) * (ZH - PS - 0.25)], n: 'on its buffer tube of the trolley frame (the keyed buffer was a second cylinder below it)' };
+    const DY_RUNWAY = RAIL_T - (G_BOT + P('girderDepth') + 0.12); // Repair-U2ae: v4 rail top - v3 rail top (about -1.365)
+    const LOWERED = /^(trolley\.wheel-bearing\.[1-4]|trolley\.rail\.(rest|base)-plate\.(left|right)|trolley\.limit\.weight-lever-switch|reeving\.catenary-sheave\.[12]|reeving\.(trolley|catenary)-tension\.cylinder\.[12]|reeving\.trolley-tension\.proximity-switches\.[1-4])$/;
     const seated = (c) => { const f = seat[c.key]; if (!f) return c; const p = f.c || [c.shape.c[0] + f.d[0], c.shape.c[1] + f.d[1], c.shape.c[2] + f.d[2]];
       return { ...c, shape: { ...c.shape, c: p, ...(f.s ? { s: f.s } : {}) }, sources: [...c.sources, src('U1-C76 floating-part sweep', null, 'seated ' + f.n + '; location approximate')] }; };
     const correctedReference = REFERENCE_COMPONENTS.filter(c=>!special.has(c.key)).map(fitted.correct).map(c=>{
@@ -1461,7 +1583,17 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
       const z=TLS.zs[Number(m[2])-1], along=m[1]==='transducers'?P('tlsCylinderBodyEnd')-.15:P('tlsExposedRod')+.15;
       return {...c,shape:{...c.shape,c:[TLS.eye[0]+TLS.unit[0]*along,TLS.eye[1]+TLS.unit[1]*along+.20,z]},
         sources:[...c.sources,src('J526A1000',1,'U1-C71 sensor follows its corrected cylinder; small sensor shape and attachment remain approximate')]};
-    }).map(seated);
+    }).map(seated).map(c => /^reeving\.catenary-tension\.cylinder\.[12]$/.test(c.key)
+      ? { ...c, sub: '021', classificationNote: 'Repair-U2ae (D-543): 021, as the 03_12 QC list (rows 337 / 338, catenary trolley); was 022' } : c).map(c => {
+      // Repair-U2ae (D-538, Option A): workbook parts placed against the v3 runway (rail top on the girder boxes, 52.42) follow the
+      // rail down to the inner bottom brackets; parts already placed from RT / RWY above move with them.
+      if (LOWERED.test(c.key)) return { ...c, shape: { ...c.shape, c: [c.shape.c[0], c.shape.c[1] + DY_RUNWAY, c.shape.c[2]] }, sources: [...c.sources, src('J526A0100', 1, 'Repair-U2ae: lowered with the trolley rail (Option A, J526A0100 Z1-Z1 / J526A0104); location approximate')] };
+      if (/^trolley\.rail\.carpet\.(left|right)\.[1-7]$/.test(c.key)) return { ...c, shape: { ...c.shape, c: [c.shape.c[0], RAIL_T - RH - PAD / 2, c.shape.c[2]] }, sources: [...c.sources, src('J526A0100', 1, 'Repair-U2ae: the ZGD190 rubber pad lies under the rail foot (J526A0104 item 5); it stood on the running surface in v3')] };
+      const tip = c.key.match(/^reeving\.catenary-sheave\.([34])$/);
+      if (tip) return { ...c, shape: { ...c.shape, c: [xCT, yCT, (tip[1] === '3' ? -1 : 1) * ZCAT] }, sources: [...c.sources, src('J526A2200', 2, 'Repair-U2ae (D-540): on its boom-tip catenary sheave (J526A2201), seaside of the seaside catenary trolley at its outreach limit')] };
+      if (c.key === 'trolley.limit.park-switch') return { ...c, shape: { ...c.shape, c: [XLS + UBW / 2 + 0.15, G_TOP + 0.06, c.shape.c[2]] }, sources: [...c.sources, src('J526A0100', 1, 'Repair-U2ae: on the girder box top seaside of the landside upper portal beam (the beam now stands on the girders, Option A); location approximate')] };
+      return c;
+    });
     const byParent = new Map();
     for (const c of correctedReference) { const k = c.parentKey || ''; if (!byParent.has(k)) byParent.set(k, []); byParent.get(k).push(c); }
     for (const [pk, list] of [...byParent.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
@@ -1471,6 +1603,34 @@ export function buildCrane({ kit, SceneBuilder, Materials, P, THREE }) {
           sources: c.sources, classificationNote: c.classificationNote,
           matrix: new THREE.Matrix4().compose(new THREE.Vector3(...c.shape.c), new THREE.Quaternion(...c.shape.q), new THREE.Vector3(...c.shape.s)) })));
     }
+  }
+
+  // ---------- Repair-U2ae (U2-C64, D-542): QC workbook-list parts without a part in scene v3 ----------
+  // Kind P rows of list-components.mjs as representative primitives (Technical mode). Trolley- and runway-borne survey positions
+  // follow the runway down (Option A); parts that depend on drawn geometry are placed from it here.
+  {
+    const DY = RAIL_T - (G_BOT + P('girderDepth') + 0.12);
+    const CAB_ROWS = new Set([56, 61, 62, 63, 64]);
+    const xHpu = XLS - 0.955; // landside anti-creeper / wheel-brake station, mirror of gantry.rail-brake-hpu (Q5)
+    const at = {
+      35: [XAX_LS, RT + rw + 0.04, -(ZG - 0.17 - 0.04 - 0.02)], // inner bearing of wheel LS-B, shown on the inboard face of its housing
+      189: [xHpu - 0.295 - 0.065, 4.0, 6.0], // oil-change marker on the station's outer face (Q4)
+      244: [xHpu, 4.1, 6.0],
+      290: [XTAIL + 3.2, G_TOP + 0.9, -0.16], // valve box on the oil tank beside the pump motor
+      301: [XTIP - 0.6, RWY + 0.4, 0], // weighing junction box on the tip plate between the load cells (D-540)
+      310: innerBoomSheave,
+      339: [xCT, yCT, -(ZCAT + 0.09)], // on Boom End Catenary Sheave 1 (D-540)
+      // seated on their drum / brake / slip-ring cabinet (floating-part sweep; survey positions were 0.07-0.15 m off)
+      131: [-40.0, 54.75, -2.548], 149: [-36.715, 54.3, 1.5], 160: [-33.025, 54.805, -2.8], 272: [0.115, 7.885, -12.32],
+    };
+    for (const [rows, t] of [[[172, 173, 174], TRF[170]], [[177, 178, 179], TRF[175]]]) {
+      const [x, z] = t.pos, r = t.coilDia / 2;
+      at[rows[0]] = [x + r + 0.02, t.yC, z]; // tapping connections on the +X (MV) face of the coils
+      at[rows[1]] = [x + t.yoke[0] / 2 + 0.075, t.yYt, z - t.yoke[2] / 2 + 0.1]; // temperature relay on the top yoke
+      at[rows[2]] = [x, t.yYt + t.yoke[1] / 2 + 0.03, z]; // connections on the top yoke
+    }
+    drawListParts({ S, THREE, kit, at, size: { 290: ['box', 0.45, 0.3, 0.2] }, skip: new Set([288, 291]),
+      shift: (r) => (r.parent === 'container.trolley' && !CAB_ROWS.has(r.row)) || r.parent === 'container.trolley-runway' || r.row === 286 ? [0, DY, 0] : [0, 0, 0] });
   }
 
   return { builder: S, materials: mats, landmarks: {

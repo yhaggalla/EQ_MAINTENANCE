@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "modelCode": "cict-j526a-sts-scene",
   "equipmentModelCode": "CICT-J526A-STS",
-  "version": 3,
+  "version": 4,
   "authoringUnits": "mm",
   "sceneUnits": "m",
   "coordinateSystem": {
@@ -100,7 +100,32 @@
     "girderBoxWidth": {
       "mm": 1090,
       "kind": "measured",
-      "source": "J526A0100 p1 section Z1-Z1 (1090)"
+      "source": "J526A0100 p1 sections Z1-Z1, Z2-Z2 and Z3-Z3 (1090): girder outer face to the trolley-rail centre along the box bottom flange, which carries the inner rail bracket",
+      "note": "Repair-U2ae (D-538): re-read. v3 drew 1090 as a box width centred on the rail (U-28); the boxes stand outboard of the rails at 7714 centres (girderBoxCentreSpacing), so the outer face is 1090 from the rail centre and the inner web about 324 outboard of it"
+    },
+    "girderBoxCentreSpacing": {
+      "mm": 7714,
+      "kind": "measured",
+      "source": "J526A0100 p1 section Z1-Z1 (7714 between the box web centrelines; 6300 +/-3 rail gauge between them)",
+      "note": "Repair-U2ae (D-538): with girderBoxWidth this gives box webs about 766 apart (inner web 3474, outer face 4240 from the crane centreline)"
+    },
+    "girderTopCrossMemberDepth": {
+      "mm": 930,
+      "kind": "measured",
+      "source": "J526A0100 p1 section Z1-Z1 (930 above the 1800 box): top cross members joining the two girder boxes",
+      "note": "Repair-U2ae (D-538): the cross members stand on the box tops; under the machinery house only to the house frame (550)"
+    },
+    "trolleyRailTopAboveGirderUnderside": {
+      "mm": 555,
+      "kind": "estimated",
+      "source": "J526A0100 p1 section Z1-Z1 (1:60, scaled): rail top about 555 above the box underside, on the inner bottom bracket (rail support beam, J526A0104 'upper surface of rail support beam'); J526A220400 F-F: catenary trolley anti-lift rollers under the rail support plate",
+      "note": "Repair-U2ae (D-538), Option A: rail top 51055 (v3 52420 on top of the boxes, U-19 / U-28). Cross-checked against J526A0200: cab floor 47800 + 3285 = 51085, and the 45000 lift with the 3427 headblock upper limit below the rail (spreader stack about 1650); no contradiction"
+    },
+    "cabFloorBelowTrolleyRail": {
+      "mm": 3285,
+      "kind": "measured",
+      "source": "J526A0200 p1 end view (3285 from the trolley rail to the cab floor)",
+      "note": "Repair-U2ae (D-538): used only as a landmark cross-check of the re-seated rail top (cabinFloorElevation stays the display datum)"
     },
     "sillCentreElevation": {
       "mm": 5000,
@@ -146,12 +171,25 @@
       "mm": 54000,
       "kind": "drawing-derived",
       "source": "J526A00 p1 / J526A0100 p1 view B: 5000 + 49000",
-      "note": "U-05: landside view gives 5000 + 49250"
+      "note": "U-05: landside view gives 5000 + 49250. Repair-U2ae (D-538): kept as the A-frame datum (leg feet, A-frame height); the upper portal beam itself now stands on the girders (portalBeamTopWaterside)"
     },
     "portalTopLandside": {
       "mm": 54250,
       "kind": "drawing-derived",
-      "source": "J526A00 p1 / J526A0100 p1 view A: 5000 + 49250"
+      "source": "J526A00 p1 / J526A0100 p1 view A: 5000 + 49250",
+      "note": "Repair-U2ae (D-538): kept for the record; the landside upper beam now stands on the girders (portalBeamTopLandside)"
+    },
+    "portalBeamTopWaterside": {
+      "mm": 55040,
+      "kind": "drawing-derived",
+      "source": "J526A0100 / J526A00 view B (Repair-U2ae step 1): the upper portal beam crosses ABOVE the girders, underside about 52190, top about 55040 (52190 + 2850)",
+      "note": "Repair-U2ae (D-538): landmark only. The model seats the 2850 beam on the girder top (52300 from the 50500 underside interpretation, U-19), so its top is 55150 (0.2 % high)"
+    },
+    "portalBeamTopLandside": {
+      "mm": 55540,
+      "kind": "drawing-derived",
+      "source": "J526A0100 view A / J526A010100 (Repair-U2ae step 1): landside upper beam above the girders, underside about 52190, top about 55540 (52190 + 3350)",
+      "note": "Repair-U2ae (D-538): landmark only; the model top is 55650 (0.2 % high, as the waterside beam)"
     },
     "portalUpperBeamDepth": {
       "mm": 2850,
@@ -804,6 +842,12 @@
       "kind": "estimated",
       "source": "J526A00 p1 side view and J526A5000 p1 (item 8), scaled"
     },
+    "festoonPlatformInnerEdgeZ": {
+      "mm": 3650,
+      "kind": "estimated",
+      "source": "Repair-U2ae step 1 clearance survey: beside the cab path, outboard of the cab envelope (about Z -3.5 on the gate-house side)",
+      "note": "Repair-U2ae (D-541): the platform hung under the girder centreline (Z -2.5 .. -0.5) inside the cab envelope at the back-reach limit; it now hangs on the gate-house (-Z) side, 2000 wide, from the girder box"
+    },
     "festoonPlatformDrop": {
       "mm": 2700,
       "kind": "estimated",
@@ -823,6 +867,12 @@
       "mm": 900,
       "kind": "measured",
       "source": "J526A3100 p1 section A-A (900 cab walkway)"
+    },
+    "cabDockGapZ": {
+      "mm": 145,
+      "kind": "estimated",
+      "source": "Repair-U2ae step 1 clearance survey: the fixed third-landing boarding dock reached the cab walkway's -Z edge",
+      "note": "Repair-U2ae (D-541): the dock edge is trimmed by 145 (to about Z -3.645) so the cab walkway passes it with a gap"
     },
     "cabSeatFromFront": {
       "mm": 1250,
@@ -972,14 +1022,34 @@
       "source": "J526A5100 p1 note 2: landings flush with the stair platforms; depth in front of the door estimated (U1 round 2)"
     },
     "ropeAnchorPinFromTip": {
-      "mm": 1850,
+      "mm": 1300,
       "kind": "estimated",
-      "source": "J526A2000 p1 Detail I: rope-end anchor pin of the rope clamp device at the boom tip; placed just landside of the modelled boom-tip sheaves (whose arrangement is simplified), distance estimated (U1 round 2, U1-C12)"
+      "source": "J526A2000 p1 Detail I: rope-end anchor pin of the rope clamp device at the boom tip, beneath the sheave block (ZPMC manual Figures 1-4 / 1-5); distance estimated",
+      "note": "Repair-U2ae (D-540, Q2): moved seaside from 1850 so the anchors and load cells stay seaside of the seaside catenary trolley at its 74000 outreach limit (J526A2200); was U1 round 2, U1-C12"
+    },
+    "boomTipHoistSheaveFromTip": {
+      "mm": 350,
+      "kind": "estimated",
+      "source": "J526A2000 p1 Detail I and J526A2200 p1 (boom tip, the hoist rope tip sheave drawn projecting at the boom end); distance estimated",
+      "note": "Repair-U2ae (D-540, Q2): was a fixed 900 in build.mjs; the dia 1200 sheaves now project 250 beyond the boom end so the rope-end anchors and load cells keep their v3 arrangement landside of them"
+    },
+    "boomTipTrolleyRopeSheaveFromTip": {
+      "mm": 900,
+      "kind": "estimated",
+      "source": "J526A2100 p1 Detail I / A-A: trolley-rope sheave units at the boom tip; distance estimated",
+      "note": "Repair-U2ae (D-540): unchanged from the fixed 900 in build.mjs; already seaside of the seaside catenary trolley's idlers at its outreach limit"
+    },
+    "catenaryTipSheaveFromTip": {
+      "mm": 1000,
+      "kind": "estimated",
+      "source": "J526A2201 boom-tip catenary sheave assembly; J526A2200 p1 side view: just seaside of the W.S. catenary trolley at its outreach position; distance estimated",
+      "note": "Repair-U2ae (D-540, Q2): was a fixed 1350 in build.mjs; moved seaside of the seaside catenary trolley's rope clamp bracket at its 74000 outreach limit"
     },
     "ropeAnchorPinAboveBoomTop": {
       "mm": 480,
       "kind": "measured",
-      "source": "J526A2000 p1 Detail I: 480 from the boom top to the anchor pin (U1 round 2, U1-C12)"
+      "source": "J526A2000 p1 Detail I: 480 from the boom top to the anchor pin (U1 round 2, U1-C12)",
+      "note": "Repair-U2ae (D-540): measured from the runway datum RWY (rail top - 120, the v3 girder-top datum moved down with the rail, Option A); the tip rope anchors sit on the tip plates between the girder boxes"
     },
     "boomTipLoadCellLength": {
       "mm": 440,
@@ -1249,12 +1319,31 @@
     "catenaryLandsideX": {
       "mm": 4500,
       "kind": "estimated",
-      "source": "User instruction of 4 Dec 2026 (U2-C61): rear (landside) catenary trolley moved about 3.2 m seaside so it sits just clear of the waterside portal upper beam / portal-top platform and the walkway crossing stair at the boom hinge; display pose, value chosen from the model geometry. Previous: 1300, J526A2200 p1 side view: landside catenary trolley at its outreach position next to the boom hinge (scaled at about 9.7 px per m), display pose for the trolley at the outreach limit (U1-C65 (2026-10-29))"
+      "source": "User instruction of 4 Dec 2026 (U2-C61): rear (landside) catenary trolley moved about 3.2 m seaside so it sits just clear of the waterside portal upper beam / portal-top platform and the walkway crossing stair at the boom hinge; display pose, value chosen from the model geometry. Previous: 1300, J526A2200 p1 side view: landside catenary trolley at its outreach position next to the boom hinge (scaled at about 9.7 px per m), display pose for the trolley at the outreach limit (U1-C65 (2026-10-29))",
+      "note": "Repair-U2ae (D-539): J526A2200 puts the rear catenary trolley's outreach limit at X +2200 (catenaryRearTravel); this display pose (D-512, user instruction) stays 2.3 m seaside of it and is the user's to move. With the runway lowered (Option A) the portal beam no longer blocks X 1.3"
+    },
+    "catenaryRearTravel": {
+      "mm": [
+        -57800,
+        2200
+      ],
+      "kind": "drawing-derived",
+      "source": "J526A2200 p1 side view: landside (rear) catenary trolley at its back-reach and outreach positions (trolley centre; read in Repair-U2ae step 2)",
+      "note": "Repair-U2ae (D-539): travel limits used by the clearance sweep; the trolley body extends 775 either side of its centre"
     },
     "catenaryWatersideX": {
       "mm": 73900,
       "kind": "estimated",
       "source": "J526A2200 p1 side view: seaside catenary trolley at its outreach position between the main trolley and the boom tip (scaled), display pose (U1-C65 (2026-10-29))"
+    },
+    "catenaryFrontTravel": {
+      "mm": [
+        14000,
+        74000
+      ],
+      "kind": "drawing-derived",
+      "source": "J526A2200 p1 side view: W.S. catenary trolley at backreach position and at outreach position (4000 seaside of the main hoist centre at the 70000 outreach; trolley centre; read in Repair-U2ae step 2)",
+      "note": "Repair-U2ae (D-539): travel limits used by the clearance sweep; the 73900 display pose lies inside them"
     },
     "catenaryRopeLaneZ": {
       "mm": 1500,
@@ -1400,6 +1489,12 @@
       "mm": 1450,
       "kind": "estimated",
       "source": "U1-C74: estimated connection position on the fixed side upright forward of the cab door; opposite (+Z) girder side explicitly requested by user."
+    },
+    "busbarCabConnectionOutboard": {
+      "mm": 260,
+      "kind": "estimated",
+      "source": "Repair-U2ae step 1 clearance survey: cab-mounted busbar connection box outboard of the cab envelope",
+      "note": "Repair-U2ae (D-541): was 120 beyond the cab side (inside the cab envelope as the trolley passes); the marker is trimmed to Z >= 1.2"
     },
     "busbarCabConnectionBelowRoof": {
       "mm": 600,
@@ -1588,6 +1683,6 @@
       "note": "U1-C77 (2026-11-12): new; artwork from documents/zpmc flag.jpg supplied by the user on 12 Nov 2026."
     }
   },
-  "revision": 22,
-  "revisionNote": "U2-C61 (2026-12-04): rear (landside) catenary trolley moved seaside from X 1.3 m to 4.5 m (user instruction, estimated display pose) so it sits clear of the waterside portal upper beam, the portal-top platform and the walkway crossing stair; its wheels, bearings, sheaves, rope runs and labels follow; no key added, removed or renamed. Previous: U2-C53 (2026-12-03): matching Overall-only CICT decal on the outward-facing SAGT (+Z) machinery-house end wall; no position changes. Previous: U1-C85 (2026-11-20): four main hoist load cells at their boom-tip rope terminations beneath the sheave blocks (ZPMC manual Figure 1-4); the last local rope segments terminate at the cells. Selectable left/right long and short rails, four headblock twist locks, and both manifold types on top of each TLS cylinder. Previous: U1-C83 (2026-11-20): catenary sheave and wheel naming from the user's Catenery tab. On each catenary trolley the four wheels (1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT) and the two catenary rope sheaves (Sheave 1 gate house side, Sheave 2 SAGT side; list keys reeving.catenary-sheave.5-8) are now keyed parts that own the drawn wheels and sheaves (they were technical-mode proxies beside the drawn ones); wheel bearings sit on their wheel's outboard axle end; back-reach and boom-end catenary sheaves named 1 gate house side / 2 SAGT side. No key added, removed or renamed. Previous: U1-C82 (2026-11-20): headblock sheaves 02 and 04 swapped on the user's instruction, so the headblock follows the trolley corner order: 01 land GH, 02 sea GH, 03 sea SAGT, 04 land SAGT. Positions unchanged; no key added, removed or renamed. Previous: U1-C81 (2026-11-20): the user adjusted the numbering on the location tabs. Trolley wheel bearings, trolley sheaves 1-4 and catenary wheels / bearings now run round the trolley: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT (the bearings and catenary parts return to their C70 positions; trolley sheaves move between the trolley corners). Trolley main hoist sheaves from the labelled screenshot: one pair per corner, 01 land GH, 02 sea GH, 03 sea SAGT, 04 land SAGT, (i) the gate-house-side sheave of the pair, (ii) the SAGT-side one; the eight sheave positions are unchanged. Headblock sheaves unchanged. No key added, removed or renamed. Previous: U1-C80 (2026-11-20): QC component list of 20 Nov 2026 and its location tabs. Trolley main hoist sheaves 01/04 at the gate house end and 02/03 at the SAGT end ((i) landside, (ii) seaside shaft); headblock sheaves 01 land GH, 02 land SAGT, 03 sea SAGT, 04 sea GH; trolley sheaves 1-4 moved from the girder tail / boom tip onto the trolley corners at the trolley-rope lanes; trolley wheel bearings and catenary wheels / bearings renumbered to the trolley pattern (1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT) by moving the C70 shapes. No key added, removed or renamed. Previous: U1-C77 (2026-11-12): follow-up to the reference review. Boom latch (stowage device) rebuilt from J526A62: two hook levers 5750 apart, hooks 2700 from the A-frame centre and 850 above a latch platform between the A-frame legs (new key boom.latch.frame; platform elevation about 62.2 m scaled from J526A00, the apex placement is withdrawn). Machinery house seaside wall at -31865 from the printed 1200 and the 1330 beam width (D10); house contents moved with it. Portal upper beams 1330 wide, landside beam zone 3350 (J526A010100). ZPMC plate decal from the user-supplied artwork (documents/zpmc flag.jpg, cleaned and enlarged) replaces the plain panel. Prior: U1-C76 (2026-11-12): reference review against the as-built drawings and photos (docs/evidence/U1/qc-reference-review/REPORT.md). Machinery house centred from J526A3000 (walls -9.2 .. +9.0; main hoist on the crane centreline; house and contents moved toward -Z); roof pitch from sections A-A / B-B; cabin home position from the printed 7250 parked-trolley dimension (J526A00); gantry cable reel dia 5600 in the 1225 plane (J526A4000); A-frame stair flights run along the rails beside leg A; walkway steps over the portal upper beams; haunched portal and sill corners; white portal markings (generated lettering, plain panel for the ZPMC plate) as a decal, with the crane number on a separate decal that the viewer fills for the selected crane; parts that touched nothing attached or seated (floating-part sweep). All existing keys retained. Draw-call budget 350 by the user. Prior: U1-C75: cabin entrance mirrored to elevator (-Z) side, distinct boarding gate and fixed third-landing home access added. Exact home station/route offsets provisional. Prior: U1-C74 (2026-11-09): busbar and cabin connection moved to opposite (+Z) girder as requested; cabin rebuilt from J526A3100 with raked glazing, rising floor window, rear cabinets, suspended chair, twin joysticks, panels and attached instruments. All existing keys retained. Prior: U1-C73 (2026-11-09): user-confirmed busbar beneath the boom, with the power/communication slipring connection carried by the cabin. Removes the generic fixed-girder festoon loops; preserves the existing 023 identity. Dimensions and mounting details remain estimated. Previous: U1-C72 (2026-11-06): floating-part repair; single physical trolley/headblock sheaves and gantry buffers, reel-datum accessories, mounted trip wires and sensors; optional attachments retained as records but absent from displayed arrangement. C71 TLS geometry preserved. Previous: U1-C71 (2026-11-05): back-reach TLS rebuilt from J526A1000 normal-operation pose. Four cylinders and sheaves in transverse pairs; stable component keys retained; rope edits confined to the tail. Mounting datum and fabrication profiles remain estimated. Previous: U1-C70 (2026-11-05): 222 parts from the QC component workbook (QC01-QC14 list) and the ZPMC manual list (QC ALL Components) that the drawing-based model did not draw, placed from the workbook locations (LHS = gate house end = -Z, front catenary = seaside), the drawings and the manual, as simple located shapes in one instanced carrier per area (Technical mode, approximate location; D-220). Previous: U1-C65 (2026-10-29): trolley rails (A75, rubber pads, clips, hinge-joint short rails, end stops; J526A0104) and the catenary trolley system (landside and seaside catenary trolleys, boom-tip catenary sheaves, girder-tail catenary rope tensioners, catenary ropes; J526A2200 set) added in container.trolley-runway; rope re-reeving device added in the machinery house (J526A1500); anti-snag tail sheave (J526A1000), trolley rope tension-device sheave (J526A2103) and spreader cable reel (Cavotec SC-121216-ME2a) diameters corrected to measured values. Previous: U1 round 7 (2026-10-23): 013 load cells moved from the in-line position about 2.6 m inboard to the boom tip end, in-line on the horizontal cross-over of the main hoist ropes at the very end of the boom (user reference image, U1-C27; closes U-36; points estimated). Previous: U1 round 6 (2026-10-23): 013 load cell moved from the boom-tip rope-end anchor pins to in-line load cells in the horizontal main hoist ropes at the boom tip (user answer to U-23, U1-C25; point estimated); the J526A2000 Detail I rope-end anchors stay in reeving.sheave.boom-tip. Previous: U1 round 3 (2026-10-22): trolley rebuilt from J526A0200 / J526A2100 (4 wheels instead of 8, four sheave shafts with two sheaves each, open frame and centre body, trolley-rope equalizer sheaves, spreader cable reel, main hoist and trolley rope paths on the trolley); headblock re-read from J526A1200 and spreader remodelled (STS45 drawing still not supplied; ISO 1161 corner positions, DT1500F cradle spacing). Previous: U1 round 2 (2026-10-22): load cells at the trolley sheave shafts, girder-tail platforms and stairs, apex platform and boom-hoist sheave arrangement, floodlight fittings on the boom and girder, elevator position/car/landings and every location marker drawn as a simplified part (J526A0200, J526A2300, J526A5000, J526A5100). Previous: U1 repair (2026-10-21): back-reach area, CICT logo, stair tower orientation, cab remodel, reeving paths and machinery-house layout re-checked against J526A00, J526A1000, J526A3000, J526A3100, J526A5000, J526A7100. Draft v1 revised in place: no equipment binding is active."
+  "revision": 23,
+  "revisionNote": "Repair-U2ae (2026-12-04, U2-C64 / U2-C65, D-538..D-545): scene version 4. Option A runway (user: \"Accept all\"): the girder and boom boxes stand outboard of the trolley rails at 7714 centres and the rails sit on the inner bottom brackets with the rail top 555 above the girder underside (51.055; was 52.42 on top of the boxes); the top cross members, both upper portal beams and the machinery-house frame stand on the box tops, so the trolley, both catenary trolleys, the cab hanger and the rope runs pass underneath. The trolley, catenary trolleys, rope runs and the tail / tip rope equipment move down 1.365 with the rail; the cab, headblock and spreader stay. Catenary trolley travel limits from J526A2200 (rear -57.8..+2.2, front 14.0..74.0); boom-tip reeving moved seaside of the front limit (Q2). Festoon and cab service platform beside the cab path, stair landing and busbar marker trimmed, buffer limit-switch labels follow their Z position. 130 workbook parts of the 03_12 register get their own located shapes (keys list.*, one instanced carrier per container and shape; 23 also in Overall mode) and 30 more rows are shown on existing parts through the app alias list assets/reference/qc-model-part-aliases.json; four node classifications follow the sub mechanism of their 03_12 register rows (trolley tail sheave 022, catenary tension cylinders 1 / 2 021, buffer limit switch 1 041; D-543). No key removed or renamed. Previous: U2-C61 (2026-12-04): rear (landside) catenary trolley moved seaside from X 1.3 m to 4.5 m (user instruction, estimated display pose) so it sits clear of the waterside portal upper beam, the portal-top platform and the walkway crossing stair; its wheels, bearings, sheaves, rope runs and labels follow; no key added, removed or renamed. Previous: U2-C53 (2026-12-03): matching Overall-only CICT decal on the outward-facing SAGT (+Z) machinery-house end wall; no position changes. Previous: U1-C85 (2026-11-20): four main hoist load cells at their boom-tip rope terminations beneath the sheave blocks (ZPMC manual Figure 1-4); the last local rope segments terminate at the cells. Selectable left/right long and short rails, four headblock twist locks, and both manifold types on top of each TLS cylinder. Previous: U1-C83 (2026-11-20): catenary sheave and wheel naming from the user's Catenery tab. On each catenary trolley the four wheels (1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT) and the two catenary rope sheaves (Sheave 1 gate house side, Sheave 2 SAGT side; list keys reeving.catenary-sheave.5-8) are now keyed parts that own the drawn wheels and sheaves (they were technical-mode proxies beside the drawn ones); wheel bearings sit on their wheel's outboard axle end; back-reach and boom-end catenary sheaves named 1 gate house side / 2 SAGT side. No key added, removed or renamed. Previous: U1-C82 (2026-11-20): headblock sheaves 02 and 04 swapped on the user's instruction, so the headblock follows the trolley corner order: 01 land GH, 02 sea GH, 03 sea SAGT, 04 land SAGT. Positions unchanged; no key added, removed or renamed. Previous: U1-C81 (2026-11-20): the user adjusted the numbering on the location tabs. Trolley wheel bearings, trolley sheaves 1-4 and catenary wheels / bearings now run round the trolley: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT (the bearings and catenary parts return to their C70 positions; trolley sheaves move between the trolley corners). Trolley main hoist sheaves from the labelled screenshot: one pair per corner, 01 land GH, 02 sea GH, 03 sea SAGT, 04 land SAGT, (i) the gate-house-side sheave of the pair, (ii) the SAGT-side one; the eight sheave positions are unchanged. Headblock sheaves unchanged. No key added, removed or renamed. Previous: U1-C80 (2026-11-20): QC component list of 20 Nov 2026 and its location tabs. Trolley main hoist sheaves 01/04 at the gate house end and 02/03 at the SAGT end ((i) landside, (ii) seaside shaft); headblock sheaves 01 land GH, 02 land SAGT, 03 sea SAGT, 04 sea GH; trolley sheaves 1-4 moved from the girder tail / boom tip onto the trolley corners at the trolley-rope lanes; trolley wheel bearings and catenary wheels / bearings renumbered to the trolley pattern (1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT) by moving the C70 shapes. No key added, removed or renamed. Previous: U1-C77 (2026-11-12): follow-up to the reference review. Boom latch (stowage device) rebuilt from J526A62: two hook levers 5750 apart, hooks 2700 from the A-frame centre and 850 above a latch platform between the A-frame legs (new key boom.latch.frame; platform elevation about 62.2 m scaled from J526A00, the apex placement is withdrawn). Machinery house seaside wall at -31865 from the printed 1200 and the 1330 beam width (D10); house contents moved with it. Portal upper beams 1330 wide, landside beam zone 3350 (J526A010100). ZPMC plate decal from the user-supplied artwork (documents/zpmc flag.jpg, cleaned and enlarged) replaces the plain panel. Prior: U1-C76 (2026-11-12): reference review against the as-built drawings and photos (docs/evidence/U1/qc-reference-review/REPORT.md). Machinery house centred from J526A3000 (walls -9.2 .. +9.0; main hoist on the crane centreline; house and contents moved toward -Z); roof pitch from sections A-A / B-B; cabin home position from the printed 7250 parked-trolley dimension (J526A00); gantry cable reel dia 5600 in the 1225 plane (J526A4000); A-frame stair flights run along the rails beside leg A; walkway steps over the portal upper beams; haunched portal and sill corners; white portal markings (generated lettering, plain panel for the ZPMC plate) as a decal, with the crane number on a separate decal that the viewer fills for the selected crane; parts that touched nothing attached or seated (floating-part sweep). All existing keys retained. Draw-call budget 350 by the user. Prior: U1-C75: cabin entrance mirrored to elevator (-Z) side, distinct boarding gate and fixed third-landing home access added. Exact home station/route offsets provisional. Prior: U1-C74 (2026-11-09): busbar and cabin connection moved to opposite (+Z) girder as requested; cabin rebuilt from J526A3100 with raked glazing, rising floor window, rear cabinets, suspended chair, twin joysticks, panels and attached instruments. All existing keys retained. Prior: U1-C73 (2026-11-09): user-confirmed busbar beneath the boom, with the power/communication slipring connection carried by the cabin. Removes the generic fixed-girder festoon loops; preserves the existing 023 identity. Dimensions and mounting details remain estimated. Previous: U1-C72 (2026-11-06): floating-part repair; single physical trolley/headblock sheaves and gantry buffers, reel-datum accessories, mounted trip wires and sensors; optional attachments retained as records but absent from displayed arrangement. C71 TLS geometry preserved. Previous: U1-C71 (2026-11-05): back-reach TLS rebuilt from J526A1000 normal-operation pose. Four cylinders and sheaves in transverse pairs; stable component keys retained; rope edits confined to the tail. Mounting datum and fabrication profiles remain estimated. Previous: U1-C70 (2026-11-05): 222 parts from the QC component workbook (QC01-QC14 list) and the ZPMC manual list (QC ALL Components) that the drawing-based model did not draw, placed from the workbook locations (LHS = gate house end = -Z, front catenary = seaside), the drawings and the manual, as simple located shapes in one instanced carrier per area (Technical mode, approximate location; D-220). Previous: U1-C65 (2026-10-29): trolley rails (A75, rubber pads, clips, hinge-joint short rails, end stops; J526A0104) and the catenary trolley system (landside and seaside catenary trolleys, boom-tip catenary sheaves, girder-tail catenary rope tensioners, catenary ropes; J526A2200 set) added in container.trolley-runway; rope re-reeving device added in the machinery house (J526A1500); anti-snag tail sheave (J526A1000), trolley rope tension-device sheave (J526A2103) and spreader cable reel (Cavotec SC-121216-ME2a) diameters corrected to measured values. Previous: U1 round 7 (2026-10-23): 013 load cells moved from the in-line position about 2.6 m inboard to the boom tip end, in-line on the horizontal cross-over of the main hoist ropes at the very end of the boom (user reference image, U1-C27; closes U-36; points estimated). Previous: U1 round 6 (2026-10-23): 013 load cell moved from the boom-tip rope-end anchor pins to in-line load cells in the horizontal main hoist ropes at the boom tip (user answer to U-23, U1-C25; point estimated); the J526A2000 Detail I rope-end anchors stay in reeving.sheave.boom-tip. Previous: U1 round 3 (2026-10-22): trolley rebuilt from J526A0200 / J526A2100 (4 wheels instead of 8, four sheave shafts with two sheaves each, open frame and centre body, trolley-rope equalizer sheaves, spreader cable reel, main hoist and trolley rope paths on the trolley); headblock re-read from J526A1200 and spreader remodelled (STS45 drawing still not supplied; ISO 1161 corner positions, DT1500F cradle spacing). Previous: U1 round 2 (2026-10-22): load cells at the trolley sheave shafts, girder-tail platforms and stairs, apex platform and boom-hoist sheave arrangement, floodlight fittings on the boom and girder, elevator position/car/landings and every location marker drawn as a simplified part (J526A0200, J526A2300, J526A5000, J526A5100). Previous: U1 repair (2026-10-21): back-reach area, CICT logo, stair tower orientation, cab remodel, reeving paths and machinery-house layout re-checked against J526A00, J526A1000, J526A3000, J526A3100, J526A5000, J526A7100. Draft v1 revised in place: no equipment binding is active."
 }

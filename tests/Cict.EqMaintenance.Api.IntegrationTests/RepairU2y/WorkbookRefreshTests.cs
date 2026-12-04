@@ -199,6 +199,8 @@ public sealed class WorkbookRefreshTests
             await db.Equipment.Where(e => e.Id == qcIds["QC06"]).ExecuteUpdateAsync(u => u.SetProperty(e => e.CommissionedOn, new DateOnly(2014, 3, 3)));
 
             // ---- Setup: R2 skip branches (QC07..QC10) and one legacy remap (QC11) on the short-rail meshes ----
+            // Repair-U2ae (D-544): the seed moved the QC bindings to scene version 4; these branches start from the version 3 bindings.
+            Assert.Equal(14, await RepairU2ae.QcDemoBindings.RestoreVersion3Async(db));
             var bindings = db.EquipmentSceneBindings.Where(b => b.Status == BindingStatuses.Active);
             async Task<(Guid Binding, Guid Version, Dictionary<string, SceneBindingEntry> Entries, Guid Left, Guid Right)> RailsAsync(string code)
             {

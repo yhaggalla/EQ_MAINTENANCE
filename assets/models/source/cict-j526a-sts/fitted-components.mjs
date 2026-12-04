@@ -94,13 +94,21 @@ export function fitComponents({ S, kit, THREE, P, components, context: C }) {
     [C.XT + (i <= 2 ? -P('trolleyEqualizerSheaveXLandside') : P('trolleyEqualizerSheaveXWaterside')), C.RT + P('trolleyRopeAboveRail'), (i % 2 ? -1 : 1) * P('trolleyRopeLaneZ')],
     'J526A2100', 'Clamp aligned with the trolley rope at the equalizer, rather than hovering above it; envelope simplified.');
   for (let i = 1; i <= 2; i++) {
-    move('trolley.limit.boom-end-lever-switches.' + i, [74.3, C.G_TOP + .125, i === 1 ? -3 : 3], 'J526A0200', 'Switch base seated on the boom top beside the rail; exact switch location approximate.');
+    // Repair-U2ae (D-538, Option A): the rails run on the inner bottom brackets, so the switch bases sit on the girder box tops beside the
+    // open trolley passage (they stood on the v3 box over the rail).
+    move('trolley.limit.boom-end-lever-switches.' + i, [74.3, C.G_TOP + .125, (i === 1 ? -1 : 1) * (C.ZBI + .13)], 'J526A0200', 'Switch base seated on the boom girder box top beside the trolley passage (Repair-U2ae, Option A); exact switch location approximate.');
     move('trolley.limit.proximity-switches.' + i, [i === 1 ? 69.9 : 72.9, C.G_TOP + .06, -3.55], 'J526A0200', 'Proximity sensor seated on the girder top, clear of the running rail; exact location approximate.');
     const s = i === 1 ? -1 : 1;
     move('boom.collision.trip-wires.' + i, [(C.tripX0 + C.tripX1) / 2, C.G_BOT - .4, s * C.tripZ], 'J526A6300', '69600 support spacing; 1800 outboard of the girder outer face, 400 below the girder underside. Longitudinal datum estimated; dia 5 wire exaggerated to dia 20 for visibility.',
       { shape: { s: [.02, P('collisionWireSpan'), .02] } });
-    move('boom.collision.switches.' + i, [C.tripX0, C.G_TOP + .43, s * (C.ZG + C.GW / 2 + .05)], 'J526A6300', 'Switch on the rear support upright; not at an unsupported cable end. Small envelope simplified.');
-    move('gantry.buffer.limit-switches.' + i, [.30, 1.75, s * (C.ZB + 4.65)], 'J526A0600', 'Switch at the outer equalizer, with its base on the frame; exact location approximate.');
+    move('boom.collision.switches.' + i, [C.tripX0, C.G_TOP + .43, s * (C.ZBO + .05)], 'J526A6300', 'Switch on the rear support upright at the girder outer face (Repair-U2ae: box outer face moved with Option A); not at an unsupported cable end. Small envelope simplified.');
+  }
+  // Repair-U2ae (D-543, Q9 / Q11, user "Accept all"): one buffer limit switch per rail (ZPMC manual 1.3.4.2 Fig.1-36: two per crane). Switch 1
+  // moves from the seaside B end to the landside B end (list row 249, Gantry Bogies LS) and switch 2 stays at the seaside A end (row 253);
+  // the labels follow the positions (v3 labelled the B-end switch WS-A and the A-end switch WS-B). Keys unchanged.
+  // Switch 1 also takes the 03_12 list's sub code of row 249 (041, Gantry Bogies LS > Gantry buffer); it was unbound in v3.
+  for (const [i, x, s, label, extra] of [[1, C.corners[2].X0 - .30, -1, 'Buffer limit switch - LS-B', { sub: '041', classificationNote: 'Repair-U2ae (D-543): 041 as the 03_12 QC list row 249 (Gantry Bogies LS > Gantry buffer); was 051' }], [2, C.corners[0].X0 + .30, 1, 'Buffer limit switch - WS-A', {}]]) {
+    move('gantry.buffer.limit-switches.' + i, [x, 1.75, s * (C.ZB + 4.65)], 'J526A0600', `Repair-U2ae: ${label.slice(-4)} end, on the outer face of the outer equalizer with its base on the frame; exact location approximate (ZPMC manual Fig.1-36).`, { label, ...extra });
   }
   // U1-C81: the user's location tabs (20 Nov 2026, adjusted) number trolley wheels, bearings, trolley sheaves and catenary wheels round the
   // trolley: 1 landside gate house, 2 seaside gate house, 3 seaside SAGT, 4 landside SAGT. That is the C70 order of the wheel bearings and
@@ -116,9 +124,9 @@ export function fitComponents({ S, kit, THREE, P, components, context: C }) {
   for (const i of [3, 4]) { const k = 'reeving.trolley-tension.proximity-switches.' + i, c0 = byKey.get(k).shape.c, cy = byKey.get('reeving.trolley-tension.cylinder.' + (i - 2)).shape;
     move(k, [c0[0] - 0.1, cy.c[1] + cy.s[0] / 2 + 0.035, c0[2]], 'J526A2100', 'U1-C80: seated on its tension cylinder (it rested on a trolley sheave proxy that moved to the trolley); location approximate.'); }
   C.corners.forEach((c, i) => move('gantry.obstacle-sensors.' + (i + 1), [c.X0 + .36, .55, c.Zc + c.s * 4.55], 'J526A0600', 'Obstacle sensor fixed to the outer sub-bogie side plate; envelope and location approximate.'));
-  move('auxiliary.jib-cranes.1', [73.9, C.G_TOP + .9, 2.9], 'J526A0100', 'Mast base seated on the boom girder; small jib envelope/location remain approximate.');
+  move('auxiliary.jib-cranes.1', [73.9, C.G_TOP + .9, C.ZBX], 'J526A0100', 'Mast base seated on the boom girder box top (Repair-U2ae: box centre moved outboard with Option A); small jib envelope/location remain approximate.');
   move('auxiliary.jib-cranes.2', [C.XMAST + C.APW - .4, C.yAP + .8, C.APZ - .4], 'J526A5000', 'Mast base seated on the apex platform; parent corrected to A-frame; envelope/location approximate.', { parentKey: 'container.a-frame' });
-  move('auxiliary.obstruction-lights.1', [C.XTIP - .4, C.G_TOP + .175, C.ZG], 'J526A0100', 'Light base seated on the boom-end girder; exact mounting detail approximate.');
+  move('auxiliary.obstruction-lights.1', [C.XTIP - .85, C.G_TOP + .175, C.ZBX], 'J526A0100', 'Light base seated on the boom-end girder box top (Repair-U2ae: on the box, clear of the boom-tip sheaves); exact mounting detail approximate.');
   move('auxiliary.obstruction-lights.2', [C.XTAIL + .3, C.G_TOP + .175, 0], 'J526A0100', 'Light base seated on the rear end diaphragm; parent corrected to girder.', { parentKey: 'container.girder' });
   const zR = -(C.ZL + P('cableReelOffsetFromLeg')), gY = P('cableReelCentreHeight');
   const xReel = P('cableReelPlaneFromRail'); // U1-C76 (D4): accessories follow the reel plane (was X = 1.0)

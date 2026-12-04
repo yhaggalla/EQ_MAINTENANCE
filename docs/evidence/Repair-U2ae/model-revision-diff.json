@@ -1,0 +1,1688 @@
+{
+  "base": "HEAD",
+  "baseAsset": {
+    "sha256": "f2dbba90fe1d6eb4b6efdbd78d6a5617008afdbdccc33d074ebae83e35d7911d",
+    "bytes": 4197124,
+    "nodes": 423
+  },
+  "revised": {
+    "revision": 23,
+    "sha256": "b61b51ee207b9b8e8579c1486571237b74a8f915f2ee74dfcc4df991629f61c0",
+    "bytes": 4346988,
+    "nodes": 553
+  },
+  "summary": {
+    "added": 130,
+    "removed": 0,
+    "changed": 190,
+    "identityChanges": 4
+  },
+  "note": "Keys, kinds, classification and instancing of existing nodes are unchanged unless listed; bounds changes are geometry corrections.",
+  "added": [
+    {
+      "key": "list.boom-apex-boom.hoist-sheave.boom-tip-hoist-sheave-block-1",
+      "kind": "position",
+      "sub": "011",
+      "label": "Boom-tip hoist sheave block 1 (Boom / Hoist sheave)"
+    },
+    {
+      "key": "list.boom-apex-boom.hoist-sheave.boom-tip-hoist-sheave-block-2",
+      "kind": "position",
+      "sub": "011",
+      "label": "Boom-tip hoist sheave block 2 (Boom / Hoist sheave)"
+    },
+    {
+      "key": "list.boom-apex-boom.hoist-sheave.boom-tip-hoist-sheave-block-3",
+      "kind": "position",
+      "sub": "011",
+      "label": "Boom-tip hoist sheave block 3 (Boom / Hoist sheave)"
+    },
+    {
+      "key": "list.boom-apex-boom.hoist-sheave.boom-tip-hoist-sheave-block-4",
+      "kind": "position",
+      "sub": "011",
+      "label": "Boom-tip hoist sheave block 4 (Boom / Hoist sheave)"
+    },
+    {
+      "key": "list.trolley-trolley-rail-system.long-rail.rail-clips-and-bolts",
+      "kind": "position",
+      "sub": "021",
+      "label": "Rail clips & bolts (Trolley Rail System / Long rail)"
+    },
+    {
+      "key": "list.trolley-trolley-rail-system.short-rail.rail-clips-and-bolts",
+      "kind": "position",
+      "sub": "021",
+      "label": "Rail clips & bolts (Trolley Rail System / Short rail)"
+    },
+    {
+      "key": "list.boom-apex-catenary-system.catenary-sheave.catenary-roller-rope-support-system",
+      "kind": "position",
+      "sub": "031",
+      "label": "Catenary roller (rope support) system (Catenary System / Catenary sheave)"
+    },
+    {
+      "key": "list.mhouse-hoist-drive.e-brake.brake-disc-drum-side",
+      "kind": "position",
+      "sub": "012",
+      "label": "Brake disc (drum side) (Hoist Drive / E-brake)"
+    },
+    {
+      "key": "list.mhouse-hoist-drive.thruster-brake.thruster",
+      "kind": "position",
+      "sub": "011",
+      "label": "Thruster (Hoist Drive / Thruster brake)"
+    },
+    {
+      "key": "list.mhouse-hoist-drive.thruster-brake.brake-disc-on-motor-coupling",
+      "kind": "position",
+      "sub": "011",
+      "label": "Brake disc (on motor coupling) (Hoist Drive / Thruster brake)"
+    },
+    {
+      "key": "list.mhouse-hoist-drive.motor.emergency-drive",
+      "kind": "position",
+      "sub": "011",
+      "label": "Emergency drive (Hoist Drive / Motor)"
+    },
+    {
+      "key": "list.mhouse-trolley-drive.thruster-brake.thruster",
+      "kind": "position",
+      "sub": "021",
+      "label": "Thruster (Trolley Drive / Thruster brake)"
+    },
+    {
+      "key": "list.mhouse-trolley-drive.thruster-brake.brake-disc-on-motor-coupling",
+      "kind": "position",
+      "sub": "021",
+      "label": "Brake disc (on motor coupling) (Trolley Drive / Thruster brake)"
+    },
+    {
+      "key": "list.mhouse-boom-drive.e-brake.brake-disc-drum-side",
+      "kind": "position",
+      "sub": "032",
+      "label": "Brake disc (drum side) (Boom Drive / E-brake)"
+    },
+    {
+      "key": "list.mhouse-boom-drive.e-brake.e-brake-2",
+      "kind": "position",
+      "sub": "032",
+      "label": "E-brake 2 (Boom Drive / E-brake)"
+    },
+    {
+      "key": "list.mhouse-transformers.hv-transformer.cast-resin-windings",
+      "kind": "position",
+      "sub": "121",
+      "label": "Cast-resin windings (Transformers / HV transformer)"
+    },
+    {
+      "key": "list.mhouse-transformers.hv-transformer.iron-core",
+      "kind": "position",
+      "sub": "121",
+      "label": "Iron core (Transformers / HV transformer)"
+    },
+    {
+      "key": "list.mhouse-transformers.lv-transformer.cast-resin-windings",
+      "kind": "position",
+      "sub": "121",
+      "label": "Cast-resin windings (Transformers / LV transformer)"
+    },
+    {
+      "key": "list.mhouse-transformers.lv-transformer.iron-core",
+      "kind": "position",
+      "sub": "121",
+      "label": "Iron core (Transformers / LV transformer)"
+    },
+    {
+      "key": "list.trolley-trolley.trolley-wheel.wheel-and-axle-assembly",
+      "kind": "position",
+      "sub": "021",
+      "label": "Wheel & axle assembly (Trolley / Trolley wheel)"
+    },
+    {
+      "key": "list.trolley-trolley.trolley-wheel.split-pillow-block",
+      "kind": "position",
+      "sub": "021",
+      "label": "Split pillow block (Trolley / Trolley wheel)"
+    },
+    {
+      "key": "list.trolley-trolley.hoist-sheave.main-hoist-sheave-shafts",
+      "kind": "position",
+      "sub": "021",
+      "label": "Main hoist sheave shafts (Trolley / Hoist sheave)"
+    },
+    {
+      "key": "list.trolley-scr.gearbox.torque-unit-gearbox",
+      "kind": "position",
+      "sub": "014",
+      "label": "Torque unit (gearbox) (SCR (Spreader Cable Reel) / Gearbox)"
+    },
+    {
+      "key": "list.trolley-scr.slip-ring-box.collector-slip-rings",
+      "kind": "position",
+      "sub": "014",
+      "label": "Collector (slip rings) (SCR (Spreader Cable Reel) / Slip ring box)"
+    },
+    {
+      "key": "list.trolley-operator-cabin.joystick.left-console-joystick",
+      "kind": "position",
+      "sub": "141",
+      "label": "Left console joystick (Operator Cabin / Joystick)"
+    },
+    {
+      "key": "list.trolley-operator-cabin.joystick.right-console-joystick",
+      "kind": "position",
+      "sub": "141",
+      "label": "Right console joystick (Operator Cabin / Joystick)"
+    },
+    {
+      "key": "list.trolley-operator-cabin.joystick.auxiliary-panel",
+      "kind": "position",
+      "sub": "141",
+      "label": "Auxiliary panel (Operator Cabin / Joystick)"
+    },
+    {
+      "key": "list.trolley-operator-cabin.scr-inverter.drive-panel",
+      "kind": "position",
+      "sub": "141",
+      "label": "Drive panel (Operator Cabin / SCR inverter)"
+    },
+    {
+      "key": "list.boom-apex-tls-system.hydraulic-station.oil-reservoir-filter-and-pressure-gauge",
+      "kind": "position",
+      "sub": "111",
+      "label": "Oil reservoir, filter & pressure gauge (TLS System (Trim/List/Skew) / Hydraulic station)"
+    },
+    {
+      "key": "list.boom-apex-tls-system.hydraulic-station.pump",
+      "kind": "position",
+      "sub": "111",
+      "label": "Pump (TLS System (Trim/List/Skew) / Hydraulic station)"
+    },
+    {
+      "key": "list.boom-apex-boom.boom-sheave.outer-boom-sheave-block-1",
+      "kind": "position",
+      "sub": "031",
+      "label": "Outer boom sheave block 1 (Boom / Boom sheave)"
+    },
+    {
+      "key": "list.boom-apex-boom.boom-sheave.outer-boom-sheave-block-2",
+      "kind": "position",
+      "sub": "031",
+      "label": "Outer boom sheave block 2 (Boom / Boom sheave)"
+    },
+    {
+      "key": "list.boom-apex-boom.boom-sheave.outer-boom-sheave-block-3",
+      "kind": "position",
+      "sub": "031",
+      "label": "Outer boom sheave block 3 (Boom / Boom sheave)"
+    },
+    {
+      "key": "list.boom-apex-boom.boom-sheave.outer-boom-sheave-block-4",
+      "kind": "position",
+      "sub": "031",
+      "label": "Outer boom sheave block 4 (Boom / Boom sheave)"
+    },
+    {
+      "key": "list.gantry-elevator.cabin.drive-unit",
+      "kind": "position",
+      "sub": "153",
+      "label": "Drive unit (Elevator / Cabin)"
+    },
+    {
+      "key": "list.boom-apex-apex.sheaves.sheave-bearing",
+      "kind": "position",
+      "sub": "031",
+      "label": "Sheave bearing (Apex / Sheaves)"
+    },
+    {
+      "key": "list.boom-apex-tls-system.tls-cylinder.limit-switch",
+      "kind": "position",
+      "sub": "111",
+      "label": "Limit switch (TLS System (Trim/List/Skew) / TLS cylinder)"
+    },
+    {
+      "key": "list.boom-apex-tls-system.hydraulic-station.valve-box",
+      "kind": "position",
+      "sub": "111",
+      "label": "Valve box (TLS System (Trim/List/Skew) / Hydraulic station)"
+    },
+    {
+      "key": "list.boom-apex-boom.load-cell.weighing-system-plc-cms",
+      "kind": "position",
+      "sub": "011",
+      "label": "Weighing system (PLC / CMS) (Boom / Load cell)"
+    },
+    {
+      "key": "list.boom-apex-boom.boom-sheave.inner-single-boom-sheave",
+      "kind": "position",
+      "sub": "031",
+      "label": "Inner single boom sheave (Boom / Boom sheave)"
+    },
+    {
+      "key": "list.boom-apex-boom.boom-sheave.sheave-bearing",
+      "kind": "position",
+      "sub": "031",
+      "label": "Sheave bearing (Boom / Boom sheave)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.motor.motor-base-and-motor-cover",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor base & motor cover (Gantry Bogies LS (Landside) / Motor)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.motor-brake.motor-brake-9",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake 9 (Gantry Bogies LS (Landside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.motor-brake.motor-brake-10",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake 10 (Gantry Bogies LS (Landside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.motor-brake.motor-brake-11",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake 11 (Gantry Bogies LS (Landside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.motor-brake.motor-brake-12",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake 12 (Gantry Bogies LS (Landside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.motor-brake.motor-brake-13",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake 13 (Gantry Bogies LS (Landside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.motor-brake.motor-brake-14",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake 14 (Gantry Bogies LS (Landside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.motor-brake.motor-brake-15",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake 15 (Gantry Bogies LS (Landside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.motor-brake.motor-brake-16",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake 16 (Gantry Bogies LS (Landside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.motor-brake.brake-cover",
+      "kind": "position",
+      "sub": "041",
+      "label": "Brake cover (Gantry Bogies LS (Landside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.motor-brake.motor-brake-limit-switch",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake limit switch (Gantry Bogies LS (Landside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ss.motor.motor-base-and-motor-cover",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor base & motor cover (Gantry Bogies SS (Seaside) / Motor)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ss.motor-brake.motor-brake-1",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake 1 (Gantry Bogies SS (Seaside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ss.motor-brake.motor-brake-2",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake 2 (Gantry Bogies SS (Seaside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ss.motor-brake.motor-brake-3",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake 3 (Gantry Bogies SS (Seaside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ss.motor-brake.motor-brake-4",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake 4 (Gantry Bogies SS (Seaside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ss.motor-brake.motor-brake-5",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake 5 (Gantry Bogies SS (Seaside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ss.motor-brake.motor-brake-6",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake 6 (Gantry Bogies SS (Seaside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ss.motor-brake.motor-brake-7",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake 7 (Gantry Bogies SS (Seaside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ss.motor-brake.motor-brake-8",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake 8 (Gantry Bogies SS (Seaside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ss.motor-brake.brake-cover",
+      "kind": "position",
+      "sub": "041",
+      "label": "Brake cover (Gantry Bogies SS (Seaside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ss.motor-brake.motor-brake-limit-switch",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor brake limit switch (Gantry Bogies SS (Seaside) / Motor brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.gantry-buffer.buffer-safety-device",
+      "kind": "position",
+      "sub": "041",
+      "label": "Buffer safety device (Gantry Bogies LS (Landside) / Gantry buffer)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ss.gantry-buffer.buffer-safety-device",
+      "kind": "position",
+      "sub": "041",
+      "label": "Buffer safety device (Gantry Bogies SS (Seaside) / Gantry buffer)"
+    },
+    {
+      "key": "list.gantry-hv-cable-reel.hv-cable-drum.drum-spokes-and-fasteners",
+      "kind": "position",
+      "sub": "042",
+      "label": "Drum spokes & fasteners (HV Cable Reel / HV cable drum)"
+    },
+    {
+      "key": "list.gantry-hv-cable-reel.hv-cable.feed-point-junction-box",
+      "kind": "position",
+      "sub": "042",
+      "label": "Feed-point junction box (HV Cable Reel / HV cable)"
+    },
+    {
+      "key": "list.gantry-hv-cable-reel.gearbox.torque-unit-gearbox",
+      "kind": "position",
+      "sub": "042",
+      "label": "Torque unit (gearbox) (HV Cable Reel / Gearbox)"
+    },
+    {
+      "key": "list.gantry-hv-cable-reel.motor.reel-drive-panel-inverter",
+      "kind": "position",
+      "sub": "042",
+      "label": "Reel drive panel (inverter) (HV Cable Reel / Motor)"
+    },
+    {
+      "key": "list.gantry-hv-cable-reel.motor.braking-resistor",
+      "kind": "position",
+      "sub": "042",
+      "label": "Braking resistor (HV Cable Reel / Motor)"
+    },
+    {
+      "key": "list.gantry-hv-cable-reel.slip-ring-box.carbon-brushes-set-of-8",
+      "kind": "position",
+      "sub": "121",
+      "label": "Carbon brushes (set of 8) (HV Cable Reel / Slip ring box)"
+    },
+    {
+      "key": "list.gantry-hv-cable-reel.slip-ring-box.rotary-limit-switch",
+      "kind": "position",
+      "sub": "121",
+      "label": "Rotary limit switch (HV Cable Reel / Slip ring box)"
+    },
+    {
+      "key": "list.gantry-hv-cable-reel.slip-ring-box.anti-condensation-heater",
+      "kind": "position",
+      "sub": "121",
+      "label": "Anti-condensation heater (HV Cable Reel / Slip ring box)"
+    },
+    {
+      "key": "list.gantry-hv-cable-reel.slip-ring-box.collector-junction-box",
+      "kind": "position",
+      "sub": "121",
+      "label": "Collector junction box (HV Cable Reel / Slip ring box)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.wheel-brake.hydraulic-cylinder",
+      "kind": "position",
+      "sub": "041",
+      "label": "Hydraulic cylinder (Gantry Bogies LS (Landside) / Wheel brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.wheel-brake.wheel-brake-hydraulic-unit",
+      "kind": "position",
+      "sub": "041",
+      "label": "Wheel brake hydraulic unit (Gantry Bogies LS (Landside) / Wheel brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ss.wheel-brake.hydraulic-cylinder",
+      "kind": "position",
+      "sub": "041",
+      "label": "Hydraulic cylinder (Gantry Bogies SS (Seaside) / Wheel brake)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.motor.motor-coupling",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor coupling (Gantry Bogies LS (Landside) / Motor)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.motor.motor-bearings",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor bearings (Gantry Bogies LS (Landside) / Motor)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.motor.pulse-tachometer-on-far-left-motor",
+      "kind": "position",
+      "sub": "041",
+      "label": "Pulse tachometer (on far-left motor) (Gantry Bogies LS (Landside) / Motor)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ss.motor.motor-coupling",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor coupling (Gantry Bogies SS (Seaside) / Motor)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ss.motor.motor-bearings",
+      "kind": "position",
+      "sub": "041",
+      "label": "Motor bearings (Gantry Bogies SS (Seaside) / Motor)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ss.motor.pulse-tachometer-on-far-left-motor",
+      "kind": "position",
+      "sub": "041",
+      "label": "Pulse tachometer (on far-left motor) (Gantry Bogies SS (Seaside) / Motor)"
+    },
+    {
+      "key": "list.gantry-hv-cable-reel.motor.reel-motor-1",
+      "kind": "position",
+      "sub": "042",
+      "label": "Reel motor 1 (HV Cable Reel / Motor)"
+    },
+    {
+      "key": "list.gantry-hv-cable-reel.motor.reel-motor-2",
+      "kind": "position",
+      "sub": "042",
+      "label": "Reel motor 2 (HV Cable Reel / Motor)"
+    },
+    {
+      "key": "list.gantry-hv-cable-reel.motor.motor-brake-on-reel-motor-1",
+      "kind": "position",
+      "sub": "042",
+      "label": "Motor brake (on reel motor 1) (HV Cable Reel / Motor)"
+    },
+    {
+      "key": "list.gantry-hv-cable-reel.motor.encoder-on-reel-motor-1",
+      "kind": "position",
+      "sub": "042",
+      "label": "Encoder (on reel motor 1) (HV Cable Reel / Motor)"
+    },
+    {
+      "key": "list.gantry-hv-cable-reel.slip-ring-box.post-insulators",
+      "kind": "position",
+      "sub": "121",
+      "label": "Post insulators (HV Cable Reel / Slip ring box)"
+    },
+    {
+      "key": "list.gantry-hv-cable-reel.slip-ring-box.fibre-optic-rotary-accumulator",
+      "kind": "position",
+      "sub": "121",
+      "label": "Fibre optic rotary accumulator (HV Cable Reel / Slip ring box)"
+    },
+    {
+      "key": "list.mhouse-hoist-drive.drum.rope-clamps-set-of-12-per-drum",
+      "kind": "position",
+      "sub": "011",
+      "label": "Rope clamps (set of 12 per drum) (Hoist Drive / Drum)"
+    },
+    {
+      "key": "list.mhouse-hoist-drive.drum.rope-protection-device",
+      "kind": "position",
+      "sub": "011",
+      "label": "Rope protection device (Hoist Drive / Drum)"
+    },
+    {
+      "key": "list.mhouse-trolley-drive.motor.motor-thermal-switch",
+      "kind": "position",
+      "sub": "021",
+      "label": "Motor thermal switch (Trolley Drive / Motor)"
+    },
+    {
+      "key": "list.mhouse-trolley-drive.drum.drum-bearing-pedestal",
+      "kind": "position",
+      "sub": "021",
+      "label": "Drum bearing pedestal (Trolley Drive / Drum)"
+    },
+    {
+      "key": "list.mhouse-trolley-drive.drum.rope-clamps-set-of-24",
+      "kind": "position",
+      "sub": "021",
+      "label": "Rope clamps (set of 24) (Trolley Drive / Drum)"
+    },
+    {
+      "key": "list.mhouse-boom-drive.drum.rope-clamps-set-of-12",
+      "kind": "position",
+      "sub": "031",
+      "label": "Rope clamps (set of 12) (Boom Drive / Drum)"
+    },
+    {
+      "key": "list.mhouse-boom-drive.drum.drip-pans",
+      "kind": "position",
+      "sub": "031",
+      "label": "Drip pans (Boom Drive / Drum)"
+    },
+    {
+      "key": "list.mhouse-transformers.hv-transformer.tapping-connections-mv-side",
+      "kind": "position",
+      "sub": "121",
+      "label": "Tapping connections (MV side) (Transformers / HV transformer)"
+    },
+    {
+      "key": "list.mhouse-transformers.hv-transformer.temperature-sensor",
+      "kind": "position",
+      "sub": "121",
+      "label": "Temperature sensor (Transformers / HV transformer)"
+    },
+    {
+      "key": "list.mhouse-transformers.hv-transformer.power-connections-and-earthing",
+      "kind": "position",
+      "sub": "121",
+      "label": "Power connections & earthing (Transformers / HV transformer)"
+    },
+    {
+      "key": "list.mhouse-transformers.lv-transformer.tapping-connections-mv-side",
+      "kind": "position",
+      "sub": "121",
+      "label": "Tapping connections (MV side) (Transformers / LV transformer)"
+    },
+    {
+      "key": "list.mhouse-transformers.lv-transformer.temperature-sensor",
+      "kind": "position",
+      "sub": "121",
+      "label": "Temperature sensor (Transformers / LV transformer)"
+    },
+    {
+      "key": "list.mhouse-transformers.lv-transformer.power-connections-and-earthing",
+      "kind": "position",
+      "sub": "121",
+      "label": "Power connections & earthing (Transformers / LV transformer)"
+    },
+    {
+      "key": "list.mhouse-hoist-drive.gearbox.oil-seals",
+      "kind": "position",
+      "sub": "011",
+      "label": "Oil seals (Hoist Drive / Gearbox)"
+    },
+    {
+      "key": "list.mhouse-hoist-drive.gearbox.bearings",
+      "kind": "position",
+      "sub": "011",
+      "label": "Bearings (Hoist Drive / Gearbox)"
+    },
+    {
+      "key": "list.mhouse-boom-drive.gearbox.oil-seals",
+      "kind": "position",
+      "sub": "031",
+      "label": "Oil seals (Boom Drive / Gearbox)"
+    },
+    {
+      "key": "list.gantry-gantry-bogies-ls.anti-wind-rail-grabber.anti-creeper-hydraulic-unit",
+      "kind": "position",
+      "sub": "151",
+      "label": "Anti-creeper hydraulic unit (Gantry Bogies LS (Landside) / Anti-wind rail grabber)"
+    },
+    {
+      "key": "list.trolley-trolley-rail-system.short-rail.locating-block",
+      "kind": "position",
+      "sub": "021",
+      "label": "Locating block (Trolley Rail System / Short rail)"
+    },
+    {
+      "key": "list.boom-apex-catenary-system.catenary-sheave.sheave-bearing",
+      "kind": "position",
+      "sub": "021",
+      "label": "Sheave bearing (Catenary System / Catenary sheave)"
+    },
+    {
+      "key": "list.trolley-trolley.hoist-sheave.hoist-sheave-cover",
+      "kind": "position",
+      "sub": "021",
+      "label": "Hoist sheave cover (Trolley / Hoist sheave)"
+    },
+    {
+      "key": "list.trolley-trolley.trolley-sheave.idler-assembly",
+      "kind": "position",
+      "sub": "021",
+      "label": "Idler assembly (Trolley / Trolley sheave)"
+    },
+    {
+      "key": "list.trolley-scr.gearbox.pre-reducer",
+      "kind": "position",
+      "sub": "014",
+      "label": "Pre-reducer (SCR (Spreader Cable Reel) / Gearbox)"
+    },
+    {
+      "key": "list.trolley-scr.slip-ring-box.carbon-brushes-set-of-34",
+      "kind": "position",
+      "sub": "014",
+      "label": "Carbon brushes (set of 34) (SCR (Spreader Cable Reel) / Slip ring box)"
+    },
+    {
+      "key": "list.trolley-scr.slip-ring-box.rotary-limit-switch",
+      "kind": "position",
+      "sub": "014",
+      "label": "Rotary limit switch (SCR (Spreader Cable Reel) / Slip ring box)"
+    },
+    {
+      "key": "list.trolley-scr.slip-ring-box.anti-condensation-heater",
+      "kind": "position",
+      "sub": "014",
+      "label": "Anti-condensation heater (SCR (Spreader Cable Reel) / Slip ring box)"
+    },
+    {
+      "key": "list.trolley-scr.slip-ring-box.collector-junction-box",
+      "kind": "position",
+      "sub": "014",
+      "label": "Collector junction box (SCR (Spreader Cable Reel) / Slip ring box)"
+    },
+    {
+      "key": "list.trolley-operator-cabin.seat.tip-up-chair",
+      "kind": "position",
+      "sub": "141",
+      "label": "Tip-up chair (Operator Cabin / Seat)"
+    },
+    {
+      "key": "list.trolley-operator-cabin.scr-inverter.scr-drive-inverter",
+      "kind": "position",
+      "sub": "141",
+      "label": "SCR drive (inverter) (Operator Cabin / SCR inverter)"
+    },
+    {
+      "key": "list.trolley-operator-cabin.scr-inverter.encoder-board",
+      "kind": "position",
+      "sub": "141",
+      "label": "Encoder board (Operator Cabin / SCR inverter)"
+    },
+    {
+      "key": "list.trolley-operator-cabin.scr-inverter.profibus-dp-board",
+      "kind": "position",
+      "sub": "141",
+      "label": "Profibus DP board (Operator Cabin / SCR inverter)"
+    },
+    {
+      "key": "list.trolley-operator-cabin.scr-inverter.braking-resistor",
+      "kind": "position",
+      "sub": "141",
+      "label": "Braking resistor (Operator Cabin / SCR inverter)"
+    },
+    {
+      "key": "list.trolley-trolley.hoist-sheave.sheave-bearing",
+      "kind": "position",
+      "sub": "021",
+      "label": "Sheave bearing (Trolley / Hoist sheave)"
+    },
+    {
+      "key": "list.trolley-trolley.hoist-sheave.seals-and-end-covers",
+      "kind": "position",
+      "sub": "021",
+      "label": "Seals & end covers (Trolley / Hoist sheave)"
+    },
+    {
+      "key": "list.trolley-trolley.hoist-sheave.spacer-dummy-plates",
+      "kind": "position",
+      "sub": "021",
+      "label": "Spacer (dummy) plates (Trolley / Hoist sheave)"
+    },
+    {
+      "key": "list.trolley-trolley.trolley-sheave.sheave-bearing",
+      "kind": "position",
+      "sub": "021",
+      "label": "Sheave bearing (Trolley / Trolley sheave)"
+    },
+    {
+      "key": "list.trolley-trolley.trolley-wheel.wheel-bearing-spherical-aligning",
+      "kind": "position",
+      "sub": "021",
+      "label": "Wheel bearing (spherical aligning) (Trolley / Trolley wheel)"
+    },
+    {
+      "key": "list.trolley-scr.slip-ring-box.insulator-disks",
+      "kind": "position",
+      "sub": "014",
+      "label": "Insulator disks (SCR (Spreader Cable Reel) / Slip ring box)"
+    },
+    {
+      "key": "list.trolley-scr.motor.reel-motor-1",
+      "kind": "position",
+      "sub": "014",
+      "label": "Reel motor 1 (SCR (Spreader Cable Reel) / Motor)"
+    },
+    {
+      "key": "list.trolley-scr.motor.reel-motor-2",
+      "kind": "position",
+      "sub": "014",
+      "label": "Reel motor 2 (SCR (Spreader Cable Reel) / Motor)"
+    },
+    {
+      "key": "list.trolley-scr.motor.motor-brake-on-reel-motor-1",
+      "kind": "position",
+      "sub": "014",
+      "label": "Motor brake (on reel motor 1) (SCR (Spreader Cable Reel) / Motor)"
+    },
+    {
+      "key": "list.trolley-scr.motor.encoder-on-reel-motor-1",
+      "kind": "position",
+      "sub": "014",
+      "label": "Encoder (on reel motor 1) (SCR (Spreader Cable Reel) / Motor)"
+    }
+  ],
+  "removed": [],
+  "changed": [
+    {
+      "key": "container.portal",
+      "boundsChanged": true
+    },
+    {
+      "key": "structure.portal.waterside.leg.a",
+      "boundsChanged": true
+    },
+    {
+      "key": "structure.portal.waterside.leg.b",
+      "boundsChanged": true
+    },
+    {
+      "key": "structure.portal.waterside.upper-beam",
+      "boundsChanged": true
+    },
+    {
+      "key": "structure.portal.landside.leg.a",
+      "boundsChanged": true
+    },
+    {
+      "key": "structure.portal.landside.leg.b",
+      "boundsChanged": true
+    },
+    {
+      "key": "structure.portal.landside.upper-beam",
+      "boundsChanged": true
+    },
+    {
+      "key": "structure.portal.plan-brace.a",
+      "boundsChanged": true
+    },
+    {
+      "key": "structure.portal.plan-brace.b",
+      "boundsChanged": true
+    },
+    {
+      "key": "access.platform.portal-top",
+      "boundsChanged": true
+    },
+    {
+      "key": "container.girder",
+      "boundsChanged": true
+    },
+    {
+      "key": "structure.girder.rear.main",
+      "boundsChanged": true
+    },
+    {
+      "key": "container.back-reach",
+      "boundsChanged": true
+    },
+    {
+      "key": "access.platform.girder-tail",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.anti-snag-tls.device",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.sheave.girder-tail",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.sheave.trolley-tail",
+      "classification": [
+        {
+          "main": "02",
+          "sub": "021"
+        },
+        {
+          "main": "02",
+          "sub": "022"
+        }
+      ],
+      "boundsChanged": true
+    },
+    {
+      "key": "access.platform.festoon-cab-service",
+      "boundsChanged": true
+    },
+    {
+      "key": "access.walkway.girder-boom",
+      "boundsChanged": true
+    },
+    {
+      "key": "container.boom",
+      "boundsChanged": true
+    },
+    {
+      "key": "boom.main.girder",
+      "boundsChanged": true
+    },
+    {
+      "key": "boom.hinge.a",
+      "boundsChanged": true
+    },
+    {
+      "key": "boom.hinge.b",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.sheave.boom-tip",
+      "boundsChanged": true
+    },
+    {
+      "key": "auxiliary.lighting.boom",
+      "boundsChanged": true
+    },
+    {
+      "key": "container.trolley-runway",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.girder",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.boom",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.hinge-joint",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.long-rail",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.short-rail.left",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.long-rail.right",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.short-rail.right",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary.landside",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary.waterside",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.sheave.catenary-boom-tip",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary.tensioner",
+      "boundsChanged": true
+    },
+    {
+      "key": "container.a-frame",
+      "boundsChanged": true
+    },
+    {
+      "key": "structure.a-frame.rear-brace.a",
+      "boundsChanged": true
+    },
+    {
+      "key": "structure.backstay.a",
+      "boundsChanged": true
+    },
+    {
+      "key": "structure.backstay.tie.a",
+      "boundsChanged": true
+    },
+    {
+      "key": "structure.a-frame.rear-brace.b",
+      "boundsChanged": true
+    },
+    {
+      "key": "structure.backstay.b",
+      "boundsChanged": true
+    },
+    {
+      "key": "structure.backstay.tie.b",
+      "boundsChanged": true
+    },
+    {
+      "key": "access.stair.a-frame",
+      "boundsChanged": true
+    },
+    {
+      "key": "hoist.drive.brake.hs.a",
+      "boundsChanged": true
+    },
+    {
+      "key": "hoist.emergency.brake.a",
+      "boundsChanged": true
+    },
+    {
+      "key": "hoist.drive.brake.hs.b",
+      "boundsChanged": true
+    },
+    {
+      "key": "hoist.emergency.brake.b",
+      "boundsChanged": true
+    },
+    {
+      "key": "emergency.drive.main",
+      "boundsChanged": true,
+      "hotspot": [
+        [
+          -39.765,
+          55.6,
+          0
+        ],
+        [
+          -39.765,
+          55.6,
+          0
+        ],
+        "simplified-part",
+        "simplified-part"
+      ]
+    },
+    {
+      "key": "trolley-drive.brake.main",
+      "boundsChanged": true
+    },
+    {
+      "key": "boom-hoist.emergency.brake.main",
+      "boundsChanged": true
+    },
+    {
+      "key": "container.trolley",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.frame",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel.ls-a.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel.ls-b.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel.ws-a.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel.ws-b.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.sheave.set.a",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.sheave.set.b",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.sheave.equalizer",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.spreader-cable-reel",
+      "boundsChanged": true
+    },
+    {
+      "key": "cabin.operator.main",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.cable-system.main",
+      "boundsChanged": true,
+      "hotspot": [
+        [
+          65.95,
+          49.599999999999994,
+          1.2200000000000002
+        ],
+        [
+          65.95,
+          49.599999999999994,
+          1.36
+        ],
+        "simplified-part",
+        "simplified-part"
+      ]
+    },
+    {
+      "key": "cabin.operator.consoles",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.skew-system.main",
+      "boundsChanged": true,
+      "hotspot": [
+        [
+          -57.5,
+          52.9,
+          -0.45
+        ],
+        [
+          -57.5,
+          52.9,
+          -0.45
+        ],
+        "simplified-part",
+        "simplified-part"
+      ]
+    },
+    {
+      "key": "hoist.loadcell.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "hoist.loadcell.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "hoist.loadcell.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "hoist.loadcell.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "hoist.loadcell.main",
+      "boundsChanged": true,
+      "hotspot": [
+        [
+          74.27000000000001,
+          52.779999999999994,
+          0
+        ],
+        [
+          74.82000000000001,
+          51.415,
+          0
+        ],
+        "simplified-part",
+        "simplified-part"
+      ]
+    },
+    {
+      "key": "trolley.tension.main",
+      "boundsChanged": true,
+      "hotspot": [
+        [
+          -60.1,
+          53.144999999999996,
+          0
+        ],
+        [
+          -60.1,
+          51.78,
+          0
+        ],
+        "simplified-part",
+        "simplified-part"
+      ]
+    },
+    {
+      "key": "hoist.rope.set.main",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rope.set.main",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rope.set.main",
+      "boundsChanged": true
+    },
+    {
+      "key": "boom.sheave.boom-block",
+      "boundsChanged": true
+    },
+    {
+      "key": "container.gantry",
+      "boundsChanged": true
+    },
+    {
+      "key": "container.access",
+      "boundsChanged": true
+    },
+    {
+      "key": "access.stair.landside-leg-b",
+      "boundsChanged": true
+    },
+    {
+      "key": "access.elevator.car",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.1-i",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.1-ii",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.2-i",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.2-ii",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.3-i",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.3-ii",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.4-i",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.4-ii",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.wheel.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.wheel.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.wheel.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.wheel.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.5",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.6",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.7",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.8",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.spreader-cable",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.hoist-sheave.back-reach.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.hoist-sheave.back-reach.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.hoist-sheave.back-reach.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.hoist-sheave.back-reach.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.snag-manifold",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.check-valve-manifold",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-tension.cylinder.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-tension.cylinder.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-tension.cylinder.1",
+      "classification": [
+        {
+          "main": "02",
+          "sub": "022"
+        },
+        {
+          "main": "02",
+          "sub": "021"
+        }
+      ],
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-tension.cylinder.2",
+      "classification": [
+        {
+          "main": "02",
+          "sub": "022"
+        },
+        {
+          "main": "02",
+          "sub": "021"
+        }
+      ],
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.transducers.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.transducers.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.transducers.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.transducers.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.pressure-switches.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.pressure-switches.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.pressure-switches.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.pressure-switches.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-tension.proximity-switches.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-tension.proximity-switches.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-tension.proximity-switches.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-tension.proximity-switches.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.limit.boom-end-lever-switches.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.limit.boom-end-lever-switches.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "boom.collision.trip-wires.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "boom.collision.trip-wires.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "boom.collision.switches.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "boom.collision.switches.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "auxiliary.obstruction-lights.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "auxiliary.jib-cranes.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "gantry.buffer.limit-switches.1",
+      "classification": [
+        {
+          "main": "05",
+          "sub": "051"
+        },
+        {
+          "main": "04",
+          "sub": "041"
+        }
+      ],
+      "boundsChanged": true,
+      "label": [
+        "Buffer limit switch - WS-A",
+        "Buffer limit switch - LS-B"
+      ]
+    },
+    {
+      "key": "gantry.buffer.limit-switches.2",
+      "label": [
+        "Buffer limit switch - WS-B",
+        "Buffer limit switch - WS-A"
+      ]
+    },
+    {
+      "key": "trolley.limit.park-switch",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley-drive.limit.absolute-encoder",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-sheave.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-sheave.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-sheave.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-sheave.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel-bearing.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel-bearing.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel-bearing.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel-bearing.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.spreader-cable-reel.bollard-damper",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.spreader-cable-reel.main-reducer-bearing",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.spreader-cable-reel.pre-reducer-bearing",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.oil-point.spreader-cable-reel",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.limit.weight-lever-switch",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rope-clamp.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rope-clamp.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rope-clamp.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rope-clamp.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.buffers.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.buffers.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.buffers.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.buffers.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.bearing.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.bearing.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.bearing.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.bearing.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.rest-plate.left",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.base-plate.left",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.rest-plate.right",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.base-plate.right",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.left.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.left.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.left.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.left.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.left.5",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.left.6",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.left.7",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.right.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.right.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.right.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.right.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.right.5",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.right.6",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.right.7",
+      "boundsChanged": true
+    }
+  ],
+  "decals": {
+    "added": [],
+    "removed": [],
+    "changed": []
+  }
+}

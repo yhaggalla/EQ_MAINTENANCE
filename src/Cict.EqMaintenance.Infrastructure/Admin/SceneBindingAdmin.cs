@@ -12,6 +12,8 @@ namespace Cict.EqMaintenance.Infrastructure.Admin;
 /// position, installation, job or history row, and two equipment items bound to one version keep independent identities.
 /// Repair-U2ad: a request without mappings and noVisual carries over the active binding's Admin mappings and noVisual notes and marks
 /// the workbook-list parts without an exact-key node as noVisual; exact-key proposals and every check stay as they are.
+/// Repair-U2ae: on QC scene version 4 (the reviewed versions of the alias list), those defaults first bind the workbook-list rows of the alias list to their existing
+/// model part (Admin mapping); the rest stays as above.
 /// </summary>
 public sealed class SceneBindingAdmin(EqDbContext db, IClock clock)
 {
@@ -107,8 +109,9 @@ public sealed class SceneBindingAdmin(EqDbContext db, IClock clock)
         var previous = await db.EquipmentSceneBindings.AsNoTracking().SingleOrDefaultAsync(b => b.EquipmentId == equipmentId && b.Status == BindingStatuses.Active, ct);
         var previousEntries = previous is null ? [] : await db.SceneBindingEntries.AsNoTracking().Where(x => x.BindingId == previous.Id).ToListAsync(ct);
         var useDefaults = (body.Mappings is null || body.Mappings.Count == 0) && (body.NoVisual is null || body.NoVisual.Count == 0);
-        var (carriedMappings, carriedNoVisual, workbookNoVisual) = (0, 0, 0);
+        var (carriedMappings, carriedNoVisual, workbookNoVisual, aliasMappings) = (0, 0, 0, 0);
         var carriedSkipped = new List<string>();
+        var aliasSkipped = new List<string>();
         if (useDefaults)
         {
             var subDefinitionOf = await db.SubMechanismInstances.AsNoTracking().Where(s => s.EquipmentId == equipmentId).ToDictionaryAsync(s => s.Id, s => s.SubDefinitionId, ct);
@@ -155,6 +158,39 @@ public sealed class SceneBindingAdmin(EqDbContext db, IClock clock)
             var previousNotes = previousEntries.Where(x => x.Source == BindingSources.NoVisual && x.PartPositionId is not null)
                 .GroupBy(x => x.PartPositionId!.Value).ToDictionary(g => g.Key, g => g.First().Note);
             bool OwnKeyNamesPositionNode(PartPosition p) => nodes.TryGetValue(p.SemanticKey, out var own) && own.Kind == SceneNodeKinds.Position;
+            // Repair-U2ae (U2-C64, D-544): a QC workbook-list row that the QC scene shows on an existing part (scene version 4, the
+            // reviewed versions of assets/reference/qc-model-part-aliases.json) is bound there as an Admin mapping, found by its stored workbook link (Sub
+            // Assembly path and component identity). Only when its own key names no position node, the node is a free position node of
+            // its sub mechanism (B4 / B5) and no other active position owns the node's key; an Admin-written noVisual note is kept.
+            var target = await (from v in db.SceneModelVersions join s in db.SceneModels on v.SceneModelId equals s.Id
+                                where v.Id == versionId select new { s.Code, v.Version }).SingleAsync(ct);
+            var aliases = Cict.EqMaintenance.Infrastructure.ReadModels.QcModelPartAliases.For(target.Code, target.Version);
+            if (aliases.Count > 0)
+            {
+                var typeId = await db.Equipment.AsNoTracking().Where(e => e.Id == equipmentId).Select(e => e.EquipmentTypeId).SingleAsync(ct);
+                var groups = await db.ComponentGroups.AsNoTracking().Where(g => g.EquipmentTypeId == typeId).ToDictionaryAsync(g => g.Id, ct);
+                string? SubPath(Guid id) => groups.TryGetValue(id, out var sub) && sub.ParentId is { } a && groups.TryGetValue(a, out var assembly)
+                    && assembly.ParentId is { } m && groups.TryGetValue(m, out var mechanism)
+                    ? Cict.EqMaintenance.Infrastructure.ReadModels.ComponentHierarchy.PathKey(mechanism.Name, assembly.Name, sub.Name) : null;
+                var byKey = positions.ToLookup(p => p.SemanticKey, StringComparer.Ordinal);
+                foreach (var p in positions.Where(p => !accounted.Contains(p.Id) && p.ComponentWorkbookRow is not null && p.ComponentSubAssemblyId is not null
+                             && p.ComponentIdentity is not null).OrderBy(p => p.ComponentWorkbookRow).ThenBy(p => p.SemanticKey, StringComparer.Ordinal))
+                {
+                    if (SubPath(p.ComponentSubAssemblyId!.Value) is not { } path || !aliases.TryGetValue((path, p.ComponentIdentity!), out var alias)) continue;
+                    string? skip = null;
+                    if (OwnKeyNamesPositionNode(p)) skip = "the part's own key names a position node";
+                    else if (previousNotes.TryGetValue(p.Id, out var adminNote) && Domain.Common.Rules.CleanText(adminNote, 500, out _) is { } written
+                        && written != WorkbookNoVisualNote) skip = "an Admin noVisual note is kept";
+                    else if (!nodes.TryGetValue(alias.Node, out var node) || node.Kind != SceneNodeKinds.Position) skip = "not a position node of the target version";
+                    else if (boundNodes.Contains(node.NodeKey)) skip = "node already bound";
+                    else if (node.SubCode != PositionSubCode(p)) skip = $"B4: classification {node.SubCode} differs from the position's sub mechanism {PositionSubCode(p)}";
+                    else if (byKey[node.NodeKey].Any(o => o.Id != p.Id && !accounted.Contains(o.Id))) skip = "an active position has the node's key";
+                    if (skip is not null) { aliasSkipped.Add($"register row {p.ComponentWorkbookRow} -> {alias.Node}: {skip}"); continue; }
+                    accounted.Add(p.Id);
+                    Bind(alias.Node, p.Id, null, BindingSources.AdminMapping, alias.Note);
+                    aliasMappings++;
+                }
+            }
             foreach (var p in positions.Where(p => !accounted.Contains(p.Id)).OrderBy(p => p.SemanticKey, StringComparer.Ordinal))
             {
                 string? note;
@@ -221,6 +257,8 @@ public sealed class SceneBindingAdmin(EqDbContext db, IClock clock)
             // Repair-U2ad (additive): the defaults of a request without mappings and noVisual.
             defaultsApplied = useDefaults, defaultsFromBindingId = useDefaults ? previous?.Id : null, carriedMappings, carriedNoVisual, workbookNoVisual,
             carriedSkipped = carriedSkipped.Take(200), carriedSkippedCount = carriedSkipped.Count,
+            // Repair-U2ae (additive): QC workbook-list rows bound to an existing model part through the alias list.
+            aliasMappings, aliasSkipped = aliasSkipped.Take(200), aliasSkippedCount = aliasSkipped.Count,
         };
         var binding = new EquipmentSceneBinding
         {
@@ -230,7 +268,7 @@ public sealed class SceneBindingAdmin(EqDbContext db, IClock clock)
         db.EquipmentSceneBindings.Add(binding);
         await db.SaveChangesAsync(ct);
         db.SceneBindingEntries.AddRange(entries);
-        AuditLog.Add(db, actor, clock.UtcNow, "scene.binding.validate", "EquipmentSceneBinding", binding.Id.ToString(), equipmentId, after: new { ok, proposed, unaccounted = unaccounted.Count, errors = errors.Count, defaults = useDefaults, carriedMappings, carriedNoVisual, workbookNoVisual, carriedSkipped = carriedSkipped.Count });
+        AuditLog.Add(db, actor, clock.UtcNow, "scene.binding.validate", "EquipmentSceneBinding", binding.Id.ToString(), equipmentId, after: new { ok, proposed, unaccounted = unaccounted.Count, errors = errors.Count, defaults = useDefaults, carriedMappings, carriedNoVisual, workbookNoVisual, carriedSkipped = carriedSkipped.Count, aliasMappings });
         await db.SaveChangesAsync(ct);
         return new CommandOutcome(200, new { bindingId = binding.Id, version = Versions.Token(binding.RowVersion), report });
     }

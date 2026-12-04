@@ -1,0 +1,340 @@
+{
+  "description": "Repair-U2ae (U2-C64, D-543 / D-544): QC workbook-list rows (03_12 list) shown on an existing scene part instead of a list.* part of their own. The Admin default binding (a request without mappings and noVisual) binds each row to its node when the B4 / B5 checks pass. The aliases are reviewed against the node keys and classifications of the listed scene versions; a later version inherits them as carried Admin mappings (Repair-U2ad) and is added here after its own review.",
+  "scene": "cict-j526a-sts-scene",
+  "versions": [
+    4
+  ],
+  "source": "docs/evidence/Repair-U2ae/SURVEY.md Q4, Q9-Q11; placement-plan.csv",
+  "aliases": [
+    {
+      "row": 37,
+      "path": [
+        "Trolley",
+        "Trolley",
+        "Trolley wheel",
+        "Trolley truck"
+      ],
+      "node": "trolley.frame",
+      "reason": "the trolley truck is the trolley frame"
+    },
+    {
+      "row": 103,
+      "path": [
+        "M House (Machinery House)",
+        "Hoist Drive",
+        "Motor",
+        "Hoist Reducer Bearing"
+      ],
+      "node": "hoist.drive.reducer-bearing",
+      "reason": "the reducer bearing is inside the hoist reducer"
+    },
+    {
+      "row": 116,
+      "path": [
+        "M House (Machinery House)",
+        "Hoist Drive",
+        "Gearbox",
+        "Gear oil & oil filter"
+      ],
+      "node": "hoist.oil-point.reducer",
+      "reason": "oil change at the hoist reducer oil point"
+    },
+    {
+      "row": 137,
+      "path": [
+        "M House (Machinery House)",
+        "Trolley Drive",
+        "Motor",
+        "Trolley Reducer"
+      ],
+      "node": "trolley-drive.reducer.main",
+      "reason": "the trolley reducer part"
+    },
+    {
+      "row": 141,
+      "path": [
+        "M House (Machinery House)",
+        "Trolley Drive",
+        "Gearbox",
+        "Gear oil & oil filter"
+      ],
+      "node": "trolley-drive.oil-point.reducer",
+      "reason": "oil change at the trolley reducer oil point"
+    },
+    {
+      "row": 152,
+      "path": [
+        "M House (Machinery House)",
+        "Boom Drive",
+        "Motor",
+        "Boom Reducer Bearing"
+      ],
+      "node": "boom-hoist.reducer.bearing",
+      "reason": "the reducer bearing is inside the boom hoist reducer"
+    },
+    {
+      "row": 165,
+      "path": [
+        "M House (Machinery House)",
+        "Boom Drive",
+        "E-brake",
+        "Disc brake hydraulic unit (shared hoist/boom)"
+      ],
+      "node": "machinery-house.oil-point.disc-brake-hpu",
+      "reason": "the shared disc-brake hydraulic unit oil point"
+    },
+    {
+      "row": 168,
+      "path": [
+        "M House (Machinery House)",
+        "Boom Drive",
+        "Gearbox",
+        "Gear oil & oil filter"
+      ],
+      "node": "boom-hoist.oil-point.reducer",
+      "reason": "oil change at the boom hoist reducer oil point"
+    },
+    {
+      "row": 180,
+      "path": [
+        "Gantry",
+        "Gantry Bogies LS (Landside)",
+        "Wheel brake",
+        "LS Wheel Brake No 01"
+      ],
+      "node": "gantry.wheel-brake.ls.1",
+      "reason": "landside wheel brake 01 on bogie brake 1 counted from the gate house (GH) side"
+    },
+    {
+      "row": 181,
+      "path": [
+        "Gantry",
+        "Gantry Bogies LS (Landside)",
+        "Wheel brake",
+        "LS Wheel Brake No 02"
+      ],
+      "node": "gantry.wheel-brake.ls.2",
+      "reason": "landside wheel brake 02 on bogie brake 2 counted from the gate house (GH) side"
+    },
+    {
+      "row": 182,
+      "path": [
+        "Gantry",
+        "Gantry Bogies LS (Landside)",
+        "Wheel brake",
+        "LS Wheel Brake No 03"
+      ],
+      "node": "gantry.wheel-brake.ls.3",
+      "reason": "landside wheel brake 03 on bogie brake 3 counted from the gate house (GH) side"
+    },
+    {
+      "row": 183,
+      "path": [
+        "Gantry",
+        "Gantry Bogies LS (Landside)",
+        "Wheel brake",
+        "LS Wheel Brake No 04"
+      ],
+      "node": "gantry.wheel-brake.ls.4",
+      "reason": "landside wheel brake 04 on bogie brake 4 counted from the gate house (GH) side"
+    },
+    {
+      "row": 184,
+      "path": [
+        "Gantry",
+        "Gantry Bogies LS (Landside)",
+        "Wheel brake",
+        "LS Wheel Brake No 05"
+      ],
+      "node": "gantry.wheel-brake.ls.5",
+      "reason": "landside wheel brake 05 on bogie brake 5 counted from the gate house (GH) side"
+    },
+    {
+      "row": 185,
+      "path": [
+        "Gantry",
+        "Gantry Bogies LS (Landside)",
+        "Wheel brake",
+        "LS Wheel Brake No 06"
+      ],
+      "node": "gantry.wheel-brake.ls.6",
+      "reason": "landside wheel brake 06 on bogie brake 6 counted from the gate house (GH) side"
+    },
+    {
+      "row": 186,
+      "path": [
+        "Gantry",
+        "Gantry Bogies LS (Landside)",
+        "Wheel brake",
+        "LS Wheel Brake No 07"
+      ],
+      "node": "gantry.wheel-brake.ls.7",
+      "reason": "landside wheel brake 07 on bogie brake 7 counted from the gate house (GH) side"
+    },
+    {
+      "row": 187,
+      "path": [
+        "Gantry",
+        "Gantry Bogies LS (Landside)",
+        "Wheel brake",
+        "LS Wheel Brake No 08"
+      ],
+      "node": "gantry.wheel-brake.ls.8",
+      "reason": "landside wheel brake 08 on bogie brake 8 counted from the gate house (GH) side"
+    },
+    {
+      "row": 190,
+      "path": [
+        "Gantry",
+        "Gantry Bogies SS (Seaside)",
+        "Wheel brake",
+        "SS Wheel Brake No 01"
+      ],
+      "node": "gantry.wheel-brake.ws.1",
+      "reason": "seaside wheel brake 01 on bogie brake 1 counted from the gate house (GH) side"
+    },
+    {
+      "row": 191,
+      "path": [
+        "Gantry",
+        "Gantry Bogies SS (Seaside)",
+        "Wheel brake",
+        "SS Wheel Brake No 02"
+      ],
+      "node": "gantry.wheel-brake.ws.2",
+      "reason": "seaside wheel brake 02 on bogie brake 2 counted from the gate house (GH) side"
+    },
+    {
+      "row": 192,
+      "path": [
+        "Gantry",
+        "Gantry Bogies SS (Seaside)",
+        "Wheel brake",
+        "SS Wheel Brake No 03"
+      ],
+      "node": "gantry.wheel-brake.ws.3",
+      "reason": "seaside wheel brake 03 on bogie brake 3 counted from the gate house (GH) side"
+    },
+    {
+      "row": 193,
+      "path": [
+        "Gantry",
+        "Gantry Bogies SS (Seaside)",
+        "Wheel brake",
+        "SS Wheel Brake No 04"
+      ],
+      "node": "gantry.wheel-brake.ws.4",
+      "reason": "seaside wheel brake 04 on bogie brake 4 counted from the gate house (GH) side"
+    },
+    {
+      "row": 194,
+      "path": [
+        "Gantry",
+        "Gantry Bogies SS (Seaside)",
+        "Wheel brake",
+        "SS Wheel Brake No 05"
+      ],
+      "node": "gantry.wheel-brake.ws.5",
+      "reason": "seaside wheel brake 05 on bogie brake 5 counted from the gate house (GH) side"
+    },
+    {
+      "row": 195,
+      "path": [
+        "Gantry",
+        "Gantry Bogies SS (Seaside)",
+        "Wheel brake",
+        "SS Wheel Brake No 06"
+      ],
+      "node": "gantry.wheel-brake.ws.6",
+      "reason": "seaside wheel brake 06 on bogie brake 6 counted from the gate house (GH) side"
+    },
+    {
+      "row": 196,
+      "path": [
+        "Gantry",
+        "Gantry Bogies SS (Seaside)",
+        "Wheel brake",
+        "SS Wheel Brake No 07"
+      ],
+      "node": "gantry.wheel-brake.ws.7",
+      "reason": "seaside wheel brake 07 on bogie brake 7 counted from the gate house (GH) side"
+    },
+    {
+      "row": 197,
+      "path": [
+        "Gantry",
+        "Gantry Bogies SS (Seaside)",
+        "Wheel brake",
+        "SS Wheel Brake No 08"
+      ],
+      "node": "gantry.wheel-brake.ws.8",
+      "reason": "seaside wheel brake 08 on bogie brake 8 counted from the gate house (GH) side"
+    },
+    {
+      "row": 199,
+      "path": [
+        "Gantry",
+        "Gantry Bogies SS (Seaside)",
+        "Wheel brake",
+        "Wheel brake hydraulic unit"
+      ],
+      "node": "gantry.oil-point.anti-creeper",
+      "reason": "the wheel-brake hydraulic unit oil point (anti-creeper)"
+    },
+    {
+      "row": 249,
+      "path": [
+        "Gantry",
+        "Gantry Bogies LS (Landside)",
+        "Gantry buffer",
+        "Buffer limit switch"
+      ],
+      "node": "gantry.buffer.limit-switches.1",
+      "reason": "the landside buffer limit switch (moved and reclassified to 041 in v4)"
+    },
+    {
+      "row": 262,
+      "path": [
+        "Gantry",
+        "HV Cable Reel",
+        "Gearbox",
+        "Gear oil"
+      ],
+      "node": "gantry.oil-point.cable-reel",
+      "reason": "oil change at the cable reel oil point"
+    },
+    {
+      "row": 296,
+      "path": [
+        "Boom & Apex",
+        "Boom",
+        "Tension cylinder (trolley)",
+        "Sheave & sheave arm"
+      ],
+      "node": "reeving.sheave.trolley-tail",
+      "reason": "the trolley tail sheave and its arm"
+    },
+    {
+      "row": 337,
+      "path": [
+        "Boom & Apex",
+        "Catenary System",
+        "Catenary trolley",
+        "Caternery  Rope Tensioning hydraulic cylinder 1"
+      ],
+      "node": "reeving.catenary-tension.cylinder.1",
+      "reason": "catenary rope tension cylinder 1"
+    },
+    {
+      "row": 338,
+      "path": [
+        "Boom & Apex",
+        "Catenary System",
+        "Catenary trolley",
+        "Caternery  Rope Tensioning hydraulic cylinder 2"
+      ],
+      "node": "reeving.catenary-tension.cylinder.2",
+      "reason": "catenary rope tension cylinder 2"
+    }
+  ]
+}

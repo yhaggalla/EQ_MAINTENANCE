@@ -117,39 +117,48 @@ export function cabinModel({ kit, THREE, P, x0, y0, halfWidth, hangerEnd, hanger
       for(const s of [-1,1]) {
         const z=s*.57;
         g.add('cabFrame',b([sx-.22,.03,z-.17],[sx+.38,.77,z+.17]));
-        g.add('seat',b([sx-.24,.77,z-.19],[sx+.40,.805,z+.19]),cyl(pt(sx+.15,.845,z),'y',.055,.08,12),tube(pt(sx+.15,.88,z),pt(sx+.11,1.02,z),.018,10),box(pt(sx+.11,1.04,z),[.06,.10,.055]));
+        g.add('seat',b([sx-.24,.77,z-.19],[sx+.40,.805,z+.19])); // Repair-U2ae: the joysticks are their own list parts (joystick below)
         g.add('panel',b([sx-.17,.806,z-.12],[sx+.01,.814,z+.12]));
         for(const dx of [.07,.18,.29]) for(const dz of [-.12,.12]) g.add('panel',cyl(pt(sx+dx,.821,z+dz),'y',.018,.014,8));
       }
-      // C-C: 600 x 1800 reel-control panel plus 1400 x 2000 CAB/spreader panel, 400/405 deep.
-      const rearPanels=[[-1.0,-.4,1.8],[-.38,1.02,2.0]];
-      for(const [za,zb,h] of rearPanels) {
-        g.add('cabFrame',b([.04,.015,za],[.445,h,zb]));
-        const split=zb-za>1?2:1;
-        for(let k=0;k<split;k++) {
-          const z0=za+k*(zb-za)/split,z1=za+(k+1)*(zb-za)/split;
-          g.add('cabBody',b([.446,.07,z0+.025],[.454,h-.04,z1-.025]));
-          g.add('seat',b([.455,.83,z1-.10],[.48,1.02,z1-.075]));
-        }
-      }
-      // Auxiliary control station on the closed side, as section B-B.
-      g.add('cabFrame',b([.63,.95,-W+.025],[1.19,1.80,-W+.15]));
-      g.add('panel',b([.67,1.26,-W+.151],[1.15,1.72,-W+.16]));
-      for(let i=0;i<4;i++) g.add('seat',cyl(pt(.72+i*.11,1.10,-W+.17),'z',.022,.025,10));
+      // C-C: 600 x 1800 reel-control panel plus 1400 x 2000 CAB/spreader panel, 400/405 deep. Repair-U2ae: the 600 x 1800 panel is the
+      // spreader-reel drive panel (QC list row 65) and the auxiliary station (row 59) is its own part; both are drawn below.
+      rearPanel(g,-.38,1.02,2.0);
+      // Screen supports attach to the ceiling; each display face belongs to its instrument instance.
       // Screen supports attach to the ceiling; each display face belongs to its instrument instance.
       for(const m of instruments.filter(m=>m.key.includes('monitors'))) {
         const [x,y,z]=m.c;
         g.add('cabFrame',box([x,y+.21,z],[.045,.18,.045]));
       }
       g.add('cabFrame',b([L-.32,.18,-.045],[L-.26,.31,.045])); // indicator bracket to front floor frame
+    },
+    // Repair-U2ae (U2-C64, D-542): QC list parts carved out of the console node; same geometry, own identities.
+    // s = +1 is the console that the mirror below puts on the -Z (gate house, operator's left) side.
+    joystick(g,s) { const z=s*.57; g.add('seat',cyl(pt(sx+.15,.845,z),'y',.055,.08,12),tube(pt(sx+.15,.88,z),pt(sx+.11,1.02,z),.018,10),box(pt(sx+.11,1.04,z),[.06,.10,.055])); },
+    reelPanel(g) { rearPanel(g,-1.0,-.4,1.8); },
+    auxPanel(g) {
+      // Auxiliary control station on the closed side, as section B-B.
+      g.add('cabFrame',b([.63,.95,-W+.025],[1.19,1.80,-W+.15]));
+      g.add('panel',b([.67,1.26,-W+.151],[1.15,1.72,-W+.16]));
+      for(let i=0;i<4;i++) g.add('seat',cyl(pt(.72+i*.11,1.10,-W+.17),'z',.022,.025,10));
     }
   };
+  function rearPanel(g,za,zb,h) {
+    g.add('cabFrame',b([.04,.015,za],[.445,h,zb]));
+    const split=zb-za>1?2:1;
+    for(let k=0;k<split;k++) {
+      const z0=za+k*(zb-za)/split,z1=za+(k+1)*(zb-za)/split;
+      g.add('cabBody',b([.446,.07,z0+.025],[.454,h-.04,z1-.025]));
+      g.add('seat',b([.455,.83,z1-.10],[.48,1.02,z1-.075]));
+    }
+  }
   // C75: drawing-local layout is mirrored so the door and boarding platform face the
   // elevator (-Z). Reverse triangle winding as well as normals; retain all semantic keys.
   const mirror = draw => g => draw({add:(mat,...geoms)=>{for(const geom of geoms.flat()){
     geom.scale(1,1,-1);const idx=geom.index;for(let i=0;i<idx.count;i+=3){const a=idx.getX(i);idx.setX(i,idx.getX(i+2));idx.setX(i+2,a);}g.add(mat,geom);
   }}});
   model.shell=mirror(model.shell);model.consoles=mirror(model.consoles);
+  const joystick=model.joystick;model.joystick=s=>mirror(g=>joystick(g,s));model.reelPanel=mirror(model.reelPanel);model.auxPanel=mirror(model.auxPanel);
   model.accessSwitches=model.accessSwitches.map(([x,y,z])=>[x,y,-z]);
   return model;
 }

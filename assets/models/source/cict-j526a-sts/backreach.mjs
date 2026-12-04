@@ -1,8 +1,10 @@
 // U1-C71: J526A1000, sheet 1 normal-operation pose; sheet 2: four pry bars/cylinders/sheaves.
 // Local to the girder tail. Dimensions are read from params.json; mounting datum and fabrication detail are qualified estimates.
-export function tlsLayout(P) {
+export function tlsLayout(P, ropeDeck) {
   const tail = -P('railGauge') - P('backreach') - P('girderTailBeyondBackreach');
-  const deck = P('girderUndersideElevation') + P('girderDepth');
+  // Repair-U2ae (D-538): the TLS stands on the tail cross beam between the girder boxes, which follows the lowered trolley
+  // runway (ropeDeck = trolley rail top - 120, the old girder-top datum moved down with the rail); without it, the girder top.
+  const deck = ropeDeck ?? P('girderUndersideElevation') + P('girderDepth');
   const datum = deck + P('tlsMountAboveDeck');
   const anchor = [tail + P('tlsAnchorFromTail'), datum + P('tlsAnchorHeight')];
   const pivot = [anchor[0] - P('tlsPivotToAnchorX'), datum + P('tlsPivotHeight')];

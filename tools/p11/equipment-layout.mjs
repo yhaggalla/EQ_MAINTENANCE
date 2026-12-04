@@ -76,11 +76,12 @@ try {
     console.log('PASS: U2w labels, hidden tag click, reset and QC version 3 SAGT-side evidence.');
   }
   if (process.env.EQ_U2AA_SCREEN_DIR) {
-    // Repair-U2aa (U2-C60, D-511; D-513): hidden-part labels in Overall carry no "Technical" word; a freshly seeded QC binds scene version 3.
+    // Repair-U2aa (U2-C60, D-511; D-513): hidden-part labels in Overall carry no "Technical" word. Repair-U2ae (D-544): a freshly seeded QC
+    // ends on scene version 4 (bound on version 3, moved after the workbook import).
     const probe = 'window.__EQ_QC_DIAG__?.probe';
     const hiddenLabels = "[...document.querySelectorAll('.qc-label.hidden-in-mode')]";
     await signIn('eq', route);
-    assert(await waitFor(`${ready} && document.querySelector('.unified-qc').dataset.modelVersion === '3' && ${probe}?.mode() === 'overall' && ${hiddenLabels}.length > 0 && !${probe}?.transitioning()`, 45000), 'Expected QC01 on scene version 3 with hidden-part labels in Overall');
+    assert(await waitFor(`${ready} && document.querySelector('.unified-qc').dataset.modelVersion === '4' && ${probe}?.mode() === 'overall' && ${hiddenLabels}.length > 0 && !${probe}?.transitioning()`, 45000), 'Expected QC01 on scene version 4 with hidden-part labels in Overall');
     const labels = await browser.eval(`${hiddenLabels}.map(node => ({ text: node.textContent, badges: [...node.querySelectorAll('.qc-badge')].map(b => b.textContent), title: node.title, edge: node.classList.contains('edge'), dashed: getComputedStyle(node).borderStyle }))`);
     assert(labels.every(label => !label.text.includes('Technical') && !label.badges.includes('Technical')), 'Hidden-part labels must not carry the word Technical');
     // off-screen (edge) labels keep their dotted border; every other hidden-part label stays dashed
@@ -92,7 +93,7 @@ try {
     assert(await waitFor(`${probe}?.mode() === 'technical' && !${probe}?.transitioning() && document.querySelectorAll('.qc-label.sel').length === 1`), 'Clicking a hidden-part label opens Technical and selects the part');
     await browser.eval(`${buttonText('Reset')}.click()`);
     await browser.eval(`${buttonText('Overall')}?.click()`);
-    console.log(`PASS: U2aa ${labels.length} hidden-part labels in Overall without "Technical" (dashed; example "${labels[0].text}"), click opens Technical; QC01 on scene version 3.`);
+    console.log(`PASS: U2aa ${labels.length} hidden-part labels in Overall without "Technical" (dashed; example "${labels[0].text}"), click opens Technical; QC01 on scene version 4.`);
   }
   const pickGroup = async (label, group) => {
     const control = `[...document.querySelectorAll('#add-major-component label')].find(field => field.firstElementChild.textContent === ${JSON.stringify(label)})?.querySelector('select,[role=combobox]')`;

@@ -102,6 +102,8 @@ export interface BindingReport {
   /** Repair-U2ad (absent on older reports): defaults of a validation without mappings and noVisual. */
   defaultsApplied?: boolean; carriedMappings?: number; carriedNoVisual?: number; workbookNoVisual?: number;
   carriedSkipped?: string[]; carriedSkippedCount?: number;
+  /** Repair-U2ae (D-544): QC workbook-list rows bound to an existing model part through the alias list. */
+  aliasMappings?: number; aliasSkipped?: string[]; aliasSkippedCount?: number;
 }
 
 export interface AuditItem { id: number; occurredUtc: string; action: string; entityType: string; entityId: string; equipmentId: string | null; actor: Actor | null; reason: string | null; before: string | null; after: string | null }

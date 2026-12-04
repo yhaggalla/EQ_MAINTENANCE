@@ -124,7 +124,10 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
                         report = report with { SceneBindings = await BindScenesAsync(equipment, ct) };
                     }
                     step = "part workbooks";
-                    if (await ImportPartWorkbooksAsync(null, ct))
+                    var imported = await ImportPartWorkbooksAsync(null, ct);
+                    step = "scene version 4";
+                    await MoveNewQcBindingsAsync(ct);
+                    if (imported)
                     {
                         var reconciled = await ReportAsync(today, equipment.Count, ct);
                         report = report with { SpareParts = reconciled.SpareParts, SparesByDueState = reconciled.SparesByDueState, SparesByCondition = reconciled.SparesByCondition };
@@ -152,6 +155,8 @@ public sealed partial class DemoSeeder(EqDbContext db, IClock clock, IFileStore 
                     var sceneBindings = await BindScenesAsync(equipment, ct);
                     step = "part workbooks";
                     await ImportPartWorkbooksAsync(actor, ct);
+                    step = "scene version 4";
+                    await MoveNewQcBindingsAsync(ct);
                     report = await WithDemoApprovalCountsAsync(await ReportAsync(today, equipment.Count, ct), demoActors, ct);
                     report = report with { SceneBindings = sceneBindings };
                     var batch = new ReferenceImportBatch

@@ -1,4 +1,4 @@
-# CICT-J526A-STS scene source (model version 3, draft revision 22)
+# CICT-J526A-STS scene source (model version 4, draft revision 23)
 
 Editable source of the QC model for the ZPMC J526A drawing family ("Sri Lanka CICT 12 STS Cranes"). Prepared in P03. The template is **not assigned to any equipment**: an EQ Maintenance Admin associates a verified model with each real QC (DATA_CONTRACT s10.5).
 
@@ -7,6 +7,7 @@ Editable source of the QC model for the ZPMC J526A drawing family ("Sri Lanka CI
 | `params.json` | Every dimension used by the model, in millimetres, each with its kind (measured / drawing-derived / estimated / approximate-location), source sheet and note |
 | `build.mjs` | Scene definition: assemblies, semantic node keys, classification, containers, hotspots, instanced positions and provenance. Edit this to change geometry |
 | `backreach.mjs`, `fitted-components.mjs`, `reference-components.mjs` | Back-reach TLS layout (C71), fitted-part corrections (C72) and the generated workbook part list (C70; do not edit, placement fixes go in `build.mjs` / `fitted-components.mjs`) |
+| `list-components.mjs` | Repair-U2ae (U2-C64): the 130 QC workbook-list parts of the 03_12 list without an own v3 part (row, exact `list.*` key, path, sub code, confidence, sources; primitive instances drawn by `drawListParts`, carved-out parts drawn in `build.mjs` / `cabin.mjs`) |
 | `textures/` | Embedded decal artwork: CICT logo and the U1-C76 portal markings (`tools/u1/make_portal_markings.py`) |
 | `cabin.mjs` | U1-C74 cabin shell, suspension, access, seat, controls and instrument geometry from J526A3100; detailed profiles/instrument layouts remain simplified |
 | `../../../../tools/model-generator/` | Generic pipeline (kit, scene builder, exporter, validator); three.js pinned at 0.186.1 with a lockfile |
@@ -29,12 +30,21 @@ Requires Node.js 22.12 or later (P03 used 24.15.0) and the generator dependencie
 cd F:\CODEX\EQ_MAINTENANCE\tools\model-generator
 npm ci                                   # once; installs three 0.186.1 exactly
 cd F:\CODEX\EQ_MAINTENANCE
-node tools/model-generator/generate.mjs  # -> artifacts/models/cict-j526a-sts-scene/<params.json version>/ (now 3)
-node tools/model-generator/validate.mjs --dir artifacts/models/cict-j526a-sts-scene/3
+node tools/model-generator/generate.mjs  # -> artifacts/models/cict-j526a-sts-scene/<params.json version>/ (now 4)
+node tools/model-generator/validate.mjs --dir artifacts/models/cict-j526a-sts-scene/4
 node tools/p03/check_bindings.mjs        # binding rules B1-B8 with synthetic equipment, reorder and version-2 simulation
 ```
 
-Outputs in `artifacts/models/cict-j526a-sts-scene/3/`: `scene.glb` (binary glTF 2.0, no external URIs, `EXT_mesh_gpu_instancing` for the 32 gantry wheels and 16 gantry drives), `manifest.json` (nodes, classification, provenance, bounds, instanceMaps, counters, budgets), `provenance.md` (dimension/provenance table and landmark check), `landmarks.json`, `checksums.json` (source and output SHA-256).
+Outputs in `artifacts/models/cict-j526a-sts-scene/4/`: `scene.glb` (binary glTF 2.0, no external URIs, `EXT_mesh_gpu_instancing` for the 32 gantry wheels and 16 gantry drives), `manifest.json` (nodes, classification, provenance, bounds, instanceMaps, counters, budgets), `provenance.md` (dimension/provenance table and landmark check), `landmarks.json`, `checksums.json` (source and output SHA-256).
+
+## Revision 23 = scene version 4 (U2-C64 / U2-C65, Repair-U2ae, 4 December 2026)
+
+User decisions "go with option 2" and "Accept all" (survey `docs/evidence/Repair-U2ae/SURVEY.md`, D-538..D-545).
+- **Runway Option A (D-538):** the trolley rails sit on the inner bottom brackets of the girder / boom boxes (J526A0100 Z1-Z1, J526A0104): `trolleyRailTopAboveGirderUnderside` 555 -> rail top 51.055 (v3 52.42 on the box tops). The boxes stand outboard, the cross members, both upper portal beams and the machinery-house frame stand on the box tops; the trolley, catenary trolleys, rope runs and the tail / tip rope equipment moved down 1.365 (`DY_RUNWAY`); cab, headblock and spreader unchanged. Cross-checked against J526A0200 (cab floor + 3285; 45.0 lift with the 3427 headblock upper limit). New landmark checks in `tools/model-generator/generate.mjs`.
+- **Travel (D-539, D-540):** `catenaryRearTravel` -57.8 .. +2.2 and `catenaryFrontTravel` +14.0 .. +74.0 (J526A2200); the boom-tip reeving follows the runway datum `RWY` and sits seaside of the front limit. Sweep: `node tools/repair-u2ae/sweep-travel.mjs artifacts/models/cict-j526a-sts-scene/4 <main|main-upper|cat-rear|cat-front> <dMin> <dMax> [shift] [out.json]` (offsets -120..0 / -120..0 shift 0.538 / -62.3..0 / -59.9..0.1): 0 clashes each (v3: 44 / 44 / 29 / 13).
+- **Back reach (D-541):** festoon and cab service platform on the gate-house side, boarding dock trimmed (`cabDockGapZ`), busbar connection box outboard (`busbarCabConnectionOutboard`), buffer limit-switch labels follow their Z.
+- **List parts (D-542, D-543):** 130 `list.*` position nodes (95 primitives in 13 instanced `list.<container>.<shape>.instanced` carriers, Technical mode; 35 carved out of existing geometry, 23 also in Overall). 30 further rows bind to existing nodes through the app alias list `assets/reference/qc-model-part-aliases.json`. Classifications changed: `reeving.sheave.trolley-tail` 022, `reeving.catenary-tension.cylinder.1/2` 021, `gantry.buffer.limit-switches.1` 041 (moved to the LS-B rail end).
+- Checks: validation 26/26, floating parts 0, 300 draw calls (Overall 208, Technical 297), 100,372 triangles, 553 nodes. `node tools/u1/model_diff.mjs --base-file artifacts/models/cict-j526a-sts-scene/3/manifest.json --manifest artifacts/models/cict-j526a-sts-scene/4/manifest.json`: 130 added, 0 removed, 190 changed, 4 identity changes; mesh diff `tools/repair-u2aa/mesh-diff.mjs`. Captures `tools/repair-u2ae/capture-v4.mjs`. Versions 1-3 stay immutable for active bindings; new demo QC bindings move to version 4 after the workbook import. Evidence `docs/evidence/Repair-U2ae/`.
 
 ## Revision 22 = scene version 3 (U2-C61, 4 December 2026)
 

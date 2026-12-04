@@ -4,7 +4,7 @@
 import { THREE, NodeGeom, sphere } from './kit.mjs';
 
 const KEY_RE = /^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*){1,11}$/;
-const DOMAINS = new Set(['structure', 'boom', 'hoist', 'trolley', 'trolley-drive', 'boom-hoist', 'gantry', 'reeving', 'headblock', 'spreader', 'machinery-house', 'electrical', 'cabin', 'access', 'auxiliary', 'emergency', 'container']);
+const DOMAINS = new Set(['structure', 'boom', 'hoist', 'trolley', 'trolley-drive', 'boom-hoist', 'gantry', 'reeving', 'headblock', 'spreader', 'machinery-house', 'electrical', 'cabin', 'access', 'auxiliary', 'emergency', 'container', 'list']); // Repair-U2ae: 'list' = QC workbook-list parts keyed by their register key (D-542)
 
 export class SceneBuilder {
   constructor(materials, rootName) {

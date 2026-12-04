@@ -12,7 +12,12 @@ public sealed partial class DemoSeeder
 {
     private const string QcDemoSceneCode = "cict-j526a-sts-scene";
     // D-475 / D-513: new demo QC bindings use the newest QC scene version; equipment already bound to an earlier version keeps it.
-    private const int QcDemoSceneVersion = 3;
+    // Repair-U2ae (D-544): the newest is version 4. Its list.* parts belong to workbook-list parts that only the part workbook import
+    // creates, so a new demo QC binding is made on version 3 (every position node has a template position) and moved to version 4
+    // after the import with the Admin default binding (MoveNewQcBindingsAsync). An existing active binding (any version) is kept.
+    private const int QcDemoSceneVersion = 4;
+    private const int QcDemoInitialSceneVersion = 3;
+    private readonly List<Guid> newQcBindings = [];
 
     private async Task PrepareSceneAssetsAsync(string root, string runBy, List<string> keys, CancellationToken ct)
     {
@@ -35,11 +40,12 @@ public sealed partial class DemoSeeder
 
     private async Task<IReadOnlyDictionary<string, int>> BindScenesAsync(Dictionary<string, Equipment> equipment, CancellationToken ct)
     {
+        newQcBindings.Clear();
         var actor = Actors.System("demo-scene-seed");
         var fleet = new FleetAdmin(db, clock);
         var bindings = new SceneBindingAdmin(db, clock);
         var counts = new Dictionary<string, int>();
-        foreach (var (type, sceneCode, versionNumber) in new[] { ("QC", QcDemoSceneCode, QcDemoSceneVersion), ("RTG", RtgModelReference.SceneCode, 1) })
+        foreach (var (type, sceneCode, versionNumber) in new[] { ("QC", QcDemoSceneCode, QcDemoInitialSceneVersion), ("RTG", RtgModelReference.SceneCode, 1) })
         {
             var scene = await (from v in db.SceneModelVersions
                                join s in db.SceneModels on v.SceneModelId equals s.Id
@@ -111,12 +117,14 @@ public sealed partial class DemoSeeder
     private async Task BindSceneAsync(ActorContext actor, SceneBindingAdmin admin, Equipment equipment, string sceneCode, Guid versionId, List<SceneNode> nodes, CancellationToken ct)
     {
         var previous = await db.EquipmentSceneBindings.AsNoTracking().SingleOrDefaultAsync(b => b.EquipmentId == equipment.Id && b.Status == BindingStatuses.Active, ct);
+        var keptVersion = false;
         if (previous is not null && previous.SceneModelVersionId != versionId)
         {
+            keptVersion = true;
             var legacyQc = sceneCode == QcDemoSceneCode && await (
                 from version in db.SceneModelVersions
                 join model in db.SceneModels on version.SceneModelId equals model.Id
-                where version.Id == previous.SceneModelVersionId && model.Code == QcDemoSceneCode && version.Version < QcDemoSceneVersion
+                where version.Id == previous.SceneModelVersionId && model.Code == QcDemoSceneCode && version.Version <= QcDemoSceneVersion
                 select version.Id).AnyAsync(ct);
             if (!legacyQc) throw new ImportRefusedException($"Refused: {equipment.Code} already has a different active scene version.");
             versionId = previous.SceneModelVersionId;
@@ -145,5 +153,36 @@ public sealed partial class DemoSeeder
             throw new ImportRefusedException($"Refused: {equipment.Code} could not bind every scene position and hotspot: {report}.");
         await admin.ActivateAsync(actor, equipment.Id, new ActivateBinding(
             FromOutcome<Guid>(validated, "bindingId"), FromOutcome<string>(validated, "version")), ct);
+        // Repair-U2ae: only a new binding on the initial version moves to version 4; a kept earlier binding stays where it is.
+        if (sceneCode == QcDemoSceneCode && !keptVersion) newQcBindings.Add(equipment.Id);
+    }
+
+    /// <summary>
+    /// Repair-U2ae (D-544): after the part workbook import, the QC bindings this run made on version 3 move to version 4 through the
+    /// Admin default binding (a request without mappings and noVisual): the import's model-part remaps are carried, the workbook-list
+    /// parts bind to their own list.* part or their alias part, and any rest is noVisual. The result must be ok; history is untouched.
+    /// </summary>
+    private async Task MoveNewQcBindingsAsync(CancellationToken ct)
+    {
+        if (newQcBindings.Count == 0) return;
+        var actor = Actors.System("demo-scene-seed");
+        var admin = new SceneBindingAdmin(db, clock);
+        var target = await (from v in db.SceneModelVersions
+                            join s in db.SceneModels on v.SceneModelId equals s.Id
+                            where s.Code == QcDemoSceneCode && v.Version == QcDemoSceneVersion
+                                && (v.Status == SceneVersionStatuses.Validated || v.Status == SceneVersionStatuses.Active)
+                            select (Guid?)v.Id).SingleOrDefaultAsync(ct)
+            ?? throw new ImportRefusedException($"Refused: the demo needs validated scene {QcDemoSceneCode} version {QcDemoSceneVersion}.");
+        foreach (var equipmentId in newQcBindings.Distinct().ToList())
+        {
+            var validated = await admin.ValidateAsync(actor, equipmentId, new ValidateBinding(target, null, null), ct);
+            var report = FromOutcome<JsonElement>(validated, "report");
+            if (!report.GetProperty("ok").GetBoolean())
+                throw new ImportRefusedException($"Refused: QC {equipmentId} could not move to scene version {QcDemoSceneVersion}: {report}.");
+            await admin.ActivateAsync(actor, equipmentId, new ActivateBinding(
+                FromOutcome<Guid>(validated, "bindingId"), FromOutcome<string>(validated, "version")), ct);
+            db.ChangeTracker.Clear();
+        }
+        newQcBindings.Clear();
     }
 }

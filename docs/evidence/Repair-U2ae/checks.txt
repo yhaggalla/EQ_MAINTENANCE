@@ -1,0 +1,39 @@
+Repair-U2ae step 2 checks (4-5 December 2026; builder Claude subagent eq-build-opus-xhigh, claude-opus-5-5, effort xhigh)
+Task LocalDB instance EqU2aeB (created for this run, deleted at the end); scratch tmp/u2ae/; capture ports 5995-5997 (127.0.0.1).
+
+MODEL (scene v4, draft revision 23)
+- node tools/model-generator/generate.mjs -> artifacts/models/cict-j526a-sts-scene/4/ (553 nodes: 518 positions, 19 hotspots, 12 containers, 4 decorative)
+- node tools/model-generator/validate.mjs --dir artifacts/models/cict-j526a-sts-scene/4 --out docs/evidence/Repair-U2ae/validate-v4.json : status validated, 26 PASS, 0 FAIL
+- meshStats (manifest.asset): 300 draw calls (Overall 208, Technical 297) <= 350; 100,372 triangles <= 150,000; 4,346,988 bytes
+- node tools/u1/find_floating_parts.mjs artifacts/models/cict-j526a-sts-scene/4 --out docs/evidence/Repair-U2ae/floating-v4.json : 4,355 pieces, 0 islands (v3: 0)
+- node tools/u1/model_diff.mjs --base-file .../3/manifest.json --manifest .../4/manifest.json --out docs/evidence/Repair-U2ae/model-revision-diff.json : 130 added, 0 removed, 190 changed, 4 identity changes (classification: reeving.sheave.trolley-tail 021->022, reeving.catenary-tension.cylinder.1/.2 022->021, gantry.buffer.limit-switches.1 051->041)
+- node tools/repair-u2aa/mesh-diff.mjs .../3 .../4 > docs/evidence/Repair-U2ae/mesh-diff-v3-v4.json : glTF nodes 456 -> 599, 182 changed, 143 added, 0 removed
+- Travel sweeps, node tools/repair-u2ae/sweep-travel.mjs (all saved in docs/evidence/Repair-U2ae/clearance-sweeps-v4.json):
+    v4 main        (-120..0)              : 0 clashes (99 subject keys, swept X -56.425..72.66, cab included)
+    v4 main-upper  (-120..0, shift 0.538) : 0 clashes
+    v4 cat-rear    (-62.3..0)             : 0 clashes (swept X -58.575..5.275)
+    v4 cat-front   (-59.9..0.1)           : 0 clashes (swept X 13.225..74.775)
+    v3 baseline, same tool and travel     : 44 / 44 / 29 / 13
+- node tools/p03/check_bindings.mjs --out tmp/u2ae/check-bindings.json : 11 passed, 0 failed (synthetic B1-B8 rules on version 1; default --out not used, P03 evidence untouched)
+- Screens (1440 x 900): node tools/repair-u2ae/capture-v4.mjs docs/evidence/Repair-U2ae/screens (trolley shot re-captured with --only new-parts-trolley-v4)
+
+APP
+- Build: dotnet build tests/Cict.EqMaintenance.Api.IntegrationTests --artifacts-path tmp/u2ae/build : 0 errors (warnings as errors are on in the solution)
+- New test RepairU2ae/QcSceneV4BindingTests (EQ_LOCALDB_INSTANCE=EqU2aeB EQ_REQUIRE_SQL=1): 1/1 passed. Per demo QC (QC01-QC14) after the seed:
+  active binding on v4 (v3 binding superseded, kept), ok, 341 active workbook parts, 341 with a node (130 on list.* nodes by exact key,
+  30 on alias nodes as Admin mappings, 181 on their other own nodes), 0 workbook parts without a node, 0 user-added parts in the demo,
+  entries adminMapping 31 (1 carried D-503 remap + 30 aliases) / exactKey 329 (310 positions + 19 hotspots), 0 noVisual, 0 unaccounted,
+  177 position nodes of parts outside the 03_12 list unbound. Saved: docs/evidence/Repair-U2ae/qc-binding-v4.json
+  (EQ_U2AE_EVIDENCE_OUT; the full-suite run wrote a byte-identical file). An explicit request applies no alias; the button on v3 applies none.
+  First runs on the way: aliasMappings 29 (row 165: the position's sub mechanism is 012, so the trial 032 reclassification of the HPU oil
+  marker was undone and v4 regenerated), then a test assumption on row numbers (register row != list row; test fixed, not code).
+- Full suite: dotnet test Cict.EqMaintenance.sln --artifacts-path tmp/u2ae/build (EQ_REQUIRE_SQL=1, EqU2aeB): 481 total, 478 passed, 1 opt-in
+  skip, 2 failed: RepairU2y WorkbookRefreshTests and RepairU2z WorkbookRestoreTests simulate pre-U2z2 binding states on the active QC bindings
+  and need the v3 bindings (every v3 position node bound); test setup now restores the superseded v3 bindings first
+  (RepairU2ae/QcDemoBindings.RestoreVersion3Async), no code change. Re-run of both classes: 20 total, 20 passed.
+  Included in the 478: RepairU2ae 1/1, RepairU2ad SceneRebindCarryOverTests (starts from the restored v3 binding; synthetic version 5),
+  RepairU2f LegacyDemoSeedTests (QC01 v1, QC02 v2 kept; QC03-QC14 on v4 with 30 alias mappings, 0 workbook noVisual, 0 unaccounted).
+- Web (src/eq-web): npx vitest run src/qc --no-file-parallelism : 6 files, 65/65 passed; npx vitest run src/admin --no-file-parallelism : 7/7;
+  npm run typecheck exit 0; npx eslint src/admin/EquipmentPages.tsx src/admin/types.ts exit 0.
+- Not run: tools/p11/equipment-layout.mjs (now expects QC01 on version 4); the running app / preview (never touched).
+- Task LocalDB EqU2aeB stopped and deleted at the end (sqllocaldb info: none left).
