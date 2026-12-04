@@ -1,0 +1,310 @@
+{
+  "timing": {
+    "fleet": {
+      "status": 200,
+      "bytes": 28727,
+      "p50": 104,
+      "max": 109,
+      "min": 100
+    },
+    "fleetQc": {
+      "status": 200,
+      "bytes": 6254,
+      "p50": 51,
+      "max": 150,
+      "min": 49
+    },
+    "exportAll": {
+      "status": 200,
+      "bytes": 973756,
+      "p50": 3575,
+      "max": 3575,
+      "min": 2225
+    },
+    "exportRtg": {
+      "status": 200,
+      "bytes": 563177,
+      "p50": 1727,
+      "max": 1727,
+      "min": 1727
+    }
+  },
+  "fleetCounts": {
+    "equipment": 67,
+    "fleetSum": 148,
+    "totalsSparePartsOverdue": 148,
+    "listOverdueActive": 148,
+    "mismatch": []
+  },
+  "A": {
+    "part": "Trolley sheave 3",
+    "start": {
+      "condition": "replaced",
+      "replacedOn": "2020-10-27",
+      "fittedOn": "2020-10-27",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": "Replaced a new sheave",
+      "itemDescription": null,
+      "nextPredictedReplacement": "2025-10-15",
+      "predictionSource": "workbook",
+      "flag": "overdue",
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "recordEarlier": {
+      "status": 409,
+      "code": "out_of_order_installation",
+      "latestRecordedOn": "2020-10-27"
+    },
+    "recordEarlierAdmin": {
+      "status": 409,
+      "code": "out_of_order_installation"
+    },
+    "recordOriginal": {
+      "status": 409,
+      "code": "condition_already_recorded"
+    },
+    "unchangedAfterRefusals": [],
+    "recordLater": {
+      "status": 200,
+      "state": {
+        "condition": "replaced",
+        "replacedOn": "2026-11-24",
+        "fittedOn": "2026-11-24",
+        "brand": "RecheckBrand",
+        "serialNumber": null,
+        "remarks": "replacement remark",
+        "itemDescription": "Recheck item",
+        "nextPredictedReplacement": "2031-11-12",
+        "predictionSource": "life",
+        "flag": null,
+        "lastSource": "registerReplacement",
+        "currentInstallationId": "01a23e63-5275-7006-b3c3-355f63a25904",
+        "shownInRightCard": true
+      }
+    },
+    "void": {
+      "status": 200
+    },
+    "afterVoid": {
+      "condition": "replaced",
+      "replacedOn": "2020-10-27",
+      "fittedOn": "2020-10-27",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": "Replaced a new sheave",
+      "itemDescription": null,
+      "nextPredictedReplacement": "2025-10-15",
+      "predictionSource": "workbook",
+      "flag": "overdue",
+      "lastSource": "correction",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "diffAfterVoid": [],
+    "afterImport": [],
+    "historySources": [
+      "correction",
+      "registerReplacement",
+      "qcWorkbook",
+      "qcWorkbook"
+    ]
+  },
+  "B": {
+    "part": "Trolley sheave 4",
+    "start": {
+      "condition": "replaced",
+      "replacedOn": "2020-03-18",
+      "fittedOn": "2020-03-18",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": "Replaced bearings",
+      "itemDescription": null,
+      "nextPredictedReplacement": "2025-03-06",
+      "predictionSource": "workbook",
+      "flag": "overdue",
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "remarks": {
+      "status": 200
+    },
+    "record": 200,
+    "void": 200,
+    "afterVoid": {
+      "condition": "replaced",
+      "replacedOn": "2020-03-18",
+      "fittedOn": "2020-03-18",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": "App remark recheck",
+      "itemDescription": null,
+      "nextPredictedReplacement": "2025-03-06",
+      "predictionSource": "workbook",
+      "flag": "overdue",
+      "lastSource": "correction",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "diff": [
+      "remarks"
+    ],
+    "afterImport": []
+  },
+  "C": {
+    "part": "Trolley wheel 01",
+    "start": {
+      "condition": "replaced",
+      "replacedOn": "2025-05-25",
+      "fittedOn": "2025-05-25",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": null,
+      "itemDescription": null,
+      "nextPredictedReplacement": "2028-02-20",
+      "predictionSource": "workbook",
+      "flag": null,
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "amend": {
+      "status": 200
+    },
+    "afterAmend": {
+      "condition": "replaced",
+      "replacedOn": "2025-03-26",
+      "fittedOn": "2025-03-26",
+      "brand": "UserBrand",
+      "serialNumber": null,
+      "remarks": null,
+      "itemDescription": null,
+      "nextPredictedReplacement": "2027-12-22",
+      "predictionSource": "life",
+      "flag": null,
+      "lastSource": "registerAmend",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "recordBetween": {
+      "status": 200
+    },
+    "afterRecord": {
+      "condition": "replaced",
+      "replacedOn": "2025-04-25",
+      "fittedOn": "2025-04-25",
+      "brand": "RecheckBrand",
+      "serialNumber": null,
+      "remarks": null,
+      "itemDescription": "Recheck item",
+      "nextPredictedReplacement": "2028-01-21",
+      "predictionSource": "life",
+      "flag": null,
+      "lastSource": "registerReplacement",
+      "currentInstallationId": "01a23e63-5bee-756a-8203-16bd2c46f0aa",
+      "shownInRightCard": true
+    },
+    "void": {
+      "status": 200
+    },
+    "afterVoid": {
+      "condition": "replaced",
+      "replacedOn": "2025-05-25",
+      "fittedOn": "2025-05-25",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": null,
+      "itemDescription": null,
+      "nextPredictedReplacement": "2028-02-20",
+      "predictionSource": "workbook",
+      "flag": null,
+      "lastSource": "correction",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "diffVsAmended": [
+      "replacedOn",
+      "fittedOn",
+      "brand",
+      "nextPredictedReplacement",
+      "predictionSource"
+    ],
+    "diffVsWorkbook": [],
+    "afterImport": []
+  },
+  "D": {
+    "part": "Trolley wheel 04",
+    "start": {
+      "condition": "replaced",
+      "replacedOn": "2025-04-24",
+      "fittedOn": "2025-04-24",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": null,
+      "itemDescription": null,
+      "nextPredictedReplacement": "2028-01-20",
+      "predictionSource": "workbook",
+      "flag": null,
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "schedule": {
+      "status": 200
+    },
+    "afterSchedule": {
+      "condition": "replaced",
+      "replacedOn": "2025-04-24",
+      "fittedOn": "2025-04-24",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": null,
+      "itemDescription": null,
+      "nextPredictedReplacement": "2027-06-30",
+      "predictionSource": "manual",
+      "flag": null,
+      "lastSource": "registerSchedule",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "record": 200,
+    "void": 200,
+    "afterVoid": {
+      "condition": "replaced",
+      "replacedOn": "2025-04-24",
+      "fittedOn": "2025-04-24",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": null,
+      "itemDescription": null,
+      "nextPredictedReplacement": "2028-01-20",
+      "predictionSource": "workbook",
+      "flag": null,
+      "lastSource": "correction",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "diffVsSchedule": [
+      "nextPredictedReplacement",
+      "predictionSource"
+    ],
+    "diffVsStart": [],
+    "afterImport": []
+  },
+  "import": {
+    "refreshedQc05": 0,
+    "outcome": "unchanged"
+  },
+  "qc05After": {
+    "fleetBefore": 5,
+    "fleetAfter": 5,
+    "list": 5
+  },
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}
