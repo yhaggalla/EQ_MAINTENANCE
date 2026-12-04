@@ -81,7 +81,10 @@ public sealed partial class JobWork
     /// Commits new lines: positions locked in ascending order (deadlock avoidance), then for each line the replacement line, its
     /// installation event and installation, and the spare-part register of a designated position (s5.1 steps 5-6a).
     /// </summary>
-    private async Task<List<(ReplacementLine Line, InstallationEvent Event)>> CommitLinesAsync(ActorContext actor, Job job, List<LineIn> lines, DateTime now, Guid? correctionId, CancellationToken ct)
+    /// <remarks>Repair-U2ac (D-528): <paramref name="allowBackdated"/> accepts a line dated before the D-515 floor of a part without app
+    /// installation events (Admin completion, Admin correction with its reason); otherwise such a line is refused (409 out_of_order_installation).</remarks>
+    private async Task<List<(ReplacementLine Line, InstallationEvent Event)>> CommitLinesAsync(ActorContext actor, Job job, List<LineIn> lines, DateTime now, Guid? correctionId, CancellationToken ct,
+        bool allowBackdated = false, string? reason = null)
     {
         var done = new List<(ReplacementLine, InstallationEvent)>();
         if (lines.Count == 0) return done;
@@ -100,7 +103,7 @@ public sealed partial class JobWork
             };
             db.ReplacementLines.Add(line);
             await db.SaveChangesAsync(ct);
-            var (ev, _) = await engine.ApplyAsync(c, EventKinds.Replacement, line.Id, null, actor, now, l.Prefix, ct);
+            var (ev, _) = await engine.ApplyAsync(c, EventKinds.Replacement, line.Id, null, actor, now, l.Prefix, ct, allowBackdated, reason);
             line.InstallationEventId = ev.Id;
             line.RemovedItemKnown = ev.RemovedItemKnown; line.RemovedItemDescription = ev.RemovedItemDescription; line.RemovedItemSerial = ev.RemovedItemSerial;
             AuditLog.Add(db, actor, now, "replacement.commit", "ReplacementLine", line.Id.ToString(), line.EquipmentId, reason: null,
@@ -116,7 +119,7 @@ public sealed partial class JobWork
     }
 
     // ================================================================ complete (JOB01, JOB04-JOB08, JOB10, JOB11, SP02)
-    public async Task<CommandOutcome> CompleteAsync(ActorContext actor, Guid id, CompleteJob body, CancellationToken ct)
+    public async Task<CommandOutcome> CompleteAsync(ActorContext actor, Guid id, CompleteJob body, CancellationToken ct, bool admin = false)
     {
         var job = await LoadAsync(id, ct);
         if (job.IsCancelled) throw EqProblemException.Conflict("job_cancelled", "A cancelled job cannot be completed.");
@@ -130,10 +133,11 @@ public sealed partial class JobWork
         errors.ThrowIfAny();
         if (job.ProgressUpdatedOn is { } last && completedOn < last)
             throw EqProblemException.Validation("completedOn", $"The completion date cannot be before the latest recorded progress ({BusinessDate.Text(last)}).");
-        return await CompleteCoreAsync(actor, job, completedOn, note, body.Lines ?? [], ct);
+        return await CompleteCoreAsync(actor, job, completedOn, note, body.Lines ?? [], ct, admin);
     }
 
-    private async Task<CommandOutcome> CompleteCoreAsync(ActorContext actor, Job job, DateOnly completedOn, string note, IReadOnlyList<CompleteLine> lines, CancellationToken ct)
+    private async Task<CommandOutcome> CompleteCoreAsync(ActorContext actor, Job job, DateOnly completedOn, string note, IReadOnlyList<CompleteLine> lines, CancellationToken ct,
+        bool admin = false)
     {
         if (job.Kind == JobKinds.Repair && lines.Count > 0)
             throw EqProblemException.Unprocessable("lines_not_allowed_for_repair", "A repair job records no replacement lines; use a Replacement or Project job.");
@@ -147,7 +151,7 @@ public sealed partial class JobWork
 
         var now = clock.UtcNow;
         var before = Fields(job);
-        var done = await CommitLinesAsync(actor, job, parsed, now, null, ct);
+        var done = await CommitLinesAsync(actor, job, parsed, now, null, ct, allowBackdated: admin);
 
         var from = job.WorkStatus;
         var previous = job.ProgressPercent;

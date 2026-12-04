@@ -273,14 +273,15 @@ public sealed class LegacyDemoSeedTests
         Assert.True(events.Length >= 2);
         var date = events[^1].GetProperty("after").GetProperty("fittedOn").GetString();
         Assert.NotNull(date);
-        // Repair-U2ab (D-515): a replacement dated before the workbook's latest date is refused for every role; on that date it is
-        // accepted and sorts above the workbook event of the same day (history kept, same-day order by revision).
+        // Repair-U2ab (D-515), revised by Repair-U2ac (D-528): a replacement dated before the workbook's latest date needs a reason and
+        // an approval (422 approval_reason_required with latestRecordedOn without one); on that date it is accepted directly and sorts
+        // above the workbook event of the same day (history kept, same-day order by revision).
         var backdated = await work.Api.Post($"{path}/record-replacement", new
         {
             version = before.GetProperty("current").GetProperty("version").GetString(),
             replacedOn = date, itemDescription = "Backdated replacement to check same-day order",
         });
-        Assert.Equal((HttpStatusCode.Conflict, "out_of_order_installation"), (backdated.Status, HttpApi.Code(backdated.Body)));
+        Assert.Equal(((HttpStatusCode)422, "approval_reason_required"), (backdated.Status, HttpApi.Code(backdated.Body)));
         var latest = backdated.Body.GetProperty("latestRecordedOn").GetString();
         Assert.True(string.CompareOrdinal(latest, date) > 0);
         var replacement = await work.Api.Ok(work.Api.Post($"{path}/record-replacement", new

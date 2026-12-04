@@ -239,10 +239,12 @@ public sealed class WorkbookVoidAndOrderTests
                 var (s, body, _) = await call;
                 Assert.True(s == status && HttpApi.Code(body) == code, $"{(int)s} {body}");
             }
+            // Repair-U2ac (D-528, revises D-515): an earlier date needs a reason for every role (an approval request, or an Admin records
+            // it directly; tested in RepairU2ac); without one nothing changes.
             await RefusedAsync(w.Api.Post($"{Base(replaced.Equipment, replaced.Row)}/record-replacement", Replacement(replaced.Row, BusinessDate.Text(lastReplacement.AddDays(-1))!)),
-                HttpStatusCode.Conflict, "out_of_order_installation");
+                (HttpStatusCode)422, "approval_reason_required");
             await RefusedAsync(w.Api.Post($"{Base(replaced.Equipment, replaced.Row)}/record-replacement", Replacement(replaced.Row, BusinessDate.Text(lastReplacement.AddDays(-1))!), asUser: admin),
-                HttpStatusCode.Conflict, "out_of_order_installation");
+                (HttpStatusCode)422, "approval_reason_required");
             await RefusedAsync(w.Api.Post($"{Base(replaced.Equipment, replaced.Row)}/record-original", new { version = Ver(replaced.Row), itemDescription = "U2ab original" }),
                 HttpStatusCode.Conflict, "condition_already_recorded");
             await RefusedAsync(w.Api.Post($"{Base(rtgOriginal.Equipment, rtgOriginal.Row)}/record-original", new { version = Ver(rtgOriginal.Row), itemDescription = "U2ab original" }, asUser: admin),
@@ -255,7 +257,7 @@ public sealed class WorkbookVoidAndOrderTests
             // An Original part: not before its fitted (commissioning) date; after it, allowed.
             var fitted = DateOnly.Parse(original.Row.GetProperty("fittedOn").GetString()!);
             await RefusedAsync(w.Api.Post($"{Base(original.Equipment, original.Row)}/record-replacement", Replacement(original.Row, BusinessDate.Text(fitted.AddDays(-1))!)),
-                HttpStatusCode.Conflict, "out_of_order_installation");
+                (HttpStatusCode)422, "approval_reason_required");
             await w.Api.Ok(w.Api.Post($"{Base(original.Equipment, original.Row)}/record-replacement", Replacement(original.Row, BusinessDate.Text(fitted.AddDays(1))!)));
 
             // A genuine back-dated correction goes through the Admin correction path (D-479..D-485): after the current date is corrected
@@ -268,11 +270,13 @@ public sealed class WorkbookVoidAndOrderTests
             Assert.Equal(BusinessDate.Text(correctedFitted.AddDays(-60)), amended.GetProperty("fittedOn").GetString());
             await w.Api.Ok(w.Api.Post($"{Base(corrected.Equipment, corrected.Row)}/record-replacement", Replacement(amended, BusinessDate.Text(correctedFitted.AddDays(-30))!)));
 
-            // A job replacement line on a workbook part takes the same rule (shared InstallationEngine path).
+            // A job replacement line on a workbook part takes the same rule (shared InstallationEngine path); a non-Admin completion is
+            // refused and pointed to the register's approval request (D-528).
             var jobLast = DateOnly.Parse(jobPart.Row.GetProperty("replacedOn").GetString()!);
             var job = await w.CreateJobAsync(jobPart.Equipment, title: "U2ab back-dated line (synthetic)");
             var (status, body, _) = await w.CompleteAsync(job, Work.Today, [Work.Line(Pid(jobPart.Row), BusinessDate.Text(jobLast.AddDays(-1))!)]);
             Assert.True(status == HttpStatusCode.Conflict && HttpApi.Code(body) == "out_of_order_installation", $"{(int)status} {body}");
+            Assert.True(body.GetProperty("approvalAvailable").GetBoolean());
             Assert.Equal(State(jobPart.Row), State(await RowAsync(jobPart.Equipment, Pid(jobPart.Row))));
             await w.CompletedAsync(await w.JobAsync(job), Work.Today, Work.Line(Pid(jobPart.Row), BusinessDate.Text(jobLast < today ? jobLast.AddDays(1) : today)!));
 

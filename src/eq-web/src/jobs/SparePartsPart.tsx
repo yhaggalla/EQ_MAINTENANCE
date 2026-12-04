@@ -293,12 +293,15 @@ export function RowPanel({ row, onClose }: { row: SparePartRow; onClose: () => v
     : validLife && (row.expectedLifeMonths == null || life > row.expectedLifeMonths || dateMovedLater));
   const dateError = schedule.date && schedule.date < current.currentItemOn
     ? 'The next replacement date cannot be before the current fitted or replaced date.' : null;
-  // Repair-U2ab F2 (D-515): the server refuses a replacement dated before the latest recorded (or workbook) replacement / fitted date.
-  const replacedError = f.replacedOn && current.currentItemOn && f.replacedOn < current.currentItemOn
-    ? `Not before the latest recorded date (${fmtDate(current.currentItemOn)}).` : null;
-  const reasonRequired = extension || action === 'amend' || action === 'void';
+  // Repair-U2ab F2 (D-515), revised by Repair-U2ac (D-528): a replacement dated before the latest recorded (or workbook) replacement /
+  // fitted date needs a reason and an approval (an Admin, HOD or EQ Section Head saves it directly). Below an app installation recorded
+  // at this part (it has a current installation) the date stays refused for everyone.
+  const earlier = action === 'replacement' && !!f.replacedOn && !!current.currentItemOn && f.replacedOn < current.currentItemOn;
+  const backdated = earlier && !row.currentInstallationId;
+  const replacedError = earlier && !backdated ? `Not before the latest recorded date (${fmtDate(current.currentItemOn)}).` : null;
+  const reasonRequired = extension || action === 'amend' || action === 'void' || backdated;
   const direct = session.roles.includes('eq-maintenance:admin') || session.engineering?.level === 'hod' || (session.engineering?.section === 'EQ' && session.engineering.level === 'sectionHead');
-  const needsApproval = !direct && (extension || action === 'amend');
+  const needsApproval = !direct && (extension || action === 'amend' || backdated);
   const amendment = Object.fromEntries(Object.entries(amend).filter(([key, value]) => value !== current[key as keyof typeof current] && (key !== 'currentItemOn' || value)));
   const base = `/equipment/${row.equipment.id}/positions/${row.position.id}/spare-part`;
   const cmd = useWorkCommand((w, x: { path: string; body: object }) => w.command('POST', `${base}/${x.path}`, x.body), onClose);
@@ -306,7 +309,7 @@ export function RowPanel({ row, onClose }: { row: SparePartRow; onClose: () => v
   const submit = () => {
     const v = row.version;
     if (action === 'original') cmd.mutate({ path: 'record-original', body: { version: v, itemDescription: f.itemDescription || null, brand: f.brand || null, modelOrPartNumber: f.modelOrPartNumber || null, serialNumber: f.serialNumber || null, remarks: f.remarks || null } });
-    else if (action === 'replacement') cmd.mutate({ path: 'record-replacement', body: { version: v, expectedCurrentInstallationId: row.currentInstallationId, replacedOn: f.replacedOn || null, itemDescription: f.itemDescription || null, brand: f.brand || null, modelOrPartNumber: f.modelOrPartNumber || null, serialNumber: f.serialNumber || null, removedItemKnown: row.currentInstallationId ? false : f.removedKnown, removedItemDescription: !row.currentInstallationId && f.removedKnown ? f.removedDescription || null : null, removedItemSerial: null, quantity: Number(f.quantity), uom: row.position.uom, remarks: f.remarks || null } });
+    else if (action === 'replacement') cmd.mutate({ path: 'record-replacement', body: { version: v, expectedCurrentInstallationId: row.currentInstallationId, replacedOn: f.replacedOn || null, itemDescription: f.itemDescription || null, brand: f.brand || null, modelOrPartNumber: f.modelOrPartNumber || null, serialNumber: f.serialNumber || null, removedItemKnown: row.currentInstallationId ? false : f.removedKnown, removedItemDescription: !row.currentInstallationId && f.removedKnown ? f.removedDescription || null : null, removedItemSerial: null, quantity: Number(f.quantity), uom: row.position.uom, remarks: f.remarks || null, ...(backdated ? { reason: f.reason } : {}) } });
     else if (action === 'schedule') cmd.mutate({ path: 'change-next-replacement', body: { version: v, nextReplacementOn: schedule.mode === 'date' ? schedule.date : null, expectedLifeMonths: schedule.mode === 'life' ? life : null, reason: extension ? f.reason : null } });
     else if (action === 'amend') cmd.mutate({ path: 'amend', body: { version: v, ...amendment, reason: f.reason } });
     else if (action === 'remarks') cmd.mutate({ path: 'remarks', body: { version: v, remarks: f.remarks || null } });
@@ -324,7 +327,11 @@ export function RowPanel({ row, onClose }: { row: SparePartRow; onClose: () => v
       <fieldset><legend>Action *</legend><div className="stack">
         {actions.filter((a) => a[2]).map(([v, label]) => <label key={v} className="check"><input type="radio" name="sp-action" checked={action === v} onChange={() => setAction(v)} />{label}</label>)}
       </div></fieldset>
-      {action === 'replacement' ? <Field label="Replaced on" hint="Business date, not in the future, not before the latest recorded replacement or fitted date." error={replacedError}><input type="date" min={current.currentItemOn || undefined} max={rights.today} value={f.replacedOn} onChange={(e) => setF({ ...f, replacedOn: e.target.value })} /></Field> : null}
+      {action === 'replacement' ? <Field label="Replaced on" hint={row.currentInstallationId ? 'Business date, not in the future, not before the latest recorded replacement or fitted date.'
+        : 'Business date, not in the future. A date before the latest recorded date needs a reason and approval.'} error={replacedError}><input type="date" min={row.currentInstallationId ? current.currentItemOn || undefined : undefined} max={rights.today} value={f.replacedOn} onChange={(e) => setF({ ...f, replacedOn: e.target.value })} /></Field> : null}
+      {backdated ? <Notice tone="warn"><p data-testid="backdated-note">Earlier than the latest recorded date ({fmtDate(current.currentItemOn)}). {direct
+        ? 'You save this back-dated replacement directly; the reason is recorded (self-authorised).'
+        : 'This back-dated replacement is sent for approval; the register stays unchanged until it is approved.'}</p></Notice> : null}
       {action === 'replacement' && row.position.kind === 'quantityLot' ? <Field label={`Quantity (${row.position.uom})`}><input inputMode="decimal" value={f.quantity} onChange={(e) => setF({ ...f, quantity: e.target.value })} /></Field> : null}
       {action === 'replacement' && !row.currentInstallationId ? <label className="check"><input type="checkbox" checked={f.removedKnown} onChange={(e) => setF({ ...f, removedKnown: e.target.checked })} />The removed item is known (otherwise it is recorded as Unknown)</label> : null}
       {action === 'replacement' && !row.currentInstallationId && f.removedKnown ? <Field label="Removed item description"><input value={f.removedDescription} onChange={(e) => setF({ ...f, removedDescription: e.target.value })} /></Field> : null}

@@ -354,7 +354,7 @@ public sealed partial class JobWork(EqDbContext db, IClock clock, InstallationEn
     }
 
     // ================================================================ progress (U1-C50, J8)
-    public async Task<CommandOutcome> ProgressAsync(ActorContext actor, Guid id, JobProgress body, CancellationToken ct)
+    public async Task<CommandOutcome> ProgressAsync(ActorContext actor, Guid id, JobProgress body, CancellationToken ct, bool admin = false)
     {
         var job = await LoadAsync(id, ct);
         await CheckVersionAsync(job, body.Version, ct);
@@ -368,7 +368,7 @@ public sealed partial class JobWork(EqDbContext db, IClock clock, InstallationEn
         errors.ThrowIfAny();
         if (job.ProgressUpdatedOn is { } last && date < last) throw EqProblemException.Validation("workDate", $"The work date cannot be before the latest progress ({BusinessDate.Text(last)}).");
         if (job.ReopenCount > 0 && job.CompletedOn is { } prior && date < prior) throw EqProblemException.Validation("workDate", $"The work date cannot be before the previous completion ({BusinessDate.Text(prior)}).");
-        if (percent == 100) return await CompleteCoreAsync(actor, job, date, note, body.Lines ?? [], ct);
+        if (percent == 100) return await CompleteCoreAsync(actor, job, date, note, body.Lines ?? [], ct, admin);
         if (body.Lines is { Count: > 0 }) throw EqProblemException.Validation("lines", "Replacement lines are recorded at 100% (completion).");
         var now = clock.UtcNow;
         var previous = job.ProgressPercent;

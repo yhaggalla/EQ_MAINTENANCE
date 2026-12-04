@@ -1,0 +1,39 @@
+Repair-U2ac checks (4 December 2026, Claude subagent eq-build-opus-high, task LocalDB EqU2acU1 (created and deleted), outputs tmp/u2ac/)
+
+== dotnet build Cict.EqMaintenance.sln --artifacts-path tmp/u2ac/artifacts
+    0 Warning(s)
+    0 Error(s)
+
+== new tests RepairU2ac/BackdatedReplacementTests (xUnit -method "*Backdated_*"), EQ_REQUIRE_SQL=1
+   Total: 3, Errors: 0, Failed: 0, Skipped: 0, Time: 155.9s
+
+== dotnet test --solution full, EQ_REQUIRE_SQL=1 (incl. RepairU2ac, RepairU2ab, RepairU2y, RepairU2z with EF no pending model changes)
+  total: 476
+  failed: 0
+  succeeded: 475
+  skipped: 1
+  duration: 13m 23s 363ms
+exit=0
+
+== web vitest (serial, --no-file-parallelism)
+ Test Files  24 passed (24)
+      Tests  283 passed (283)
+exit=0
+
+== web typecheck (tsc --noEmit)  exit=0
+== web lint (eslint .)           exit=0
+== web build (vite build --outDir tmp/u2ac/web-dist)  exit=0
+
+== API probe tools/repair-u2ac/probe.mjs (seed-demo 82 s, ports 5395/5396) -> probe.json
+request: no reason 422 approval_reason_required (latestRecordedOn 2025-03-19); with reason 202 pending; row unchanged; pending badge true;
+         second request 409 approval_already_pending; own approve 403 approval_own_request; Admin approve 200 -> replacedOn 2024-02-13, life prediction 2029-01-31
+reject:  202 -> reject 200 -> row unchanged
+direct:  Admin without reason 422 (latestRecordedOn 2020-10-27); with reason 200 replacedOn 2020-01-01; approval row selfAuthorised
+sameDate: EQ Team on the latest date 200 immediate
+cleanup dropped true, storage removed true
+
+== coverage fresh (tools/repair-u2z/workbook-coverage.mjs fresh)
+fresh: 0 problem(s); every crane complete
+history QC 5302/5302 RTG 8781/8781, missing 0; repeat {"qc":"unchanged","rtg":"unchanged"}; voidRestore QC05 / RTG05 true
+cleanup {"dropped":true,"storageRemoved":true}
+exit=0

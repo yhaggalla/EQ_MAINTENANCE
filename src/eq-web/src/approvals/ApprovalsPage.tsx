@@ -62,14 +62,18 @@ export function ApprovalsPage() {
   </section>;
 }
 
+// Spare-part requests compared field by field (Repair-U2ac, D-528: back-dated register replacements too).
+const spareOperations = ['sparepart.changeNextReplacement', 'sparepart.amend', 'sparepart.recordReplacement', 'sparepart.add'];
+
 function ApprovalCard({ item, children }: { item: ApprovalItem; children: React.ReactNode }) {
+  const spare = spareOperations.includes(item.operation);
   return <article className="approval-card">
     <h3>{item.label}</h3>
     <p className="muted small">{item.section}{' \u00b7 '}{item.requester}{' \u00b7 '}{fmtInstant(item.requestedUtc)} <span className="tag">{stateLabels[item.state]}</span></p>
     <p><strong>Reason:</strong> {item.reason}</p>
     {item.decidedUtc ? <p className="muted small">{stateLabels[item.state]} by {item.decidedBy}{' \u00b7 '}{fmtInstant(item.decidedUtc)}{item.decisionReason ? ` \u00b7 ${item.decisionReason}` : ''}</p> : null}
-    <details open={item.operation === 'sparepart.changeNextReplacement' || item.operation === 'sparepart.amend' ? true : undefined}><summary>Compare current and requested values</summary>
-      {item.operation === 'sparepart.changeNextReplacement' || item.operation === 'sparepart.amend' ? <SpareChanges item={item} /> :
+    <details open={spare ? true : undefined}><summary>Compare current and requested values</summary>
+      {spare ? <SpareChanges item={item} /> :
       <div className="approval-values"><div><h4>At request time</h4><Values value={item.oldValue} /></div><div><h4>Requested</h4><Values value={item.requestedValue} /></div></div>
       }
     </details>
@@ -77,7 +81,7 @@ function ApprovalCard({ item, children }: { item: ApprovalItem; children: React.
   </article>;
 }
 
-const spareLabels = { nextReplacementOn: 'Next replacement date', expectedLifeMonths: 'Expected life', currentItemOn: 'Replaced / fitted date',
+const spareLabels = { replacedOn: 'Replaced on (latest recorded → requested)', nextReplacementOn: 'Next replacement date', expectedLifeMonths: 'Expected life', currentItemOn: 'Replaced / fitted date',
   itemDescription: 'Item description', brand: 'Brand', modelOrPartNumber: 'Model / part number', serialNumber: 'Serial number' };
 
 function SpareChanges({ item }: { item: ApprovalItem }) {
@@ -86,7 +90,7 @@ function SpareChanges({ item }: { item: ApprovalItem }) {
   const requested = values(item.requestedValue);
   const display = (key: string, value: unknown) => value == null || value === '' ? 'Not recorded'
     : key === 'expectedLifeMonths' ? `${String(value)} months`
-      : key === 'nextReplacementOn' || key === 'currentItemOn' ? fmtDate(String(value)) : String(value);
+      : key === 'nextReplacementOn' || key === 'currentItemOn' || key === 'replacedOn' ? fmtDate(String(value)) : String(value);
   return <dl>{Object.entries(spareLabels).filter(([key]) => requested[key] != null).map(([key, label]) =>
     <div key={key}><dt>{label}</dt><dd>{display(key, old[key])} → <strong>{display(key, requested[key])}</strong></dd></div>)}</dl>;
 }

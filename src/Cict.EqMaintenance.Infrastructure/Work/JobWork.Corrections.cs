@@ -141,7 +141,7 @@ public sealed partial class JobWork
         {
             var committed = lines.Where(l => l.State == LineStates.Committed).ToList();
             var parsed = await ValidateLinesAsync(job, adds, newCompletedOn ?? Today, committed, "addLines", ct);
-            var added = await CommitLinesAsync(actor, job, parsed, now, correction.Id, ct);
+            var added = await CommitLinesAsync(actor, job, parsed, now, correction.Id, ct, allowBackdated: true, reason);
             foreach (var (line, ev) in added)
                 items.Add(new { entity = "ReplacementLine", id = line.Id, action = "add", before = (object?)null, after = LineSnapshot(line) });
             lines.AddRange(added.Select(a => a.Line));

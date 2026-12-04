@@ -116,27 +116,66 @@ it('explains and blocks a fixed date before the fitted date', () => {
   expect(save().disabled).toBe(false);
 });
 
-it('limits the replacement date to the latest recorded date (Repair-U2ab F2, D-515)', () => {
+it('sends an earlier replacement date for approval with a reason (Repair-U2ac, D-528, revises D-515)', async () => {
   const command = openRow('member');
   expect(screen.getByRole('radio', { name: 'Record replacement' })).toHaveProperty('checked', true);
   const input = screen.getByLabelText(/^Replaced on/);
-  expect(input.getAttribute('min')).toBe('2026-04-30');
+  expect(input.getAttribute('min')).toBeNull();
   expect(input.getAttribute('max')).toBe('2026-12-03');
+  enter('Item description', 'Bearing found in the 2026 work order');
+  enter(/^Replaced on/, '2026-04-29');
+  expect(screen.queryByText(/Not before the latest recorded date/)).toBeNull();
+  expect(screen.getByTestId('backdated-note').textContent).toBe('Earlier than the latest recorded date (30 Apr 2026). This back-dated replacement is sent for approval; the register stays unchanged until it is approved.');
+  expect(input.getAttribute('aria-invalid')).not.toBe('true');
+  const button = save('Send for approval');
+  expect(button.disabled).toBe(true);
+  enter(/^Reason \(required\)/, 'Work order 2026-118');
+  expect(button.disabled).toBe(false);
+  fireEvent.click(button);
+  await waitFor(() => expect(command).toHaveBeenCalledExactlyOnceWith('POST', '/equipment/eq1/positions/p1/spare-part/record-replacement', expect.objectContaining({
+    version: 'v1', replacedOn: '2026-04-29', itemDescription: 'Bearing found in the 2026 work order', reason: 'Work order 2026-118',
+  })));
+  cleanup();
+  // On or after the latest recorded date: immediate, no reason, no reason in the body.
+  const sameDay = openRow('member');
+  enter('Item description', 'Bearing');
+  enter(/^Replaced on/, '2026-04-30');
+  expect(screen.queryByTestId('backdated-note')).toBeNull();
+  expect(screen.queryByLabelText(/^Reason \(required\)/)).toBeNull();
+  fireEvent.click(save());
+  await waitFor(() => expect(sameDay).toHaveBeenCalledOnce());
+  expect(Object.keys((sameDay.mock.calls[0] as unknown as [string, string, object])[2])).not.toContain('reason');
+});
+
+it.each(['admin', 'sectionHead'] as const)('lets %s save an earlier replacement date directly with a reason', (role) => {
+  openRow(role);
+  enter('Item description', 'Bearing');
+  enter(/^Replaced on/, '2026-04-29');
+  expect(screen.getByTestId('backdated-note').textContent).toContain('You save this back-dated replacement directly; the reason is recorded (self-authorised).');
+  const button = save('Save condition');
+  expect(button.disabled).toBe(true);
+  enter(/^Reason \(required\)/, 'Record found');
+  expect(button.disabled).toBe(false);
+});
+
+it('keeps the date floor of a part with an app installation for everyone', () => {
+  const command = openRow('admin', { ...row, currentInstallationId: 'i1', lastSource: 'registerReplacement' });
+  const input = screen.getByLabelText(/^Replaced on/);
+  expect(input.getAttribute('min')).toBe('2026-04-30');
   enter(/^Replaced on/, '2026-04-29');
   expect(screen.getByText('Not before the latest recorded date (30 Apr 2026).')).toBeTruthy();
   expect(input.getAttribute('aria-invalid')).toBe('true');
+  expect(screen.queryByTestId('backdated-note')).toBeNull();
   fireEvent.click(save());
   expect(command).not.toHaveBeenCalled();
   enter(/^Replaced on/, '2026-04-30');
   expect(screen.queryByText(/Not before the latest recorded date/)).toBeNull();
   cleanup();
-  // A workbook Original: the fitted (commissioning) date is the floor; a part without any date has none.
-  openRow('member', { ...row, condition: 'original', replacedOn: null, fittedOn: '2013-02-01' });
-  expect(screen.getByLabelText(/^Replaced on/).getAttribute('min')).toBe('2013-02-01');
-  cleanup();
+  // A part without any date has no floor.
   openRow('member', { ...row, condition: null, replacedOn: null, fittedOn: null });
   choose('Record replacement');
-  expect(screen.getByLabelText(/^Replaced on/).getAttribute('min')).toBeNull();
+  enter(/^Replaced on/, '2000-01-01');
+  expect(screen.queryByTestId('backdated-note')).toBeNull();
 });
 
 it('shows current and requested dates, life and amended fields in the approvals inbox', async () => {
@@ -148,16 +187,20 @@ it('shows current and requested dates, life and amended fields in the approvals 
     { ...base, id: '1', operation: 'sparepart.changeNextReplacement', label: 'Extend fixed date', oldValue: { nextReplacementOn: '2026-10-30' }, requestedValue: { nextReplacementOn: '2026-12-03' } },
     { ...base, id: '2', operation: 'sparepart.changeNextReplacement', label: 'Extend life', oldValue: { expectedLifeMonths: 12 }, requestedValue: { expectedLifeMonths: 18 } },
     { ...base, id: '3', operation: 'sparepart.amend', label: 'Amend current data', oldValue: { brand: 'Old brand', serialNumber: 'S-1', modelOrPartNumber: 'B-1' }, requestedValue: { brand: 'New brand', serialNumber: '', reason: 'Verified', version: 'v1' } },
+    { ...base, id: '4', operation: 'sparepart.recordReplacement', label: 'Back-dated replacement: QC01 · Bearing', oldValue: { replacedOn: '2026-04-30', condition: 'replaced', brand: 'Old brand', itemDescription: 'Bearing' },
+      requestedValue: { replacedOn: '2026-03-01', itemDescription: 'New bearing', brand: 'New brand', modelOrPartNumber: null, serialNumber: null, remarks: null } },
   ];
   const get = vi.fn(async () => ({ count: pending.length, pending, mine: [] }));
   const ds: EqDataSource = { getSession: async () => session('sectionHead'), work: { get } as unknown as AdminClient };
   render(<DataSourceContext.Provider value={ds}><QueryClientProvider client={createEqQueryClient()}>
     <ApprovalsPage />
   </QueryClientProvider></DataSourceContext.Provider>);
-  const [date, life, amend] = await screen.findAllByRole('article');
+  const [date, life, amend, backdated] = await screen.findAllByRole('article');
   const values = (card: HTMLElement) => within(card).getAllByRole('definition').map(value => value.textContent);
   expect(date!.querySelector('details')?.open).toBe(true);
   expect(values(date!)).toEqual(['30 Oct 2026 → 03 Dec 2026']);
   expect(values(life!)).toEqual(['12 months → 18 months']);
   expect(values(amend!)).toEqual(['Old brand → New brand', 'S-1 → Not recorded']);
+  expect(backdated!.querySelector('details')?.open).toBe(true);
+  expect(values(backdated!)).toEqual(['30 Apr 2026 → 01 Mar 2026', 'Bearing → New bearing', 'Old brand → New brand']);
 });

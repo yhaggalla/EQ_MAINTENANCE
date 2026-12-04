@@ -494,21 +494,22 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     }
 
     /// <summary>Records a physical change through the register (baseline Original or a register replacement) with its history row first (I5).</summary>
-    private async Task RecordAsync(PartPosition p, SparePartCondition row, PhysicalChange change, string eventKind, string source, string? remarks, ActorContext actor, DateTime now, CancellationToken ct)
+    private async Task RecordAsync(PartPosition p, SparePartCondition row, PhysicalChange change, string eventKind, string source, string? remarks, ActorContext actor, DateTime now, CancellationToken ct,
+        bool allowBackdated = false, string? reason = null)
     {
         var before = InstallationEngine.Snapshot(row, await LifeAsync(p, ct));
         var h = new SparePartConditionHistory { Id = Guid.CreateVersion7(), PartPositionId = p.Id, EquipmentId = p.EquipmentId, Revision = row.Revision + 1, Source = source, ActorProfileId = actor.By(), OccurredUtc = now };
         db.SparePartConditionHistory.Add(h);
         await db.SaveChangesAsync(ct);
-        var (ev, _) = await engine.ApplyAsync(change, eventKind, null, h.Id, actor, now, "body", ct);
+        var (ev, _) = await engine.ApplyAsync(change, eventKind, null, h.Id, actor, now, "body", ct, allowBackdated, reason);
         await engine.DeriveAsync(row, p, ct);
         if (remarks is not null) row.Remarks = remarks;
-        await engine.AppendHistoryAsync(row, p, source, before, actor, now, null, null, ev.Id, null, null, ct, h);
+        await engine.AppendHistoryAsync(row, p, source, before, actor, now, null, null, ev.Id, null, reason, ct, h);
         row.LastJobId = null; row.LastReplacementLineId = null;
     }
 
     /// <summary>EQ Team/Admin add a not-yet-designated active position with its type, optional life and first condition (U1-C21).</summary>
-    public async Task<CommandOutcome> AddAsync(ActorContext actor, Guid equipmentId, AddSparePart body, CancellationToken ct)
+    public async Task<CommandOutcome> AddAsync(ActorContext actor, Guid equipmentId, AddSparePart body, CancellationToken ct, bool allowBackdated = false)
     {
         if (body.SubAssemblyId is { } groupId) return await AddComponentAsync(actor, equipmentId, groupId, body, ct);
         var positionId = body.PositionId ?? throw EqProblemException.Validation("positionId", "Choose the position.");
@@ -558,7 +559,7 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
             var kind = body.Condition == "original" ? EventKinds.Baseline : EventKinds.ConditionReplacement;
             var qty = RegisterQuantity(p);
             var change = new PhysicalChange(p, InstallationEngine.Full, newest?.Id, null, false, null, null, item!.Item, item.Brand, item.Model, item.Serial, qty, p.Uom, replaced);
-            await RecordAsync(p, row, change, kind, "registerAdd", item.Remarks, actor, now, ct);
+            await RecordAsync(p, row, change, kind, "registerAdd", item.Remarks, actor, now, ct, allowBackdated, OptionalReason(body.Reason));
         }
         AuditLog.Add(db, actor, now, "sparepart.add", "PartPosition", p.Id.ToString(), p.EquipmentId, after: new { sparePartType = type.Code, p.ExpectedLifeMonthsOverride, body.Condition });
         return await Done(p.Id, ct, 201);
@@ -645,7 +646,8 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     }
 
     /// <summary>Record replacement without a special job (work already performed, B-07): a conditionReplacement event (I5).</summary>
-    public async Task<CommandOutcome> RecordReplacementAsync(ActorContext actor, Guid equipmentId, Guid positionId, RecordReplacement body, CancellationToken ct)
+    public async Task<CommandOutcome> RecordReplacementAsync(ActorContext actor, Guid equipmentId, Guid positionId, RecordReplacement body, CancellationToken ct,
+        bool allowBackdated = false)
     {
         var (p, _) = await PositionAsync(equipmentId, positionId, true, ct);
         var now = clock.UtcNow;
@@ -660,8 +662,37 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         var rs = WorkText.Clean(body.RemovedItemSerial, 100, "removedItemSerial", fe);
         fe.ThrowIfAny();
         var change = new PhysicalChange(p, InstallationEngine.Full, body.ExpectedCurrentInstallationId, null, body.RemovedItemKnown ?? false, rd, rs, item.Item, item.Brand, item.Model, item.Serial, qty, uom, date);
-        await RecordAsync(p, row, change, EventKinds.ConditionReplacement, "registerReplacement", item.Remarks, actor, now, ct);
+        await RecordAsync(p, row, change, EventKinds.ConditionReplacement, "registerReplacement", item.Remarks, actor, now, ct, allowBackdated, OptionalReason(body.Reason));
         return await Done(p.Id, ct);
+    }
+
+    private static string? OptionalReason(string? reason) => string.IsNullOrWhiteSpace(reason) ? null : WorkText.Reason(reason);
+
+    /// <summary>A register replacement dated before the part's latest recorded date that an approval can accept (Repair-U2ac, D-528).</summary>
+    public sealed record BackdatedReplacement(string Version, DateOnly LatestRecordedOn, DateOnly ReplacedOn, string Label, object Current);
+
+    /// <summary>
+    /// Repair-U2ac (D-528, revises D-515): whether a Record replacement / Add with Replaced at this position is dated before the D-515
+    /// floor of a part without app installation events (the workbook's latest date or the corrected date). Such a date is accepted only
+    /// through an approval (an Admin, HOD or EQ Section Head records it directly with a reason). Null when the date is on or after the
+    /// floor, when the part has app installation events (the event order rule stays absolute) or when the request is invalid (the
+    /// command itself then answers). The version covers the part, its register row and the floor.
+    /// </summary>
+    public async Task<BackdatedReplacement?> InspectBackdatedAsync(Guid equipmentId, Guid positionId, string? replacedOn, CancellationToken ct)
+    {
+        if (!DateOnly.TryParseExact(replacedOn, "yyyy-MM-dd", out var date)) return null;
+        var part = await db.PartPositions.AsNoTracking().SingleOrDefaultAsync(p => p.Id == positionId && p.EquipmentId == equipmentId, ct);
+        if (part is null) return null;
+        var floor = await engine.FloorAsync(part, ct);
+        if (!floor.Approvable || floor.On is not { } latest || date >= latest) return null;
+        var row = await db.SparePartConditions.AsNoTracking().SingleOrDefaultAsync(r => r.PartPositionId == positionId, ct);
+        var code = await db.Equipment.AsNoTracking().Where(e => e.Id == equipmentId).Select(e => e.Code).SingleAsync(ct);
+        var version = $"{Versions.Token(part.RowVersion)}:{(row is null ? "none" : Versions.Token(row.RowVersion))}:{BusinessDate.Text(latest)}";
+        return new(version, latest, date, $"{code} · {part.DisplayName}", new
+        {
+            replacedOn = BusinessDate.Text(latest), condition = row?.Condition, itemDescription = row?.ItemDescription, brand = row?.Brand,
+            modelOrPartNumber = row?.ModelOrPartNumber, serialNumber = row?.SerialNumber,
+        });
     }
 
     public sealed record ReplacementScheduleChange(bool Extension, string Version, DateOnly? CurrentDate, decimal? CurrentLife, string Label);

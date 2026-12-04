@@ -1,0 +1,189 @@
+{
+  "seedDemoSeconds": 82,
+  "request": {
+    "part": "QC03 Trolley sheave 3",
+    "before": {
+      "condition": "replaced",
+      "replacedOn": "2025-03-19",
+      "fittedOn": "2025-03-19",
+      "brand": "ZPMC",
+      "itemDescription": null,
+      "nextPredictedReplacement": "2030-03-07",
+      "predictionSource": "workbook",
+      "flag": null,
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null
+    },
+    "noReason": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2025-03-19",
+      "state": null
+    },
+    "queued": {
+      "status": 202,
+      "code": null,
+      "latestRecordedOn": null,
+      "state": "pending",
+      "approvalId": "01a24136-a1a7-78e2-a8e6-d3e9ff8fe2b6",
+      "targetKey": "position:01a24135-8b2e-7904-b7f0-dbc7ecb84e4e"
+    },
+    "rowUnchanged": true,
+    "pendingBadge": true,
+    "secondRequest": {
+      "status": 409,
+      "code": "approval_already_pending",
+      "latestRecordedOn": null,
+      "state": null
+    },
+    "ownApprove": {
+      "status": 403,
+      "code": "approval_own_request",
+      "latestRecordedOn": null,
+      "state": null
+    },
+    "inbox": {
+      "operation": "sparepart.recordReplacement",
+      "label": "Back-dated replacement: QC03 · Trolley sheave 3 (2024-02-13, latest recorded 2025-03-19)",
+      "oldValue": {
+        "replacedOn": "2025-03-19",
+        "condition": "replaced",
+        "itemDescription": null,
+        "brand": "ZPMC",
+        "modelOrPartNumber": null,
+        "serialNumber": null
+      },
+      "requestedValue": {
+        "replacedOn": "2024-02-13",
+        "itemDescription": "Probe back-dated item",
+        "brand": "Probe brand",
+        "modelOrPartNumber": null,
+        "serialNumber": null,
+        "remarks": null
+      }
+    },
+    "approve": {
+      "status": 200,
+      "code": null,
+      "latestRecordedOn": null,
+      "state": "approved"
+    },
+    "after": {
+      "condition": "replaced",
+      "replacedOn": "2024-02-13",
+      "fittedOn": "2024-02-13",
+      "brand": "Probe brand",
+      "itemDescription": "Probe back-dated item",
+      "nextPredictedReplacement": "2029-01-31",
+      "predictionSource": "life",
+      "flag": null,
+      "lastSource": "registerReplacement",
+      "currentInstallationId": "01a24136-a428-7ff4-8b8c-192594fa497f"
+    },
+    "historyTop": [
+      {
+        "source": "qcWorkbook",
+        "reason": "QC03!H7 / Trolley Sheaves!G16",
+        "actor": "Demo records"
+      },
+      {
+        "source": "registerReplacement",
+        "reason": "Probe: 2024 work order found",
+        "actor": "eq"
+      }
+    ]
+  },
+  "reject": {
+    "part": "QC03 Trolley sheave 4",
+    "before": {
+      "condition": "replaced",
+      "replacedOn": "2024-03-13",
+      "fittedOn": "2024-03-13",
+      "brand": "ZPMC",
+      "itemDescription": null,
+      "nextPredictedReplacement": "2029-03-01",
+      "predictionSource": "workbook",
+      "flag": null,
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null
+    },
+    "queued": {
+      "status": 202,
+      "code": null,
+      "latestRecordedOn": null,
+      "state": "pending",
+      "replacedOn": "2024-02-12"
+    },
+    "reject": {
+      "status": 200,
+      "code": null,
+      "latestRecordedOn": null,
+      "state": "rejected"
+    },
+    "rowUnchanged": true
+  },
+  "direct": {
+    "part": "QC05 Trolley sheave 3",
+    "before": {
+      "condition": "replaced",
+      "replacedOn": "2020-10-27",
+      "fittedOn": "2020-10-27",
+      "brand": "ZPMC",
+      "itemDescription": null,
+      "nextPredictedReplacement": "2025-10-15",
+      "predictionSource": "workbook",
+      "flag": "overdue",
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null
+    },
+    "noReason": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2020-10-27",
+      "state": null
+    },
+    "saved": {
+      "status": 200,
+      "after": {
+        "condition": "replaced",
+        "replacedOn": "2020-01-01",
+        "fittedOn": "2020-01-01",
+        "brand": "Probe brand",
+        "itemDescription": "Probe back-dated item",
+        "nextPredictedReplacement": "2024-12-19",
+        "predictionSource": "life",
+        "flag": "overdue",
+        "lastSource": "registerReplacement",
+        "currentInstallationId": "01a24136-af17-7321-afeb-819ccfd78935"
+      }
+    },
+    "selfAuthorised": [
+      {
+        "state": "selfAuthorised",
+        "operation": "sparepart.recordReplacement",
+        "reason": "Probe: Admin record found"
+      }
+    ]
+  },
+  "sameDate": {
+    "part": "QC06 Trolley sheave 2",
+    "replacedOn": "2023-08-11",
+    "status": 200,
+    "after": {
+      "condition": "replaced",
+      "replacedOn": "2023-08-11",
+      "fittedOn": "2023-08-11",
+      "brand": "Probe brand",
+      "itemDescription": "Probe back-dated item",
+      "nextPredictedReplacement": "2028-07-29",
+      "predictionSource": "life",
+      "flag": null,
+      "lastSource": "registerReplacement",
+      "currentInstallationId": "01a24136-b474-736a-a80c-270fb990b76d"
+    }
+  },
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

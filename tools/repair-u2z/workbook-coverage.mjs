@@ -34,7 +34,7 @@
 // The upgraded run also has an EQ Team user raise a pending next-replacement request on one QC and one RTG workbook part predicted from
 // Commissioned on (original, no fitted / corrected / manual date; no date yet while Commissioned on is not set), confirms both imports through the Admin API (the confirm must equal its preview; the cranes' commissioning waits),
 // approves the requests (none may be stale) and lets seed-demo apply what waited; after it every QC / RTG carries its rule date.
-// Task LocalDB EqU2y3* is accepted too.
+// Task LocalDB EqU2y3* is accepted too, and EqU2ac* (Repair-U2ac).
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -46,7 +46,7 @@ import { seedLegacyBeforeMigrate } from '../repair-u2f/legacy-fixtures.mjs';
 const scenario = process.argv[2] ?? 'fresh';
 const out = path.resolve(process.argv[3] ?? path.join(root, 'tmp', 'u2z', 'coverage'));
 assert(['fresh', 'upgraded', 'drift'].includes(scenario), 'Scenario: fresh, upgraded or drift.');
-assert(/^EqU2(?:z|y2|y3|ab)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? '') && process.env.EQ_ARTIFACTS, 'Use a task-owned EqU2z* / EqU2y2* / EqU2y3* / EqU2ab* LocalDB instance and isolated build outputs.');
+assert(/^EqU2(?:z|y2|y3|ab|ac)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? '') && process.env.EQ_ARTIFACTS, 'Use a task-owned EqU2z* / EqU2y2* / EqU2y3* / EqU2ab* / EqU2ac* LocalDB instance and isolated build outputs.');
 fs.mkdirSync(out, { recursive: true });
 
 const reader = `
@@ -66,7 +66,7 @@ print(json.dumps(rows))
 const historyReader = `
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-if ($env:EQ_COVERAGE_INSTANCE -notmatch '^EqU2(?:z|y2|y3|ab)[\\w.-]+$' -or $env:EQ_COVERAGE_DB -notmatch '^EqMaintenanceDisposable_P11U2[zy]\\w*_[0-9]+$') { throw 'Not the task database' }
+if ($env:EQ_COVERAGE_INSTANCE -notmatch '^EqU2(?:z|y2|y3|ab|ac)[\\w.-]+$' -or $env:EQ_COVERAGE_DB -notmatch '^EqMaintenanceDisposable_P11U2[zy]\\w*_[0-9]+$') { throw 'Not the task database' }
 $connection = [System.Data.SqlClient.SqlConnection]::new("Server=(localdb)\\$env:EQ_COVERAGE_INSTANCE;Database=$env:EQ_COVERAGE_DB;Integrated Security=true;TrustServerCertificate=true")
 try {
   $connection.Open()

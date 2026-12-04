@@ -39,6 +39,21 @@ internal sealed class ApprovalCommands(EqDbContext db, ApprovalWork approvals, J
             apply = token => spares.AmendAsync(actor, equipmentId!.Value, target!.Value, amend with { Reason = reason }, token);
         if (suppliedReason is not null && body is ChangeNextReplacement schedule)
             apply = token => spares.ChangeScheduleAsync(actor, equipmentId!.Value, target!.Value, schedule with { Reason = reason }, token);
+        // Repair-U2ac (D-528): a back-dated register replacement needs a reason; it is recorded directly by an approver (self-authorised)
+        // or queued for approval, and applied as if recorded on its date.
+        if (operation is "sparepart.recordReplacement" or "sparepart.add")
+        {
+            if (string.IsNullOrWhiteSpace(reason))
+                throw new EqProblemException(422, "approval_reason_required",
+                    "This date is before the latest recorded date of this part. Enter a reason: the back-dated replacement waits for approval (an Admin, HOD or EQ Section Head records it directly).")
+                {
+                    Extensions = new Dictionary<string, object?> { ["latestRecordedOn"] = ((JsonElement)change.OldValue!).GetProperty("replacedOn").GetString(), ["field"] = "reason" },
+                };
+            if (body is RecordReplacement replacement)
+                apply = token => spares.RecordReplacementAsync(actor, equipmentId!.Value, target!.Value, replacement with { Reason = reason }, token, allowBackdated: true);
+            if (body is AddSparePart add)
+                apply = token => spares.AddAsync(actor, equipmentId!.Value, add with { Reason = reason }, token, allowBackdated: true);
+        }
         return await approvals.GateAsync(actor, change, requested, reason, apply, ct,
             body is CreateJob create ? ct => jobs.ValidateCreateAsync(create, ct) : null);
     }
@@ -56,7 +71,8 @@ internal sealed class ApprovalCommands(EqDbContext db, ApprovalWork approvals, J
             "fac.job.deactivate" => Has(EqFeatures.FacMasterListManage),
             "fac.undo" => Has(EqFeatures.FacWork),
             "fac.photo.remove" => Has(EqFeatures.FacWork) || Has(EqFeatures.FacWorkAdmin),
-            "job.create" or "job.edit" or "job.cancel" or "status.change" or "sparepart.amend" or "sparepart.changeNextReplacement" => Has(EqFeatures.EqWork),
+            "job.create" or "job.edit" or "job.cancel" or "status.change" or "sparepart.amend" or "sparepart.changeNextReplacement"
+                or "sparepart.recordReplacement" or "sparepart.add" => Has(EqFeatures.EqWork),
             _ => false,
         };
         if (!requester.IsActive || !stillAllowed)
@@ -99,6 +115,16 @@ internal sealed class ApprovalCommands(EqDbContext db, ApprovalWork approvals, J
                     var schedule = Read<ChangeNextReplacement>();
                     await CheckAsync(schedule);
                     await spares.ChangeScheduleAsync(requesterActor, equipment, target, schedule with { Reason = request.Reason }, ct);
+                    break;
+                case "sparepart.recordReplacement":
+                    var replacement = Read<RecordReplacement>();
+                    await CheckAsync(replacement);
+                    await spares.RecordReplacementAsync(requesterActor, equipment, target, replacement with { Reason = request.Reason }, ct, allowBackdated: true);
+                    break;
+                case "sparepart.add":
+                    var add = Read<AddSparePart>();
+                    await CheckAsync(add);
+                    await spares.AddAsync(requesterActor, equipment, add with { Reason = request.Reason }, ct, allowBackdated: true);
                     break;
                 case "parameter.record":
                     var record = Read<RecordTechnicalValue>();
@@ -211,6 +237,12 @@ internal sealed class ApprovalCommands(EqDbContext db, ApprovalWork approvals, J
                 return next.Extension ? Eq($"position:{id}", next.Version, $"Extend next replacement: {next.Label}",
                     schedule.ExpectedLifeMonths is null ? new { nextReplacementOn = BusinessDate.Text(next.CurrentDate) } : (object)new { expectedLifeMonths = next.CurrentLife }) : null;
 
+            // Repair-U2ac (D-528): Record replacement / Add with Replaced dated before the D-515 floor of a part without app installations.
+            case "sparepart.recordReplacement" when body is RecordReplacement replacement:
+                return await BackdatedAsync(id, replacement.ReplacedOn);
+            case "sparepart.add" when body is AddSparePart { PositionId: { } addPosition, Condition: "replaced" } add:
+                return await BackdatedAsync(addPosition, add.ReplacedOn);
+
             case "sparepart.amend":
             case "sparepart.voidLatest":
             case "sparepart.designation":
@@ -290,6 +322,16 @@ internal sealed class ApprovalCommands(EqDbContext db, ApprovalWork approvals, J
                     ? Fac(id, Versions.Token(open.RowVersion), "Extend FAC job due date", new { open.DueOn }) : null;
 
             default: return null;
+        }
+
+        async Task<ApprovalChange?> BackdatedAsync(Guid positionId, string? replacedOn)
+        {
+            if (equipmentId is not { } asset) return null;
+            await spares.LockAsync(positionId, ct);
+            var back = await spares.InspectBackdatedAsync(asset, positionId, replacedOn, ct);
+            return back is null ? null : new ApprovalChange(EngineeringHierarchy.Eq, operation, $"position:{positionId}", positionId, asset, back.Version,
+                $"Back-dated replacement: {back.Label} ({BusinessDate.Text(back.ReplacedOn)}, latest recorded {BusinessDate.Text(back.LatestRecordedOn)})",
+                JsonSerializer.SerializeToElement(back.Current, Json.Web));
         }
 
         async Task<int?> DefaultLifeAsync(Guid? typeId) => await db.SparePartTypes.AsNoTracking().Where(item => item.Id == typeId)

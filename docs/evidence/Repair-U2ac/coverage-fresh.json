@@ -1,0 +1,837 @@
+{
+  "scenario": "fresh",
+  "runs": [
+    {
+      "label": "fresh",
+      "counts": {
+        "QC01": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC02": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC03": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC04": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC05": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC06": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC07": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC08": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC09": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC10": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC11": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC12": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC13": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC14": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "RTG01": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG02": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG03": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG04": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG05": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG06": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG07": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG08": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG09": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG10": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG11": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG12": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG13": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG14": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG15": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG16": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG17": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG18": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG19": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG20": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG21": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG22": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG23": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG24": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG25": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG26": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG27": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG28": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG29": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG30": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG31": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG32": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG33": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG34": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG35": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG36": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG37": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG38": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG39": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG40": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG41": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG42": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG43": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG44": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG45": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG46": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        }
+      },
+      "problems": 0
+    }
+  ],
+  "seedDemo": "applied",
+  "impactAfter": {
+    "date": "2026-12-04",
+    "within": "2027-03-04",
+    "commissionedOn": {
+      "QC01": "2013-02-01",
+      "QC02": "2013-02-01",
+      "QC03": "2013-02-01",
+      "QC04": "2013-02-01",
+      "QC05": "2013-02-01",
+      "QC06": "2013-02-01",
+      "QC07": "2013-02-01",
+      "QC08": "2013-02-01",
+      "QC09": "2013-02-01",
+      "QC10": "2013-02-01",
+      "QC11": "2013-02-01",
+      "QC12": "2013-02-01",
+      "QC13": "2019-02-01",
+      "QC14": "2019-02-01",
+      "RTG01": "2013-02-01",
+      "RTG02": "2013-02-01",
+      "RTG03": "2013-02-01",
+      "RTG04": "2013-02-01",
+      "RTG05": "2013-02-01",
+      "RTG06": "2013-02-01",
+      "RTG07": "2013-02-01",
+      "RTG08": "2013-02-01",
+      "RTG09": "2013-02-01",
+      "RTG10": "2013-02-01",
+      "RTG11": "2013-02-01",
+      "RTG12": "2013-02-01",
+      "RTG13": "2013-02-01",
+      "RTG14": "2013-02-01",
+      "RTG15": "2013-02-01",
+      "RTG16": "2013-02-01",
+      "RTG17": "2013-02-01",
+      "RTG18": "2013-02-01",
+      "RTG19": "2013-02-01",
+      "RTG20": "2013-02-01",
+      "RTG21": "2013-02-01",
+      "RTG22": "2013-02-01",
+      "RTG23": "2013-02-01",
+      "RTG24": "2013-02-01",
+      "RTG25": "2013-02-01",
+      "RTG26": "2013-02-01",
+      "RTG27": "2013-02-01",
+      "RTG28": "2013-02-01",
+      "RTG29": "2013-02-01",
+      "RTG30": "2013-02-01",
+      "RTG31": "2013-02-01",
+      "RTG32": "2013-02-01",
+      "RTG33": "2013-02-01",
+      "RTG34": "2013-02-01",
+      "RTG35": "2013-02-01",
+      "RTG36": "2013-02-01",
+      "RTG37": "2013-02-01",
+      "RTG38": "2013-02-01",
+      "RTG39": "2013-02-01",
+      "RTG40": "2013-02-01",
+      "RTG41": "2019-02-01",
+      "RTG42": "2019-02-01",
+      "RTG43": "2019-02-01",
+      "RTG44": "2019-02-01",
+      "RTG45": "2019-02-01",
+      "RTG46": "2019-02-01"
+    },
+    "QC": {
+      "parts": 4774,
+      "recorded": 4769,
+      "notRecorded": 5,
+      "dated": 2715,
+      "visibleByDefault": 4769,
+      "shownInRightCard": 4769,
+      "overdue": 109,
+      "dueWithin90Days": 1105,
+      "later": 1501,
+      "noDate": 2059,
+      "predictionSource": {
+        "workbook": 2713,
+        "none": 2059,
+        "life": 2
+      },
+      "onFloor": 1069,
+      "workbookFloorRows": 1069,
+      "workbookDueRows": 2715,
+      "usesWorkbookDue": 2713,
+      "otherDate": [
+        {
+          "crane": "QC01",
+          "part": "Motor 2",
+          "workbookDue": "2028-02-01",
+          "app": "2041-09-18",
+          "source": "life",
+          "condition": "replaced",
+          "lastSource": "jobCompletion"
+        },
+        {
+          "crane": "QC02",
+          "part": "Motor 2",
+          "workbookDue": "2028-02-01",
+          "app": "2041-11-06",
+          "source": "life",
+          "condition": "replaced",
+          "lastSource": "jobCompletion"
+        }
+      ]
+    },
+    "RTG": {
+      "parts": 7544,
+      "recorded": 7544,
+      "notRecorded": 0,
+      "dated": 5288,
+      "visibleByDefault": 7544,
+      "shownInRightCard": 7544,
+      "overdue": 39,
+      "dueWithin90Days": 2,
+      "later": 5247,
+      "noDate": 2256,
+      "predictionSource": {
+        "workbook": 5288,
+        "none": 2256
+      },
+      "onFloor": 1857,
+      "workbookFloorRows": 1857,
+      "workbookDueRows": 5288,
+      "usesWorkbookDue": 5288,
+      "otherDate": []
+    }
+  },
+  "history": {
+    "QC": {
+      "expected": 5302,
+      "stored": 5302,
+      "missing": 0,
+      "duplicate": 0,
+      "extra": 0,
+      "examples": []
+    },
+    "RTG": {
+      "expected": 8781,
+      "stored": 8781,
+      "missing": 0,
+      "duplicate": 0,
+      "extra": 0,
+      "examples": []
+    }
+  },
+  "userDataKept": null,
+  "userDataFailures": [],
+  "voidRestore": [
+    {
+      "crane": "QC05",
+      "part": "Trolley sheave 3",
+      "before": {
+        "condition": "replaced",
+        "replacedOn": "2020-10-27",
+        "fittedOn": "2020-10-27",
+        "brand": "ZPMC",
+        "serialNumber": null,
+        "remarks": "Replaced a new sheave",
+        "nextPredictedReplacement": "2025-10-15",
+        "predictionSource": "workbook",
+        "flag": "overdue",
+        "shownInRightCard": true,
+        "currentInstallationId": null
+      },
+      "recorded": {
+        "condition": "replaced",
+        "replacedOn": "2026-11-20",
+        "fittedOn": "2026-11-20",
+        "brand": "U2ab brand",
+        "serialNumber": null,
+        "remarks": "U2ab remark",
+        "nextPredictedReplacement": "2031-11-08",
+        "predictionSource": "life",
+        "flag": null,
+        "shownInRightCard": true,
+        "currentInstallationId": "01a24139-4a80-70a4-b22f-9de4b8e647b2"
+      },
+      "voided": {
+        "condition": "replaced",
+        "replacedOn": "2020-10-27",
+        "fittedOn": "2020-10-27",
+        "brand": "ZPMC",
+        "serialNumber": null,
+        "remarks": "Replaced a new sheave",
+        "nextPredictedReplacement": "2025-10-15",
+        "predictionSource": "workbook",
+        "flag": "overdue",
+        "shownInRightCard": true,
+        "currentInstallationId": null
+      },
+      "restored": true
+    },
+    {
+      "crane": "RTG05",
+      "part": "Gantry tyre 01",
+      "before": {
+        "condition": "replaced",
+        "replacedOn": "2021-05-13",
+        "fittedOn": "2021-05-13",
+        "brand": "Advance",
+        "serialNumber": "0D82061125",
+        "remarks": null,
+        "nextPredictedReplacement": "2025-03-29",
+        "predictionSource": "workbook",
+        "flag": "overdue",
+        "shownInRightCard": true,
+        "currentInstallationId": null
+      },
+      "recorded": {
+        "condition": "replaced",
+        "replacedOn": "2026-11-20",
+        "fittedOn": "2026-11-20",
+        "brand": "U2ab brand",
+        "serialNumber": null,
+        "remarks": "U2ab remark",
+        "nextPredictedReplacement": "2030-10-05",
+        "predictionSource": "life",
+        "flag": null,
+        "shownInRightCard": true,
+        "currentInstallationId": "01a24139-60a3-7123-a78a-39dee61409ab"
+      },
+      "voided": {
+        "condition": "replaced",
+        "replacedOn": "2021-05-13",
+        "fittedOn": "2021-05-13",
+        "brand": "Advance",
+        "serialNumber": "0D82061125",
+        "remarks": null,
+        "nextPredictedReplacement": "2025-03-29",
+        "predictionSource": "workbook",
+        "flag": "overdue",
+        "shownInRightCard": true,
+        "currentInstallationId": null
+      },
+      "restored": true
+    }
+  ],
+  "previewAfter": {
+    "qc": {
+      "outcome": "preview",
+      "historyEvents": 5302,
+      "newHistoryEvents": 0,
+      "heldHistoryEvents": 0,
+      "new": 0,
+      "retired": 0,
+      "restored": 0,
+      "refreshed": 0,
+      "remapped": 0,
+      "held": 0,
+      "newlyShown": 0,
+      "unticksEnded": 0,
+      "commissioned": [],
+      "heldNotes": [],
+      "perCrane": {}
+    },
+    "rtg": {
+      "outcome": "preview",
+      "historyEvents": 8781,
+      "newHistoryEvents": 0,
+      "heldHistoryEvents": 0,
+      "new": 0,
+      "retired": 0,
+      "restored": 0,
+      "refreshed": 0,
+      "remapped": 0,
+      "held": 0,
+      "newlyShown": 0,
+      "unticksEnded": 0,
+      "commissioned": [],
+      "heldNotes": [],
+      "perCrane": {}
+    }
+  },
+  "repeatImport": {
+    "qc": "unchanged",
+    "rtg": "unchanged"
+  },
+  "commissioning": {
+    "QC01": "2013-02-01",
+    "QC02": "2013-02-01",
+    "QC03": "2013-02-01",
+    "QC04": "2013-02-01",
+    "QC05": "2013-02-01",
+    "QC06": "2013-02-01",
+    "QC07": "2013-02-01",
+    "QC08": "2013-02-01",
+    "QC09": "2013-02-01",
+    "QC10": "2013-02-01",
+    "QC11": "2013-02-01",
+    "QC12": "2013-02-01",
+    "QC13": "2019-02-01",
+    "QC14": "2019-02-01",
+    "RTG01": "2013-02-01",
+    "RTG02": "2013-02-01",
+    "RTG03": "2013-02-01",
+    "RTG04": "2013-02-01",
+    "RTG05": "2013-02-01",
+    "RTG06": "2013-02-01",
+    "RTG07": "2013-02-01",
+    "RTG08": "2013-02-01",
+    "RTG09": "2013-02-01",
+    "RTG10": "2013-02-01",
+    "RTG11": "2013-02-01",
+    "RTG12": "2013-02-01",
+    "RTG13": "2013-02-01",
+    "RTG14": "2013-02-01",
+    "RTG15": "2013-02-01",
+    "RTG16": "2013-02-01",
+    "RTG17": "2013-02-01",
+    "RTG18": "2013-02-01",
+    "RTG19": "2013-02-01",
+    "RTG20": "2013-02-01",
+    "RTG21": "2013-02-01",
+    "RTG22": "2013-02-01",
+    "RTG23": "2013-02-01",
+    "RTG24": "2013-02-01",
+    "RTG25": "2013-02-01",
+    "RTG26": "2013-02-01",
+    "RTG27": "2013-02-01",
+    "RTG28": "2013-02-01",
+    "RTG29": "2013-02-01",
+    "RTG30": "2013-02-01",
+    "RTG31": "2013-02-01",
+    "RTG32": "2013-02-01",
+    "RTG33": "2013-02-01",
+    "RTG34": "2013-02-01",
+    "RTG35": "2013-02-01",
+    "RTG36": "2013-02-01",
+    "RTG37": "2013-02-01",
+    "RTG38": "2013-02-01",
+    "RTG39": "2013-02-01",
+    "RTG40": "2013-02-01",
+    "RTG41": "2019-02-01",
+    "RTG42": "2019-02-01",
+    "RTG43": "2019-02-01",
+    "RTG44": "2019-02-01",
+    "RTG45": "2019-02-01",
+    "RTG46": "2019-02-01"
+  },
+  "problems": 0,
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

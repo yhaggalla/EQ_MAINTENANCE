@@ -29,7 +29,7 @@ public sealed class ApprovalWork(EqDbContext db, IClock clock)
         var roles = Roles(profile);
         if (!profile.IsActive || ManagementOnly(roles)) throw Forbidden();
         var direct = CanDecide(profile, roles, change.Section);
-        if (!direct && change.Operation is "sparepart.changeNextReplacement" or "sparepart.amend"
+        if (!direct && change.Operation is "sparepart.changeNextReplacement" or "sparepart.amend" or "sparepart.recordReplacement" or "sparepart.add"
             && await db.ApprovalRequests.AnyAsync(item => item.TargetKey == change.TargetKey && item.Operation == change.Operation
                 && item.State == ApprovalRequest.Pending, ct))
             throw EqProblemException.Conflict("approval_already_pending", "A request for this change is already awaiting approval for this part.");
@@ -189,8 +189,19 @@ public sealed class ApprovalWork(EqDbContext db, IClock clock)
         "fac.photo.remove" => new { state = "removed" },
         "equipment.retire" => new { lifecycle = "retired" },
         "sparepart.voidLatest" => new { latestRecord = "voided" },
+        "sparepart.recordReplacement" or "sparepart.add" => BackdatedView(request.RequestedJson),
         _ => JsonSerializer.Deserialize<JsonElement>(request.RequestedJson),
     };
+
+    /// <summary>Repair-U2ac (D-528): the requested replacement of a back-dated register request (date and item, not the full body).</summary>
+    private static object BackdatedView(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var body = document.RootElement;
+        string? Text(string name) => body.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        return new { replacedOn = Text("replacedOn"), itemDescription = Text("itemDescription"), brand = Text("brand"), modelOrPartNumber = Text("modelOrPartNumber"),
+            serialNumber = Text("serialNumber"), remarks = Text("remarks") };
+    }
 
     private static bool EligibleForLeadership(IReadOnlyCollection<string> roles, string? section, string level) => roles.Contains(EqRoles.Admin)
         || ((level == EngineeringHierarchy.Hod || section == EngineeringHierarchy.Eq) && roles.Contains(EqRoles.EqTeam))

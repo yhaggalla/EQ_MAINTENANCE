@@ -86,31 +86,37 @@ public sealed class InstallationEngine(EqDbContext db)
     /// The caller creates the replacement line or register history row first (their IDs are referenced by the event).
     /// </summary>
     public async Task<(InstallationEvent Event, Installation Installed)> ApplyAsync(PhysicalChange c, string kind, Guid? lineId, Guid? sparePartEntryId,
-        ActorContext actor, DateTime now, string prefix, CancellationToken ct)
+        ActorContext actor, DateTime now, string prefix, CancellationToken ct, bool allowBackdated = false, string? reason = null)
     {
         var p = c.Position;
         var open = await OpenAsync(p.Id, ct);
-        var latest = await LatestEventAsync(p.Id, ct);
+        var floor = await FloorAsync(p, ct);
+        var latest = floor.Latest;
         if (kind == EventKinds.Baseline && latest is not null)
             throw EqProblemException.Conflict("position_has_installation_history", "This position already has recorded installation history; record a replacement instead.");
         // Repair-U2ab F2 (D-515): a recorded condition (for example a workbook Original or Replaced row) is never replaced by a Baseline.
         if (kind == EventKinds.Baseline && await db.SparePartConditions.AnyAsync(r => r.PartPositionId == p.Id && r.Condition != null, ct))
             throw EqProblemException.Conflict("condition_already_recorded", "A condition is already recorded for this part; record a replacement or edit the current data instead.");
-        var latestInstallation = latest?.InstalledInstallationId;
-        var corrected = c.Date is null ? null : await db.SparePartConditions.AsNoTracking()
-            .Where(r => r.PartPositionId == p.Id && r.CurrentInstallationId == latestInstallation)
-            .Select(r => r.CorrectedItemOn).SingleOrDefaultAsync(ct);
-        // Repair-U2ab F2 (D-515): a workbook part without installation events compares with the workbook's latest recorded date (last
-        // replacement or fitted date), unless its current date was corrected in the app (the corrected date counts instead).
-        var workbookOn = latest is null && p.ComponentWorkbookRow is not null ? Later(p.ComponentWorkbookReplacedOn, p.ComponentWorkbookFittedOn) : null;
-        if (c.Date is { } date && (corrected ?? latest?.BusinessDate ?? workbookOn) is { } latestDate && date < latestDate)
-            throw new EqProblemException(409, "out_of_order_installation", "A later replacement is already recorded at this position; an older one cannot be inserted below it (see DATA s5.4).")
-            {
-                Extensions = new Dictionary<string, object?>
+        if (c.Date is { } date && floor.On is { } latestDate && date < latestDate)
+        {
+            // Repair-U2ac (D-528): below the D-515 floor of a part without app installation events (workbook date or corrected date) the
+            // caller may accept the date (Admin / approver directly, an approved request, an Admin job completion or correction). Below
+            // an app installation event's date it is always refused (append-only, non-decreasing event dates).
+            if (allowBackdated && floor.Approvable)
+                AuditLog.Add(db, actor, now, "installation.backdated", nameof(PartPosition), p.Id.ToString(), p.EquipmentId, reason: reason,
+                    before: new { latestRecordedOn = BusinessDate.Text(latestDate) }, after: new { replacedOn = BusinessDate.Text(date), kind, field = prefix + ".replacedOn" });
+            else
+                throw new EqProblemException(409, "out_of_order_installation", floor.Approvable
+                    ? $"This date is before the latest recorded date of this part ({BusinessDate.Text(latestDate)}). Record the back-dated replacement in Jobs > Spare parts > Update condition > Record replacement with a reason: it waits for approval (an Admin, HOD or EQ Section Head records it directly)."
+                    : "A later replacement is already recorded at this position; an older one cannot be inserted below it (see DATA s5.4).")
                 {
-                    ["laterEvent"] = latest is null ? null : EventBrief(latest), ["latestRecordedOn"] = BusinessDate.Text(latestDate), ["field"] = prefix + ".replacedOn",
-                },
-            };
+                    Extensions = new Dictionary<string, object?>
+                    {
+                        ["laterEvent"] = latest is null ? null : EventBrief(latest), ["latestRecordedOn"] = BusinessDate.Text(latestDate), ["field"] = prefix + ".replacedOn",
+                        ["approvalAvailable"] = floor.Approvable,
+                    },
+                };
+        }
 
         var removed = new List<Installation>();
         Installation? named = null;
@@ -196,6 +202,25 @@ public sealed class InstallationEngine(EqDbContext db)
         if (c.Mode == Partial && named is not null && named.State == InstallationStates.Open)
             AuditLog.Add(db, actor, now, "installation.reduce", "Installation", named.Id.ToString(), p.EquipmentId, after: new { remaining = named.RemainingQuantity, byEvent = ev.Id });
         return (ev, installed);
+    }
+
+    /// <summary>
+    /// The latest recorded date a new physical change at the position may not precede (<c>latestRecordedOn</c>): the corrected date of
+    /// the current item, else the latest non-voided event's date, else (Repair-U2ab F2, D-515) for a workbook part without app
+    /// installation events the later of the workbook's last replacement and fitted date. <c>Approvable</c> (Repair-U2ac, D-528): the
+    /// part has no non-voided installation event, so an earlier date may be accepted through an approval or by an Admin.
+    /// </summary>
+    public sealed record DateFloor(DateOnly? On, bool Approvable, InstallationEvent? Latest);
+
+    public async Task<DateFloor> FloorAsync(PartPosition p, CancellationToken ct)
+    {
+        var latest = await LatestEventAsync(p.Id, ct);
+        var latestInstallation = latest?.InstalledInstallationId;
+        var corrected = await db.SparePartConditions.AsNoTracking()
+            .Where(r => r.PartPositionId == p.Id && r.CurrentInstallationId == latestInstallation)
+            .Select(r => r.CorrectedItemOn).SingleOrDefaultAsync(ct);
+        var workbookOn = latest is null && p.ComponentWorkbookRow is not null ? Later(p.ComponentWorkbookReplacedOn, p.ComponentWorkbookFittedOn) : null;
+        return new DateFloor(corrected ?? latest?.BusinessDate ?? workbookOn, latest is null, latest);
     }
 
     private static DateOnly? Later(DateOnly? a, DateOnly? b) => a is null ? b : b is null ? a : a > b ? a : b;

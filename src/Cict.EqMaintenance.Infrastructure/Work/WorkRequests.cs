@@ -41,13 +41,14 @@ public sealed record ChangeStatus(string? Status, string? Reason, Guid? RelatedJ
 
 public sealed record AddSparePart(Guid? PositionId, Guid? SparePartTypeId, int? ExpectedLifeMonthsOverride, string? Condition, string? ReplacedOn,
     string? ItemDescription, string? Brand, string? ModelOrPartNumber, string? SerialNumber, string? Remarks,
-    Guid? SubAssemblyId = null, string? Name = null, decimal? Quantity = null, string? Specification = null, decimal? ExpectedLifeMonths = null);
+    Guid? SubAssemblyId = null, string? Name = null, decimal? Quantity = null, string? Specification = null, decimal? ExpectedLifeMonths = null,
+    string? Reason = null);
 
 public sealed record RecordOriginal(string? Version, string? ItemDescription, string? Brand, string? ModelOrPartNumber, string? SerialNumber, string? Remarks);
 
 public sealed record RecordReplacement(string? Version, Guid? ExpectedCurrentInstallationId, string? ReplacedOn, string? ItemDescription, string? Brand,
     string? ModelOrPartNumber, string? SerialNumber, bool? RemovedItemKnown, string? RemovedItemDescription, string? RemovedItemSerial, decimal? Quantity,
-    string? Uom, string? Remarks);
+    string? Uom, string? Remarks, string? Reason = null);
 
 public sealed record AmendCurrent(string? Version, string? ItemDescription, string? Brand, string? ModelOrPartNumber, string? SerialNumber, string? Reason,
     string? CurrentItemOn = null);
