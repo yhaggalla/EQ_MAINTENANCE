@@ -1,0 +1,436 @@
+{
+  "P1": {
+    "part": "Trolley sheave 3",
+    "workbookOn": "2025-03-19",
+    "start": {
+      "condition": "replaced",
+      "replacedOn": "2025-03-19",
+      "fittedOn": "2025-03-19",
+      "brand": "ZPMC",
+      "remarks": "Replaced bearings",
+      "itemDescription": null,
+      "nextPredictedReplacement": "2030-03-07",
+      "predictionSource": "workbook",
+      "flag": null,
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "floor0": {
+      "latestRecordedOn": "2025-03-19",
+      "eventFloorOn": null,
+      "commissionedOn": "2013-02-01"
+    },
+    "request": {
+      "status": 202,
+      "state": "pending"
+    },
+    "importWhilePending": "unchanged",
+    "ownApprove": {
+      "status": 403,
+      "code": "approval_own_request"
+    },
+    "approve": {
+      "status": 200,
+      "state": "approved"
+    },
+    "afterApprove": {
+      "condition": "replaced",
+      "replacedOn": "2024-02-13",
+      "fittedOn": "2024-02-13",
+      "brand": "U2ac2Brand",
+      "remarks": "Replaced bearings",
+      "itemDescription": "U2ac2 item",
+      "nextPredictedReplacement": "2029-01-31",
+      "predictionSource": "life",
+      "flag": null,
+      "lastSource": "registerReplacement",
+      "currentInstallationId": "01a241bd-0ebe-73db-8577-52421d9c2005",
+      "shownInRightCard": true
+    },
+    "floor1": {
+      "latestRecordedOn": "2025-03-19",
+      "eventFloorOn": "2024-02-13",
+      "commissionedOn": "2013-02-01"
+    },
+    "betweenEqNoReason": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2025-03-19",
+      "field": "reason"
+    },
+    "betweenAdminNoReason": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2025-03-19",
+      "field": "reason"
+    },
+    "belowEventEq": {
+      "status": 409,
+      "code": "out_of_order_installation",
+      "latestRecordedOn": "2024-02-13",
+      "approvalAvailable": false,
+      "field": "body.replacedOn"
+    },
+    "belowEventAdmin": {
+      "status": 409,
+      "code": "out_of_order_installation",
+      "latestRecordedOn": "2024-02-13",
+      "approvalAvailable": false,
+      "field": "body.replacedOn"
+    },
+    "sameAsEventEq_isBackdated": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2025-03-19",
+      "field": "reason"
+    },
+    "betweenEqReason": {
+      "status": 202,
+      "state": "pending"
+    },
+    "unchangedWhilePending": [],
+    "approve2": {
+      "status": 200,
+      "state": "approved"
+    },
+    "afterApprove2": {
+      "condition": "replaced",
+      "replacedOn": "2024-12-09",
+      "fittedOn": "2024-12-09",
+      "brand": "U2ac2Brand",
+      "remarks": "Replaced bearings",
+      "itemDescription": "U2ac2 item",
+      "nextPredictedReplacement": "2029-11-27",
+      "predictionSource": "life",
+      "flag": null,
+      "lastSource": "registerReplacement",
+      "currentInstallationId": "01a241bd-100b-7847-9906-9ed4090e4dbd",
+      "shownInRightCard": true
+    },
+    "floor2": {
+      "latestRecordedOn": "2025-03-19",
+      "eventFloorOn": "2024-12-09",
+      "commissionedOn": "2013-02-01"
+    },
+    "betweenAgainEq": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2025-03-19",
+      "field": "reason"
+    },
+    "onWorkbookDateEq": {
+      "status": 200
+    },
+    "afterWorkbookDate": {
+      "condition": "replaced",
+      "replacedOn": "2025-03-19",
+      "fittedOn": "2025-03-19",
+      "brand": "U2ac2Brand",
+      "remarks": "Replaced bearings",
+      "itemDescription": "U2ac2 item",
+      "nextPredictedReplacement": "2030-03-07",
+      "predictionSource": "life",
+      "flag": null,
+      "lastSource": "registerReplacement",
+      "currentInstallationId": "01a241bd-1056-7f78-a0bf-9b623374f9b1",
+      "shownInRightCard": true
+    },
+    "floor3": {
+      "latestRecordedOn": "2025-03-19",
+      "eventFloorOn": "2025-03-19",
+      "commissionedOn": "2013-02-01"
+    },
+    "voids": 3,
+    "restoreDiff": [],
+    "floorAfterVoid": {
+      "latestRecordedOn": "2025-03-19",
+      "eventFloorOn": null,
+      "commissionedOn": "2013-02-01"
+    },
+    "importAfterVoid": "unchanged",
+    "afterImport": []
+  },
+  "P2": {
+    "part": "Trolley sheave 4",
+    "workbookOn": "2024-03-13",
+    "adminNoReason": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2024-03-13",
+      "field": "reason"
+    },
+    "adminDirect": 200,
+    "floor": {
+      "latestRecordedOn": "2024-03-13",
+      "eventFloorOn": "2023-05-18",
+      "commissionedOn": "2013-02-01"
+    },
+    "betweenEqNoReason": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2024-03-13",
+      "field": "reason"
+    },
+    "betweenEqReason": {
+      "status": 202,
+      "state": "pending"
+    },
+    "betweenAdminNoReason": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2024-03-13",
+      "field": "reason"
+    },
+    "betweenAdminReason": 200,
+    "audit": [
+      {
+        "action": "installation.backdated",
+        "reason": "admin between"
+      },
+      {
+        "action": "installation.backdated",
+        "reason": "admin adjust"
+      }
+    ]
+  },
+  "P4": {
+    "part": "Trolley wheel 01",
+    "workbookOn": "2023-04-21",
+    "start": {
+      "condition": "replaced",
+      "replacedOn": "2023-04-21",
+      "fittedOn": "2023-04-21",
+      "brand": "ZPMC",
+      "remarks": null,
+      "itemDescription": null,
+      "nextPredictedReplacement": "2026-01-16",
+      "predictionSource": "workbook",
+      "flag": "overdue",
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "eqComplete": {
+      "status": 409,
+      "code": "out_of_order_installation",
+      "latestRecordedOn": "2023-04-21",
+      "approvalAvailable": true,
+      "field": "lines[0].replacedOn"
+    },
+    "eqCompleteWithReason": {
+      "status": 409,
+      "code": "out_of_order_installation",
+      "latestRecordedOn": "2023-04-21",
+      "approvalAvailable": true,
+      "field": "lines[0].replacedOn"
+    },
+    "eqProgress100": {
+      "status": 409,
+      "code": "out_of_order_installation",
+      "latestRecordedOn": "2023-04-21",
+      "approvalAvailable": true,
+      "field": "lines[0].replacedOn"
+    },
+    "adminCompleteNoReason": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2023-04-21",
+      "field": "reason"
+    },
+    "adminProgressNoReason": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2023-04-21",
+      "field": "reason"
+    },
+    "adminBlankReason": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2023-04-21",
+      "field": "reason"
+    },
+    "nothingSaved": {
+      "row": [],
+      "job": {
+        "workStatus": "pending",
+        "lines": 0,
+        "version": "AAAAAAABnG4="
+      },
+      "auditCount": 0
+    },
+    "adminProgressReason": {
+      "status": 200
+    },
+    "jobAfter": {
+      "workStatus": "completed",
+      "lines": 1,
+      "version": "AAAAAAABnH4="
+    },
+    "rowAfter": {
+      "condition": "replaced",
+      "replacedOn": "2022-10-03",
+      "fittedOn": "2022-10-03",
+      "brand": null,
+      "remarks": null,
+      "itemDescription": "U2ac2 line",
+      "nextPredictedReplacement": "2025-06-30",
+      "predictionSource": "life",
+      "flag": "overdue",
+      "lastSource": "jobCompletion",
+      "currentInstallationId": "01a241bd-1e0c-7e3e-9437-85ede0e44641",
+      "shownInRightCard": true
+    },
+    "floor": {
+      "latestRecordedOn": "2023-04-21",
+      "eventFloorOn": "2022-10-03",
+      "commissionedOn": "2013-02-01"
+    },
+    "audit": [
+      {
+        "action": "installation.backdated",
+        "reason": "leader progress reason"
+      }
+    ],
+    "betweenEqRegisterNoReason": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2023-04-21",
+      "field": "reason"
+    },
+    "betweenEqJob": {
+      "status": 409,
+      "code": "out_of_order_installation",
+      "latestRecordedOn": "2023-04-21",
+      "approvalAvailable": true,
+      "field": "lines[0].replacedOn"
+    },
+    "belowEventAdminJob": {
+      "status": 409,
+      "code": "out_of_order_installation",
+      "latestRecordedOn": "2022-10-03",
+      "approvalAvailable": false,
+      "field": "lines[0].replacedOn"
+    },
+    "betweenAdminJobReason": {
+      "status": 200
+    },
+    "audit2": [
+      {
+        "action": "installation.backdated",
+        "reason": "leader complete reason"
+      },
+      {
+        "action": "installation.backdated",
+        "reason": "leader progress reason"
+      }
+    ]
+  },
+  "P3": {
+    "part": "Trolley sheave 1",
+    "fittedOn": "2013-02-01",
+    "floor": {
+      "latestRecordedOn": "2013-02-01",
+      "eventFloorOn": null,
+      "commissionedOn": "2013-02-01"
+    },
+    "pendingBefore": 2,
+    "adminReason": {
+      "status": 422,
+      "code": "replacement_before_commissioning",
+      "commissionedOn": "2013-02-01",
+      "field": "replacedOn"
+    },
+    "adminNoReason": {
+      "status": 422,
+      "code": "replacement_before_commissioning",
+      "commissionedOn": "2013-02-01",
+      "field": "replacedOn"
+    },
+    "eqReason": {
+      "status": 422,
+      "code": "replacement_before_commissioning",
+      "commissionedOn": "2013-02-01",
+      "field": "replacedOn"
+    },
+    "eqNoReason": {
+      "status": 422,
+      "code": "replacement_before_commissioning",
+      "commissionedOn": "2013-02-01",
+      "field": "replacedOn"
+    },
+    "adminJob": {
+      "status": 422,
+      "code": "replacement_before_commissioning",
+      "commissionedOn": "2013-02-01",
+      "field": "lines[0].replacedOn"
+    },
+    "eqJob": {
+      "status": 422,
+      "code": "replacement_before_commissioning",
+      "commissionedOn": "2013-02-01",
+      "field": "lines[0].replacedOn"
+    },
+    "pendingAfter": 2,
+    "rowUnchanged": [],
+    "replacedPart": {
+      "part": "Trolley wheel 04",
+      "workbookOn": "2023-04-21",
+      "floor": {
+        "latestRecordedOn": "2023-04-21",
+        "eventFloorOn": null,
+        "commissionedOn": "2013-02-01"
+      }
+    },
+    "replacedBeforeCommissioning": {
+      "status": 422,
+      "code": "replacement_before_commissioning",
+      "commissionedOn": "2013-02-01",
+      "field": "replacedOn"
+    },
+    "replacedOnCommissioning": {
+      "status": 202,
+      "state": "pending"
+    },
+    "noCommissionedOn": "no equipment without Commissioned on in the seed"
+  },
+  "P5": {
+    "part": "Trolley Wheel Bearing 01",
+    "request": {
+      "status": 202,
+      "state": "pending"
+    },
+    "second": {
+      "status": 409,
+      "code": "approval_already_pending"
+    },
+    "approveStale": {
+      "status": 409,
+      "code": "approval_stale"
+    },
+    "reject": {
+      "status": 200,
+      "state": "rejected"
+    },
+    "requestAgain": {
+      "status": 202,
+      "state": "pending"
+    },
+    "withdraw": {
+      "status": 200,
+      "state": "withdrawn"
+    },
+    "row": {
+      "condition": "replaced",
+      "inst": null
+    }
+  },
+  "fleetCounts": {
+    "qcMismatch": [],
+    "qc03": 11
+  },
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

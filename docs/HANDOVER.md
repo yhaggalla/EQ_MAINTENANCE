@@ -12,7 +12,7 @@
 
 ## Repair-U2ac2 (focused review fixes A1-A5 of Repair-U2ac; U2-C63) · 4 December 2026
 
-**Outcome:** Complete (D-532..D-536), committed on main after `22a6168` (Repair-U2ac2 commit); focused re-check pending; coordinator task message (Repair-U2ac2), Lane B (API contract, approvals). Report text for `evidence/Repair-U2ac/FIXES-U2ac2.md` is in the builder's final message (subagents cannot write evidence markdown). User decisions of 4 December 2026 ("Yes, keep it", both points) recorded in D-535; A3 and A4 orchestrator defaults (D-533, D-534). Decision numbers D-532..D-536 were the next free ones at write time.
+**Outcome:** Complete (D-532..D-536), committed as `5cd4041`; focused re-check PASS ([recheck](evidence/Repair-U2ac/recheck-20261204-U2ac2.md), affected areas only); coordinator task message (Repair-U2ac2), Lane B (API contract, approvals). Report text for `evidence/Repair-U2ac/FIXES-U2ac2.md` is in the builder's final message (subagents cannot write evidence markdown). User decisions of 4 December 2026 ("Yes, keep it", both points) recorded in D-535; A3 and A4 orchestrator defaults (D-533, D-534). Decision numbers D-532..D-536 were the next free ones at write time.
 
 **Runtime:** client "Claude Code subagent eq-build-opus-high", model claude-opus-5-5, effort high "(per agent definition)".
 
