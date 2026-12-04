@@ -1,0 +1,22 @@
+{
+ "C": {
+  "diffVsAmended": [],
+  "import": {
+   "refreshedQc05": 0,
+   "outcome": "unchanged"
+  },
+  "afterImport": []
+ },
+ "D": {
+  "diffVsSchedule": [],
+  "import": {
+   "refreshedQc05": 0,
+   "outcome": "unchanged"
+  },
+  "afterImport": []
+ },
+ "cleanup": {
+  "dropped": true,
+  "storageRemoved": true
+ }
+}

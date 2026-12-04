@@ -1,0 +1,170 @@
+{
+  "C": {
+    "part": "Trolley wheel 01",
+    "start": {
+      "condition": "replaced",
+      "replacedOn": "2025-05-25",
+      "fittedOn": "2025-05-25",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": null,
+      "itemDescription": null,
+      "nextPredictedReplacement": "2028-02-20",
+      "predictionSource": "workbook",
+      "flag": null,
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "amend": {
+      "status": 200
+    },
+    "afterAmend": {
+      "condition": "replaced",
+      "replacedOn": "2025-03-26",
+      "fittedOn": "2025-03-26",
+      "brand": "UserBrand",
+      "serialNumber": null,
+      "remarks": null,
+      "itemDescription": null,
+      "nextPredictedReplacement": "2027-12-22",
+      "predictionSource": "life",
+      "flag": null,
+      "lastSource": "registerAmend",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "recordBetween": {
+      "replacedOn": "2025-04-25",
+      "status": 200
+    },
+    "afterRecord": {
+      "condition": "replaced",
+      "replacedOn": "2025-04-25",
+      "fittedOn": "2025-04-25",
+      "brand": "RecheckBrand",
+      "serialNumber": null,
+      "remarks": null,
+      "itemDescription": "Recheck item",
+      "nextPredictedReplacement": "2028-01-21",
+      "predictionSource": "life",
+      "flag": null,
+      "lastSource": "registerReplacement",
+      "currentInstallationId": "01a23e71-17f2-7b4e-b827-39bd7eb010a8",
+      "shownInRightCard": true
+    },
+    "void": {
+      "status": 200
+    },
+    "afterVoid": {
+      "condition": "replaced",
+      "replacedOn": "2025-03-26",
+      "fittedOn": "2025-03-26",
+      "brand": "UserBrand",
+      "serialNumber": null,
+      "remarks": null,
+      "itemDescription": null,
+      "nextPredictedReplacement": "2027-12-22",
+      "predictionSource": "life",
+      "flag": null,
+      "lastSource": "correction",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "diffVsAmended": [],
+    "diffVsWorkbook": [
+      "replacedOn",
+      "fittedOn",
+      "brand",
+      "nextPredictedReplacement",
+      "predictionSource"
+    ],
+    "import": {
+      "refreshedQc05": 0,
+      "outcome": "unchanged"
+    },
+    "afterImport": [],
+    "history": [
+      "registerAmend",
+      "qcWorkbook",
+      "correction",
+      "registerReplacement",
+      "qcWorkbook",
+      "qcWorkbook"
+    ]
+  },
+  "D": {
+    "part": "Trolley wheel 04",
+    "start": {
+      "condition": "replaced",
+      "replacedOn": "2025-04-24",
+      "fittedOn": "2025-04-24",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": null,
+      "itemDescription": null,
+      "nextPredictedReplacement": "2028-01-20",
+      "predictionSource": "workbook",
+      "flag": null,
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "schedule": {
+      "status": 200
+    },
+    "afterSchedule": {
+      "condition": "replaced",
+      "replacedOn": "2025-04-24",
+      "fittedOn": "2025-04-24",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": null,
+      "itemDescription": null,
+      "nextPredictedReplacement": "2027-06-30",
+      "predictionSource": "manual",
+      "flag": null,
+      "lastSource": "registerSchedule",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "record": {
+      "replacedOn": "2026-11-20",
+      "status": 200,
+      "nextPredictedReplacement": "2029-08-17",
+      "predictionSource": "life"
+    },
+    "void": {
+      "status": 200
+    },
+    "afterVoid": {
+      "condition": "replaced",
+      "replacedOn": "2025-04-24",
+      "fittedOn": "2025-04-24",
+      "brand": "ZPMC",
+      "serialNumber": null,
+      "remarks": null,
+      "itemDescription": null,
+      "nextPredictedReplacement": "2027-06-30",
+      "predictionSource": "manual",
+      "flag": null,
+      "lastSource": "correction",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "diffVsSchedule": [],
+    "diffVsStart": [
+      "nextPredictedReplacement",
+      "predictionSource"
+    ],
+    "import": {
+      "refreshedQc05": 0,
+      "outcome": "unchanged"
+    },
+    "afterImport": []
+  },
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

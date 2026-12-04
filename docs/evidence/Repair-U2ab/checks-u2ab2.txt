@@ -1,0 +1,48 @@
+Repair-U2ab2 checks (4 Dec 2026, task LocalDB EqU2abU2, outputs tmp/u2ab2/)
+
+== build
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:10.98
+
+== RepairU2ab test (extended)
+F:\CODEX\EQ_MAINTENANCE\tmp\u2ab2\art\bin\Cict.EqMaintenance.Api.IntegrationTests\debug\Cict.EqMaintenance.Api.IntegrationTests.dll (net10.0|x64) passed (1m 39s 115ms)
+  total: 1
+  failed: 0
+
+== .NET full run
+
+  total: 464
+  failed: 0
+  succeeded: 463
+  skipped: 1
+  duration: 7m 37s 052ms
+EXIT=0
+
+== coverage fresh
+fresh: 0 problem(s); every crane complete
+cleanup {"dropped":true,"storageRemoved":true}
+exit 0
+
+== probe-n1 (C, D)
+  "diffVsAmended": [],
+  "import": {
+   "refreshedQc05": 0,
+   "outcome": "unchanged"
+  },
+  "afterImport": []
+ },
+ "D": {
+  "diffVsSchedule": [],
+  "import": {
+   "refreshedQc05": 0,
+   "outcome": "unchanged"
+  },
+  "afterImport": []
+ },
+ "cleanup": {
+  "dropped": true,
+  "storageRemoved": true
+ }
+}

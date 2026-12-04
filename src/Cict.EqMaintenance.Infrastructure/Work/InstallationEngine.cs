@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Cict.EqMaintenance.Application.Abstractions;
 using Cict.EqMaintenance.Domain.Fleet;
 using Cict.EqMaintenance.Domain.Work;
@@ -357,40 +358,84 @@ public sealed class InstallationEngine(EqDbContext db)
     }
 
     /// <summary>
-    /// Repair-U2ab F1 (D-514): after a void (register void or Admin job correction) leaves a QC / RTG workbook part with no non-voided
-    /// installation event, its register row returns to the workbook's current values (condition, last replacement and so the fitted
-    /// date and workbook due, brand, serial, remark), in place, as an import would set them. An app remark entered with Edit remarks
-    /// stays (D-506). Every history row stays; the restore is audited (<c>sparepart.workbookRestore</c>). False when nothing applies.
+    /// Repair-U2ab F1 (D-514) and Repair-U2ab2 N1 (D-520): after a void (register void or Admin job correction) leaves a QC / RTG workbook
+    /// part with no non-voided installation event, its register row returns, in place, to its state just before the voided entry:
+    /// (a) when an Edit current data (<c>registerAmend</c>) made before it survives (not tied to a voided installation), the latest such
+    /// amendment's after-snapshot (condition, current item date as the corrected date, brand, model, serial, item); (c) otherwise the
+    /// workbook's current values (condition, last replacement and so the fitted date and workbook due, brand, serial, remark), as an
+    /// import would set them. (b) A manual next-replacement date in force just before the voided entry (taken from that entry's before
+    /// snapshot) is restored either way. An app remark entered with Edit remarks stays (D-506). Every history row stays; the restore is
+    /// audited (<c>sparepart.workbookRestore</c>, with <c>restoredFrom</c> amend / workbook). False when nothing applies.
     /// </summary>
     public async Task<bool> RestoreWorkbookAsync(SparePartCondition row, PartPosition p, ActorContext actor, DateTime now, string? reason, CancellationToken ct)
     {
         if (p.ComponentWorkbookRow is null || row.CurrentInstallationId is not null
             || await db.InstallationEvents.AnyAsync(e => e.PartPositionId == p.Id && e.VoidedUtc == null, ct)) return false;
+        var history = db.SparePartConditionHistory.AsNoTracking().Where(h => h.PartPositionId == p.Id);
+        // The voided entry: the earliest event of the latest void (one register void, or every event one job correction voided).
+        var lastVoid = await db.InstallationEvents.Where(e => e.PartPositionId == p.Id && e.VoidedUtc != null).MaxAsync(e => e.VoidedUtc, ct);
+        var voidedId = lastVoid is null ? (Guid?)null : await db.InstallationEvents.Where(e => e.PartPositionId == p.Id && e.VoidedUtc == lastVoid)
+            .OrderBy(e => e.Sequence).Select(e => (Guid?)e.Id).FirstAsync(ct);
+        var entry = voidedId is null ? null : await history.Where(h => h.InstallationEventId == voidedId).OrderBy(h => h.Revision)
+            .Select(h => new { h.Revision, h.BeforeJson }).FirstOrDefaultAsync(ct);
+        var amendQuery = history.Where(h => h.Source == "registerAmend" && h.InstallationEventId == null);
+        if (entry is not null) amendQuery = amendQuery.Where(h => h.Revision < entry.Revision);
+        var amend = await amendQuery.OrderByDescending(h => h.Revision).Select(h => h.AfterJson).FirstOrDefaultAsync(ct);
         var asset = await (from e in db.Equipment.AsNoTracking()
                            join t in db.EquipmentTypes.AsNoTracking() on e.EquipmentTypeId equals t.Id
                            where e.Id == p.EquipmentId
                            select new { e.NormalizedCode, Type = t.Code }).SingleAsync(ct);
-        if (PartWorkbookImporter.WorkbookCurrent(asset.Type, asset.NormalizedCode, p) is not { } values) return false;
-        var remark = values.Remarks;
-        var appRemark = await db.SparePartConditionHistory.AsNoTracking().Where(h => h.PartPositionId == p.Id && h.Source == "registerRemarks")
-            .OrderByDescending(h => h.Revision).Select(h => h.AfterJson).FirstOrDefaultAsync(ct);
+        var values = PartWorkbookImporter.WorkbookCurrent(asset.Type, asset.NormalizedCode, p);
+        if (amend is null && values is null) return false;
+        var before = new { row.Condition, replacedOn = BusinessDate.Text(row.CorrectedItemOn ?? row.ReplacedOn), row.Brand, row.SerialNumber, row.Remarks,
+            row.ItemDescription, manualNextReplacementOn = BusinessDate.Text(row.ManualNextReplacementOn) };
+        string? remark;
+        if (amend is not null)
+        {
+            using var json = JsonDocument.Parse(amend);
+            var a = json.RootElement;
+            row.Condition = Text(a, "condition");
+            var fittedOn = Date(a, "fittedOn");
+            // The snapshot's fitted date is the corrected date, or (for an Original without installation) the workbook fitted date.
+            row.CorrectedItemOn = row.Condition == "original" && fittedOn == p.ComponentWorkbookFittedOn ? null : fittedOn;
+            row.ReplacedOn = row.Condition != "replaced" ? null
+                : row.CorrectedItemOn is null ? Date(a, "replacedOn") : values?.ReplacedOn ?? p.ComponentWorkbookReplacedOn ?? row.CorrectedItemOn;
+            row.Brand = Text(a, "brand");
+            row.ModelOrPartNumber = Text(a, "modelOrPartNumber");
+            row.SerialNumber = Text(a, "serialNumber");
+            row.ItemDescription = Text(a, "itemDescription");
+            remark = Text(a, "remarks");
+        }
+        else
+        {
+            row.Condition = values!.Condition;
+            row.ReplacedOn = values.ReplacedOn;
+            row.Brand = values.Brand;
+            row.SerialNumber = values.SerialNumber;
+            row.ItemDescription = null;
+            row.ModelOrPartNumber = null;
+            row.CorrectedItemOn = null;
+            remark = values.Remarks;
+        }
+        var appRemark = await history.Where(h => h.Source == "registerRemarks").OrderByDescending(h => h.Revision).Select(h => h.AfterJson).FirstOrDefaultAsync(ct);
         if (appRemark is not null)
         {
-            using var json = System.Text.Json.JsonDocument.Parse(appRemark);
-            remark = json.RootElement.TryGetProperty("remarks", out var r) && r.ValueKind == System.Text.Json.JsonValueKind.String ? r.GetString() : null;
+            using var json = JsonDocument.Parse(appRemark);
+            remark = Text(json.RootElement, "remarks");
         }
-        var before = new { row.Condition, replacedOn = BusinessDate.Text(row.ReplacedOn), row.Brand, row.SerialNumber, row.Remarks, row.ItemDescription };
-        row.Condition = values.Condition;
-        row.ReplacedOn = values.ReplacedOn;
-        row.Brand = values.Brand;
-        row.SerialNumber = values.SerialNumber;
         row.Remarks = remark;
         row.ReplacedPartial = false;
-        row.ItemDescription = null;
-        row.ModelOrPartNumber = null;
-        row.CorrectedItemOn = null;
+        if (entry?.BeforeJson is { } entryBefore)
+        {
+            using var json = JsonDocument.Parse(entryBefore);
+            if (Date(json.RootElement, "manualNextReplacementOn") is { } manual) row.ManualNextReplacementOn = manual;
+        }
         AuditLog.Add(db, actor, now, "sparepart.workbookRestore", nameof(PartPosition), p.Id.ToString(), p.EquipmentId, reason: reason, before: before,
-            after: new { row.Condition, replacedOn = BusinessDate.Text(row.ReplacedOn), row.Brand, row.SerialNumber, row.Remarks, workbookRow = p.ComponentWorkbookRow });
+            after: new { row.Condition, replacedOn = BusinessDate.Text(row.CorrectedItemOn ?? row.ReplacedOn), row.Brand, row.SerialNumber, row.Remarks, row.ItemDescription,
+                manualNextReplacementOn = BusinessDate.Text(row.ManualNextReplacementOn), restoredFrom = amend is null ? "workbook" : "amend", workbookRow = p.ComponentWorkbookRow });
         return true;
+
+        static string? Text(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+        static DateOnly? Date(JsonElement e, string name) => Text(e, name) is { } s && DateOnly.TryParseExact(s, "yyyy-MM-dd", out var d) ? d : null;
     }
 }

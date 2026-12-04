@@ -168,6 +168,65 @@ public sealed class WorkbookVoidAndOrderTests
             Assert.Equal("unchanged", (await new QcPartImporter(db, Clock).ImportAsync(default)).Outcome);
             Assert.Equal("unchanged", (await new RtgPartImporter(db, Clock).ImportAsync(default)).Outcome);
 
+            // ================= Repair-U2ab2 N1 (D-520): a void returns the row to its state just before the voided entry. An Edit current data
+            // made before it comes back (register void and job-correction void), and so does a manual next date the replacement cleared.
+            async Task<string?> RestoredFromAsync(Guid position) =>
+                await db.AuditEntries.AsNoTracking().Where(a => a.Action == "sparepart.workbookRestore" && a.EntityId == position.ToString())
+                    .OrderByDescending(a => a.OccurredUtc).Select(a => a.AfterJson).FirstAsync() is { } after
+                    ? JsonDocument.Parse(after).RootElement.GetProperty("restoredFrom").GetString() : null;
+            async Task<JsonElement> AmendAsync(Guid equipment, JsonElement row)
+            {
+                var fittedOn = DateOnly.Parse(row.GetProperty("fittedOn").GetString()!);
+                var amended = await w.Api.Ok(w.Api.Post($"{Base(equipment, row)}/amend", new
+                {
+                    version = Ver(row), reason = "U2ab2: verified at the crane", currentItemOn = BusinessDate.Text(fittedOn.AddDays(-60)), brand = "U2ab2 amended brand",
+                    serialNumber = "U2AB2-SN",
+                }, asUser: admin));
+                Assert.Equal(("U2ab2 amended brand", BusinessDate.Text(fittedOn.AddDays(-60))), (amended.GetProperty("brand").GetString(), amended.GetProperty("fittedOn").GetString()));
+                return amended;
+            }
+            var amendVoid = await PickAsync("QC05", Replaced);
+            var amendedQc = await AmendAsync(amendVoid.Equipment, amendVoid.Row);
+            var amendedOn = DateOnly.Parse(amendedQc.GetProperty("fittedOn").GetString()!);
+            var amendRecorded = await w.Api.Ok(w.Api.Post($"{Base(amendVoid.Equipment, amendVoid.Row)}/record-replacement", Replacement(amendedQc, BusinessDate.Text(amendedOn.AddDays(30))!)));
+            Assert.Equal(BusinessDate.Text(amendedOn.AddDays(30)), amendRecorded.GetProperty("replacedOn").GetString());
+            var amendVoided = await w.Api.Ok(w.Api.Post($"{Base(amendVoid.Equipment, amendVoid.Row)}/void-latest", new { version = Ver(amendRecorded), reason = "U2ab2: wrong part" }, asUser: admin));
+            Assert.Equal(State(amendedQc), State(amendVoided));
+            Assert.Equal("U2AB2-SN", amendVoided.GetProperty("serialNumber").GetString());
+            Assert.Equal("amend", await RestoredFromAsync(Pid(amendVoid.Row)));
+
+            var amendJob = await PickAsync("RTG05", Replaced);
+            var amendedRtg = await AmendAsync(amendJob.Equipment, amendJob.Row);
+            var amendJobId = await w.CreateJobAsync(amendJob.Equipment, title: "U2ab2 replacement after an amendment (synthetic)");
+            var amendCompleted = await w.CompletedAsync(amendJobId, Work.Today, Work.Line(Pid(amendJob.Row), Work.Today, item: "U2ab2 job item", manufacturer: "U2ab2 job brand"));
+            var amendLine = amendCompleted.GetProperty("lines")[0];
+            await w.Api.Ok(w.Api.Post($"{A}/jobs/{Work.Id(amendCompleted)}/corrections", new
+            {
+                version = Work.Version(amendCompleted), reason = "U2ab2: the line was entered on the wrong part", job = new { kind = "repair" },
+                voidLines = new[] { new { lineId = amendLine.GetProperty("id").GetString(), lineVersion = amendLine.GetProperty("version").GetString() } },
+            }, asUser: admin));
+            Assert.Equal(State(amendedRtg), State(await RowAsync(amendJob.Equipment, Pid(amendJob.Row))));
+            Assert.Equal("amend", await RestoredFromAsync(Pid(amendJob.Row)));
+
+            // A manual next date set before the replacement (cleared by it) is in force again after the void; the rest is the workbook's.
+            var manualPart = await PickAsync("QC05", Replaced);
+            var manualOn = DateOnly.Parse(manualPart.Row.GetProperty("replacedOn").GetString()!).AddDays(10);
+            var manualRow = await w.Api.Ok(w.Api.Post($"{Base(manualPart.Equipment, manualPart.Row)}/change-next-replacement",
+                new { version = Ver(manualPart.Row), nextReplacementOn = BusinessDate.Text(manualOn), reason = "U2ab2: window set" }, asUser: admin));
+            Assert.Equal((BusinessDate.Text(manualOn), "manual"), (manualRow.GetProperty("nextPredictedReplacement").GetString(), manualRow.GetProperty("predictionSource").GetString()));
+            var manualRecorded = await w.Api.Ok(w.Api.Post($"{Base(manualPart.Equipment, manualPart.Row)}/record-replacement", Replacement(manualRow, BusinessDate.Text(today.AddDays(-5))!)));
+            Assert.NotEqual("manual", manualRecorded.GetProperty("predictionSource").GetString());
+            var manualVoided = await w.Api.Ok(w.Api.Post($"{Base(manualPart.Equipment, manualPart.Row)}/void-latest", new { version = Ver(manualRecorded), reason = "U2ab2: wrong part" }, asUser: admin));
+            Assert.Equal(State(manualRow), State(manualVoided));
+            Assert.Equal("workbook", await RestoredFromAsync(Pid(manualPart.Row)));
+
+            // Imports leave all three as they are: the amended parts stay app-owned (D-506), the manual-date part keeps the workbook values.
+            Assert.Equal("unchanged", (await new QcPartImporter(db, Clock).ImportAsync(default)).Outcome);
+            Assert.Equal("unchanged", (await new RtgPartImporter(db, Clock).ImportAsync(default)).Outcome);
+            foreach (var (equipment, row, expectedRow) in new[] { (amendVoid.Equipment, amendVoid.Row, amendedQc), (amendJob.Equipment, amendJob.Row, amendedRtg),
+                         (manualPart.Equipment, manualPart.Row, manualRow) })
+                Assert.Equal(State(expectedRow), State(await RowAsync(equipment, Pid(row))));
+
             // ================= F2: register and job writes follow the workbook history; a Baseline never replaces a recorded condition.
             var replaced = await PickAsync("QC06", Replaced);
             var original = await PickAsync("QC06", Original);
