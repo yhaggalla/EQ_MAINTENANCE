@@ -2,7 +2,7 @@
 
 ## Repair-U2ae2 (focused review fixes L1-L4 of Repair-U2ae: rail head, rope runs, tests, records; U2-C64, U2-C65) · 5 December 2026
 
-**Outcome:** complete; committed on main by the orchestrator (FIXES saved as `docs/evidence/Repair-U2ae/FIXES-U2ae2.md`, REPORT.md corrected); D-546..D-550; Lane B (scene geometry and repository tests). Instruction: the orchestrator's Repair-U2ae2 message after the focused review PASS with Low L1-L4 (`docs/evidence/Repair-U2ae/review-20261205.md`). FIXES text for `docs/evidence/Repair-U2ae/FIXES-U2ae2.md` and the REPORT.md corrections are in the builder's final message (subagents cannot write evidence markdown). **U2 NOT APPROVED.**
+**Outcome:** complete; committed on main by the orchestrator (FIXES saved as `docs/evidence/Repair-U2ae/FIXES-U2ae2.md`, REPORT.md corrected); D-546..D-550; Lane B (scene geometry and repository tests). Committed as `264f4b8`; focused re-check (Fable 5.2 medium) PASS, no findings: `docs/evidence/Repair-U2ae/recheck-20261205-U2ae2.md`. Instruction: the orchestrator's Repair-U2ae2 message after the focused review PASS with Low L1-L4 (`docs/evidence/Repair-U2ae/review-20261205.md`). FIXES text for `docs/evidence/Repair-U2ae/FIXES-U2ae2.md` and the REPORT.md corrections are in the builder's final message (subagents cannot write evidence markdown). **U2 NOT APPROVED.**
 
 **Runtime:** client "Claude Code subagent eq-build-opus-xhigh", model claude-opus-5-5, effort xhigh "(per agent definition)".
 
