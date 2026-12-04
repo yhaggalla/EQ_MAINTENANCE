@@ -1,0 +1,850 @@
+{
+  "base": "HEAD",
+  "baseAsset": {
+    "sha256": "b61b51ee207b9b8e8579c1486571237b74a8f915f2ee74dfcc4df991629f61c0",
+    "bytes": 4346988,
+    "nodes": 553
+  },
+  "revised": {
+    "revision": 24,
+    "sha256": "03814b0e922dd9d9b7c84ba26a6de79dada3dcfd29d381e1baa271468e9dcb7b",
+    "bytes": 4406300,
+    "nodes": 553
+  },
+  "summary": {
+    "added": 0,
+    "removed": 0,
+    "changed": 191,
+    "identityChanges": 0
+  },
+  "note": "Keys, kinds, classification and instancing of existing nodes are unchanged unless listed; bounds changes are geometry corrections.",
+  "added": [],
+  "removed": [],
+  "changed": [
+    {
+      "key": "access.platform.girder-tail",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.anti-snag-tls.device",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.sheave.girder-tail",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.sheave.trolley-tail",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.sheave.boom-tip",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.boom-apex-boom.hoist-sheave.boom-tip-hoist-sheave-block-1",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.boom-apex-boom.hoist-sheave.boom-tip-hoist-sheave-block-2",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.boom-apex-boom.hoist-sheave.boom-tip-hoist-sheave-block-3",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.boom-apex-boom.hoist-sheave.boom-tip-hoist-sheave-block-4",
+      "boundsChanged": true
+    },
+    {
+      "key": "container.trolley-runway",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.girder",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.boom",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.hinge-joint",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-trolley-rail-system.long-rail.rail-clips-and-bolts",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-trolley-rail-system.short-rail.rail-clips-and-bolts",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.long-rail",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.short-rail.left",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.long-rail.right",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.short-rail.right",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary.landside",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.boom-apex-catenary-system.catenary-sheave.catenary-roller-rope-support-system",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary.waterside",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.sheave.catenary-boom-tip",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary.tensioner",
+      "boundsChanged": true
+    },
+    {
+      "key": "container.trolley",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.frame",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel.ls-a.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel.ls-b.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel.ws-a.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel.ws-b.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-trolley.trolley-wheel.wheel-and-axle-assembly",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-trolley.trolley-wheel.split-pillow-block",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.sheave.set.a",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.sheave.set.b",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-trolley.hoist-sheave.main-hoist-sheave-shafts",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.sheave.equalizer",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.spreader-cable-reel",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-scr.gearbox.torque-unit-gearbox",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-scr.slip-ring-box.collector-slip-rings",
+      "boundsChanged": true
+    },
+    {
+      "key": "cabin.operator.main",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.cable-system.main",
+      "boundsChanged": true,
+      "hotspot": [
+        [
+          65.95,
+          49.599999999999994,
+          1.36
+        ],
+        [
+          65.95,
+          49.644999999999996,
+          1.36
+        ],
+        "simplified-part",
+        "simplified-part"
+      ]
+    },
+    {
+      "key": "cabin.operator.seat",
+      "boundsChanged": true
+    },
+    {
+      "key": "cabin.operator.consoles",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-operator-cabin.joystick.left-console-joystick",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-operator-cabin.joystick.right-console-joystick",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-operator-cabin.joystick.auxiliary-panel",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-operator-cabin.scr-inverter.drive-panel",
+      "boundsChanged": true
+    },
+    {
+      "key": "cabin.air-conditioning",
+      "boundsChanged": true,
+      "hotspot": [
+        [
+          64,
+          48.11,
+          0.65
+        ],
+        [
+          64,
+          48.155,
+          0.65
+        ],
+        "simplified-part",
+        "simplified-part"
+      ]
+    },
+    {
+      "key": "trolley.skew-system.main",
+      "boundsChanged": true
+    },
+    {
+      "key": "hoist.loadcell.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "hoist.loadcell.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "hoist.loadcell.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "hoist.loadcell.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "hoist.loadcell.main",
+      "boundsChanged": true,
+      "hotspot": [
+        [
+          74.82000000000001,
+          51.415,
+          0
+        ],
+        [
+          74.82000000000001,
+          51.49,
+          0
+        ],
+        "simplified-part",
+        "simplified-part"
+      ]
+    },
+    {
+      "key": "trolley.tension.main",
+      "boundsChanged": true,
+      "hotspot": [
+        [
+          -60.1,
+          51.78,
+          0
+        ],
+        [
+          -60.1,
+          51.855000000000004,
+          0
+        ],
+        "simplified-part",
+        "simplified-part"
+      ]
+    },
+    {
+      "key": "hoist.rope.set.main",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rope.set.main",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rope.set.main",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.1-i",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.1-ii",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.2-i",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.2-ii",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.3-i",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.3-ii",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.4-i",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.hoist-sheave.4-ii",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.wheel.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.wheel.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.wheel.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.wheel.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.wheel.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.5",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.6",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.7",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.8",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.spreader-cable",
+      "boundsChanged": true
+    },
+    {
+      "key": "cabin.monitors.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "cabin.monitors.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "cabin.monitors.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "cabin.twistlock-panel",
+      "boundsChanged": true
+    },
+    {
+      "key": "cabin.floor-window-lighting",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.hoist-sheave.back-reach.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.hoist-sheave.back-reach.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.hoist-sheave.back-reach.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.hoist-sheave.back-reach.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.snag-manifold",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.check-valve-manifold",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-tension.cylinder.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-tension.cylinder.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-tension.cylinder.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-tension.cylinder.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.transducers.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.transducers.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.transducers.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.transducers.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.pressure-switches.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.pressure-switches.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.pressure-switches.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.tls-cylinder.pressure-switches.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-tension.proximity-switches.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-tension.proximity-switches.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-tension.proximity-switches.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-tension.proximity-switches.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.limit.proximity-switches.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.limit.proximity-switches.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-sheave.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-sheave.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-sheave.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.trolley-sheave.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel-bearing.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel-bearing.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel-bearing.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.wheel-bearing.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.spreader-cable-reel.bollard-damper",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.spreader-cable-reel.main-reducer-bearing",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.spreader-cable-reel.pre-reducer-bearing",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.oil-point.spreader-cable-reel",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.limit.weight-lever-switch",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rope-clamp.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rope-clamp.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rope-clamp.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rope-clamp.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.buffers.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.buffers.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.buffers.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.buffers.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "cabin.access-gate.switches.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "cabin.access-gate.switches.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "reeving.catenary-sheave.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.bearing.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.bearing.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.bearing.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-front.bearing.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.catenary-rear.bearing.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.rest-plate.left",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.base-plate.left",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.rest-plate.right",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.base-plate.right",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.left.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.left.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.left.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.left.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.left.5",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.left.6",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.left.7",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.right.1",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.right.2",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.right.3",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.right.4",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.right.5",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.right.6",
+      "boundsChanged": true
+    },
+    {
+      "key": "trolley.rail.carpet.right.7",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.boom-apex-tls-system.tls-cylinder.limit-switch",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.boom-apex-boom.load-cell.weighing-system-plc-cms",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-trolley-rail-system.short-rail.locating-block",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.boom-apex-catenary-system.catenary-sheave.sheave-bearing",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-trolley.hoist-sheave.hoist-sheave-cover",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-trolley.trolley-sheave.idler-assembly",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-scr.gearbox.pre-reducer",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-scr.slip-ring-box.carbon-brushes-set-of-34",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-scr.slip-ring-box.rotary-limit-switch",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-scr.slip-ring-box.anti-condensation-heater",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-scr.slip-ring-box.collector-junction-box",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-operator-cabin.seat.tip-up-chair",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-operator-cabin.scr-inverter.scr-drive-inverter",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-operator-cabin.scr-inverter.encoder-board",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-operator-cabin.scr-inverter.profibus-dp-board",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-operator-cabin.scr-inverter.braking-resistor",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-trolley.hoist-sheave.sheave-bearing",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-trolley.hoist-sheave.seals-and-end-covers",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-trolley.hoist-sheave.spacer-dummy-plates",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-trolley.trolley-sheave.sheave-bearing",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-trolley.trolley-wheel.wheel-bearing-spherical-aligning",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-scr.slip-ring-box.insulator-disks",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-scr.motor.reel-motor-1",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-scr.motor.reel-motor-2",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-scr.motor.motor-brake-on-reel-motor-1",
+      "boundsChanged": true
+    },
+    {
+      "key": "list.trolley-scr.motor.encoder-on-reel-motor-1",
+      "boundsChanged": true
+    }
+  ],
+  "decals": {
+    "added": [],
+    "removed": [],
+    "changed": []
+  }
+}

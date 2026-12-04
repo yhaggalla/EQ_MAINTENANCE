@@ -1,4 +1,4 @@
-# CICT-J526A-STS scene source (model version 4, draft revision 23)
+# CICT-J526A-STS scene source (model version 4, draft revision 24)
 
 Editable source of the QC model for the ZPMC J526A drawing family ("Sri Lanka CICT 12 STS Cranes"). Prepared in P03. The template is **not assigned to any equipment**: an EQ Maintenance Admin associates a verified model with each real QC (DATA_CONTRACT s10.5).
 
@@ -36,6 +36,14 @@ node tools/p03/check_bindings.mjs        # binding rules B1-B8 with synthetic eq
 ```
 
 Outputs in `artifacts/models/cict-j526a-sts-scene/4/`: `scene.glb` (binary glTF 2.0, no external URIs, `EXT_mesh_gpu_instancing` for the 32 gantry wheels and 16 gantry drives), `manifest.json` (nodes, classification, provenance, bounds, instanceMaps, counters, budgets), `provenance.md` (dimension/provenance table and landmark check), `landmarks.json`, `checksums.json` (source and output SHA-256).
+
+## Revision 24 = scene version 4 (Repair-U2ae2, 5 December 2026)
+
+Focused review fixes L2 / L3 of Repair-U2ae (`docs/evidence/Repair-U2ae/review-20261205.md`, D-546..D-548). Still scene **version 4** (not yet registered); no key added, removed or renamed (553 nodes).
+- **Rail head (D-546):** `trolleyRailTopAboveGirderUnderside` 630 (drawing-derived): J526A0100 Z1-Z1 / Y1-Y1 rail support beam 537 above the box underside + J526A0104 pad 8 + A75 rail 85. Revision 23 used the 555 seat. Everything that rides on the rail is 75 higher (158 nodes). The cab hangs from the trolley: its floor is built from the rail (`cabFloorBelowTrolleyRail` 3285, J526A0200) = 47.845, the J526A5100 third elevator landing (`cabinFloorElevation` 47845 measured; +45, 19 nodes); the hanger frame stays 505 under the rail. Generator checks: rail - cab floor 3285, cab floor = landing. The tail platform deck rests on bearers on the box tops, clear of the rear catenary trolley.
+- **Rope runs (D-547):** hold-down idlers (`ropeHoldDownIdlerDia` 160, J526A2100 Detail IV) under the backstay-foot cross member and the landside upper portal beam keep the hoist and trolley rope runs under the members on the girder and boom tops; main hoist drum runs in the lanes `hoistRopeDrumRunLaneZ` (2040 / 2240) past the rear catenary trolley into the tail sheave planes; rope openings in the machinery-house end walls and floor, the girder-tail end frame, the tail cross beam, the apex deck and the boom Z3 member. Check: `node tmp/u2ae-review/ropes.mjs artifacts/models/cict-j526a-sts-scene/4` (the reviewer's tool, run from `tmp/u2ae-review/`): 0 rope crossings of structure (revision 23: 12 pairs).
+- **Proximity switches (D-548):** `trolley.limit.proximity-switches.1/.2` on the rail support beam beside the rail.
+- Checks: validation 26/26, floating parts 0, checksums 19/19, 302 draw calls (Overall 210, Technical 299), 101,572 triangles; `model_diff.mjs` against revision 23: 0 added, 0 removed, 191 changed, 0 identity changes; travel sweeps 0 / 0 / 0 / 0 clashes. Evidence `docs/evidence/Repair-U2ae/u2ae2-*`, captures `tools/repair-u2ae/capture-v4.mjs` (`u2ae2-*` shots).
 
 ## Revision 23 = scene version 4 (U2-C64 / U2-C65, Repair-U2ae, 4 December 2026)
 

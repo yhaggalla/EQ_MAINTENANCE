@@ -97,7 +97,9 @@ export function fitComponents({ S, kit, THREE, P, components, context: C }) {
     // Repair-U2ae (D-538, Option A): the rails run on the inner bottom brackets, so the switch bases sit on the girder box tops beside the
     // open trolley passage (they stood on the v3 box over the rail).
     move('trolley.limit.boom-end-lever-switches.' + i, [74.3, C.G_TOP + .125, (i === 1 ? -1 : 1) * (C.ZBI + .13)], 'J526A0200', 'Switch base seated on the boom girder box top beside the trolley passage (Repair-U2ae, Option A); exact switch location approximate.');
-    move('trolley.limit.proximity-switches.' + i, [i === 1 ? 69.9 : 72.9, C.G_TOP + .06, -3.55], 'J526A0200', 'Proximity sensor seated on the girder top, clear of the running rail; exact location approximate.');
+    // Repair-U2ae2 (D-548): on the rail support beam beside the rail (between the rail clips and the inner web), facing the trolley
+    // passage at the rail; it sat on the box top 1.25 m above the rail since Option A.
+    move('trolley.limit.proximity-switches.' + i, [i === 1 ? 69.9 : 72.9, C.RT - P('trolleyRailHeight') - P('trolleyRailPadThickness') + .06, -3.40], 'J526A0200', 'Proximity sensor seated on the rail support beam beside the running rail, between the rail clips and the inner girder web (Repair-U2ae2); exact location approximate.');
     const s = i === 1 ? -1 : 1;
     move('boom.collision.trip-wires.' + i, [(C.tripX0 + C.tripX1) / 2, C.G_BOT - .4, s * C.tripZ], 'J526A6300', '69600 support spacing; 1800 outboard of the girder outer face, 400 below the girder underside. Longitudinal datum estimated; dia 5 wire exaggerated to dia 20 for visibility.',
       { shape: { s: [.02, P('collisionWireSpan'), .02] } });

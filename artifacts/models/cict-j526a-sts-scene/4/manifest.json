@@ -3,8 +3,8 @@
   "modelCode": "cict-j526a-sts-scene",
   "equipmentModelCode": "CICT-J526A-STS",
   "version": 4,
-  "revision": 23,
-  "revisionNote": "Repair-U2ae (2026-12-04, U2-C64 / U2-C65, D-538..D-545): scene version 4. Option A runway (user: \"Accept all\"): the girder and boom boxes stand outboard of the trolley rails at 7714 centres and the rails sit on the inner bottom brackets with the rail top 555 above the girder underside (51.055; was 52.42 on top of the boxes); the top cross members, both upper portal beams and the machinery-house frame stand on the box tops, so the trolley, both catenary trolleys, the cab hanger and the rope runs pass underneath. The trolley, catenary trolleys, rope runs and the tail / tip rope equipment move down 1.365 with the rail; the cab, headblock and spreader stay. Catenary trolley travel limits from J526A2200 (rear -57.8..+2.2, front 14.0..74.0); boom-tip reeving moved seaside of the front limit (Q2). Festoon and cab service platform beside the cab path, stair landing and busbar marker trimmed, buffer limit-switch labels follow their Z position. 130 workbook parts of the 03_12 register get their own located shapes (keys list.*, one instanced carrier per container and shape; 23 also in Overall mode) and 30 more rows are shown on existing parts through the app alias list assets/reference/qc-model-part-aliases.json; four node classifications follow the sub mechanism of their 03_12 register rows (trolley tail sheave 022, catenary tension cylinders 1 / 2 021, buffer limit switch 1 041; D-543). No key removed or renamed. Previous: U2-C61 (2026-12-04): rear (landside) catenary trolley moved seaside from X 1.3 m to 4.5 m (user instruction, estimated display pose) so it sits clear of the waterside portal upper beam, the portal-top platform and the walkway crossing stair; its wheels, bearings, sheaves, rope runs and labels follow; no key added, removed or renamed. Previous: U2-C53 (2026-12-03): matching Overall-only CICT decal on the outward-facing SAGT (+Z) machinery-house end wall; no position changes. Previous: U1-C85 (2026-11-20): four main hoist load cells at their boom-tip rope terminations beneath the sheave blocks (ZPMC manual Figure 1-4); the last local rope segments terminate at the cells. Selectable left/right long and short rails, four headblock twist locks, and both manifold types on top of each TLS cylinder. Previous: U1-C83 (2026-11-20): catenary sheave and wheel naming from the user's Catenery tab. On each catenary trolley the four wheels (1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT) and the two catenary rope sheaves (Sheave 1 gate house side, Sheave 2 SAGT side; list keys reeving.catenary-sheave.5-8) are now keyed parts that own the drawn wheels and sheaves (they were technical-mode proxies beside the drawn ones); wheel bearings sit on their wheel's outboard axle end; back-reach and boom-end catenary sheaves named 1 gate house side / 2 SAGT side. No key added, removed or renamed. Previous: U1-C82 (2026-11-20): headblock sheaves 02 and 04 swapped on the user's instruction, so the headblock follows the trolley corner order: 01 land GH, 02 sea GH, 03 sea SAGT, 04 land SAGT. Positions unchanged; no key added, removed or renamed. Previous: U1-C81 (2026-11-20): the user adjusted the numbering on the location tabs. Trolley wheel bearings, trolley sheaves 1-4 and catenary wheels / bearings now run round the trolley: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT (the bearings and catenary parts return to their C70 positions; trolley sheaves move between the trolley corners). Trolley main hoist sheaves from the labelled screenshot: one pair per corner, 01 land GH, 02 sea GH, 03 sea SAGT, 04 land SAGT, (i) the gate-house-side sheave of the pair, (ii) the SAGT-side one; the eight sheave positions are unchanged. Headblock sheaves unchanged. No key added, removed or renamed. Previous: U1-C80 (2026-11-20): QC component list of 20 Nov 2026 and its location tabs. Trolley main hoist sheaves 01/04 at the gate house end and 02/03 at the SAGT end ((i) landside, (ii) seaside shaft); headblock sheaves 01 land GH, 02 land SAGT, 03 sea SAGT, 04 sea GH; trolley sheaves 1-4 moved from the girder tail / boom tip onto the trolley corners at the trolley-rope lanes; trolley wheel bearings and catenary wheels / bearings renumbered to the trolley pattern (1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT) by moving the C70 shapes. No key added, removed or renamed. Previous: U1-C77 (2026-11-12): follow-up to the reference review. Boom latch (stowage device) rebuilt from J526A62: two hook levers 5750 apart, hooks 2700 from the A-frame centre and 850 above a latch platform between the A-frame legs (new key boom.latch.frame; platform elevation about 62.2 m scaled from J526A00, the apex placement is withdrawn). Machinery house seaside wall at -31865 from the printed 1200 and the 1330 beam width (D10); house contents moved with it. Portal upper beams 1330 wide, landside beam zone 3350 (J526A010100). ZPMC plate decal from the user-supplied artwork (documents/zpmc flag.jpg, cleaned and enlarged) replaces the plain panel. Prior: U1-C76 (2026-11-12): reference review against the as-built drawings and photos (docs/evidence/U1/qc-reference-review/REPORT.md). Machinery house centred from J526A3000 (walls -9.2 .. +9.0; main hoist on the crane centreline; house and contents moved toward -Z); roof pitch from sections A-A / B-B; cabin home position from the printed 7250 parked-trolley dimension (J526A00); gantry cable reel dia 5600 in the 1225 plane (J526A4000); A-frame stair flights run along the rails beside leg A; walkway steps over the portal upper beams; haunched portal and sill corners; white portal markings (generated lettering, plain panel for the ZPMC plate) as a decal, with the crane number on a separate decal that the viewer fills for the selected crane; parts that touched nothing attached or seated (floating-part sweep). All existing keys retained. Draw-call budget 350 by the user. Prior: U1-C75: cabin entrance mirrored to elevator (-Z) side, distinct boarding gate and fixed third-landing home access added. Exact home station/route offsets provisional. Prior: U1-C74 (2026-11-09): busbar and cabin connection moved to opposite (+Z) girder as requested; cabin rebuilt from J526A3100 with raked glazing, rising floor window, rear cabinets, suspended chair, twin joysticks, panels and attached instruments. All existing keys retained. Prior: U1-C73 (2026-11-09): user-confirmed busbar beneath the boom, with the power/communication slipring connection carried by the cabin. Removes the generic fixed-girder festoon loops; preserves the existing 023 identity. Dimensions and mounting details remain estimated. Previous: U1-C72 (2026-11-06): floating-part repair; single physical trolley/headblock sheaves and gantry buffers, reel-datum accessories, mounted trip wires and sensors; optional attachments retained as records but absent from displayed arrangement. C71 TLS geometry preserved. Previous: U1-C71 (2026-11-05): back-reach TLS rebuilt from J526A1000 normal-operation pose. Four cylinders and sheaves in transverse pairs; stable component keys retained; rope edits confined to the tail. Mounting datum and fabrication profiles remain estimated. Previous: U1-C70 (2026-11-05): 222 parts from the QC component workbook (QC01-QC14 list) and the ZPMC manual list (QC ALL Components) that the drawing-based model did not draw, placed from the workbook locations (LHS = gate house end = -Z, front catenary = seaside), the drawings and the manual, as simple located shapes in one instanced carrier per area (Technical mode, approximate location; D-220). Previous: U1-C65 (2026-10-29): trolley rails (A75, rubber pads, clips, hinge-joint short rails, end stops; J526A0104) and the catenary trolley system (landside and seaside catenary trolleys, boom-tip catenary sheaves, girder-tail catenary rope tensioners, catenary ropes; J526A2200 set) added in container.trolley-runway; rope re-reeving device added in the machinery house (J526A1500); anti-snag tail sheave (J526A1000), trolley rope tension-device sheave (J526A2103) and spreader cable reel (Cavotec SC-121216-ME2a) diameters corrected to measured values. Previous: U1 round 7 (2026-10-23): 013 load cells moved from the in-line position about 2.6 m inboard to the boom tip end, in-line on the horizontal cross-over of the main hoist ropes at the very end of the boom (user reference image, U1-C27; closes U-36; points estimated). Previous: U1 round 6 (2026-10-23): 013 load cell moved from the boom-tip rope-end anchor pins to in-line load cells in the horizontal main hoist ropes at the boom tip (user answer to U-23, U1-C25; point estimated); the J526A2000 Detail I rope-end anchors stay in reeving.sheave.boom-tip. Previous: U1 round 3 (2026-10-22): trolley rebuilt from J526A0200 / J526A2100 (4 wheels instead of 8, four sheave shafts with two sheaves each, open frame and centre body, trolley-rope equalizer sheaves, spreader cable reel, main hoist and trolley rope paths on the trolley); headblock re-read from J526A1200 and spreader remodelled (STS45 drawing still not supplied; ISO 1161 corner positions, DT1500F cradle spacing). Previous: U1 round 2 (2026-10-22): load cells at the trolley sheave shafts, girder-tail platforms and stairs, apex platform and boom-hoist sheave arrangement, floodlight fittings on the boom and girder, elevator position/car/landings and every location marker drawn as a simplified part (J526A0200, J526A2300, J526A5000, J526A5100). Previous: U1 repair (2026-10-21): back-reach area, CICT logo, stair tower orientation, cab remodel, reeving paths and machinery-house layout re-checked against J526A00, J526A1000, J526A3000, J526A3100, J526A5000, J526A7100. Draft v1 revised in place: no equipment binding is active.",
+  "revision": 24,
+  "revisionNote": "Repair-U2ae2 (2026-12-05, D-546..D-548): scene version 4, revision 24; no key added, removed or renamed. The trolley rail head is 630 above the girder underside (51.130; J526A0100 Z1-Z1 / Y1-Y1 support beam 537 + J526A0104 pad 8 and A75 rail 85), 75 higher than revision 23, and everything that rides on the rail moves up with it: the trolley, both catenary trolleys, their ropes and the tail / boom-tip rope equipment. The cab hangs from the trolley and its floor follows the rail at 3285 below it (47.845, flush with the J526A5100 cab-boarding landing; +45). The tail platform deck rests on bearers on the box tops, clear of the rear catenary trolley. Rope runs from the machinery house turn into the passage between the girder boxes under hold-down idlers (J526A2100 Detail IV) at the backstay-foot cross member and under the landside upper portal beam, the main hoist drum runs use lanes clear of the catenary trolleys, the seaside trolley-rope run leaves through a floor opening, the girder end frame and the house end walls have rope openings; no rope passes through structure. Trolley limit proximity switches 1 / 2 sit on the rail support beam beside the rail. Previous: Repair-U2ae (2026-12-04, U2-C64 / U2-C65, D-538..D-545): scene version 4. Option A runway (user: \"Accept all\"): the girder and boom boxes stand outboard of the trolley rails at 7714 centres and the rails sit on the inner bottom brackets with the rail top 555 above the girder underside (51.055; was 52.42 on top of the boxes); the top cross members, both upper portal beams and the machinery-house frame stand on the box tops, so the trolley, both catenary trolleys, the cab hanger and the rope runs pass underneath. The trolley, catenary trolleys, rope runs and the tail / tip rope equipment move down 1.365 with the rail; the cab, headblock and spreader stay. Catenary trolley travel limits from J526A2200 (rear -57.8..+2.2, front 14.0..74.0); boom-tip reeving moved seaside of the front limit (Q2). Festoon and cab service platform beside the cab path, stair landing and busbar marker trimmed, buffer limit-switch labels follow their Z position. 130 workbook parts of the 03_12 register get their own located shapes (keys list.*, one instanced carrier per container and shape; 23 also in Overall mode) and 30 more rows are shown on existing parts through the app alias list assets/reference/qc-model-part-aliases.json; four node classifications follow the sub mechanism of their 03_12 register rows (trolley tail sheave 022, catenary tension cylinders 1 / 2 021, buffer limit switch 1 041; D-543). No key removed or renamed. Previous: U2-C61 (2026-12-04): rear (landside) catenary trolley moved seaside from X 1.3 m to 4.5 m (user instruction, estimated display pose) so it sits clear of the waterside portal upper beam, the portal-top platform and the walkway crossing stair; its wheels, bearings, sheaves, rope runs and labels follow; no key added, removed or renamed. Previous: U2-C53 (2026-12-03): matching Overall-only CICT decal on the outward-facing SAGT (+Z) machinery-house end wall; no position changes. Previous: U1-C85 (2026-11-20): four main hoist load cells at their boom-tip rope terminations beneath the sheave blocks (ZPMC manual Figure 1-4); the last local rope segments terminate at the cells. Selectable left/right long and short rails, four headblock twist locks, and both manifold types on top of each TLS cylinder. Previous: U1-C83 (2026-11-20): catenary sheave and wheel naming from the user's Catenery tab. On each catenary trolley the four wheels (1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT) and the two catenary rope sheaves (Sheave 1 gate house side, Sheave 2 SAGT side; list keys reeving.catenary-sheave.5-8) are now keyed parts that own the drawn wheels and sheaves (they were technical-mode proxies beside the drawn ones); wheel bearings sit on their wheel's outboard axle end; back-reach and boom-end catenary sheaves named 1 gate house side / 2 SAGT side. No key added, removed or renamed. Previous: U1-C82 (2026-11-20): headblock sheaves 02 and 04 swapped on the user's instruction, so the headblock follows the trolley corner order: 01 land GH, 02 sea GH, 03 sea SAGT, 04 land SAGT. Positions unchanged; no key added, removed or renamed. Previous: U1-C81 (2026-11-20): the user adjusted the numbering on the location tabs. Trolley wheel bearings, trolley sheaves 1-4 and catenary wheels / bearings now run round the trolley: 1 land GH, 2 sea GH, 3 sea SAGT, 4 land SAGT (the bearings and catenary parts return to their C70 positions; trolley sheaves move between the trolley corners). Trolley main hoist sheaves from the labelled screenshot: one pair per corner, 01 land GH, 02 sea GH, 03 sea SAGT, 04 land SAGT, (i) the gate-house-side sheave of the pair, (ii) the SAGT-side one; the eight sheave positions are unchanged. Headblock sheaves unchanged. No key added, removed or renamed. Previous: U1-C80 (2026-11-20): QC component list of 20 Nov 2026 and its location tabs. Trolley main hoist sheaves 01/04 at the gate house end and 02/03 at the SAGT end ((i) landside, (ii) seaside shaft); headblock sheaves 01 land GH, 02 land SAGT, 03 sea SAGT, 04 sea GH; trolley sheaves 1-4 moved from the girder tail / boom tip onto the trolley corners at the trolley-rope lanes; trolley wheel bearings and catenary wheels / bearings renumbered to the trolley pattern (1 land GH, 2 land SAGT, 3 sea GH, 4 sea SAGT) by moving the C70 shapes. No key added, removed or renamed. Previous: U1-C77 (2026-11-12): follow-up to the reference review. Boom latch (stowage device) rebuilt from J526A62: two hook levers 5750 apart, hooks 2700 from the A-frame centre and 850 above a latch platform between the A-frame legs (new key boom.latch.frame; platform elevation about 62.2 m scaled from J526A00, the apex placement is withdrawn). Machinery house seaside wall at -31865 from the printed 1200 and the 1330 beam width (D10); house contents moved with it. Portal upper beams 1330 wide, landside beam zone 3350 (J526A010100). ZPMC plate decal from the user-supplied artwork (documents/zpmc flag.jpg, cleaned and enlarged) replaces the plain panel. Prior: U1-C76 (2026-11-12): reference review against the as-built drawings and photos (docs/evidence/U1/qc-reference-review/REPORT.md). Machinery house centred from J526A3000 (walls -9.2 .. +9.0; main hoist on the crane centreline; house and contents moved toward -Z); roof pitch from sections A-A / B-B; cabin home position from the printed 7250 parked-trolley dimension (J526A00); gantry cable reel dia 5600 in the 1225 plane (J526A4000); A-frame stair flights run along the rails beside leg A; walkway steps over the portal upper beams; haunched portal and sill corners; white portal markings (generated lettering, plain panel for the ZPMC plate) as a decal, with the crane number on a separate decal that the viewer fills for the selected crane; parts that touched nothing attached or seated (floating-part sweep). All existing keys retained. Draw-call budget 350 by the user. Prior: U1-C75: cabin entrance mirrored to elevator (-Z) side, distinct boarding gate and fixed third-landing home access added. Exact home station/route offsets provisional. Prior: U1-C74 (2026-11-09): busbar and cabin connection moved to opposite (+Z) girder as requested; cabin rebuilt from J526A3100 with raked glazing, rising floor window, rear cabinets, suspended chair, twin joysticks, panels and attached instruments. All existing keys retained. Prior: U1-C73 (2026-11-09): user-confirmed busbar beneath the boom, with the power/communication slipring connection carried by the cabin. Removes the generic fixed-girder festoon loops; preserves the existing 023 identity. Dimensions and mounting details remain estimated. Previous: U1-C72 (2026-11-06): floating-part repair; single physical trolley/headblock sheaves and gantry buffers, reel-datum accessories, mounted trip wires and sensors; optional attachments retained as records but absent from displayed arrangement. C71 TLS geometry preserved. Previous: U1-C71 (2026-11-05): back-reach TLS rebuilt from J526A1000 normal-operation pose. Four cylinders and sheaves in transverse pairs; stable component keys retained; rope edits confined to the tail. Mounting datum and fabrication profiles remain estimated. Previous: U1-C70 (2026-11-05): 222 parts from the QC component workbook (QC01-QC14 list) and the ZPMC manual list (QC ALL Components) that the drawing-based model did not draw, placed from the workbook locations (LHS = gate house end = -Z, front catenary = seaside), the drawings and the manual, as simple located shapes in one instanced carrier per area (Technical mode, approximate location; D-220). Previous: U1-C65 (2026-10-29): trolley rails (A75, rubber pads, clips, hinge-joint short rails, end stops; J526A0104) and the catenary trolley system (landside and seaside catenary trolleys, boom-tip catenary sheaves, girder-tail catenary rope tensioners, catenary ropes; J526A2200 set) added in container.trolley-runway; rope re-reeving device added in the machinery house (J526A1500); anti-snag tail sheave (J526A1000), trolley rope tension-device sheave (J526A2103) and spreader cable reel (Cavotec SC-121216-ME2a) diameters corrected to measured values. Previous: U1 round 7 (2026-10-23): 013 load cells moved from the in-line position about 2.6 m inboard to the boom tip end, in-line on the horizontal cross-over of the main hoist ropes at the very end of the boom (user reference image, U1-C27; closes U-36; points estimated). Previous: U1 round 6 (2026-10-23): 013 load cell moved from the boom-tip rope-end anchor pins to in-line load cells in the horizontal main hoist ropes at the boom tip (user answer to U-23, U1-C25; point estimated); the J526A2000 Detail I rope-end anchors stay in reeving.sheave.boom-tip. Previous: U1 round 3 (2026-10-22): trolley rebuilt from J526A0200 / J526A2100 (4 wheels instead of 8, four sheave shafts with two sheaves each, open frame and centre body, trolley-rope equalizer sheaves, spreader cable reel, main hoist and trolley rope paths on the trolley); headblock re-read from J526A1200 and spreader remodelled (STS45 drawing still not supplied; ISO 1161 corner positions, DT1500F cradle spacing). Previous: U1 round 2 (2026-10-22): load cells at the trolley sheave shafts, girder-tail platforms and stairs, apex platform and boom-hoist sheave arrangement, floodlight fittings on the boom and girder, elevator position/car/landings and every location marker drawn as a simplified part (J526A0200, J526A2300, J526A5000, J526A5100). Previous: U1 repair (2026-10-21): back-reach area, CICT logo, stair tower orientation, cab remodel, reeving paths and machinery-house layout re-checked against J526A00, J526A1000, J526A3000, J526A3100, J526A5000, J526A7100. Draft v1 revised in place: no equipment binding is active.",
   "status": "draft",
   "statusNote": "P03 prototype, revised in the U1 repair while still a draft with no active binding. Not assigned to any equipment; bindings are made by Admin per equipment (DATA_CONTRACT s10.5).",
   "units": "m",
@@ -18,7 +18,7 @@
   "generator": {
     "name": "eq-model-generator",
     "version": "1.0.0",
-    "sourceCommit": "79e2ac2009ab430e44eb1591c4f2e11aeb2237d9",
+    "sourceCommit": "be6b5212580860828f7447dd6f0ed999152fab3f",
     "sourceDirty": true,
     "three": "0.186.1",
     "node": "v24.15.0"
@@ -29,18 +29,18 @@
   },
   "asset": {
     "file": "scene.glb",
-    "sha256": "b61b51ee207b9b8e8579c1486571237b74a8f915f2ee74dfcc4df991629f61c0",
-    "bytes": 4346988,
-    "triangles": 100372,
-    "drawCallsEstimate": 300,
+    "sha256": "03814b0e922dd9d9b7c84ba26a6de79dada3dcfd29d381e1baa271468e9dcb7b",
+    "bytes": 4406300,
+    "triangles": 101572,
+    "drawCallsEstimate": 302,
     "overallMode": {
-      "triangles": 81188,
-      "drawCallsEstimate": 208,
+      "triangles": 82388,
+      "drawCallsEstimate": 210,
       "meshObjects": 147
     },
     "technicalMode": {
-      "triangles": 100332,
-      "drawCallsEstimate": 297,
+      "triangles": 101532,
+      "drawCallsEstimate": 299,
       "meshObjects": 216
     }
   },
@@ -69,7 +69,7 @@
     "hingeX": 0,
     "boomTipX": 75.9,
     "girderTailX": -61,
-    "trolleyRail": 51.055,
+    "trolleyRail": 51.13,
     "portalTopWaterside": 54,
     "portalTopLandside": 54.25,
     "aFrameTop": 79.64,
@@ -90,7 +90,8 @@
       ],
       "floor": 53,
       "eaves": 58.1
-    }
+    },
+    "cabFloor": 47.845
   },
   "nodes": [
     {
@@ -687,6 +688,11 @@
             "drawing": "J526A0100",
             "pdfPage": 3,
             "note": "J526A010100 sections C-C / D-D: box 1330 wide (U1-C77)"
+          },
+          {
+            "drawing": "J526A2100",
+            "pdfPage": 1,
+            "note": "Repair-U2ae2 (D-547): rope hold-down idlers under the member (Detail IV; roller dia 160, cheeks and position estimated)"
           }
         ]
       },
@@ -1199,6 +1205,16 @@
             "drawing": "J526A00",
             "pdfPage": 1,
             "note": "31000"
+          },
+          {
+            "drawing": "J526A2100",
+            "pdfPage": 1,
+            "note": "Repair-U2ae2 (D-547): rope hold-down idlers under the member (Detail IV; roller dia 160, cheeks and position estimated)"
+          },
+          {
+            "drawing": "J526A0100",
+            "pdfPage": 1,
+            "note": "Repair-U2ae2 (D-547): open end frame at the girder tail (the hoist ropes pass to the TLS sheaves beyond it) and rope slots in the tail cross beam; member sizes estimated"
           }
         ]
       },
@@ -1319,7 +1335,7 @@
         ],
         "max": [
           -56.474998,
-          53.505001,
+          53.525002,
           5.165
         ]
       },
@@ -1374,12 +1390,12 @@
       "bounds": {
         "min": [
           -62.466496,
-          50.935001,
+          51.009998,
           -3.0805
         ],
         "max": [
-          -59.23452,
-          54.990002,
+          -59.234604,
+          55.064999,
           3.0805
         ]
       },
@@ -1429,12 +1445,12 @@
       "bounds": {
         "min": [
           -62.411823,
-          51.385986,
+          51.460987,
           -2.9625
         ],
         "max": [
           -62.27182,
-          51.525986,
+          51.600986,
           2.9625
         ]
       },
@@ -1484,12 +1500,12 @@
       "bounds": {
         "min": [
           -60.700001,
-          50.935001,
+          51.009998,
           -1.35
         ],
         "max": [
           -58.5,
-          52.195,
+          52.27,
           1.35
         ]
       },
@@ -2106,12 +2122,12 @@
       "bounds": {
         "min": [
           74.455002,
-          50.935001,
+          51.009998,
           -3.474
         ],
         "max": [
           75.800003,
-          52.187,
+          52.262001,
           3.474
         ]
       },
@@ -2161,12 +2177,12 @@
       "bounds": {
         "min": [
           74.949997,
-          50.935001,
+          51.009998,
           -2.9
         ],
         "max": [
           76.150002,
-          52.134998,
+          52.209999,
           -2.6
         ]
       },
@@ -2216,12 +2232,12 @@
       "bounds": {
         "min": [
           74.949997,
-          50.935001,
+          51.009998,
           -2.6
         ],
         "max": [
           76.150002,
-          52.134998,
+          52.209999,
           -2.3
         ]
       },
@@ -2271,12 +2287,12 @@
       "bounds": {
         "min": [
           74.949997,
-          50.935001,
+          51.009998,
           2.3
         ],
         "max": [
           76.150002,
-          52.134998,
+          52.209999,
           2.6
         ]
       },
@@ -2326,12 +2342,12 @@
       "bounds": {
         "min": [
           74.949997,
-          50.935001,
+          51.009998,
           2.6
         ],
         "max": [
           76.150002,
-          52.134998,
+          52.209999,
           2.9
         ]
       },
@@ -2441,12 +2457,12 @@
       "bounds": {
         "min": [
           -60.465,
-          49.15081,
+          49.195812,
           -3.474
         ],
         "max": [
           75.172203,
-          52.223499,
+          52.2985,
           3.474
         ]
       },
@@ -2496,7 +2512,7 @@
         ],
         "max": [
           -1.5,
-          51.215,
+          51.290001,
           3.474
         ]
       },
@@ -2546,7 +2562,7 @@
         ],
         "max": [
           74.864998,
-          51.215,
+          51.290001,
           3.474
         ]
       },
@@ -2596,7 +2612,7 @@
         ],
         "max": [
           1.5,
-          50.970001,
+          51.044998,
           3.474
         ]
       },
@@ -2646,12 +2662,12 @@
       "bounds": {
         "min": [
           -59.945,
-          50.974998,
+          51.049999,
           -3.325
         ],
         "max": [
           73.845001,
-          51.025002,
+          51.099998,
           3.325
         ]
       },
@@ -2701,12 +2717,12 @@
       "bounds": {
         "min": [
           -1.275,
-          50.974998,
+          51.049999,
           -3.345
         ],
         "max": [
           1.275,
-          51.035,
+          51.110001,
           3.345
         ]
       },
@@ -2751,12 +2767,12 @@
       "bounds": {
         "min": [
           -60.200001,
-          50.970001,
+          51.044998,
           -3.25
         ],
         "max": [
           74.599998,
-          51.055,
+          51.130001,
           -3.05
         ]
       },
@@ -2801,12 +2817,12 @@
       "bounds": {
         "min": [
           -1.5,
-          50.970001,
+          51.044998,
           -3.25
         ],
         "max": [
           1.5,
-          51.055,
+          51.130001,
           -3.05
         ]
       },
@@ -2851,12 +2867,12 @@
       "bounds": {
         "min": [
           -60.200001,
-          50.970001,
+          51.044998,
           3.05
         ],
         "max": [
           74.599998,
-          51.055,
+          51.130001,
           3.25
         ]
       },
@@ -2901,12 +2917,12 @@
       "bounds": {
         "min": [
           -1.5,
-          50.970001,
+          51.044998,
           3.05
         ],
         "max": [
           1.5,
-          51.055,
+          51.130001,
           3.25
         ]
       },
@@ -2961,12 +2977,12 @@
       "bounds": {
         "min": [
           3.725,
-          51.055,
+          51.130001,
           -3.32
         ],
         "max": [
           5.275,
-          52.223499,
+          52.2985,
           3.32
         ]
       },
@@ -3016,12 +3032,12 @@
       "bounds": {
         "min": [
           4.37326,
-          51.169998,
+          51.244999,
           -2.85
         ],
         "max": [
           4.62674,
-          51.540382,
+          51.615383,
           2.85
         ]
       },
@@ -3076,12 +3092,12 @@
       "bounds": {
         "min": [
           73.125,
-          51.055,
+          51.130001,
           -3.32
         ],
         "max": [
           74.675003,
-          52.223499,
+          52.2985,
           3.32
         ]
       },
@@ -3126,12 +3142,12 @@
       "bounds": {
         "min": [
           74.6278,
-          51.235001,
+          51.310001,
           -1.64
         ],
         "max": [
           75.172203,
-          51.888,
+          51.963001,
           1.64
         ]
       },
@@ -3181,12 +3197,12 @@
       "bounds": {
         "min": [
           -60.619999,
-          50.935001,
+          51.009998,
           -1.65
         ],
         "max": [
           -58.669998,
-          52.185001,
+          52.259998,
           1.705
         ]
       },
@@ -6369,12 +6385,12 @@
       "bounds": {
         "min": [
           63.575001,
-          47.166607,
+          47.166683,
           -3.525
         ],
         "max": [
           72.660004,
-          52.18,
+          52.255001,
           3.390002
         ]
       },
@@ -6424,12 +6440,12 @@
       "bounds": {
         "min": [
           67.040001,
-          50.064999,
+          50.139999,
           -3.3
         ],
         "max": [
           72.660004,
-          51.851002,
+          51.925999,
           3.3
         ]
       },
@@ -6484,12 +6500,12 @@
       "bounds": {
         "min": [
           67.279999,
-          51.02,
+          51.095001,
           3.0675
         ],
         "max": [
           67.980003,
-          51.720001,
+          51.794998,
           3.2325
         ]
       },
@@ -6544,12 +6560,12 @@
       "bounds": {
         "min": [
           67.279999,
-          51.02,
+          51.095001,
           -3.2325
         ],
         "max": [
           67.980003,
-          51.720001,
+          51.794998,
           -3.0675
         ]
       },
@@ -6604,12 +6620,12 @@
       "bounds": {
         "min": [
           71.720001,
-          51.02,
+          51.095001,
           3.0675
         ],
         "max": [
           72.419998,
-          51.720001,
+          51.794998,
           3.2325
         ]
       },
@@ -6664,12 +6680,12 @@
       "bounds": {
         "min": [
           71.720001,
-          51.02,
+          51.095001,
           -3.2325
         ],
         "max": [
           72.419998,
-          51.720001,
+          51.794998,
           -3.0675
         ]
       },
@@ -6719,12 +6735,12 @@
       "bounds": {
         "min": [
           67.563423,
-          51.299999,
+          51.375,
           -3.36
         ],
         "max": [
           72.136574,
-          51.439999,
+          51.514999,
           3.36
         ]
       },
@@ -6774,12 +6790,12 @@
       "bounds": {
         "min": [
           67.459999,
-          51.279999,
+          51.355,
           -3.36
         ],
         "max": [
           72.239998,
-          51.540001,
+          51.615002,
           3.36
         ]
       },
@@ -6829,12 +6845,12 @@
       "bounds": {
         "min": [
           68.949997,
-          51.285,
+          51.360001,
           2.205
         ],
         "max": [
           71.050003,
-          51.584999,
+          51.66,
           2.995
         ]
       },
@@ -6884,12 +6900,12 @@
       "bounds": {
         "min": [
           68.949997,
-          51.285,
+          51.360001,
           -2.995
         ],
         "max": [
           71.050003,
-          51.584999,
+          51.66,
           -2.205
         ]
       },
@@ -6939,12 +6955,12 @@
       "bounds": {
         "min": [
           69.025002,
-          51.360001,
+          51.435001,
           -2.95
         ],
         "max": [
           70.974998,
-          51.509998,
+          51.584999,
           2.95
         ]
       },
@@ -6999,12 +7015,12 @@
       "bounds": {
         "min": [
           67.120003,
-          51.215,
+          51.290001,
           -1.07
         ],
         "max": [
           72.580002,
-          51.555,
+          51.630001,
           1.07
         ]
       },
@@ -7064,12 +7080,12 @@
       "bounds": {
         "min": [
           69.199997,
-          49.355,
+          49.43,
           -0.6
         ],
         "max": [
           71.400002,
-          51.555,
+          51.630001,
           0.6
         ]
       },
@@ -7119,12 +7135,12 @@
       "bounds": {
         "min": [
           70.074997,
-          50.23,
+          50.305,
           -0.84
         ],
         "max": [
           70.525002,
-          50.68,
+          50.755001,
           -0.6
         ]
       },
@@ -7174,12 +7190,12 @@
       "bounds": {
         "min": [
           70.134262,
-          50.285,
+          50.360001,
           -1.16
         ],
         "max": [
           70.465736,
-          50.625,
+          50.700001,
           -0.84
         ]
       },
@@ -7231,6 +7247,11 @@
             "drawing": "J526A00",
             "pdfPage": 1,
             "note": "cab floor about 47.8 m at outreach display pose, estimated"
+          },
+          {
+            "drawing": "J526A5100",
+            "pdfPage": 1,
+            "note": "Repair-U2ae2 (D-546): cab floor 3285 under the trolley rail = 47845, the third elevator landing"
           }
         ]
       },
@@ -7239,12 +7260,12 @@
       "bounds": {
         "min": [
           63.575001,
-          47.599998,
+          47.645,
           -3.525
         ],
         "max": [
           68.184998,
-          52.18,
+          52.255001,
           1.16
         ]
       },
@@ -7298,7 +7319,7 @@
       "hotspot": {
         "point": [
           65.95,
-          49.599999999999994,
+          49.644999999999996,
           1.36
         ],
         "radius": 0.7,
@@ -7307,7 +7328,7 @@
       "bounds": {
         "min": [
           0.255,
-          49.15081,
+          49.195812,
           1.22
         ],
         "max": [
@@ -7357,12 +7378,12 @@
       "bounds": {
         "min": [
           65.754997,
-          47.810001,
+          47.855,
           -0.37
         ],
         "max": [
           66.769997,
-          49.305,
+          49.349998,
           0.37
         ]
       },
@@ -7407,12 +7428,12 @@
       "bounds": {
         "min": [
           64.540001,
-          47.814999,
+          47.860001,
           -1.02
         ],
         "max": [
           67.239998,
-          50.220001,
+          50.264999,
           0.76
         ]
       },
@@ -7462,12 +7483,12 @@
       "bounds": {
         "min": [
           66.330002,
-          48.605,
+          48.650002,
           -0.625
         ],
         "max": [
           66.455002,
-          48.889999,
+          48.935001,
           -0.515
         ]
       },
@@ -7517,12 +7538,12 @@
       "bounds": {
         "min": [
           66.330002,
-          48.605,
+          48.650002,
           0.515
         ],
         "max": [
           66.455002,
-          48.889999,
+          48.935001,
           0.625
         ]
       },
@@ -7572,12 +7593,12 @@
       "bounds": {
         "min": [
           65.129997,
-          48.75,
+          48.794998,
           0.9175
         ],
         "max": [
           65.690002,
-          49.599998,
+          49.645,
           1.075
         ]
       },
@@ -7627,12 +7648,12 @@
       "bounds": {
         "min": [
           64.540001,
-          47.814999,
+          47.860001,
           0.4
         ],
         "max": [
           64.980003,
-          49.599998,
+          49.645,
           1
         ]
       },
@@ -7681,7 +7702,7 @@
       "hotspot": {
         "point": [
           64,
-          48.11,
+          48.155,
           0.65
         ],
         "radius": 0.4,
@@ -7690,12 +7711,12 @@
       "bounds": {
         "min": [
           63.849998,
-          47.799999,
+          47.845001,
           0.25
         ],
         "max": [
           64.400002,
-          48.445,
+          48.490002,
           1.07
         ]
       },
@@ -7747,14 +7768,14 @@
       },
       "bounds": {
         "min": [
-          -59.363602,
-          51.917641,
-          -2.766068
+          -59.363716,
+          52.212292,
+          -2.765767
         ],
         "max": [
-          -56.7864,
+          -56.786285,
           53.75,
-          2.763996
+          2.763851
         ]
       },
       "cameraHint": null
@@ -7913,12 +7934,12 @@
       "bounds": {
         "min": [
           74.6,
-          51.357001,
+          51.432002,
           -2.808
         ],
         "max": [
           75.04,
-          51.473001,
+          51.548002,
           -2.692
         ]
       },
@@ -7968,12 +7989,12 @@
       "bounds": {
         "min": [
           74.6,
-          51.357001,
+          51.432002,
           -2.508
         ],
         "max": [
           75.04,
-          51.473001,
+          51.548002,
           -2.392
         ]
       },
@@ -8023,12 +8044,12 @@
       "bounds": {
         "min": [
           74.6,
-          51.357001,
+          51.432002,
           2.392
         ],
         "max": [
           75.04,
-          51.473001,
+          51.548002,
           2.508
         ]
       },
@@ -8078,12 +8099,12 @@
       "bounds": {
         "min": [
           74.6,
-          51.357001,
+          51.432002,
           2.692
         ],
         "max": [
           75.04,
-          51.473001,
+          51.548002,
           2.808
         ]
       },
@@ -8131,7 +8152,7 @@
       "hotspot": {
         "point": [
           74.82000000000001,
-          51.415,
+          51.49,
           0
         ],
         "radius": 0.45,
@@ -8140,12 +8161,12 @@
       "bounds": {
         "min": [
           74.559998,
-          51.235001,
+          51.310001,
           -2.751987
         ],
         "max": [
           74.831017,
-          51.426815,
+          51.501816,
           2.751987
         ]
       },
@@ -8194,7 +8215,7 @@
       "hotspot": {
         "point": [
           -60.1,
-          51.78,
+          51.855000000000004,
           0
         ],
         "radius": 0.45,
@@ -8203,12 +8224,12 @@
       "bounds": {
         "min": [
           -60.849998,
-          51.435001,
+          51.509998,
           -1.32
         ],
         "max": [
           -58.849998,
-          51.93,
+          52.005001,
           1.32
         ]
       },
@@ -9020,14 +9041,14 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          -62.884453,
+          -62.88485,
           46.580627,
-          -3.049087
+          -3.042633
         ],
         "max": [
           76.193085,
-          53.438942,
-          3.049087
+          53.439373,
+          3.042633
         ]
       },
       "cameraHint": null
@@ -9085,13 +9106,13 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          -60.545025,
-          51.333,
+          -60.545063,
+          51.408001,
           -1.085
         ],
         "max": [
-          75.437134,
-          53.43462,
+          75.437126,
+          53.434055,
           1.085
         ]
       },
@@ -9151,12 +9172,12 @@
       "bounds": {
         "min": [
           -60.275051,
-          51.264999,
+          51.34,
           -1.555
         ],
         "max": [
           75.24012,
-          51.960999,
+          52.035999,
           1.555
         ]
       },
@@ -12801,12 +12822,12 @@
       "bounds": {
         "min": [
           68.599998,
-          50.935001,
+          51.009998,
           -2.6985
         ],
         "max": [
           69.599998,
-          51.935001,
+          52.009998,
           -2.5865
         ]
       },
@@ -12867,12 +12888,12 @@
       "bounds": {
         "min": [
           68.599998,
-          50.935001,
+          51.009998,
           -2.5335
         ],
         "max": [
           69.599998,
-          51.935001,
+          52.009998,
           -2.4215
         ]
       },
@@ -12933,12 +12954,12 @@
       "bounds": {
         "min": [
           70.400002,
-          50.935001,
+          51.009998,
           -2.7785
         ],
         "max": [
           71.400002,
-          51.935001,
+          52.009998,
           -2.6665
         ]
       },
@@ -12999,12 +13020,12 @@
       "bounds": {
         "min": [
           70.400002,
-          50.935001,
+          51.009998,
           -2.6135
         ],
         "max": [
           71.400002,
-          51.935001,
+          52.009998,
           -2.5015
         ]
       },
@@ -13065,12 +13086,12 @@
       "bounds": {
         "min": [
           70.400002,
-          50.935001,
+          51.009998,
           2.5015
         ],
         "max": [
           71.400002,
-          51.935001,
+          52.009998,
           2.6135
         ]
       },
@@ -13131,12 +13152,12 @@
       "bounds": {
         "min": [
           70.400002,
-          50.935001,
+          51.009998,
           2.6665
         ],
         "max": [
           71.400002,
-          51.935001,
+          52.009998,
           2.7785
         ]
       },
@@ -13197,12 +13218,12 @@
       "bounds": {
         "min": [
           68.599998,
-          50.935001,
+          51.009998,
           2.4215
         ],
         "max": [
           69.599998,
-          51.935001,
+          52.009998,
           2.5335
         ]
       },
@@ -13263,12 +13284,12 @@
       "bounds": {
         "min": [
           68.599998,
-          50.935001,
+          51.009998,
           2.5865
         ],
         "max": [
           69.599998,
-          51.935001,
+          52.009998,
           2.6985
         ]
       },
@@ -13593,12 +13614,12 @@
       "bounds": {
         "min": [
           73.217431,
-          51.055,
+          51.130001,
           -3.3
         ],
         "max": [
           73.532569,
-          51.375,
+          51.450001,
           -3
         ]
       },
@@ -13659,12 +13680,12 @@
       "bounds": {
         "min": [
           74.267434,
-          51.055,
+          51.130001,
           -3.3
         ],
         "max": [
           74.582572,
-          51.375,
+          51.450001,
           -3
         ]
       },
@@ -13725,12 +13746,12 @@
       "bounds": {
         "min": [
           74.267434,
-          51.055,
+          51.130001,
           3
         ],
         "max": [
           74.582572,
-          51.375,
+          51.450001,
           3.3
         ]
       },
@@ -13791,12 +13812,12 @@
       "bounds": {
         "min": [
           73.217431,
-          51.055,
+          51.130001,
           3
         ],
         "max": [
           73.532569,
-          51.375,
+          51.450001,
           3.3
         ]
       },
@@ -13857,12 +13878,12 @@
       "bounds": {
         "min": [
           3.817431,
-          51.055,
+          51.130001,
           -3.3
         ],
         "max": [
           4.132569,
-          51.375,
+          51.450001,
           -3
         ]
       },
@@ -13923,12 +13944,12 @@
       "bounds": {
         "min": [
           4.867431,
-          51.055,
+          51.130001,
           -3.3
         ],
         "max": [
           5.182569,
-          51.375,
+          51.450001,
           -3
         ]
       },
@@ -13989,12 +14010,12 @@
       "bounds": {
         "min": [
           4.867431,
-          51.055,
+          51.130001,
           3
         ],
         "max": [
           5.182569,
-          51.375,
+          51.450001,
           3.3
         ]
       },
@@ -14055,12 +14076,12 @@
       "bounds": {
         "min": [
           3.817431,
-          51.055,
+          51.130001,
           3
         ],
         "max": [
           4.132569,
-          51.375,
+          51.450001,
           3.3
         ]
       },
@@ -14121,12 +14142,12 @@
       "bounds": {
         "min": [
           73.642002,
-          51.354999,
+          51.43,
           -1.564
         ],
         "max": [
           74.158002,
-          51.870999,
+          51.946,
           -1.436
         ]
       },
@@ -14187,12 +14208,12 @@
       "bounds": {
         "min": [
           73.642002,
-          51.354999,
+          51.43,
           1.436
         ],
         "max": [
           74.158002,
-          51.870999,
+          51.946,
           1.564
         ]
       },
@@ -14253,12 +14274,12 @@
       "bounds": {
         "min": [
           4.242,
-          51.354999,
+          51.43,
           -1.564
         ],
         "max": [
           4.758,
-          51.870999,
+          51.946,
           -1.436
         ]
       },
@@ -14319,12 +14340,12 @@
       "bounds": {
         "min": [
           4.242,
-          51.354999,
+          51.43,
           1.436
         ],
         "max": [
           4.758,
-          51.870999,
+          51.946,
           1.564
         ]
       },
@@ -14746,13 +14767,13 @@
       "hotspot": null,
       "bounds": {
         "min": [
-          69.645164,
-          47.166607,
+          69.645157,
+          47.166683,
           -0.035
         ],
         "max": [
           70.919998,
-          51.075001,
+          51.150002,
           0.035
         ]
       },
@@ -14913,12 +14934,12 @@
       "bounds": {
         "min": [
           67.007798,
-          49.779998,
+          49.825,
           -0.895
         ],
         "max": [
           67.109998,
-          50.059998,
+          50.105,
           -0.465
         ]
       },
@@ -14969,12 +14990,12 @@
       "bounds": {
         "min": [
           67.007798,
-          49.779998,
+          49.825,
           -0.215
         ],
         "max": [
           67.109998,
-          50.059998,
+          50.105,
           0.215
         ]
       },
@@ -15025,12 +15046,12 @@
       "bounds": {
         "min": [
           67.007798,
-          49.779998,
+          49.825,
           0.465
         ],
         "max": [
           67.109998,
-          50.059998,
+          50.105,
           0.895
         ]
       },
@@ -15081,12 +15102,12 @@
       "bounds": {
         "min": [
           67.157799,
-          48.089998,
+          48.135,
           -0.25
         ],
         "max": [
           67.259999,
-          48.249998,
+          48.295,
           0.25
         ]
       },
@@ -15136,12 +15157,12 @@
       "bounds": {
         "min": [
           67.239998,
-          48.0275,
+          48.072498,
           -0.925
         ],
         "max": [
           67.339996,
-          48.072498,
+          48.1175,
           0.925
         ]
       },
@@ -15202,12 +15223,12 @@
       "bounds": {
         "min": [
           -62.040754,
-          52.151864,
+          52.226865,
           -2.9625
         ],
         "max": [
           -58.351297,
-          53.013489,
+          53.08849,
           -2.5425
         ]
       },
@@ -15268,12 +15289,12 @@
       "bounds": {
         "min": [
           -62.040754,
-          52.151864,
+          52.226865,
           -2.3575
         ],
         "max": [
           -58.351297,
-          53.013489,
+          53.08849,
           -1.9375
         ]
       },
@@ -15334,12 +15355,12 @@
       "bounds": {
         "min": [
           -62.040754,
-          52.151864,
+          52.226865,
           1.9375
         ],
         "max": [
           -58.351297,
-          53.013489,
+          53.08849,
           2.3575
         ]
       },
@@ -15400,12 +15421,12 @@
       "bounds": {
         "min": [
           -62.040754,
-          52.151864,
+          52.226865,
           2.5425
         ],
         "max": [
           -58.351297,
-          53.013489,
+          53.08849,
           2.9625
         ]
       },
@@ -15466,12 +15487,12 @@
       "bounds": {
         "min": [
           -62.84182,
-          50.955986,
+          51.030987,
           -2.8805
         ],
         "max": [
           -61.84182,
-          51.955986,
+          52.030987,
           -2.6245
         ]
       },
@@ -15532,12 +15553,12 @@
       "bounds": {
         "min": [
           -62.84182,
-          50.955986,
+          51.030987,
           -2.2755
         ],
         "max": [
           -61.84182,
-          51.955986,
+          52.030987,
           -2.0195
         ]
       },
@@ -15598,12 +15619,12 @@
       "bounds": {
         "min": [
           -62.84182,
-          50.955986,
+          51.030987,
           2.0195
         ],
         "max": [
           -61.84182,
-          51.955986,
+          52.030987,
           2.2755
         ]
       },
@@ -15664,12 +15685,12 @@
       "bounds": {
         "min": [
           -62.84182,
-          50.955986,
+          51.030987,
           2.6245
         ],
         "max": [
           -61.84182,
-          51.955986,
+          52.030987,
           2.8805
         ]
       },
@@ -15713,12 +15734,12 @@
       "bounds": {
         "min": [
           -60.55505,
-          52.647308,
+          52.722309,
           -2.8725
         ],
         "max": [
           -60.355049,
-          52.822311,
+          52.897308,
           2.8725
         ]
       },
@@ -15762,12 +15783,12 @@
       "bounds": {
         "min": [
           -58.825829,
-          52.880451,
+          52.955452,
           -2.8425
         ],
         "max": [
           -58.65583,
-          53.03545,
+          53.110451,
           2.8425
         ]
       },
@@ -16632,12 +16653,12 @@
       "bounds": {
         "min": [
           -59.645,
-          51.685005,
+          51.760002,
           -1.550004
         ],
         "max": [
           -59.145,
-          52.184998,
+          52.259994,
           -1.449996
         ]
       },
@@ -16702,12 +16723,12 @@
       "bounds": {
         "min": [
           -59.645,
-          51.685005,
+          51.760002,
           1.449996
         ],
         "max": [
           -59.145,
-          52.184998,
+          52.259994,
           1.550004
         ]
       },
@@ -16762,12 +16783,12 @@
       "bounds": {
         "min": [
           -60.399989,
-          51.61249,
+          51.68749,
           -1.12
         ],
         "max": [
           -59.300008,
-          51.752508,
+          51.827509,
           -0.98
         ]
       },
@@ -16822,12 +16843,12 @@
       "bounds": {
         "min": [
           -60.399989,
-          51.61249,
+          51.68749,
           0.98
         ],
         "max": [
           -59.300008,
-          51.752508,
+          51.827509,
           1.12
         ]
       },
@@ -16882,12 +16903,12 @@
       "bounds": {
         "min": [
           -60.458871,
-          51.276781,
+          51.351782,
           -1.86
         ],
         "max": [
           -59.631125,
-          51.893217,
+          51.968218,
           -1.72
         ]
       },
@@ -16942,12 +16963,12 @@
       "bounds": {
         "min": [
           -60.458871,
-          51.276781,
+          51.351782,
           1.72
         ],
         "max": [
           -59.631125,
-          51.893217,
+          51.968218,
           1.86
         ]
       },
@@ -17052,12 +17073,12 @@
       "bounds": {
         "min": [
           -58.722378,
-          52.938359,
+          53.01336,
           -2.8025
         ],
         "max": [
           -58.422382,
-          53.038363,
+          53.113364,
           -2.7025
         ]
       },
@@ -17107,12 +17128,12 @@
       "bounds": {
         "min": [
           -58.722378,
-          52.938359,
+          53.01336,
           -2.1975
         ],
         "max": [
           -58.422382,
-          53.038363,
+          53.113364,
           -2.0975
         ]
       },
@@ -17162,12 +17183,12 @@
       "bounds": {
         "min": [
           -58.722378,
-          52.938359,
+          53.01336,
           2.0975
         ],
         "max": [
           -58.422382,
-          53.038363,
+          53.113364,
           2.1975
         ]
       },
@@ -17217,12 +17238,12 @@
       "bounds": {
         "min": [
           -58.722378,
-          52.938359,
+          53.01336,
           2.7025
         ],
         "max": [
           -58.422382,
-          53.038363,
+          53.113364,
           2.8025
         ]
       },
@@ -17272,12 +17293,12 @@
       "bounds": {
         "min": [
           -60.713225,
-          52.645357,
+          52.720357,
           -2.8125
         ],
         "max": [
           -60.593225,
-          52.765357,
+          52.840357,
           -2.6925
         ]
       },
@@ -17327,12 +17348,12 @@
       "bounds": {
         "min": [
           -60.713225,
-          52.645357,
+          52.720357,
           -2.2075
         ],
         "max": [
           -60.593225,
-          52.765357,
+          52.840357,
           -2.0875
         ]
       },
@@ -17382,12 +17403,12 @@
       "bounds": {
         "min": [
           -60.713225,
-          52.645357,
+          52.720357,
           2.0875
         ],
         "max": [
           -60.593225,
-          52.765357,
+          52.840357,
           2.2075
         ]
       },
@@ -17437,12 +17458,12 @@
       "bounds": {
         "min": [
           -60.713225,
-          52.645357,
+          52.720357,
           2.6925
         ],
         "max": [
           -60.593225,
-          52.765357,
+          52.840357,
           2.8125
         ]
       },
@@ -17492,12 +17513,12 @@
       "bounds": {
         "min": [
           -60.589999,
-          51.969998,
+          52.044999,
           -1.09
         ],
         "max": [
           -60.509999,
-          52.049998,
+          52.124999,
           -1.01
         ]
       },
@@ -17547,12 +17568,12 @@
       "bounds": {
         "min": [
           -60.589999,
-          51.969998,
+          52.044999,
           1.01
         ],
         "max": [
           -60.509999,
-          52.049998,
+          52.124999,
           1.09
         ]
       },
@@ -17607,12 +17628,12 @@
       "bounds": {
         "min": [
           -59.389998,
-          51.747498,
+          51.822499,
           -1.09
         ],
         "max": [
           -59.309998,
-          51.827498,
+          51.902499,
           -1.01
         ]
       },
@@ -17667,12 +17688,12 @@
       "bounds": {
         "min": [
           -59.389998,
-          51.747498,
+          51.822499,
           1.01
         ],
         "max": [
           -59.309998,
-          51.827498,
+          51.902499,
           1.09
         ]
       },
@@ -17823,7 +17844,7 @@
           {
             "drawing": "J526A0200",
             "pdfPage": 1,
-            "note": "U1-C72: Proximity sensor seated on the girder top, clear of the running rail; exact location approximate."
+            "note": "U1-C72: Proximity sensor seated on the rail support beam beside the running rail, between the rail clips and the inner girder web (Repair-U2ae2); exact location approximate."
           }
         ]
       },
@@ -17832,13 +17853,13 @@
       "bounds": {
         "min": [
           69.840002,
-          52.300001,
-          -3.61
+          51.037,
+          -3.46
         ],
         "max": [
           69.960002,
-          52.420001,
-          -3.49
+          51.157,
+          -3.34
         ]
       },
       "cameraHint": null
@@ -17878,7 +17899,7 @@
           {
             "drawing": "J526A0200",
             "pdfPage": 1,
-            "note": "U1-C72: Proximity sensor seated on the girder top, clear of the running rail; exact location approximate."
+            "note": "U1-C72: Proximity sensor seated on the rail support beam beside the running rail, between the rail clips and the inner girder web (Repair-U2ae2); exact location approximate."
           }
         ]
       },
@@ -17887,13 +17908,13 @@
       "bounds": {
         "min": [
           72.840002,
-          52.300001,
-          -3.61
+          51.037,
+          -3.46
         ],
         "max": [
           72.960002,
-          52.420001,
-          -3.49
+          51.157,
+          -3.34
         ]
       },
       "cameraHint": null
@@ -22577,12 +22598,12 @@
       "bounds": {
         "min": [
           67.489999,
-          50.965008,
+          51.040005,
           -1.130006
         ],
         "max": [
           68.289999,
-          51.764996,
+          51.839992,
           -0.969994
         ]
       },
@@ -22642,12 +22663,12 @@
       "bounds": {
         "min": [
           71.409998,
-          50.965008,
+          51.040005,
           -1.130006
         ],
         "max": [
           72.209998,
-          51.764996,
+          51.839992,
           -0.969994
         ]
       },
@@ -22707,12 +22728,12 @@
       "bounds": {
         "min": [
           71.389998,
-          50.945008,
+          51.020005,
           0.969993
         ],
         "max": [
           72.229998,
-          51.784995,
+          51.859992,
           1.130006
         ]
       },
@@ -22772,12 +22793,12 @@
       "bounds": {
         "min": [
           67.469999,
-          50.945008,
+          51.020005,
           0.969993
         ],
         "max": [
           68.309999,
-          51.784995,
+          51.859992,
           1.130006
         ]
       },
@@ -22832,12 +22853,12 @@
       "bounds": {
         "min": [
           67.479997,
-          51.260002,
+          51.335003,
           -3.390002
         ],
         "max": [
           67.779997,
-          51.559998,
+          51.634999,
           -3.289998
         ]
       },
@@ -22892,12 +22913,12 @@
       "bounds": {
         "min": [
           71.92,
-          51.260002,
+          51.335003,
           -3.390002
         ],
         "max": [
           72.22,
-          51.559998,
+          51.634999,
           -3.289998
         ]
       },
@@ -22952,12 +22973,12 @@
       "bounds": {
         "min": [
           71.92,
-          51.260002,
+          51.335003,
           3.289998
         ],
         "max": [
           72.22,
-          51.559998,
+          51.634999,
           3.390002
         ]
       },
@@ -23012,12 +23033,12 @@
       "bounds": {
         "min": [
           67.479997,
-          51.260002,
+          51.335003,
           3.289998
         ],
         "max": [
           67.779997,
-          51.559998,
+          51.634999,
           3.390002
         ]
       },
@@ -23072,12 +23093,12 @@
       "bounds": {
         "min": [
           69.580003,
-          49.635001,
+          49.710001,
           -0.15
         ],
         "max": [
           69.880003,
-          49.835001,
+          49.910001,
           0.15
         ]
       },
@@ -23132,12 +23153,12 @@
       "bounds": {
         "min": [
           70.180003,
-          50.335003,
+          50.41,
           -0.620002
         ],
         "max": [
           70.420003,
-          50.575,
+          50.649997,
           -0.539998
         ]
       },
@@ -23192,12 +23213,12 @@
       "bounds": {
         "min": [
           70.180003,
-          50.335003,
+          50.41,
           -0.900002
         ],
         "max": [
           70.420003,
-          50.575,
+          50.649997,
           -0.819998
         ]
       },
@@ -23252,12 +23273,12 @@
       "bounds": {
         "min": [
           70.230003,
-          50.574999,
+          50.65,
           -0.79
         ],
         "max": [
           70.370003,
-          50.734999,
+          50.81,
           -0.65
         ]
       },
@@ -23312,12 +23333,12 @@
       "bounds": {
         "min": [
           70.65,
-          49.84,
+          49.915001,
           1.395
         ],
         "max": [
           70.85,
-          50.09,
+          50.165001,
           1.545
         ]
       },
@@ -23367,12 +23388,12 @@
       "bounds": {
         "min": [
           67.290002,
-          51.275002,
+          51.349999,
           -1.16
         ],
         "max": [
           67.590002,
-          51.455002,
+          51.529999,
           -0.94
         ]
       },
@@ -23422,12 +23443,12 @@
       "bounds": {
         "min": [
           67.290002,
-          51.275002,
+          51.349999,
           0.94
         ],
         "max": [
           67.590002,
-          51.455002,
+          51.529999,
           1.16
         ]
       },
@@ -23477,12 +23498,12 @@
       "bounds": {
         "min": [
           72.110002,
-          51.275002,
+          51.349999,
           -1.16
         ],
         "max": [
           72.410002,
-          51.455002,
+          51.529999,
           -0.94
         ]
       },
@@ -23532,12 +23553,12 @@
       "bounds": {
         "min": [
           72.110002,
-          51.275002,
+          51.349999,
           0.94
         ],
         "max": [
           72.410002,
-          51.455002,
+          51.529999,
           1.16
         ]
       },
@@ -23587,12 +23608,12 @@
       "bounds": {
         "min": [
           67.064999,
-          51.294998,
+          51.369998,
           -2.15
         ],
         "max": [
           67.414997,
-          51.515,
+          51.590001,
           -1.93
         ]
       },
@@ -23642,12 +23663,12 @@
       "bounds": {
         "min": [
           67.064999,
-          51.294998,
+          51.369998,
           1.93
         ],
         "max": [
           67.414997,
-          51.515,
+          51.590001,
           2.15
         ]
       },
@@ -23697,12 +23718,12 @@
       "bounds": {
         "min": [
           72.285,
-          51.294998,
+          51.369998,
           -2.15
         ],
         "max": [
           72.634998,
-          51.515,
+          51.590001,
           -1.93
         ]
       },
@@ -23752,12 +23773,12 @@
       "bounds": {
         "min": [
           72.285,
-          51.294998,
+          51.369998,
           1.93
         ],
         "max": [
           72.634998,
-          51.515,
+          51.590001,
           2.15
         ]
       },
@@ -23807,12 +23828,12 @@
       "bounds": {
         "min": [
           64.979997,
-          48.869998,
+          48.915,
           -1.195
         ],
         "max": [
           65.059997,
-          48.969998,
+          49.015,
           -1.115
         ]
       },
@@ -23862,12 +23883,12 @@
       "bounds": {
         "min": [
           64.979997,
-          49.02,
+          49.065002,
           -1.195
         ],
         "max": [
           65.059997,
-          49.12,
+          49.165002,
           -1.115
         ]
       },
@@ -23932,12 +23953,12 @@
       "bounds": {
         "min": [
           74.650002,
-          51.363003,
+          51.438004,
           -1.550004
         ],
         "max": [
           75.150002,
-          51.862995,
+          51.937996,
           -1.449996
         ]
       },
@@ -24002,12 +24023,12 @@
       "bounds": {
         "min": [
           74.650002,
-          51.363003,
+          51.438004,
           1.449996
         ],
         "max": [
           75.150002,
-          51.862995,
+          51.937996,
           1.550004
         ]
       },
@@ -24067,12 +24088,12 @@
       "bounds": {
         "min": [
           73.285,
-          51.125001,
+          51.200002,
           -3.305001
         ],
         "max": [
           73.465,
-          51.304999,
+          51.38,
           -3.234999
         ]
       },
@@ -24132,12 +24153,12 @@
       "bounds": {
         "min": [
           74.335003,
-          51.125001,
+          51.200002,
           -3.305001
         ],
         "max": [
           74.515003,
-          51.304999,
+          51.38,
           -3.234999
         ]
       },
@@ -24197,12 +24218,12 @@
       "bounds": {
         "min": [
           74.335003,
-          51.125001,
+          51.200002,
           3.234999
         ],
         "max": [
           74.515003,
-          51.304999,
+          51.38,
           3.305001
         ]
       },
@@ -24262,12 +24283,12 @@
       "bounds": {
         "min": [
           73.285,
-          51.125001,
+          51.200002,
           3.234999
         ],
         "max": [
           73.465,
-          51.304999,
+          51.38,
           3.305001
         ]
       },
@@ -24327,12 +24348,12 @@
       "bounds": {
         "min": [
           3.885,
-          51.125001,
+          51.200002,
           -3.305001
         ],
         "max": [
           4.065,
-          51.304999,
+          51.38,
           -3.234999
         ]
       },
@@ -24392,12 +24413,12 @@
       "bounds": {
         "min": [
           4.935,
-          51.125001,
+          51.200002,
           -3.305001
         ],
         "max": [
           5.115,
-          51.304999,
+          51.38,
           -3.234999
         ]
       },
@@ -24457,12 +24478,12 @@
       "bounds": {
         "min": [
           4.935,
-          51.125001,
+          51.200002,
           3.234999
         ],
         "max": [
           5.115,
-          51.304999,
+          51.38,
           3.305001
         ]
       },
@@ -24522,12 +24543,12 @@
       "bounds": {
         "min": [
           3.885,
-          51.125001,
+          51.200002,
           3.234999
         ],
         "max": [
           4.065,
-          51.304999,
+          51.38,
           3.305001
         ]
       },
@@ -24582,12 +24603,12 @@
       "bounds": {
         "min": [
           0.3,
-          50.935002,
+          51.009999,
           -3.41
         ],
         "max": [
           0.9,
-          50.975002,
+          51.049999,
           -2.99
         ]
       },
@@ -24642,12 +24663,12 @@
       "bounds": {
         "min": [
           -0.9,
-          50.935002,
+          51.009999,
           -3.41
         ],
         "max": [
           -0.3,
-          50.975002,
+          51.049999,
           -2.99
         ]
       },
@@ -24702,12 +24723,12 @@
       "bounds": {
         "min": [
           0.3,
-          50.935002,
+          51.009999,
           2.99
         ],
         "max": [
           0.9,
-          50.975002,
+          51.049999,
           3.41
         ]
       },
@@ -24762,12 +24783,12 @@
       "bounds": {
         "min": [
           -0.9,
-          50.935002,
+          51.009999,
           2.99
         ],
         "max": [
           -0.3,
-          50.975002,
+          51.049999,
           3.41
         ]
       },
@@ -24827,12 +24848,12 @@
       "bounds": {
         "min": [
           -60.115001,
-          50.951,
+          51.026,
           -3.3075
         ],
         "max": [
           -50.215001,
-          50.981,
+          51.056,
           -3.0925
         ]
       },
@@ -24892,12 +24913,12 @@
       "bounds": {
         "min": [
           -50.115001,
-          50.951,
+          51.026,
           -3.3075
         ],
         "max": [
           -30.215001,
-          50.981,
+          51.056,
           -3.0925
         ]
       },
@@ -24957,12 +24978,12 @@
       "bounds": {
         "min": [
           -30.115001,
-          50.951,
+          51.026,
           -3.3075
         ],
         "max": [
           -10.215001,
-          50.981,
+          51.056,
           -3.0925
         ]
       },
@@ -25022,12 +25043,12 @@
       "bounds": {
         "min": [
           1.55,
-          50.951,
+          51.026,
           -3.3075
         ],
         "max": [
           21.45,
-          50.981,
+          51.056,
           -3.0925
         ]
       },
@@ -25087,12 +25108,12 @@
       "bounds": {
         "min": [
           21.55,
-          50.951,
+          51.026,
           -3.3075
         ],
         "max": [
           41.45,
-          50.981,
+          51.056,
           -3.0925
         ]
       },
@@ -25152,12 +25173,12 @@
       "bounds": {
         "min": [
           41.55,
-          50.951,
+          51.026,
           -3.3075
         ],
         "max": [
           61.45,
-          50.981,
+          51.056,
           -3.0925
         ]
       },
@@ -25217,12 +25238,12 @@
       "bounds": {
         "min": [
           61.55,
-          50.951,
+          51.026,
           -3.3075
         ],
         "max": [
           71.45,
-          50.981,
+          51.056,
           -3.0925
         ]
       },
@@ -25282,12 +25303,12 @@
       "bounds": {
         "min": [
           -60.115001,
-          50.951,
+          51.026,
           3.0925
         ],
         "max": [
           -50.215001,
-          50.981,
+          51.056,
           3.3075
         ]
       },
@@ -25347,12 +25368,12 @@
       "bounds": {
         "min": [
           -50.115001,
-          50.951,
+          51.026,
           3.0925
         ],
         "max": [
           -30.215001,
-          50.981,
+          51.056,
           3.3075
         ]
       },
@@ -25412,12 +25433,12 @@
       "bounds": {
         "min": [
           -30.115001,
-          50.951,
+          51.026,
           3.0925
         ],
         "max": [
           -10.215001,
-          50.981,
+          51.056,
           3.3075
         ]
       },
@@ -25477,12 +25498,12 @@
       "bounds": {
         "min": [
           1.55,
-          50.951,
+          51.026,
           3.0925
         ],
         "max": [
           21.45,
-          50.981,
+          51.056,
           3.3075
         ]
       },
@@ -25542,12 +25563,12 @@
       "bounds": {
         "min": [
           21.55,
-          50.951,
+          51.026,
           3.0925
         ],
         "max": [
           41.45,
-          50.981,
+          51.056,
           3.3075
         ]
       },
@@ -25607,12 +25628,12 @@
       "bounds": {
         "min": [
           41.55,
-          50.951,
+          51.026,
           3.0925
         ],
         "max": [
           61.45,
-          50.981,
+          51.056,
           3.3075
         ]
       },
@@ -25672,12 +25693,12 @@
       "bounds": {
         "min": [
           61.55,
-          50.951,
+          51.026,
           3.0925
         ],
         "max": [
           71.45,
-          50.981,
+          51.056,
           3.3075
         ]
       },
@@ -25782,12 +25803,12 @@
       "bounds": {
         "min": [
           -61.849999,
-          53.074998,
+          53.149999,
           -2.8
         ],
         "max": [
           -61.749999,
-          53.194998,
+          53.269999,
           -2.7
         ]
       },
@@ -25892,12 +25913,12 @@
       "bounds": {
         "min": [
           75.150003,
-          51.234999,
+          51.31,
           -0.075
         ],
         "max": [
           75.450003,
-          51.434999,
+          51.51,
           0.075
         ]
       },
@@ -29632,12 +29653,12 @@
       "bounds": {
         "min": [
           -1.5,
-          50.964999,
+          51.04,
           -3.34
         ],
         "max": [
           -1.4,
-          51.024999,
+          51.1,
           -3.26
         ]
       },
@@ -29687,12 +29708,12 @@
       "bounds": {
         "min": [
           74.839069,
-          51.550499,
+          51.6255,
           -1.605
         ],
         "max": [
           74.960935,
-          51.675499,
+          51.7505,
           -1.575
         ]
       },
@@ -29742,12 +29763,12 @@
       "bounds": {
         "min": [
           68.7,
-          51.959998,
+          52.034999,
           -2.98
         ],
         "max": [
           71.3,
-          51.989998,
+          52.064999,
           -2.23
         ]
       },
@@ -29797,12 +29818,12 @@
       "bounds": {
         "min": [
           67.349998,
-          51.71,
+          51.785001,
           -0.2
         ],
         "max": [
           67.849998,
-          51.86,
+          51.935001,
           0.2
         ]
       },
@@ -29852,12 +29873,12 @@
       "bounds": {
         "min": [
           70.150003,
-          50.680001,
+          50.755002,
           -0.83
         ],
         "max": [
           70.450003,
-          50.830001,
+          50.905002,
           -0.61
         ]
       },
@@ -29907,12 +29928,12 @@
       "bounds": {
         "min": [
           70.250003,
-          50.604999,
+          50.68,
           -1.125
         ],
         "max": [
           70.350003,
-          50.704999,
+          50.78,
           -0.875
         ]
       },
@@ -29962,12 +29983,12 @@
       "bounds": {
         "min": [
           70.44,
-          50.264999,
+          50.34,
           -1.12
         ],
         "max": [
           70.56,
-          50.404999,
+          50.48,
           -0.98
         ]
       },
@@ -30017,12 +30038,12 @@
       "bounds": {
         "min": [
           70.200003,
-          50.249999,
+          50.325,
           -1.075
         ],
         "max": [
           70.400003,
-          50.279999,
+          50.355,
           -0.925
         ]
       },
@@ -30072,12 +30093,12 @@
       "bounds": {
         "min": [
           70.069998,
-          50.330002,
+          50.404999,
           -1.15
         ],
         "max": [
           70.129998,
-          50.580002,
+          50.654999,
           -0.85
         ]
       },
@@ -30127,12 +30148,12 @@
       "bounds": {
         "min": [
           66.100003,
-          48.099999,
+          48.145001,
           0.99
         ],
         "max": [
           66.500003,
-          48.499999,
+          48.545001,
           1.07
         ]
       },
@@ -30182,12 +30203,12 @@
       "bounds": {
         "min": [
           64.954996,
-          48.799999,
+          48.845001,
           0.575
         ],
         "max": [
           64.974996,
-          49.299999,
+          49.345001,
           0.825
         ]
       },
@@ -30237,12 +30258,12 @@
       "bounds": {
         "min": [
           64.954996,
-          49.350002,
+          49.395,
           0.58
         ],
         "max": [
           64.974996,
-          49.450002,
+          49.495,
           0.66
         ]
       },
@@ -30292,12 +30313,12 @@
       "bounds": {
         "min": [
           64.954996,
-          49.350002,
+          49.395,
           0.74
         ],
         "max": [
           64.974996,
-          49.450002,
+          49.495,
           0.82
         ]
       },
@@ -30347,12 +30368,12 @@
       "bounds": {
         "min": [
           64.359998,
-          48.85,
+          48.894998,
           0.425
         ],
         "max": [
           64.479998,
-          49.15,
+          49.194998,
           0.975
         ]
       },
@@ -30402,12 +30423,12 @@
       "bounds": {
         "min": [
           68.958634,
-          51.290001,
+          51.364998,
           -2.735
         ],
         "max": [
           69.241363,
-          51.580001,
+          51.654998,
           -2.685
         ]
       },
@@ -30457,12 +30478,12 @@
       "bounds": {
         "min": [
           68.978132,
-          51.310001,
+          51.384998,
           -3.03
         ],
         "max": [
           69.221864,
-          51.560001,
+          51.634998,
           -3
         ]
       },
@@ -30512,12 +30533,12 @@
       "bounds": {
         "min": [
           68.953759,
-          51.285001,
+          51.359998,
           -2.58
         ],
         "max": [
           69.246238,
-          51.585001,
+          51.659998,
           -2.55
         ]
       },
@@ -30567,12 +30588,12 @@
       "bounds": {
         "min": [
           67.777883,
-          51.250002,
+          51.324999,
           -1.175
         ],
         "max": [
           68.002116,
-          51.480002,
+          51.554999,
           -1.135
         ]
       },
@@ -30622,12 +30643,12 @@
       "bounds": {
         "min": [
           67.513006,
-          51.29,
+          51.365001,
           -2.95
         ],
         "max": [
           67.746989,
-          51.53,
+          51.605001,
           -2.89
         ]
       },
@@ -30677,12 +30698,12 @@
       "bounds": {
         "min": [
           70.153764,
-          50.305002,
+          50.379999,
           -1.18
         ],
         "max": [
           70.446242,
-          50.605002,
+          50.679999,
           -1.16
         ]
       },
@@ -30732,12 +30753,12 @@
       "bounds": {
         "min": [
           69.650002,
-          50.63801,
+          50.71301,
           -0.84
         ],
         "max": [
           70.150002,
-          50.871992,
+          50.946993,
           -0.6
         ]
       },
@@ -30787,12 +30808,12 @@
       "bounds": {
         "min": [
           70.449997,
-          50.63801,
+          50.71301,
           -0.84
         ],
         "max": [
           70.949997,
-          50.871992,
+          50.946993,
           -0.6
         ]
       },
@@ -30842,12 +30863,12 @@
       "bounds": {
         "min": [
           69.570001,
-          50.647759,
+          50.72276,
           -0.83
         ],
         "max": [
           69.650001,
-          50.862243,
+          50.937244,
           -0.61
         ]
       },
@@ -30897,12 +30918,12 @@
       "bounds": {
         "min": [
           69.519998,
-          50.716004,
+          50.791005,
           -0.76
         ],
         "max": [
           69.569998,
-          50.793998,
+          50.868999,
           -0.68
         ]
       },

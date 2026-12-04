@@ -1,0 +1,38 @@
+Repair-U2ae2 checks (focused review fixes L1-L4 of Repair-U2ae; D-546..D-550), 5 December 2026
+Builder: Claude Code subagent eq-build-opus-xhigh (claude-opus-5-5, xhigh). Main tree F:\CODEX\EQ_MAINTENANCE at HEAD be6b521 plus the uncommitted Repair-U2ae2 changes.
+Task LocalDB: EqU2ae2B (own instance, deleted at the end). Scratch: tmp/u2ae2/. Ports 5981/5982/5983/5984, Chrome 9581/9583. The user's preview (5174/5180/5310/5312, MSSQLLocalDB) was not touched.
+
+Scene: cict-j526a-sts-scene version 4, draft revision 24 (was 23; version 4 is not registered yet). Keys unchanged: 553 nodes, 0 added, 0 removed, 0 identity changes, 191 bounds changes.
+Final artifacts (sha256):
+  scene.glb      03814b0e922dd9d9b7c84ba26a6de79dada3dcfd29d381e1baa271468e9dcb7b
+  manifest.json  c16f77c52ffca61a239853e3703b6fbc025f28a15a0c28f56f25c8dea682dd75
+  checksums.json f503821409078ee20930ddb4ec9776bd7df94d9d0c0b5cc0acad714f75726ef3
+Decision numbers in source comments were renumbered after the full suite (D-547 -> D-546 cab, D-548 -> D-547 ropes, D-549 -> D-548 switches). Regenerated: scene.glb byte-identical; manifest / landmarks / provenance differ from the suite-time build only in 4 / 2 / 6 decision-number strings (checked by reproducing the pre-renumber build: all 5 artifacts matched the saved hashes exactly, then diffing).
+
+MODEL
+- node tools/model-generator/generate.mjs: landmarkFailures [] (new: rail - cab floor 3285, cab floor = J526A5100 landing 47845)
+- node tools/model-generator/validate.mjs --dir artifacts/models/cict-j526a-sts-scene/4 --out u2ae2-validate-v4.json: validated, 26/26 PASS
+- node tools/u1/find_floating_parts.mjs artifacts/models/cict-j526a-sts-scene/4 --out u2ae2-floating-v4.json: 0 islands (4382 pieces)
+- checksums.json re-hashed: 19/19 match
+- budget: 302 draw calls (Overall 210, Technical 299) <= 350; 101,572 triangles <= 150,000; 4,406,300 bytes
+- node tools/u1/model_diff.mjs (base = revision 23 in HEAD) --out u2ae2-model-diff-r23-r24.json: 0 added, 0 removed, 191 changed, 0 identity changes
+- mesh diff r23 -> r24: u2ae2-mesh-diff-r23-r24.json; rigid node shifts: u2ae2-node-shift-r23-r24.json (158 nodes +0.075, 19 cab nodes +0.045, 362 unchanged, the 2 proximity switches -1.263 / +0.15 onto the rail support beam; 12 reshaped: rails, trolley containers, cab, rope sets, cable system, skew system, spreader cable, tail platform)
+- node tools/p03/check_bindings.mjs --out tmp/u2ae2/check-bindings.json: 11 passed, 0 failed
+- Builder travel sweep tools/repair-u2ae/sweep-travel.mjs (main, main-upper, cat-rear, cat-front): 0 / 0 / 0 / 0 clashes (u2ae2-clearance-sweeps-v4.json)
+- Reviewer sweep tmp/u2ae-review/mysweep.mjs (25 mm cells, rails and ropes included, rope falls moving): only designed contacts (the moving trolleys on their own sheaves / rollers / idlers / clamps against the static display-pose ropes, wheels on the rails); the same key categories as revision 23 in every set; no structure, platform or new-member key (u2ae2-reviewer-sweeps.txt). Rear catenary trolley vs the tail platform deck: clear.
+- Reviewer rope check tmp/u2ae-review/ropes.mjs: revision 24 0 rope crossings of structure (revision 23: 12 pairs; v3: 18) (u2ae2-ropes.txt; re-run on the final artifacts: 0 lines)
+- Rope contacts against every non-rope node (tmp/u2ae2/ropes-all.mjs): no new pair vs revision 23, 16 pairs fewer; remaining: designed sheave / roller / idler / clamp / load-cell / drum contacts, and inside the machinery house the landside trolley-rope drum run through the hoist reducer, a hoist brake disc and hoist drum b (pre-existing, simplified drum layout)
+- Screenshots screens-u2ae2/ (tools/repair-u2ae/capture-v4.mjs, 1440 x 900, on the same scene.glb): user view, back reach with the trolley at the back reach, rope runs (boom lacing top, boom side section, tail side section, tail from below, house to the landside portal beam, house landside wall), apex deck, proximity switch
+
+APP (full suite at the suite-time revision-24 artifacts; same scene.glb)
+- EQ_REQUIRE_SQL=1 EQ_LOCALDB_INSTANCE=EqU2ae2B dotnet test Cict.EqMaintenance.sln --artifacts-path tmp/u2ae2/build (main tree): total 482, succeeded 481, skipped 1 (LiveIssuerTokenTests, opt-in EQ_P05_LIVE_TOKENS), failed 0; EXIT 0 (11 min 15 s)
+  - includes the new RepairU2ae/QcSceneV4MoveTests (v3 default binding with 160 workbook noVisual parts -> v4: ok, 310 exact / 30 alias / 0 noVisual / 0 unaccounted / 0 errors / 1 carried, 341 of 341 workbook parts on a node, v3 superseded, re-validate carries 31, repeat QC import "unchanged"; D-544 skip branches: Admin noVisual note kept, B4 node of another sub mechanism, B5 node already bound)
+  - and RepairU2ae/QcSceneV4BindingTests: QC01-QC14 on v4, each 341 workbook parts with a node (130 list, 30 alias, 181 other), 0 without, 0 noVisual (u2ae2-qc-binding-v4.json)
+- web (src/eq-web): npx vitest run src/qc 65/65 (6 files); npx vitest run src/admin --no-file-parallelism 7/7; npm run typecheck exit 0; npm run lint (eslint .) exit 0
+- tools/p11/equipment-layout.mjs (EQ_LOCALDB_INSTANCE=EqU2ae2B; EqU2ae* now accepted here and in tools/p11/qc-register-reconcile.mjs): exit 0, 27 PASS lines (QC01-QC14 341 workbook = tree = Current = Jobs = search; 4,774 rows / 5,302 workbook history events; repeat QC import "unchanged"; viewer fit, Technical wrap, RTG01 / ES01 layout, spare colours (QC01 41 Overall, 99 Technical), chips, selection, Jobs, history); disposable DB dropped (tmp/u2ae2/layout.log)
+- Same probe with EQ_U2AA_SCREEN_DIR (the branch Repair-U2ae set to version 4): exit 0, 28 PASS lines incl. "U2aa 41 hidden-part labels in Overall without "Technical" (dashed) ..., click opens Technical; QC01 on scene version 4": the running app (built SPA + API, Chrome swiftshader) loads QC01 on scene version 4 revision 24 after the demo seed's workbook import and move (screens-u2ae2/u2ae2-app-qc01-v4-overall-1440.png) (tmp/u2ae2/layout3.log)
+- Optional EQ_U2W_SCREEN_DIR branch: fails at its first step, as recorded since Repair-U2aa: QC01 has 99 overdue / due-soon parts and 76 tags fit the 1440 x 960 home view (23 not placed: 20 v3-era exact-key parts, 2 list parts, 1 alias row); the branch also still expects QC01 on version 3 for the house view. Not caused by this repair (diagnostic tmp/u2ae2/diag/flagdiag.json).
+
+CLEANUP
+- LocalDB folder EqU2aeB (Repair-U2ae builder leftover): removed
+- EqU2ae2B: stopped and deleted after the runs; instance folder removed: sqllocaldb stop / delete EqU2ae2B done; its log-only folder removed; no EqU2ae* folder left; every disposable DB of the probes reported dropped

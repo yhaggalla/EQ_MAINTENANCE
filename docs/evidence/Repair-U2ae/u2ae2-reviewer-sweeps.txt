@@ -1,0 +1,87 @@
+Repair-U2ae2: reviewer sweep tmp/u2ae-review/mysweep.mjs (25 mm cells, E 4 mm, ropes and rails included, rope falls moving), run 2026-12-05
+Static ropes are drawn for the display pose, so the moving trolleys meet them on their own sheaves, rollers and idlers (designed); wheels meet the rails (designed).
+The same key categories as v4 r23 in every set; no structure, platform or new-member key appears.
+
+#### v4 revision 24 (artifacts/models/cict-j526a-sts-scene/4)
+== mysweep main -120 0 0
+{"set":"main","sweptX":[-56.425,72.66],"sy":[44.55,52.255],"sz":[-6.313,6.313],"subj":102,"cells":45207,"clashes":10}
+hoist.rope.set.main                                      ot  cells 756   x -52.598..71.409    y 51.325..52.075   z -2.800..2.800    | trolley.frame, list.trolley-trolley.hoist-sheave.main-hoist-sheave-shafts, trolley.hoist-sheave.1-ii, trolley.hoist-sheave.4-i
+trolley.rope.set.main                                    ot  cells 264   x -52.752..72.474    y 51.400..51.475   z -1.100..1.100    | trolley.frame, trolley.sheave.equalizer, trolley.rope-clamp.1, trolley.rope-clamp.3
+trolley.catenary-rope.set.main                           ot  cells 184   x -52.661..4.823     y 51.350..51.925   z -1.550..1.550    | trolley.frame
+trolley.cable-system.main                                ot  cells 91    x 65.832..66.068     y 49.475..49.875   z 2.475..2.725     | ROPE-FALLS
+list.trolley-trolley-rail-system.short-rail.rail-clips-and-bolts ot  cells 8     x -1.275..1.275      y 51.075..51.125   z -3.250..3.250    | trolley.wheel.ls-a.1, trolley.wheel.ws-a.1, trolley.wheel.ls-b.1, trolley.wheel.ws-b.1
+list.trolley-trolley-rail-system.long-rail.rail-clips-and-bolts ot  cells 4     x -52.145..72.045    y 51.075..51.100   z -3.250..3.250    | trolley.wheel.ls-a.1, trolley.wheel.ws-a.1, trolley.wheel.ls-b.1, trolley.wheel.ws-b.1
+trolley.rail.long-rail                                   ot  cells 4     x -52.519..72.244    y 51.125..51.150   z -3.200..-3.100   | trolley.wheel.ls-b.1, trolley.wheel.ws-b.1
+trolley.rail.short-rail.left                             ot  cells 4     x -1.500..1.500      y 51.125..51.150   z -3.200..-3.100   | trolley.wheel.ls-b.1, trolley.wheel.ws-b.1
+trolley.rail.long-rail.right                             ot  cells 4     x -52.519..72.244    y 51.125..51.150   z 3.100..3.200     | trolley.wheel.ls-a.1, trolley.wheel.ws-a.1
+trolley.rail.short-rail.right                            ot  cells 4     x -1.500..1.500      y 51.125..51.150   z 3.100..3.200     | trolley.wheel.ls-a.1, trolley.wheel.ws-a.1
+== mysweep main-upper -120 0 0.538
+{"set":"main-upper","sweptX":[-56.425,72.66],"sy":[45.088,52.255],"sz":[-6.313,6.313],"subj":102,"cells":44805,"clashes":10}
+hoist.rope.set.main                                      ot  cells 756   x -52.598..71.409    y 51.325..52.075   z -2.800..2.800    | trolley.frame, list.trolley-trolley.hoist-sheave.main-hoist-sheave-shafts, trolley.hoist-sheave.1-ii, trolley.hoist-sheave.4-i
+trolley.rope.set.main                                    ot  cells 264   x -52.752..72.474    y 51.400..51.475   z -1.100..1.100    | trolley.frame, trolley.sheave.equalizer, trolley.rope-clamp.1, trolley.rope-clamp.3
+trolley.catenary-rope.set.main                           ot  cells 184   x -52.661..4.823     y 51.350..51.925   z -1.550..1.550    | trolley.frame
+trolley.cable-system.main                                ot  cells 91    x 65.832..66.068     y 49.475..49.875   z 2.475..2.725     | ROPE-FALLS
+list.trolley-trolley-rail-system.short-rail.rail-clips-and-bolts ot  cells 8     x -1.275..1.275      y 51.075..51.125   z -3.250..3.250    | trolley.wheel.ls-a.1, trolley.wheel.ws-a.1, trolley.wheel.ls-b.1, trolley.wheel.ws-b.1
+list.trolley-trolley-rail-system.long-rail.rail-clips-and-bolts ot  cells 4     x -52.145..72.045    y 51.075..51.100   z -3.250..3.250    | trolley.wheel.ls-a.1, trolley.wheel.ws-a.1, trolley.wheel.ls-b.1, trolley.wheel.ws-b.1
+trolley.rail.long-rail                                   ot  cells 4     x -52.519..72.244    y 51.125..51.150   z -3.200..-3.100   | trolley.wheel.ls-b.1, trolley.wheel.ws-b.1
+trolley.rail.short-rail.left                             ot  cells 4     x -1.500..1.500      y 51.125..51.150   z -3.200..-3.100   | trolley.wheel.ls-b.1, trolley.wheel.ws-b.1
+trolley.rail.long-rail.right                             ot  cells 4     x -52.519..72.244    y 51.125..51.150   z 3.100..3.200     | trolley.wheel.ls-a.1, trolley.wheel.ws-a.1
+trolley.rail.short-rail.right                            ot  cells 4     x -1.500..1.500      y 51.125..51.150   z 3.100..3.200     | trolley.wheel.ls-a.1, trolley.wheel.ws-a.1
+== mysweep cat-rear -62.3 0
+{"set":"cat-rear","sweptX":[-58.575,5.275],"sy":[51.13,52.299],"sz":[-3.32,3.32],"subj":12,"cells":2926,"clashes":7}
+hoist.rope.set.main                                      ot  cells 310   x -58.163..4.304     y 51.150..51.625   z -2.800..2.800    | list.boom-apex-catenary-system.catenary-sheave.catenary-roller-rope-support-system, trolley.catenary.landside
+trolley.catenary-rope.set.main                           ot  cells 128   x 4.497..4.786       y 51.425..51.950   z -1.550..1.550    | reeving.catenary-sheave.8, reeving.catenary-sheave.7
+trolley.rope.set.main                                    ot  cells 8     x -57.858..4.542     y 51.400..51.425   z -1.100..1.100    | list.boom-apex-catenary-system.catenary-sheave.catenary-roller-rope-support-system
+trolley.rail.long-rail                                   ot  cells 4     x -58.423..5.141     y 51.125..51.150   z -3.200..-3.100   | trolley.catenary-rear.wheel.1, trolley.catenary-rear.wheel.2
+trolley.rail.short-rail.left                             ot  cells 4     x -1.500..1.500      y 51.125..51.150   z -3.200..-3.100   | trolley.catenary-rear.wheel.1, trolley.catenary-rear.wheel.2
+trolley.rail.long-rail.right                             ot  cells 4     x -58.423..5.141     y 51.125..51.150   z 3.100..3.200     | trolley.catenary-rear.wheel.3, trolley.catenary-rear.wheel.4
+trolley.rail.short-rail.right                            ot  cells 4     x -1.500..1.500      y 51.125..51.150   z 3.100..3.200     | trolley.catenary-rear.wheel.3, trolley.catenary-rear.wheel.4
+== mysweep cat-front -59.9 0.1
+{"set":"cat-front","sweptX":[13.225,74.775],"sy":[51.13,52.299],"sz":[-3.32,3.32],"subj":11,"cells":2958,"clashes":5}
+hoist.rope.set.main                                      ot  cells 424   x 28.287..74.080     y 51.125..52.100   z -2.800..2.800    | trolley.catenary.waterside
+trolley.catenary-rope.set.main                           ot  cells 20    x 67.320..74.470     y 51.325..51.950   z -1.575..1.575    | trolley.catenary.waterside, reeving.catenary-sheave.6, reeving.catenary-sheave.5
+trolley.rope.set.main                                    ot  cells 14    x 13.945..74.015     y 51.400..51.425   z -1.100..1.100    | trolley.catenary.waterside
+trolley.rail.long-rail                                   ot  cells 4     x 13.350..74.600     y 51.125..51.150   z -3.200..-3.100   | trolley.catenary-front.wheel.1, trolley.catenary-front.wheel.2
+trolley.rail.long-rail.right                             ot  cells 4     x 13.350..74.600     y 51.125..51.150   z 3.100..3.200     | trolley.catenary-front.wheel.3, trolley.catenary-front.wheel.4
+
+#### v4 revision 23 (git 6a8f4f8 artifacts, copy in tmp/u2ae2/v4-r23)
+== r23 mysweep main -120 0 0
+{"set":"main","sweptX":[-56.425,72.66],"sy":[44.55,52.18],"sz":[-6.313,6.313],"subj":102,"cells":44938,"clashes":10}
+hoist.rope.set.main                                      ot  cells 706   x -52.598..71.391    y 51.250..52.000   z -2.800..2.800    | trolley.frame, ROPE-FALLS, list.trolley-trolley.hoist-sheave.main-hoist-sheave-shafts, trolley.hoist-sheave.1-ii
+trolley.rope.set.main                                    ot  cells 264   x -52.752..72.474    y 51.325..51.400   z -1.100..1.100    | trolley.frame, trolley.sheave.equalizer, trolley.rope-clamp.1, trolley.rope-clamp.3
+trolley.catenary-rope.set.main                           ot  cells 184   x -52.661..4.823     y 51.275..51.850   z -1.550..1.550    | trolley.frame
+trolley.cable-system.main                                ot  cells 99    x 65.740..66.160     y 49.425..49.875   z 1.375..2.725     | ROPE-FALLS, trolley.limit.weight-lever-switch
+list.trolley-trolley-rail-system.short-rail.rail-clips-and-bolts ot  cells 8     x -1.275..1.275      y 51.000..51.050   z -3.250..3.250    | trolley.wheel.ls-a.1, trolley.wheel.ws-a.1, trolley.wheel.ls-b.1, trolley.wheel.ws-b.1
+list.trolley-trolley-rail-system.long-rail.rail-clips-and-bolts ot  cells 4     x -52.145..72.045    y 51.000..51.025   z -3.250..3.250    | trolley.wheel.ls-a.1, trolley.wheel.ws-a.1, trolley.wheel.ls-b.1, trolley.wheel.ws-b.1
+trolley.rail.long-rail                                   ot  cells 4     x -52.519..72.244    y 51.050..51.075   z -3.200..-3.100   | trolley.wheel.ls-b.1, trolley.wheel.ws-b.1
+trolley.rail.short-rail.left                             ot  cells 4     x -1.500..1.500      y 51.050..51.075   z -3.200..-3.100   | trolley.wheel.ls-b.1, trolley.wheel.ws-b.1
+trolley.rail.long-rail.right                             ot  cells 4     x -52.519..72.244    y 51.050..51.075   z 3.100..3.200     | trolley.wheel.ls-a.1, trolley.wheel.ws-a.1
+trolley.rail.short-rail.right                            ot  cells 4     x -1.500..1.500      y 51.050..51.075   z 3.100..3.200     | trolley.wheel.ls-a.1, trolley.wheel.ws-a.1
+== r23 mysweep main-upper -120 0 0.538
+{"set":"main-upper","sweptX":[-56.425,72.66],"sy":[45.088,52.18],"sz":[-6.313,6.313],"subj":102,"cells":44446,"clashes":10}
+hoist.rope.set.main                                      ot  cells 706   x -52.598..71.391    y 51.250..52.000   z -2.800..2.800    | trolley.frame, ROPE-FALLS, list.trolley-trolley.hoist-sheave.main-
+trolley.rope.set.main                                    ot  cells 264   x -52.752..72.474    y 51.325..51.400   z -1.100..1.100    | trolley.frame, trolley.sheave.equalizer, trolley.rope-clamp.1, tro
+trolley.catenary-rope.set.main                           ot  cells 184   x -52.661..4.823     y 51.275..51.850   z -1.550..1.550    | trolley.frame
+trolley.cable-system.main                                ot  cells 99    x 65.740..66.160     y 49.425..49.875   z 1.375..2.725     | ROPE-FALLS, trolley.limit.weight-lever-switch
+list.trolley-trolley-rail-system.short-rail.rail-clips-and-bolts ot  cells 8     x -1.275..1.275      y 51.000..51.050   z -3.250..3.250    | trolley.wheel.ls-a.1, trolley.wheel.ws-a.1, trolley.wheel.
+list.trolley-trolley-rail-system.long-rail.rail-clips-and-bolts ot  cells 4     x -52.145..72.045    y 51.000..51.025   z -3.250..3.250    | trolley.wheel.ls-a.1, trolley.wheel.ws-a.1, trolley.wheel.l
+trolley.rail.long-rail                                   ot  cells 4     x -52.519..72.244    y 51.050..51.075   z -3.200..-3.100   | trolley.wheel.ls-b.1, trolley.wheel.ws-b.1
+trolley.rail.short-rail.left                             ot  cells 4     x -1.500..1.500      y 51.050..51.075   z -3.200..-3.100   | trolley.wheel.ls-b.1, trolley.wheel.ws-b.1
+trolley.rail.long-rail.right                             ot  cells 4     x -52.519..72.244    y 51.050..51.075   z 3.100..3.200     | trolley.wheel.ls-a.1, trolley.wheel.ws-a.1
+trolley.rail.short-rail.right                            ot  cells 4     x -1.500..1.500      y 51.050..51.075   z 3.100..3.200     | trolley.wheel.ls-a.1, trolley.wheel.ws-a.1
+== r23 mysweep cat-rear -62.3 0 0
+{"set":"cat-rear","sweptX":[-58.575,5.275],"sy":[51.055,52.223],"sz":[-3.32,3.32],"subj":12,"cells":2926,"clashes":7}
+hoist.rope.set.main                                      ot  cells 328   x -58.185..4.304     y 51.075..52.225   z -2.800..2.800    | list.boom-apex-catenary-system.catenary-sheave.catenary-roller-rop
+trolley.catenary-rope.set.main                           ot  cells 128   x 4.497..4.786       y 51.350..51.875   z -1.550..1.550    | reeving.catenary-sheave.8, reeving.catenary-sheave.7
+trolley.rope.set.main                                    ot  cells 8     x -57.858..4.542     y 51.325..51.350   z -1.100..1.100    | list.boom-apex-catenary-system.catenary-sheave.catenary-roller-rop
+trolley.rail.long-rail                                   ot  cells 4     x -58.423..5.141     y 51.050..51.075   z -3.200..-3.100   | trolley.catenary-rear.wheel.1, trolley.catenary-rear.wheel.2
+trolley.rail.short-rail.left                             ot  cells 4     x -1.500..1.500      y 51.050..51.075   z -3.200..-3.100   | trolley.catenary-rear.wheel.1, trolley.catenary-rear.wheel.2
+trolley.rail.long-rail.right                             ot  cells 4     x -58.423..5.141     y 51.050..51.075   z 3.100..3.200     | trolley.catenary-rear.wheel.3, trolley.catenary-rear.wheel.4
+trolley.rail.short-rail.right                            ot  cells 4     x -1.500..1.500      y 51.050..51.075   z 3.100..3.200     | trolley.catenary-rear.wheel.3, trolley.catenary-rear.wheel.4
+== r23 mysweep cat-front -59.9 0.1 0
+{"set":"cat-front","sweptX":[13.225,74.775],"sy":[51.055,52.223],"sz":[-3.32,3.32],"subj":11,"cells":2958,"clashes":5}
+hoist.rope.set.main                                      ot  cells 424   x 28.287..74.080     y 51.050..52.025   z -2.800..2.800    | trolley.catenary.waterside
+trolley.catenary-rope.set.main                           ot  cells 20    x 67.320..74.470     y 51.250..51.875   z -1.575..1.575    | trolley.catenary.waterside, reeving.catenary-sheave.6, reeving.cat
+trolley.rope.set.main                                    ot  cells 14    x 13.945..74.015     y 51.325..51.350   z -1.100..1.100    | trolley.catenary.waterside
+trolley.rail.long-rail                                   ot  cells 4     x 13.350..74.600     y 51.050..51.075   z -3.200..-3.100   | trolley.catenary-front.wheel.1, trolley.catenary-front.wheel.2
+trolley.rail.long-rail.right                             ot  cells 4     x 13.350..74.600     y 51.050..51.075   z 3.100..3.200     | trolley.catenary-front.wheel.3, trolley.catenary-front.wheel.4

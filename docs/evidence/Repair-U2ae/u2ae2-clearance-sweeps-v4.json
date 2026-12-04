@@ -1,0 +1,139 @@
+{
+ "tool": "tools/repair-u2ae/sweep-travel.mjs",
+ "model": "artifacts/models/cict-j526a-sts-scene/4 (revision 24, Repair-U2ae2)",
+ "travel": {
+  "main": "main trolley XT -50..+70 (J526A0000 / J526A0200), shown at +70 -> offsets -120..0; main-upper = headblock / spreader at the upper limit (+0.538)",
+  "cat-rear": "rear (landside) catenary trolley -57.8..+2.2 (J526A2200), shown at +4.5 (D-512 display pose) -> offsets -62.3..0",
+  "cat-front": "front (seaside) catenary trolley +14.0..+74.0 (J526A2200), shown at +73.9 -> offsets -59.9..+0.1"
+ },
+ "results": {
+  "v4.main": {
+   "summary": {
+    "model": "artifacts/models/cict-j526a-sts-scene/4",
+    "set": "main",
+    "railTop": 51.13,
+    "travelOffsets": [
+     -120,
+     0
+    ],
+    "upperShift": 0,
+    "subjectXAtPose": [
+     63.575,
+     72.66
+    ],
+    "sweptX": [
+     -56.425,
+     72.66
+    ],
+    "subjectY": [
+     44.765,
+     52.255
+    ],
+    "subjectZ": [
+     -6.313,
+     6.313
+    ],
+    "subjectKeys": 99,
+    "profileCells": 10804,
+    "clashes": 0
+   },
+   "clashes": []
+  },
+  "v4.main-upper": {
+   "summary": {
+    "model": "artifacts/models/cict-j526a-sts-scene/4",
+    "set": "main-upper",
+    "railTop": 51.13,
+    "travelOffsets": [
+     -120,
+     0
+    ],
+    "upperShift": 0.538,
+    "subjectXAtPose": [
+     63.575,
+     72.66
+    ],
+    "sweptX": [
+     -56.425,
+     72.66
+    ],
+    "subjectY": [
+     45.303,
+     52.255
+    ],
+    "subjectZ": [
+     -6.313,
+     6.313
+    ],
+    "subjectKeys": 99,
+    "profileCells": 10644,
+    "clashes": 0
+   },
+   "clashes": []
+  },
+  "v4.cat-rear": {
+   "summary": {
+    "model": "artifacts/models/cict-j526a-sts-scene/4",
+    "set": "cat-rear",
+    "railTop": 51.13,
+    "travelOffsets": [
+     -62.3,
+     0
+    ],
+    "upperShift": 0,
+    "subjectXAtPose": [
+     3.725,
+     5.275
+    ],
+    "sweptX": [
+     -58.575,
+     5.275
+    ],
+    "subjectY": [
+     51.13,
+     52.299
+    ],
+    "subjectZ": [
+     -3.32,
+     3.32
+    ],
+    "subjectKeys": 12,
+    "profileCells": 868,
+    "clashes": 0
+   },
+   "clashes": []
+  },
+  "v4.cat-front": {
+   "summary": {
+    "model": "artifacts/models/cict-j526a-sts-scene/4",
+    "set": "cat-front",
+    "railTop": 51.13,
+    "travelOffsets": [
+     -59.9,
+     0.1
+    ],
+    "upperShift": 0,
+    "subjectXAtPose": [
+     73.125,
+     74.675
+    ],
+    "sweptX": [
+     13.225,
+     74.775
+    ],
+    "subjectY": [
+     51.13,
+     52.299
+    ],
+    "subjectZ": [
+     -3.32,
+     3.32
+    ],
+    "subjectKeys": 11,
+    "profileCells": 876,
+    "clashes": 0
+   },
+   "clashes": []
+  }
+ }
+}

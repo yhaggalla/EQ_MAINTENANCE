@@ -7,7 +7,7 @@
 | Survey | [SURVEY.md](SURVEY.md) |
 | User decisions | "go with option 2"; "Accept all" (Q1-Q13, including Q1 Option A) |
 | Lane | B (new scene version, binding defaults, demo seed) |
-| Records | D-538..D-545; top line in IMPLEMENTATION_STATUS; top section in HANDOVER; model README |
+| Records | D-538..D-545; top line in IMPLEMENTATION_STATUS; top section in HANDOVER; model README; committed as `6a8f4f8`; focused review PASS with L1-L4 ([review-20261205.md](review-20261205.md)), fixed in Repair-U2ae2 ([FIXES-U2ae2.md](FIXES-U2ae2.md)) |
 | Saved by | The orchestrator, from the builder's final message |
 
 **U2 NOT APPROVED.**
@@ -113,9 +113,9 @@ No contradiction.
 - **Full .NET suite** (`EQ_REQUIRE_SQL=1`): 481 tests; 478 passed, 1 opt-in skip, 2 failed.
   - The 2 failures were RepairU2y `WorkbookRefreshTests` and RepairU2z `WorkbookRestoreTests`. Their setups assumed the v3 bindings.
   - A test-only helper (`QcDemoBindings.RestoreVersion3Async`) fixed them. Both classes were rerun: 20/20 passed.
-  - The full suite was not rerun after that fix.
+  - The focused review then re-ran the full suite at `6a8f4f8`: 481 tests, 480 passed, 1 opt-in skip, 0 failed. Repair-U2ae2 ran it again: 482 tests (with the new `QcSceneV4MoveTests`), 481 passed, 1 opt-in skip, 0 failed.
 - **Web:** vitest `src/qc` 65/65 and `src/admin` 7/7 (serial); typecheck exit 0; eslint exit 0 on the changed files.
-- **Not run:** `tools/p11/equipment-layout.mjs` (its expectation is updated to v4); the running app.
+- **Not run in this step:** `tools/p11/equipment-layout.mjs` and the running app. Both were run in Repair-U2ae2: 27 PASS, and the v4 branch 28 PASS with QC01 on scene version 4.
 
 ## Screenshots (`screens/`, 1440 x 900)
 - `overall-v4-1440.png`
@@ -134,7 +134,7 @@ No contradiction.
 2. In the Terminal panel, run the Admin CLI `register-scene-version` and then `promote-scene-assets`.
    - Use `--dir artifacts/models/cict-j526a-sts-scene/4` and the authorised disposable preview target for both.
    - Expect status validated and 0 errors.
-3. In Admin > Equipment > QC01 > 3D model binding, click "Validate against cict-j526a-sts-scene v4 (rev 23)".
+3. In Admin > Equipment > QC01 > 3D model binding, click "Validate against cict-j526a-sts-scene v4 (rev 24)" (revision 23 was regenerated as revision 24 in Repair-U2ae2).
    - Expect 0 unaccounted, 0 errors, about 1 carried mapping, and "30 list parts shown on an existing model part". User-added D-499 parts, if any, still show as unaccounted.
    - Then click "Activate binding".
 4. Check QC01:
@@ -144,8 +144,8 @@ No contradiction.
 
 ## Open items
 - The rear catenary trolley's display pose (4.5, D-512) is seaside of its +2.2 outreach limit. It is left as the user's pose.
-- The trolley-rope passing run may still cross the waterside portal beam (pre-existing).
+- Fixed in Repair-U2ae2 (D-547): the rope runs pass under the members on hold-down idlers; `ropes.mjs` finds 0 crossings.
 - For the walkthrough, check the 30 aliases, the 4 classification changes and the 77 estimated positions.
 - D-499 user-added parts are unchanged (the Repair-U2ad open decision stays).
 - `generator.sourceDirty` is true in the v4 manifest (sources not committed at generation).
-- A focused independent review is recommended.
+- Done: PASS with L1-L4, fixed in Repair-U2ae2.

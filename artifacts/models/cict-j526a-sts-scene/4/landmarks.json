@@ -93,23 +93,33 @@
     },
     {
       "name": "trolley wheels on the girder rail",
-      "expected": 51.055,
-      "actual": 51.02,
-      "deviationPct": 0.069,
+      "expected": 51.13,
+      "actual": 51.095001,
+      "deviationPct": 0.068,
       "tolerancePct": 1,
       "pass": true,
       "kind": "drawing-derived",
-      "note": "Repair-U2ae (D-538, Option A): girder underside + 555 to the rail top on the inner bottom bracket (J526A0100 Z1-Z1, J526A0104)"
+      "note": "Repair-U2ae (D-538, Option A): rail on the inner bottom bracket (J526A0100 Z1-Z1, J526A0104); Repair-U2ae2 (D-546): girder underside + 630 to the rail head (seat 537 + pad 8 + rail 85)"
     },
     {
       "name": "trolley rail top above the cab floor",
       "expected": 3.285,
-      "actual": 3.255,
-      "deviationPct": 0.913,
-      "tolerancePct": 2,
+      "actual": 3.285,
+      "deviationPct": 0,
+      "tolerancePct": 0.1,
       "pass": true,
       "kind": "measured",
-      "note": "Repair-U2ae (D-538): J526A0200 end view 3285 (cab floor 47800 estimated, +/-0.5 m)"
+      "note": "J526A0200 end view 3285; Repair-U2ae2 (D-546): the cab rides on the trolley, its floor is built from the rail"
+    },
+    {
+      "name": "cab floor at the third elevator landing",
+      "expected": 47.845,
+      "actual": 47.845,
+      "deviationPct": 0,
+      "tolerancePct": 0.01,
+      "pass": true,
+      "kind": "measured",
+      "note": "Repair-U2ae2 (D-546): J526A5100 landing 47845; the cab boards from it at the back-reach limit"
     },
     {
       "name": "lift above rail: spreader underside",

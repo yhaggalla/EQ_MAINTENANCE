@@ -32,7 +32,11 @@ export function drawTlsFrame(g, L, kit, P) {
         beam([tail+.10,datum,z+dz],at(pivot,z+dz),.10,.22));
     }
     g.add('steel',cyl(at(pivot,z),'z',.09,2*half+.12,16));
-    g.add('paint',boxMinMax([anchor[0]-.35,datum,z-half],[anchor[0]+.35,anchor[1]-.14,z+half]));
+    // Repair-U2ae2 (D-547): the cylinder anchor support is a frame over a rope slot (datum+40 .. datum+290, between its end cheeks), so the
+    // incoming hoist ropes run through it level onto the sheave tops; it was a solid block across both sheave planes. Profile estimated.
+    const ys0=datum+.04, ys1=datum+.29;
+    g.add('paint',boxMinMax([anchor[0]-.35,datum,z-half],[anchor[0]+.35,ys0,z+half]),boxMinMax([anchor[0]-.35,ys1,z-half],[anchor[0]+.35,anchor[1]-.14,z+half]),
+      boxMinMax([anchor[0]-.35,ys0,z-half],[anchor[0]+.35,ys1,z-half+.08]),boxMinMax([anchor[0]-.35,ys0,z+half-.08],[anchor[0]+.35,ys1,z+half]));
   }
   for(const z of zs) {
     for(const dz of [-.13,.13]) g.add('paint',beam(at(pivot,z+dz),at(eye,z+dz),.045,.22),
@@ -40,7 +44,7 @@ export function drawTlsFrame(g, L, kit, P) {
       boxMinMax([anchor[0]-.18,anchor[1]-.15,z+dz-.04],[anchor[0]+.18,anchor[1]+.15,z+dz+.04]));
     g.add('steel',cyl(at(eye,z),'z',.065,.40,16),cyl(at(pivot,z),'z',.10,.34,16));
     // Thin hydraulic hoses follow the support; no extra cylinder-shaped proxy.
-    g.add('steel',tube([anchor[0]+.35,datum+.1,z],[anchor[0]+.45,anchor[1]+.15,z],.018,6));
+    g.add('steel',tube([anchor[0]+.35,datum+.32,z],[anchor[0]+.45,anchor[1]+.15,z],.018,6)); // Repair-U2ae2: from above the rope slot
   }
 }
 
