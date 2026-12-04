@@ -8,9 +8,11 @@ import { AdminUnavailable, Field, Pill, ProblemText, useAdmin, useCommand } from
 import type { EquipmentType } from './types';
 
 type ReportRow = { code: string; sourceRows: number; existing: number; new: number; retired: number; restored?: number;
-  refreshed?: number; remapped?: number; held?: number; commissionedOn?: string | null };
+  refreshed?: number; remapped?: number; held?: number; commissionedOn?: string | null;
+  // Repair-U2y step 3 (D-521..D-525): what waits for pending approvals, the commissioning step and the right-card impact.
+  commissionedOnBefore?: string | null; commissioning?: 'set' | 'unchanged' | 'held' | null; heldNotes?: string[] | null; newlyShown?: number; unticksEnded?: number };
 type Report = { source: string; sourceSha256: string; outcome: string; missingEquipment: string[]; datedRows: number; historyEvents: number; newHistoryEvents: number; preservedCurrentRecords: number;
-  equipment: ReportRow[] };
+  heldHistoryEvents?: number; equipment: ReportRow[] };
 
 // Repair-U2y step 2: Refresh (D-506) and, on QC, 3D remap (R1, D-508). Older reports without these fields show 0.
 const COLUMNS: Array<{ label: string; value: (row: ReportRow) => number; title?: string; qcOnly?: boolean }> = [
@@ -24,15 +26,27 @@ const COLUMNS: Array<{ label: string; value: (row: ReportRow) => number; title?:
 ];
 const total = (rows: ReportRow[], value: (row: ReportRow) => number) => rows.reduce((count, row) => count + value(row), 0);
 
+// Repair-U2y step 3 (L1, D-524): the current date and the rule date, "unchanged" when they already match, "waits" while held.
+function commissioningText(row: ReportRow) {
+  if (!row.commissioning) return `${row.code} ${row.commissionedOn}`;
+  if (row.commissioning === 'unchanged') return `${row.code} ${row.commissionedOn} unchanged`;
+  return `${row.code} ${row.commissionedOnBefore ?? 'not set'} → ${row.commissionedOn}${row.commissioning === 'held' ? ' (waits for pending approvals)' : ''}`;
+}
+
 function ReportTable({ rows, qc }: { rows: ReportRow[]; qc: boolean }) {
   const columns = COLUMNS.filter(column => qc || !column.qcOnly);
   const held = rows.filter(row => (row.held ?? 0) > 0);
-  const commissioned = rows.filter(row => row.commissionedOn);
+  const notes = rows.filter(row => row.heldNotes?.length);
+  const commissioned = rows.filter(row => row.commissioning || row.commissionedOn);
+  const shown = total(rows, row => row.newlyShown ?? 0);
+  const unticked = total(rows, row => row.unticksEnded ?? 0);
   return <>
     <div className="table-wrap"><table><thead><tr><th scope="col">Crane</th>{columns.map(column => <th key={column.label} scope="col" title={column.title}>{column.label}</th>)}</tr></thead>
       <tbody>{rows.map(row => <tr key={row.code}><th scope="row">{row.code}</th>{columns.map(column => <td key={column.label}>{column.value(row)}</td>)}</tr>)}</tbody></table></div>
-    {held.length ? <p className="small muted">Not refreshed while an approval is pending: {held.map(row => `${row.code} ${row.held}`).join(', ')} part{total(held, row => row.held ?? 0) === 1 ? '' : 's'} (D-506).</p> : null}
-    {commissioned.length ? <p className="small muted">Commissioned on, set once from the QC workbook rule: {commissioned.map(row => `${row.code} ${row.commissionedOn}`).join(', ')} (D-507).</p> : null}
+    {held.length ? <p className="small muted">Left as they are while an approval is pending: {held.map(row => `${row.code} ${row.held}`).join(', ')} part{total(held, row => row.held ?? 0) === 1 ? '' : 's'}. The first import after the request is decided applies them (D-506, D-521).</p> : null}
+    {notes.length ? <ul className="small muted" aria-label="Waiting for pending approvals">{notes.flatMap(row => row.heldNotes!.map(note => <li key={`${row.code}-${note}`}>{row.code}: {note}</li>))}</ul> : null}
+    {commissioned.length ? <p className="small muted">Commissioned on, set once from the {qc ? 'QC' : 'RTG'} workbook rule: {commissioned.map(commissioningText).join(', ')} ({qc ? 'D-507' : 'D-523'}). Life-based predictions of original parts follow this date.</p> : null}
+    <p className="small muted">Right card (D-472): {shown} part{shown === 1 ? '' : 's'} get a condition from this import and newly appear by default{unticked ? `, including ${unticked} a user had hidden while Not recorded` : ''}. Parts hidden while Not recorded show again once they get a condition.</p>
   </>;
 }
 
@@ -109,7 +123,7 @@ export function ComponentHierarchyPage() {
       foot={<><button type="button" onClick={() => setShowPreview(false)}>Cancel</button><button type="button" className="primary" disabled={!preview.data || preview.isFetching || preview.data.missingEquipment.length > 0 || apply.isPending}
         onClick={() => { if (preview.data) apply.mutate(preview.data.sourceSha256); }}>{apply.isPending ? 'Importing...' : 'Confirm import'}</button></>}>
       {preview.isPending ? <LoadingState label={`Preparing ${workbook} workbook preview`} /> : <ProblemText error={preview.error ?? apply.error} />}
-      {preview.data ? <><p>{preview.data.source}</p><p>{preview.data.historyEvents} workbook history events · {preview.data.newHistoryEvents} to add.</p><p className="small muted">Keeps matched position IDs and existing user history. Retires unmatched legacy positions, without deleting history. Restores any workbook part that was retired, removed from the register or renamed.</p>
+      {preview.data ? <><p>{preview.data.source}</p><p>{preview.data.historyEvents} workbook history events · {preview.data.newHistoryEvents} to add{preview.data.heldHistoryEvents ? ` · ${preview.data.heldHistoryEvents} wait for held parts` : ''}.</p><p className="small muted">Keeps matched position IDs and existing user history. Retires unmatched legacy positions, without deleting history. Restores any workbook part that was retired, removed from the register or renamed.</p>
         {preview.data.missingEquipment.length ? <p role="alert">Register these assets first: {preview.data.missingEquipment.join(', ')}.</p> : null}
         <ReportTable rows={preview.data.equipment} qc={workbook === 'QC'} /></> : null}
     </Dialog> : null}

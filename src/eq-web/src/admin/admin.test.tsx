@@ -171,8 +171,31 @@ describe('Admin part workbook import preview', () => {
     expect(within(table).getByRole('columnheader', { name: '3D remap' }).getAttribute('title')).toMatch(/Short rail - left side/);
     expect(cellsOf(table, 'QC01')).toEqual(['341', '341', '0', '0', '0', '7', '1']);
     expect(cellsOf(table, 'QC13')).toEqual(['341', '341', '0', '0', '0', '0', '0']);
-    expect(within(dialog).getByText(/Not refreshed while an approval is pending: QC01 1 part \(D-506\)/)).toBeTruthy();
+    expect(within(dialog).getByText(/Left as they are while an approval is pending: QC01 1 part\. The first import after the request is decided applies them/)).toBeTruthy();
     expect(within(dialog).getByText(/Commissioned on, set once from the QC workbook rule: QC01 2013-02-01 \(D-507\)/)).toBeTruthy();
+  });
+
+  it('shows commissioning before and after, what waits for pending approvals and the right-card impact (Repair-U2y step 3, D-521..D-525)', async () => {
+    const report = {
+      source: 'QC Selected Part List.xlsx', sourceSha256: 'abc', outcome: 'preview', missingEquipment: [], datedRows: 0, historyEvents: 12, newHistoryEvents: 3, heldHistoryEvents: 2, preservedCurrentRecords: 0,
+      equipment: [
+        { code: 'QC04', sourceRows: 341, existing: 341, new: 0, retired: 0, restored: 0, refreshed: 0, remapped: 0, held: 0, commissionedOn: '2013-02-01', commissionedOnBefore: '2013-02-01', commissioning: 'unchanged', newlyShown: 0 },
+        { code: 'QC05', sourceRows: 341, existing: 341, new: 0, retired: 0, restored: 0, refreshed: 2, remapped: 0, held: 0, commissionedOn: '2013-02-01', commissionedOnBefore: '2010-05-05', commissioning: 'set', newlyShown: 2, unticksEnded: 1 },
+        { code: 'QC07', sourceRows: 341, existing: 341, new: 0, retired: 0, restored: 0, refreshed: 0, remapped: 0, held: 2, commissionedOn: '2013-02-01', commissionedOnBefore: '2011-01-01', commissioning: 'held',
+          heldNotes: ['Restore waits: Renamed earlier (pending approval)', 'Commissioned on waits: 1 pending request on a part predicted from it (U2y3 part)'] },
+      ],
+    };
+    mountPreview(report);
+    fireEvent.click(await screen.findByRole('button', { name: 'Preview QC workbook' }));
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByRole('table');
+    expect(within(dialog).getByText(/12 workbook history events · 3 to add · 2 wait for held parts\./)).toBeTruthy();
+    expect(within(dialog).getByText(/QC04 2013-02-01 unchanged, QC05 2010-05-05 → 2013-02-01, QC07 2011-01-01 → 2013-02-01 \(waits for pending approvals\) \(D-507\)/)).toBeTruthy();
+    const waiting = within(dialog).getByRole('list', { name: 'Waiting for pending approvals' });
+    expect(within(waiting).getAllByRole('listitem').map(item => item.textContent)).toEqual([
+      'QC07: Restore waits: Renamed earlier (pending approval)', 'QC07: Commissioned on waits: 1 pending request on a part predicted from it (U2y3 part)']);
+    expect(within(dialog).getByText(/Left as they are while an approval is pending: QC07 2 parts\./)).toBeTruthy();
+    expect(within(dialog).getByText(/Right card \(D-472\): 2 parts get a condition from this import and newly appear by default, including 1 a user had hidden while Not recorded\./)).toBeTruthy();
   });
 
   it('shows Refresh but not 3D remap for the RTG workbook (D-508 is QC only)', async () => {

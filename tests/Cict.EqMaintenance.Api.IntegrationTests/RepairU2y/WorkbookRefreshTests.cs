@@ -111,7 +111,8 @@ public sealed class WorkbookRefreshTests
             var dates = await db.Equipment.AsNoTracking().Where(e => qcIds.Values.Contains(e.Id)).ToDictionaryAsync(e => e.Code, e => e.CommissionedOn);
             Assert.All(qcCodes, code => Assert.Equal(PartWorkbookImporter.QcCommissionedOn(code), dates[code]));
             var markers = await db.AuditEntries.AsNoTracking().Where(a => a.Action == PartWorkbookImporter.CommissionAction).ToListAsync();
-            Assert.Equal(qcIds.Values.Order(), markers.Select(a => a.EquipmentId!.Value).Order());
+            // Repair-U2y step 3 (D-523): the RTG import writes RTG markers too (ImportHoldTests); here the QC ones.
+            Assert.Equal(qcIds.Values.Order(), markers.Select(a => a.EquipmentId!.Value).Where(qcIds.Values.Contains).Order());
 
             // A fresh seed is already refreshed: nothing to refresh, remap or commission (held parts are the demo approvals).
             var fresh = Report(await new QcPartImporter(db, Clock).PreviewAsync(default));

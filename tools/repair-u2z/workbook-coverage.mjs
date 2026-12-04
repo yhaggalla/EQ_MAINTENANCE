@@ -28,6 +28,13 @@
 // duplicate, extra) and the Admin preview counts (refreshed, remapped, held, commissioning). The upgraded run records user data through the
 // API before the import (a register Original, a register replacement, a manual next replacement date, a correction and an app remark on
 // QC03 and RTG05) and checks the import kept them.
+//
+// Repair-U2y step 3 (D-521..D-525): RTG Commissioned on (D-523) and per type the commissioning before -> after, what waits for pending
+// approvals (heldNotes, heldHistoryEvents) and the parts newly shown on the right card (newlyShown, unticksEnded) in every preview summary.
+// The upgraded run also has an EQ Team user raise a pending next-replacement request on one QC and one RTG workbook part predicted from
+// Commissioned on (original, no fitted / corrected / manual date; no date yet while Commissioned on is not set), confirms both imports through the Admin API (the confirm must equal its preview; the cranes' commissioning waits),
+// approves the requests (none may be stale) and lets seed-demo apply what waited; after it every QC / RTG carries its rule date.
+// Task LocalDB EqU2y3* is accepted too.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -39,7 +46,7 @@ import { seedLegacyBeforeMigrate } from '../repair-u2f/legacy-fixtures.mjs';
 const scenario = process.argv[2] ?? 'fresh';
 const out = path.resolve(process.argv[3] ?? path.join(root, 'tmp', 'u2z', 'coverage'));
 assert(['fresh', 'upgraded', 'drift'].includes(scenario), 'Scenario: fresh, upgraded or drift.');
-assert(/^EqU2(?:z|y2|ab)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? '') && process.env.EQ_ARTIFACTS, 'Use a task-owned EqU2z* / EqU2y2* / EqU2ab* LocalDB instance and isolated build outputs.');
+assert(/^EqU2(?:z|y2|y3|ab)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? '') && process.env.EQ_ARTIFACTS, 'Use a task-owned EqU2z* / EqU2y2* / EqU2y3* / EqU2ab* LocalDB instance and isolated build outputs.');
 fs.mkdirSync(out, { recursive: true });
 
 const reader = `
@@ -59,7 +66,7 @@ print(json.dumps(rows))
 const historyReader = `
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-if ($env:EQ_COVERAGE_INSTANCE -notmatch '^EqU2(?:z|y2|ab)[\\w.-]+$' -or $env:EQ_COVERAGE_DB -notmatch '^EqMaintenanceDisposable_P11U2[zy]\\w*_[0-9]+$') { throw 'Not the task database' }
+if ($env:EQ_COVERAGE_INSTANCE -notmatch '^EqU2(?:z|y2|y3|ab)[\\w.-]+$' -or $env:EQ_COVERAGE_DB -notmatch '^EqMaintenanceDisposable_P11U2[zy]\\w*_[0-9]+$') { throw 'Not the task database' }
 $connection = [System.Data.SqlClient.SqlConnection]::new("Server=(localdb)\\$env:EQ_COVERAGE_INSTANCE;Database=$env:EQ_COVERAGE_DB;Integrated Security=true;TrustServerCertificate=true")
 try {
   $connection.Open()
@@ -124,7 +131,7 @@ async function impact(equipment) {
       predictionSource: {}, onFloor: 0, workbookFloorRows: source[type].filter((r) => r[6] === floors[type]).length, workbookDueRows: 0, usesWorkbookDue: 0, otherDate: [] };
     for (const asset of equipment.filter((e) => e.code.startsWith(type) && workbookCodes.has(e.code))) {
       const jobs = await env.need('eq', 'GET', `/spare-parts?equipmentId=${asset.id}`);
-      if (type === 'QC') out.commissionedOn[asset.code] = jobs.rows[0]?.equipment?.commissionedOn ?? null;
+      out.commissionedOn[asset.code] = jobs.rows[0]?.equipment?.commissionedOn ?? null;
       for (const row of jobs.rows) {
         const next = row.nextPredictedReplacement;
         t.parts++;
@@ -179,9 +186,10 @@ function workbookHistory() {
   return out;
 }
 
-const previewSummary = (p) => ({ outcome: p.outcome, historyEvents: p.historyEvents, newHistoryEvents: p.newHistoryEvents,
-  ...Object.fromEntries(['new', 'retired', 'restored', 'refreshed', 'remapped', 'held'].map((k) => [k, p.equipment.reduce((n, e) => n + (e[k] ?? 0), 0)])),
-  commissioned: p.equipment.filter((e) => e.commissionedOn).map((e) => `${e.code} ${e.commissionedOn}`),
+const previewSummary = (p) => ({ outcome: p.outcome, historyEvents: p.historyEvents, newHistoryEvents: p.newHistoryEvents, heldHistoryEvents: p.heldHistoryEvents ?? 0,
+  ...Object.fromEntries(['new', 'retired', 'restored', 'refreshed', 'remapped', 'held', 'newlyShown', 'unticksEnded'].map((k) => [k, p.equipment.reduce((n, e) => n + (e[k] ?? 0), 0)])),
+  commissioned: p.equipment.filter((e) => e.commissioning || e.commissionedOn).map((e) => `${e.code} ${e.commissionedOnBefore ?? 'not set'} -> ${e.commissionedOn} ${e.commissioning ?? 'set'}`),
+  heldNotes: p.equipment.flatMap((e) => (e.heldNotes ?? []).map((note) => `${e.code}: ${note}`)),
   perCrane: Object.fromEntries(p.equipment.filter((e) => e.refreshed || e.remapped || e.held || e.restored || e.new || e.retired)
     .map((e) => [e.code, { refreshed: e.refreshed ?? 0, remapped: e.remapped ?? 0, held: e.held ?? 0, restored: e.restored ?? 0, new: e.new, retired: e.retired }])) });
 
@@ -236,6 +244,53 @@ async function voidRestore(equipment) {
   return out;
 }
 
+// Repair-U2y step 3 (L2, D-521): an EQ Team user's next-replacement extension (pending approval) on one QC and one RTG part whose
+// prediction is Commissioned on + life (original, life source, no fitted date), on cranes the other checks do not use.
+async function pendingRequests(equipment) {
+  const out = [];
+  for (const type of ['QC', 'RTG']) {
+    for (const asset of equipment.filter((e) => e.code.startsWith(type) && workbookCodes.has(e.code) && !['QC03', 'QC05', 'RTG05'].includes(e.code))) {
+      const rows = (await env.need('admin', 'GET', `/spare-parts?equipmentId=${asset.id}`)).rows;
+      const predictedFromCommissioning = (r) => r.condition === 'original' && !r.fittedOn && !['manual', 'workbook'].includes(r.predictionSource);
+      let row = rows.find((r) => predictedFromCommissioning(r) && !r.currentInstallationId);
+      let recorded = null;
+      if (!row) {
+        // Before the import few parts carry a condition: an Admin records one Not recorded part as Original (no fitted date), so its prediction uses Commissioned on.
+        const blank = rows.find((r) => r.condition === null && r.position.kind === 'serialized' && !r.currentInstallationId && r.rightCard?.basis !== 'choice');
+        if (!blank) continue;
+        const response = await env.api('admin', 'POST', `/equipment/${asset.id}/positions/${blank.position.id}/spare-part/record-original`,
+          { version: blank.version, itemDescription: 'U2y3 original item', brand: 'U2y3 brand', remarks: 'U2y3 original remark' },
+          { headers: { 'X-Eq-Approval-Reason': encodeURIComponent('Repair-U2y step 3 upgraded rehearsal: original part before the request') } });
+        recorded = response.status;
+        row = (await env.need('admin', 'GET', `/spare-parts?equipmentId=${asset.id}&positionId=${blank.position.id}`)).rows[0];
+        if (response.status !== 200 || !predictedFromCommissioning(row)) continue;
+      }
+      // Without Commissioned on the part has no date yet (any requested date is an extension); with it, life from that date.
+      const next = addDays(row.nextPredictedReplacement && row.nextPredictedReplacement > impactDate ? row.nextPredictedReplacement : impactDate, 3650);
+      const reason = 'Repair-U2y step 3 upgraded rehearsal: pending request before the import';
+      const response = await env.api('eq', 'POST', `/equipment/${asset.id}/positions/${row.position.id}/spare-part/change-next-replacement`,
+        { version: row.version, nextReplacementOn: next, reason }, { headers: { 'X-Eq-Approval-Reason': encodeURIComponent(reason) } });
+      out.push({ type, crane: asset.code, id: row.position.id, part: row.position.displayName, recordedOriginal: recorded, status: response.status, approvalId: response.body?.approvalId ?? null,
+        commissionedOn: row.equipment?.commissionedOn ?? null, before: row.nextPredictedReplacement, nextReplacementOn: next });
+      break;
+    }
+  }
+  return out;
+}
+
+// Repair-U2y step 3: the Admin page's path (preview, then confirm with its SHA-256); the confirm must report what its preview reported.
+async function confirmImports() {
+  const out = {};
+  for (const kind of ['qc', 'rtg']) {
+    const preview = await env.need('admin', 'GET', `/admin/${kind}-parts/import-preview`);
+    const confirm = await env.need('admin', 'POST', `/admin/${kind}-parts/import`, { sourceSha256: preview.sourceSha256 });
+    const shape = (r) => JSON.stringify({ equipment: r.equipment, newHistoryEvents: r.newHistoryEvents, heldHistoryEvents: r.heldHistoryEvents ?? 0, historyEvents: r.historyEvents });
+    out[kind] = { outcome: confirm.outcome, equalsPreview: shape(preview) === shape(confirm), preview: previewSummary(preview), confirm: previewSummary(confirm),
+      commissioning: Object.fromEntries(confirm.equipment.filter((e) => e.commissioning).map((e) => [e.code, { before: e.commissionedOnBefore, after: e.commissionedOn, status: e.commissioning }])) };
+  }
+  return out;
+}
+
 async function checkUserData(equipment, records) {
   const failures = [];
   for (const record of records) {
@@ -256,8 +311,17 @@ try {
     result.impactBefore = await impact(before);
     result.historyBefore = workbookHistory();
     result.userData = await recordUserData(before);
+    result.pending = await pendingRequests(before);
     result.previewBefore = { qc: previewSummary(await env.need('admin', 'GET', '/admin/qc-parts/import-preview')),
       rtg: previewSummary(await env.need('admin', 'GET', '/admin/rtg-parts/import-preview')) };
+    // Repair-U2y step 3: confirm through the Admin API while the requests wait, then decide them; seed-demo applies what waited.
+    result.confirmBefore = await confirmImports();
+    for (const p of result.pending) {
+      const crane = result.confirmBefore[p.type.toLowerCase()].commissioning[p.crane];
+      p.commissioningAtConfirm = crane ?? null;
+      const decided = p.approvalId ? await env.api('admin', 'POST', `/approvals/${p.approvalId}/approve`, {}) : null;
+      p.decision = decided ? { status: decided.status, state: decided.body?.state ?? null, code: decided.body?.code ?? null } : null;
+    }
   }
   env.cli('promote-scene-assets');
   env.cli('seed-fixtures');
@@ -382,6 +446,25 @@ try {
   }
   for (const v of result.voidRestore.filter((x) => !x.restored)) problems.push({ scenario, crane: v.crane, type: '', workbookRow: '', mechanism: '', assembly: '', sub: '',
     component: v.part, problem: `void did not restore the workbook state: ${JSON.stringify(v.voided)}` });
+  if (scenario === 'upgraded') {
+    for (const [kind, c] of Object.entries(result.confirmBefore)) if (!c.equalsPreview) problems.push({ scenario, crane: '', type: kind.toUpperCase(), workbookRow: '',
+      mechanism: '', assembly: '', sub: '', component: '', problem: `confirm differs from its preview: ${JSON.stringify(c.confirm)} vs ${JSON.stringify(c.preview)}` });
+    for (const type of ['QC', 'RTG']) if (!result.pending.some((p) => p.type === type)) problems.push({ scenario, crane: '', type, workbookRow: '', mechanism: '',
+      assembly: '', sub: '', component: '', problem: 'no pending request raised before the import (the hold was not exercised)' });
+    for (const p of result.pending) {
+      const fail = (problem) => problems.push({ scenario, crane: p.crane, type: p.type, workbookRow: '', mechanism: '', assembly: '', sub: '', component: p.part, problem });
+      if (p.status !== 202) fail(`pending request not raised: ${p.status}`);
+      else if (p.decision?.status !== 200 || p.decision?.state !== 'approved') fail(`request after the import not approvable: ${JSON.stringify(p.decision)}`);
+      if (p.status === 202 && p.commissionedOn !== result.commissioning[p.crane] && p.commissioningAtConfirm?.status !== 'held') fail(`commissioning did not wait: ${JSON.stringify(p.commissioningAtConfirm)}`);
+    }
+  }
+  // Repair-U2y step 3 (D-507, D-523): after the import every QC / RTG carries its rule date (QC01-12 / RTG01-40 2013-02-01, else 2019-02-01).
+  for (const [code, date] of Object.entries(result.commissioning)) {
+    const n = Number(code.replace(/^\D+/, ''));
+    const want = code.startsWith('QC') ? (n <= 12 ? '2013-02-01' : '2019-02-01') : (n <= 40 ? '2013-02-01' : '2019-02-01');
+    if (date !== want) problems.push({ scenario, crane: code, type: code.startsWith('QC') ? 'QC' : 'RTG', workbookRow: '', mechanism: '', assembly: '', sub: '', component: '',
+      problem: `Commissioned on ${date} (expected ${want})` });
+  }
   for (const failure of userFailures) problems.push({ scenario, crane: '', type: '', workbookRow: '', mechanism: '', assembly: '', sub: '', component: '', problem: `user data: ${failure}` });
   for (const [kind, summary] of Object.entries(result.previewAfter)) {
     if (summary.new || summary.retired || summary.restored || summary.refreshed || summary.remapped || summary.commissioned.length)

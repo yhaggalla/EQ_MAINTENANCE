@@ -1,0 +1,4409 @@
+{
+  "scenario": "upgraded",
+  "runs": [
+    {
+      "label": "upgraded",
+      "counts": {
+        "QC01": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC02": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC03": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC04": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC05": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC06": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC07": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC08": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC09": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC10": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC11": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC12": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC13": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "QC14": {
+          "workbookRows": 341,
+          "jobsRows": 341,
+          "treeLeaves": 341,
+          "currentRows": 341,
+          "ok": 341,
+          "problems": 0
+        },
+        "RTG01": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG02": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG03": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG04": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG05": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG06": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG07": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG08": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG09": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG10": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG11": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG12": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG13": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG14": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG15": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG16": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG17": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG18": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG19": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG20": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG21": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG22": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG23": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG24": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG25": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG26": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG27": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG28": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG29": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG30": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG31": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG32": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG33": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG34": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG35": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG36": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG37": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG38": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG39": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG40": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG41": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG42": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG43": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG44": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG45": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        },
+        "RTG46": {
+          "workbookRows": 164,
+          "jobsRows": 164,
+          "treeLeaves": 164,
+          "currentRows": 164,
+          "ok": 164,
+          "problems": 0
+        }
+      },
+      "problems": 0
+    }
+  ],
+  "impactBefore": {
+    "date": "2026-12-04",
+    "within": "2027-03-04",
+    "commissionedOn": {
+      "QC01": "2018-04-23",
+      "QC02": "2019-08-04",
+      "QC03": null,
+      "QC04": null,
+      "QC05": null,
+      "QC06": null,
+      "QC07": null,
+      "QC08": null,
+      "QC09": null,
+      "QC10": null,
+      "QC11": null,
+      "QC12": null,
+      "QC13": null,
+      "QC14": null,
+      "RTG01": "2016-02-04",
+      "RTG02": null,
+      "RTG03": null,
+      "RTG04": null,
+      "RTG05": null,
+      "RTG06": null,
+      "RTG07": null,
+      "RTG08": null,
+      "RTG09": null,
+      "RTG10": null,
+      "RTG11": null,
+      "RTG12": null,
+      "RTG13": null,
+      "RTG14": null,
+      "RTG15": null,
+      "RTG16": null,
+      "RTG17": null,
+      "RTG18": null,
+      "RTG19": null,
+      "RTG20": null,
+      "RTG21": null,
+      "RTG22": null,
+      "RTG23": null,
+      "RTG24": null,
+      "RTG25": null,
+      "RTG26": null,
+      "RTG27": null,
+      "RTG28": null,
+      "RTG29": null,
+      "RTG30": null,
+      "RTG31": null,
+      "RTG32": null,
+      "RTG33": null,
+      "RTG34": null,
+      "RTG35": null,
+      "RTG36": null,
+      "RTG37": null,
+      "RTG38": null,
+      "RTG39": null,
+      "RTG40": null,
+      "RTG41": null,
+      "RTG42": null,
+      "RTG43": null,
+      "RTG44": null,
+      "RTG45": null,
+      "RTG46": null
+    },
+    "QC": {
+      "parts": 4774,
+      "recorded": 363,
+      "notRecorded": 4411,
+      "dated": 222,
+      "visibleByDefault": 363,
+      "shownInRightCard": 363,
+      "overdue": 109,
+      "dueWithin90Days": 36,
+      "later": 77,
+      "noDate": 4552,
+      "predictionSource": {
+        "workbook": 222,
+        "none": 4552
+      },
+      "onFloor": 0,
+      "workbookFloorRows": 1069,
+      "workbookDueRows": 2715,
+      "usesWorkbookDue": 222,
+      "otherDate": [
+        {
+          "crane": "QC01",
+          "part": "Trolley sheave 3",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Trolley sheave 4",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Trolley wheel 01",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Trolley wheel 02",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Trolley wheel 03",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Trolley wheel 04",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Trolley Wheel Bearing 01",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Trolley Wheel Bearing 02",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Trolley Wheel Bearing 03",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Hoist sheave 01(i)",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Hoist sheave 01(ii)",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Hoist sheave 02(i)",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Hoist sheave 02(ii)",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Hoist sheave 03(i)",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Hoist sheave 03(ii)",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Hoist sheave 04(i)",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Hoist sheave 04(ii)",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "SCR drum",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Main Reducer Bearing",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Pre Reducer Bearing",
+          "workbookDue": "2034-08-25",
+          "app": null,
+          "source": null,
+          "condition": "replaced",
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Torque unit (gearbox)",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Pre-reducer",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Reel motor 1",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Reel motor 2",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Operator seat",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Left console joystick",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Right console joystick",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "SCR drive (inverter)",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Long rail - left side",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Long rail - right side",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Short rail - left side",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Short rail - right side",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Rest plate - left side",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Rest plate - right side",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Base plate - left side",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Base plate - right side",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Left side rail carpet No 1",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Left side rail carpet No 2",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Left side rail carpet No 3",
+          "workbookDue": "2039-11-24",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC01",
+          "part": "Left side rail carpet No 4",
+          "workbookDue": "2027-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "qcWorkbook"
+        }
+      ]
+    },
+    "RTG": {
+      "parts": 7544,
+      "recorded": 1007,
+      "notRecorded": 6537,
+      "dated": 182,
+      "visibleByDefault": 1007,
+      "shownInRightCard": 1007,
+      "overdue": 39,
+      "dueWithin90Days": 2,
+      "later": 141,
+      "noDate": 7362,
+      "predictionSource": {
+        "workbook": 182,
+        "none": 7362
+      },
+      "onFloor": 1,
+      "workbookFloorRows": 1857,
+      "workbookDueRows": 5288,
+      "usesWorkbookDue": 182,
+      "otherDate": [
+        {
+          "crane": "RTG01",
+          "part": "Gantry motor with brake 01",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Gantry motor with brake 02",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Gantry motor with brake 03",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Gantry motor with brake 04",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Gantry reducer 01",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Gantry reducer 02",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Gantry reducer 03",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Gantry reducer 04",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Gantry wheel shaft & bearing block 01",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Gantry wheel shaft & bearing block 02",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Gantry wheel shaft & bearing block 03",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Gantry wheel shaft & bearing block 04",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Gantry wheel shaft & bearing block 05",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Gantry wheel shaft & bearing block 06",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Gantry wheel shaft & bearing block 07",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Gantry wheel shaft & bearing block 08",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Equalizer beam 01",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Equalizer beam 02",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Equalizer beam 03",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Equalizer beam 04",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Equalizer pin 01",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Equalizer pin 02",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Equalizer pin 03",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Equalizer pin 04",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Bogie carriage / frame 01",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Bogie carriage / frame 02",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Bogie carriage / frame 03",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Bogie carriage / frame 04",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Anti-collision device 01",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Anti-collision device 02",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Anti-collision device 03",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Anti-collision device 04",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Groove-shaped anti-derail block",
+          "workbookDue": "2027-04-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Trolley geared motor 01",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Trolley geared motor 02",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Trolley brake 01",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Trolley brake 02",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Trolley wheel 01 (driving wheel)",
+          "workbookDue": "2038-01-26",
+          "app": null,
+          "source": null,
+          "condition": "replaced",
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Trolley wheel 02 (driving wheel)",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Trolley wheel 03 (driven wheel)",
+          "workbookDue": "2028-02-01",
+          "app": null,
+          "source": null,
+          "condition": null,
+          "lastSource": "rtgWorkbook"
+        }
+      ]
+    }
+  },
+  "historyBefore": {
+    "QC": {
+      "expected": 5302,
+      "stored": 501,
+      "missing": 4801,
+      "duplicate": 0,
+      "extra": 0,
+      "examples": [
+        {
+          "crane": "QC01",
+          "row": 5,
+          "component": "Trolley sheave 1",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 6,
+          "component": "Trolley sheave 2",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 7,
+          "component": "Trolley sheave 3",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 8,
+          "component": "Trolley sheave 4",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 9,
+          "component": "Trolley wheel 01",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 10,
+          "component": "Trolley wheel 02",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 11,
+          "component": "Trolley wheel 03",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 12,
+          "component": "Trolley wheel 04",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 13,
+          "component": "Trolley Wheel Bearing 01",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 14,
+          "component": "Trolley Wheel Bearing 02",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 15,
+          "component": "Trolley Wheel Bearing 03",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 16,
+          "component": "Trolley Wheel Bearing 04",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 17,
+          "component": "Hoist sheave 01(i)",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 18,
+          "component": "Hoist sheave 01(ii)",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 19,
+          "component": "Hoist sheave 02(i)",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 20,
+          "component": "Hoist sheave 02(ii)",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 21,
+          "component": "Hoist sheave 03(i)",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 22,
+          "component": "Hoist sheave 03(ii)",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 23,
+          "component": "Hoist sheave 04(i)",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "QC01",
+          "row": 24,
+          "component": "Hoist sheave 04(ii)",
+          "missing": "original|2013-02-01"
+        }
+      ]
+    },
+    "RTG": {
+      "expected": 8781,
+      "stored": 1626,
+      "missing": 7155,
+      "duplicate": 0,
+      "extra": 0,
+      "examples": [
+        {
+          "crane": "RTG01",
+          "row": 13,
+          "component": "Gantry motor with brake 01",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 14,
+          "component": "Gantry motor with brake 02",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 15,
+          "component": "Gantry motor with brake 03",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 16,
+          "component": "Gantry motor with brake 04",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 17,
+          "component": "Gantry reducer 01",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 18,
+          "component": "Gantry reducer 02",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 19,
+          "component": "Gantry reducer 03",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 20,
+          "component": "Gantry reducer 04",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 21,
+          "component": "Drive chain (double strand bush roller) 01",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 22,
+          "component": "Drive chain (double strand bush roller) 02",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 23,
+          "component": "Drive chain (double strand bush roller) 03",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 24,
+          "component": "Drive chain (double strand bush roller) 04",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 25,
+          "component": "Drive sprocket (small)",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 26,
+          "component": "Wheel sprocket (large)",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 27,
+          "component": "Chain / reducer bearing / pin",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 28,
+          "component": "Gantry wheel shaft & bearing block 01",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 29,
+          "component": "Gantry wheel shaft & bearing block 02",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 30,
+          "component": "Gantry wheel shaft & bearing block 03",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 31,
+          "component": "Gantry wheel shaft & bearing block 04",
+          "missing": "original|2013-02-01"
+        },
+        {
+          "crane": "RTG01",
+          "row": 32,
+          "component": "Gantry wheel shaft & bearing block 05",
+          "missing": "original|2013-02-01"
+        }
+      ]
+    }
+  },
+  "userData": [
+    {
+      "kind": "registerOriginal",
+      "crane": "QC03",
+      "id": "01a23ef6-af18-71ab-bbd2-f3b97fd30dfb",
+      "part": "Trolley sheave 1",
+      "status": 200,
+      "before": {
+        "condition": null,
+        "next": null
+      },
+      "expect": {
+        "condition": "original",
+        "brand": "U2y2 brand O",
+        "remarks": "U2y2 original remark",
+        "installation": true
+      },
+      "after": {
+        "condition": "original",
+        "replacedOn": null,
+        "fittedOn": null,
+        "brand": "U2y2 brand O",
+        "remarks": "U2y2 original remark",
+        "nextPredictedReplacement": "2018-01-20",
+        "predictionSource": "life",
+        "installation": true
+      }
+    },
+    {
+      "kind": "registerReplacement",
+      "crane": "QC03",
+      "id": "01a23ef6-af18-724f-9ea6-95f11e3913a4",
+      "part": "Trolley sheave 2",
+      "status": 200,
+      "before": {
+        "condition": null,
+        "next": null
+      },
+      "expect": {
+        "condition": "replaced",
+        "replacedOn": "2026-11-20",
+        "brand": "U2y2 brand R",
+        "remarks": "U2y2 replacement remark",
+        "installation": true
+      },
+      "after": {
+        "condition": "replaced",
+        "replacedOn": "2026-11-20",
+        "fittedOn": "2026-11-20",
+        "brand": "U2y2 brand R",
+        "remarks": "U2y2 replacement remark",
+        "nextPredictedReplacement": "2031-11-08",
+        "predictionSource": "life",
+        "installation": true
+      }
+    },
+    {
+      "kind": "manualNextReplacement",
+      "crane": "QC03",
+      "id": "01a23ef6-af18-7483-bbae-87900265b6dd",
+      "part": "Trolley sheave 3",
+      "status": 200,
+      "before": {
+        "condition": "replaced",
+        "next": "2030-03-07"
+      },
+      "expect": {
+        "nextPredictedReplacement": "2030-02-05",
+        "predictionSource": "manual"
+      },
+      "after": {
+        "condition": "replaced",
+        "replacedOn": "2025-03-19",
+        "fittedOn": "2025-03-19",
+        "brand": "ZPMC",
+        "remarks": "Replaced bearings",
+        "nextPredictedReplacement": "2030-02-05",
+        "predictionSource": "manual",
+        "installation": false
+      }
+    },
+    {
+      "kind": "correction",
+      "crane": "QC03",
+      "id": "01a23ef6-af15-7ef4-9365-ac48cc65f953",
+      "part": "Trolley wheel 02",
+      "status": 200,
+      "before": {
+        "condition": null,
+        "next": null
+      },
+      "expect": {
+        "condition": "original",
+        "fittedOn": "2014-03-01",
+        "brand": "U2y2 amended brand"
+      },
+      "after": {
+        "condition": "original",
+        "replacedOn": null,
+        "fittedOn": "2014-03-01",
+        "brand": "U2y2 amended brand",
+        "remarks": null,
+        "nextPredictedReplacement": "2016-11-26",
+        "predictionSource": "life",
+        "installation": false
+      }
+    },
+    {
+      "kind": "appRemark",
+      "crane": "QC03",
+      "id": "01a23ef6-af18-7a4f-81e9-ca56163a2c8b",
+      "part": "Trolley sheave 4",
+      "status": 200,
+      "before": {
+        "condition": "replaced",
+        "next": "2029-03-01"
+      },
+      "expect": {
+        "remarks": "U2y2 app remark"
+      },
+      "after": {
+        "condition": "replaced",
+        "replacedOn": "2024-03-13",
+        "fittedOn": "2024-03-13",
+        "brand": "ZPMC",
+        "remarks": "U2y2 app remark",
+        "nextPredictedReplacement": "2029-03-01",
+        "predictionSource": "workbook",
+        "installation": false
+      }
+    },
+    {
+      "kind": "registerOriginal",
+      "crane": "RTG05",
+      "id": "01a23ef7-a975-7d5e-ab8d-43a89d15a055",
+      "part": "Gantry motor with brake 01",
+      "status": 200,
+      "before": {
+        "condition": null,
+        "next": null
+      },
+      "expect": {
+        "condition": "original",
+        "brand": "U2y2 brand O",
+        "remarks": "U2y2 original remark",
+        "installation": true
+      },
+      "after": {
+        "condition": "original",
+        "replacedOn": null,
+        "fittedOn": null,
+        "brand": "U2y2 brand O",
+        "remarks": "U2y2 original remark",
+        "nextPredictedReplacement": "2028-02-01",
+        "predictionSource": "life",
+        "installation": true
+      }
+    },
+    {
+      "kind": "registerReplacement",
+      "crane": "RTG05",
+      "id": "01a23ef7-a975-79aa-a3ea-3fa5239615fb",
+      "part": "Gantry motor with brake 02",
+      "status": 200,
+      "before": {
+        "condition": null,
+        "next": null
+      },
+      "expect": {
+        "condition": "replaced",
+        "replacedOn": "2026-11-20",
+        "brand": "U2y2 brand R",
+        "remarks": "U2y2 replacement remark",
+        "installation": true
+      },
+      "after": {
+        "condition": "replaced",
+        "replacedOn": "2026-11-20",
+        "fittedOn": "2026-11-20",
+        "brand": "U2y2 brand R",
+        "remarks": "U2y2 replacement remark",
+        "nextPredictedReplacement": "2041-11-20",
+        "predictionSource": "life",
+        "installation": true
+      }
+    },
+    {
+      "kind": "manualNextReplacement",
+      "crane": "RTG05",
+      "id": "01a23ef6-c714-7942-9a5e-8f3fabd473cd",
+      "part": "Gantry tyre 02",
+      "status": 200,
+      "before": {
+        "condition": "replaced",
+        "next": "2033-02-09"
+      },
+      "expect": {
+        "nextPredictedReplacement": "2033-01-10",
+        "predictionSource": "manual"
+      },
+      "after": {
+        "condition": "replaced",
+        "replacedOn": "2026-08-09",
+        "fittedOn": "2026-08-09",
+        "brand": "Advance",
+        "remarks": null,
+        "nextPredictedReplacement": "2033-01-10",
+        "predictionSource": "manual",
+        "installation": false
+      }
+    },
+    {
+      "kind": "correction",
+      "crane": "RTG05",
+      "id": "01a23ef7-a975-748c-b75e-69ea625dbf52",
+      "part": "Gantry motor with brake 03",
+      "status": 200,
+      "before": {
+        "condition": null,
+        "next": null
+      },
+      "expect": {
+        "condition": "original",
+        "fittedOn": "2014-03-01",
+        "brand": "U2y2 amended brand"
+      },
+      "after": {
+        "condition": "original",
+        "replacedOn": null,
+        "fittedOn": "2014-03-01",
+        "brand": "U2y2 amended brand",
+        "remarks": null,
+        "nextPredictedReplacement": "2029-03-01",
+        "predictionSource": "life",
+        "installation": false
+      }
+    },
+    {
+      "kind": "appRemark",
+      "crane": "RTG05",
+      "id": "01a23ef6-c714-77e0-a70e-5683e02dec43",
+      "part": "Gantry tyre 01",
+      "status": 200,
+      "before": {
+        "condition": "replaced",
+        "next": "2025-03-29"
+      },
+      "expect": {
+        "remarks": "U2y2 app remark"
+      },
+      "after": {
+        "condition": "replaced",
+        "replacedOn": "2021-05-13",
+        "fittedOn": "2021-05-13",
+        "brand": "Advance",
+        "remarks": "U2y2 app remark",
+        "nextPredictedReplacement": "2025-03-29",
+        "predictionSource": "workbook",
+        "installation": false
+      }
+    }
+  ],
+  "pending": [
+    {
+      "type": "QC",
+      "crane": "QC01",
+      "id": "01a23ef6-4733-7315-a966-c3dc1ce2bddc",
+      "part": "Trolley sheave 3",
+      "recordedOriginal": 200,
+      "status": 202,
+      "approvalId": "01a23ef8-8ac9-7d6d-b593-436194b779db",
+      "commissionedOn": "2018-04-23",
+      "before": "2023-04-11",
+      "nextReplacementOn": "2036-12-01",
+      "commissioningAtConfirm": {
+        "before": "2018-04-23",
+        "after": "2013-02-01",
+        "status": "held"
+      },
+      "decision": {
+        "status": 200,
+        "state": "approved",
+        "code": null
+      }
+    },
+    {
+      "type": "RTG",
+      "crane": "RTG01",
+      "id": "01a23ef7-a7d5-710f-b573-143aac714c6c",
+      "part": "Gantry motor with brake 01",
+      "recordedOriginal": 200,
+      "status": 202,
+      "approvalId": "01a23ef8-8b4b-72f9-a5ad-bae80115c539",
+      "commissionedOn": "2016-02-04",
+      "before": null,
+      "nextReplacementOn": "2036-12-01",
+      "commissioningAtConfirm": {
+        "before": "2016-02-04",
+        "after": "2013-02-01",
+        "status": "held"
+      },
+      "decision": {
+        "status": 200,
+        "state": "approved",
+        "code": null
+      }
+    }
+  ],
+  "previewBefore": {
+    "qc": {
+      "outcome": "preview",
+      "historyEvents": 5302,
+      "newHistoryEvents": 4800,
+      "heldHistoryEvents": 1,
+      "new": 0,
+      "retired": 0,
+      "restored": 0,
+      "refreshed": 4769,
+      "remapped": 0,
+      "held": 1,
+      "newlyShown": 4402,
+      "unticksEnded": 0,
+      "commissioned": [
+        "QC01 2018-04-23 -> 2013-02-01 held",
+        "QC02 2019-08-04 -> 2013-02-01 set",
+        "QC03 not set -> 2013-02-01 set",
+        "QC04 not set -> 2013-02-01 set",
+        "QC05 not set -> 2013-02-01 set",
+        "QC06 not set -> 2013-02-01 set",
+        "QC07 not set -> 2013-02-01 set",
+        "QC08 not set -> 2013-02-01 set",
+        "QC09 not set -> 2013-02-01 set",
+        "QC10 not set -> 2013-02-01 set",
+        "QC11 not set -> 2013-02-01 set",
+        "QC12 not set -> 2013-02-01 set",
+        "QC13 not set -> 2019-02-01 set",
+        "QC14 not set -> 2019-02-01 set"
+      ],
+      "heldNotes": [
+        "QC01: Commissioned on waits: 1 pending request on a part predicted from it (Trolley sheave 3)"
+      ],
+      "perCrane": {
+        "QC01": {
+          "refreshed": 340,
+          "remapped": 0,
+          "held": 1,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "QC02": {
+          "refreshed": 341,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "QC03": {
+          "refreshed": 341,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "QC04": {
+          "refreshed": 341,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "QC05": {
+          "refreshed": 341,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "QC06": {
+          "refreshed": 341,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "QC07": {
+          "refreshed": 341,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "QC08": {
+          "refreshed": 341,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "QC09": {
+          "refreshed": 341,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "QC10": {
+          "refreshed": 341,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "QC11": {
+          "refreshed": 341,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "QC12": {
+          "refreshed": 341,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "QC13": {
+          "refreshed": 339,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "QC14": {
+          "refreshed": 339,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        }
+      }
+    },
+    "rtg": {
+      "outcome": "preview",
+      "historyEvents": 8781,
+      "newHistoryEvents": 7154,
+      "heldHistoryEvents": 1,
+      "new": 0,
+      "retired": 0,
+      "restored": 0,
+      "refreshed": 7175,
+      "remapped": 0,
+      "held": 1,
+      "newlyShown": 6533,
+      "unticksEnded": 0,
+      "commissioned": [
+        "RTG01 2016-02-04 -> 2013-02-01 held",
+        "RTG02 not set -> 2013-02-01 set",
+        "RTG03 not set -> 2013-02-01 set",
+        "RTG04 not set -> 2013-02-01 set",
+        "RTG05 not set -> 2013-02-01 set",
+        "RTG06 not set -> 2013-02-01 set",
+        "RTG07 not set -> 2013-02-01 set",
+        "RTG08 not set -> 2013-02-01 set",
+        "RTG09 not set -> 2013-02-01 set",
+        "RTG10 not set -> 2013-02-01 set",
+        "RTG11 not set -> 2013-02-01 set",
+        "RTG12 not set -> 2013-02-01 set",
+        "RTG13 not set -> 2013-02-01 set",
+        "RTG14 not set -> 2013-02-01 set",
+        "RTG15 not set -> 2013-02-01 set",
+        "RTG16 not set -> 2013-02-01 set",
+        "RTG17 not set -> 2013-02-01 set",
+        "RTG18 not set -> 2013-02-01 set",
+        "RTG19 not set -> 2013-02-01 set",
+        "RTG20 not set -> 2013-02-01 set",
+        "RTG21 not set -> 2013-02-01 set",
+        "RTG22 not set -> 2013-02-01 set",
+        "RTG23 not set -> 2013-02-01 set",
+        "RTG24 not set -> 2013-02-01 set",
+        "RTG25 not set -> 2013-02-01 set",
+        "RTG26 not set -> 2013-02-01 set",
+        "RTG27 not set -> 2013-02-01 set",
+        "RTG28 not set -> 2013-02-01 set",
+        "RTG29 not set -> 2013-02-01 set",
+        "RTG30 not set -> 2013-02-01 set",
+        "RTG31 not set -> 2013-02-01 set",
+        "RTG32 not set -> 2013-02-01 set",
+        "RTG33 not set -> 2013-02-01 set",
+        "RTG34 not set -> 2013-02-01 set",
+        "RTG35 not set -> 2013-02-01 set",
+        "RTG36 not set -> 2013-02-01 set",
+        "RTG37 not set -> 2013-02-01 set",
+        "RTG38 not set -> 2013-02-01 set",
+        "RTG39 not set -> 2013-02-01 set",
+        "RTG40 not set -> 2013-02-01 set",
+        "RTG41 not set -> 2019-02-01 set",
+        "RTG42 not set -> 2019-02-01 set",
+        "RTG43 not set -> 2019-02-01 set",
+        "RTG44 not set -> 2019-02-01 set",
+        "RTG45 not set -> 2019-02-01 set",
+        "RTG46 not set -> 2019-02-01 set"
+      ],
+      "heldNotes": [
+        "RTG01: Commissioned on waits: 1 pending request on a part predicted from it (Gantry motor with brake 01)"
+      ],
+      "perCrane": {
+        "RTG01": {
+          "refreshed": 155,
+          "remapped": 0,
+          "held": 1,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG02": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG03": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG04": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG05": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG06": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG07": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG08": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG09": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG10": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG11": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG12": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG13": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG14": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG15": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG16": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG17": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG18": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG19": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG20": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG21": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG22": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG23": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG24": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG25": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG26": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG27": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG28": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG29": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG30": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG31": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG32": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG33": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG34": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG35": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG36": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG37": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG38": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG39": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG40": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG41": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG42": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG43": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG44": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG45": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        },
+        "RTG46": {
+          "refreshed": 156,
+          "remapped": 0,
+          "held": 0,
+          "restored": 0,
+          "new": 0,
+          "retired": 0
+        }
+      }
+    }
+  },
+  "confirmBefore": {
+    "qc": {
+      "outcome": "imported",
+      "equalsPreview": true,
+      "preview": {
+        "outcome": "preview",
+        "historyEvents": 5302,
+        "newHistoryEvents": 4800,
+        "heldHistoryEvents": 1,
+        "new": 0,
+        "retired": 0,
+        "restored": 0,
+        "refreshed": 4769,
+        "remapped": 0,
+        "held": 1,
+        "newlyShown": 4402,
+        "unticksEnded": 0,
+        "commissioned": [
+          "QC01 2018-04-23 -> 2013-02-01 held",
+          "QC02 2019-08-04 -> 2013-02-01 set",
+          "QC03 not set -> 2013-02-01 set",
+          "QC04 not set -> 2013-02-01 set",
+          "QC05 not set -> 2013-02-01 set",
+          "QC06 not set -> 2013-02-01 set",
+          "QC07 not set -> 2013-02-01 set",
+          "QC08 not set -> 2013-02-01 set",
+          "QC09 not set -> 2013-02-01 set",
+          "QC10 not set -> 2013-02-01 set",
+          "QC11 not set -> 2013-02-01 set",
+          "QC12 not set -> 2013-02-01 set",
+          "QC13 not set -> 2019-02-01 set",
+          "QC14 not set -> 2019-02-01 set"
+        ],
+        "heldNotes": [
+          "QC01: Commissioned on waits: 1 pending request on a part predicted from it (Trolley sheave 3)"
+        ],
+        "perCrane": {
+          "QC01": {
+            "refreshed": 340,
+            "remapped": 0,
+            "held": 1,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC02": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC03": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC04": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC05": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC06": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC07": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC08": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC09": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC10": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC11": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC12": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC13": {
+            "refreshed": 339,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC14": {
+            "refreshed": 339,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          }
+        }
+      },
+      "confirm": {
+        "outcome": "imported",
+        "historyEvents": 5302,
+        "newHistoryEvents": 4800,
+        "heldHistoryEvents": 1,
+        "new": 0,
+        "retired": 0,
+        "restored": 0,
+        "refreshed": 4769,
+        "remapped": 0,
+        "held": 1,
+        "newlyShown": 4402,
+        "unticksEnded": 0,
+        "commissioned": [
+          "QC01 2018-04-23 -> 2013-02-01 held",
+          "QC02 2019-08-04 -> 2013-02-01 set",
+          "QC03 not set -> 2013-02-01 set",
+          "QC04 not set -> 2013-02-01 set",
+          "QC05 not set -> 2013-02-01 set",
+          "QC06 not set -> 2013-02-01 set",
+          "QC07 not set -> 2013-02-01 set",
+          "QC08 not set -> 2013-02-01 set",
+          "QC09 not set -> 2013-02-01 set",
+          "QC10 not set -> 2013-02-01 set",
+          "QC11 not set -> 2013-02-01 set",
+          "QC12 not set -> 2013-02-01 set",
+          "QC13 not set -> 2019-02-01 set",
+          "QC14 not set -> 2019-02-01 set"
+        ],
+        "heldNotes": [
+          "QC01: Commissioned on waits: 1 pending request on a part predicted from it (Trolley sheave 3)"
+        ],
+        "perCrane": {
+          "QC01": {
+            "refreshed": 340,
+            "remapped": 0,
+            "held": 1,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC02": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC03": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC04": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC05": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC06": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC07": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC08": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC09": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC10": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC11": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC12": {
+            "refreshed": 341,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC13": {
+            "refreshed": 339,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "QC14": {
+            "refreshed": 339,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          }
+        }
+      },
+      "commissioning": {
+        "QC01": {
+          "before": "2018-04-23",
+          "after": "2013-02-01",
+          "status": "held"
+        },
+        "QC02": {
+          "before": "2019-08-04",
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "QC03": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "QC04": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "QC05": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "QC06": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "QC07": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "QC08": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "QC09": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "QC10": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "QC11": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "QC12": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "QC13": {
+          "before": null,
+          "after": "2019-02-01",
+          "status": "set"
+        },
+        "QC14": {
+          "before": null,
+          "after": "2019-02-01",
+          "status": "set"
+        }
+      }
+    },
+    "rtg": {
+      "outcome": "imported",
+      "equalsPreview": true,
+      "preview": {
+        "outcome": "preview",
+        "historyEvents": 8781,
+        "newHistoryEvents": 7154,
+        "heldHistoryEvents": 1,
+        "new": 0,
+        "retired": 0,
+        "restored": 0,
+        "refreshed": 7175,
+        "remapped": 0,
+        "held": 1,
+        "newlyShown": 6533,
+        "unticksEnded": 0,
+        "commissioned": [
+          "RTG01 2016-02-04 -> 2013-02-01 held",
+          "RTG02 not set -> 2013-02-01 set",
+          "RTG03 not set -> 2013-02-01 set",
+          "RTG04 not set -> 2013-02-01 set",
+          "RTG05 not set -> 2013-02-01 set",
+          "RTG06 not set -> 2013-02-01 set",
+          "RTG07 not set -> 2013-02-01 set",
+          "RTG08 not set -> 2013-02-01 set",
+          "RTG09 not set -> 2013-02-01 set",
+          "RTG10 not set -> 2013-02-01 set",
+          "RTG11 not set -> 2013-02-01 set",
+          "RTG12 not set -> 2013-02-01 set",
+          "RTG13 not set -> 2013-02-01 set",
+          "RTG14 not set -> 2013-02-01 set",
+          "RTG15 not set -> 2013-02-01 set",
+          "RTG16 not set -> 2013-02-01 set",
+          "RTG17 not set -> 2013-02-01 set",
+          "RTG18 not set -> 2013-02-01 set",
+          "RTG19 not set -> 2013-02-01 set",
+          "RTG20 not set -> 2013-02-01 set",
+          "RTG21 not set -> 2013-02-01 set",
+          "RTG22 not set -> 2013-02-01 set",
+          "RTG23 not set -> 2013-02-01 set",
+          "RTG24 not set -> 2013-02-01 set",
+          "RTG25 not set -> 2013-02-01 set",
+          "RTG26 not set -> 2013-02-01 set",
+          "RTG27 not set -> 2013-02-01 set",
+          "RTG28 not set -> 2013-02-01 set",
+          "RTG29 not set -> 2013-02-01 set",
+          "RTG30 not set -> 2013-02-01 set",
+          "RTG31 not set -> 2013-02-01 set",
+          "RTG32 not set -> 2013-02-01 set",
+          "RTG33 not set -> 2013-02-01 set",
+          "RTG34 not set -> 2013-02-01 set",
+          "RTG35 not set -> 2013-02-01 set",
+          "RTG36 not set -> 2013-02-01 set",
+          "RTG37 not set -> 2013-02-01 set",
+          "RTG38 not set -> 2013-02-01 set",
+          "RTG39 not set -> 2013-02-01 set",
+          "RTG40 not set -> 2013-02-01 set",
+          "RTG41 not set -> 2019-02-01 set",
+          "RTG42 not set -> 2019-02-01 set",
+          "RTG43 not set -> 2019-02-01 set",
+          "RTG44 not set -> 2019-02-01 set",
+          "RTG45 not set -> 2019-02-01 set",
+          "RTG46 not set -> 2019-02-01 set"
+        ],
+        "heldNotes": [
+          "RTG01: Commissioned on waits: 1 pending request on a part predicted from it (Gantry motor with brake 01)"
+        ],
+        "perCrane": {
+          "RTG01": {
+            "refreshed": 155,
+            "remapped": 0,
+            "held": 1,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG02": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG03": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG04": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG05": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG06": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG07": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG08": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG09": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG10": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG11": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG12": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG13": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG14": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG15": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG16": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG17": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG18": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG19": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG20": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG21": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG22": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG23": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG24": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG25": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG26": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG27": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG28": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG29": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG30": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG31": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG32": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG33": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG34": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG35": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG36": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG37": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG38": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG39": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG40": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG41": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG42": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG43": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG44": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG45": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG46": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          }
+        }
+      },
+      "confirm": {
+        "outcome": "imported",
+        "historyEvents": 8781,
+        "newHistoryEvents": 7154,
+        "heldHistoryEvents": 1,
+        "new": 0,
+        "retired": 0,
+        "restored": 0,
+        "refreshed": 7175,
+        "remapped": 0,
+        "held": 1,
+        "newlyShown": 6533,
+        "unticksEnded": 0,
+        "commissioned": [
+          "RTG01 2016-02-04 -> 2013-02-01 held",
+          "RTG02 not set -> 2013-02-01 set",
+          "RTG03 not set -> 2013-02-01 set",
+          "RTG04 not set -> 2013-02-01 set",
+          "RTG05 not set -> 2013-02-01 set",
+          "RTG06 not set -> 2013-02-01 set",
+          "RTG07 not set -> 2013-02-01 set",
+          "RTG08 not set -> 2013-02-01 set",
+          "RTG09 not set -> 2013-02-01 set",
+          "RTG10 not set -> 2013-02-01 set",
+          "RTG11 not set -> 2013-02-01 set",
+          "RTG12 not set -> 2013-02-01 set",
+          "RTG13 not set -> 2013-02-01 set",
+          "RTG14 not set -> 2013-02-01 set",
+          "RTG15 not set -> 2013-02-01 set",
+          "RTG16 not set -> 2013-02-01 set",
+          "RTG17 not set -> 2013-02-01 set",
+          "RTG18 not set -> 2013-02-01 set",
+          "RTG19 not set -> 2013-02-01 set",
+          "RTG20 not set -> 2013-02-01 set",
+          "RTG21 not set -> 2013-02-01 set",
+          "RTG22 not set -> 2013-02-01 set",
+          "RTG23 not set -> 2013-02-01 set",
+          "RTG24 not set -> 2013-02-01 set",
+          "RTG25 not set -> 2013-02-01 set",
+          "RTG26 not set -> 2013-02-01 set",
+          "RTG27 not set -> 2013-02-01 set",
+          "RTG28 not set -> 2013-02-01 set",
+          "RTG29 not set -> 2013-02-01 set",
+          "RTG30 not set -> 2013-02-01 set",
+          "RTG31 not set -> 2013-02-01 set",
+          "RTG32 not set -> 2013-02-01 set",
+          "RTG33 not set -> 2013-02-01 set",
+          "RTG34 not set -> 2013-02-01 set",
+          "RTG35 not set -> 2013-02-01 set",
+          "RTG36 not set -> 2013-02-01 set",
+          "RTG37 not set -> 2013-02-01 set",
+          "RTG38 not set -> 2013-02-01 set",
+          "RTG39 not set -> 2013-02-01 set",
+          "RTG40 not set -> 2013-02-01 set",
+          "RTG41 not set -> 2019-02-01 set",
+          "RTG42 not set -> 2019-02-01 set",
+          "RTG43 not set -> 2019-02-01 set",
+          "RTG44 not set -> 2019-02-01 set",
+          "RTG45 not set -> 2019-02-01 set",
+          "RTG46 not set -> 2019-02-01 set"
+        ],
+        "heldNotes": [
+          "RTG01: Commissioned on waits: 1 pending request on a part predicted from it (Gantry motor with brake 01)"
+        ],
+        "perCrane": {
+          "RTG01": {
+            "refreshed": 155,
+            "remapped": 0,
+            "held": 1,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG02": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG03": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG04": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG05": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG06": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG07": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG08": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG09": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG10": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG11": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG12": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG13": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG14": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG15": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG16": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG17": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG18": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG19": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG20": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG21": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG22": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG23": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG24": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG25": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG26": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG27": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG28": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG29": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG30": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG31": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG32": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG33": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG34": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG35": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG36": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG37": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG38": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG39": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG40": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG41": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG42": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG43": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG44": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG45": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          },
+          "RTG46": {
+            "refreshed": 156,
+            "remapped": 0,
+            "held": 0,
+            "restored": 0,
+            "new": 0,
+            "retired": 0
+          }
+        }
+      },
+      "commissioning": {
+        "RTG01": {
+          "before": "2016-02-04",
+          "after": "2013-02-01",
+          "status": "held"
+        },
+        "RTG02": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG03": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG04": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG05": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG06": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG07": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG08": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG09": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG10": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG11": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG12": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG13": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG14": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG15": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG16": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG17": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG18": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG19": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG20": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG21": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG22": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG23": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG24": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG25": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG26": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG27": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG28": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG29": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG30": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG31": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG32": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG33": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG34": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG35": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG36": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG37": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG38": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG39": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG40": {
+          "before": null,
+          "after": "2013-02-01",
+          "status": "set"
+        },
+        "RTG41": {
+          "before": null,
+          "after": "2019-02-01",
+          "status": "set"
+        },
+        "RTG42": {
+          "before": null,
+          "after": "2019-02-01",
+          "status": "set"
+        },
+        "RTG43": {
+          "before": null,
+          "after": "2019-02-01",
+          "status": "set"
+        },
+        "RTG44": {
+          "before": null,
+          "after": "2019-02-01",
+          "status": "set"
+        },
+        "RTG45": {
+          "before": null,
+          "after": "2019-02-01",
+          "status": "set"
+        },
+        "RTG46": {
+          "before": null,
+          "after": "2019-02-01",
+          "status": "set"
+        }
+      }
+    }
+  },
+  "seedDemo": "applied",
+  "impactAfter": {
+    "date": "2026-12-04",
+    "within": "2027-03-04",
+    "commissionedOn": {
+      "QC01": "2013-02-01",
+      "QC02": "2013-02-01",
+      "QC03": "2013-02-01",
+      "QC04": "2013-02-01",
+      "QC05": "2013-02-01",
+      "QC06": "2013-02-01",
+      "QC07": "2013-02-01",
+      "QC08": "2013-02-01",
+      "QC09": "2013-02-01",
+      "QC10": "2013-02-01",
+      "QC11": "2013-02-01",
+      "QC12": "2013-02-01",
+      "QC13": "2019-02-01",
+      "QC14": "2019-02-01",
+      "RTG01": "2013-02-01",
+      "RTG02": "2013-02-01",
+      "RTG03": "2013-02-01",
+      "RTG04": "2013-02-01",
+      "RTG05": "2013-02-01",
+      "RTG06": "2013-02-01",
+      "RTG07": "2013-02-01",
+      "RTG08": "2013-02-01",
+      "RTG09": "2013-02-01",
+      "RTG10": "2013-02-01",
+      "RTG11": "2013-02-01",
+      "RTG12": "2013-02-01",
+      "RTG13": "2013-02-01",
+      "RTG14": "2013-02-01",
+      "RTG15": "2013-02-01",
+      "RTG16": "2013-02-01",
+      "RTG17": "2013-02-01",
+      "RTG18": "2013-02-01",
+      "RTG19": "2013-02-01",
+      "RTG20": "2013-02-01",
+      "RTG21": "2013-02-01",
+      "RTG22": "2013-02-01",
+      "RTG23": "2013-02-01",
+      "RTG24": "2013-02-01",
+      "RTG25": "2013-02-01",
+      "RTG26": "2013-02-01",
+      "RTG27": "2013-02-01",
+      "RTG28": "2013-02-01",
+      "RTG29": "2013-02-01",
+      "RTG30": "2013-02-01",
+      "RTG31": "2013-02-01",
+      "RTG32": "2013-02-01",
+      "RTG33": "2013-02-01",
+      "RTG34": "2013-02-01",
+      "RTG35": "2013-02-01",
+      "RTG36": "2013-02-01",
+      "RTG37": "2013-02-01",
+      "RTG38": "2013-02-01",
+      "RTG39": "2013-02-01",
+      "RTG40": "2013-02-01",
+      "RTG41": "2019-02-01",
+      "RTG42": "2019-02-01",
+      "RTG43": "2019-02-01",
+      "RTG44": "2019-02-01",
+      "RTG45": "2019-02-01",
+      "RTG46": "2019-02-01"
+    },
+    "QC": {
+      "parts": 4774,
+      "recorded": 4769,
+      "notRecorded": 5,
+      "dated": 2715,
+      "visibleByDefault": 4769,
+      "shownInRightCard": 4769,
+      "overdue": 112,
+      "dueWithin90Days": 1100,
+      "later": 1503,
+      "noDate": 2059,
+      "predictionSource": {
+        "workbook": 2707,
+        "manual": 2,
+        "none": 2059,
+        "life": 6
+      },
+      "onFloor": 1064,
+      "workbookFloorRows": 1069,
+      "workbookDueRows": 2715,
+      "usesWorkbookDue": 2707,
+      "otherDate": [
+        {
+          "crane": "QC01",
+          "part": "Trolley sheave 3",
+          "workbookDue": "2027-02-01",
+          "app": "2036-12-01",
+          "source": "manual",
+          "condition": "original",
+          "lastSource": "registerSchedule"
+        },
+        {
+          "crane": "QC01",
+          "part": "Motor 2",
+          "workbookDue": "2028-02-01",
+          "app": "2041-09-18",
+          "source": "life",
+          "condition": "replaced",
+          "lastSource": "registerAmend"
+        },
+        {
+          "crane": "QC01",
+          "part": "Boom Wire Rope",
+          "workbookDue": "2027-02-01",
+          "app": "2021-11-01",
+          "source": "life",
+          "condition": "original",
+          "lastSource": "qcWorkbook"
+        },
+        {
+          "crane": "QC02",
+          "part": "Motor 2",
+          "workbookDue": "2028-02-01",
+          "app": "2041-11-06",
+          "source": "life",
+          "condition": "replaced",
+          "lastSource": "correction"
+        },
+        {
+          "crane": "QC03",
+          "part": "Trolley sheave 1",
+          "workbookDue": "2027-02-01",
+          "app": "2018-01-20",
+          "source": "life",
+          "condition": "original",
+          "lastSource": "registerOriginal"
+        },
+        {
+          "crane": "QC03",
+          "part": "Trolley sheave 2",
+          "workbookDue": "2027-02-01",
+          "app": "2031-11-08",
+          "source": "life",
+          "condition": "replaced",
+          "lastSource": "registerReplacement"
+        },
+        {
+          "crane": "QC03",
+          "part": "Trolley sheave 3",
+          "workbookDue": "2030-03-07",
+          "app": "2030-02-05",
+          "source": "manual",
+          "condition": "replaced",
+          "lastSource": "registerSchedule"
+        },
+        {
+          "crane": "QC03",
+          "part": "Trolley wheel 02",
+          "workbookDue": "2027-02-01",
+          "app": "2016-11-26",
+          "source": "life",
+          "condition": "original",
+          "lastSource": "registerAmend"
+        }
+      ]
+    },
+    "RTG": {
+      "parts": 7544,
+      "recorded": 7544,
+      "notRecorded": 0,
+      "dated": 5288,
+      "visibleByDefault": 7544,
+      "shownInRightCard": 7544,
+      "overdue": 40,
+      "dueWithin90Days": 2,
+      "later": 5246,
+      "noDate": 2256,
+      "predictionSource": {
+        "workbook": 5282,
+        "none": 2256,
+        "manual": 2,
+        "life": 4
+      },
+      "onFloor": 1857,
+      "workbookFloorRows": 1857,
+      "workbookDueRows": 5288,
+      "usesWorkbookDue": 5282,
+      "otherDate": [
+        {
+          "crane": "RTG01",
+          "part": "Gantry motor with brake 01",
+          "workbookDue": "2028-02-01",
+          "app": "2036-12-01",
+          "source": "manual",
+          "condition": "original",
+          "lastSource": "registerSchedule"
+        },
+        {
+          "crane": "RTG01",
+          "part": "Diesel engine",
+          "workbookDue": "2028-02-01",
+          "app": "2025-02-01",
+          "source": "life",
+          "condition": "original",
+          "lastSource": "rtgWorkbook"
+        },
+        {
+          "crane": "RTG05",
+          "part": "Gantry tyre 02",
+          "workbookDue": "2033-02-09",
+          "app": "2033-01-10",
+          "source": "manual",
+          "condition": "replaced",
+          "lastSource": "registerSchedule"
+        },
+        {
+          "crane": "RTG05",
+          "part": "Gantry motor with brake 01",
+          "workbookDue": "2028-02-01",
+          "app": "2028-02-01",
+          "source": "life",
+          "condition": "original",
+          "lastSource": "registerOriginal"
+        },
+        {
+          "crane": "RTG05",
+          "part": "Gantry motor with brake 02",
+          "workbookDue": "2028-02-01",
+          "app": "2041-11-20",
+          "source": "life",
+          "condition": "replaced",
+          "lastSource": "registerReplacement"
+        },
+        {
+          "crane": "RTG05",
+          "part": "Gantry motor with brake 03",
+          "workbookDue": "2028-02-01",
+          "app": "2029-03-01",
+          "source": "life",
+          "condition": "original",
+          "lastSource": "registerAmend"
+        }
+      ]
+    }
+  },
+  "history": {
+    "QC": {
+      "expected": 5302,
+      "stored": 5302,
+      "missing": 0,
+      "duplicate": 0,
+      "extra": 0,
+      "examples": []
+    },
+    "RTG": {
+      "expected": 8781,
+      "stored": 8781,
+      "missing": 0,
+      "duplicate": 0,
+      "extra": 0,
+      "examples": []
+    }
+  },
+  "userDataKept": true,
+  "userDataFailures": [],
+  "voidRestore": [
+    {
+      "crane": "QC05",
+      "part": "Trolley sheave 3",
+      "before": {
+        "condition": "replaced",
+        "replacedOn": "2020-10-27",
+        "fittedOn": "2020-10-27",
+        "brand": "ZPMC",
+        "serialNumber": null,
+        "remarks": "Replaced a new sheave",
+        "nextPredictedReplacement": "2025-10-15",
+        "predictionSource": "workbook",
+        "flag": "overdue",
+        "shownInRightCard": true,
+        "currentInstallationId": null
+      },
+      "recorded": {
+        "condition": "replaced",
+        "replacedOn": "2026-11-20",
+        "fittedOn": "2026-11-20",
+        "brand": "U2ab brand",
+        "serialNumber": null,
+        "remarks": "U2ab remark",
+        "nextPredictedReplacement": "2031-11-08",
+        "predictionSource": "life",
+        "flag": null,
+        "shownInRightCard": true,
+        "currentInstallationId": "01a23ef9-a6f5-7a2d-89fb-8efb0bdbfbef"
+      },
+      "voided": {
+        "condition": "replaced",
+        "replacedOn": "2020-10-27",
+        "fittedOn": "2020-10-27",
+        "brand": "ZPMC",
+        "serialNumber": null,
+        "remarks": "Replaced a new sheave",
+        "nextPredictedReplacement": "2025-10-15",
+        "predictionSource": "workbook",
+        "flag": "overdue",
+        "shownInRightCard": true,
+        "currentInstallationId": null
+      },
+      "restored": true
+    },
+    {
+      "crane": "RTG05",
+      "part": "Gantry tyre 03",
+      "before": {
+        "condition": "replaced",
+        "replacedOn": "2023-12-14",
+        "fittedOn": "2023-12-14",
+        "brand": "Advance",
+        "serialNumber": "3G80055482",
+        "remarks": null,
+        "nextPredictedReplacement": "2029-02-14",
+        "predictionSource": "workbook",
+        "flag": null,
+        "shownInRightCard": true,
+        "currentInstallationId": null
+      },
+      "recorded": {
+        "condition": "replaced",
+        "replacedOn": "2026-11-20",
+        "fittedOn": "2026-11-20",
+        "brand": "U2ab brand",
+        "serialNumber": null,
+        "remarks": "U2ab remark",
+        "nextPredictedReplacement": "2032-01-20",
+        "predictionSource": "life",
+        "flag": null,
+        "shownInRightCard": true,
+        "currentInstallationId": "01a23ef9-a7f2-7576-95f0-80bf8b1869ad"
+      },
+      "voided": {
+        "condition": "replaced",
+        "replacedOn": "2023-12-14",
+        "fittedOn": "2023-12-14",
+        "brand": "Advance",
+        "serialNumber": "3G80055482",
+        "remarks": null,
+        "nextPredictedReplacement": "2029-02-14",
+        "predictionSource": "workbook",
+        "flag": null,
+        "shownInRightCard": true,
+        "currentInstallationId": null
+      },
+      "restored": true
+    }
+  ],
+  "previewAfter": {
+    "qc": {
+      "outcome": "preview",
+      "historyEvents": 5302,
+      "newHistoryEvents": 0,
+      "heldHistoryEvents": 0,
+      "new": 0,
+      "retired": 0,
+      "restored": 0,
+      "refreshed": 0,
+      "remapped": 0,
+      "held": 0,
+      "newlyShown": 0,
+      "unticksEnded": 0,
+      "commissioned": [],
+      "heldNotes": [],
+      "perCrane": {}
+    },
+    "rtg": {
+      "outcome": "preview",
+      "historyEvents": 8781,
+      "newHistoryEvents": 0,
+      "heldHistoryEvents": 0,
+      "new": 0,
+      "retired": 0,
+      "restored": 0,
+      "refreshed": 0,
+      "remapped": 0,
+      "held": 0,
+      "newlyShown": 0,
+      "unticksEnded": 0,
+      "commissioned": [],
+      "heldNotes": [],
+      "perCrane": {}
+    }
+  },
+  "repeatImport": {
+    "qc": "unchanged",
+    "rtg": "unchanged"
+  },
+  "commissioning": {
+    "QC01": "2013-02-01",
+    "QC02": "2013-02-01",
+    "QC03": "2013-02-01",
+    "QC04": "2013-02-01",
+    "QC05": "2013-02-01",
+    "QC06": "2013-02-01",
+    "QC07": "2013-02-01",
+    "QC08": "2013-02-01",
+    "QC09": "2013-02-01",
+    "QC10": "2013-02-01",
+    "QC11": "2013-02-01",
+    "QC12": "2013-02-01",
+    "QC13": "2019-02-01",
+    "QC14": "2019-02-01",
+    "RTG01": "2013-02-01",
+    "RTG02": "2013-02-01",
+    "RTG03": "2013-02-01",
+    "RTG04": "2013-02-01",
+    "RTG05": "2013-02-01",
+    "RTG06": "2013-02-01",
+    "RTG07": "2013-02-01",
+    "RTG08": "2013-02-01",
+    "RTG09": "2013-02-01",
+    "RTG10": "2013-02-01",
+    "RTG11": "2013-02-01",
+    "RTG12": "2013-02-01",
+    "RTG13": "2013-02-01",
+    "RTG14": "2013-02-01",
+    "RTG15": "2013-02-01",
+    "RTG16": "2013-02-01",
+    "RTG17": "2013-02-01",
+    "RTG18": "2013-02-01",
+    "RTG19": "2013-02-01",
+    "RTG20": "2013-02-01",
+    "RTG21": "2013-02-01",
+    "RTG22": "2013-02-01",
+    "RTG23": "2013-02-01",
+    "RTG24": "2013-02-01",
+    "RTG25": "2013-02-01",
+    "RTG26": "2013-02-01",
+    "RTG27": "2013-02-01",
+    "RTG28": "2013-02-01",
+    "RTG29": "2013-02-01",
+    "RTG30": "2013-02-01",
+    "RTG31": "2013-02-01",
+    "RTG32": "2013-02-01",
+    "RTG33": "2013-02-01",
+    "RTG34": "2013-02-01",
+    "RTG35": "2013-02-01",
+    "RTG36": "2013-02-01",
+    "RTG37": "2013-02-01",
+    "RTG38": "2013-02-01",
+    "RTG39": "2013-02-01",
+    "RTG40": "2013-02-01",
+    "RTG41": "2019-02-01",
+    "RTG42": "2019-02-01",
+    "RTG43": "2019-02-01",
+    "RTG44": "2019-02-01",
+    "RTG45": "2019-02-01",
+    "RTG46": "2019-02-01"
+  },
+  "problems": 0,
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

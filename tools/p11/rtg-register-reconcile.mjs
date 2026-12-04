@@ -5,7 +5,7 @@ import path from 'node:path';
 import { root, startEnv } from './harness.mjs';
 import { leaves } from './qc-register-reconcile.mjs';
 
-assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2(?:pT|xU|y2U)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''),
+assert(process.env.EQ_ARTIFACTS && process.env.EQ_WEBROOT && /^EqU2(?:pT|xU|y2U|y3U)[\w.-]+$/.test(process.env.EQ_LOCALDB_INSTANCE ?? ''),
   'Use isolated outputs and a task-owned RTG reconciliation LocalDB instance.');
 process.env.EQ_CHROME_LOCAL_ONLY = '1';
 const screenDir = process.argv[2];
@@ -23,7 +23,7 @@ print(json.dumps({'parts': parts, 'history': history}, default=lambda date: date
 const readHistory = `
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-if ($env:EQ_RECONCILE_INSTANCE -notmatch '^EqU2(?:pT|xU|y2U)[\\w.-]+$' -or $env:EQ_RECONCILE_DB -notmatch '^EqMaintenanceDisposable_P11U2t_[0-9]+$') { throw 'Not the task database' }
+if ($env:EQ_RECONCILE_INSTANCE -notmatch '^EqU2(?:pT|xU|y2U|y3U)[\\w.-]+$' -or $env:EQ_RECONCILE_DB -notmatch '^EqMaintenanceDisposable_P11U2t_[0-9]+$') { throw 'Not the task database' }
 $connection = [System.Data.SqlClient.SqlConnection]::new("Server=(localdb)\\$env:EQ_RECONCILE_INSTANCE;Database=$env:EQ_RECONCILE_DB;Integrated Security=true;TrustServerCertificate=true")
 try {
   $connection.Open()

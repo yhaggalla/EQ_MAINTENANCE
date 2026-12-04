@@ -1,0 +1,65 @@
+Repair-U2y step 3 checks (4 December 2026, Claude subagent eq-build-opus-high, task LocalDB EqU2y3U1, outputs tmp/u2y3/)
+
+== dotnet build (--artifacts-path tmp/u2y3/art)
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:10.96
+exit=0
+
+== dotnet test full, EQ_REQUIRE_SQL=1 (incl. EF no pending model changes, RepairU2z; new RepairU2y/ImportHoldTests)
+  F:\CODEX\EQ_MAINTENANCE\tmp\u2y3\art\bin\Cict.EqMaintenance.Architecture.Tests\debug\Cict.EqMaintenance.Architecture.Tests.dll (net10.0|x64) passed (4s 892ms)
+
+  total: 472
+  failed: 0
+  succeeded: 471
+  skipped: 1
+  duration: 12m 49s 005ms
+exit=0
+(run 1 before the fix: 472 total, 1 failed: WorkbookRefreshTests expected commissioning markers only on QC; assertion filtered to QC ids since RTG now has markers, D-523)
+
+== ImportHoldTests alone
+Test run summary: Passed!
+  total: 8
+  failed: 0
+  succeeded: 8
+  skipped: 0
+  duration: 1m 47s 600ms
+
+== web vitest (serial)
+ Test Files  24 passed (24)
+      Tests  280 passed (280)
+exit=0
+
+== web typecheck
+exit=0
+
+== web eslint
+exit=0
+
+== coverage fresh
+fresh: 0 problem(s); every crane complete
+cleanup {"dropped":true,"storageRemoved":true}
+exit=0
+
+== coverage upgraded (887ed10 state with user data, a pending QC and RTG request, Admin preview -> confirm, approve, seed-demo, repeat)
+upgraded: 0 problem(s); every crane complete
+cleanup {"dropped":true,"storageRemoved":true}
+exit=0
+pending QC01 Trolley sheave 3: request 202, at confirm 2018-04-23 -> 2013-02-01 held, decision 200 approved
+pending RTG01 Gantry motor with brake 01: request 202, at confirm 2016-02-04 -> 2013-02-01 held, decision 200 approved
+qc confirm equals preview: true; newHistoryEvents 4800, heldHistoryEvents 1, refreshed 4769, newlyShown 4402; heldNotes ["QC01: Commissioned on waits: 1 pending request on a part predicted from it (Trolley sheave 3)"]
+rtg confirm equals preview: true; newHistoryEvents 7154, heldHistoryEvents 1, refreshed 7175, newlyShown 6533; heldNotes ["RTG01: Commissioned on waits: 1 pending request on a part predicted from it (Gantry motor with brake 01)"]
+history QC 5302/5302 RTG 8781/8781, missing 0; userDataKept true; voidRestore true; repeat {"qc":"unchanged","rtg":"unchanged"}; commissioning dates 60 all on rule
+(runs 1-2 raised no request: no part was predicted from Commissioned on before the import; the tool now records one Original part per type first and fails if no request is raised)
+
+== QC reconcile 14 x 341
+PASS: 4,774 rows across 14 QCs, 5302 workbook history events (4,769 Original, 533 Replacement), 389 dated rows, 3 retained current job installations (5306 total history entries).
+PASS: repeat QC import unchanged (0 new, 0 retired, 0 restored, 0 refreshed, 0 remapped, no commissioning step, nothing waiting, 0 newly shown).
+cleanup {"dropped":true,"storageRemoved":true}
+exit=0
+
+== RTG reconcile 46 x 164
+PASS RTG fleet: 7,544 parts, 8,781 workbook events (7,544 Original, 1,237 Replacement), 981 replacement dates, 6,563 current Original, 346 serials and 2046 retained 3D-bound IDs.
+PASS RTG browser evidence, linked tyre selection, stable position and binding after repeat confirmation, and retained job installation.
+exit=0

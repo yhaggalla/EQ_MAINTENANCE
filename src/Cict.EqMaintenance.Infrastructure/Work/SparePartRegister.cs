@@ -47,6 +47,14 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     private static DateOnly? WorkbookFittedOn(PartPosition part, SparePartCondition? row) =>
         row is { Condition: "original", CurrentInstallationId: null } && part.ComponentWorkbookReplacedOn is null ? part.ComponentWorkbookFittedOn : null;
 
+    /// <summary>
+    /// Repair-U2y step 3 (L2, D-521): whether the part's predicted replacement is Commissioned on + life, i.e. <see cref="Schedule"/> takes
+    /// neither a manual date nor the workbook due and the part is an original without a corrected or workbook fitted date. A pending
+    /// next-replacement request on such a part is versioned on a date that changes with Commissioned on.
+    /// </summary>
+    internal static bool PredictionUsesCommissioning(PartPosition part, SparePartCondition? row) =>
+        row is { ManualNextReplacementOn: null, Condition: "original", CorrectedItemOn: null } && WorkbookFittedOn(part, row) is null;
+
     private static (DateOnly? Predicted, string? Why, string? Source) Schedule(PartPosition part, SparePartCondition? row, DateOnly? commissionedOn, decimal? life, bool useWorkbookDue = true)
     {
         if (row?.ManualNextReplacementOn is { } fixedDate) return (fixedDate, null, "manual");

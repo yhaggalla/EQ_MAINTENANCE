@@ -20,11 +20,19 @@ public sealed record QcPartImportRequest(string? SourceSha256);
 /// One crane of a QC / RTG workbook import report. Repair-U2y step 2: <c>Refreshed</c> counts matched rows whose workbook facts the import
 /// changes (D-506), <c>Remapped</c> the QC rows bound to their approved model part (R1, D-508), <c>Held</c> the matched rows left unchanged
 /// while a pending approval targets the part (D-506), and <c>CommissionedOn</c> the QC commissioning date the import sets (D-507).
+/// Repair-U2y step 3 (D-521..D-525): <c>Held</c> counts every part the import leaves as it is because a pending approval targets it
+/// (refresh, restore, relink or retirement); <c>HeldNotes</c> says per crane what waits and why. <c>Commissioning</c> is <c>set</c>,
+/// <c>unchanged</c> (the date already matches; only the marker is written) or <c>held</c> (it waits for pending requests), else null;
+/// <c>CommissionedOnBefore</c> is the current date and <c>CommissionedOn</c> the rule date whenever <c>Commissioning</c> is not null
+/// (QC and RTG). <c>NewlyShown</c> counts parts that get a condition from this import and so newly appear on the right card by default
+/// (D-472), <c>UnticksEnded</c> those of them a user had unticked while Not recorded; <c>HeldHistoryEvents</c> the workbook history
+/// events of held parts that wait (not in <c>NewHistoryEvents</c>).
 /// </summary>
 public sealed record QcPartImportEquipment(string Code, int SourceRows, int Existing, int New, int Retired, int Restored = 0,
-    int Refreshed = 0, int Remapped = 0, int Held = 0, string? CommissionedOn = null);
+    int Refreshed = 0, int Remapped = 0, int Held = 0, string? CommissionedOn = null, string? CommissionedOnBefore = null,
+    string? Commissioning = null, IReadOnlyList<string>? HeldNotes = null, int NewlyShown = 0, int UnticksEnded = 0, int HeldHistoryEvents = 0);
 public sealed record QcPartImportReport(string Source, string SourceSha256, string Outcome, IReadOnlyList<QcPartImportEquipment> Equipment,
-    IReadOnlyList<string> MissingEquipment, int DatedRows, int PreservedCurrentRecords, int HistoryEvents, int NewHistoryEvents);
+    IReadOnlyList<string> MissingEquipment, int DatedRows, int PreservedCurrentRecords, int HistoryEvents, int NewHistoryEvents, int HeldHistoryEvents = 0);
 
 /// <summary>
 /// Repair-U2y step 2 (R2, D-509): what the QC import knows before it binds a workbook row to the mesh its approved mapping names
@@ -128,6 +136,15 @@ public abstract class PartWorkbookImporter
         code.Length == 4 && code.StartsWith("QC", StringComparison.Ordinal) && int.TryParse(code.AsSpan(2), out var number) && number is >= 1 and <= 14
             ? number <= 12 ? new DateOnly(2013, 2, 1) : new DateOnly(2019, 2, 1) : null;
 
+    /// <summary>Repair-U2y step 3 (D-523): RTG01-RTG40 were commissioned on 1 Feb 2013, RTG41-RTG46 on 1 Feb 2019 (the dates of D-487).</summary>
+    public static DateOnly? RtgCommissionedOn(string code) =>
+        code.Length == 5 && code.StartsWith("RTG", StringComparison.Ordinal) && int.TryParse(code.AsSpan(3), out var number) && number is >= 1 and <= 46
+            ? number <= 40 ? new DateOnly(2013, 2, 1) : new DateOnly(2019, 2, 1) : null;
+
+    /// <summary>The commissioning date rule of a workbook type (QC D-507, RTG D-523), else null.</summary>
+    public static DateOnly? CommissionedOnRule(string type, string code) =>
+        type == "QC" ? QcCommissionedOn(code) : type == "RTG" ? RtgCommissionedOn(code) : null;
+
     /// <summary>
     /// Repair-U2z2 (D-503) with Repair-U2y step 2 (R2, D-509): why the QC import leaves a model-part binding as it is, or null to bind.
     /// The mesh's position gives it up only when it is retired or retired by this import and no workbook row claims it.
@@ -223,15 +240,28 @@ public abstract class PartWorkbookImporter
         var eventsQuery = db.InstallationEvents.Where(e => equipmentIds.Contains(e.EquipmentId) && e.VoidedUtc == null);
         var events = (await (apply ? eventsQuery : eventsQuery.AsNoTracking()).OrderBy(e => e.Sequence).ToListAsync(ct)).ToLookup(e => e.PartPositionId);
         // Repair-U2y step 2 (D-506): a part with a pending approval request is not refreshed, so the request stays applicable.
+        // Repair-U2y step 3 (L2, D-521): nor restored, relinked or retired; the asset's commissioning step waits for pending requests
+        // on parts whose prediction uses Commissioned on and for pending Retire / Reactivate requests of the asset (both versioned on
+        // values the step changes).
         const string positionTarget = "position:";
-        var held = (await db.ApprovalRequests.AsNoTracking()
-                .Where(a => a.State == ApprovalRequest.Pending && a.EquipmentId != null && equipmentIds.Contains(a.EquipmentId.Value) && a.TargetKey.StartsWith(positionTarget))
-                .Select(a => a.TargetKey).ToListAsync(ct))
-            .Select(key => Guid.TryParse(key.AsSpan(positionTarget.Length), out var id) ? id : Guid.Empty).ToHashSet();
+        var pending = await db.ApprovalRequests.AsNoTracking()
+            .Where(a => a.State == ApprovalRequest.Pending && a.EquipmentId != null && equipmentIds.Contains(a.EquipmentId.Value))
+            .Select(a => new { a.TargetKey, a.Operation, EquipmentId = a.EquipmentId!.Value }).ToListAsync(ct);
+        var held = pending.Where(a => a.TargetKey.StartsWith(positionTarget, StringComparison.Ordinal))
+            .Select(a => Guid.TryParse(a.TargetKey.AsSpan(positionTarget.Length), out var id) ? id : Guid.Empty).ToHashSet();
+        var assetRequests = pending.Where(a => a.Operation is "equipment.retire" or "equipment.reactivate" && a.TargetKey == $"equipment:{a.EquipmentId}")
+            .ToLookup(a => a.EquipmentId, a => a.Operation == "equipment.retire" ? "Retire" : "Reactivate");
         // Repair-U2y step 2 (D-507): the QC commissioning date is set once per asset; the audit entry is the marker.
-        var commissioned = rtg ? [] : (await db.AuditEntries.AsNoTracking()
+        // Repair-U2y step 3 (D-523): the RTG import does the same with the RTG rule.
+        var commissioned = (await db.AuditEntries.AsNoTracking()
             .Where(a => a.Action == CommissionAction && a.EquipmentId != null && equipmentIds.Contains(a.EquipmentId.Value))
             .Select(a => a.EquipmentId!.Value).Distinct().ToListAsync(ct)).ToHashSet();
+        // Repair-U2y step 3 (N2, D-525): right-card choices (D-472) and the flag timing, read only, to count the parts that newly appear.
+        var choices = await db.SparePartVisibility.AsNoTracking().Where(v => equipmentIds.Contains(v.EquipmentId)).ToDictionaryAsync(v => v.PartPositionId, ct);
+        var today = BusinessDate.Today(clock);
+        var dueSoonDays = await db.EqSettings.AsNoTracking().Where(s => s.Id == 1).Select(s => (int?)s.SparePartDueSoonDays).SingleOrDefaultAsync(ct)
+            ?? EqSettings.DefaultSparePartDueSoonDays;
+        var heldHistoryEvents = 0;
         var engine = new InstallationEngine(db);
         var preserved = 0;
         var dated = 0;
@@ -276,6 +306,9 @@ public abstract class PartWorkbookImporter
             var restored = 0;
             var refreshed = 0;
             var heldRows = 0;
+            var heldEvents = 0;
+            var notes = new List<string>();
+            var (newlyShown, unticksEnded) = (0, 0);
             var legacyByName = old.Values.Where(p => p.ComponentSubAssemblyId is null)
                 .ToLookup(p => ComponentHierarchy.Normal(p.DisplayName));
             var kept = new HashSet<Guid>();
@@ -297,23 +330,30 @@ public abstract class PartWorkbookImporter
                     kept.Add(importedPosition.Id);
                     existing++;
                     var matches = MatchEvents(importedPosition.Id, row, installations);
-                    newHistoryEvents += matches.Count(m => m.Entry is null);
+                    var missingEvents = matches.Count(m => m.Entry is null);
                     if (!rtg && Mappings.Value.GetValueOrDefault(row.Path)?.ModelKey is { } linkedModel) modelParts.Add((importedPosition, linkedModel, row.Row));
                     // Repair-U2z (D-496): a workbook row is always an active major spare part with its workbook name, even when an
                     // earlier step retired, undesignated or renamed its position. The ID, history, condition and bindings stay.
                     var name = ComponentHierarchy.Clean(row.Component);
-                    if (importedPosition.State != PositionStates.Active || !importedPosition.IsMajorSparePart || importedPosition.DisplayName != name)
+                    var restore = importedPosition.State != PositionStates.Active || !importedPosition.IsMajorSparePart || importedPosition.DisplayName != name;
+                    // Repair-U2y step 2 (D-506): a pending approval keeps the part as it is until the request is decided.
+                    // Repair-U2y step 3 (L2, L3, D-521, D-522): also no restore and no RTG relink (both change the part the request is
+                    // versioned on), and its missing workbook events wait instead of counting as "to add".
+                    if (held.Contains(importedPosition.Id))
+                    {
+                        heldRows++;
+                        heldEvents += missingEvents;
+                        if (restore) notes.Add($"Restore waits: {importedPosition.DisplayName} (pending approval)");
+                        continue;
+                    }
+                    newHistoryEvents += missingEvents;
+                    if (restore)
                     {
                         restored++;
                         if (apply) Restore(importedPosition, name, asset, row);
                     }
                     if (apply) LinkRtgPosition(importedPosition, rtgKey, old);
-                    // Repair-U2y step 2 (D-506): a pending approval keeps the part as it is until the request is decided.
-                    if (held.Contains(importedPosition.Id))
-                    {
-                        heldRows++;
-                        continue;
-                    }
+                    CountRightCard(importedPosition, row, matches, asset, ref newlyShown, ref unticksEnded);
                     if (await RefreshAsync(importedPosition, row, matches, asset)) refreshed++;
                     continue;
                 }
@@ -339,8 +379,22 @@ public abstract class PartWorkbookImporter
                     existing++;
                     // Repair-U2y step 2 (R1): collected before the preview stops here, so the preview counts its remaps.
                     if (mapping?.ModelKey is { } modelNode) modelParts.Add((position, modelNode, row.Row));
+                    // Repair-U2y step 3 (N1, L3, D-521, D-522): a stored part matched without its row link is held the same way while a
+                    // request is pending (no relink, facts, row number or register change; kept, so never retired), and only events
+                    // that the import will really add are counted.
+                    var stored = MatchEvents(position.Id, row, installations);
+                    var missingEvents = stored.Count(m => m.Entry is null);
+                    if (held.Contains(position.Id))
+                    {
+                        heldRows++;
+                        heldEvents += missingEvents;
+                        notes.Add($"Relink waits: {position.DisplayName} (pending approval)");
+                        continue;
+                    }
+                    newHistoryEvents += missingEvents;
+                    CountRightCard(position, row, stored, asset, ref newlyShown, ref unticksEnded);
                 }
-                newHistoryEvents += installations.Count();
+                else newHistoryEvents += installations.Count();
                 if (!apply) continue;
                 if (position is null)
                 {
@@ -368,8 +422,15 @@ public abstract class PartWorkbookImporter
             // A stale workbook link (a row number no row claimed this run) retires too, so the register never lists a row twice.
             // Repair-U2z2 (D-499): a major component a user added under a sub-assembly (no workbook row) is never retired, on QC
             // or RTG; only legacy catalogue positions (no sub-assembly) and stale workbook links are.
+            // Repair-U2y step 3 (L2, D-521): a part with a pending request is not retired until the request is decided.
             var retired = old.Values.Where(p => (p.ComponentWorkbookRow.HasValue || p.ComponentSubAssemblyId is null)
                 && !kept.Contains(p.Id) && p.State != PositionStates.Deactivated).ToList();
+            foreach (var waiting in retired.Where(p => held.Contains(p.Id)).ToList())
+            {
+                retired.Remove(waiting);
+                heldRows++;
+                notes.Add($"Retirement waits: {waiting.DisplayName} (pending approval)");
+            }
             var remapped = qcScene is null ? 0
                 : await BindModelPartsAsync(asset, modelParts, kept, old.Values.Select(p => p.Id).ToHashSet(), old.Values.ToDictionary(p => p.Id),
                     retired.Select(p => p.Id).ToHashSet());
@@ -401,12 +462,15 @@ public abstract class PartWorkbookImporter
                         }
                     }
                 }
-            var commissionedOn = rtg ? null : await CommissionAsync(asset);
+            var (commissioning, commissionedBefore, commissionedOn) = await CommissionAsync(asset, notes);
+            heldHistoryEvents += heldEvents;
             report.Add(new QcPartImportEquipment(rows.Key, rows.Count(), existing, rows.Count() - existing, retired.Count, restored,
-                refreshed, remapped, heldRows, BusinessDate.Text(commissionedOn)));
+                refreshed, remapped, heldRows, BusinessDate.Text(commissionedOn), BusinessDate.Text(commissionedBefore), commissioning,
+                notes.Count > 0 ? notes : null, newlyShown, unticksEnded, heldEvents));
         }
         var changed = apply && (db.ChangeTracker.HasChanges() || voidedDemoEvents > 0);
-        var result = new QcPartImportReport(source.FileName, source.Sha256, !apply ? "preview" : changed ? "imported" : "unchanged", report, missing, dated, preserved, source.Installations.Sum(g => g.Count()), newHistoryEvents);
+        var result = new QcPartImportReport(source.FileName, source.Sha256, !apply ? "preview" : changed ? "imported" : "unchanged", report, missing, dated, preserved,
+            source.Installations.Sum(g => g.Count()), newHistoryEvents, heldHistoryEvents);
         if (changed)
         {
             var batch = new ReferenceImportBatch { Id = Guid.CreateVersion7(), Kind = sourceKind, SourceName = source.FileName, SourceSha256 = source.Sha256,
@@ -522,17 +586,54 @@ public abstract class PartWorkbookImporter
 
         // Repair-U2y step 2 (D-507): QC01-QC12 2013-02-01, QC13-QC14 2019-02-01 (D-487 as amended), once per asset. The audit entry
         // `equipment.commission` is the marker: after it, an Admin edit of Commissioned on wins and no import changes it again.
-        // Returns the date the import sets (or would set in a preview), else null.
-        async Task<DateOnly?> CommissionAsync(Equipment asset)
+        // Repair-U2y step 3: RTG01-RTG40 2013-02-01, RTG41-RTG46 2019-02-01 the same way (D-523); the result carries the current date
+        // and says set / unchanged (L1, D-524); a change waits while pending requests depend on the date (L2, D-521).
+        async Task<(string? Status, DateOnly? Before, DateOnly? Date)> CommissionAsync(Equipment asset, List<string> notes)
         {
-            if (QcCommissionedOn(asset.NormalizedCode) is not { } date || commissioned.Contains(asset.Id)) return null;
+            if (CommissionedOnRule(type, asset.NormalizedCode) is not { } date || commissioned.Contains(asset.Id)) return (null, null, null);
             var change = asset.CommissionedOn != date;
-            if (!apply) return change ? date : null;
-            if (change) await db.Equipment.Where(e => e.Id == asset.Id).ExecuteUpdateAsync(s => s.SetProperty(e => e.CommissionedOn, date), ct);
-            AuditLog.Add(db, actor, now, CommissionAction, nameof(Equipment), asset.Id.ToString(), asset.Id,
-                reason: $"QC commissioning date (D-487 as amended), set once by the QC workbook import{(change ? "" : "; already recorded")}",
-                before: new { commissionedOn = BusinessDate.Text(asset.CommissionedOn) }, after: new { commissionedOn = BusinessDate.Text(date) });
-            return change ? date : null;
+            if (change && CommissioningHold(asset) is { } reason)
+            {
+                notes.Add(reason);
+                return ("held", asset.CommissionedOn, date);
+            }
+            if (apply)
+            {
+                if (change) await db.Equipment.Where(e => e.Id == asset.Id).ExecuteUpdateAsync(s => s.SetProperty(e => e.CommissionedOn, date), ct);
+                AuditLog.Add(db, actor, now, CommissionAction, nameof(Equipment), asset.Id.ToString(), asset.Id,
+                    reason: $"{type} commissioning date ({(rtg ? "D-487, D-523" : "D-487 as amended")}), set once by the {type} workbook import{(change ? "" : "; already recorded")}",
+                    before: new { commissionedOn = BusinessDate.Text(asset.CommissionedOn) }, after: new { commissionedOn = BusinessDate.Text(date) });
+            }
+            return (change ? "set" : "unchanged", asset.CommissionedOn, date);
+        }
+
+        // Repair-U2y step 3 (L2, D-521): why the commissioning step of an asset waits, else null. A pending request on a part whose
+        // prediction is Commissioned on + life (a next-replacement request is versioned on that date) or a pending Retire / Reactivate
+        // request of the asset (versioned on the asset row) would go stale if the date changed now.
+        string? CommissioningHold(Equipment asset)
+        {
+            if (assetRequests[asset.Id].FirstOrDefault() is { } operation) return $"Commissioned on waits: pending {operation} request for {asset.Code}";
+            var parts = positions[asset.Id].Where(p => held.Contains(p.Id) && SparePartRegister.PredictionUsesCommissioning(p, current.GetValueOrDefault(p.Id)))
+                .Select(p => p.DisplayName).Order(StringComparer.Ordinal).ToList();
+            return parts.Count == 0 ? null
+                : $"Commissioned on waits: {parts.Count} pending request{(parts.Count == 1 ? "" : "s")} on {(parts.Count == 1 ? "a part" : "parts")} predicted from it ({string.Join(", ", parts.Take(3))}{(parts.Count > 3 ? ", ..." : "")})";
+        }
+
+        // Repair-U2y step 3 (N2, D-525), read-only: a part that this import gives its first condition newly appears on the right card by
+        // default (D-472) when it is hidden now: no choice and no date, or an untick made while Not recorded (which ends with the first
+        // recorded condition). Counted for matched rows that are not held, with the confirm's owner rule.
+        void CountRightCard(PartPosition part, PartWorkbookRow row, List<EventMatch> matches, Equipment asset, ref int shown, ref int unticked)
+        {
+            var condition = current.GetValueOrDefault(part.Id);
+            if (condition?.Condition is not null) return;
+            var owner = Classify(part, condition, asset, refresh: true);
+            if (owner == Owner.App || Target(row, matches, owner, condition).Condition is null) return;
+            var choice = choices.GetValueOrDefault(part.Id);
+            var manual = condition?.ManualNextReplacementOn;
+            if (SparePartRegister.ShownInRightCard(null, SparePartRegister.Flag(manual, today, dueSoonDays), manual, choice)) return;
+            if (choice is not null && !choice.HiddenWhileNotRecorded) return;
+            shown++;
+            if (choice is not null) unticked++;
         }
 
         // Repair-U2z2 (D-503): a QC workbook row whose approved mapping names a model part (QC "Short rail - left side" ->

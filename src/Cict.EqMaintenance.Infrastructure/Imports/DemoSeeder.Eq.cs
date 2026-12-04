@@ -36,11 +36,12 @@ public sealed partial class DemoSeeder
         var work = new JobWork(db, replayClock, engine, register, new NoCompletionFaults(), evidence);
         var approvals = new ApprovalWork(db, replayClock);
         // Repair-U2y step 2 (D-507): QC commissioning dates are D-487 as amended (the QC import sets QC03-QC14 and existing databases).
+        // Repair-U2y step 3 (D-523): RTG01 uses the RTG rule too (the RTG import sets RTG02-RTG46 and existing databases).
         var baseDates = new (string Code, DateOnly Date)[]
         {
             ("QC01", PartWorkbookImporter.QcCommissionedOn("QC01")!.Value),
             ("QC02", PartWorkbookImporter.QcCommissionedOn("QC02")!.Value),
-            ("RTG01", today.AddMonths(-130)),
+            ("RTG01", PartWorkbookImporter.RtgCommissionedOn("RTG01")!.Value),
         };
         foreach (var (code, date) in baseDates)
         {
