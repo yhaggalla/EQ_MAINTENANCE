@@ -180,7 +180,7 @@ describe('Admin part workbook import preview', () => {
       source: 'QC Selected Part List.xlsx', sourceSha256: 'abc', outcome: 'preview', missingEquipment: [], datedRows: 0, historyEvents: 12, newHistoryEvents: 3, heldHistoryEvents: 2, preservedCurrentRecords: 0,
       equipment: [
         { code: 'QC04', sourceRows: 341, existing: 341, new: 0, retired: 0, restored: 0, refreshed: 0, remapped: 0, held: 0, commissionedOn: '2013-02-01', commissionedOnBefore: '2013-02-01', commissioning: 'unchanged', newlyShown: 0 },
-        { code: 'QC05', sourceRows: 341, existing: 341, new: 0, retired: 0, restored: 0, refreshed: 2, remapped: 0, held: 0, commissionedOn: '2013-02-01', commissionedOnBefore: '2010-05-05', commissioning: 'set', newlyShown: 2, unticksEnded: 1 },
+        { code: 'QC05', sourceRows: 341, existing: 341, new: 0, retired: 0, restored: 0, refreshed: 2, remapped: 0, held: 0, commissionedOn: '2013-02-01', commissionedOnBefore: '2010-05-05', commissioning: 'set', newlyShown: 2, unticksEnded: 1, unticksEndedByDate: 3 },
         { code: 'QC07', sourceRows: 341, existing: 341, new: 0, retired: 0, restored: 0, refreshed: 0, remapped: 0, held: 2, commissionedOn: '2013-02-01', commissionedOnBefore: '2011-01-01', commissioning: 'held',
           heldNotes: ['Restore waits: Renamed earlier (pending approval)', 'Commissioned on waits: 1 pending request on a part predicted from it (U2y3 part)'] },
       ],
@@ -196,6 +196,8 @@ describe('Admin part workbook import preview', () => {
       'QC07: Restore waits: Renamed earlier (pending approval)', 'QC07: Commissioned on waits: 1 pending request on a part predicted from it (U2y3 part)']);
     expect(within(dialog).getByText(/Left as they are while an approval is pending: QC07 2 parts\./)).toBeTruthy();
     expect(within(dialog).getByText(/Right card \(D-472\): 2 parts get a condition from this import and newly appear by default, including 1 a user had hidden while Not recorded\./)).toBeTruthy();
+    // Repair-U2y step 3b (S2, D-526): unticks that end because the import moves a recorded part's predicted date.
+    expect(within(dialog).getByText(/3 recorded parts a user had hidden show again because this import changes their predicted replacement date \(D-526\)\./)).toBeTruthy();
   });
 
   it('shows Refresh but not 3D remap for the RTG workbook (D-508 is QC only)', async () => {

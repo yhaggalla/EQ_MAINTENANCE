@@ -1,0 +1,42 @@
+Repair-U2y step 3b checks (4 December 2026, Claude subagent eq-build-opus-high, task LocalDB EqU2y3bU1, outputs tmp/u2y3b/)
+
+== dotnet build
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.43
+exit=0
+
+== ImportHoldTests (incl. new step 3b fact), EQ_REQUIRE_SQL=1
+Test run summary: Passed!
+  total: 9
+  failed: 0
+  succeeded: 9
+  skipped: 0
+  duration: 2m 54s 880ms
+exit=0
+
+== dotnet test full, EQ_REQUIRE_SQL=1 (incl. RepairU2y, RepairU2z with EF no pending model changes, RepairU2ab)
+  total: 473
+  failed: 0
+  succeeded: 472
+  skipped: 1
+  duration: 8m 47s 326ms
+exit=0
+
+== web vitest src/admin
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+exit=0
+
+== web typecheck
+exit=0
+
+== web eslint
+exit=0
+
+== coverage fresh
+fresh: 0 problem(s); every crane complete
+cleanup {"dropped":true,"storageRemoved":true}
+exit=0
+history QC 5302/5302 RTG 8781/8781, missing 0; repeat {"qc":"unchanged","rtg":"unchanged"}; voidRestore true; commissioning dates 60

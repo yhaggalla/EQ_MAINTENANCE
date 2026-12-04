@@ -10,7 +10,9 @@ import type { EquipmentType } from './types';
 type ReportRow = { code: string; sourceRows: number; existing: number; new: number; retired: number; restored?: number;
   refreshed?: number; remapped?: number; held?: number; commissionedOn?: string | null;
   // Repair-U2y step 3 (D-521..D-525): what waits for pending approvals, the commissioning step and the right-card impact.
-  commissionedOnBefore?: string | null; commissioning?: 'set' | 'unchanged' | 'held' | null; heldNotes?: string[] | null; newlyShown?: number; unticksEnded?: number };
+  commissionedOnBefore?: string | null; commissioning?: 'set' | 'unchanged' | 'held' | null; heldNotes?: string[] | null; newlyShown?: number; unticksEnded?: number;
+  // Repair-U2y step 3b (S2, D-526): recorded parts whose untick ends because this import changes their predicted date.
+  unticksEndedByDate?: number };
 type Report = { source: string; sourceSha256: string; outcome: string; missingEquipment: string[]; datedRows: number; historyEvents: number; newHistoryEvents: number; preservedCurrentRecords: number;
   heldHistoryEvents?: number; equipment: ReportRow[] };
 
@@ -40,13 +42,14 @@ function ReportTable({ rows, qc }: { rows: ReportRow[]; qc: boolean }) {
   const commissioned = rows.filter(row => row.commissioning || row.commissionedOn);
   const shown = total(rows, row => row.newlyShown ?? 0);
   const unticked = total(rows, row => row.unticksEnded ?? 0);
+  const byDate = total(rows, row => row.unticksEndedByDate ?? 0);
   return <>
     <div className="table-wrap"><table><thead><tr><th scope="col">Crane</th>{columns.map(column => <th key={column.label} scope="col" title={column.title}>{column.label}</th>)}</tr></thead>
       <tbody>{rows.map(row => <tr key={row.code}><th scope="row">{row.code}</th>{columns.map(column => <td key={column.label}>{column.value(row)}</td>)}</tr>)}</tbody></table></div>
     {held.length ? <p className="small muted">Left as they are while an approval is pending: {held.map(row => `${row.code} ${row.held}`).join(', ')} part{total(held, row => row.held ?? 0) === 1 ? '' : 's'}. The first import after the request is decided applies them (D-506, D-521).</p> : null}
     {notes.length ? <ul className="small muted" aria-label="Waiting for pending approvals">{notes.flatMap(row => row.heldNotes!.map(note => <li key={`${row.code}-${note}`}>{row.code}: {note}</li>))}</ul> : null}
     {commissioned.length ? <p className="small muted">Commissioned on, set once from the {qc ? 'QC' : 'RTG'} workbook rule: {commissioned.map(commissioningText).join(', ')} ({qc ? 'D-507' : 'D-523'}). Life-based predictions of original parts follow this date.</p> : null}
-    <p className="small muted">Right card (D-472): {shown} part{shown === 1 ? '' : 's'} get a condition from this import and newly appear by default{unticked ? `, including ${unticked} a user had hidden while Not recorded` : ''}. Parts hidden while Not recorded show again once they get a condition.</p>
+    <p className="small muted">Right card (D-472): {shown} part{shown === 1 ? '' : 's'} get a condition from this import and newly appear by default{unticked ? `, including ${unticked} a user had hidden while Not recorded` : ''}. Parts hidden while Not recorded show again once they get a condition.{byDate ? ` ${byDate} recorded part${byDate === 1 ? '' : 's'} a user had hidden show${byDate === 1 ? 's' : ''} again because this import changes ${byDate === 1 ? 'its' : 'their'} predicted replacement date (D-526).` : ''}</p>
   </>;
 }
 

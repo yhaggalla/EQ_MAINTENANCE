@@ -1,5 +1,9 @@
 # UX specification
 
+## 76 Repair-U2y step 3b: right-card note for unticks ended by a new date (4 December 2026; U2 not approved)
+
+- **Admin > Component hierarchy > Preview QC / RTG workbook** (D-526): the right-card note adds, when k > 0, " k recorded part(s) a user had hidden show(s) again because this import changes their (its) predicted replacement date (D-526)." after "Parts hidden while Not recorded show again once they get a condition." Older reports without `unticksEndedByDate` show nothing extra.
+
 ## 75 Repair-U2y step 3: workbook import preview notes (4 December 2026; U2 not approved)
 
 - **Admin > Component hierarchy > Preview QC / RTG workbook** (D-521..D-525): the summary reads "n workbook history events · m to add · k wait for held parts" (the last part only when k > 0). Under the table, muted notes: "Left as they are while an approval is pending: QC08 2 parts. The first import after the request is decided applies them (D-506, D-521)."; a list "Waiting for pending approvals" with one item per reason ("QC08: Restore waits: <part> (pending approval)", "QC07: Commissioned on waits: 2 pending requests on parts predicted from it (...)"); "Commissioned on, set once from the QC workbook rule: QC05 2010-05-05 → 2013-02-01, QC04 2013-02-01 unchanged, QC07 2011-01-01 → 2013-02-01 (waits for pending approvals) (D-507). Life-based predictions of original parts follow this date." (RTG: "RTG workbook rule ... (D-523)"); and always "Right card (D-472): n parts get a condition from this import and newly appear by default[, including m a user had hidden while Not recorded]. Parts hidden while Not recorded show again once they get a condition." Older reports without these fields show the commissioning date alone and 0 parts on the right card.

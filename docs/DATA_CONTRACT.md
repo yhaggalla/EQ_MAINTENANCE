@@ -1,5 +1,10 @@
 # Data contract
 
+## Workbook imports: right-card counts and waiting asset requests (Repair-U2y step 3b; D-526, D-527)
+
+- No schema change and no migration. The import reads `SparePartVisibility` (`Shown`, `HiddenWhileFlagged`, `HiddenDueOn`) and computes each recorded part's predicted date before and after the import with the register's own schedule (`SparePartRegister.RightCardShown`) to count `unticksEndedByDate` (D-526); it writes no right-card choice.
+- A pending `equipment.retire` / `equipment.reactivate` request keeps `Equipment.CommissionedOn` and the asset row (`RowVersion`) unchanged until it is decided (D-521, tested in D-527). The app itself never leaves such a request pending (only an Admin may ask and an Admin decides directly), and such a request cannot be replayed on approval (`approval_requester_access_changed`); it can be rejected or withdrawn.
+
 ## Workbook imports: held parts and RTG commissioning (Repair-U2y step 3; D-521..D-525)
 
 - No schema change and no migration.

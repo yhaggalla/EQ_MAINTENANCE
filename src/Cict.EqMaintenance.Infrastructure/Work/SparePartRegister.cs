@@ -55,6 +55,17 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     internal static bool PredictionUsesCommissioning(PartPosition part, SparePartCondition? row) =>
         row is { ManualNextReplacementOn: null, Condition: "original", CorrectedItemOn: null } && WorkbookFittedOn(part, row) is null;
 
+    /// <summary>
+    /// Repair-U2y step 3b (S2, D-526): whether the part is listed on the right card, with the register's own prediction
+    /// (<see cref="Schedule"/>), flag and D-472 rule, for the workbook import's read-only before / after counts.
+    /// </summary>
+    internal static bool RightCardShown(PartPosition part, SparePartCondition? row, DateOnly? commissionedOn, decimal? life,
+        SparePartVisibility? choice, DateOnly today, int dueSoonDays)
+    {
+        var (predicted, _, _) = Schedule(part, row, commissionedOn, life);
+        return ShownInRightCard(row?.Condition, Flag(predicted, today, dueSoonDays), predicted, choice);
+    }
+
     private static (DateOnly? Predicted, string? Why, string? Source) Schedule(PartPosition part, SparePartCondition? row, DateOnly? commissionedOn, decimal? life, bool useWorkbookDue = true)
     {
         if (row?.ManualNextReplacementOn is { } fixedDate) return (fixedDate, null, "manual");

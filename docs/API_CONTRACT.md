@@ -1,5 +1,9 @@
 # API contract
 
+## Workbook imports: right-card unticks ended by a new date (Repair-U2y step 3b; D-526, D-527)
+
+- The QC / RTG import preview and confirm add to each `equipment[]` row `unticksEndedByDate` (int): recorded parts a user had unticked on the right card that show again because this import changes their predicted replacement date (refreshed workbook due, life or dates, the workbook condition, or Commissioned on; D-472 new-prediction or flag rule; D-526). Preview and confirm report the same value; a repeat reports 0. `newlyShown` / `unticksEnded` are unchanged (first condition from the import).
+
 ## Workbook imports: held parts, commissioning before / after, right-card impact (Repair-U2y step 3; D-521..D-525)
 
 - `GET /admin/qc-parts/import-preview`, `GET /admin/rtg-parts/import-preview` and the confirms `POST /admin/qc-parts/import`, `POST /admin/rtg-parts/import` (request unchanged) add to each `equipment[]` row: `commissioning` (`"set"` | `"unchanged"` | `"held"` | null), `commissionedOnBefore` (`yyyy-MM-dd` | null, the current date when `commissioning` is not null), `commissionedOn` (now the rule date whenever `commissioning` is not null, QC D-507 and RTG D-523; before only when it changed), `heldNotes` (string[] | null, short reasons of what waits for pending approvals), `newlyShown` and `unticksEnded` (right-card impact, D-525) and `heldHistoryEvents`; the report adds `heldHistoryEvents` (total). `held` now counts every part left as it is because of a pending `position:` request (refresh, restore, relink, retirement; D-521). `newHistoryEvents` counts only events the import adds (D-522). Preview and confirm report the same values; the batch `ReportJson` and the `import.qcParts` / `import.rtgParts` audit carry them. A repeat import reports `commissioning: null`, `newlyShown: 0` and `heldHistoryEvents: 0` unless a request still waits.

@@ -1,5 +1,17 @@
 # Handover
 
+## Repair-U2y step 3b (step 3 review S1, S2, N-a) · 4 December 2026
+
+**Outcome:** Complete (D-526, D-527, a sentence added to D-521); focused Claude re-check PASS ([re-check](evidence/Repair-U2y/review-claude-step3b-20261204.md), Info I-1..I-3 only); committed; coordinator task message, Lane B. Report text for `evidence/Repair-U2y/FIXES-STEP3b.md` is in the builder's final message.
+
+**Runtime:** client "Claude Code subagent eq-build-opus-high", model claude-opus-5-5, effort high "(per agent definition)".
+
+**Changes:** `Imports/QcPartImporter.cs` (`CountRightCard` also counts recorded, unticked parts that the import shows again through a new predicted date, incl. the asset's parts without a workbook row when Commissioned on changes; `UnticksEndedByDate`), `Work/SparePartRegister.cs` (`RightCardShown`), web `admin/ComponentHierarchyPage.tsx` + `admin.test.tsx` (note), test `RepairU2y/ImportHoldTests.cs` (new fact: QC11 retirement waits, QC12 / RTG06 asset-request holds, QC13 / QC14 unticks ended by date and a control untick), docs `DECISIONS.md`, `API_CONTRACT.md`, `DATA_CONTRACT.md`, `UX_SPEC.md` (section 76). No migration.
+
+**Checks (task LocalDB `EqU2y3bU1`, deleted at the end; outputs `tmp/u2y3b/`):** build 0 / 0; ImportHoldTests 9/9; .NET full 473 (472 passed, 1 opt-in skip, 0 failed, EQ_REQUIRE_SQL=1); admin vitest 7/7, typecheck and lint exit 0; coverage fresh 0 problems (history 0 missing, repeat unchanged). Evidence `docs/evidence/Repair-U2y/step3b-checks.txt`, `step3b-coverage-fresh.json`.
+
+**Open:** Retire / Reactivate requests are never left pending by the app (Admins decide directly) and `ApprovalCommands.ApplyAsync` cannot replay them on approval (`approval_requester_access_changed`, by code reading); the hold stays defensive, the test inserts such a request and rejects it. Whether such requests should be replayable is a question for the user, outside this step. Next: re-check by the step 3 reviewer, then the U2 repeat. **U2 NOT APPROVED.**
+
 ## Repair-U2y step 3 (step 2 review fixes L1-L3, N1, RTG Commissioned on, N2 note; U2-C58, U2-C59) · 4 December 2026
 
 **Outcome:** Complete (D-521..D-525); focused Claude review PASS ([review](evidence/Repair-U2y/review-claude-step3-20261204.md); Low S1 two hold branches untested, S2 right-card note misses unticks ended by a moved date); committed. Run prompt `docs/runs/Repair-U2y3-review-fixes-20261204.md`; Lane B; user decisions of 4 December 2026 ("Yes, fix all") on the focused step 2 review ([review](evidence/Repair-U2y/review-claude-step2-20261204.md)). Report text for `evidence/Repair-U2y/FIXES-STEP3.md` is in the builder's final message (subagents cannot write evidence markdown).
