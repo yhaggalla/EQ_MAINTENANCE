@@ -504,7 +504,9 @@ function BindingPanel({ e }: { e: EquipmentRow }) {
       {latest ? (
         <div data-testid="binding-report">
           <p>Latest: <Pill tone={latest.status === 'active' ? 'ok' : 'neutral'}>{latest.status}</Pill> {latest.report.ok ? 'all active positions accounted for' : 'needs attention'};
-            {' '}{latest.report.exactKeyProposals} exact-key matches, {latest.report.hotspots} hotspots, {latest.report.unaccountedCount} unaccounted, {latest.report.errorCount} errors.</p>
+            {' '}{latest.report.exactKeyProposals} exact-key matches, {latest.report.hotspots} hotspots,
+            {latest.report.defaultsApplied ? ` ${latest.report.carriedMappings ?? 0} carried mappings, ${latest.report.carriedNoVisual ?? 0} carried without visual, ${latest.report.workbookNoVisual ?? 0} workbook parts without own model part, ${latest.report.carriedSkippedCount ?? 0} carried mappings skipped,` : ''}
+            {' '}{latest.report.unaccountedCount} unaccounted, {latest.report.errorCount} errors.</p>
           {latest.report.unaccountedPositions.length > 0 ? <p className="muted">Unaccounted: {latest.report.unaccountedPositions.slice(0, 10).join(', ')}</p> : null}
           {latest.status === 'draft' && latest.report.ok ? <button type="button" className="btn btn-primary" disabled={activate.isPending} onClick={() => activate.mutate({ bindingId: latest.id, version: latest.version })}>Activate binding</button> : null}
         </div>

@@ -1,5 +1,15 @@
 # Handover
 
+## Repair-U2ad / U2ad2 (Admin scene re-binding carries over reviewed decisions) · 4 December 2026
+
+**Outcome:** Complete and committed (D-537); Lane B; runs `docs/runs/Repair-U2ad-scene-rebind-carryover-20261204.md`, `Review-U2ad-focused-20261204.md`, `Repair-U2ad2-review-fixes-20261204.md`, `Review-U2ad-recheck-20261204.md`; evidence `docs/evidence/Repair-U2ad/REPORT.md`. Builder Claude subagent eq-build-opus-high (claude-opus-5-5, high); reviewer eq-review-opus-high (focused NEEDS FIXES, re-check PASS; its Low edge fixed inline by the orchestrator, compile check only).
+
+**Changes:** `Admin/SceneBindingAdmin.cs` (`ValidateAsync` defaults for an empty request, `WorkbookNoVisualNote`, additive report / audit fields), `eq-web/src/admin/types.ts` + `EquipmentPages.tsx` ("Latest:" line counts), test `RepairU2ad/SceneRebindCarryOverTests.cs`.
+
+**User action:** in the preview, Admin > Equipment > QC01 > 3D model binding > "Validate against cict-j526a-sts-scene v3 (rev 22)" again (restart the preview from the new build first), then "Activate binding"; expect 0 unaccounted and about 160 "workbook parts without own model part". "1 carried mappings skipped" (position no longer active) is harmless if the D-503 swap entry for the deactivated old short rail is still in the binding. Then check the SAGT-side logo, the labels and the catenary.
+
+**Open:** user decision whether user-added register parts (D-499, no workbook row, no scene key) should also default to noVisual (today they block a UI rebind). The "(no visual)" change lines are only in the stored report JSON (the web never showed `changed`).
+
 ## Repair-U2ac (U2-C63: back-dated register replacement through approval; user revision of D-515) · 4 December 2026
 
 **Outcome:** Complete locally (D-528..D-531), not committed (the orchestrator commits); run prompt `docs/runs/Repair-U2ac-backdated-replacement-approval-20261204.md`; Lane B (API contract, approvals). Report text for `evidence/Repair-U2ac/REPORT.md` is in the builder's final message (subagents cannot write evidence markdown). User decisions of 4 December 2026 recorded verbatim in DECISIONS (D-515 revised; D-514, D-517, D-520 "ok").

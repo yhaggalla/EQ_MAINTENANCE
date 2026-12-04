@@ -99,6 +99,9 @@ export interface BindingSummary {
 export interface BindingReport {
   ok: boolean; exactKeyProposals: number; adminMappings: number; noVisual: number; hotspots: number; unaccountedPositions: string[]; unaccountedCount: number;
   orphans: string[]; changed: string[]; unboundPositionNodes: number; errors: string[]; errorCount: number;
+  /** Repair-U2ad (absent on older reports): defaults of a validation without mappings and noVisual. */
+  defaultsApplied?: boolean; carriedMappings?: number; carriedNoVisual?: number; workbookNoVisual?: number;
+  carriedSkipped?: string[]; carriedSkippedCount?: number;
 }
 
 export interface AuditItem { id: number; occurredUtc: string; action: string; entityType: string; entityId: string; equipmentId: string | null; actor: Actor | null; reason: string | null; before: string | null; after: string | null }
