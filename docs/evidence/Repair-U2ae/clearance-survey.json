@@ -1,0 +1,2814 @@
+{
+ "phase": "Repair-U2ae step 1 (survey only)",
+ "date": "2026-12-04",
+ "runPrompt": "docs/runs/Repair-U2ae-qc-model-missing-parts-20261204.md",
+ "runner": "Claude Code subagent eq-build-opus-xhigh (claude-opus-5-5, effort xhigh per agent definition)",
+ "model": {
+  "scene": "cict-j526a-sts-scene",
+  "version": 3,
+  "revision": 22,
+  "manifest": "artifacts/models/cict-j526a-sts-scene/3/manifest.json",
+  "glbSha256": "f2dbba90fe1d6eb4b6efdbd78d6a5617008afdbdccc33d074ebae83e35d7911d"
+ },
+ "userReport": {
+  "screenshot": "docs/evidence/Repair-U2ae/user-screens/qc01-trolley-backreach-blocked-20261204.png",
+  "quote": "trolley cannot move to the back reach area as per this view.. check the drawings again and adjust it..",
+  "view": "From the back reach toward the water at the boom hinge and portal top; red box around the rear catenary trolley between the trolley rails, with the waterside upper portal beam, the girder walkway crossing and stairs, and the portal-top platform around it.",
+  "whatBlocks": [
+   "Rear catenary trolley (display X 3.73..5.28): the first obstacle landside is the waterside upper portal beam at X -2.67..-1.34, which v3 draws as a solid box from Y 51.15 to 53.69 across Z -3.40..3.40, through the catenary trolley wheels, bearings and sheaves 7 / 8 (Y 52.26..53.67 in its profile). Then the A-frame rear braces (X -29.7..-27.7) and the landside upper portal beam (X -30.7..-29.3).",
+   "Main trolley (display frame X 67.04..72.66): the first obstacles landside are the boom bottom lacing (X 0.3..62.8, Y 50.6..51.3, hit by the cab and its hanger), the boom block Z3 side plates (X 62.2..62.8, Y 53.1..53.3, hit by the trolley frame) and then the same waterside upper portal beam (hit by the cab, trolley sheaves and frame).",
+   "The walkway crossing and stairs at the hinge and the portal-top platform are NOT in the sweep results: they are above (or outside) the v3 envelope. The visual blocker in the screenshot is the portal upper beam drawn through the girder depth, with the trolley and catenary trolleys running on top of the girders."
+  ]
+ },
+ "method": {
+  "tool": "tmp/u2ae/sweep.mjs (scratch): reads scene.glb (baked world vertices and EXT_mesh_gpu_instancing), rasterises the moving set's Y-Z profile (0.05 m cells), sweeps it along X over the travel and lists every static triangle inside it, per node key. Ropes and the running rails themselves are excluded; Technical-only parts are included.",
+  "limitations": [
+   "The profile is the union of every piece of the moving set in the Y-Z plane, swept over the whole X range, so it is conservative (a narrow piece at one end of the trolley is treated as present along the full length).",
+   "The main sweep X range (-52.96..72.66) is the trolley frame span between the back-reach and outreach limits; the cab hangs 3.46 m further landside (to X -56.43 at the back-reach limit), so geometry between X -56.43 and -52.96 was only partly checked (the festoon / cab service platform there was caught). Step 2 sweeps each piece over its own travel.",
+   "Cell size 0.05 m with a 0.012 m tolerance; ropes and the running rails themselves are excluded; hidden nodes (modes []) are included.",
+   "The lowered run reports 64 subject keys against 68 in the v3-height run; the clash list, not the subject count, is the result used here."
+  ],
+  "runs": [
+   {
+    "set": "main",
+    "file": "tmp/u2ae/sweep-main.json",
+    "summary": {
+     "set": "main",
+     "sweepX": [
+      -52.96,
+      72.66
+     ],
+     "subjectX": [
+      63.575,
+      72.66
+     ],
+     "profileY": [
+      44.75,
+      53.55
+     ],
+     "profileZ": [
+      -6.35,
+      6.35
+     ],
+     "subjectKeys": 68,
+     "clashes": 30
+    }
+   },
+   {
+    "set": "cat-rear",
+    "file": "tmp/u2ae/sweep-cat-rear.json",
+    "summary": {
+     "set": "cat-rear",
+     "sweepX": [
+      -60.5,
+      5.3
+     ],
+     "subjectX": [
+      3.725,
+      5.275
+     ],
+     "profileY": [
+      52.4,
+      53.6
+     ],
+     "profileZ": [
+      -3.35,
+      3.35
+     ],
+     "subjectKeys": 11,
+     "clashes": 26
+    }
+   },
+   {
+    "set": "cat-front",
+    "file": "tmp/u2ae/sweep-cat-front.json",
+    "summary": {
+     "set": "cat-front",
+     "sweepX": [
+      5.3,
+      74.7
+     ],
+     "subjectX": [
+      73.125,
+      74.675
+     ],
+     "profileY": [
+      52.4,
+      53.6
+     ],
+     "profileZ": [
+      -3.35,
+      3.35
+     ],
+     "subjectKeys": 11,
+     "clashes": 8
+    }
+   },
+   {
+    "set": "main, trolley lowered 1.37 m (DY = -1.37), cab / headblock / spreader kept at v3 height (KEEPHANG)",
+    "file": "tmp/u2ae/sweep-main-lowered.json",
+    "summary": {
+     "set": "main",
+     "sweepX": [
+      -52.96,
+      72.66
+     ],
+     "subjectX": [
+      63.575,
+      72.66
+     ],
+     "profileY": [
+      44.75,
+      53.55
+     ],
+     "profileZ": [
+      -6.35,
+      6.35
+     ],
+     "subjectKeys": 64,
+     "clashes": 16
+    }
+   }
+  ]
+ },
+ "envelope": {
+  "mainTrolley": {
+   "profileY": [
+    44.75,
+    53.55
+   ],
+   "profileZ": [
+    -6.35,
+    6.35
+   ],
+   "frameXAtDisplay": [
+    67.04,
+    72.66
+   ],
+   "cabXAtDisplay": [
+    63.575,
+    68.18
+   ],
+   "trolleyCentreAtDisplay": 70,
+   "travel": "hoist centre X -50 (back-reach limit) to X +70 (outreach); park X -22.75",
+   "parts": "trolley frame (rail top 52.42, frame top 53.22, catenary rope posts to 53.55), cab hanging to Y 47.6, headblock and spreader parked (lowest Y 44.75); width Z +/-6.35 includes the cab walkway and the spreader",
+   "source": "J526A00 / J526A0300 particulars and v3 landmarks: outreach 70 m (hoist centre), back reach 20 m beyond the landside rail (hoist centre at X -50), park at X -22.75; lift 45.0 to the spreader underside; J526A0200 end view: trolley between the girder boxes (dimensions 955 / 800 / 3285 / 3427 read; 3427 = headblock upper limit below the trolley rail)"
+  },
+  "rearCatenaryTrolley": {
+   "profileY": [
+    52.4,
+    53.6
+   ],
+   "profileZ": [
+    -3.35,
+    3.35
+   ],
+   "xAtDisplay": [
+    3.725,
+    5.275
+   ],
+   "sweptX": [
+    -60.5,
+    5.3
+   ],
+   "travelNote": "v3 display X 3.73..5.28 (D-512, estimated); real landside limit about X -55 (midway rule), so the sweep to X -60.5 overstates."
+  },
+  "frontCatenaryTrolley": {
+   "profileY": [
+    52.4,
+    53.6
+   ],
+   "profileZ": [
+    -3.35,
+    3.35
+   ],
+   "xAtDisplay": [
+    73.125,
+    74.675
+   ],
+   "sweptX": [
+    5.3,
+    74.7
+   ]
+  }
+ },
+ "rootCause": {
+  "summary": "v3 puts the trolley runway on top of the girder boxes: girder underside 50.5 (U-19), depth 1.8, top 52.30, rail top 52.42, boxes 1.09 wide centred on the rails at Z +/-3.15 (U-28 \"girder box centred on the rail\"). Every structure that the drawings place above the girders or on the box tops (portal upper beams, machinery house, backstay and A-frame brace ends, top cross beams) therefore sits in the trolley path. On the drawings the rails are on inner bottom brackets between the boxes, about 555 above the box underside (rail top about 51.05), and the trolley, both catenary trolleys and the cab hanger run in the open passage between the boxes, under the top cross beams, under both portal upper beams and under the machinery-house floor.",
+  "model": {
+   "girderUnderside": 50.5,
+   "girderTop": 52.3,
+   "railTop": 52.42,
+   "boxCentreZ": 3.15,
+   "boxWidth": 1.09,
+   "houseFloor": 53,
+   "portalBeamModelledDownTo": {
+    "waterside": 51.15,
+    "landside": 50.9
+   }
+  },
+  "drawings": {
+   "railTopApprox": 51.05,
+   "railBelowV3": 1.37,
+   "portalBeamUnderside": 53,
+   "portalBeamTop": {
+    "waterside": 55.04,
+    "landside": 55.54
+   },
+   "houseFloor": 53.4
+  },
+  "evidence": [
+   "J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "J526A0104: rail clips on the \"upper surface of rail support beam\" (separate rail support beam, not the box top)",
+   "J526A220400 section F-F: catenary trolley anti-lift rollers run under the rail support plate (rail on a bracket, not on the box top)",
+   "J526A0200 end view: trolley between the girder boxes (dimensions 955 / 800 / 3285 / 3427 read; 3427 = headblock upper limit below the trolley rail)",
+   "J526A0100 / J526A00: portal upper beams cross ABOVE the girders (underside about 53.0; top 55.04 waterside / 55.54 landside; 54.00 / 54.25 are the beam centrelines used as v3 landmarks); girders hang below on hangers",
+   "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top",
+   "J526A00 side view: girder walkway dips about 2 m under the waterside portal beam and rises about 3 m near the landside portal (crossings are above the runway)",
+   "v3 params: trolleyMainSheaveCentreAboveRail was raised 30 mm only \"so the dia 1000 sheave clears the simplified girder top box\" (simplification confirmed)"
+  ],
+  "crossCheckForStep2": "Lift 45.0 to the spreader underside (J526A00) and the 3427 headblock upper limit below the trolley rail (J526A0200) must stay consistent with the re-seated rail top; recompute the headblock / spreader stack in step 2 before fixing the final rail value."
+ },
+ "counts": {
+  "main": {
+   "total": 30
+  },
+  "catRear": {
+   "total": 26,
+   "outsideTravel": 6
+  },
+  "catFront": {
+   "total": 8,
+   "preExistingAtDisplayPose": 7
+  },
+  "resolvedByOptionA": 48,
+  "independentOfRailHeight": 3
+ },
+ "clashes": [
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "access.platform.festoon-cab-service",
+   "label": "Festoon and cab service platform (hanging, back-reach)",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -52.96,
+    -51.975
+   ],
+   "y": [
+    47.72,
+    50.331
+   ],
+   "z": [
+    -2.53,
+    -0.48
+   ],
+   "sampledPieces": 4000,
+   "hitBy": [
+    "cabin.access-gate.switches.1",
+    "cabin.floor-window-lighting",
+    "cabin.monitors.1",
+    "cabin.operator.consoles",
+    "cabin.operator.main",
+    "headblock.frame"
+   ],
+   "hitByCount": 6,
+   "cause": "Platform hangs under the girder centreline at X -56.42..-51.97, Y 47.72..51.46, Z -2.53..-0.48: inside the cab envelope when the trolley is at the back-reach limit (cab X -56.4..-51.8). Independent of the rail height.",
+   "correction": "Move the platform beside the cab path (outboard of the cab envelope, Z below -3.6 or above +1.2) or end the cab travel short of it; position to be confirmed from J526A00 / J526A0100 (platform outline only scaled in v3).",
+   "source": "J526A3100 plan (850 side walkway, 900 rear walkway); J526A00 cab floor about 47.8 at the outreach display pose",
+   "resolvedByA": false,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "structure.machinery-frame",
+   "label": "Machinery frame, floor and house walkways",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -43.565,
+    -30.865
+   ],
+   "y": [
+    52.523,
+    53.554
+   ],
+   "z": [
+    -3.539,
+    3.478
+   ],
+   "sampledPieces": 2440,
+   "hitBy": [
+    "cabin.operator.main",
+    "reeving.trolley-sheave.1",
+    "reeving.trolley-sheave.2",
+    "reeving.trolley-sheave.3",
+    "reeving.trolley-sheave.4",
+    "trolley.buffers.1",
+    "trolley.buffers.2",
+    "trolley.buffers.3"
+   ],
+   "hitByCount": 12,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "structure.girder.rear.main",
+   "label": "Fixed rear girder (twin box girders)",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -42.4,
+    -1.7
+   ],
+   "y": [
+    50.5,
+    51.4
+   ],
+   "z": [
+    -1.181,
+    1.575
+   ],
+   "sampledPieces": 2424,
+   "hitBy": [
+    "cabin.operator.main",
+    "trolley.frame",
+    "trolley.limit.weight-lever-switch",
+    "trolley.spreader-cable",
+    "trolley.spreader-cable-reel",
+    "trolley.spreader-cable-reel.bollard-damper"
+   ],
+   "hitByCount": 6,
+   "cause": "Bottom lacing tubes and cross ties at G_BOT + 0.1..0.8 span the passage between the boxes; the boxes are centred on the rails (U-28 simplification).",
+   "correction": "Move the boxes outboard of the rails, carry the rails on inner bottom brackets at about Y 51.05, and move the cross members to the box tops (top cross beams); keep the passage open below for ropes, cab hanger and spreader.",
+   "source": "J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below; J526A0104: rail clips on the \"upper surface of rail support beam\" (separate rail support beam, not the box top)",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "container.machinery-house.shell",
+   "label": null,
+   "modes": null,
+   "x": [
+    -42.365,
+    -31.865
+   ],
+   "y": [
+    53,
+    53.637
+   ],
+   "z": [
+    -3.37,
+    3.312
+   ],
+   "sampledPieces": 776,
+   "hitBy": [
+    "cabin.operator.main",
+    "reeving.trolley-sheave.1",
+    "reeving.trolley-sheave.2",
+    "reeving.trolley-sheave.3",
+    "reeving.trolley-sheave.4",
+    "trolley.frame",
+    "trolley.hoist-sheave.1-i",
+    "trolley.hoist-sheave.1-ii"
+   ],
+   "hitByCount": 12,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "hoist.drive.reducer.main",
+   "label": "Main hoist reducer (SEW ML3PSF130E)",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -41.265,
+    -38.365
+   ],
+   "y": [
+    53,
+    53.62
+   ],
+   "z": [
+    -0.47,
+    0.47
+   ],
+   "sampledPieces": 546,
+   "hitBy": [
+    "cabin.operator.main",
+    "trolley.frame"
+   ],
+   "hitByCount": 2,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "hoist.oil-point.reducer",
+   "label": "Hoist reducer oil change - oil change point",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -39.885,
+    -39.745
+   ],
+   "y": [
+    53.02,
+    53.18
+   ],
+   "z": [
+    0.48,
+    0.62
+   ],
+   "sampledPieces": 36,
+   "hitBy": [
+    "trolley.frame"
+   ],
+   "hitByCount": 1,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "hoist.drive.motor.a",
+   "label": "Main hoist motor A (450 kW)",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -39.365,
+    -38.565
+   ],
+   "y": [
+    53,
+    53.353
+   ],
+   "z": [
+    1.25,
+    2.85
+   ],
+   "sampledPieces": 160,
+   "hitBy": [
+    "trolley.frame",
+    "trolley.hoist-sheave.3-i",
+    "trolley.hoist-sheave.3-ii",
+    "trolley.hoist-sheave.4-i",
+    "trolley.hoist-sheave.4-ii"
+   ],
+   "hitByCount": 5,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "hoist.drive.motor.b",
+   "label": "Main hoist motor B (450 kW)",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -39.365,
+    -38.565
+   ],
+   "y": [
+    53,
+    53.353
+   ],
+   "z": [
+    -2.85,
+    -1.25
+   ],
+   "sampledPieces": 160,
+   "hitBy": [
+    "trolley.frame",
+    "trolley.hoist-sheave.1-i",
+    "trolley.hoist-sheave.1-ii",
+    "trolley.hoist-sheave.2-i",
+    "trolley.hoist-sheave.2-ii"
+   ],
+   "hitByCount": 5,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "hoist.drive.brake.hs.a",
+   "label": "Main hoist high-speed brake A",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -39.215,
+    -38.715
+   ],
+   "y": [
+    53,
+    53.22
+   ],
+   "z": [
+    0.6,
+    1
+   ],
+   "sampledPieces": 16,
+   "hitBy": [
+    "reeving.trolley-sheave.3",
+    "reeving.trolley-sheave.4",
+    "trolley.frame"
+   ],
+   "hitByCount": 3,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "hoist.drive.brake.hs.b",
+   "label": "Main hoist high-speed brake B",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -39.215,
+    -38.715
+   ],
+   "y": [
+    53,
+    53.22
+   ],
+   "z": [
+    -1,
+    -0.6
+   ],
+   "sampledPieces": 16,
+   "hitBy": [
+    "reeving.trolley-sheave.1",
+    "reeving.trolley-sheave.2",
+    "trolley.frame"
+   ],
+   "hitByCount": 3,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "machinery-house.disc-brake-hpu",
+   "label": "Hydraulic disc brake power unit (machine house)",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -38.952,
+    -38.602
+   ],
+   "y": [
+    52.79,
+    52.965
+   ],
+   "z": [
+    3.358,
+    3.391
+   ],
+   "sampledPieces": 12,
+   "hitBy": [
+    "trolley.wheel-bearing.3",
+    "trolley.wheel-bearing.4"
+   ],
+   "hitByCount": 2,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "trolley-drive.reducer.main",
+   "label": "Trolley drive reducer",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -37.715,
+    -35.715
+   ],
+   "y": [
+    53,
+    53.109
+   ],
+   "z": [
+    -2.45,
+    -1.59
+   ],
+   "sampledPieces": 120,
+   "hitBy": [
+    "trolley.frame"
+   ],
+   "hitByCount": 1,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "trolley-drive.drum.main",
+   "label": "Trolley drive drum",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -37.143,
+    -36.287
+   ],
+   "y": [
+    53.309,
+    53.558
+   ],
+   "z": [
+    -0.536,
+    0.481
+   ],
+   "sampledPieces": 380,
+   "hitBy": [
+    "cabin.operator.main"
+   ],
+   "hitByCount": 1,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "trolley-drive.oil-point.reducer",
+   "label": "Trolley reducer oil change - oil change point",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -36.785,
+    -36.645
+   ],
+   "y": [
+    52.99,
+    53.15
+   ],
+   "z": [
+    -1.58,
+    -1.449
+   ],
+   "sampledPieces": 20,
+   "hitBy": [
+    "trolley.frame"
+   ],
+   "hitByCount": 1,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "trolley-drive.motor.main",
+   "label": "Trolley drive motor (275 / 270 kW, U-02)",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -36.475,
+    -35.755
+   ],
+   "y": [
+    53,
+    53.173
+   ],
+   "z": [
+    -3.37,
+    -3.25
+   ],
+   "sampledPieces": 6,
+   "hitBy": [
+    "trolley.frame"
+   ],
+   "hitByCount": 1,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "trolley-drive.brake.main",
+   "label": "Trolley drive brake",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -36.365,
+    -35.865
+   ],
+   "y": [
+    53,
+    53.295
+   ],
+   "z": [
+    -3,
+    -2.6
+   ],
+   "sampledPieces": 24,
+   "hitBy": [
+    "trolley.frame",
+    "trolley.hoist-sheave.1-i",
+    "trolley.hoist-sheave.2-i"
+   ],
+   "hitByCount": 3,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "boom-hoist.motor.main",
+   "label": "Boom hoist motor (375 kW)",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -35.025,
+    -34.305
+   ],
+   "y": [
+    53,
+    53.377
+   ],
+   "z": [
+    1.93,
+    2.97
+   ],
+   "sampledPieces": 96,
+   "hitBy": [
+    "trolley.frame",
+    "trolley.hoist-sheave.3-i",
+    "trolley.hoist-sheave.3-ii",
+    "trolley.hoist-sheave.4-i",
+    "trolley.hoist-sheave.4-ii"
+   ],
+   "hitByCount": 5,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "boom-hoist.brake.hs.main",
+   "label": "Boom hoist motor brake",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -34.915,
+    -34.415
+   ],
+   "y": [
+    53,
+    53.127
+   ],
+   "z": [
+    3.2,
+    3.4
+   ],
+   "sampledPieces": 4,
+   "hitBy": [
+    "trolley.wheel.ls-a.1",
+    "trolley.wheel.ws-a.1"
+   ],
+   "hitByCount": 2,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "boom-hoist.drum.main",
+   "label": "Boom hoist drum",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -33.683,
+    -32.367
+   ],
+   "y": [
+    53.203,
+    53.557
+   ],
+   "z": [
+    -2.789,
+    2.843
+   ],
+   "sampledPieces": 1224,
+   "hitBy": [
+    "cabin.operator.main",
+    "trolley.frame",
+    "trolley.hoist-sheave.1-i",
+    "trolley.hoist-sheave.1-ii",
+    "trolley.hoist-sheave.2-i",
+    "trolley.hoist-sheave.2-ii",
+    "trolley.hoist-sheave.3-i",
+    "trolley.hoist-sheave.3-ii"
+   ],
+   "hitByCount": 10,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "boom-hoist.emergency.brake.main",
+   "label": "Boom hoist drum (emergency) brake",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -33.275,
+    -32.775
+   ],
+   "y": [
+    53,
+    53.185
+   ],
+   "z": [
+    -3.34,
+    -3.24
+   ],
+   "sampledPieces": 4,
+   "hitBy": [
+    "trolley.frame"
+   ],
+   "hitByCount": 1,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "access.stair.landside-leg-b",
+   "label": "Stair tower, landside leg B",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -31.825,
+    -28.25
+   ],
+   "y": [
+    47.745,
+    48.97
+   ],
+   "z": [
+    -3.613,
+    -3.475
+   ],
+   "sampledPieces": 1478,
+   "hitBy": [
+    "cabin.operator.main"
+   ],
+   "hitByCount": 1,
+   "cause": "Top landing of the leg B stair tower reaches Z -3.475 at X -31.8..-28.25, Y 47.7..49.0; the cab side walkway (elevator side) reaches Z -3.52. Overlap about 0.05-0.14 m when the cab passes leg B. Independent of the rail height.",
+   "correction": "Trim the landing edge to about Z -3.62 (gap of at least 0.1 m to the cab walkway); the boarding interface at the park position stays.",
+   "source": "J526A3100 plan (850 side walkway, 900 rear walkway); J526A00 cab floor about 47.8 at the outreach display pose; J526A5000 stair tower (to check in step 2)",
+   "resolvedByA": false,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "structure.backstay.tie.a",
+   "label": "Backstay tie A",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -30.688,
+    -30.212
+   ],
+   "y": [
+    52.3,
+    53.138
+   ],
+   "z": [
+    3.05,
+    3.418
+   ],
+   "sampledPieces": 645,
+   "hitBy": [
+    "trolley.frame",
+    "trolley.wheel-bearing.3",
+    "trolley.wheel-bearing.4",
+    "trolley.wheel.ls-a.1",
+    "trolley.wheel.ws-a.1"
+   ],
+   "hitByCount": 5,
+   "cause": "Backstay / tie / A-frame rear brace ends land on the girder top at the rail line (Z 2.65..3.47, Y 52.3..53.7), inside the v3 runway on the box tops.",
+   "correction": "Land the members on the boxes outboard of the rails; with the runway lowered between the boxes they are above and outside the trolley envelope.",
+   "source": "J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "structure.backstay.tie.b",
+   "label": "Backstay tie B",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -30.688,
+    -30.212
+   ],
+   "y": [
+    52.3,
+    53.138
+   ],
+   "z": [
+    -3.418,
+    -3.05
+   ],
+   "sampledPieces": 645,
+   "hitBy": [
+    "trolley.frame",
+    "trolley.wheel-bearing.1",
+    "trolley.wheel-bearing.2",
+    "trolley.wheel.ls-b.1",
+    "trolley.wheel.ws-b.1"
+   ],
+   "hitByCount": 5,
+   "cause": "Backstay / tie / A-frame rear brace ends land on the girder top at the rail line (Z 2.65..3.47, Y 52.3..53.7), inside the v3 runway on the box tops.",
+   "correction": "Land the members on the boxes outboard of the rails; with the runway lowered between the boxes they are above and outside the trolley envelope.",
+   "source": "J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "structure.portal.landside.upper-beam",
+   "label": "Upper portal beam, landside",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -30.665,
+    -29.335
+   ],
+   "y": [
+    50.9,
+    53.674
+   ],
+   "z": [
+    -3.399,
+    3.399
+   ],
+   "sampledPieces": 2848,
+   "hitBy": [
+    "cabin.operator.main",
+    "reeving.trolley-sheave.1",
+    "reeving.trolley-sheave.2",
+    "reeving.trolley-sheave.3",
+    "reeving.trolley-sheave.4",
+    "trolley.buffers.1",
+    "trolley.buffers.2",
+    "trolley.buffers.3"
+   ],
+   "hitByCount": 12,
+   "cause": "v3 draws the upper portal beam as a solid box through the girder depth (down to Y 50.9 / 51.15), so the runway passes through it (Repair-U2aa open item).",
+   "correction": "Draw the upper portal beam above the girders (underside about 53.0, top 55.04 / 55.54) with the girders hung below; the lowered runway passes underneath.",
+   "source": "J526A0100 / J526A00: portal upper beams cross ABOVE the girders (underside about 53.0; top 55.04 waterside / 55.54 landside; 54.00 / 54.25 are the beam centrelines used as v3 landmarks); girders hang below on hangers",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "structure.a-frame.rear-brace.a",
+   "label": "A-frame rear brace A",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -29.726,
+    -28.062
+   ],
+   "y": [
+    52.263,
+    53.404
+   ],
+   "z": [
+    2.65,
+    3.511
+   ],
+   "sampledPieces": 801,
+   "hitBy": [
+    "trolley.frame",
+    "trolley.hoist-sheave.3-ii",
+    "trolley.hoist-sheave.4-ii",
+    "trolley.sheave.set.a",
+    "trolley.wheel-bearing.3",
+    "trolley.wheel-bearing.4",
+    "trolley.wheel.ls-a.1",
+    "trolley.wheel.ws-a.1"
+   ],
+   "hitByCount": 8,
+   "cause": "Backstay / tie / A-frame rear brace ends land on the girder top at the rail line (Z 2.65..3.47, Y 52.3..53.7), inside the v3 runway on the box tops.",
+   "correction": "Land the members on the boxes outboard of the rails; with the runway lowered between the boxes they are above and outside the trolley envelope.",
+   "source": "J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "structure.a-frame.rear-brace.b",
+   "label": "A-frame rear brace B",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -29.726,
+    -28.062
+   ],
+   "y": [
+    52.263,
+    53.404
+   ],
+   "z": [
+    -3.511,
+    -2.65
+   ],
+   "sampledPieces": 804,
+   "hitBy": [
+    "trolley.frame",
+    "trolley.hoist-sheave.1-i",
+    "trolley.hoist-sheave.2-i",
+    "trolley.sheave.set.b",
+    "trolley.wheel-bearing.1",
+    "trolley.wheel-bearing.2",
+    "trolley.wheel.ls-b.1",
+    "trolley.wheel.ws-b.1"
+   ],
+   "hitByCount": 8,
+   "cause": "Backstay / tie / A-frame rear brace ends land on the girder top at the rail line (Z 2.65..3.47, Y 52.3..53.7), inside the v3 runway on the box tops.",
+   "correction": "Land the members on the boxes outboard of the rails; with the runway lowered between the boxes they are above and outside the trolley envelope.",
+   "source": "J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "structure.portal.waterside.upper-beam",
+   "label": "Upper portal beam, waterside",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -2.665,
+    -1.335
+   ],
+   "y": [
+    51.15,
+    53.688
+   ],
+   "z": [
+    -3.399,
+    3.399
+   ],
+   "sampledPieces": 2378,
+   "hitBy": [
+    "cabin.operator.main",
+    "reeving.trolley-sheave.1",
+    "reeving.trolley-sheave.2",
+    "reeving.trolley-sheave.3",
+    "reeving.trolley-sheave.4",
+    "trolley.buffers.1",
+    "trolley.buffers.2",
+    "trolley.buffers.3"
+   ],
+   "hitByCount": 12,
+   "cause": "v3 draws the upper portal beam as a solid box through the girder depth (down to Y 50.9 / 51.15), so the runway passes through it (Repair-U2aa open item).",
+   "correction": "Draw the upper portal beam above the girders (underside about 53.0, top 55.04 / 55.54) with the girders hung below; the lowered runway passes underneath.",
+   "source": "J526A0100 / J526A00: portal upper beams cross ABOVE the girders (underside about 53.0; top 55.04 waterside / 55.54 landside; 54.00 / 54.25 are the beam centrelines used as v3 landmarks); girders hang below on hangers",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "boom.main.girder",
+   "label": "Boom main girder (twin boxes and lacing)",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    0.3,
+    62.8
+   ],
+   "y": [
+    50.6,
+    51.3
+   ],
+   "z": [
+    -1.181,
+    1.575
+   ],
+   "sampledPieces": 20133,
+   "hitBy": [
+    "cabin.operator.main",
+    "trolley.frame",
+    "trolley.limit.weight-lever-switch",
+    "trolley.spreader-cable",
+    "trolley.spreader-cable-reel.bollard-damper"
+   ],
+   "hitByCount": 5,
+   "cause": "Bottom lacing tubes and cross ties at G_BOT + 0.1..0.8 span the passage between the boxes; the boxes are centred on the rails (U-28 simplification).",
+   "correction": "Move the boxes outboard of the rails, carry the rails on inner bottom brackets at about Y 51.05, and move the cross members to the box tops (top cross beams); keep the passage open below for ropes, cab hanger and spreader.",
+   "source": "J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below; J526A0104: rail clips on the \"upper surface of rail support beam\" (separate rail support beam, not the box top)",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "boom.sheave.boom-block",
+   "label": "Boom hoist sheave blocks on the boom (Z2 and Z3)",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    62.176,
+    62.824
+   ],
+   "y": [
+    53.1,
+    53.31
+   ],
+   "z": [
+    -1.57,
+    1.57
+   ],
+   "sampledPieces": 120,
+   "hitBy": [
+    "trolley.frame"
+   ],
+   "hitByCount": 1,
+   "cause": "Lower side plates of the Z3 boom sheave block reach Y 53.1, inside the v3 envelope (top 53.55).",
+   "correction": "Clear once the runway is lowered (envelope top about 52.2).",
+   "source": "J526A2300 section C-C; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "main trolley, cab, headblock and spreader (parked)",
+   "key": "trolley.cable-system.main",
+   "label": "Boom busbar and cabin power / communication slipring connection",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    65.74,
+    66.16
+   ],
+   "y": [
+    49.151,
+    49.84
+   ],
+   "z": [
+    1.08,
+    1.246
+   ],
+   "sampledPieces": 74,
+   "hitBy": [
+    "cabin.operator.consoles",
+    "cabin.operator.main"
+   ],
+   "hitByCount": 2,
+   "cause": "Hotspot marker volume of the boom busbar / cab slipring connection (Z 1.08..3.29) overlaps the cab envelope (Z up to 1.16) at the display pose. Marker only.",
+   "correction": "Trim the marker to Z >= 1.2 (busbar line outboard of the cab).",
+   "source": "v3 hotspot geometry (marker); no drawing change",
+   "resolvedByA": false,
+   "question": ""
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "reeving.anti-snag-tls.device",
+   "label": "Anti-snag / TLS fixed supports and four pendulum levers",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -60.5,
+    -59.297
+   ],
+   "y": [
+    52.3,
+    53.695
+   ],
+   "z": [
+    -3.08,
+    3.08
+   ],
+   "sampledPieces": 1282,
+   "hitBy": [
+    "trolley.catenary-rear.wheel.1",
+    "trolley.catenary-rear.wheel.2",
+    "trolley.catenary-rear.wheel.3",
+    "trolley.catenary-rear.wheel.4",
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 5,
+   "cause": "At X <= -56.8, landside of the rear catenary trolley travel limit (about X -55 when the main trolley is at its back-reach limit): outside the travel, not a real clash. The survey swept to the girder tail on purpose.",
+   "correction": "Step 2 sweeps the rear catenary trolley only to its travel limit (from J526A2200; about midway between the main-trolley back limit and the girder-tail sheaves).",
+   "source": "J526A2200 / J526A220400 / J526A220500: two catenary trolleys on the same rails (rear = landside of the main trolley, front = seaside), each about 1.55 m long; they run at about half the main-trolley travel",
+   "resolvedByA": false,
+   "outOfTravel": true,
+   "question": ""
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "reeving.sheave.trolley-tail",
+   "label": "Trolley rope tail sheaves and tensioner frame",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -60.5,
+    -58.5
+   ],
+   "y": [
+    52.3,
+    52.68
+   ],
+   "z": [
+    -1.35,
+    1.35
+   ],
+   "sampledPieces": 353,
+   "hitBy": [
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 1,
+   "cause": "At X <= -56.8, landside of the rear catenary trolley travel limit (about X -55 when the main trolley is at its back-reach limit): outside the travel, not a real clash. The survey swept to the girder tail on purpose.",
+   "correction": "Step 2 sweeps the rear catenary trolley only to its travel limit (from J526A2200; about midway between the main-trolley back limit and the girder-tail sheaves).",
+   "source": "J526A2200 / J526A220400 / J526A220500: two catenary trolleys on the same rails (rear = landside of the main trolley, front = seaside), each about 1.55 m long; they run at about half the main-trolley travel",
+   "resolvedByA": false,
+   "outOfTravel": true,
+   "question": ""
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "auxiliary.service-crane.girder-tail",
+   "label": "Outdoor service crane at the girder tail (1 t man-hold lift)",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -60.5,
+    -58.85
+   ],
+   "y": [
+    52.3,
+    53.69
+   ],
+   "z": [
+    -3.175,
+    3.175
+   ],
+   "sampledPieces": 721,
+   "hitBy": [
+    "trolley.catenary-rear.wheel.1",
+    "trolley.catenary-rear.wheel.2",
+    "trolley.catenary-rear.wheel.3",
+    "trolley.catenary-rear.wheel.4",
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 5,
+   "cause": "At X <= -56.8, landside of the rear catenary trolley travel limit (about X -55 when the main trolley is at its back-reach limit): outside the travel, not a real clash. The survey swept to the girder tail on purpose.",
+   "correction": "Step 2 sweeps the rear catenary trolley only to its travel limit (from J526A2200; about midway between the main-trolley back limit and the girder-tail sheaves).",
+   "source": "J526A2200 / J526A220400 / J526A220500: two catenary trolleys on the same rails (rear = landside of the main trolley, front = seaside), each about 1.55 m long; they run at about half the main-trolley travel",
+   "resolvedByA": false,
+   "outOfTravel": true,
+   "question": ""
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "reeving.catenary-sheave.1",
+   "label": "Back Reach Catenary Sheave 1 (gate house side)",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -59.645,
+    -59.145
+   ],
+   "y": [
+    53.05,
+    53.3
+   ],
+   "z": [
+    -1.55,
+    -1.45
+   ],
+   "sampledPieces": 12,
+   "hitBy": [
+    "reeving.catenary-sheave.7"
+   ],
+   "hitByCount": 1,
+   "cause": "At X <= -56.8, landside of the rear catenary trolley travel limit (about X -55 when the main trolley is at its back-reach limit): outside the travel, not a real clash. The survey swept to the girder tail on purpose.",
+   "correction": "Step 2 sweeps the rear catenary trolley only to its travel limit (from J526A2200; about midway between the main-trolley back limit and the girder-tail sheaves).",
+   "source": "J526A2200 / J526A220400 / J526A220500: two catenary trolleys on the same rails (rear = landside of the main trolley, front = seaside), each about 1.55 m long; they run at about half the main-trolley travel",
+   "resolvedByA": false,
+   "outOfTravel": true,
+   "question": ""
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "reeving.catenary-sheave.2",
+   "label": "Back Reach Catenary Sheave 2 (SAGT side)",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -59.645,
+    -59.145
+   ],
+   "y": [
+    53.05,
+    53.3
+   ],
+   "z": [
+    1.45,
+    1.55
+   ],
+   "sampledPieces": 12,
+   "hitBy": [
+    "reeving.catenary-sheave.8"
+   ],
+   "hitByCount": 1,
+   "cause": "At X <= -56.8, landside of the rear catenary trolley travel limit (about X -55 when the main trolley is at its back-reach limit): outside the travel, not a real clash. The survey swept to the girder tail on purpose.",
+   "correction": "Step 2 sweeps the rear catenary trolley only to its travel limit (from J526A2200; about midway between the main-trolley back limit and the girder-tail sheaves).",
+   "source": "J526A2200 / J526A220400 / J526A220500: two catenary trolleys on the same rails (rear = landside of the main trolley, front = seaside), each about 1.55 m long; they run at about half the main-trolley travel",
+   "resolvedByA": false,
+   "outOfTravel": true,
+   "question": ""
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "trolley.skew-system.main",
+   "label": "Trim/list/skew hydraulic power unit (position approximate; J526A1000 device at the girder tail)",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -59.125,
+    -56.8
+   ],
+   "y": [
+    52.3,
+    53.265
+   ],
+   "z": [
+    -2.46,
+    2.463
+   ],
+   "sampledPieces": 1194,
+   "hitBy": [
+    "reeving.catenary-sheave.7",
+    "reeving.catenary-sheave.8",
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 3,
+   "cause": "At X <= -56.8, landside of the rear catenary trolley travel limit (about X -55 when the main trolley is at its back-reach limit): outside the travel, not a real clash. The survey swept to the girder tail on purpose.",
+   "correction": "Step 2 sweeps the rear catenary trolley only to its travel limit (from J526A2200; about midway between the main-trolley back limit and the girder-tail sheaves).",
+   "source": "J526A2200 / J526A220400 / J526A220500: two catenary trolleys on the same rails (rear = landside of the main trolley, front = seaside), each about 1.55 m long; they run at about half the main-trolley travel",
+   "resolvedByA": false,
+   "outOfTravel": true,
+   "question": ""
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "structure.backstay.a",
+   "label": "Backstay A",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -55.6,
+    -52.738
+   ],
+   "y": [
+    52.3,
+    53.678
+   ],
+   "z": [
+    2.65,
+    3.465
+   ],
+   "sampledPieces": 963,
+   "hitBy": [
+    "trolley.catenary-rear.bearing.3",
+    "trolley.catenary-rear.bearing.4",
+    "trolley.catenary-rear.wheel.3",
+    "trolley.catenary-rear.wheel.4",
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 5,
+   "cause": "Backstay / tie / A-frame rear brace ends land on the girder top at the rail line (Z 2.65..3.47, Y 52.3..53.7), inside the v3 runway on the box tops.",
+   "correction": "Land the members on the boxes outboard of the rails; with the runway lowered between the boxes they are above and outside the trolley envelope.",
+   "source": "J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "structure.backstay.b",
+   "label": "Backstay B",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -55.6,
+    -52.738
+   ],
+   "y": [
+    52.3,
+    53.678
+   ],
+   "z": [
+    -3.465,
+    -2.65
+   ],
+   "sampledPieces": 960,
+   "hitBy": [
+    "trolley.catenary-rear.bearing.1",
+    "trolley.catenary-rear.bearing.2",
+    "trolley.catenary-rear.wheel.1",
+    "trolley.catenary-rear.wheel.2",
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 5,
+   "cause": "Backstay / tie / A-frame rear brace ends land on the girder top at the rail line (Z 2.65..3.47, Y 52.3..53.7), inside the v3 runway on the box tops.",
+   "correction": "Land the members on the boxes outboard of the rails; with the runway lowered between the boxes they are above and outside the trolley envelope.",
+   "source": "J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "structure.machinery-frame",
+   "label": "Machinery frame, floor and house walkways",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -43.565,
+    -30.865
+   ],
+   "y": [
+    52.575,
+    53.568
+   ],
+   "z": [
+    -3.484,
+    3.478
+   ],
+   "sampledPieces": 1490,
+   "hitBy": [
+    "reeving.catenary-sheave.7",
+    "reeving.catenary-sheave.8",
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 3,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "container.machinery-house.shell",
+   "label": null,
+   "modes": null,
+   "x": [
+    -42.365,
+    -31.865
+   ],
+   "y": [
+    53,
+    53.717
+   ],
+   "z": [
+    -2.944,
+    3.028
+   ],
+   "sampledPieces": 496,
+   "hitBy": [
+    "reeving.catenary-sheave.7",
+    "reeving.catenary-sheave.8",
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 3,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "hoist.drive.drum.a",
+   "label": "Main hoist drum A",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -41.114,
+    -40.016
+   ],
+   "y": [
+    53.315,
+    53.652
+   ],
+   "z": [
+    2.276,
+    2.965
+   ],
+   "sampledPieces": 491,
+   "hitBy": [
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 1,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "hoist.drive.drum.b",
+   "label": "Main hoist drum B",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -41.114,
+    -40.016
+   ],
+   "y": [
+    53.315,
+    53.652
+   ],
+   "z": [
+    -2.965,
+    -2.276
+   ],
+   "sampledPieces": 489,
+   "hitBy": [
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 1,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "hoist.drive.motor.a",
+   "label": "Main hoist motor A (450 kW)",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -39.465,
+    -38.465
+   ],
+   "y": [
+    53,
+    53.71
+   ],
+   "z": [
+    1.39,
+    3.05
+   ],
+   "sampledPieces": 278,
+   "hitBy": [
+    "reeving.catenary-sheave.8",
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 2,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "hoist.drive.motor.b",
+   "label": "Main hoist motor B (450 kW)",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -39.465,
+    -38.465
+   ],
+   "y": [
+    53,
+    53.71
+   ],
+   "z": [
+    -3.05,
+    -1.39
+   ],
+   "sampledPieces": 278,
+   "hitBy": [
+    "reeving.catenary-sheave.7",
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 2,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "trolley-drive.reducer.main",
+   "label": "Trolley drive reducer",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -37.715,
+    -35.715
+   ],
+   "y": [
+    53,
+    53.651
+   ],
+   "z": [
+    -2.45,
+    -2.215
+   ],
+   "sampledPieces": 132,
+   "hitBy": [
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 1,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "trolley-drive.oil-point.reducer",
+   "label": "Trolley reducer oil change - oil change point",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -36.785,
+    -36.645
+   ],
+   "y": [
+    52.99,
+    53.15
+   ],
+   "z": [
+    -1.58,
+    -1.449
+   ],
+   "sampledPieces": 20,
+   "hitBy": [
+    "reeving.catenary-sheave.7"
+   ],
+   "hitByCount": 1,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "trolley-drive.brake.main",
+   "label": "Trolley drive brake",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -36.433,
+    -35.797
+   ],
+   "y": [
+    53,
+    53.655
+   ],
+   "z": [
+    -2.9,
+    -2.6
+   ],
+   "sampledPieces": 40,
+   "hitBy": [
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 1,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "trolley-drive.motor-coupling",
+   "label": "Motor coupling (high speed), trolley drive",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -36.335,
+    -35.895
+   ],
+   "y": [
+    53.449,
+    53.669
+   ],
+   "z": [
+    -2.53,
+    -2.43
+   ],
+   "sampledPieces": 40,
+   "hitBy": [
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 1,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "boom-hoist.motor.main",
+   "label": "Boom hoist motor (375 kW)",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -35.093,
+    -34.237
+   ],
+   "y": [
+    53,
+    53.611
+   ],
+   "z": [
+    2.19,
+    2.97
+   ],
+   "sampledPieces": 205,
+   "hitBy": [
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 1,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "boom-hoist.drum.main",
+   "label": "Boom hoist drum",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    -33.708,
+    -32.342
+   ],
+   "y": [
+    53.203,
+    53.667
+   ],
+   "z": [
+    -2.895,
+    2.949
+   ],
+   "sampledPieces": 1111,
+   "hitBy": [
+    "reeving.catenary-sheave.7",
+    "reeving.catenary-sheave.8",
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 3,
+   "cause": "Machinery-house floor and drives stand at Y 53.0 on the girder top; the v3 trolley (rail 52.42, frame top 53.22, catenary posts and cab hanger to 53.55) runs through them.",
+   "correction": "With the runway lowered by about 1.37 m the trolley passes under the house floor (about 53.4 per J526A3000 B-B); the v3 floor at 53.0 may be raised to 53.4.",
+   "source": "J526A3000 section B-B: machinery-house floor about 53.4, above the girder top; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "structure.backstay.tie.a",
+   "label": "Backstay tie A",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -30.688,
+    -30.212
+   ],
+   "y": [
+    52.405,
+    52.928
+   ],
+   "z": [
+    3.054,
+    3.363
+   ],
+   "sampledPieces": 286,
+   "hitBy": [
+    "trolley.catenary-rear.bearing.3",
+    "trolley.catenary-rear.bearing.4",
+    "trolley.catenary-rear.wheel.3",
+    "trolley.catenary-rear.wheel.4",
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 5,
+   "cause": "Backstay / tie / A-frame rear brace ends land on the girder top at the rail line (Z 2.65..3.47, Y 52.3..53.7), inside the v3 runway on the box tops.",
+   "correction": "Land the members on the boxes outboard of the rails; with the runway lowered between the boxes they are above and outside the trolley envelope.",
+   "source": "J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "structure.backstay.tie.b",
+   "label": "Backstay tie B",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -30.688,
+    -30.212
+   ],
+   "y": [
+    52.405,
+    52.928
+   ],
+   "z": [
+    -3.363,
+    -3.054
+   ],
+   "sampledPieces": 286,
+   "hitBy": [
+    "trolley.catenary-rear.bearing.1",
+    "trolley.catenary-rear.bearing.2",
+    "trolley.catenary-rear.wheel.1",
+    "trolley.catenary-rear.wheel.2",
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 5,
+   "cause": "Backstay / tie / A-frame rear brace ends land on the girder top at the rail line (Z 2.65..3.47, Y 52.3..53.7), inside the v3 runway on the box tops.",
+   "correction": "Land the members on the boxes outboard of the rails; with the runway lowered between the boxes they are above and outside the trolley envelope.",
+   "source": "J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "structure.portal.landside.upper-beam",
+   "label": "Upper portal beam, landside",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -30.665,
+    -29.335
+   ],
+   "y": [
+    52.274,
+    53.727
+   ],
+   "z": [
+    -3.399,
+    3.399
+   ],
+   "sampledPieces": 1200,
+   "hitBy": [
+    "reeving.catenary-sheave.7",
+    "reeving.catenary-sheave.8",
+    "trolley.catenary-rear.bearing.1",
+    "trolley.catenary-rear.bearing.2",
+    "trolley.catenary-rear.bearing.3",
+    "trolley.catenary-rear.bearing.4",
+    "trolley.catenary-rear.wheel.1",
+    "trolley.catenary-rear.wheel.2"
+   ],
+   "hitByCount": 11,
+   "cause": "v3 draws the upper portal beam as a solid box through the girder depth (down to Y 50.9 / 51.15), so the runway passes through it (Repair-U2aa open item).",
+   "correction": "Draw the upper portal beam above the girders (underside about 53.0, top 55.04 / 55.54) with the girders hung below; the lowered runway passes underneath.",
+   "source": "J526A0100 / J526A00: portal upper beams cross ABOVE the girders (underside about 53.0; top 55.04 waterside / 55.54 landside; 54.00 / 54.25 are the beam centrelines used as v3 landmarks); girders hang below on hangers",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "structure.a-frame.rear-brace.a",
+   "label": "A-frame rear brace A",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -29.726,
+    -27.689
+   ],
+   "y": [
+    52.285,
+    53.7
+   ],
+   "z": [
+    2.65,
+    3.454
+   ],
+   "sampledPieces": 835,
+   "hitBy": [
+    "trolley.catenary-rear.bearing.3",
+    "trolley.catenary-rear.bearing.4",
+    "trolley.catenary-rear.wheel.3",
+    "trolley.catenary-rear.wheel.4",
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 5,
+   "cause": "Backstay / tie / A-frame rear brace ends land on the girder top at the rail line (Z 2.65..3.47, Y 52.3..53.7), inside the v3 runway on the box tops.",
+   "correction": "Land the members on the boxes outboard of the rails; with the runway lowered between the boxes they are above and outside the trolley envelope.",
+   "source": "J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "structure.a-frame.rear-brace.b",
+   "label": "A-frame rear brace B",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -29.726,
+    -27.689
+   ],
+   "y": [
+    52.285,
+    53.7
+   ],
+   "z": [
+    -3.454,
+    -2.65
+   ],
+   "sampledPieces": 836,
+   "hitBy": [
+    "trolley.catenary-rear.bearing.1",
+    "trolley.catenary-rear.bearing.2",
+    "trolley.catenary-rear.wheel.1",
+    "trolley.catenary-rear.wheel.2",
+    "trolley.catenary.landside"
+   ],
+   "hitByCount": 5,
+   "cause": "Backstay / tie / A-frame rear brace ends land on the girder top at the rail line (Z 2.65..3.47, Y 52.3..53.7), inside the v3 runway on the box tops.",
+   "correction": "Land the members on the boxes outboard of the rails; with the runway lowered between the boxes they are above and outside the trolley envelope.",
+   "source": "J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "rear (landside) catenary trolley",
+   "key": "structure.portal.waterside.upper-beam",
+   "label": "Upper portal beam, waterside",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    -2.665,
+    -1.335
+   ],
+   "y": [
+    52.263,
+    53.666
+   ],
+   "z": [
+    -3.399,
+    3.399
+   ],
+   "sampledPieces": 1060,
+   "hitBy": [
+    "reeving.catenary-sheave.7",
+    "reeving.catenary-sheave.8",
+    "trolley.catenary-rear.bearing.1",
+    "trolley.catenary-rear.bearing.2",
+    "trolley.catenary-rear.bearing.3",
+    "trolley.catenary-rear.bearing.4",
+    "trolley.catenary-rear.wheel.1",
+    "trolley.catenary-rear.wheel.2"
+   ],
+   "hitByCount": 11,
+   "cause": "v3 draws the upper portal beam as a solid box through the girder depth (down to Y 50.9 / 51.15), so the runway passes through it (Repair-U2aa open item).",
+   "correction": "Draw the upper portal beam above the girders (underside about 53.0, top 55.04 / 55.54) with the girders hung below; the lowered runway passes underneath.",
+   "source": "J526A0100 / J526A00: portal upper beams cross ABOVE the girders (underside about 53.0; top 55.04 waterside / 55.54 landside; 54.00 / 54.25 are the beam centrelines used as v3 landmarks); girders hang below on hangers",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "front (seaside) catenary trolley",
+   "key": "boom.sheave.boom-block",
+   "label": "Boom hoist sheave blocks on the boom (Z2 and Z3)",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    62.176,
+    62.824
+   ],
+   "y": [
+    53.1,
+    53.31
+   ],
+   "z": [
+    -1.57,
+    1.57
+   ],
+   "sampledPieces": 72,
+   "hitBy": [
+    "reeving.catenary-sheave.5",
+    "reeving.catenary-sheave.6"
+   ],
+   "hitByCount": 2,
+   "cause": "Lower side plates of the Z3 boom sheave block reach Y 53.1, inside the v3 envelope (top 53.55).",
+   "correction": "Clear once the runway is lowered (envelope top about 52.2).",
+   "source": "J526A2300 section C-C; J526A0100 view B, sections C-C / D-D, Y1-Y1 and Z1-Z3: the trolley rails sit on inner bottom brackets (rail support beams) about 555 above the box underside, between the two boxes; the boxes are joined by top cross beams; the passage between the boxes is open below",
+   "resolvedByA": true,
+   "question": "Q1"
+  },
+  {
+   "movingSet": "front (seaside) catenary trolley",
+   "key": "auxiliary.jib-cranes.1",
+   "label": "Outdoor jib (sample) crane - boom tip",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    73.81,
+    73.99
+   ],
+   "y": [
+    52.3,
+    53.65
+   ],
+   "z": [
+    2.81,
+    2.99
+   ],
+   "sampledPieces": 689,
+   "hitBy": [
+    "trolley.catenary.waterside"
+   ],
+   "hitByCount": 1,
+   "cause": "Pre-existing at the v3 display pose: the front catenary trolley (X 73.13..74.68) is parked inside the boom-tip equipment envelopes (X 73.8..74.8, estimated) because the main trolley sits at outreach (frame seaside end X 72.66).",
+   "correction": "Q2: re-read the boom-tip layout (J526A2000 detail I, J526A2200) and either trim the estimated boom-tip envelopes seaside of the parked front catenary trolley or move the display pose of the main trolley landside so the front catenary trolley parks clear.",
+   "source": "J526A2200 / J526A220400 / J526A220500: two catenary trolleys on the same rails (rear = landside of the main trolley, front = seaside), each about 1.55 m long; they run at about half the main-trolley travel; J526A2000 detail I / view A",
+   "resolvedByA": false,
+   "preExisting": true,
+   "question": "Q2"
+  },
+  {
+   "movingSet": "front (seaside) catenary trolley",
+   "key": "reeving.sheave.boom-tip",
+   "label": "Boom-tip hoist rope sheaves and rope-end anchors",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    73.905,
+    74.7
+   ],
+   "y": [
+    52.3,
+    53.441
+   ],
+   "z": [
+    -3,
+    3
+   ],
+   "sampledPieces": 740,
+   "hitBy": [
+    "trolley.catenary.waterside"
+   ],
+   "hitByCount": 1,
+   "cause": "Pre-existing at the v3 display pose: the front catenary trolley (X 73.13..74.68) is parked inside the boom-tip equipment envelopes (X 73.8..74.8, estimated) because the main trolley sits at outreach (frame seaside end X 72.66).",
+   "correction": "Q2: re-read the boom-tip layout (J526A2000 detail I, J526A2200) and either trim the estimated boom-tip envelopes seaside of the parked front catenary trolley or move the display pose of the main trolley landside so the front catenary trolley parks clear.",
+   "source": "J526A2200 / J526A220400 / J526A220500: two catenary trolleys on the same rails (rear = landside of the main trolley, front = seaside), each about 1.55 m long; they run at about half the main-trolley travel; J526A2000 detail I / view A",
+   "resolvedByA": false,
+   "preExisting": true,
+   "question": "Q2"
+  },
+  {
+   "movingSet": "front (seaside) catenary trolley",
+   "key": "trolley.limit.boom-end-lever-switches.1",
+   "label": "Lever-operated limit switch, trolley travel boom end - gate house side",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    74.2,
+    74.4
+   ],
+   "y": [
+    52.3,
+    52.55
+   ],
+   "z": [
+    -3.075,
+    -2.925
+   ],
+   "sampledPieces": 54,
+   "hitBy": [
+    "trolley.catenary-front.wheel.1",
+    "trolley.catenary-front.wheel.2",
+    "trolley.catenary.waterside"
+   ],
+   "hitByCount": 3,
+   "cause": "Pre-existing at the v3 display pose: the front catenary trolley (X 73.13..74.68) is parked inside the boom-tip equipment envelopes (X 73.8..74.8, estimated) because the main trolley sits at outreach (frame seaside end X 72.66).",
+   "correction": "Q2: re-read the boom-tip layout (J526A2000 detail I, J526A2200) and either trim the estimated boom-tip envelopes seaside of the parked front catenary trolley or move the display pose of the main trolley landside so the front catenary trolley parks clear.",
+   "source": "J526A2200 / J526A220400 / J526A220500: two catenary trolleys on the same rails (rear = landside of the main trolley, front = seaside), each about 1.55 m long; they run at about half the main-trolley travel; J526A2000 detail I / view A",
+   "resolvedByA": false,
+   "preExisting": true,
+   "question": "Q2"
+  },
+  {
+   "movingSet": "front (seaside) catenary trolley",
+   "key": "trolley.limit.boom-end-lever-switches.2",
+   "label": "Lever-operated limit switch, trolley travel boom end - SAGT side",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    74.2,
+    74.4
+   ],
+   "y": [
+    52.3,
+    52.55
+   ],
+   "z": [
+    2.925,
+    3.075
+   ],
+   "sampledPieces": 54,
+   "hitBy": [
+    "trolley.catenary-front.wheel.3",
+    "trolley.catenary-front.wheel.4",
+    "trolley.catenary.waterside"
+   ],
+   "hitByCount": 3,
+   "cause": "Pre-existing at the v3 display pose: the front catenary trolley (X 73.13..74.68) is parked inside the boom-tip equipment envelopes (X 73.8..74.8, estimated) because the main trolley sits at outreach (frame seaside end X 72.66).",
+   "correction": "Q2: re-read the boom-tip layout (J526A2000 detail I, J526A2200) and either trim the estimated boom-tip envelopes seaside of the parked front catenary trolley or move the display pose of the main trolley landside so the front catenary trolley parks clear.",
+   "source": "J526A2200 / J526A220400 / J526A220500: two catenary trolleys on the same rails (rear = landside of the main trolley, front = seaside), each about 1.55 m long; they run at about half the main-trolley travel; J526A2000 detail I / view A",
+   "resolvedByA": false,
+   "preExisting": true,
+   "question": "Q2"
+  },
+  {
+   "movingSet": "front (seaside) catenary trolley",
+   "key": "reeving.sheave.catenary-boom-tip",
+   "label": "Boom-tip catenary rope sheaves (2 sets, dia 500)",
+   "modes": [
+    "overall",
+    "technical"
+   ],
+   "x": [
+    74.278,
+    74.7
+   ],
+   "y": [
+    52.703,
+    53.242
+   ],
+   "z": [
+    -1.62,
+    1.62
+   ],
+   "sampledPieces": 396,
+   "hitBy": [
+    "reeving.catenary-sheave.5",
+    "reeving.catenary-sheave.6",
+    "trolley.catenary.waterside"
+   ],
+   "hitByCount": 3,
+   "cause": "Pre-existing at the v3 display pose: the front catenary trolley (X 73.13..74.68) is parked inside the boom-tip equipment envelopes (X 73.8..74.8, estimated) because the main trolley sits at outreach (frame seaside end X 72.66).",
+   "correction": "Q2: re-read the boom-tip layout (J526A2000 detail I, J526A2200) and either trim the estimated boom-tip envelopes seaside of the parked front catenary trolley or move the display pose of the main trolley landside so the front catenary trolley parks clear.",
+   "source": "J526A2200 / J526A220400 / J526A220500: two catenary trolleys on the same rails (rear = landside of the main trolley, front = seaside), each about 1.55 m long; they run at about half the main-trolley travel; J526A2000 detail I / view A",
+   "resolvedByA": false,
+   "preExisting": true,
+   "question": "Q2"
+  },
+  {
+   "movingSet": "front (seaside) catenary trolley",
+   "key": "reeving.catenary-sheave.3",
+   "label": "Boom End Catenary Sheave 1 (gate house side)",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    74.3,
+    74.7
+   ],
+   "y": [
+    52.753,
+    53.253
+   ],
+   "z": [
+    -1.55,
+    -1.45
+   ],
+   "sampledPieces": 20,
+   "hitBy": [
+    "reeving.catenary-sheave.5"
+   ],
+   "hitByCount": 1,
+   "cause": "Pre-existing at the v3 display pose: the front catenary trolley (X 73.13..74.68) is parked inside the boom-tip equipment envelopes (X 73.8..74.8, estimated) because the main trolley sits at outreach (frame seaside end X 72.66).",
+   "correction": "Q2: re-read the boom-tip layout (J526A2000 detail I, J526A2200) and either trim the estimated boom-tip envelopes seaside of the parked front catenary trolley or move the display pose of the main trolley landside so the front catenary trolley parks clear.",
+   "source": "J526A2200 / J526A220400 / J526A220500: two catenary trolleys on the same rails (rear = landside of the main trolley, front = seaside), each about 1.55 m long; they run at about half the main-trolley travel; J526A2000 detail I / view A",
+   "resolvedByA": false,
+   "preExisting": true,
+   "question": "Q2"
+  },
+  {
+   "movingSet": "front (seaside) catenary trolley",
+   "key": "reeving.catenary-sheave.4",
+   "label": "Boom End Catenary Sheave 2 (SAGT side)",
+   "modes": [
+    "technical"
+   ],
+   "x": [
+    74.3,
+    74.7
+   ],
+   "y": [
+    52.753,
+    53.253
+   ],
+   "z": [
+    1.45,
+    1.55
+   ],
+   "sampledPieces": 20,
+   "hitBy": [
+    "reeving.catenary-sheave.6"
+   ],
+   "hitByCount": 1,
+   "cause": "Pre-existing at the v3 display pose: the front catenary trolley (X 73.13..74.68) is parked inside the boom-tip equipment envelopes (X 73.8..74.8, estimated) because the main trolley sits at outreach (frame seaside end X 72.66).",
+   "correction": "Q2: re-read the boom-tip layout (J526A2000 detail I, J526A2200) and either trim the estimated boom-tip envelopes seaside of the parked front catenary trolley or move the display pose of the main trolley landside so the front catenary trolley parks clear.",
+   "source": "J526A2200 / J526A220400 / J526A220500: two catenary trolleys on the same rails (rear = landside of the main trolley, front = seaside), each about 1.55 m long; they run at about half the main-trolley travel; J526A2000 detail I / view A",
+   "resolvedByA": false,
+   "preExisting": true,
+   "question": "Q2"
+  }
+ ],
+ "loweredRecheck": {
+  "summary": {
+   "set": "main",
+   "sweepX": [
+    -52.96,
+    72.66
+   ],
+   "subjectX": [
+    63.575,
+    72.66
+   ],
+   "profileY": [
+    44.75,
+    53.55
+   ],
+   "profileZ": [
+    -6.35,
+    6.35
+   ],
+   "subjectKeys": 64,
+   "clashes": 16
+  },
+  "note": "Lowering the trolley alone (rail at about 51.05) leaves 16 clashes: structural members that v3 draws in the passage (girder bottom lacing, portal beams through the girder depth, plan braces, hinges) plus the two independent items (festoon platform, stair landing) and the busbar marker; five machinery-house hits are artefacts of keeping the cab hanger at full height.",
+  "rows": [
+   {
+    "key": "access.platform.festoon-cab-service",
+    "x": [
+     -52.96,
+     -51.975
+    ],
+    "y": [
+     47.72,
+     50.5
+    ],
+    "z": [
+     -2.53,
+     -0.48
+    ],
+    "hitBy": [
+     "cabin.access-gate.switches.1",
+     "cabin.floor-window-lighting",
+     "cabin.monitors.1",
+     "cabin.operator.consoles",
+     "cabin.operator.main",
+     "headblock.frame"
+    ],
+    "clearedBy": "its own correction: Move the platform beside the cab path (outboard of the cab envelope, Z below -3.6 or above +1.2) or end the cab travel short of it; position to be confirmed from J526A00 / J526A0100 (platform outline only scaled in v3).",
+    "note": "Platform hangs under the girder centreline at X -56.42..-51.97, Y 47.72..51.46, Z -2.53..-0.48: inside the cab envelope when the trolley is at the back-reach limit (cab X -56.4..-51.8). Independent of the rail height."
+   },
+   {
+    "key": "structure.machinery-frame",
+    "x": [
+     -43.565,
+     -30.865
+    ],
+    "y": [
+     52.856,
+     53.554
+    ],
+    "z": [
+     -0.487,
+     0.487
+    ],
+    "hitBy": [
+     "cabin.operator.main"
+    ],
+    "clearedBy": "not a real clash: artefact of the check (see note)",
+    "note": "The cab / headblock group was kept at its v3 height (KEEPHANG) so the cab hanger still reaches Y 53.55; in option A the hanger is shortened by 1.37 m with the trolley and clears the house floor."
+   },
+   {
+    "key": "structure.girder.rear.main",
+    "x": [
+     -42.4,
+     -0.3
+    ],
+    "y": [
+     50.5,
+     51.962
+    ],
+    "z": [
+     -3.422,
+     3.422
+    ],
+    "hitBy": [
+     "cabin.operator.main",
+     "trolley.buffers.1",
+     "trolley.buffers.2",
+     "trolley.buffers.3",
+     "trolley.buffers.4",
+     "trolley.frame"
+    ],
+    "clearedBy": "the structural part of option A (boxes outboard, cross members to the box tops, portal beams above the girders, braces and hinges outboard); lowering alone does not clear it",
+    "note": "Bottom lacing tubes and cross ties at G_BOT + 0.1..0.8 span the passage between the boxes; the boxes are centred on the rails (U-28 simplification)."
+   },
+   {
+    "key": "container.machinery-house.shell",
+    "x": [
+     -42.365,
+     -31.865
+    ],
+    "y": [
+     53,
+     53.637
+    ],
+    "z": [
+     -0.527,
+     0.469
+    ],
+    "hitBy": [
+     "cabin.operator.main"
+    ],
+    "clearedBy": "not a real clash: artefact of the check (see note)",
+    "note": "The cab / headblock group was kept at its v3 height (KEEPHANG) so the cab hanger still reaches Y 53.55; in option A the hanger is shortened by 1.37 m with the trolley and clears the house floor."
+   },
+   {
+    "key": "hoist.drive.reducer.main",
+    "x": [
+     -41.265,
+     -38.365
+    ],
+    "y": [
+     53,
+     53.62
+    ],
+    "z": [
+     -0.47,
+     0.47
+    ],
+    "hitBy": [
+     "cabin.operator.main"
+    ],
+    "clearedBy": "not a real clash: artefact of the check (see note)",
+    "note": "The cab / headblock group was kept at its v3 height (KEEPHANG) so the cab hanger still reaches Y 53.55; in option A the hanger is shortened by 1.37 m with the trolley and clears the house floor."
+   },
+   {
+    "key": "trolley-drive.drum.main",
+    "x": [
+     -37.143,
+     -36.287
+    ],
+    "y": [
+     53.309,
+     53.558
+    ],
+    "z": [
+     -0.536,
+     0.481
+    ],
+    "hitBy": [
+     "cabin.operator.main"
+    ],
+    "clearedBy": "not a real clash: artefact of the check (see note)",
+    "note": "The cab / headblock group was kept at its v3 height (KEEPHANG) so the cab hanger still reaches Y 53.55; in option A the hanger is shortened by 1.37 m with the trolley and clears the house floor."
+   },
+   {
+    "key": "boom-hoist.drum.main",
+    "x": [
+     -33.683,
+     -32.367
+    ],
+    "y": [
+     53.209,
+     53.557
+    ],
+    "z": [
+     -0.504,
+     0.548
+    ],
+    "hitBy": [
+     "cabin.operator.main"
+    ],
+    "clearedBy": "not a real clash: artefact of the check (see note)",
+    "note": "The cab / headblock group was kept at its v3 height (KEEPHANG) so the cab hanger still reaches Y 53.55; in option A the hanger is shortened by 1.37 m with the trolley and clears the house floor."
+   },
+   {
+    "key": "access.stair.landside-leg-b",
+    "x": [
+     -31.825,
+     -28.25
+    ],
+    "y": [
+     47.745,
+     48.97
+    ],
+    "z": [
+     -3.613,
+     -3.475
+    ],
+    "hitBy": [
+     "cabin.operator.main"
+    ],
+    "clearedBy": "its own correction: Trim the landing edge to about Z -3.62 (gap of at least 0.1 m to the cab walkway); the boarding interface at the park position stays.",
+    "note": "Top landing of the leg B stair tower reaches Z -3.475 at X -31.8..-28.25, Y 47.7..49.0; the cab side walkway (elevator side) reaches Z -3.52. Overlap about 0.05-0.14 m when the cab passes leg B. Independent of the rail height."
+   },
+   {
+    "key": "structure.portal.landside.upper-beam",
+    "x": [
+     -30.665,
+     -29.335
+    ],
+    "y": [
+     50.9,
+     53.674
+    ],
+    "z": [
+     -3.55,
+     3.55
+    ],
+    "hitBy": [
+     "cabin.operator.main",
+     "trolley.buffers.1",
+     "trolley.buffers.2",
+     "trolley.buffers.3",
+     "trolley.buffers.4",
+     "trolley.frame"
+    ],
+    "clearedBy": "the structural part of option A (boxes outboard, cross members to the box tops, portal beams above the girders, braces and hinges outboard); lowering alone does not clear it",
+    "note": "v3 draws the upper portal beam as a solid box through the girder depth (down to Y 50.9 / 51.15), so the runway passes through it (Repair-U2aa open item)."
+   },
+   {
+    "key": "structure.portal.plan-brace.a",
+    "x": [
+     -17.088,
+     -15.127
+    ],
+    "y": [
+     51.305,
+     51.889
+    ],
+    "z": [
+     2.778,
+     3.448
+    ],
+    "hitBy": [
+     "trolley.frame",
+     "trolley.hoist-sheave.3-ii",
+     "trolley.sheave.set.a",
+     "trolley.wheel-bearing.3",
+     "trolley.wheel-bearing.4",
+     "trolley.wheel.ls-a.1"
+    ],
+    "clearedBy": "the structural part of option A (boxes outboard, cross members to the box tops, portal beams above the girders, braces and hinges outboard); lowering alone does not clear it",
+    "note": "Horizontal plan brace at Y 51.3..51.9 crosses the rail line (Z 2.78..3.45); clear today only because the trolley runs above it."
+   },
+   {
+    "key": "structure.portal.plan-brace.b",
+    "x": [
+     -17.088,
+     -15.127
+    ],
+    "y": [
+     51.305,
+     51.889
+    ],
+    "z": [
+     -3.448,
+     -2.778
+    ],
+    "hitBy": [
+     "trolley.frame",
+     "trolley.sheave.set.b",
+     "trolley.wheel-bearing.1",
+     "trolley.wheel-bearing.2",
+     "trolley.wheel.ls-b.1",
+     "trolley.wheel.ws-b.1"
+    ],
+    "clearedBy": "the structural part of option A (boxes outboard, cross members to the box tops, portal beams above the girders, braces and hinges outboard); lowering alone does not clear it",
+    "note": "Horizontal plan brace at Y 51.3..51.9 crosses the rail line (Z 2.78..3.45); clear today only because the trolley runs above it."
+   },
+   {
+    "key": "structure.portal.waterside.upper-beam",
+    "x": [
+     -2.665,
+     -1.335
+    ],
+    "y": [
+     51.15,
+     53.688
+    ],
+    "z": [
+     -3.55,
+     3.55
+    ],
+    "hitBy": [
+     "cabin.operator.main",
+     "trolley.buffers.1",
+     "trolley.buffers.2",
+     "trolley.buffers.3",
+     "trolley.buffers.4",
+     "trolley.frame"
+    ],
+    "clearedBy": "the structural part of option A (boxes outboard, cross members to the box tops, portal beams above the girders, braces and hinges outboard); lowering alone does not clear it",
+    "note": "v3 draws the upper portal beam as a solid box through the girder depth (down to Y 50.9 / 51.15), so the runway passes through it (Repair-U2aa open item)."
+   },
+   {
+    "key": "boom.hinge.a",
+    "x": [
+     -0.8,
+     0.8
+    ],
+    "y": [
+     50.883,
+     51.95
+    ],
+    "z": [
+     2.4,
+     3.55
+    ],
+    "hitBy": [
+     "trolley.frame",
+     "trolley.hoist-sheave.3-i",
+     "trolley.hoist-sheave.3-ii",
+     "trolley.hoist-sheave.4-i",
+     "trolley.hoist-sheave.4-ii",
+     "trolley.sheave.set.a"
+    ],
+    "clearedBy": "the structural part of option A (boxes outboard, cross members to the box tops, portal beams above the girders, braces and hinges outboard); lowering alone does not clear it",
+    "note": "Boom hinge drawn on the rail line (Z 2.4..3.55, Y 50.9..52.0); clear today only because the trolley runs above it."
+   },
+   {
+    "key": "boom.hinge.b",
+    "x": [
+     -0.8,
+     0.8
+    ],
+    "y": [
+     50.883,
+     51.95
+    ],
+    "z": [
+     -3.55,
+     -2.4
+    ],
+    "hitBy": [
+     "trolley.frame",
+     "trolley.hoist-sheave.1-i",
+     "trolley.hoist-sheave.1-ii",
+     "trolley.hoist-sheave.2-i",
+     "trolley.hoist-sheave.2-ii",
+     "trolley.sheave.set.b"
+    ],
+    "clearedBy": "the structural part of option A (boxes outboard, cross members to the box tops, portal beams above the girders, braces and hinges outboard); lowering alone does not clear it",
+    "note": "Boom hinge drawn on the rail line (Z 2.4..3.55, Y 50.9..52.0); clear today only because the trolley runs above it."
+   },
+   {
+    "key": "boom.main.girder",
+    "x": [
+     0.3,
+     71.9
+    ],
+    "y": [
+     50.6,
+     52.025
+    ],
+    "z": [
+     -3.422,
+     3.422
+    ],
+    "hitBy": [
+     "cabin.operator.main",
+     "trolley.frame",
+     "trolley.hoist-sheave.1-i",
+     "trolley.hoist-sheave.1-ii",
+     "trolley.hoist-sheave.2-i",
+     "trolley.hoist-sheave.2-ii"
+    ],
+    "clearedBy": "the structural part of option A (boxes outboard, cross members to the box tops, portal beams above the girders, braces and hinges outboard); lowering alone does not clear it",
+    "note": "Bottom lacing tubes and cross ties at G_BOT + 0.1..0.8 span the passage between the boxes; the boxes are centred on the rails (U-28 simplification)."
+   },
+   {
+    "key": "trolley.cable-system.main",
+    "x": [
+     65.74,
+     66.16
+    ],
+    "y": [
+     49.151,
+     49.84
+    ],
+    "z": [
+     1.08,
+     1.246
+    ],
+    "hitBy": [
+     "cabin.operator.consoles",
+     "cabin.operator.main"
+    ],
+    "clearedBy": "its own correction: Trim the marker to Z >= 1.2 (busbar line outboard of the cab).",
+    "note": "Hotspot marker volume of the boom busbar / cab slipring connection (Z 1.08..3.29) overlaps the cab envelope (Z up to 1.16) at the display pose. Marker only."
+   }
+  ]
+ },
+ "options": [
+  {
+   "id": "A",
+   "recommended": true,
+   "title": "Re-seat the runway as drawn",
+   "changes": [
+    "Girder and boom boxes outboard of the rails; rails, rail support beams, clips, carpets, rest / base plates and end stops at rail top about 51.05 on inner bottom brackets (J526A0100 Z1-Z3 / Y1-Y1, J526A0104, J526A220400 F-F).",
+    "Bottom lacing and cross ties moved to the box tops as top cross beams (J526A0100 view B, C-C, D-D); passage open below.",
+    "Upper portal beams drawn above the girders (underside about 53.0) with hangers to the boxes; plan braces and boom hinges on the box lines.",
+    "Main trolley, both catenary trolleys, catenary sheaves 5-8, trolley-mounted parts, trolley / hoist / catenary rope runs and runway limit switches lowered by about 1.37 m; cab hanger shortened by the same amount so the cab floor stays at about 47.8 (J526A00).",
+    "Machinery-house floor checked against J526A3000 B-B (about 53.4); backstay / tie / A-frame brace ends land outboard on the boxes.",
+    "Festoon / cab service platform moved beside the cab path; stair landing trimmed; busbar marker trimmed.",
+    "Girder walkway crossings and the portal-top platform re-seated with the portal beams (J526A00 side view) and kept above / outboard of the lowered envelope.",
+    "No node key added, removed or renamed for the runway work (bounds and geometry only); landmarks trolleyRail (52.42 -> about 51.05) and the validator landmark expectations updated with drawing sources; U-19 / U-28 closed or re-worded."
+   ],
+   "cost": "Large geometry change in build.mjs (girder, boom, portal, trolley, catenary, cab hanger); many bounds-only node changes; validator landmarks and clearance check updated."
+  },
+  {
+   "id": "B",
+   "recommended": false,
+   "title": "Keep the v3 rail height and cut openings",
+   "changes": [
+    "Open slots in both upper portal beams, the machinery-house floor and frame, backstay / brace ends and the girder lacing so the v3 trolley profile passes."
+   ],
+   "cost": "Smaller change but not drawing-true: the trolley would still run on top of the girders and above the house floor, and the user's view would stay wrong."
+  }
+ ],
+ "otherFindings": [
+  {
+   "id": "F1",
+   "text": "Front catenary trolley display pose overlaps the boom-tip equipment (pre-existing since U1; 7 clashes at the display pose).",
+   "question": "Q2"
+  },
+  {
+   "id": "F2",
+   "text": "Rear catenary trolley travel limit is not modelled; v3 display X 3.73..5.28 is an estimate (D-512). Step 2 should set both catenary-trolley limits from J526A2200 and sweep to them.",
+   "question": ""
+  },
+  {
+   "id": "F3",
+   "text": "v3 buffer limit switch labels: gantry.buffer.limit-switches.1 is labelled WS-A but sits at Z -12.55 (B end); .2 is labelled WS-B at Z +12.55.",
+   "question": "Q11"
+  },
+  {
+   "id": "F4",
+   "text": "access.walkway.girder-boom (bounds Y 52.20..55.42, Z +/-6.22, X -61.0..74.9, including the crossings at the hinge) and access.platform.portal-top (Y 54.00..55.22) have no triangle inside any swept profile: they are outboard of or above the v3 envelope. In option A the portal upper beams move above the girders, so the walkway route under / over the beams (J526A00 side view: dip of about 2 m under the waterside beam, rise of about 3 m near the landside portal) and the portal-top platform must be re-seated with them and swept again; they must stay above the lowered trolley (envelope top about 52.2) and outboard of the cab path.",
+   "question": "Q1"
+  }
+ ],
+ "checksRun": [
+  "node tmp/u2ae/sweep.mjs artifacts/models/cict-j526a-sts-scene/3 main -52.96 72.66 -> 30 clashing keys (tmp/u2ae/sweep-main.json)",
+  "node tmp/u2ae/sweep.mjs artifacts/models/cict-j526a-sts-scene/3 cat-rear -60.5 5.3 -> 26 clashing keys (tmp/u2ae/sweep-cat-rear.json)",
+  "node tmp/u2ae/sweep.mjs artifacts/models/cict-j526a-sts-scene/3 cat-front 5.3 74.7 -> 8 clashing keys (tmp/u2ae/sweep-cat-front.json)",
+  "DY=-1.37 KEEPHANG=1 node tmp/u2ae/sweep-shift.mjs artifacts/models/cict-j526a-sts-scene/3 main -52.96 72.66 -> 16 clashing keys (tmp/u2ae/sweep-main-lowered.json)",
+  "Drawings read as rendered pages and decoded text (tmp/u2ae/*.png, dsearch.py): J526A00, J526A0100 (p1, p3), J526A0104, J526A0200, J526A1400, J526A220400, J526A3000."
+ ],
+ "notVerified": [
+  "The final re-seated rail top (about 51.05) is scaled from J526A0100 sections; the cross-check against the 45.0 lift to the spreader underside and the 3427 headblock upper limit below the rail (J526A0200) was not completed in this step.",
+  "The catenary-trolley travel limits were not read from J526A2200; the rear-trolley clashes at X <= -56.8 are classed as outside the travel on the midway rule only."
+ ]
+}
