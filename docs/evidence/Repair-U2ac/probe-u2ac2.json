@@ -1,0 +1,325 @@
+{
+  "seedDemoSeconds": 86,
+  "P1": {
+    "part": "QC03 Trolley sheave 3",
+    "start": {
+      "condition": "replaced",
+      "replacedOn": "2025-03-19",
+      "fittedOn": "2025-03-19",
+      "brand": "ZPMC",
+      "itemDescription": null,
+      "nextPredictedReplacement": "2030-03-07",
+      "predictionSource": "workbook",
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null
+    },
+    "floorBefore": {
+      "latestRecordedOn": "2025-03-19",
+      "eventFloorOn": null,
+      "commissionedOn": "2013-02-01"
+    },
+    "firstRequest": {
+      "status": 202,
+      "code": null,
+      "latestRecordedOn": null,
+      "approvalAvailable": null,
+      "commissionedOn": null,
+      "field": null,
+      "state": "pending"
+    },
+    "firstApprove": {
+      "status": 200,
+      "code": null,
+      "latestRecordedOn": null,
+      "approvalAvailable": null,
+      "commissionedOn": null,
+      "field": null,
+      "state": "approved"
+    },
+    "afterApprove": {
+      "condition": "replaced",
+      "replacedOn": "2024-02-13",
+      "fittedOn": "2024-02-13",
+      "brand": "Probe brand",
+      "itemDescription": "Probe U2ac2 item",
+      "nextPredictedReplacement": "2029-01-31",
+      "predictionSource": "life",
+      "lastSource": "registerReplacement",
+      "currentInstallationId": "01a241af-1498-75fe-979a-c194672e24ea"
+    },
+    "floorAfterApprove": {
+      "latestRecordedOn": "2025-03-19",
+      "eventFloorOn": "2024-02-13",
+      "commissionedOn": "2013-02-01"
+    },
+    "between": {
+      "date": "2024-12-09",
+      "noReason": {
+        "status": 422,
+        "code": "approval_reason_required",
+        "latestRecordedOn": "2025-03-19",
+        "approvalAvailable": null,
+        "commissionedOn": null,
+        "field": "reason",
+        "state": null
+      },
+      "withReason": {
+        "status": 202,
+        "code": null,
+        "latestRecordedOn": null,
+        "approvalAvailable": null,
+        "commissionedOn": null,
+        "field": null,
+        "state": "pending",
+        "approvalId": "01a241af-15b7-761f-9679-425aadbc3674"
+      },
+      "rowUnchanged": true
+    },
+    "belowEvent": {
+      "status": 409,
+      "code": "out_of_order_installation",
+      "latestRecordedOn": "2024-02-13",
+      "approvalAvailable": false,
+      "commissionedOn": null,
+      "field": "body.replacedOn",
+      "state": null
+    },
+    "secondApprove": {
+      "status": 200,
+      "code": null,
+      "latestRecordedOn": null,
+      "approvalAvailable": null,
+      "commissionedOn": null,
+      "field": null,
+      "state": "approved"
+    },
+    "afterSecondApprove": {
+      "condition": "replaced",
+      "replacedOn": "2024-12-09",
+      "fittedOn": "2024-12-09",
+      "brand": "Probe brand",
+      "itemDescription": "Probe U2ac2 item",
+      "nextPredictedReplacement": "2029-11-27",
+      "predictionSource": "life",
+      "lastSource": "registerReplacement",
+      "currentInstallationId": "01a241af-1620-7893-9eec-86cba7dc60d8"
+    },
+    "onWorkbookDate": {
+      "status": 200,
+      "code": null,
+      "latestRecordedOn": null,
+      "approvalAvailable": null,
+      "commissionedOn": null,
+      "field": null,
+      "state": null
+    },
+    "final": {
+      "condition": "replaced",
+      "replacedOn": "2025-03-19",
+      "fittedOn": "2025-03-19",
+      "brand": "Probe brand",
+      "itemDescription": "Probe U2ac2 item",
+      "nextPredictedReplacement": "2030-03-07",
+      "predictionSource": "life",
+      "lastSource": "registerReplacement",
+      "currentInstallationId": "01a241af-1671-7803-b49b-1d3e64e13ec1"
+    }
+  },
+  "P1direct": {
+    "part": "QC05 Trolley sheave 3",
+    "start": {
+      "condition": "replaced",
+      "replacedOn": "2020-10-27",
+      "fittedOn": "2020-10-27",
+      "brand": "ZPMC",
+      "itemDescription": null,
+      "nextPredictedReplacement": "2025-10-15",
+      "predictionSource": "workbook",
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null
+    },
+    "adminDirect": {
+      "status": 200,
+      "code": null,
+      "latestRecordedOn": null,
+      "approvalAvailable": null,
+      "commissionedOn": null,
+      "field": null,
+      "state": null
+    },
+    "floor": {
+      "latestRecordedOn": "2020-10-27",
+      "eventFloorOn": "2020-01-01",
+      "commissionedOn": "2013-02-01"
+    },
+    "between": {
+      "date": "2020-06-01",
+      "noReason": {
+        "status": 422,
+        "code": "approval_reason_required",
+        "latestRecordedOn": "2020-10-27",
+        "approvalAvailable": null,
+        "commissionedOn": null,
+        "field": "reason",
+        "state": null
+      },
+      "withReason": {
+        "status": 202,
+        "code": null,
+        "latestRecordedOn": null,
+        "approvalAvailable": null,
+        "commissionedOn": null,
+        "field": null,
+        "state": "pending",
+        "approvalId": "01a241af-175e-75ca-a5a7-660559ca9da2"
+      },
+      "rowUnchanged": true
+    }
+  },
+  "P1job": {
+    "part": "QC03 Trolley sheave 4",
+    "start": {
+      "condition": "replaced",
+      "replacedOn": "2024-03-13",
+      "fittedOn": "2024-03-13",
+      "brand": "ZPMC",
+      "itemDescription": null,
+      "nextPredictedReplacement": "2029-03-01",
+      "predictionSource": "workbook",
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null
+    },
+    "adminNoReason": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2024-03-13",
+      "approvalAvailable": null,
+      "commissionedOn": null,
+      "field": "reason",
+      "state": null
+    },
+    "adminWithReason": {
+      "status": 200,
+      "replacedOn": "2024-01-13"
+    },
+    "after": {
+      "condition": "replaced",
+      "replacedOn": "2024-01-13",
+      "fittedOn": "2024-01-13",
+      "brand": null,
+      "itemDescription": "Probe U2ac2 job item",
+      "nextPredictedReplacement": "2028-12-31",
+      "predictionSource": "life",
+      "lastSource": "jobCompletion",
+      "currentInstallationId": "01a241af-1a76-7ee4-86a4-881db1ff113b"
+    },
+    "floor": {
+      "latestRecordedOn": "2024-03-13",
+      "eventFloorOn": "2024-01-13",
+      "commissionedOn": "2013-02-01"
+    },
+    "between": {
+      "date": "2024-02-12",
+      "noReason": {
+        "status": 422,
+        "code": "approval_reason_required",
+        "latestRecordedOn": "2024-03-13",
+        "approvalAvailable": null,
+        "commissionedOn": null,
+        "field": "reason",
+        "state": null
+      },
+      "withReason": {
+        "status": 202,
+        "code": null,
+        "latestRecordedOn": null,
+        "approvalAvailable": null,
+        "commissionedOn": null,
+        "field": null,
+        "state": "pending",
+        "approvalId": "01a241af-1b85-7dc4-a225-09ce0f1c8e02"
+      },
+      "rowUnchanged": true
+    },
+    "eqJobInBand": {
+      "status": 409,
+      "code": "out_of_order_installation",
+      "latestRecordedOn": "2024-03-13",
+      "approvalAvailable": true,
+      "commissionedOn": null,
+      "field": "lines[0].replacedOn",
+      "state": null
+    }
+  },
+  "P3": {
+    "part": "QC03 Trolley sheave 1",
+    "start": {
+      "condition": "original",
+      "replacedOn": null,
+      "fittedOn": "2013-02-01",
+      "brand": "ZPMC",
+      "itemDescription": null,
+      "nextPredictedReplacement": "2027-02-01",
+      "predictionSource": "workbook",
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null
+    },
+    "commissionedOn": null,
+    "floor": {
+      "latestRecordedOn": "2013-02-01",
+      "eventFloorOn": null,
+      "commissionedOn": "2013-02-01"
+    },
+    "adminNoReason": {
+      "status": 422,
+      "code": "replacement_before_commissioning",
+      "latestRecordedOn": null,
+      "approvalAvailable": null,
+      "commissionedOn": "2013-02-01",
+      "field": "replacedOn",
+      "state": null
+    },
+    "adminWithReason": {
+      "status": 422,
+      "code": "replacement_before_commissioning",
+      "latestRecordedOn": null,
+      "approvalAvailable": null,
+      "commissionedOn": "2013-02-01",
+      "field": "replacedOn",
+      "state": null
+    },
+    "eqWithReason": {
+      "status": 422,
+      "code": "replacement_before_commissioning",
+      "latestRecordedOn": null,
+      "approvalAvailable": null,
+      "commissionedOn": "2013-02-01",
+      "field": "replacedOn",
+      "state": null
+    },
+    "adminJob": {
+      "status": 422,
+      "code": "replacement_before_commissioning",
+      "latestRecordedOn": null,
+      "approvalAvailable": null,
+      "commissionedOn": "2013-02-01",
+      "field": "lines[0].replacedOn",
+      "state": null
+    },
+    "rowUnchanged": true,
+    "approvalRequests": 0,
+    "onCommissioningDate": {
+      "status": 200,
+      "code": null,
+      "latestRecordedOn": null,
+      "approvalAvailable": null,
+      "commissionedOn": null,
+      "field": null,
+      "state": null
+    }
+  },
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

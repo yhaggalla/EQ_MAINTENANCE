@@ -4,6 +4,7 @@ using Cict.EqMaintenance.Api.Options;
 using Cict.EqMaintenance.Api.Security;
 using Cict.EqMaintenance.Application.Abstractions;
 using Cict.EqMaintenance.Domain.Access;
+using Cict.EqMaintenance.Domain.Users;
 using Cict.EqMaintenance.Infrastructure.Admin;
 using Cict.EqMaintenance.Infrastructure.Work;
 
@@ -71,8 +72,9 @@ public static class WorkEndpoints
         work.MapPut("/jobs/{id:guid}", (Guid id, HttpContext ctx, JobWork s) => Command<EditJob>(ctx, "job.edit", id, false, null, (a, b, _, c) => s.EditAsync(a, id, b, c), c => s.DetailAsync(id, c)));
         work.MapPost("/jobs/{id:guid}/start", (Guid id, HttpContext ctx, JobWork s) => Command<JobVersion>(ctx, "job.start", id, true, _ => c => s.LockAsync(id, c), (a, b, _, c) => s.MoveAsync(a, id, b, WorkStatuses.Current, c), c => s.DetailAsync(id, c)));
         work.MapPost("/jobs/{id:guid}/return-to-pending", (Guid id, HttpContext ctx, JobWork s) => Command<JobVersion>(ctx, "job.return", id, true, _ => c => s.LockAsync(id, c), (a, b, _, c) => s.MoveAsync(a, id, b, WorkStatuses.Pending, c), c => s.DetailAsync(id, c)));
-        work.MapPost("/jobs/{id:guid}/progress", (Guid id, HttpContext ctx, JobWork s) => Command<JobProgress>(ctx, "job.progress", id, true, _ => c => s.LockAsync(id, c), (a, b, r, c) => s.ProgressAsync(a, id, b, c, r.Features.Contains(EqFeatures.EqWorkAdmin)), c => s.DetailAsync(id, c)));
-        work.MapPost("/jobs/{id:guid}/complete", (Guid id, HttpContext ctx, JobWork s) => Command<CompleteJob>(ctx, "job.complete", id, true, _ => c => s.LockAsync(id, c), (a, b, r, c) => s.CompleteAsync(a, id, b, c, r.Features.Contains(EqFeatures.EqWorkAdmin)), c => s.DetailAsync(id, c)));
+        // Repair-U2ac2 A4 (D-534): back-dated completion lines follow the register's direct rule (Admin, HOD, EQ Section Head) with a reason.
+        work.MapPost("/jobs/{id:guid}/progress", (Guid id, HttpContext ctx, JobWork s, ApprovalWork approvals) => Command<JobProgress>(ctx, "job.progress", id, true, _ => c => s.LockAsync(id, c), async (a, b, r, c) => await s.ProgressAsync(a, id, b, c, await approvals.CanDecideAsync(a.ProfileId, EngineeringHierarchy.Eq, c)), c => s.DetailAsync(id, c)));
+        work.MapPost("/jobs/{id:guid}/complete", (Guid id, HttpContext ctx, JobWork s, ApprovalWork approvals) => Command<CompleteJob>(ctx, "job.complete", id, true, _ => c => s.LockAsync(id, c), async (a, b, r, c) => await s.CompleteAsync(a, id, b, c, await approvals.CanDecideAsync(a.ProfileId, EngineeringHierarchy.Eq, c)), c => s.DetailAsync(id, c)));
         work.MapPost("/jobs/{id:guid}/cancel", (Guid id, HttpContext ctx, JobWork s) => Command<JobVersionReason>(ctx, "job.cancel", id, true, _ => c => s.LockAsync(id, c),
             (a, b, r, c) => s.CancelAsync(a, id, b, r.Features.Contains(EqFeatures.EqWorkAdmin), c), c => s.DetailAsync(id, c)));
         work.MapPut("/jobs/{id:guid}/display", (Guid id, HttpContext ctx, JobWork s) => Command<JobDisplay>(ctx, "job.display", id, false, null, (a, b, _, c) => s.DisplayAsync(a, id, b, c), c => s.DetailAsync(id, c)));

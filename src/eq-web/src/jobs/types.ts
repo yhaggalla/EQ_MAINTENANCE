@@ -110,9 +110,13 @@ export interface Selectable {
   mains: Array<{ instanceId: string; code: string; name: string; subs: Array<{ instanceId: string; code: string; name: string | null; positions: SelectablePosition[] }> }>;
 }
 
+/** Repair-U2ac2 (D-532..D-534): the date floor of a new replacement at a position (GET .../installations). */
+export interface DateFloor { latestRecordedOn: string | null; eventFloorOn: string | null; commissionedOn: string | null }
+
 export interface PositionState {
   position: { id: string; semanticKey: string; displayName: string; kind: 'serialized' | 'quantityLot'; uom: string; nominalQuantity: number | null; isMajorSparePart: boolean };
   current: InstallationView[]; newestOpenInstallationId: string | null; knownInstalledQuantity: number; latestEventDate: string | null; emptyState: string | null;
+  dateFloor?: DateFloor;
 }
 
 export interface StatusSummary {

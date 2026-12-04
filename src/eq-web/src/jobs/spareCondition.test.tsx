@@ -33,10 +33,12 @@ function session(role: 'member' | 'sectionHead' | 'admin'): Session {
   };
 }
 
-function openRow(role: Parameters<typeof session>[0], part = row) {
+function openRow(role: Parameters<typeof session>[0], part = row, dateFloor?: { latestRecordedOn: string | null; eventFloorOn: string | null; commissionedOn: string | null }) {
   const currentSession = session(role);
   const command = vi.fn(async () => ({}));
-  const ds: EqDataSource = { getSession: async () => currentSession, work: { command } as unknown as AdminClient };
+  // Repair-U2ac2: the position's date floor (GET .../installations); without it the row's own dates are used.
+  const get = vi.fn(async () => { if (!dateFloor) throw new Error('no stub'); return { position: { id: part.position.id }, current: [], newestOpenInstallationId: part.currentInstallationId, knownInstalledQuantity: 1, latestEventDate: dateFloor.eventFloorOn, emptyState: null, dateFloor }; });
+  const ds: EqDataSource = { getSession: async () => currentSession, work: { command, get } as unknown as AdminClient };
   render(<DataSourceContext.Provider value={ds}><QueryClientProvider client={createEqQueryClient()}>
     <MemoryRouter><Routes><Route element={<Outlet context={currentSession} />}>
       <Route index element={<RowPanel row={part} onClose={vi.fn()} />} />
@@ -176,6 +178,40 @@ it('keeps the date floor of a part with an app installation for everyone', () =>
   choose('Record replacement');
   enter(/^Replaced on/, '2000-01-01');
   expect(screen.queryByTestId('backdated-note')).toBeNull();
+});
+
+it('uses the server date floor: the workbook date gates after an app event, the event date and Commissioned on refuse (Repair-U2ac2, D-532, D-533)', async () => {
+  // An approved back-dated event on 30 Apr 2026 below a workbook date of 30 Jun 2026.
+  const command = openRow('member', { ...row, currentInstallationId: 'i1', lastSource: 'registerReplacement' }, { latestRecordedOn: '2026-06-30', eventFloorOn: '2026-04-30', commissionedOn: '2026-01-15' });
+  const input = screen.getByLabelText(/^Replaced on/);
+  await waitFor(() => expect(input.getAttribute('min')).toBe('2026-04-30'));
+  enter('Item description', 'Bearing');
+  enter(/^Replaced on/, '2026-05-15');
+  expect(screen.getByTestId('backdated-note').textContent).toBe('Earlier than the latest recorded date (30 Jun 2026). This back-dated replacement is sent for approval; the register stays unchanged until it is approved.');
+  const button = save('Send for approval');
+  expect(button.disabled).toBe(true);
+  enter(/^Reason \(required\)/, 'Work order 2026-201');
+  expect(button.disabled).toBe(false);
+  fireEvent.click(button);
+  await waitFor(() => expect(command).toHaveBeenCalledExactlyOnceWith('POST', '/equipment/eq1/positions/p1/spare-part/record-replacement', expect.objectContaining({
+    expectedCurrentInstallationId: 'i1', replacedOn: '2026-05-15', reason: 'Work order 2026-201',
+  })));
+  enter(/^Replaced on/, '2026-04-29');
+  expect(screen.getByText('Not before the latest recorded date (30 Apr 2026).')).toBeTruthy();
+  expect(screen.queryByTestId('backdated-note')).toBeNull();
+  cleanup();
+  // A workbook part without app events: a back-dated date before the Commissioned on is refused for everyone, also for an Admin.
+  const admin = openRow('admin', row, { latestRecordedOn: '2026-04-30', eventFloorOn: null, commissionedOn: '2026-03-01' });
+  await waitFor(() => expect(screen.getByLabelText(/^Replaced on/).getAttribute('min')).toBeNull());
+  enter('Item description', 'Bearing');
+  enter(/^Replaced on/, '2026-02-27');
+  await screen.findByText("Not before the equipment's Commissioned on date (01 Mar 2026).");
+  expect(screen.queryByTestId('backdated-note')).toBeNull();
+  expect(save().disabled).toBe(true);
+  fireEvent.click(save());
+  expect(admin).not.toHaveBeenCalled();
+  enter(/^Replaced on/, '2026-03-01');
+  expect(screen.getByTestId('backdated-note').textContent).toContain('You save this back-dated replacement directly');
 });
 
 it('shows current and requested dates, life and amended fields in the approvals inbox', async () => {

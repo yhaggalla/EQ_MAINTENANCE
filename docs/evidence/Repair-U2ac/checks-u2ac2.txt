@@ -1,0 +1,44 @@
+Repair-U2ac2 checks (4 December 2026, Claude subagent eq-build-opus-high; checks run from a temporary git worktree tmp/u2ac2/wt of 9e051c0
+with only the Repair-U2ac2 files copied in, working-tree bytes matched to the main tree, EQ_REPO_ROOT = the worktree; task LocalDB
+EqU2acU2a, created and deleted; the concurrent Repair-U2ad files were not copied, edited or staged)
+
+== dotnet build Cict.EqMaintenance.sln (worktree; and --artifacts-path tmp/u2ac2/artifacts for the harness)
+    0 Warning(s)
+    0 Error(s)
+
+== new / changed tests: xUnit -class "*RepairU2ac.*", EQ_REQUIRE_SQL=1
+   BackdatedFloorU2ac2Tests (3 new facts) + BackdatedReplacementTests (3, Admin completion now needs a reason)
+   Total: 6, Errors: 0, Failed: 0, Skipped: 0
+
+== dotnet test --solution full, EQ_REQUIRE_SQL=1 (incl. EF no pending model changes)
+ run 1: total 479, failed 1, succeeded 477, skipped 1 (12m 16s) - RepairU2ab WorkbookVoidAndOrderTests: an Original's fitted-1 date
+        (= Commissioned on - 1) now answers 422 replacement_before_commissioning (D-533, intended); assertion updated.
+ run 2: total 479, failed 2, succeeded 476, skipped 1 (22m 26s, machine under load) - both environmental, not the change:
+        StartupValidationTests.Development_style_environments_refuse_a_target_that_is_not_provably_disposable ("Cannot access a disposed object")
+        RepairU2f.LegacyDemoSeedTests.Upgraded_fixtures_..._write_free_repeat(preassociated: False) (SQL Execution Timeout Expired after 9 min)
+        rerun alone (both methods, all cases): Total: 5, Errors: 0, Failed: 0, Skipped: 0 (195 s)
+        RepairU2ab WorkbookVoidAndOrderTests passed in run 2.
+
+== web (worktree src/eq-web)
+ vitest serial (--no-file-parallelism): Test Files 25 passed (25), Tests 288 passed (288)
+ typecheck (tsc --noEmit) exit=0
+ lint (eslint .) exit=0
+ build (vite build --outDir tmp/u2ac2/web-dist --emptyOutDir) exit=0
+
+== API probe tools/repair-u2ac/probe-u2ac2.mjs (seed-demo 86 s, ports 5397/5398) -> probe-u2ac2.json
+ P1 QC03 Trolley sheave 3 (workbook 2025-03-19): EQ 2024-02-13 202, Admin approve 200 (replacedOn 2024-02-13; dateFloor latest 2025-03-19,
+    event 2024-02-13); EQ 2024-12-09 no reason 422 approval_reason_required (latestRecordedOn 2025-03-19), with reason 202 pending, row unchanged
+    (was 200 before the fix); EQ 2024-01-01 409 out_of_order_installation approvalAvailable false (latestRecordedOn 2024-02-13); second approve 200
+    (2024-12-09); EQ on 2025-03-19 200.
+ after Admin direct, QC05 Trolley sheave 3 (workbook 2020-10-27): Admin 2020-01-01 200; EQ 2020-06-01 422 / 202, row unchanged.
+ after Admin job completion, QC03 Trolley sheave 4 (2024-03-13): Admin complete 2024-01-13 without reason 422 approval_reason_required (field reason),
+    with reason 200; EQ register 2024-02-12 422 / 202, row unchanged; EQ job completion 2024-02-12 409 approvalAvailable true.
+ P3 QC03 Trolley sheave 1 (Original, fitted / Commissioned on 2013-02-01): 2013-01-02 -> 422 replacement_before_commissioning for Admin without
+    reason, Admin with reason, EQ with reason, Admin job completion (field lines[0].replacedOn); row unchanged; 0 approval requests;
+    EQ on 2013-02-01 200.
+ cleanup dropped true, storage removed true
+
+== coverage fresh (tools/repair-u2z/workbook-coverage.mjs fresh) -> coverage-fresh-u2ac2.json
+ fresh: 0 problem(s); every crane complete
+ history QC 5302/5302 RTG 8781/8781, missing 0; repeat {"qc":"unchanged","rtg":"unchanged"}; voidRestore QC05 / RTG05 true
+ cleanup {"dropped":true,"storageRemoved":true}

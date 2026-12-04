@@ -672,11 +672,13 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     public sealed record BackdatedReplacement(string Version, DateOnly LatestRecordedOn, DateOnly ReplacedOn, string Label, object Current);
 
     /// <summary>
-    /// Repair-U2ac (D-528, revises D-515): whether a Record replacement / Add with Replaced at this position is dated before the D-515
-    /// floor of a part without app installation events (the workbook's latest date or the corrected date). Such a date is accepted only
-    /// through an approval (an Admin, HOD or EQ Section Head records it directly with a reason). Null when the date is on or after the
-    /// floor, when the part has app installation events (the event order rule stays absolute) or when the request is invalid (the
-    /// command itself then answers). The version covers the part, its register row and the floor.
+    /// Repair-U2ac (D-528, revises D-515) and Repair-U2ac2 (D-532, D-533): whether a Record replacement / Add with Replaced at this
+    /// position is back-dated, i.e. before the part's latest recorded date (<see cref="InstallationEngine.DateFloor.On"/>: the later of
+    /// the latest app event / corrected date and the workbook item date) but not before an app event's date. Such a date is accepted
+    /// only through an approval (an Admin, HOD or EQ Section Head records it directly with a reason). A back-dated date before the
+    /// equipment's Commissioned on is refused for every role (422 replacement_before_commissioning). Null when the date is on or after
+    /// the floor, below an app event's date (the event order rule stays absolute) or when the request is invalid (the command itself
+    /// then answers). The version covers the part, its register row and the floor.
     /// </summary>
     public async Task<BackdatedReplacement?> InspectBackdatedAsync(Guid equipmentId, Guid positionId, string? replacedOn, CancellationToken ct)
     {
@@ -684,7 +686,10 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         var part = await db.PartPositions.AsNoTracking().SingleOrDefaultAsync(p => p.Id == positionId && p.EquipmentId == equipmentId, ct);
         if (part is null) return null;
         var floor = await engine.FloorAsync(part, ct);
-        if (!floor.Approvable || floor.On is not { } latest || date >= latest) return null;
+        if (floor.On is not { } latest || date >= latest || !floor.Approvable(date)) return null;
+        // Repair-U2ac2 A3 (D-533): never before the equipment's Commissioned on, for every role (no request is created).
+        if (await engine.CommissionedOnAsync(equipmentId, ct) is { } commissioned && date < commissioned)
+            throw InstallationEngine.BeforeCommissioning(commissioned, "replacedOn");
         var row = await db.SparePartConditions.AsNoTracking().SingleOrDefaultAsync(r => r.PartPositionId == positionId, ct);
         var code = await db.Equipment.AsNoTracking().Where(e => e.Id == equipmentId).Select(e => e.Code).SingleAsync(ct);
         var version = $"{Versions.Token(part.RowVersion)}:{(row is null ? "none" : Versions.Token(row.RowVersion))}:{BusinessDate.Text(latest)}";

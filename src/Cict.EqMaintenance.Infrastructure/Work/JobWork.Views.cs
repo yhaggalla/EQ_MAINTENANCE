@@ -289,8 +289,13 @@ public sealed partial class JobWork
             .ToDictionary(e => e.Id, e => { var x = lineJobs.Single(y => y.Id == e.ReplacementLineId); return (Id: x.JobId, x.Number); });
         var seq = events.Where(e => e.InstalledInstallationId != null).ToDictionary(e => e.InstalledInstallationId!.Value, e => e.Sequence);
         var open = installations.Where(i => i.State == InstallationStates.Open).OrderByDescending(i => seq.GetValueOrDefault(i.Id)).ToList();
+        // Repair-U2ac2 (D-532..D-534): the date floor of a new replacement, so a form can tell a back-dated line (before latestRecordedOn,
+        // not before eventFloorOn) that needs a reason and a leader, and a date refused before the Commissioned on. The server rechecks.
+        var floor = await engine.FloorAsync(p, ct);
+        var commissionedOn = await engine.CommissionedOnAsync(equipmentId, ct);
         return new
         {
+            dateFloor = new { latestRecordedOn = BusinessDate.Text(floor.On), eventFloorOn = BusinessDate.Text(floor.Hard), commissionedOn = BusinessDate.Text(commissionedOn) },
             equipmentId, position = new { id = p.Id, semanticKey = p.SemanticKey, displayName = p.DisplayName, kind = p.PositionKind, uom = p.Uom, nominalQuantity = p.NominalQuantity, state = p.State, isMajorSparePart = p.IsMajorSparePart },
             current = open.Select(i => InstallationEngine.InstallationView(i, byEvent)),
             newestOpenInstallationId = open.FirstOrDefault()?.Id,

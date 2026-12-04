@@ -22,9 +22,11 @@ public sealed record CompleteLine(Guid? PartPositionId, string? Mode, Guid? Expe
     string? RemovedItemDescription, string? RemovedItemSerial, string? ItemDescription, string? Manufacturer, string? ModelOrPartNumber, string? SerialNumber,
     decimal? Quantity, string? Uom, string? ReplacedOn, string? Note, string? ConditionRemarks);
 
-public sealed record CompleteJob(string? Version, string? CompletedOn, string? CompletionNote, IReadOnlyList<CompleteLine>? Lines);
+/// <param name="Reason">Repair-U2ac2 A4 (D-534): required when a line is back-dated (Admin / HOD / EQ Section Head only); kept in the installation.backdated audit.</param>
+public sealed record CompleteJob(string? Version, string? CompletedOn, string? CompletionNote, IReadOnlyList<CompleteLine>? Lines, string? Reason = null);
 
-public sealed record JobProgress(string? Version, int? Percent, string? WorkDate, string? Note, IReadOnlyList<CompleteLine>? Lines);
+/// <param name="Reason">Repair-U2ac2 A4 (D-534): as <see cref="CompleteJob.Reason"/> for a 100 % progress with back-dated lines.</param>
+public sealed record JobProgress(string? Version, int? Percent, string? WorkDate, string? Note, IReadOnlyList<CompleteLine>? Lines, string? Reason = null);
 
 public sealed record CorrectionJobFields(string? Title, string? Description, string? Priority, string? PlannedOn, string? ResponsiblePerson, string? CompletionNote,
     string? CompletedOn, string? Kind);

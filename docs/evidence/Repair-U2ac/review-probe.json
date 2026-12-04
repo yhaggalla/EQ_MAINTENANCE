@@ -1,0 +1,389 @@
+{
+  "bypass": {
+    "part": "Trolley sheave 4",
+    "start": {
+      "condition": "replaced",
+      "replacedOn": "2024-03-13",
+      "fittedOn": "2024-03-13",
+      "brand": "ZPMC",
+      "remarks": "Replaced bearings",
+      "itemDescription": null,
+      "nextPredictedReplacement": "2029-03-01",
+      "predictionSource": "workbook",
+      "flag": null,
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "registerAdd": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2024-03-13",
+      "detail": "This date is before the latest recorded date of this part. Enter a reason: the back-dated replacement waits for approval (an Admin, HOD or EQ Section Head records it directly)."
+    },
+    "jobCreate": 201,
+    "progress100": {
+      "status": 409,
+      "code": "out_of_order_installation",
+      "latestRecordedOn": "2024-03-13",
+      "approvalAvailable": true,
+      "title": "This date is before the latest recorded date of this part (2024-03-13). Record t"
+    },
+    "complete": {
+      "status": 409,
+      "code": "out_of_order_installation",
+      "latestRecordedOn": "2024-03-13",
+      "approvalAvailable": true
+    },
+    "completeEqFac": {
+      "status": 409,
+      "code": "out_of_order_installation",
+      "latestRecordedOn": "2024-03-13",
+      "approvalAvailable": true
+    },
+    "amendByEq": {
+      "status": 202,
+      "state": "pending",
+      "approvalId": "01a24157-838c-7925-8e0e-49abe7d2dd70"
+    },
+    "recordAfterPendingAmend": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2024-03-13"
+    },
+    "recordOriginal": {
+      "status": 409,
+      "code": "condition_already_recorded"
+    },
+    "unchanged": [],
+    "amendWithdraw": {
+      "status": 200,
+      "state": "withdrawn"
+    }
+  },
+  "P1": {
+    "part": "Trolley sheave 3",
+    "start": {
+      "condition": "replaced",
+      "replacedOn": "2025-03-19",
+      "fittedOn": "2025-03-19",
+      "brand": "ZPMC",
+      "remarks": "Replaced bearings",
+      "itemDescription": null,
+      "nextPredictedReplacement": "2030-03-07",
+      "predictionSource": "workbook",
+      "flag": null,
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "noReason": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2025-03-19"
+    },
+    "blankReason": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2025-03-19"
+    },
+    "request": {
+      "status": 202,
+      "state": "pending",
+      "approvalId": "01a24157-7e60-7492-ab3c-5d1cb0e9c55d"
+    },
+    "requestReplay": {
+      "status": 202,
+      "state": "pending",
+      "approvalId": "01a24157-7e60-7492-ab3c-5d1cb0e9c55d"
+    },
+    "sameApproval": true,
+    "unchangedWhilePending": [],
+    "second": {
+      "status": 409,
+      "code": "approval_already_pending"
+    },
+    "secondOtherUser": {
+      "status": 409,
+      "code": "approval_already_pending"
+    },
+    "headerReason": {
+      "status": 409,
+      "code": "approval_already_pending"
+    },
+    "ownApprove": {
+      "status": 403,
+      "code": "approval_own_request"
+    },
+    "facApprove": {
+      "status": 403,
+      "code": "approval_forbidden"
+    },
+    "mgmtApprove": {
+      "status": 403,
+      "code": "approval_forbidden"
+    },
+    "eqfacApprove": {
+      "status": 403,
+      "code": "approval_forbidden"
+    },
+    "importWhilePending": "unchanged",
+    "approve": {
+      "status": 200,
+      "state": "approved"
+    },
+    "approveReplaySameKey": {
+      "status": 200,
+      "state": "approved"
+    },
+    "approveAgainNewKey": {
+      "status": 409,
+      "code": "approval_already_decided"
+    },
+    "rejectAfter": {
+      "status": 409,
+      "code": "approval_already_decided"
+    },
+    "afterApprove": {
+      "condition": "replaced",
+      "replacedOn": "2024-02-13",
+      "fittedOn": "2024-02-13",
+      "brand": "U2acBrand",
+      "remarks": "Replaced bearings",
+      "itemDescription": "U2ac item",
+      "nextPredictedReplacement": "2029-01-31",
+      "predictionSource": "life",
+      "flag": null,
+      "lastSource": "registerReplacement",
+      "currentInstallationId": "01a24157-9dcd-7d88-bc97-82a5f5df3be1",
+      "shownInRightCard": true
+    },
+    "updatedBy": {
+      "profileId": "e328c83c-c082-411e-a84e-d549545582f8",
+      "displayName": "eq"
+    },
+    "history": [
+      {
+        "source": "qcWorkbook",
+        "on": "2025-03-19",
+        "reason": "QC03!H7 / Trolley Sheaves!G16",
+        "actor": "Demo records"
+      },
+      {
+        "source": "registerReplacement",
+        "on": "2024-02-13",
+        "reason": "Found in old log book",
+        "actor": "eq"
+      },
+      {
+        "source": "qcWorkbook",
+        "on": "2019-01-04",
+        "reason": "Trolley Sheaves!D16",
+        "actor": "Demo records"
+      },
+      {
+        "source": "qcWorkbook",
+        "on": "2013-02-01",
+        "reason": "docs/DECISIONS.md!D-487",
+        "actor": "Demo records"
+      }
+    ],
+    "historyKeys": [
+      "id",
+      "revision",
+      "source",
+      "before",
+      "after",
+      "reason",
+      "job",
+      "replacementLineId",
+      "installationEventId",
+      "correctionId",
+      "actor",
+      "occurredUtc"
+    ],
+    "installations": [],
+    "earlierAfter": {
+      "status": 409,
+      "code": "out_of_order_installation",
+      "latestRecordedOn": "2024-02-13",
+      "approvalAvailable": false
+    },
+    "betweenByEqNoReason": {
+      "status": 200
+    },
+    "afterBetween": {
+      "condition": "replaced",
+      "replacedOn": "2024-12-09",
+      "fittedOn": "2024-12-09",
+      "brand": "U2acBrand",
+      "remarks": "Replaced bearings",
+      "itemDescription": "U2ac item",
+      "nextPredictedReplacement": "2029-11-27",
+      "predictionSource": "life",
+      "flag": null,
+      "lastSource": "registerReplacement",
+      "currentInstallationId": "01a24157-9f13-7652-bb5c-d897fdda0bab",
+      "shownInRightCard": true
+    },
+    "importAfter": "unchanged",
+    "afterImport": [],
+    "afterVoid1": {
+      "condition": "replaced",
+      "replacedOn": "2024-02-13",
+      "fittedOn": "2024-02-13",
+      "brand": "U2acBrand",
+      "remarks": "Replaced bearings",
+      "itemDescription": "U2ac item",
+      "nextPredictedReplacement": "2029-01-31",
+      "predictionSource": "life",
+      "flag": null,
+      "lastSource": "correction",
+      "currentInstallationId": "01a24157-9dcd-7d88-bc97-82a5f5df3be1",
+      "shownInRightCard": true
+    },
+    "void": 200,
+    "restoreDiff": [],
+    "importAfterVoid": "unchanged",
+    "afterImport3": []
+  },
+  "P2": {
+    "part": "Trolley wheel 01",
+    "start": {
+      "condition": "replaced",
+      "replacedOn": "2023-04-21",
+      "fittedOn": "2023-04-21",
+      "brand": "ZPMC",
+      "remarks": null,
+      "itemDescription": null,
+      "nextPredictedReplacement": "2026-01-16",
+      "predictionSource": "workbook",
+      "flag": "overdue",
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "request": {
+      "status": 202,
+      "state": "pending",
+      "approvalId": "01a24157-aec1-7ba5-a8a8-6edaa9b7535e"
+    },
+    "remarks": 200,
+    "approveStale": {
+      "status": 409,
+      "code": "approval_stale"
+    },
+    "afterStale": {
+      "condition": "replaced",
+      "replacedOn": "2023-04-21",
+      "inst": null,
+      "remarks": "changed after request"
+    },
+    "reject": {
+      "status": 200,
+      "state": "rejected"
+    },
+    "requestAgain": {
+      "status": 202,
+      "state": "pending",
+      "approvalId": "01a24157-af3b-7cc4-a93f-895da5cf9050"
+    },
+    "withdraw": {
+      "status": 200,
+      "state": "withdrawn"
+    },
+    "approveWithdrawn": {
+      "status": 409,
+      "code": "approval_already_decided"
+    }
+  },
+  "P3": {
+    "part": "Trolley sheave 1",
+    "start": {
+      "condition": "original",
+      "replacedOn": null,
+      "fittedOn": "2013-02-01",
+      "brand": "ZPMC",
+      "remarks": "Due floor (user 3 Dec 2026)",
+      "itemDescription": null,
+      "nextPredictedReplacement": "2027-02-01",
+      "predictionSource": "workbook",
+      "flag": "dueSoon",
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    },
+    "adminNoReason": {
+      "status": 422,
+      "code": "approval_reason_required",
+      "latestRecordedOn": "2013-02-01"
+    },
+    "adminDirect": {
+      "status": 200,
+      "state": {
+        "condition": "replaced",
+        "replacedOn": "2013-01-02",
+        "fittedOn": "2013-01-02",
+        "brand": "U2acBrand",
+        "remarks": "Due floor (user 3 Dec 2026)",
+        "itemDescription": "U2ac item",
+        "nextPredictedReplacement": "2017-12-21",
+        "predictionSource": "life",
+        "flag": "overdue",
+        "lastSource": "registerReplacement",
+        "currentInstallationId": "01a24157-af5e-79db-acbd-58cdd7fccd04",
+        "shownInRightCard": true
+      }
+    },
+    "sameDateEq": 200,
+    "adminJobComplete": {
+      "status": 200
+    },
+    "adminJobRow": {
+      "condition": "replaced",
+      "replacedOn": "2023-03-05",
+      "fittedOn": "2023-03-05",
+      "brand": null,
+      "remarks": "Brand inferred from original maker on other cranes (39 of 39)",
+      "itemDescription": "bypass line",
+      "nextPredictedReplacement": "2024-07-22",
+      "predictionSource": "life",
+      "flag": "overdue",
+      "lastSource": "jobCompletion",
+      "currentInstallationId": "01a24157-afa5-7452-a2bf-fb78b360db18",
+      "shownInRightCard": true
+    },
+    "adminJobStart": {
+      "condition": "replaced",
+      "replacedOn": "2023-03-25",
+      "fittedOn": "2023-03-25",
+      "brand": "ZPMC",
+      "remarks": "Brand inferred from original maker on other cranes (39 of 39)",
+      "itemDescription": null,
+      "nextPredictedReplacement": "2024-08-11",
+      "predictionSource": "workbook",
+      "flag": "overdue",
+      "lastSource": "qcWorkbook",
+      "currentInstallationId": null,
+      "shownInRightCard": true
+    }
+  },
+  "inbox": {
+    "count": 1,
+    "pending": [
+      [
+        "status.change",
+        "Set Ready for OPS: ES04",
+        "pending"
+      ]
+    ]
+  },
+  "qc03Counts": {
+    "fleet": 12,
+    "list": 12
+  },
+  "cleanup": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

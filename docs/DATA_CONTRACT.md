@@ -1,5 +1,11 @@
 # Data contract
 
+## Back-dated floor, Commissioned on bound and job-line reason (Repair-U2ac2; D-532..D-536, refines D-528 / D-529)
+
+- **Date floor of a new physical change (D-532).** Hard floor = `SparePartCondition.CorrectedItemOn` of the current installation, else the latest non-voided `InstallationEvent.BusinessDate` (none without events). `latestRecordedOn` = the later of the hard floor and, for a position with `ComponentWorkbookRow`, the workbook item date: the after-snapshot date (`fittedOn`, else `replacedOn`) of the latest `SparePartConditionHistory` row with `Source = registerAmend` and no `InstallationEventId`, else the later of `ComponentWorkbookReplacedOn` and `ComponentWorkbookFittedOn`. Without events it is `CorrectedItemOn` (null installation) or the workbook item date as before (D-515). A date before the hard floor is refused (I2, append-only); a date in `[hard floor, latestRecordedOn)` is back-dated (D-528 approval / direct rule; job lines D-534).
+- **Commissioned on bound (D-533).** A back-dated date before `Equipment.CommissionedOn` is refused for every role (422 `replacement_before_commissioning`); no bound when `CommissionedOn` is null.
+- **Job-line reason (D-534).** A back-dated job completion line is accepted for an Admin, HOD or EQ Section Head with the request's `reason`, written to `AuditEntry.Reason` of `installation.backdated` (no new column; the completion note is unchanged). No migration.
+
 ## Back-dated register replacement through approval (Repair-U2ac; D-528..D-531, revises D-515)
 
 - No schema change and no migration (the existing `ApprovalRequest` row stores the request: `Operation` `sparepart.recordReplacement` or `sparepart.add`, `TargetKey` `position:{id}`, `TargetVersion` = part `RowVersion` : register row `RowVersion` : `latestRecordedOn`, `RequestedJson` the command body with its `reason`).

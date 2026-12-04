@@ -254,10 +254,11 @@ public sealed class WorkbookVoidAndOrderTests
             var same = await w.Api.Ok(w.Api.Post($"{Base(replaced.Equipment, replaced.Row)}/record-replacement", Replacement(replaced.Row, BusinessDate.Text(lastReplacement)!)));
             Assert.Equal(BusinessDate.Text(lastReplacement), same.GetProperty("replacedOn").GetString());
 
-            // An Original part: not before its fitted (commissioning) date; after it, allowed.
+            // An Original part: not before its fitted (commissioning) date; after it, allowed. Repair-U2ac2 (D-533): a back-dated date before
+            // the equipment's Commissioned on (here the Original's fitted date) is refused for every role, before the reason check.
             var fitted = DateOnly.Parse(original.Row.GetProperty("fittedOn").GetString()!);
             await RefusedAsync(w.Api.Post($"{Base(original.Equipment, original.Row)}/record-replacement", Replacement(original.Row, BusinessDate.Text(fitted.AddDays(-1))!)),
-                (HttpStatusCode)422, "approval_reason_required");
+                (HttpStatusCode)422, "replacement_before_commissioning");
             await w.Api.Ok(w.Api.Post($"{Base(original.Equipment, original.Row)}/record-replacement", Replacement(original.Row, BusinessDate.Text(fitted.AddDays(1))!)));
 
             // A genuine back-dated correction goes through the Admin correction path (D-479..D-485): after the current date is corrected

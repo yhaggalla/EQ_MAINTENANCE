@@ -175,6 +175,18 @@ public sealed class ApprovalWork(EqDbContext db, IClock clock)
         return new CommandOutcome(200, after);
     }
 
+    /// <summary>
+    /// Repair-U2ac2 A4 (D-534): whether the profile records changes of the section directly (Admin, HOD, the section's Section Head),
+    /// the same rule as <see cref="GateAsync"/>. Used where no approval request exists (a back-dated job completion line).
+    /// </summary>
+    public async Task<bool> CanDecideAsync(Guid profileId, string section, CancellationToken ct)
+    {
+        var profile = await db.UserProfiles.AsNoTracking().Include(item => item.Roles).SingleOrDefaultAsync(item => item.ProfileId == profileId, ct);
+        if (profile is null || !profile.IsActive) return false;
+        var roles = Roles(profile);
+        return !ManagementOnly(roles) && CanDecide(profile, roles, section);
+    }
+
     private async Task<UserProfile> ProfileAsync(Guid id, CancellationToken ct) =>
         await db.UserProfiles.AsNoTracking().Include(profile => profile.Roles).SingleOrDefaultAsync(profile => profile.ProfileId == id, ct) ?? throw Forbidden();
 

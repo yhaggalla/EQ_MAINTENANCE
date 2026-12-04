@@ -99,21 +99,35 @@ public sealed class InstallationEngine(EqDbContext db)
             throw EqProblemException.Conflict("condition_already_recorded", "A condition is already recorded for this part; record a replacement or edit the current data instead.");
         if (c.Date is { } date && floor.On is { } latestDate && date < latestDate)
         {
-            // Repair-U2ac (D-528): below the D-515 floor of a part without app installation events (workbook date or corrected date) the
-            // caller may accept the date (Admin / approver directly, an approved request, an Admin job completion or correction). Below
-            // an app installation event's date it is always refused (append-only, non-decreasing event dates).
-            if (allowBackdated && floor.Approvable)
+            // Repair-U2ac (D-528) / Repair-U2ac2 (D-532..D-534): below an app installation event's date (or the corrected date of the
+            // current item) a date is always refused (append-only, non-decreasing event dates). Between that hard floor and the later
+            // workbook / corrected date the date is back-dated: refused before the equipment's Commissioned on for every role (D-533),
+            // otherwise accepted only when the caller allows it (an approver directly, an approved request, a leader's job completion or
+            // an Admin correction) and with a reason (D-534).
+            var approvable = floor.Approvable(date);
+            if (approvable && await CommissionedOnAsync(p.EquipmentId, ct) is { } commissioned && date < commissioned)
+                throw BeforeCommissioning(commissioned, prefix + ".replacedOn");
+            if (allowBackdated && approvable)
+            {
+                if (string.IsNullOrWhiteSpace(reason))
+                    throw new EqProblemException(422, "approval_reason_required",
+                        $"This date is before the latest recorded date of this part ({BusinessDate.Text(latestDate)}). Enter a reason for the back-dated replacement.")
+                    {
+                        Extensions = new Dictionary<string, object?> { ["latestRecordedOn"] = BusinessDate.Text(latestDate), ["field"] = "reason", ["dateField"] = prefix + ".replacedOn" },
+                    };
                 AuditLog.Add(db, actor, now, "installation.backdated", nameof(PartPosition), p.Id.ToString(), p.EquipmentId, reason: reason,
                     before: new { latestRecordedOn = BusinessDate.Text(latestDate) }, after: new { replacedOn = BusinessDate.Text(date), kind, field = prefix + ".replacedOn" });
+            }
             else
-                throw new EqProblemException(409, "out_of_order_installation", floor.Approvable
+                throw new EqProblemException(409, "out_of_order_installation", approvable
                     ? $"This date is before the latest recorded date of this part ({BusinessDate.Text(latestDate)}). Record the back-dated replacement in Jobs > Spare parts > Update condition > Record replacement with a reason: it waits for approval (an Admin, HOD or EQ Section Head records it directly)."
                     : "A later replacement is already recorded at this position; an older one cannot be inserted below it (see DATA s5.4).")
                 {
                     Extensions = new Dictionary<string, object?>
                     {
-                        ["laterEvent"] = latest is null ? null : EventBrief(latest), ["latestRecordedOn"] = BusinessDate.Text(latestDate), ["field"] = prefix + ".replacedOn",
-                        ["approvalAvailable"] = floor.Approvable,
+                        ["laterEvent"] = latest is null ? null : EventBrief(latest),
+                        ["latestRecordedOn"] = BusinessDate.Text(approvable ? latestDate : floor.Hard), ["field"] = prefix + ".replacedOn",
+                        ["approvalAvailable"] = approvable,
                     },
                 };
         }
@@ -205,12 +219,18 @@ public sealed class InstallationEngine(EqDbContext db)
     }
 
     /// <summary>
-    /// The latest recorded date a new physical change at the position may not precede (<c>latestRecordedOn</c>): the corrected date of
-    /// the current item, else the latest non-voided event's date, else (Repair-U2ab F2, D-515) for a workbook part without app
-    /// installation events the later of the workbook's last replacement and fitted date. <c>Approvable</c> (Repair-U2ac, D-528): the
-    /// part has no non-voided installation event, so an earlier date may be accepted through an approval or by an Admin.
+    /// The date floor of a new physical change at the position. <c>Hard</c>: the corrected date of the current app item, else the latest
+    /// non-voided installation event's date (null without app events); a date before it is always refused. <c>On</c>
+    /// (<c>latestRecordedOn</c>): the later of <c>Hard</c> and, for a QC / RTG workbook part, the workbook item date (the latest surviving
+    /// Edit current data made without an installation, else the later of the workbook's last replacement and fitted date; Repair-U2ab F2,
+    /// D-515; Repair-U2ac2 A1, D-532), or for a part without app events its corrected date. A date in <c>[Hard, On)</c> is back-dated
+    /// (Repair-U2ac, D-528): accepted through an approval, by an approver directly or by a leader's job completion.
     /// </summary>
-    public sealed record DateFloor(DateOnly? On, bool Approvable, InstallationEvent? Latest);
+    public sealed record DateFloor(DateOnly? On, DateOnly? Hard, InstallationEvent? Latest)
+    {
+        /// <summary>A date below <see cref="On"/> may be accepted as back-dated (it is not below an app event or corrected item date).</summary>
+        public bool Approvable(DateOnly date) => Hard is null || date >= Hard;
+    }
 
     public async Task<DateFloor> FloorAsync(PartPosition p, CancellationToken ct)
     {
@@ -219,9 +239,48 @@ public sealed class InstallationEngine(EqDbContext db)
         var corrected = await db.SparePartConditions.AsNoTracking()
             .Where(r => r.PartPositionId == p.Id && r.CurrentInstallationId == latestInstallation)
             .Select(r => r.CorrectedItemOn).SingleOrDefaultAsync(ct);
-        var workbookOn = latest is null && p.ComponentWorkbookRow is not null ? Later(p.ComponentWorkbookReplacedOn, p.ComponentWorkbookFittedOn) : null;
-        return new DateFloor(corrected ?? latest?.BusinessDate ?? workbookOn, latest is null, latest);
+        if (latest is null)
+        {
+            var workbookOn = p.ComponentWorkbookRow is not null ? Later(p.ComponentWorkbookReplacedOn, p.ComponentWorkbookFittedOn) : null;
+            return new DateFloor(corrected ?? workbookOn, null, null);
+        }
+        var hard = corrected ?? latest.BusinessDate;
+        return new DateFloor(Later(hard, await WorkbookItemOnAsync(p, ct)), hard, latest);
     }
+
+    /// <summary>
+    /// Repair-U2ac2 A1 (D-532): the current-item date the workbook (or an Edit current data made on the workbook part before any app
+    /// installation, D-520) gave a QC / RTG workbook part; null for other parts.
+    /// </summary>
+    private async Task<DateOnly?> WorkbookItemOnAsync(PartPosition p, CancellationToken ct)
+    {
+        if (p.ComponentWorkbookRow is null) return null;
+        var amend = await db.SparePartConditionHistory.AsNoTracking()
+            .Where(h => h.PartPositionId == p.Id && h.Source == "registerAmend" && h.InstallationEventId == null)
+            .OrderByDescending(h => h.Revision).Select(h => h.AfterJson).FirstOrDefaultAsync(ct);
+        if (amend is not null)
+        {
+            using var json = JsonDocument.Parse(amend);
+            var a = json.RootElement;
+            if ((HistoryDate(a, "fittedOn") ?? HistoryDate(a, "replacedOn")) is { } amended) return amended;
+        }
+        return Later(p.ComponentWorkbookReplacedOn, p.ComponentWorkbookFittedOn);
+    }
+
+    private static DateOnly? HistoryDate(JsonElement e, string name) =>
+        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String && DateOnly.TryParseExact(v.GetString(), "yyyy-MM-dd", out var d) ? d : null;
+
+    /// <summary>The equipment's Commissioned on (Repair-U2ac2 A3, D-533).</summary>
+    public async Task<DateOnly?> CommissionedOnAsync(Guid equipmentId, CancellationToken ct) =>
+        await db.Equipment.AsNoTracking().Where(e => e.Id == equipmentId).Select(e => e.CommissionedOn).SingleOrDefaultAsync(ct);
+
+    /// <summary>Repair-U2ac2 A3 (D-533): a back-dated replacement date before the equipment's Commissioned on, refused for every role.</summary>
+    public static EqProblemException BeforeCommissioning(DateOnly commissionedOn, string field) =>
+        new(422, "replacement_before_commissioning", $"The replacement date cannot be before the equipment's Commissioned on ({BusinessDate.Text(commissionedOn)}).")
+        {
+            Errors = new Dictionary<string, string[]> { [field] = [$"Enter a date on or after the Commissioned on date ({BusinessDate.Text(commissionedOn)})."] },
+            Extensions = new Dictionary<string, object?> { ["commissionedOn"] = BusinessDate.Text(commissionedOn), ["field"] = field },
+        };
 
     private static DateOnly? Later(DateOnly? a, DateOnly? b) => a is null ? b : b is null ? a : a > b ? a : b;
 

@@ -2,13 +2,14 @@ import { SearchableSelect } from '../ui/SearchableSelect';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '../api/errors';
 import { newIdempotencyKey } from '../api/dataSource';
 import { isApprovalPending } from '../approvals/approvalData';
 import { ErrorSummary, Field, ProblemText } from '../admin/common';
 import { Dialog, Icon, Notice } from '../ui/u1';
-import { KIND_LABEL, WORK_KEY, useEquipmentList, useWork, useWorkCommand, useWorkRights } from './common';
+import { KIND_LABEL, WORK_KEY, useEquipmentList, useWork, useWorkCommand, useWorkRights, useWorkSession } from './common';
+import { classifyBackdate, isEqLeader } from './backdate';
 import type { JobDetail, JobKind, JobSummary, LineView, PositionState, Selectable, SelectablePosition, TargetLevel } from './types';
 
 export type Target = { level: TargetLevel; main: string; sub: string; part: string };
@@ -201,17 +202,24 @@ function LineEditor({ job, line, index, onChange, onRemove, taken }: { job: JobD
     onChange({ ...line, positionId: id, uom: p?.uom ?? 'ea', quantity: p?.kind === 'quantityLot' ? String(p.nominalQuantity ?? '') : '1', mode: 'full', expected: null });
   };
   const tracked = state.data?.current ?? [];
+  // Repair-U2ac2 (D-532..D-534): a line before the part's latest recorded date is back-dated (a leader with a reason; the form shows
+  // the reason field), before an app event's date or (back-dated) before the Commissioned on it is refused for everyone.
+  const floor = state.data?.dateFloor;
+  const dateKind = line.positionId ? classifyBackdate(line.replacedOn, floor) : 'none';
+  const dateError = dateKind === 'belowEvent' ? `Not before the latest recorded replacement at this position (${floor?.eventFloorOn}).`
+    : dateKind === 'beforeCommissioning' ? `Not before the equipment's Commissioned on date (${floor?.commissionedOn}).` : null;
   return (
     <fieldset className="line-card work-line">
       <legend>Replacement line {index + 1}</legend>
       <div className="grid-2">
         {job.members ? <Field label="Equipment"><SearchableSelect value={line.equipmentId} onChange={(e) => onChange({ ...line, equipmentId: e.target.value, positionId: '' })}><option value="">Choose</option>{job.members.map((m) => <option key={m.id} value={m.id}>{m.code}</option>)}</SearchableSelect></Field> : null}
         <Field label="Main-part position"><SearchableSelect value={line.positionId} onChange={(e) => choose(e.target.value)}><option value="">Choose the specific position</option>{options.filter((o) => o.id === line.positionId || !taken.includes(o.id)).map((o) => <option key={o.id} value={o.id}>{o.path} · {o.displayName}{o.isMajorSparePart ? ' (major spare part)' : ''}</option>)}</SearchableSelect></Field>
-        <Field label="Replaced on"><input type="date" max={rights.today} value={line.replacedOn} onChange={(e) => onChange({ ...line, replacedOn: e.target.value })} /></Field>
+        <Field label="Replaced on" error={dateError}><input type="date" min={floor?.eventFloorOn ?? undefined} max={rights.today} value={line.replacedOn} onChange={(e) => onChange({ ...line, replacedOn: e.target.value })} /></Field>
       </div>
       {line.positionId ? (
         <>
           <p className="small">Currently installed: {tracked.length === 0 ? 'nothing tracked (the removed item can be described or left Unknown)' : tracked.map((t) => `${t.itemDescription}${t.serialNumber ? `, S/N ${t.serialNumber}` : ', serial unknown'} (${t.remainingQuantity} ${t.uom}${t.installedOn ? `, since ${t.installedOn}` : ''})`).join('; ')}{state.data?.latestEventDate ? `. Latest recorded event ${state.data.latestEventDate}.` : ''}</p>
+          {dateKind === 'backdated' ? <p className="small" data-testid="line-backdated">Back-dated: before the latest recorded date of this part ({floor?.latestRecordedOn}).</p> : null}
           <div className="grid-2">
             {position?.kind === 'quantityLot' ? <Field label="Mode"><select value={line.mode} onChange={(e) => onChange({ ...line, mode: e.target.value as 'full' | 'partial', expected: null })}><option value="full">Full (all open lots)</option><option value="partial">Partial (from one lot)</option></select></Field> : null}
             {line.mode === 'partial' ? (
@@ -281,7 +289,10 @@ export function ProgressDialog({ jobId, complete = false, onClose }: { jobId: st
 
 function ProgressForm({ job, complete, onClose }: { job: JobDetail; complete: boolean; onClose: () => void }) {
   const rights = useWorkRights();
+  const session = useWorkSession();
+  const work = useWork();
   const client = useQueryClient();
+  const [reason, setReason] = useState('');
   const [percent, setPercent] = useState(complete ? '100' : String(job.progressPercent ?? 0));
   const [workDate, setWorkDate] = useState(rights.today);
   const [note, setNote] = useState('');
@@ -289,14 +300,22 @@ function ProgressForm({ job, complete, onClose }: { job: JobDetail; complete: bo
   const [lines, setLines] = useState<DraftLine[]>(job.kind === 'replacement' && committed.length === 0 ? [newLine(job, rights.today)] : []);
   const [key] = useState(() => newIdempotencyKey());
   const completing = Number(percent) === 100;
+  // Repair-U2ac2 A4 (D-534): back-dated lines follow the register's direct rule: an Admin, HOD or EQ Section Head completes them with a
+  // required reason (kept in the installation.backdated audit); anyone else records them as a register request for approval.
+  const states = useQueries({ queries: lines.map((l) => ({ queryKey: [...WORK_KEY, 'position', l.positionId], queryFn: ({ signal }: { signal: AbortSignal }) => work!.get<PositionState>(`/equipment/${l.equipmentId}/positions/${l.positionId}/installations`, signal), enabled: !!work && !!l.positionId })) });
+  const kinds = completing && job.kind !== 'repair' ? lines.map((l, i) => (l.positionId ? classifyBackdate(l.replacedOn, states[i]?.data?.dateFloor) : 'none')) : [];
+  const backdated = kinds.includes('backdated');
+  const refused = kinds.some((k) => k === 'belowEvent' || k === 'beforeCommissioning');
+  const leader = isEqLeader(session);
   const progress = useWorkCommand((w, body: object) => w.command('POST', `/jobs/${job.id}/progress`, body), onClose);
   const finish = useWorkCommand((w, body: object) => w.command('POST', `/jobs/${job.id}/complete`, body, key), onClose);
   const submit = () => {
-    if (completing) finish.mutate({ version: job.version, completedOn: workDate, completionNote: note, lines: lines.map((l) => lineBody(l, client.getQueryData<PositionState>([...WORK_KEY, 'position', l.positionId]))) });
+    if (completing) finish.mutate({ version: job.version, completedOn: workDate, completionNote: note, lines: lines.map((l) => lineBody(l, client.getQueryData<PositionState>([...WORK_KEY, 'position', l.positionId]))), ...(backdated && leader ? { reason } : {}) });
     else progress.mutate({ version: job.version, percent: Number(percent), workDate, note });
   };
   const busy = progress.isPending || finish.isPending;
-  const valid = percent !== '' && Number(percent) >= 0 && Number(percent) <= 100 && !!workDate && note.trim().length > 0;
+  const valid = percent !== '' && Number(percent) >= 0 && Number(percent) <= 100 && !!workDate && note.trim().length > 0
+    && !refused && (!backdated || (leader && reason.trim().length > 0));
   return (
     <Dialog title={`${complete ? 'Complete job' : 'Update progress -'} ${job.number}`} onClose={onClose} labelledBy="progress-title" wide={completing && job.kind !== 'repair'}
       foot={<><button type="button" onClick={onClose}>Cancel</button><button type="button" className="primary" disabled={busy || !valid} onClick={submit}>{busy ? 'Working...' : completing ? 'Complete job' : 'Save progress'}</button></>}>
@@ -316,6 +335,10 @@ function ProgressForm({ job, complete, onClose }: { job: JobDetail; complete: bo
             <LineEditor key={l.key} job={job} line={l} index={i} taken={[...lines.filter((_, k) => k !== i).map((x) => x.positionId), ...committed.map((c) => c.position.id)]}
               onChange={(n) => setLines((all) => all.map((x) => (x.key === l.key ? n : x)))} onRemove={() => setLines((all) => all.filter((x) => x.key !== l.key))} />
           ))}
+          {backdated ? <Notice tone="warn"><p data-testid="backdated-lines-note">{leader
+            ? 'A replacement line is dated before the latest recorded date of its part. Enter a reason: you record it directly (self-authorised) and the reason is kept in the audit.'
+            : 'A replacement line is dated before the latest recorded date of its part. Only an Admin, HOD or EQ Section Head completes such a line. Change the date, or record the back-dated replacement in Jobs > Spare parts > Update condition > Record replacement with a reason (it waits for approval).'}</p></Notice> : null}
+          {backdated && leader ? <Field label="Reason for the back-dated line *"><textarea rows={2} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></Field> : null}
         </section>
       )}
       <p className="muted small">Recorded once, even if you click twice or retry.</p>

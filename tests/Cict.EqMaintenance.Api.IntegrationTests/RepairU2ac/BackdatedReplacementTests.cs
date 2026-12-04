@@ -23,7 +23,8 @@ namespace Cict.EqMaintenance.Api.IntegrationTests.RepairU2ac;
 /// for EQ users (reason required, live row unchanged until approved, one pending per part, stale check, no self-approval) and is
 /// recorded directly, self-authorised, by an Admin / HOD / EQ Section Head with a reason. On approval it is applied as if recorded on
 /// that date. Dates on or after the floor stay immediate; dates before an app installation event stay refused for everyone. Job
-/// completion lines below the floor: Admin allowed, others 409 pointing to the register request; Admin corrections allowed.
+/// completion lines below the floor: Admin allowed with a reason (Repair-U2ac2, D-534), others 409 pointing to the register request;
+/// Admin corrections allowed.
 /// </summary>
 public sealed class BackdatedReplacementTests(P07Database db) : IClassFixture<P07Database>
 {
@@ -188,7 +189,11 @@ public sealed class BackdatedReplacementTests(P07Database db) : IClassFixture<P0
             refused.Body.GetProperty("latestRecordedOn").GetString(), refused.Body.GetProperty("approvalAvailable").GetBoolean()));
         Assert.Contains("Record replacement", refused.Body.GetProperty("title").GetString());
         Assert.Equal(0, await context.InstallationEvents.CountAsync(x => x.PartPositionId == h));
-        var completed = await work.CompleteAsync(job, Today, [Line(h, DaysAgo(130))], asUser: admin);
+        // Repair-U2ac2 A4 (D-534): the Admin completion needs a reason (kept in the installation.backdated audit).
+        var noReason = await work.CompleteAsync(job, Today, [Line(h, DaysAgo(130))], asUser: admin);
+        Assert.Equal(((HttpStatusCode)422, "approval_reason_required"), (noReason.Status, HttpApi.Code(noReason.Body)));
+        var completed = await work.Api.Post($"{A}/jobs/{Id(job)}/complete", new { version = Version(job), completedOn = Today, completionNote = "Work completed (synthetic test)",
+            lines = new[] { Line(h, DaysAgo(130)) }, reason = "U2ac: Admin completion with a job card" }, asUser: admin);
         Assert.True(completed.Status == HttpStatusCode.OK, completed.Body.ToString());
         var row = await Current(work.Api, equipment, h);
         Assert.Equal(("replaced", DaysAgo(130)), (row.GetProperty("condition").GetString(), row.GetProperty("replacedOn").GetString()));

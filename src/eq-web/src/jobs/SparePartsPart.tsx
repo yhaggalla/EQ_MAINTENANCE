@@ -8,7 +8,8 @@ import { Field, ProblemText } from '../admin/common';
 import { Dialog, FleetArt, Icon, KpiTiles, Notice, fmtDate, fmtInstant } from '../ui/u1';
 import { WORK_KEY, WorkUnavailable, query, useEquipmentList, useWork, useWorkCommand, useWorkRights, useWorkSession } from './common';
 import { JobsFrame, JobsFilterBar } from './JobsFrame';
-import type { SparePartRegisterPage, SparePartRow, TargetLevel } from './types';
+import type { PositionState, SparePartRegisterPage, SparePartRow, TargetLevel } from './types';
+import { classifyBackdate, isEqLeader } from './backdate';
 import { AddMajorComponent } from './AddMajorComponent';
 import { canRegisterExistingPart, RegisterExistingPart } from './RegisterExistingPart';
 
@@ -293,14 +294,20 @@ export function RowPanel({ row, onClose }: { row: SparePartRow; onClose: () => v
     : validLife && (row.expectedLifeMonths == null || life > row.expectedLifeMonths || dateMovedLater));
   const dateError = schedule.date && schedule.date < current.currentItemOn
     ? 'The next replacement date cannot be before the current fitted or replaced date.' : null;
-  // Repair-U2ab F2 (D-515), revised by Repair-U2ac (D-528): a replacement dated before the latest recorded (or workbook) replacement /
-  // fitted date needs a reason and an approval (an Admin, HOD or EQ Section Head saves it directly). Below an app installation recorded
-  // at this part (it has a current installation) the date stays refused for everyone.
-  const earlier = action === 'replacement' && !!f.replacedOn && !!current.currentItemOn && f.replacedOn < current.currentItemOn;
-  const backdated = earlier && !row.currentInstallationId;
-  const replacedError = earlier && !backdated ? `Not before the latest recorded date (${fmtDate(current.currentItemOn)}).` : null;
+  // Repair-U2ab F2 (D-515), revised by Repair-U2ac (D-528) and Repair-U2ac2 (D-532, D-533): a replacement dated before the part's
+  // latest recorded date (the later of the latest app event and the workbook / corrected date, from the server's dateFloor) needs a
+  // reason and an approval (an Admin, HOD or EQ Section Head saves it directly). Below an app installation event's date, or a
+  // back-dated date before the equipment's Commissioned on, is refused for everyone. Without the floor (still loading) the row's
+  // own dates are used as before.
+  const work = useWork();
+  const positionState = useQuery({ queryKey: [...WORK_KEY, 'position', row.position.id], queryFn: ({ signal }) => work!.get<PositionState>(`/equipment/${row.equipment.id}/positions/${row.position.id}/installations`, signal), enabled: !!work && action === 'replacement' });
+  const floor = positionState.data?.dateFloor ?? { latestRecordedOn: current.currentItemOn || null, eventFloorOn: row.currentInstallationId ? current.currentItemOn || null : null, commissionedOn: row.equipment.commissionedOn };
+  const dateKind = action === 'replacement' ? classifyBackdate(f.replacedOn, floor) : 'none';
+  const backdated = dateKind === 'backdated';
+  const replacedError = dateKind === 'belowEvent' ? `Not before the latest recorded date (${fmtDate(floor.eventFloorOn)}).`
+    : dateKind === 'beforeCommissioning' ? `Not before the equipment's Commissioned on date (${fmtDate(floor.commissionedOn)}).` : null;
   const reasonRequired = extension || action === 'amend' || action === 'void' || backdated;
-  const direct = session.roles.includes('eq-maintenance:admin') || session.engineering?.level === 'hod' || (session.engineering?.section === 'EQ' && session.engineering.level === 'sectionHead');
+  const direct = isEqLeader(session);
   const needsApproval = !direct && (extension || action === 'amend' || backdated);
   const amendment = Object.fromEntries(Object.entries(amend).filter(([key, value]) => value !== current[key as keyof typeof current] && (key !== 'currentItemOn' || value)));
   const base = `/equipment/${row.equipment.id}/positions/${row.position.id}/spare-part`;
@@ -327,9 +334,9 @@ export function RowPanel({ row, onClose }: { row: SparePartRow; onClose: () => v
       <fieldset><legend>Action *</legend><div className="stack">
         {actions.filter((a) => a[2]).map(([v, label]) => <label key={v} className="check"><input type="radio" name="sp-action" checked={action === v} onChange={() => setAction(v)} />{label}</label>)}
       </div></fieldset>
-      {action === 'replacement' ? <Field label="Replaced on" hint={row.currentInstallationId ? 'Business date, not in the future, not before the latest recorded replacement or fitted date.'
-        : 'Business date, not in the future. A date before the latest recorded date needs a reason and approval.'} error={replacedError}><input type="date" min={row.currentInstallationId ? current.currentItemOn || undefined : undefined} max={rights.today} value={f.replacedOn} onChange={(e) => setF({ ...f, replacedOn: e.target.value })} /></Field> : null}
-      {backdated ? <Notice tone="warn"><p data-testid="backdated-note">Earlier than the latest recorded date ({fmtDate(current.currentItemOn)}). {direct
+      {action === 'replacement' ? <Field label="Replaced on" hint={floor.eventFloorOn && floor.eventFloorOn === floor.latestRecordedOn ? 'Business date, not in the future, not before the latest recorded replacement or fitted date.'
+        : 'Business date, not in the future. A date before the latest recorded date needs a reason and approval.'} error={replacedError}><input type="date" min={floor.eventFloorOn || undefined} max={rights.today} value={f.replacedOn} onChange={(e) => setF({ ...f, replacedOn: e.target.value })} /></Field> : null}
+      {backdated ? <Notice tone="warn"><p data-testid="backdated-note">Earlier than the latest recorded date ({fmtDate(floor.latestRecordedOn)}). {direct
         ? 'You save this back-dated replacement directly; the reason is recorded (self-authorised).'
         : 'This back-dated replacement is sent for approval; the register stays unchanged until it is approved.'}</p></Notice> : null}
       {action === 'replacement' && row.position.kind === 'quantityLot' ? <Field label={`Quantity (${row.position.uom})`}><input inputMode="decimal" value={f.quantity} onChange={(e) => setF({ ...f, quantity: e.target.value })} /></Field> : null}
