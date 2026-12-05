@@ -73,7 +73,7 @@ describe('Admin menu (Stage B)', () => {
     mount('/admin/eq/equipment', stub(equipmentRoutes()));
     const n = await nav();
     expect([...n.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['EQ setup', 'FAC setup', 'People & access']);
-    expect(linkTexts(n)).toEqual(['Equipment', 'Component hierarchy', 'Models and specifications', 'Spare parts', 'Mechanism catalogue', 'Manage FAC jobs', 'Lists and settings', 'Advanced import and history', 'Access matrix', 'Audit history']);
+    expect(linkTexts(n)).toEqual(['Equipment', 'Component hierarchy', 'Models and specifications', 'Spare parts', 'Mechanism catalogue', 'Manage FAC jobs', 'Lists and settings', 'Advanced import and history', 'Org chart', 'Access matrix', 'Audit history']);
     for (const gone of ['Main-part positions', 'Model bindings', 'Specifications', 'Models and applicability', 'Master job list', 'Import preview']) expect(within(n).queryByRole('link', { name: gone, hidden: true })).toBeNull();
     expect(current(n)).toEqual(['Equipment']);
   });
@@ -89,7 +89,7 @@ describe('Admin menu (Stage B)', () => {
       '/admin/fac/frequencies': { disciplines: [], types: [], frequencies: [] },
       '/admin/fac/import/batches': { locked: false, items: [] },
       '/admin/access/changes': { items: [] }, '/admin/access': { version: 'v', roles: [], features: [], cells: [] },
-      '/admin/access/hierarchy': { department: 'Engineering', sections: [], profiles: [] },
+      '/admin/access/hierarchy': { department: 'Engineering', sections: ['EQ', 'FAC'], items: [] },
       '/admin/audit': { items: [] },
     });
     const { router } = mount('/admin/eq/equipment', admin);
@@ -98,7 +98,7 @@ describe('Admin menu (Stage B)', () => {
       ['Component hierarchy', '/admin/eq/component-hierarchy', 'Component hierarchy'], ['Models and specifications', '/admin/eq/models', 'Models and specifications'],
       ['Spare parts', '/admin/eq/spare-parts', 'Spare parts and EQ settings'], ['Mechanism catalogue', '/admin/eq/catalogue', 'Mechanism catalogue'],
       ['Manage FAC jobs', '/admin/fac/master-list', 'Manage FAC jobs'], ['Lists and settings', '/admin/fac/settings', 'FAC lists and settings'],
-      ['Advanced import and history', '/admin/fac/import', 'Advanced import and history'], ['Access matrix', '/admin/access', 'Access'], ['Audit history', '/admin/eq/audit', 'Audit history'],
+      ['Advanced import and history', '/admin/fac/import', 'Advanced import and history'], ['Org chart', '/admin/access/org-chart', 'Org chart'], ['Access matrix', '/admin/access', 'Access'], ['Audit history', '/admin/eq/audit', 'Audit history'],
     ];
     for (const [label, path, heading] of cases) {
       fireEvent.click(within(n).getByRole('link', { name: label, hidden: true }));
@@ -321,7 +321,7 @@ describe('Audit history', () => {
 // ------------------------------------------------------------------ access matrix change history
 describe('Access matrix change history', () => {
   const matrix = { version: 'v', roles: [], features: [], cells: [] };
-  const hierarchy = { department: 'Engineering', sections: [], profiles: [] };
+  const hierarchy = { department: 'Engineering', sections: ['EQ', 'FAC'], items: [] };
 
   it('shows a real error with Try again when the read fails, not "No changes recorded"', async () => {
     let fail = true;
@@ -390,14 +390,14 @@ describe('Redirects and old addresses keep working', () => {
   }
 
   const direct: Array<[string, string]> = [
-    ['/admin/access', 'Access'], ['/admin/eq/equipment', 'Equipment register'], ['/admin/eq/positions?equipment=e1', 'Main-part positions'],
+    ['/admin/access', 'Access'], ['/admin/access/org-chart', 'Org chart'], ['/admin/eq/equipment', 'Equipment register'], ['/admin/eq/positions?equipment=e1', 'Main-part positions'],
     ['/admin/eq/scene-bindings?equipment=e1', 'Model bindings'], ['/admin/eq/models', 'Models and specifications'], ['/admin/eq/models/m-qc', 'CICT-J526A-STS'],
     ['/admin/eq/catalogue', 'Mechanism catalogue'], ['/admin/eq/spare-parts', 'Spare parts and EQ settings'], ['/admin/eq/audit?action=access', 'Audit history'],
     ['/admin/fac/master-list', 'Manage FAC jobs'], ['/admin/fac/import', 'Advanced import and history'], ['/admin/fac/settings', 'FAC lists and settings'],
   ];
   for (const [path, heading] of direct) {
     it(`${path} still opens`, async () => {
-      const { router } = mount(path, stub({ ...base(), '/admin/audit': { items: [], nextCursor: null }, '/admin/access/changes': { items: [] }, '/admin/access/hierarchy': { department: 'Engineering', sections: [], profiles: [] }, '/admin/access': { version: 'v', roles: [], features: [], cells: [] }, '/admin/settings/eq': { version: 'v', sparePartDueSoonDays: 30, fleetRefreshSeconds: 60, stored: true } }));
+      const { router } = mount(path, stub({ ...base(), '/admin/audit': { items: [], nextCursor: null }, '/admin/access/changes': { items: [] }, '/admin/access/hierarchy': { department: 'Engineering', sections: ['EQ', 'FAC'], items: [] }, '/admin/access': { version: 'v', roles: [], features: [], cells: [] }, '/admin/settings/eq': { version: 'v', sparePartDueSoonDays: 30, fleetRefreshSeconds: 60, stored: true } }));
       await screen.findByRole('heading', { level: 1, name: new RegExp(heading.replace(/[()]/g, '\\$&')) });
       expect(router.state.location.pathname + router.state.location.search).toBe(path);
     });

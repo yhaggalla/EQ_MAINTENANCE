@@ -8,6 +8,7 @@ import { NotFoundState } from './states';
 import { EquipmentDetailPage, EquipmentEditorPage, EquipmentListPage } from '../admin/EquipmentPages';
 import { ComponentHierarchyPage } from '../admin/ComponentHierarchyPage';
 import { ModelDetailPage, ModelsPage } from '../admin/ModelPages';
+import { OrgChartPage } from '../admin/OrgChartPage';
 import { AccessPage, AdminLayout, AuditPage, CataloguePage, SparePartsPage, SpecificationsRedirect } from '../admin/OtherPages';
 import { DocumentPage } from '../files/FileViews';
 import { JobDetailPage } from '../jobs/JobDetailPage';
@@ -115,6 +116,7 @@ export function buildRoutes(banner?: ReactNode): RouteObject[] {
           children: [
             { index: true, element: <Navigate to="/admin/eq/equipment" replace /> },
             { path: 'access', element: <AccessPage /> },
+            { path: 'access/org-chart', element: <OrgChartPage /> },
             { path: 'eq', element: <Navigate to="/admin/eq/equipment" replace /> },
             { path: 'eq/equipment', element: <EquipmentListPage /> },
             { path: 'eq/equipment/:equipmentId', element: <EquipmentDetailPage /> },

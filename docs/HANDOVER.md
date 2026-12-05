@@ -1,12 +1,22 @@
 # Handover
 
+## Admin rearrangement Stage C (Org chart; U2-C71) · 5 December 2026
+
+**Runtime:** client "Claude Code subagent eq-build-sonnet-high", model claude-sonnet-5-5, effort high "(per agent definition)".
+
+**Outcome:** Complete locally, not committed (the orchestrator checks and commits). Lane B, web-only. Run prompt [docs/runs/Admin-rearrange-StageC.md](runs/Admin-rearrange-StageC.md); report [evidence/Admin-rearrange/stage-C/STAGE_C_REPORT.md](evidence/Admin-rearrange/stage-C/STAGE_C_REPORT.md). Decisions D-559..D-563.
+
+**Admin description (corrected):** Admin > People & access now holds **Org chart** (`/admin/access/org-chart`), **Access matrix** (`/admin/access`) and **Audit history**. The Engineering hierarchy (HOD, EQ and FAC Section Heads, users of each section, Vacant positions, Not assigned and Inactive groups) is viewed and edited only in Org chart, Admin only (server policy `admin.access` on `GET` and `PUT /admin/access/hierarchy`); the Access matrix page shows one line linking to it. Files: `src/eq-web/src/admin/OrgChartPage.tsx` (new, replaces `approvals/HierarchyPanel.tsx`), `admin/OtherPages.tsx`, `app/routes.tsx`, `styles/u1/v2.css`, `styles/app.css`.
+
+**Open:** `tools/repair-u2f/verify-approvals.mjs` and `tools/repair-u2g/review-probes.mjs` still look for the hierarchy panel on `/admin/access` (historical tools, not rerun); they need `/admin/access/org-chart` if reused. A person with a leadership level but no section cannot be created by the app; if one exists in stored data the chart lists them under Not assigned. Inactive profiles are shown in their own group (builder choice, D-560). The HOD's stored section is not shown in the chart (the assignment form still requires a section). U2 NOT APPROVED.
+
 ## Admin rearrangement Stage B (menu, Models and specifications, Audit history; U2-C70) · 5 December 2026
 
 **Runtime:** client "Claude Code subagent eq-build-sonnet-high", model claude-sonnet-5-5, effort high "(per agent definition)".
 
 **Outcome:** Complete locally, not committed (the orchestrator checks and commits). Lane B, web-only. Run prompt [docs/runs/Admin-rearrange-StageB.md](runs/Admin-rearrange-StageB.md); report [evidence/Admin-rearrange/stage-B/STAGE_B_REPORT.md](evidence/Admin-rearrange/stage-B/STAGE_B_REPORT.md). Decisions D-555..D-558.
 
-**Open:** Stage C (Org chart and its menu entry; the Engineering hierarchy panel stays on the Access matrix page until the user decides). `tools/repair-u2c/probe-parity.mjs:98` compares Admin menu labels with the U1 prototype and will report a difference by design. Known test gaps not closed here: QC/RTG import confirmation guards, and settings changing Fleet or Dashboard output. U2 NOT APPROVED.
+**Open:** Stage C (Org chart) was done afterwards, see the next section; the Engineering hierarchy panel moved from the Access matrix page to Org chart. `tools/repair-u2c/probe-parity.mjs:98` compares Admin menu labels with the U1 prototype and will report a difference by design. Known test gaps not closed here: QC/RTG import confirmation guards, and settings changing Fleet or Dashboard output. U2 NOT APPROVED.
 
 ## Repair-U2ae2 (focused review fixes L1-L4 of Repair-U2ae: rail head, rope runs, tests, records; U2-C64, U2-C65) · 5 December 2026
 

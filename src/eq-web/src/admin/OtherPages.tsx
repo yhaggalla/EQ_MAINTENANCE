@@ -1,7 +1,6 @@
 import { SearchableSelect } from '../ui/SearchableSelect';
 import { useId, useState, type FormEvent } from 'react';
 import { Link, Navigate, Outlet, useLocation, useOutletContext, useSearchParams } from 'react-router';
-import { HierarchyPanel } from '../approvals/HierarchyPanel';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
 import { AdminUnavailable, Field, Pill, ProblemText, ReasonAction, colombo, useAdmin, useCommand } from './common';
@@ -9,7 +8,7 @@ import { Icon } from '../ui/u1';
 import type { AccessChange, AccessMatrix, AuditItem, Catalogue, EqSettings, MainDefinition, SparePartType, SubDefinition } from './types';
 
 /** One Admin menu entry. `also` lists other path prefixes (pages opened from this entry) that keep it highlighted. */
-interface NavItem { to: string; label: string; icon: string; also?: string[] }
+interface NavItem { to: string; label: string; icon: string; also?: string[]; /** Paths under `to` that belong to another entry. */ except?: string[] }
 interface NavGroup { label: string; items: NavItem[]; advanced?: NavItem[] }
 
 /**
@@ -30,13 +29,15 @@ export const ADMIN_NAV: NavGroup[] = [
     { to: '/admin/fac/import', label: 'Advanced import and history', icon: 'download' },
   ] },
   { label: 'People & access', items: [
-    { to: '/admin/access', label: 'Access matrix', icon: 'lock' },
+    { to: '/admin/access/org-chart', label: 'Org chart', icon: 'tree' },
+    { to: '/admin/access', label: 'Access matrix', icon: 'lock', except: ['/admin/access/org-chart'] },
     { to: '/admin/eq/audit', label: 'Audit history', icon: 'history' },
   ] },
 ];
 
 const ADVANCED_KEY = 'eq-admin-advanced-open';
-const isOn = (pathname: string, item: NavItem) => [item.to, ...(item.also ?? [])].some((p) => pathname === p || pathname.startsWith(`${p}/`));
+const under = (pathname: string, p: string) => pathname === p || pathname.startsWith(`${p}/`);
+const isOn = (pathname: string, item: NavItem) => !(item.except ?? []).some((p) => under(pathname, p)) && [item.to, ...(item.also ?? [])].some((p) => under(pathname, p));
 function readAdvancedOpen(): boolean {
   try { return window.localStorage.getItem(ADVANCED_KEY) === '1'; } catch { return false; }
 }
@@ -292,7 +293,7 @@ export function AccessPage() {
   return (
     <section className="admin-page admin-access-page" aria-labelledby="acc-title">
       <h1 id="acc-title">Access</h1>
-      <HierarchyPanel />
+      <p className="muted">The Engineering hierarchy (HOD, Section Heads and users of each section) is edited in the <Link to="/admin/access/org-chart">Org chart</Link>.</p>
       <p className="muted">The Portal role sets the ceiling. Only the switchable cells can change; Admin rights are fixed and no role can gain a right above its ceiling. Changes apply on the server within 15 seconds and in open browsers within 60 seconds. Matrix version {m.version}.</p>
       <form onSubmit={(e) => { e.preventDefault(); save.mutate({ version: m.version, changes: pending.map(([k, v]) => { const [roleCode, featureKey] = k.split('|'); return { roleCode, featureKey, isOn: v }; }), reason: reason || null }); }}>
         <table className="admin-table access-matrix" data-testid="access-matrix">

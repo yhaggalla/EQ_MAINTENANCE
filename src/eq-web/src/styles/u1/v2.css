@@ -25,6 +25,31 @@
 .model-switch-item:hover { background: var(--blue-50); }
 .model-switch-item[aria-current="true"] { background: var(--navy-800); border-color: var(--navy-800); color: #fff; }
 .admin-equipment-register td .row { flex-wrap: wrap; gap: .3rem; }
+/* Org chart (Admin rearrangement Stage C, D-559): nested lists drawn as a tree with plain borders; no chart library. */
+.org-chart-page { min-width: 0; }
+.org-tree, .org-tree ul { list-style: none; margin: 0; padding: 0; }
+.org-tree ul { margin-left: .9rem; padding-left: .9rem; border-left: 2px solid var(--border); }
+.org-tree li { margin: .55rem 0; position: relative; min-width: 0; }
+.org-tree ul > li::before { content: ""; position: absolute; left: -.9rem; top: 1.25rem; width: .8rem; border-top: 2px solid var(--border); }
+.org-box { display: grid; gap: .25rem; padding: .6rem .8rem; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); min-width: 0; max-width: 34rem; overflow-wrap: anywhere; }
+.org-dept { background: var(--navy-900); border-color: var(--navy-900); color: #fff; max-width: 20rem; }
+.org-dept .org-role { color: #cfe0ec; }
+.org-vacant { border-style: dashed; background: var(--surface-subtle); }
+.org-vacant-text { color: var(--ink-muted); font-style: italic; }
+.org-role { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-muted); font-weight: 700; }
+.org-person { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-width: 0; }
+.org-person-text { min-width: 0; overflow-wrap: anywhere; }
+.org-users { margin: .45rem 0 0 .2rem; max-width: 34rem; }
+.org-users-title { margin: 0 0 .15rem; font-size: .8rem; font-weight: 700; color: var(--ink-muted); }
+.org-users ul, .org-extra ul { list-style: none; margin: 0; padding: 0; }
+.org-users li, .org-extra li { margin: 0; padding: .45rem .1rem; border-top: 1px solid var(--border); }
+.org-extra { max-width: 34rem; display: grid; gap: .3rem; min-width: 0; }
+.org-extra h2 { margin-top: .3rem; }
+.org-saved:empty { display: none; }
+@media (max-width: 560px) {
+  .org-tree ul { margin-left: .35rem; padding-left: .55rem; }
+  .org-tree ul > li::before { left: -.55rem; width: .5rem; }
+}
 .subnav-h { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-muted); padding: .5rem .7rem .15rem; }
 .noaccess { padding: 3rem 1rem; }
 .noaccess .strong { font-weight: 800; color: var(--navy-900); font-size: 1.1rem; }

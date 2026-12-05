@@ -35,9 +35,6 @@
 .approval-values dt { font-weight: 600; text-transform: capitalize; }
 .approval-values dd { margin-bottom: .5rem; }
 .approval-actions { flex-wrap: wrap; }
-.hierarchy-people { list-style: none; padding: 0; margin: .6rem 0 0; max-height: 24rem; overflow: auto; }
-.hierarchy-people li { border-top: 1px solid var(--border); padding: .6rem .25rem; gap: .5rem; }
-.hierarchy-people li div { overflow-wrap: anywhere; }
 .admin-access-page { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 560px) { .approval-values { grid-template-columns: 1fr; } }
 
