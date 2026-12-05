@@ -1,0 +1,25 @@
+Repair-U2af checks (6 December 2026, Claude subagent eq-build-sonnet-high, task LocalDB EqU2af1 / EqU2af2, isolated outputs tmp/u2af/)
+
+== python -I tools/repair-u2af/verify_06_12_lists.py
+QC: 4118 filled rows (All + per-crane sheets), 5430 untouched rows, 4774 list rows, all dated
+RTG: 4512 filled rows (All + per-crane sheets), 10576 untouched rows, 7544 list rows, all dated
+PASS 0
+exit=0
+
+== make_06_12_lists.py, run three times: identical SHA-256
+QC  8b4125fb26a2f0feef558b2d05aaaac8e48490038221373a3cde42e1fcc65bd8 (2.6 MB)
+RTG 4e2542999dd11f300091853a1056fb4d344b682991d3bbb4d9d63c6b2a5dee16 (4.3 MB)
+03_12 files unchanged: QC c6c94b73eb14754b2f1fede83cec95427a8dbd5756bf9296c26c5750a2729815, RTG 64a747f364835397f82e6652d38f16480992a8ddebc1c698b5d1af0ac959f88b
+
+== dotnet test ... --filter-class *PlaceholderDueDateListTests: total 4, failed 0, succeeded 4, skipped 0
+
+== dotnet test Cict.EqMaintenance.sln, EQ_REQUIRE_SQL=1, run 1 (machine shared with other sessions)
+total 488, failed 1 (StartupValidationTests.Missing_connection_string_stops_the_host: "Cannot access a disposed object"), succeeded 486, skipped 1, duration 23m 16s
+  that test alone (3 runs) and its class (12 tests): passed
+
+== dotnet test Cict.EqMaintenance.sln, EQ_REQUIRE_SQL=1, run 2
+total 488, failed 0, succeeded 487, skipped 1 (EQ_P05_LIVE_TOKENS opt-in), duration 10m 48s
+exit=0
+
+== web (src/eq-web)
+typecheck exit 0; eslint exit 0; vitest 28 files / 368 tests passed; vite build to tmp/u2af/web ok

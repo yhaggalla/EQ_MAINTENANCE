@@ -1,0 +1,202 @@
+{
+  "before": {
+    "QC01": {
+      "rows": 341,
+      "truncated": false,
+      "tiles": {
+        "total": 341,
+        "overdue": 7,
+        "dueSoon": 92,
+        "notRecorded": 0,
+        "ok": 242
+      },
+      "overdue": 7,
+      "dueSoon": 92,
+      "ok": 95,
+      "noDueDate": 147,
+      "notRecorded": 0,
+      "shownInRightCard": 341,
+      "predictionSource": {
+        "workbook": 193,
+        "none": 147,
+        "life": 1
+      },
+      "placeholderRemark": 0,
+      "withLife": 194,
+      "noDueDateReasons": {
+        "expectedLifeNotSet": 147
+      },
+      "sample": null
+    },
+    "RTG01": {
+      "rows": 164,
+      "truncated": false,
+      "tiles": {
+        "total": 164,
+        "overdue": 1,
+        "dueSoon": 0,
+        "notRecorded": 0,
+        "ok": 163
+      },
+      "overdue": 1,
+      "dueSoon": 0,
+      "ok": 115,
+      "noDueDate": 48,
+      "notRecorded": 0,
+      "shownInRightCard": 164,
+      "predictionSource": {
+        "workbook": 116,
+        "none": 48
+      },
+      "placeholderRemark": 0,
+      "withLife": 116,
+      "noDueDateReasons": {
+        "expectedLifeNotSet": 48
+      },
+      "sample": null
+    }
+  },
+  "newHost": "Cict.EqMaintenance.Api.dll",
+  "refresh": {
+    "qc": {
+      "sha256": "8b4125fb26a2f0feef558b2d05aaaac8e48490038221373a3cde42e1fcc65bd8",
+      "fileName": null,
+      "preview": {
+        "outcome": "preview",
+        "newHistoryEvents": 0,
+        "refreshed": 2059,
+        "held": 0,
+        "created": 0
+      },
+      "confirm": {
+        "outcome": "imported",
+        "newHistoryEvents": 0,
+        "refreshed": 2059,
+        "held": 0,
+        "created": 0
+      },
+      "previewAfter": {
+        "outcome": "preview",
+        "newHistoryEvents": 0,
+        "refreshed": 0,
+        "held": 0,
+        "created": 0
+      },
+      "repeatConfirm": {
+        "outcome": "unchanged",
+        "newHistoryEvents": 0,
+        "refreshed": 0,
+        "held": 0,
+        "created": 0
+      }
+    },
+    "rtg": {
+      "sha256": "4e2542999dd11f300091853a1056fb4d344b682991d3bbb4d9d63c6b2a5dee16",
+      "fileName": null,
+      "preview": {
+        "outcome": "preview",
+        "newHistoryEvents": 0,
+        "refreshed": 2256,
+        "held": 0,
+        "created": 0
+      },
+      "confirm": {
+        "outcome": "imported",
+        "newHistoryEvents": 0,
+        "refreshed": 2256,
+        "held": 0,
+        "created": 0
+      },
+      "previewAfter": {
+        "outcome": "preview",
+        "newHistoryEvents": 0,
+        "refreshed": 0,
+        "held": 0,
+        "created": 0
+      },
+      "repeatConfirm": {
+        "outcome": "unchanged",
+        "newHistoryEvents": 0,
+        "refreshed": 0,
+        "held": 0,
+        "created": 0
+      }
+    }
+  },
+  "after": {
+    "QC01": {
+      "rows": 341,
+      "truncated": false,
+      "tiles": {
+        "total": 341,
+        "overdue": 7,
+        "dueSoon": 92,
+        "notRecorded": 0,
+        "ok": 242
+      },
+      "overdue": 7,
+      "dueSoon": 92,
+      "ok": 242,
+      "noDueDate": 0,
+      "notRecorded": 0,
+      "shownInRightCard": 341,
+      "predictionSource": {
+        "workbook": 339,
+        "life": 2
+      },
+      "placeholderRemark": 146,
+      "withLife": 341,
+      "noDueDateReasons": {},
+      "sample": {
+        "part": "QC01 Trolley > Trolley > Hoist sheave > Sheave bearing",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "next": "2027-06-16",
+        "source": "workbook",
+        "lifeMonths": 172,
+        "remarks": "Need to update previous records",
+        "flag": null,
+        "shownInRightCard": true
+      }
+    },
+    "RTG01": {
+      "rows": 164,
+      "truncated": false,
+      "tiles": {
+        "total": 164,
+        "overdue": 1,
+        "dueSoon": 0,
+        "notRecorded": 0,
+        "ok": 163
+      },
+      "overdue": 1,
+      "dueSoon": 0,
+      "ok": 163,
+      "noDueDate": 0,
+      "notRecorded": 0,
+      "shownInRightCard": 164,
+      "predictionSource": {
+        "workbook": 164
+      },
+      "placeholderRemark": 48,
+      "withLife": 164,
+      "noDueDateReasons": {},
+      "sample": {
+        "part": "RTG01 Gantry > Gantry Travelling (8 wheels / 4 bogies) > Tyre & rim > Gantry tyre 03",
+        "condition": "replaced",
+        "fittedOn": "2022-09-18",
+        "next": "2027-04-20",
+        "source": "workbook",
+        "lifeMonths": 55,
+        "remarks": "Need to update previous records",
+        "flag": null,
+        "shownInRightCard": true
+      }
+    }
+  },
+  "screenshot": {
+    "route": "/eq/jobs/spare-parts?equipment=01a247e3-a893-7b59-a93d-d9e9ba3f8057&q=Sheave%20bearing",
+    "part": "QC01 Trolley > Trolley > Hoist sheave > Sheave bearing"
+  },
+  "ok": true
+}

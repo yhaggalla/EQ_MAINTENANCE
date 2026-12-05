@@ -44,7 +44,7 @@ const clean = value => value == null ? null : String(value).trim() || null;
 const name = value => clean(value)?.replace(/\s+/g, ' ');
 const key = values => JSON.stringify(values.map(name));
 // Repair-U2y step 2 (U2-C58, D-504): the 3 December 2026 list (an Original event with the fitted date on every part).
-const sourceFile = path.join(root, 'assets/reference/rtg-selected-part-list-final-20261203.xlsx');
+const sourceFile = path.join(root, 'assets/reference/rtg-selected-part-list-final-20261206.xlsx');
 const source = JSON.parse(execFileSync('python', ['-c', readWorkbook, sourceFile], { encoding: 'utf8', maxBuffer: 12 * 1024 * 1024 }));
 const expectedHistory = Map.groupBy(source.history, row => key(row.slice(0, 5)));
 assert.equal(source.parts.length, 7544);

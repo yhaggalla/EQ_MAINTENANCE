@@ -1,5 +1,17 @@
 # Handover
 
+## Repair-U2af (placeholder due dates and frequencies in the QC and RTG lists; U2-C76) · 6 December 2026
+
+**Runtime:** client "Claude Code subagent eq-build-sonnet-high", model claude-sonnet-5-5, effort high "(per agent definition)".
+
+**Outcome:** Complete locally; checked and committed on main by the orchestrator (own re-count of both lists, RepairU2af tests 4/4, web 368/368), not pushed. Lane B. Run prompt [docs/runs/Repair-U2af-placeholder-due-dates.md](runs/Repair-U2af-placeholder-due-dates.md); evidence `docs/evidence/Repair-U2af/` (probe.json, checks.txt, spare-parts-filled-row-1440.png; REPORT.md saved by the orchestrator from the builder's report text, with its own check section). Decisions D-568..D-571. U2 NOT APPROVED.
+
+**List references (updated):** the app embeds `assets/reference/qc-selected-part-list-history-20261206.xlsx` (SHA-256 `8b4125fb...bd8`) and `assets/reference/rtg-selected-part-list-final-20261206.xlsx` (`4e254299...16`), copies of `outputs/QC Selected Part List - All QCs 06_12_2026 - placeholder due dates.xlsx` and `outputs/RTG Selected Part List - All RTGs 06_12_2026 - placeholder due dates.xlsx`. They are the 03_12 lists plus placeholder due dates: QC 2,059 and RTG 2,256 rows that had no Next Due Replacement got a random date from 1 Apr to 30 Jun 2027, an Average Lifetime from their start date to that date, and the remark `Need to update previous records`. The placeholders are not engineering data; find them by the remark text, the QC "How derived" text and the "Changes 06_12" sheet. Regenerate with `python -I tools/repair-u2af/make_06_12_lists.py`, check with `verify_06_12_lists.py`. The 03_12 files remain in `assets/reference/` (unembedded) and `outputs/`; older entries below that name the 03_12 files describe the earlier state.
+
+**For the user's preview:** rebuild and restart the host (no migration), then as Admin: Component hierarchy > Preview QC workbook > Confirm (2,059 rows refreshed), then the RTG workbook (2,256). Parts the app already changed keep their own values.
+
+**Open:** QC13 / QC14 "Anti-creeper hydraulic unit" (4 rows) have no start date, so their lifetime is empty; with QC07 "Catenary sheave 07" (kept lifetime 168) these 5 parts have no History event and show Not recorded in the app, so their placeholder date applies only once a condition is recorded. The reconcile and coverage tools (`tools/p11/*-register-reconcile.mjs`, `tools/repair-u2z/workbook-coverage.mjs`) were repointed but not run. The real previous records still have to be entered; when they are, they win over the placeholders. The Repair-U2ag session's code comments cite D-566 / D-567, which U2-C74 / U2-C75 already use.
+
 ## Repair-U2ag (Due filter on FAC Jobs and EQ Jobs > Spare parts condition; U2-C77) · 6 December 2026
 
 **Runtime:** client "Claude Code subagent eq-build-sonnet-high", model claude-sonnet-5-5, effort high "(per agent definition)".

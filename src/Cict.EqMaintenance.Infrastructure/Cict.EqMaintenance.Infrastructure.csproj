@@ -17,7 +17,7 @@
     <!-- Repair-U2ae (U2-C64, D-544): QC workbook-list rows shown on an existing scene part (scene version 4 and later). -->
     <EmbeddedResource Include="..\..\assets\reference\qc-model-part-aliases.json" LogicalName="Cict.EqMaintenance.QcModelPartAliases.json" />
     <!-- Repair-U2y step 2 (U2-C58, D-504): the 3 December 2026 QC / RTG lists (byte-identical copies of the reviewed outputs). -->
-    <EmbeddedResource Include="..\..\assets\reference\qc-selected-part-list-history-20261203.xlsx" LogicalName="Cict.EqMaintenance.QcPartRegister.xlsx" />
-    <EmbeddedResource Include="..\..\assets\reference\rtg-selected-part-list-final-20261203.xlsx" LogicalName="Cict.EqMaintenance.RtgPartRegister.xlsx" />
+    <EmbeddedResource Include="..\..\assets\reference\qc-selected-part-list-history-20261206.xlsx" LogicalName="Cict.EqMaintenance.QcPartRegister.xlsx" />
+    <EmbeddedResource Include="..\..\assets\reference\rtg-selected-part-list-final-20261206.xlsx" LogicalName="Cict.EqMaintenance.RtgPartRegister.xlsx" />
   </ItemGroup>
 </Project>
