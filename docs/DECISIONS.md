@@ -2046,3 +2046,9 @@ Lane B (D-418), builder subagent eq-build-sonnet-high ([Stage C run prompt](runs
 | ID | Change | Why / files |
 |---|---|---|
 | D-564 | **U2-C72:** where a spare-part record has no item description, the **Item** cell shows the part name (for example "Short rail - right side") instead of a dash or "Not recorded". This applies to the part history table (EQ Jobs > Spare parts condition and the equipment history drawer) and to the Item line of the Fleet right card. A description typed for a replacement is still shown as entered. Display only: the stored `itemDescription`, the API, the imports and the history are unchanged. | User instruction ("item should be filled with part name"). `jobs/SparePartsPart.tsx`, `fleet/CurrentPanel.tsx`, `qc/qc.test.tsx` (two queries narrowed to the part name line, because the name now appears twice in the card). Web tests 359/359, typecheck pass. No screenshot taken. |
+
+## U2-C73 (6 December 2026, Lane A): the local Portal launcher no longer stops silently
+
+| ID | Change | Why / files |
+|---|---|---|
+| D-565 | **U2-C73:** on the user's explicit instruction ("Yes, change it"), one line was added to the Portal repository's local preview script: the `portal-web` service is started with `CI = 'true'`. The launcher (Vite 8.1.5 dev server on 5174) stopped twice on 5 and 6 December while all other services kept running, with an empty error log. Vite quits its dev server when standard input ends unless `CI` is `true`, and the script starts it hidden with no input stream of its own. The cause is probable, not proven. Local preview tooling only: no Portal application source, EQ source, deployment or IIS change. This is a one-off exception to the Portal read-only rule; the rule stays. | User instruction. `F:\CODEX\CICT-ENG_MAIN_PAGE\scripts\portal-local.ps1` (left uncommitted in the Portal repository). Script parse check only; the effect shows on the next launcher start. |
