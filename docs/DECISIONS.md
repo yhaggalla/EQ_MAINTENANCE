@@ -2040,3 +2040,9 @@ After the Stage A audit ([report](evidence/Admin-rearrange/stage-A/STAGE_A_REPOR
 | D-563 | **U2-C71:** the page has a named loading state ("Loading the org chart"), an empty state (no profiles), an error state with Try again (as for Audit history), and a refresh-failed notice with Try again that keeps the chart shown. Keyboard and screen reader use: nested lists with a named list per section, native buttons ("Edit hierarchy for <name>") and the existing modal dialog; at 390 px nothing overflows the page. | User decision. `admin/OrgChartPage.tsx`, `admin/orgChart.test.tsx`. |
 
 Lane B (D-418), builder subagent eq-build-sonnet-high ([Stage C run prompt](runs/Admin-rearrange-StageC.md), [report](evidence/Admin-rearrange/stage-C/STAGE_C_REPORT.md)). Web-only; nothing in the API, schema, auth, approval or Access matrix logic changed. Not committed by the builder. **U2 NOT APPROVED.**
+
+## U2-C72 (6 December 2026, Lane A): Item shows the part name when no description is recorded
+
+| ID | Change | Why / files |
+|---|---|---|
+| D-564 | **U2-C72:** where a spare-part record has no item description, the **Item** cell shows the part name (for example "Short rail - right side") instead of a dash or "Not recorded". This applies to the part history table (EQ Jobs > Spare parts condition and the equipment history drawer) and to the Item line of the Fleet right card. A description typed for a replacement is still shown as entered. Display only: the stored `itemDescription`, the API, the imports and the history are unchanged. | User instruction ("item should be filled with part name"). `jobs/SparePartsPart.tsx`, `fleet/CurrentPanel.tsx`, `qc/qc.test.tsx` (two queries narrowed to the part name line, because the name now appears twice in the card). Web tests 359/359, typecheck pass. No screenshot taken. |

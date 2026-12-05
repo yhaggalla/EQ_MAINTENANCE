@@ -251,7 +251,7 @@ export function SpareHistory({ row, onEmpty }: { row: SparePartRow; onEmpty?: ()
               item?.effectiveLifeMonths != null ? `Expected life: ${item.effectiveLifeMonths} months` : null] : [];
             const reason = [h.reason, h.job?.number, ...schedule, item?.remarks ? `Remarks: ${item.remarks}` : null].filter(Boolean).join(' · ');
             return <tr key={h.id}><td>{h.revision}</td><td>{h.source === 'rtgWorkbook' || h.source === 'qcWorkbook' ? fmtDate(item?.fittedOn ?? item?.replacedOn) : fmtInstant(h.occurredUtc)}</td><td>{h.actor?.displayName ?? '—'}</td><td>{h.source}</td>
-              <td>{condition}</td><td>{item?.itemDescription ?? '—'}</td><td>{item?.brand ?? '—'}</td><td>{item?.modelOrPartNumber ?? '—'}</td>
+              <td>{condition}</td><td>{item?.itemDescription || row.position.displayName}</td><td>{item?.brand ?? '—'}</td><td>{item?.modelOrPartNumber ?? '—'}</td>
               <td>{item?.serialNumber ?? '—'}</td><td>{fmtDate(item?.fittedOn ?? item?.replacedOn)}</td><td>{reason || '—'}</td></tr>;
           })}</tbody>
         </table>

@@ -340,7 +340,7 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
                       {r.condition ? (
                         <dl className="kv">
                           <dt>Condition</dt><dd>{r.condition === 'original' ? 'Original' : r.replacedPartial ? 'Replaced (partial)' : 'Replaced'}</dd>
-                          <dt>Item</dt><dd>{r.itemDescription ?? 'Not recorded'}</dd>
+                          <dt>Item</dt><dd>{r.itemDescription || r.position.displayName}</dd>
                           <dt>Brand</dt><dd>{r.brand ?? 'Unknown'}</dd>
                           <dt>Model / part no.</dt><dd>{r.modelOrPartNumber ?? 'Unknown'}</dd>
                           <dt>Serial</dt><dd>{r.serialNumber ?? 'Unknown'}</dd>

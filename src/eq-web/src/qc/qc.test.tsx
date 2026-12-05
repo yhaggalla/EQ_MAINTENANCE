@@ -251,13 +251,13 @@ describe('QC view in the equipment page', () => {
     expect(router.state.location.search).not.toContain('grp=');
     expect(screen.getByText('Workbook Motor A')).toBeTruthy();
     fireEvent.click(screen.getByText('Hoist Drive'));
-    await screen.findByText('Spare Alpha');
+    await screen.findByText('Spare Alpha', { selector: '.sp-line-name' });
     expect(router.state.location.search).toContain('grp=g-hoist');
     expect(screen.getByRole('navigation', { name: 'Selection breadcrumb' }).textContent).toContain('Hoist Drive');
     expect(screen.getByRole('link', { name: 'Open equipment in Jobs' }).getAttribute('href')).toMatch(new RegExp(`equipment=${E}$`)); // a workbook group opens the equipment (prototype wording)
     fireEvent.change(screen.getByLabelText('Search spare parts'), { target: { value: 'ser-a' } });
     expect(screen.queryByText('Spare Beta')).toBeNull();
-    expect(screen.getByText('Spare Alpha')).toBeTruthy();
+    expect(screen.getByText('Spare Alpha', { selector: '.sp-line-name' })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Projects/Special' }));
     fireEvent.change(await screen.findByLabelText('Search projects/special'), { target: { value: 'EQ-02' } }); // U1-C39: one compact search below the tabs
     expect(screen.queryByText('Inspect couplings')).toBeNull();
