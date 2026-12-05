@@ -1,3 +1,5 @@
+**6 December 2026 U2-C75 COMPLETE locally (Lane A).** D-567: a part's Technical read lists only its own mechanism's specifications; the equipment-wide ones (all 240 on a QC) stay on the equipment, main, sub and group reads. API integration 24/24, web vitest, typecheck and lint pass; no screenshot. **U2 NOT APPROVED.**
+
 **6 December 2026 U2-C74 COMPLETE locally (Lane A).** D-566: on the equipment page, opening the Technical tab after picking a part from the right card shows that part's technical data (the list the card kept after the click, D-412, is released); a Component positions click inside Technical and the other tabs keep their list as before. Web-only. Web vitest 361/361, typecheck and lint pass; no screenshot. **U2 NOT APPROVED.**
 
 **6 December 2026 U2-C73 (Lane A, local preview tooling).** D-565: on the user's instruction the Portal local preview script starts the launcher with `CI = 'true'` so the Vite dev server on 5174 no longer quits when its input stream ends (probable cause of two silent stops). One line in `CICT-ENG_MAIN_PAGE\scripts\portal-local.ps1`, uncommitted there; no application source change. **U2 NOT APPROVED.**

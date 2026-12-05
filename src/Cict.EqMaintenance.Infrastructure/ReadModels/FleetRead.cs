@@ -258,7 +258,10 @@ public sealed class FleetRead(EqDbContext db, IClock clock, SparePartRegister sp
             };
             var codes = scope == "equipment" ? [] : await selectedInstances.Join(db.SubMechanismDefinitions, s => s.SubDefinitionId, d => d.Id, (s, d) => d.Code).Distinct().ToListAsync(ct);
             var mains = codes.Select(c => c[..2]).ToHashSet();
-            var parameters = defs.Where(d => (values.Any(v => v.ParameterCode == d.Code) || observations.Any(o => o.ParameterCode == d.Code)) && (scope == "equipment" || d.MechanismCode == null || codes.Contains(d.MechanismCode) || mains.Contains(d.MechanismCode))).Select(d =>
+            // U2-C75: a part lists only the specifications of its own mechanism (its sub or main code); the equipment-wide ones (no mechanism
+            // code, e.g. rail gauge, outreach, SWL) stay with the equipment, main, sub and group reads.
+            var parameters = defs.Where(d => (values.Any(v => v.ParameterCode == d.Code) || observations.Any(o => o.ParameterCode == d.Code)) && (scope == "equipment"
+                || (d.MechanismCode == null ? scope != "part" : codes.Contains(d.MechanismCode) || mains.Contains(d.MechanismCode)))).Select(d =>
             {
                 var val = values.FirstOrDefault(v => v.ParameterCode == d.Code && v.ScopeType == "equipment") ?? values.FirstOrDefault(v => v.ParameterCode == d.Code);
                 var obs = observations.Where(o => o.ParameterCode == d.Code).ToList();

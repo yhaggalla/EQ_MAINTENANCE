@@ -159,7 +159,7 @@ function technicalRows(data: CurrentState, term: string) {
  * The record sections of a Technical read (installed item, specifications, source documents with their View / Download actions). The tab
  * shows them for its own list scope (h3 sections). An opened Component positions line shows the same sections of its part (U2-C14 / D-415)
  * compactly: the installed item as an h4 section, the specifications and source documents as folded disclosures that open in place and give
- * their counts (the part shares most specification rows with its group, which the tab lists below).
+ * their counts (U2-C75: a part lists only its own mechanism's specifications; equipment-wide ones stay with the group list below).
  */
 function TechnicalRecord({ data, term, rows, compact = false, caption }: { data: CurrentState; term: string; rows: ReturnType<typeof technicalRows>; compact?: boolean; caption: string }) {
   const searching = !!term.trim();
@@ -189,7 +189,7 @@ function TechnicalRecord({ data, term, rows, compact = false, caption }: { data:
                 {p.observations.map((o, i) => <div className="small muted" key={i}>{o.drawingNumber ?? 'Source observation'}{o.pdfPage ? ` p${o.pdfPage}` : ''}: {o.value}{o.unit ? ` ${o.unit}` : ''}{o.condition ? ` ${o.condition}` : ''} · {o.verification}</div>)}
               </dd>
             </div>
-          ))}</dl> : <p className="small muted">No verified specifications recorded for this selection.</p>) : null}
+          ))}</dl> : <p className="small muted">{data.scope === 'part' ? 'No specifications recorded for this part.' : 'No verified specifications recorded for this selection.'}</p>) : null}
       {!searching || documents.length ? fold('documents', 'Source documents', compact && data.sourceReferences?.available ? plural(documents.length, 'document') : null,
           data.sourceReferences?.available ? <DrawingList items={documents} empty="No source documents linked." caption={caption} /> : <p className="small muted">Source family is not verified for this equipment.</p>) : null}
     </>

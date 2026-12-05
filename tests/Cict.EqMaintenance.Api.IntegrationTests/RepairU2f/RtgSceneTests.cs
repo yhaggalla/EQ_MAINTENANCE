@@ -220,6 +220,24 @@ public sealed class RtgSceneTests(P10Database db) : IClassFixture<P10Database>
         var qcTech = await admin.Ok(admin.Get($"{A}/equipment/{qc01}/current-state/technical?scope=equipment", team));
         Assert.DoesNotContain(qcTech.GetProperty("parameters").EnumerateArray(), p => p.GetProperty("code").GetString()!.StartsWith("rtg-", StringComparison.Ordinal));
 
+        // U2-C75: a part lists only its own mechanism's specifications (sub or main code), never the equipment-wide ones.
+        async Task<List<string>> PartSpecs(object equipment)
+        {
+            var subs = (await admin.Ok(admin.Get($"{A}/equipment/{equipment}/hierarchy", team))).GetProperty("mains").EnumerateArray().SelectMany(m => m.GetProperty("subs").EnumerateArray());
+            var codes = new List<string>();
+            foreach (var part in subs.Select(s => s.GetProperty("positions").EnumerateArray().FirstOrDefault()).Where(p => p.ValueKind == JsonValueKind.Object))
+            {
+                var read = await admin.Ok(admin.Get($"{A}/equipment/{equipment}/current-state/technical?scope=part&targetId={part.GetProperty("id").GetString()}", team));
+                codes.AddRange(read.GetProperty("parameters").EnumerateArray().Select(p => p.GetProperty("code").GetString()!));
+            }
+            return codes;
+        }
+        var rtgPartSpecs = await PartSpecs(rtg02);
+        Assert.NotEmpty(rtgPartSpecs);
+        Assert.DoesNotContain(rtgPartSpecs, c => c.StartsWith("rtg-equipment-", StringComparison.Ordinal));
+        Assert.All(rtgPartSpecs, c => Assert.Contains(parameters, p => p.GetProperty("code").GetString() == c));
+        Assert.Empty(await PartSpecs(qc01)); // QC specifications are all equipment-wide
+
         // Protected model files: checksum ETag and the unchanged draft manifest for Fleet readers, 401 anonymous, 403 without Fleet view.
         var register = SourceRegister();
         var management = await db.AddUserAsync(EqRoles.Management);
