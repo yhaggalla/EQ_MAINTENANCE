@@ -592,3 +592,53 @@ describe('U2-C14 a Component positions line keeps the card list', () => {
     expect(within(component(P2)).queryByRole('link', { name: 'Open in Jobs' })).toBeNull();
   });
 });
+
+// U2-C74: a part picked from the right card (D-412 keeps the card's list) and then the Technical tab: Technical shows that part's own technical
+// data, follows a later selection and Reset, and with no card hold (nothing picked inside the card) the tab behaves as before.
+describe('U2-C74 Technical follows the part picked in the right card', () => {
+  it('releases the kept list when Technical opens, follows the next selection and Reset', async () => {
+    const router = mount(`/eq/equipment/${E}`, workbookRoutes('QC'));
+    await ready();
+    await waitFor(() => expect(lines()).toEqual([P1, P2, M, U]));
+    fireEvent.click(line(/Right front outer tyre/));
+    await waitFor(() => expect(recorded.fit.at(-1)).toEqual([K2]));
+    expect(search(router)).toEqual({ part: P2, focus: 'part', card: 'equipment' });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Technical' }));
+    expect(search(router)).toEqual({ part: P2, focus: 'part', panel: 'technical' }); // the card hold is released
+    await waitFor(() => expect(card().dataset.cardTargetId).toBe(P2));
+    expect(card().dataset.cardScope).toBe('part');
+    expect(card().dataset.cardHeld).toBeUndefined();
+    expect(card().querySelector('.scope-context h2')!.textContent).toBe('Right front outer tyre');
+    await waitFor(() => expect(card().textContent).toContain('SER-P2')); // the selected part's installed item
+    expect(card().textContent).toContain('Tyre arrangement'); // and its own drawing
+    expect(partTechnicalReads().at(-1)).toContain(`scope=part&targetId=${encodeURIComponent(P2)}`);
+
+    // A new selection keeps Technical in step.
+    await act(async () => { await router.navigate(`/eq/equipment/${E}?part=${P1}&panel=technical`); });
+    await waitFor(() => expect(card().dataset.cardTargetId).toBe(P1));
+    await waitFor(() => expect(card().textContent).toContain('Tyre pressure'));
+    expect(card().textContent).not.toContain('SER-P2');
+
+    // Reset clears the selection: Technical returns to the whole equipment.
+    fireEvent.click(screen.getByRole('button', { name: /^Reset/ }));
+    await waitFor(() => expect(card().dataset.cardScope).toBe('equipment'));
+    expect(search(router)).toEqual({ panel: 'technical' });
+  });
+
+  it('keeps the earlier behaviour without a card hold and for other tabs', async () => {
+    const router = mount(`/eq/equipment/${E}`, workbookRoutes('QC'));
+    await ready();
+    fireEvent.click(screen.getByRole('tab', { name: 'Technical' }));
+    expect(search(router)).toEqual({ panel: 'technical' });
+    await waitFor(() => expect(card().dataset.cardScope).toBe('equipment'));
+
+    await act(async () => { await router.navigate(`/eq/equipment/${E}`); });
+    await waitFor(() => expect(lines()).toEqual([P1, P2, M, U]));
+    fireEvent.click(line(/Right front outer tyre/));
+    await waitFor(() => expect(search(router).card).toBe('equipment'));
+    fireEvent.click(screen.getByRole('tab', { name: 'Projects/Special' }));
+    expect(search(router)).toEqual({ part: P2, focus: 'part', card: 'equipment', panel: 'special' }); // Projects/Special keeps the list (D-412)
+    expect(card().dataset.cardScope).toBe('equipment');
+  });
+});

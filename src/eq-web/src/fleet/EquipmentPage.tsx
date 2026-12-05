@@ -223,6 +223,9 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   // replaces that selection's history entry, so Back returns to the previous selection instead of re-triggering the adjustment.
   const setView = (patch: Record<string, string | null>, options?: { replace?: boolean }) => updateParams(new URLSearchParams(params), patch, options?.replace);
   const viewMode = params.get('mode') === 'technical' || params.get('area') ? 'technical' : 'overall';
+  // U2-C74: opening the Technical tab releases the list the card kept after a click inside it (D-412), so Technical shows the technical data
+  // of the selected part (or job sub/main); a click inside Technical itself still keeps its list (D-415). Other tab changes keep the list.
+  const showTab = (value: typeof panel) => setView(value === 'technical' && panel !== 'technical' && params.has('card') ? { panel: value, card: null } : { panel: value });
   // U2-C11 (D-410): the viewer's Reset returns the whole page to the whole equipment: no selection, area, isolation or focus, Key parts
   // labels (in the viewer), initial tree folds and filter, spare history closed. The active tab, Overall/Technical and Flat/3D are kept.
   function resetView() {
@@ -388,8 +391,8 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
             {!referenceSelected ? <><div className="tabs three current-tabs" role="tablist" aria-label="Current state of the selection">
               {panelTabs.map(([value, label]) => (
                 <button key={value} type="button" role="tab" id={`tab-${value}`} aria-selected={panel === value} aria-controls="current-state" tabIndex={panel === value ? 0 : -1}
-                  onKeyDown={(ev) => { const i = panelTabs.findIndex(([v]) => v === value); const j = ev.key === 'ArrowRight' ? (i + 1) % panelTabs.length : ev.key === 'ArrowLeft' ? (i + panelTabs.length - 1) % panelTabs.length : ev.key === 'Home' ? 0 : ev.key === 'End' ? panelTabs.length - 1 : -1; if (j >= 0) { ev.preventDefault(); setView({ panel: panelTabs[j]![0] }); setTimeout(() => document.getElementById(`tab-${panelTabs[j]![0]}`)?.focus(), 0); } }}
-                  onClick={() => setView({ panel: value })}><span className="lbl-long">{label}</span></button>
+                  onKeyDown={(ev) => { const i = panelTabs.findIndex(([v]) => v === value); const j = ev.key === 'ArrowRight' ? (i + 1) % panelTabs.length : ev.key === 'ArrowLeft' ? (i + panelTabs.length - 1) % panelTabs.length : ev.key === 'Home' ? 0 : ev.key === 'End' ? panelTabs.length - 1 : -1; if (j >= 0) { ev.preventDefault(); showTab(panelTabs[j]![0]); setTimeout(() => document.getElementById(`tab-${panelTabs[j]![0]}`)?.focus(), 0); } }}
+                  onClick={() => showTab(value)}><span className="lbl-long">{label}</span></button>
               ))}
             </div>
             {spareRows?.length ? <SpareFlags rows={spareRows} /> : null}

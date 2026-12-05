@@ -1,3 +1,5 @@
+**6 December 2026 U2-C74 COMPLETE locally (Lane A).** D-566: on the equipment page, opening the Technical tab after picking a part from the right card shows that part's technical data (the list the card kept after the click, D-412, is released); a Component positions click inside Technical and the other tabs keep their list as before. Web-only. Web vitest 361/361, typecheck and lint pass; no screenshot. **U2 NOT APPROVED.**
+
 **6 December 2026 U2-C73 (Lane A, local preview tooling).** D-565: on the user's instruction the Portal local preview script starts the launcher with `CI = 'true'` so the Vite dev server on 5174 no longer quits when its input stream ends (probable cause of two silent stops). One line in `CICT-ENG_MAIN_PAGE\scripts\portal-local.ps1`, uncommitted there; no application source change. **U2 NOT APPROVED.**
 
 **6 December 2026 U2-C72 COMPLETE locally (Lane A).** D-564: the Item cell of the part history table and of the Fleet right card shows the part name when no item description is recorded; display only, no stored data, API or import change. Web vitest 359/359, typecheck pass; no screenshot. **U2 NOT APPROVED.**
