@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { cloneMaterial, QcViewer, spareTintFor, type LabelCandidate } from './viewerCore';
-import { withSpareTags, type SpareTag } from './spareTags';
+import { withSpareTags, type SpareArea, type SpareTag, type SpareTagContext } from './spareTags';
 
 describe('model spare name tags (U2-C32)', () => {
   const tags: SpareTag[] = [
@@ -82,6 +82,47 @@ describe('model spare name tags (U2-C32)', () => {
     expect(approx.querySelector('.qc-work')?.textContent).toBe('2');
     expect(labelLayer.textContent).not.toContain('Technical');
   });
+});
+
+describe('Due soon summaries per area (D-551)', () => {
+  const trolley: SpareArea = { id: 'g-trolley', name: 'Trolley', keys: ['t1', 't2'], next: { grp: 'g-trolley' } };
+  const boom: SpareArea = { id: 'g-boom', name: 'Boom & Apex', keys: ['b1'], next: { grp: 'g-boom' } };
+  const tags: SpareTag[] = [
+    { key: 't1', positionId: 'p-t1', name: 'Trolley sheave 1', flag: 'overdue' },
+    { key: 't2', positionId: 'p-t2', name: 'Trolley sheave 2', flag: 'dueSoon' },
+    { key: 't3', positionId: 'p-t3', name: 'Trolley sheave 3', flag: 'dueSoon' },
+    { key: 't4', positionId: 'p-t4', name: 'Trolley wheel 01', flag: 'dueSoon' },
+    { key: 'b1', positionId: 'p-b1', name: 'Boom wire rope', flag: 'dueSoon' },
+  ];
+  const areaOf = (t: SpareTag) => t.key.startsWith('t') ? trolley : boom;
+  const whole: SpareTagContext = { inFocus: null, areaOf, summarise: true };
+  const trolleyLabel: LabelCandidate = { id: 'g-trolley', keys: ['t1', 't2'], text: 'Trolley', priority: 50, next: { grp: 'g-trolley' } };
+
+  it('keeps every Overdue tag and counts Due soon parts on their area label, with one part shown by its own tag', () => {
+    const out = withSpareTags([trolleyLabel], tags, null, 'key', whole);
+    expect(out.find(c => c.id === 'g-trolley')).toMatchObject({ text: 'Trolley', flag: 'dueSoon', flagText: '3 Due soon', priority: 60, next: { grp: 'g-trolley' } });
+    expect(out.find(c => c.next.part === 'p-t1')).toMatchObject({ flag: 'overdue' });
+    expect(out.some(c => c.next.part === 'p-t2' || c.next.part === 'p-t3' || c.next.part === 'p-t4')).toBe(false);
+    expect(out.find(c => c.next.part === 'p-b1')).toMatchObject({ flag: 'dueSoon', text: 'Boom wire rope' });
+    expect(out).toHaveLength(3);
+  });
+
+  it('adds a clickable summary when the area has no label in view', () => {
+    const out = withSpareTags([], tags, null, 'selection', whole);
+    expect(out.find(c => c.id === 'g-trolley')).toMatchObject({ keys: ['t1', 't2'], flagText: '3 Due soon', tier: 1, next: { grp: 'g-trolley' } });
+  });
+
+  it('shows each Due soon tag inside the focused area and summarises the rest', () => {
+    const out = withSpareTags([], tags, null, 'key', { ...whole, inFocus: t => t.key.startsWith('t') });
+    expect(out.filter(c => c.flag === 'dueSoon' && c.next.part).map(c => c.text).sort()).toEqual(['Boom wire rope', 'Trolley sheave 2', 'Trolley sheave 3', 'Trolley wheel 01']);
+    expect(out.some(c => c.flagText)).toBe(false);
+  });
+
+  it('leaves Due soon parts outside an isolated area untagged', () => {
+    const out = withSpareTags([], tags, null, 'key', { inFocus: t => t.key === 't2', areaOf, summarise: false });
+    expect(out.map(c => c.text).sort()).toEqual(['Trolley sheave 1', 'Trolley sheave 2']);
+  });
+
 });
 
 describe('model spare tints', () => {

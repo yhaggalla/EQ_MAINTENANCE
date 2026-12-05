@@ -148,14 +148,14 @@ const E = ID(10), P1 = ID(11), P2 = ID(12);
 const equipment = (type: string, model: unknown) => ({ id: E, code: type === 'QC' ? 'QC09' : 'RTG01', name: null, type, lifecycle: 'active', dataOrigin: 'developmentFixture', model, lastActivityUtc: '2026-11-24T00:00:00Z',
   status: { current: 'readyForOps', sinceUtc: '2026-11-20T00:00:00Z', currentChangeId: ID(13), reason: null, durationSeconds: 100 },
   scene: { available: false, bindingId: null, versionId: null, reason: type === 'QC' ? 'No verified model binding. Equipment records remain available.' : 'Stage 1: 3D is unavailable for this equipment type.' } });
-const spareRow = (id: string, displayName: string, flag: string | null) => ({ position: { id, displayName, semanticKey: 'k', mainCode: '01', subCode: '011' }, flag, condition: 'original', sparePartType: { name: 'Motor' }, nextPredictedReplacement: '2027-01-01' });
+const spareRow = (id: string, displayName: string, flag: string | null, majorAssembly?: string) => ({ position: { id, displayName, semanticKey: 'k', mainCode: '01', subCode: '011', majorAssembly }, flag, condition: 'original', sparePartType: { name: 'Motor' }, nextPredictedReplacement: '2027-01-01' });
 function equipmentRoutes(type: string, model: unknown) {
   return {
     [`/equipment/${E}/hierarchy`]: { equipmentId: E, mains: [] },
     [`/equipment/${E}/current-state/special`]: (p: string) => ({ equipmentId: E, scope: 'equipment', targetId: null, tab: 'special', jobs: [
       { id: ID(20), number: 'EQ-1', title: 'Open repair', kind: 'repair', workStatus: 'pending', plannedOn: null, completedOn: null },
       { id: ID(21), number: 'EQ-2', title: 'Done project', kind: 'project', workStatus: 'completed', plannedOn: null, completedOn: '2026-11-01' }], _p: p }),
-    [`/equipment/${E}/current-state/spare-parts`]: { equipmentId: E, scope: 'equipment', targetId: null, tab: 'spare-parts', rows: [spareRow(P1, 'Brake (Hoist Drive > E-brake)', 'overdue'), spareRow(P2, 'Gearbox', null)] },
+    [`/equipment/${E}/current-state/spare-parts`]: { equipmentId: E, scope: 'equipment', targetId: null, tab: 'spare-parts', rows: [spareRow(P1, 'Brake (Hoist Drive > E-brake)', 'overdue'), spareRow(P2, 'Gearbox', null, 'Trolley Drive')] },
     [`/equipment/${E}`]: equipment(type, model),
   };
 }
@@ -194,6 +194,20 @@ describe('Equipment page', () => {
     await screen.findByText('No verified model association');
     expect(screen.getByRole('link', { name: 'Associate a model in Admin' }).getAttribute('href')).toContain('/admin/eq/equipment');
     expect(screen.queryByRole('region', { name: 'Records summary' })).toBeNull();
+  });
+
+  it('D-552: puts the Major Assembly above the part name and finds parts by it', async () => {
+    mount(`/eq/equipment/${E}`, session(['eq-maintenance:eq-team'], EQ_TEAM), stub(equipmentRoutes('RTG', null)));
+    const search = await screen.findByRole('searchbox', { name: 'Search spare parts' });
+    await waitFor(() => expect(document.querySelectorAll('.sp-line')).toHaveLength(2));
+    const lines = [...document.querySelectorAll('.sp-line')];
+    expect(lines[0]!.querySelector('.sp-line-major')).toBeNull();
+    const major = lines[1]!.querySelector('.sp-line-major')!;
+    expect(major.textContent).toBe('Trolley Drive');
+    expect(major.nextElementSibling!.textContent).toBe('Gearbox');
+    fireEvent.change(search, { target: { value: 'trolley drive' } });
+    await waitFor(() => expect(document.querySelectorAll('.sp-line').length).toBe(1));
+    expect(document.querySelector('.sp-line-name')!.textContent).toBe('Gearbox');
   });
 
   it('shows display-only count chips above spare search and splits only "(A > B)" name paths', async () => {

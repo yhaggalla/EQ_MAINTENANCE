@@ -294,7 +294,7 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
   const [openPos, setOpenPos] = useOpenLine(pickedPart, listed, () => historyOpen ?? (listed(pickedPart ?? selectedPart) ? (pickedPart ?? selectedPart)! : ''), resetSignal);
   const [updating, setUpdating] = useState<SparePartRow | null>(null);
   const [adding, setAdding] = useState(false);
-  const rows = all.filter((r) => matchesSearch(term, r.position.displayName, r.position.semanticKey, r.position.mainCode, r.position.subCode, spareStatus(r)[0],
+  const rows = all.filter((r) => matchesSearch(term, r.position.displayName, r.position.majorAssembly, r.position.semanticKey, r.position.mainCode, r.position.subCode, spareStatus(r)[0],
     r.sparePartType?.name, r.itemDescription, r.brand, r.modelOrPartNumber, r.serialNumber, r.replacedOn, r.fittedOn, r.expectedLifeMonths, r.nextPredictedReplacement, r.remarks));
   const selectedRegistered = !!selectedPart && registered.some((r) => r.position.id === selectedPart);
   return (
@@ -313,6 +313,7 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
                 const next = r.nextPredictedReplacement ? `${fmtDate(r.nextPredictedReplacement)}${d !== null ? (d < 0 ? ` (${Math.abs(d)} d ago)` : ` (in ${d} d)`) : ''}${r.predictionSource === 'manual' ? ' · Set manually' : ''}` : WHY[r.predictionUnavailableReason ?? ''] ?? 'No prediction';
                 const showHistory = canJobs && !!r.hasHistory;
                 const label = spareLineName(r.position.displayName);
+                const major = r.position.majorAssembly?.trim() || null;
                 const marked = pickedPart === r.position.id;
                 return (
                   <li key={r.position.id} className={`sp-row current-spare${RANK[r.flag ?? ''] != null ? ' sp-attention' : ''}${open ? ' is-open' : ''}${marked ? ' is-selected' : ''}`} data-pos={r.position.id} data-flag={r.flag ?? 'none'} data-panel-search-item="">
@@ -325,7 +326,12 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
                       onOpenSpare?.(r);
                       if (onSelectPart && (pickedPart ?? selectedPart) !== r.position.id) onSelectPart(r.position.id);
                     }}>
-                      {label.path ? <span className="sp-line-label"><strong className="sp-line-name">{label.name}</strong><span className="sp-line-path"> {label.path}</span></span> : <strong className="sp-line-name">{label.name}</strong>}
+                      {/* D-552: the Major Assembly above the part name, in the same row height. */}
+                      {major || label.path ? <span className={`sp-line-label${major ? ' has-major' : ''}`}>
+                        {major ? <span className="sp-line-major" title={major}>{major}</span> : null}
+                        <strong className="sp-line-name">{label.name}</strong>
+                        {label.path ? <span className="sp-line-path"> {label.path}</span> : null}
+                      </span> : <strong className="sp-line-name">{label.name}</strong>}
                       <span className={`sp-state ${cls}`}><span className="sp-dot" aria-hidden="true" />{word} <ApprovalBadge target={`position:${r.position.id}`} /></span>
                       <Icon name="chevron-r" className="sp-chev" />
                     </button>

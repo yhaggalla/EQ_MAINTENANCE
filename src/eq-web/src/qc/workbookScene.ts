@@ -1,7 +1,7 @@
 import type { Selection, WorkbookGroup, WorkbookItem } from '../fleet/types';
 import { isWorkbookSelection, workbookItems, workbookPath } from '../fleet/workbook';
-import { areaLabelAnchor, representation, type Candidate, type LabelMode, type SceneIndex } from './sceneIndex';
-import type { SpareTag } from './spareTags';
+import { areaLabelAnchor, isDescendant, mainKeys, representation, type Candidate, type LabelMode, type SceneIndex } from './sceneIndex';
+import type { SpareArea, SpareTag, SpareTagContext } from './spareTags';
 import type { SpareTintFlag } from './viewerCore';
 import type { SparePartRow } from '../jobs/types';
 
@@ -86,4 +86,46 @@ export function workbookLabels(index: SceneIndex, groups: WorkbookGroup[], selec
     seen.add(label.id);
     return true;
   });
+}
+
+/** D-551: the focus and the areas for the Due soon summaries. The areas are the labels of the whole-equipment view: the workbook
+ *  mechanisms (QC / RTG register) or, without a workbook, the main mechanisms. The focus is the isolated area or container, else the
+ *  selected workbook group (the group of a selected item or part), else the selected main / sub / part's sub. Nothing selected: no
+ *  focus, so every area with Due soon parts carries a summary. An isolated area summarises nothing (the rest is not drawn). */
+export function spareTagContext(index: SceneIndex | null, groups: WorkbookGroup[] | null | undefined, selection: Selection,
+  isoKey: string | null, containerKey: string | null): SpareTagContext | undefined {
+  if (!index) return undefined;
+  const scene = index;
+  const focusKey = isoKey ?? containerKey;
+  const inArea = focusKey ? (t: SpareTag) => t.key === focusKey || isDescendant(scene, t.key, focusKey) : null;
+  if (groups?.length) {
+    const top = new Map<string, WorkbookGroup>();
+    const walk = (group: WorkbookGroup, root: WorkbookGroup) => {
+      for (const item of group.items) if (item.positionId && !top.has(item.positionId)) top.set(item.positionId, root);
+      for (const child of group.groups) walk(child, root);
+    };
+    for (const group of groups) walk(group, group);
+    const areas = new Map<string, SpareArea>();
+    const areaOf = (t: SpareTag): SpareArea | null => {
+      const group = top.get(t.positionId); if (!group) return null;
+      let area = areas.get(group.id);
+      if (!area) { area = { id: group.id, name: group.name, keys: workbookGroupKeys(scene, group), anchorKey: workbookGroupAnchor(scene, group), next: { grp: group.id } }; areas.set(group.id, area); }
+      return area;
+    };
+    const branch = inArea ? undefined : workbookPath(groups, selection).at(-1);
+    const ids = branch ? new Set(workbookItems(branch).map(item => item.positionId)) : null;
+    return { inFocus: inArea ?? (ids ? (t: SpareTag) => ids.has(t.positionId) : null), areaOf, summarise: !isoKey };
+  }
+  const areaOf = (t: SpareTag): SpareArea | null => {
+    const main = scene.positions.get(t.positionId)?.main; if (!main) return null;
+    return { id: main.instanceId, name: `${main.code} ${main.name}`, keys: mainKeys(scene, main.instanceId), anchorKey: areaLabelAnchor(scene, `main:${main.code}`), next: { main: main.instanceId } };
+  };
+  const target = selection.targetId;
+  const subOfPart = selection.scope === 'part' && target ? scene.positions.get(target)?.sub.instanceId : undefined;
+  const inSelection = !target ? null
+    : selection.scope === 'main' ? (t: SpareTag) => scene.positions.get(t.positionId)?.main.instanceId === target
+    : selection.scope === 'sub' ? (t: SpareTag) => scene.positions.get(t.positionId)?.sub.instanceId === target
+    : subOfPart ? (t: SpareTag) => scene.positions.get(t.positionId)?.sub.instanceId === subOfPart
+    : null;
+  return { inFocus: inArea ?? inSelection, areaOf, summarise: !isoKey };
 }

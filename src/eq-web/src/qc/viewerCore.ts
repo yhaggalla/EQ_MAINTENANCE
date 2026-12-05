@@ -28,6 +28,8 @@ export interface LabelCandidate {
   badge?: string | null; work?: number; hint?: string; next: Record<string, string>;
   /** U2-C32: overdue / due-soon spare tag (coral or amber border matching the model tint). */
   flag?: SpareTintFlag;
+  /** D-551: chip text of an area's Due soon summary ("14 Due soon"); the flag word otherwise. */
+  flagText?: string;
 }
 export interface FrameInfo { calls: number; triangles: number; geometries: number; textures: number; programs: number | null }
 export interface ViewerOptions {
@@ -800,7 +802,7 @@ export class QcViewer {
       // but no longer carries a "Technical" word; only explicit badges (c.badge) are drawn.
       const badge = c.badge;
       if (badge) { const b = document.createElement('span'); b.className = 'qc-badge'; b.textContent = badge; el.appendChild(b); }
-      if (c.flag) { const f = document.createElement('span'); f.className = 'qc-flag'; f.textContent = c.flag === 'overdue' ? 'Overdue' : 'Due soon'; el.appendChild(f); }
+      if (c.flag) { const f = document.createElement('span'); f.className = 'qc-flag'; f.textContent = c.flagText ?? (c.flag === 'overdue' ? 'Overdue' : 'Due soon'); el.appendChild(f); }
       if (c.work) { const b = document.createElement('span'); b.className = 'qc-work'; b.textContent = String(c.work); el.appendChild(b); }
       el.title = c.hint || (c.text + (wa.hidden ? ' (inside; opens in Technical mode)' : ''));
       layer.appendChild(el);

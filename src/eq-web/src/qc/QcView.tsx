@@ -15,7 +15,7 @@ import {
   SceneVersionMismatch, buildIndex, checkManifest, containerContents, isDescendant, keysForSelection, labelCandidates, representation, resolvePick, workMarkers,
   type LabelMode, type Manifest, type SceneBinding, type SceneIndex, type SceneInfo,
 } from './sceneIndex';
-import { spareHighlights, workbookGroupKeys, workbookItemNode, workbookLabels } from './workbookScene';
+import { spareHighlights, spareTagContext, workbookGroupKeys, workbookItemNode, workbookLabels } from './workbookScene';
 import { withSpareTags } from './spareTags';
 
 export interface QcViewProps {
@@ -207,6 +207,7 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
   const branch = workbook ? workbookPath(workbook, selection).at(-1) : undefined;
   const workbookPart = branch?.items.find(item => isWorkbookSelection(item, selection));
   const revealSelection = focusPart || selection.scope === 'item';
+  const spareContext = useMemo(() => spareTagContext(index, workbook, selection, isoKey, containerKey), [index, workbook, selection, isoKey, containerKey]);
   const { spareFlags, spareTags } = useMemo(
     () => spareHighlights(index, spareRows ?? [], equipment.type === 'RTG' ? workbook : undefined),
     [index, spareRows, equipment.type, workbook],
@@ -256,8 +257,8 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
       || (!isoKey && (selection.scope === 'equipment' || selection.scope === 'group' || workbookPart)));
     v.setLabelCandidates(withSpareTags(useWorkbook
       ? workbookLabels(index, workbook, selection, labelMode, work)
-      : labelCandidates(index, selection, { mode, labelMode, area: isoKey ? area : null, work, showWork }), spareTags, workbookPart?.positionId ?? (selection.scope === 'part' ? selection.targetId : null), labelMode));
-  }, [phase.kind, index, keys, selection, containerKey, mode, flat, revealSelection, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, spareFlags, spareTags]);
+      : labelCandidates(index, selection, { mode, labelMode, area: isoKey ? area : null, work, showWork }), spareTags, workbookPart?.positionId ?? (selection.scope === 'part' ? selection.targetId : null), labelMode, spareContext));
+  }, [phase.kind, index, keys, selection, containerKey, mode, flat, revealSelection, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, spareFlags, spareTags, spareContext]);
 
   // U2-C11 (D-410, restoring D-177): Reset clears the selection, area and isolation through the page (URL), restores Key parts and returns
   // to the whole-equipment home framing of the active representation. With nothing selected the URL does not change, so the camera is

@@ -361,6 +361,10 @@ body:has(.equipment-page) { background: var(--pa-page); }
 .equipment-page .side-panel .sp-lines .sp-detail { padding-inline: 10px; }
 .equipment-page .side-panel .sp-line-label { min-width: 0; display: grid; gap: 2px; }
 .equipment-page .side-panel .sp-line-path { color: var(--sp-muted); font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
+.equipment-page .side-panel .sp-line-label.has-major { gap: 1px; }
+/* D-552: Major Assembly over the part name; the row keeps its 44 px height (less vertical padding for the second line). */
+.equipment-page .side-panel .sp-lines .sp-line:has(.has-major) { padding-block: 5px; }
+.equipment-page .side-panel .sp-line-major { min-width: 0; overflow: hidden; color: #4f6d8f; font-size: 11px; font-weight: 600; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
 .equipment-page .side-panel .sp-lines .sp-line-name { font-weight: 500; }
 .equipment-page .side-panel .sp-lines .sp-attention { --sp-line: #e9e0d6; --sp-hover: #f3ece3; background: #faf7f3; }
 .equipment-page .side-panel .sp-attention .sp-line-name { font-weight: 650; }
