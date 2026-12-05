@@ -71,7 +71,7 @@ const tabStops = (links: HTMLElement[]) => links.filter((a) => a.tabIndex === 0)
 describe('FAC Dashboard keyboard model (F1)', () => {
   it('gives each lane one roving Tab stop, moves with Up/Down/Home/End and keeps the stop over a refresh', async () => {
     let data = dashboard();
-    const { client } = mount('/fac/dashboard', session(['eq-maintenance:management'], MANAGEMENT), stub(facRoutes(() => data)));
+    const { client } = mount('/fac/dashboard?tv=1', session(['eq-maintenance:management'], MANAGEMENT), stub(facRoutes(() => data)));
     await screen.findAllByText('Civil job one');
     expect(document.querySelector('.lane-viewport')!.hasAttribute('tabindex')).toBe(false); // the viewport is no longer a stop
     expect(tabStops(laneLinks('civil')).length).toBe(1); expect(tabStops(laneLinks('electrical')).length).toBe(1);
@@ -97,8 +97,8 @@ describe('FAC Dashboard keyboard model (F1)', () => {
     expect(stop.length).toBe(1); expect(stop[0]!.closest('[data-job]')!.getAttribute('data-job')).toBe(ID(102));
   });
 
-  it('keeps every row tabbable in Static view', async () => {
-    mount('/fac/dashboard?display=static', session(['eq-maintenance:management'], MANAGEMENT), stub(facRoutes(() => dashboard())));
+  it('keeps every row tabbable in the static default view (D-553)', async () => {
+    mount('/fac/dashboard', session(['eq-maintenance:management'], MANAGEMENT), stub(facRoutes(() => dashboard())));
     await screen.findAllByText('Civil job one');
     expect(tabStops(laneLinks('civil')).length).toBe(3);
   });
@@ -106,7 +106,7 @@ describe('FAC Dashboard keyboard model (F1)', () => {
 
 describe('FAC Dashboard hover and ticker (F2)', () => {
   it('hovering one lane does not pause the board; the ticker has one Tab stop, Left/Right/Home/End and one name per update', async () => {
-    mount('/fac/dashboard', session(['eq-maintenance:management'], MANAGEMENT), stub(facRoutes(() => dashboard())));
+    mount('/fac/dashboard?tv=1', session(['eq-maintenance:management'], MANAGEMENT), stub(facRoutes(() => dashboard())));
     await screen.findAllByText('Civil job one');
     const board = document.querySelector('.fac-dash')!;
     fireEvent.mouseEnter(document.querySelector('[data-lane="civil"] .lane-viewport')!);

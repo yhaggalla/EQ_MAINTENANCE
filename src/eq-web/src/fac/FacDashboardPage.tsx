@@ -23,21 +23,23 @@ function usePhone() { const [phone, setPhone] = useState(() => window.matchMedia
 
 /**
  * FAC Dashboard in the U1-approved layout (U1-C24/C38/C44/C45/C55..C58/C88; U2-C01): compact head with the refresh time and tools (filters
- * behind the filter icon, Pause, Static view, Export, Refresh, TV mode), seven KPI cards without a Completed card, three discipline lanes
- * with completion rings and moving lists, the live ticker, and Latest proof / Completion trend / Due in the next 8 weeks cards.
+ * behind the filter icon, Export, Refresh, TV mode; Pause in TV mode), seven KPI cards without a Completed card, three discipline lanes
+ * with completion rings and job lists, the live ticker, and Latest proof / Completion trend / Due in the next 8 weeks cards.
+ * D-553 (U2-C68): the signed-in view is static by default (no Static view button) with compact job cards (no picture, the status flag on
+ * the title line); TV mode keeps the moving board and the cards with pictures.
  */
 export function FacDashboardPage() {
   const work = useWork(); const session = useWorkSession(); const lists = useFacLists(); const rights = useFacRights(); const [params, setParams] = useSearchParams(); const reduced = useReducedMotion(); const phone = usePhone();
   const [paused, setPaused] = useState(false); const [filtersOpen, setFiltersOpen] = useState(false);
   const filterToggle = useRef<HTMLButtonElement>(null);
-  const tv = params.get('tv') === '1', staticView = params.get('display') === 'static', off = params.get('motion') === 'off';
+  const tv = params.get('tv') === '1', staticView = !tv, off = params.get('motion') === 'off';
   const filters = new URLSearchParams(); for (const k of FILTERS) if (params.get(k)) filters.set(k, params.get(k)!);
   const data = useQuery({ queryKey: [...FAC_KEY, 'dashboard', filters.toString()], queryFn: ({ signal }) => work!.get<DashboardData>(`/fac/dashboard${filters.size ? `?${filters}` : ''}`, signal), enabled: !!work, retry: false, placeholderData: keepPreviousData, refetchInterval: (query) => (query.state.data?.settings.refreshSeconds ?? session.settings.facDashboardRefreshSeconds ?? 60) * 1000 });
   useEffect(() => { if (tv) document.body.classList.add('dashboard-tv'); return () => document.body.classList.remove('dashboard-tv'); }, [tv]);
   useEffect(() => { if (!tv) return; const key = (ev: KeyboardEvent) => { if (ev.key === 'Escape' && !document.querySelector('dialog[open]')) void toggleTv(); }; window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key); });
   function change(key: string, value: string) { const next = new URLSearchParams(params); if (value) next.set(key, value); else next.delete(key); setParams(next); }
   async function toggleTv() { change('tv', tv ? '' : '1'); try { if (!tv && !document.fullscreenElement) await document.documentElement.requestFullscreen?.(); else if (tv && document.fullscreenElement) await document.exitFullscreen?.(); } catch { /* The signed-in expanded layout remains available when fullscreen is unavailable. */ } }
-  // Repair-U2c F2 (UX_SPEC s18, prototype views-fac.js frame()): Pause, motion=off, Static view and phones stop all motion; hover or
+  // Repair-U2c F2 (UX_SPEC s18, prototype views-fac.js frame()): Pause, motion=off, the static (non-TV) view and phones stop all motion; hover or
   // focus stops only the lane, the ticker or the carousel it is on (each component keeps its own hover/focus state).
   const stopped = paused || off || staticView || phone;
   if (!work) return <section className="page"><h1>FAC Dashboard</h1><p className="placeholder">FAC Dashboard needs the EQ host and its database.</p></section>;
@@ -60,14 +62,13 @@ export function FacDashboardPage() {
   const exportQs = new URLSearchParams(); for (const key of ['discipline', 'type', 'mode', 'pic', 'q']) if (params.get(key)) exportQs.set(key, params.get(key)!);
 
   return <section className={`fac-dash fac-restyled fac-dashboard${tv ? ' tv' : ''}${staticView ? ' static-mode dashboard-static' : ''}${stopped ? ' motion-paused' : ''}`} data-motion={reduced ? 'flip' : 'scroll'} aria-labelledby="page-title">
-    <a className="skip-dash" href="#dash-static" onClick={(e) => { e.preventDefault(); const det = document.getElementById('dash-static') as HTMLDetailsElement | null; if (det) { det.open = true; det.querySelector('summary')?.focus(); } }}>Skip the moving lists to the static list</a>
+    {staticView ? null : <a className="skip-dash" href="#dash-static" onClick={(e) => { e.preventDefault(); const det = document.getElementById('dash-static') as HTMLDetailsElement | null; if (det) { det.open = true; det.querySelector('summary')?.focus(); } }}>Skip the moving lists to the static list</a>}
     <header className="dash-head">
       <div className="dash-title"><h1 id="page-title" className="sr-only">FAC Dashboard</h1>
         <p className={`updated${data.isError ? ' stale' : ''}`} role="status">Updated {data.dataUpdatedAt ? fmtTime(data.dataUpdatedAt).slice(0, 5) : '—'} Asia/Colombo · refreshes every {d.settings.refreshSeconds} s{data.isError ? ' · Stale — refresh failed. Last good values are shown.' : data.isFetching ? ' · Refreshing…' : ''}</p></div>
       <div className="dash-tools">
         {!tv ? <button ref={filterToggle} type="button" className="btn-sm dash-filter-toggle" aria-controls="fac-dash-filters" aria-expanded={filtersOpen} aria-label={`${filtersOpen ? 'Hide' : 'Show'} dashboard filters${activeFilters ? `, ${activeFilters} active` : ''}`} title={`${filtersOpen ? 'Hide' : 'Show'} filters`} onClick={() => setFiltersOpen(!filtersOpen)}><Icon name="filter" />{activeFilters ? <span className="dash-filter-count" aria-hidden="true">{activeFilters}</span> : null}</button> : null}
-        <button type="button" className="btn-sm" aria-pressed={paused} aria-label={paused ? 'Resume the moving lists' : 'Pause the moving lists'} onClick={() => setPaused(!paused)}><Icon name={paused ? 'play' : 'pause'} />{paused ? 'Resume' : 'Pause'}</button>
-        <button type="button" className="btn-sm" aria-pressed={staticView} onClick={() => change('display', staticView ? '' : 'static')}><Icon name="list" />{staticView ? 'Moving board' : 'Static view'}</button>
+        {tv ? <button type="button" className="btn-sm" aria-pressed={paused} aria-label={paused ? 'Resume the moving lists' : 'Pause the moving lists'} onClick={() => setPaused(!paused)}><Icon name={paused ? 'play' : 'pause'} />{paused ? 'Resume' : 'Pause'}</button> : null}
         {rights.export && !tv ? <a className="btn btn-sm" href={apiUrl(`/exports/fac-jobs.xlsx${exportQs.size ? `?${exportQs}` : ''}`)} download title="Exports the FAC Jobs list with the dashboard filters"><Icon name="download" />Export</a> : null}
         <button type="button" className="btn-sm" onClick={() => void data.refetch()}><Icon name="refresh" />Refresh</button>
         <button type="button" data-fk="dash-tv" className={`btn-sm${tv ? ' primary' : ' tv-btn'}`} onClick={() => void toggleTv()}><Icon name={tv ? 'x' : 'tv'} />{tv ? 'Exit TV mode' : 'TV mode'}</button>
@@ -94,7 +95,7 @@ export function FacDashboardPage() {
     <div className="dashboard-motion" style={{ display: 'contents' }}>
       {phone ? (
         <section className="combined dashboard-combined" aria-label="All jobs in dashboard order" style={{ display: 'block' }}><h2>Jobs</h2>
-          <ol className="combined-list" role="list">{combined.length ? combined.map((r) => <Row key={r.job.id} row={r} disc />) : <li className="lane-empty">No shown jobs match these filters.</li>}</ol>
+          <ol className="combined-list" role="list">{combined.length ? combined.map((r) => <Row key={r.job.id} row={r} disc compact={!tv} />) : <li className="lane-empty">No shown jobs match these filters.</li>}</ol>
         </section>
       ) : (
         <section className="lanes discipline-lanes" aria-label="Job lanes by discipline">
@@ -154,21 +155,34 @@ function dueKind(r: DashboardRow): string {
   return r.due.dueOn ? 'ok' : 'none';
 }
 
-/** One lane row (prototype .frow): thumbnail or type icon, name and meta, status pill and due, progress or hold reason. */
-function Row({ row: r, disc, copy, tabIndex = 0 }: { row: DashboardRow; disc?: boolean; copy?: boolean; tabIndex?: number }) {
+/**
+ * One lane row (prototype .frow): thumbnail or type icon, name and meta, status pill and due, progress or hold reason. Compact (the
+ * static signed-in view, D-553): no thumbnail; the status pill on the title line and the due text on the meta line, so the card is short.
+ */
+function Row({ row: r, disc, copy, compact, tabIndex = 0 }: { row: DashboardRow; disc?: boolean; copy?: boolean; compact?: boolean; tabIndex?: number }) {
   const element = useRef<HTMLLIElement>(null); const previous = useRef(r.job.status);
   useEffect(() => { if (previous.current !== r.job.status && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) element.current?.animate?.([{ background: '#fff0bc' }, { background: '#fff' }], { duration: 2000 }); previous.current = r.job.status; }, [r.job.status]);
   const overdue = r.job.flags.includes('overdue');
   const pillKey = overdue ? 'overdue' : r.job.status;
   const meta = [r.job.type.name, r.job.frequency?.label ?? 'Frequency not set', r.job.pic?.name ?? 'Unassigned', r.job.mode ? MODE_LABEL[r.job.mode] : null].filter(Boolean).join(' · ');
   const complete = r.progress.target > 0 && r.progress.completed >= r.progress.target;
+  const name = <span className="name" title={r.job.name}>{r.job.name}</span>;
+  const metaText = <span className="meta" title={meta}>{meta}{disc ? <span className={`disc d-${r.job.discipline.code}`}>{r.job.discipline.name}</span> : null}</span>;
+  const pill = <span className={`pill st-${pillKey}`}><Icon name={STATUS_ICON[pillKey] ?? 'dashed'} />{overdue ? 'Overdue' : r.group === 'upToDate' ? 'Done · up to date' : STATUS_NAME[r.job.status]}</span>;
+  const due = <span className={`due due-${dueKind(r)}`}>{dueLabel(r)}</span>;
   const label = `${r.job.name}. ${meta}. ${overdue ? 'Overdue' : r.group === 'upToDate' ? 'Done, up to date' : STATUS_NAME[r.job.status]}, ${r.progress.completed} of ${r.progress.target} done, ${r.progress.percent} percent. ${dueLabel(r)}${r.job.holdReason ? `. On hold: ${r.job.holdReason}` : ''}.`;
   return (
-    <li ref={element} className={`frow dashboard-job ${GROUP_CLASS[r.group] ?? ''}`} data-job={r.job.id} data-group={r.group}>
+    <li ref={element} className={`frow dashboard-job ${GROUP_CLASS[r.group] ?? ''}${compact ? ' is-compact' : ''}`} data-job={r.job.id} data-group={r.group}>
       <Link className="row-link" to={`/fac/dashboard/jobs/${r.job.id}`} aria-label={label} tabIndex={copy ? -1 : tabIndex}>
-        <span className="thumb">{r.job.jobPicture ? <img src={photoSrc(r.job.jobPicture.thumbUrl)} alt="" loading="lazy" /> : <Icon name={r.job.type.code === 'inspection' ? 'inspect' : 'service'} />}</span>
-        <span className="main"><span className="name" title={r.job.name}>{r.job.name}</span><span className="meta" title={meta}>{meta}{disc ? <span className={`disc d-${r.job.discipline.code}`}>{r.job.discipline.name}</span> : null}</span><ApprovalBadge target={`fac-job:${r.job.id}`} /></span>
-        <span className="side"><span className={`pill st-${pillKey}`}><Icon name={STATUS_ICON[pillKey] ?? 'dashed'} />{overdue ? 'Overdue' : r.group === 'upToDate' ? 'Done · up to date' : STATUS_NAME[r.job.status]}</span><span className={`due due-${dueKind(r)}`}>{dueLabel(r)}</span></span>
+        {compact ? <span className="main">
+          <span className="row-top">{name}{pill}</span>
+          <span className="row-sub">{metaText}{due}</span>
+          <ApprovalBadge target={`fac-job:${r.job.id}`} />
+        </span> : <>
+          <span className="thumb">{r.job.jobPicture ? <img src={photoSrc(r.job.jobPicture.thumbUrl)} alt="" loading="lazy" /> : <Icon name={r.job.type.code === 'inspection' ? 'inspect' : 'service'} />}</span>
+          <span className="main">{name}{metaText}<ApprovalBadge target={`fac-job:${r.job.id}`} /></span>
+          <span className="side">{pill}{due}</span>
+        </>}
         <span className="row-progress">{r.job.holdReason && r.job.status === 'onHold' ? <span className="hold-reason" title={r.job.holdReason}>On hold: {r.job.holdReason}</span>
           : <span className={`prog${complete ? ' is-complete' : ''}`}><span className="bar" aria-hidden="true"><i style={{ width: `${Math.min(100, r.progress.percent)}%` }} /></span><span className="qty">{r.progress.completed}/{r.progress.target} · {r.progress.percent} %</span></span>}</span>
       </Link>
@@ -352,7 +366,7 @@ function MovingLane({ rows, paused, reduced, staticView, speed, name, pageSecond
   return (
     <div ref={view} className={`lane-view lane-viewport${staticView ? ' lane-static' : ''}`} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={onFocus} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocusIn(false); }}>
       <div ref={track} className="lane-track">
-        <ol ref={list} className="lane-list" aria-label={`${name} jobs in dashboard order`} onKeyDown={onKey}>{rows.length ? rows.map(r => <Row key={r.job.id} row={r} tabIndex={staticView || r.job.id === roving ? 0 : -1} />) : <li className="lane-empty">No shown jobs match these filters.</li>}</ol>
+        <ol ref={list} className="lane-list" aria-label={`${name} jobs in dashboard order`} onKeyDown={onKey}>{rows.length ? rows.map(r => <Row key={r.job.id} row={r} compact={staticView} tabIndex={staticView || r.job.id === roving ? 0 : -1} />) : <li className="lane-empty">No shown jobs match these filters.</li>}</ol>
         {!staticView && rows.length ? <ol ref={copy} className="lane-list dup lane-duplicate" aria-hidden="true" role="presentation" inert>{rows.map(r => <Row key={r.job.id} row={r} copy />)}</ol> : null}
       </div>
     </div>

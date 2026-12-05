@@ -87,6 +87,15 @@ body[data-page="fac-dashboard"] { background: var(--pa-page); }
 .fac-restyled .prog .bar i { background: var(--fac-yellow); }
 .fac-restyled .prog .qty { font-size: .68rem; color: var(--fac-muted); font-weight: 600; }
 .fac-restyled .hold-reason { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--fac-muted); font-size: .68rem; font-weight: 500; }
+/* D-553 (U2-C68) compact card of the static signed-in view: no picture; the status flag on the title line, the due text on the meta line. */
+.fac-restyled .frow.is-compact { height: auto; padding-bottom: .5rem; }
+.fac-restyled .frow.is-compact .row-link { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: .4rem; padding: .55rem .7rem .6rem; }
+.fac-restyled .frow.is-compact :is(.main, .row-progress) { grid-column: 1; }
+.fac-restyled .frow.is-compact .main { gap: .15rem; }
+.fac-restyled .frow.is-compact :is(.row-top, .row-sub) { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.fac-restyled .frow.is-compact .name { flex: 1 1 auto; min-width: 0; -webkit-line-clamp: 1; line-clamp: 1; }
+.fac-restyled .frow.is-compact .meta { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fac-restyled .frow.is-compact :is(.pill, .due) { flex: 0 0 auto; white-space: nowrap; }
 .fac-restyled .combined-list { background: transparent; border: 0; border-radius: 0; }
 .fac-restyled .combined .disc { margin-left: .4rem; border: 0; background: #e7e8e2; color: var(--fac-muted); }
 .fac-restyled .frow.glow { animation: none; background: transparent; }
