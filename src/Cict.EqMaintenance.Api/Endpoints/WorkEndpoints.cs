@@ -58,10 +58,10 @@ public static class WorkEndpoints
             Query(ctx, ["equipmentId", "type", "from", "to", "limit", "cursor"], () => s.ChangesAsync(GuidParam(ctx, "equipmentId"), Str(ctx, "type"),
                 BusinessDate.Optional(Str(ctx, "from"), "from"), BusinessDate.Optional(Str(ctx, "to"), "to"), Limit(ctx), Str(ctx, "cursor"), ctx.RequestAborted)));
         jobsView.MapGet("/spare-parts", (HttpContext ctx, SparePartRegister s) =>
-            Query(ctx, ["equipmentId", "type", "flag", "condition", "q", "includeRetired", "groupId", "mainId", "subId", "positionId", "visibility"],
+            Query(ctx, ["equipmentId", "type", "flag", "condition", "q", "includeRetired", "groupId", "mainId", "subId", "positionId", "visibility", "due", "dueFrom", "dueTo", "dueOverdue"],
                 () => s.ListAsync(GuidParam(ctx, "equipmentId"), Str(ctx, "type"), Str(ctx, "flag"), Str(ctx, "condition"), Str(ctx, "q"),
                     Str(ctx, "includeRetired") == "true", ctx.RequestAborted, GuidParam(ctx, "groupId"),
-                    mainId: GuidParam(ctx, "mainId"), subId: GuidParam(ctx, "subId"), positionId: GuidParam(ctx, "positionId"), visibility: Str(ctx, "visibility"))));
+                    mainId: GuidParam(ctx, "mainId"), subId: GuidParam(ctx, "subId"), positionId: GuidParam(ctx, "positionId"), visibility: Str(ctx, "visibility"), due: FacEndpoints.DueOf(ctx))));
         jobsView.MapGet("/equipment/{id:guid}/positions/{positionId:guid}/spare-part/history", (Guid id, Guid positionId, HttpContext ctx, SparePartRegister s) =>
             Query(ctx, [], () => s.HistoryAsync(id, positionId, ctx.RequestAborted)));
 

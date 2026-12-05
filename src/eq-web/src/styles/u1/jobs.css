@@ -149,3 +149,12 @@ body[data-page="eq-jobs"] { background: var(--pa-page); }
 .pa.eqjobs-page .table-wrap { position: relative; } /* keeps the hidden column labels inside the scroll box */
 .pa.eqjobs-page .job.compact .job-marks .more-menu > summary { width: 1.7rem; min-height: 1.6rem; }
 .pa.eqjobs-page .job.compact .job-marks .more-menu .menu { left: auto; right: 0; }
+
+/* Repair-U2ag (D-572): the Due filter (period, optional From / To, Include overdue) in the FAC Jobs and EQ Jobs filter bars. */
+.filters .due-include { min-height: 2.1rem; white-space: nowrap; }
+.filters .due-problem { flex: 1 1 100%; margin: 0; font-size: .8rem; font-weight: 650; color: var(--danger); }
+.filters .due-problem.muted { color: var(--ink-muted); font-weight: 500; }
+@media (max-width: 767px) {
+  .eqjobs-page .filters .due-include, .facjobs-page .filters .due-include { min-height: 2.75rem; }
+  .eqjobs-page .filters .due-problem, .facjobs-page .filters .due-problem, .eqjobs-page .filters .due-field, .facjobs-page .filters .due-field { grid-column: 1 / -1; }
+}

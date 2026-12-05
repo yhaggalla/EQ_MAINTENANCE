@@ -138,8 +138,8 @@ public static partial class FacEndpoints
                 ExportAsync(ctx, jobParams, a => s.SpecialJobsAsync(a, WorkEndpoints.JobFilterFrom(ctx), ctx.RequestAborted)))
             .RequireAuthorization(EqPolicies.Feature(EqFeatures.ExportExcel, EqFeatures.EqJobsView));
         api.MapGet("/exports/spare-parts.xlsx", (HttpContext ctx, ExportService s) =>
-                ExportAsync(ctx, ["equipmentId", "type", "flag", "condition", "q", "includeRetired", "groupId"], a => s.SparePartsAsync(a, WorkEndpoints.GuidParam(ctx, "equipmentId"), WorkEndpoints.Str(ctx, "type"),
-                    WorkEndpoints.Str(ctx, "flag"), WorkEndpoints.Str(ctx, "condition"), WorkEndpoints.Str(ctx, "q"), WorkEndpoints.Str(ctx, "includeRetired") == "true", ctx.RequestAborted, WorkEndpoints.GuidParam(ctx, "groupId"))))
+                ExportAsync(ctx, ["equipmentId", "type", "flag", "condition", "q", "includeRetired", "groupId", "due", "dueFrom", "dueTo", "dueOverdue"], a => s.SparePartsAsync(a, WorkEndpoints.GuidParam(ctx, "equipmentId"), WorkEndpoints.Str(ctx, "type"),
+                    WorkEndpoints.Str(ctx, "flag"), WorkEndpoints.Str(ctx, "condition"), WorkEndpoints.Str(ctx, "q"), WorkEndpoints.Str(ctx, "includeRetired") == "true", ctx.RequestAborted, WorkEndpoints.GuidParam(ctx, "groupId"), DueOf(ctx))))
             .RequireAuthorization(EqPolicies.Feature(EqFeatures.ExportExcel, EqFeatures.EqJobsView));
         api.MapGet("/exports/eq-status.xlsx", (HttpContext ctx, ExportService s) =>
                 ExportAsync(ctx, ["type", "q"], a => s.StatusAsync(a, WorkEndpoints.Str(ctx, "type"), WorkEndpoints.Str(ctx, "q"), ctx.RequestAborted)))
@@ -147,7 +147,11 @@ public static partial class FacEndpoints
     }
 
     // ================================================================ helpers
-    private static readonly string[] FilterParams = ["view", "status", "flag", "discipline", "type", "mode", "pic", "frequency", "kind", "state", "display", "q", "sort"];
+    private static readonly string[] FilterParams = ["view", "status", "flag", "discipline", "type", "mode", "pic", "frequency", "kind", "state", "display", "q", "sort", "due", "dueFrom", "dueTo", "dueOverdue"];
+
+    /// <summary>Repair-U2ag (D-572): the Due filter query values, shared with the spare-part list and both exports.</summary>
+    internal static DueFilter? DueOf(HttpContext ctx) =>
+        DueFilter.Parse(WorkEndpoints.Str(ctx, "due"), WorkEndpoints.Str(ctx, "dueFrom"), WorkEndpoints.Str(ctx, "dueTo"), WorkEndpoints.Str(ctx, "dueOverdue"));
 
     private static FacCaller Caller(EqResolution r) =>
         new(r.Profile?.ProfileId ?? throw new EqProblemException(403, "access_not_ready", "Your access to this application is not ready."), r.Features, r.Roles, r.Overrides);
@@ -182,7 +186,7 @@ public static partial class FacEndpoints
             WorkEndpoints.Csv(ctx, "status", FacQuery.Statuses), WorkEndpoints.Csv(ctx, "flag", FacQuery.FlagValues),
             Token(ctx, "discipline"), Token(ctx, "type"), mode, Token(ctx, "pic"), Token(ctx, "frequency"), kind,
             OneOf(ctx, "state", FacJobStates.Active, FacJobStates.Active, FacJobStates.Closed, FacJobStates.Deactivated, "all"),
-            OneOf(ctx, "display", "all", "all", "shown", "hidden"), q, OneOf(ctx, "sort", "lane", "lane", "name", "number", "due"));
+            OneOf(ctx, "display", "all", "all", "shown", "hidden"), q, OneOf(ctx, "sort", "lane", "lane", "name", "number", "due"), DueOf(ctx));
     }
 
     private static async Task<IResult> ExportAsync(HttpContext ctx, string[] allowed, Func<ActorContext, Task<ExportFile>> build)

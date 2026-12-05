@@ -11,7 +11,7 @@ namespace Cict.EqMaintenance.Infrastructure.Fac;
 /// <summary>FAC Jobs list filters (API_CONTRACT s4.22). Every value is validated by the endpoint.</summary>
 public sealed record FacJobFilter(
     string View = "all", IReadOnlyList<string>? Status = null, IReadOnlyList<string>? Flag = null, string? Discipline = null, string? Type = null,
-    string? Mode = null, string? Pic = null, string? Frequency = null, string? Kind = null, string State = "active", string Display = "all", string? Q = null, string Sort = "lane");
+    string? Mode = null, string? Pic = null, string? Frequency = null, string? Kind = null, string State = "active", string Display = "all", string? Q = null, string Sort = "lane", DueFilter? Due = null);
 
 /// <summary>One computed job row: the summary plus the values used for sorting and filtering.</summary>
 public sealed record FacRow(FacJob Job, object Summary, string Status, FacDue Due, int Group, string Discipline, string Type, string? FrequencyCode,
@@ -201,6 +201,12 @@ public sealed class FacQuery(EqDbContext db, IClock clock)
         var rows = await RowsAsync(jobs, ct);
         if (f.Pic is { } pic) rows = rows.Where(r => r.PicToken == pic || (pic == "none" && r.PicToken is null)).ToList();
         if (f.View == "mywork") rows = rows.Where(r => r.Due.Overdue || r.Due.DueSoon || r.Status == "inProgress").ToList();
+        // Repair-U2ag (D-572): the Due filter works on the due date the card shows (an active job's current cycle), so the list, its counts and the export agree.
+        if (f.Due is { } due)
+        {
+            var today = FacData.Today(clock);
+            rows = rows.Where(r => due.Matches(r.Job.State == FacJobStates.Active ? r.DueOn : null, r.Due.Overdue, today)).ToList();
+        }
         var totals = Statuses.ToDictionary(s => s, s => rows.Count(r => r.Status == s));
         totals["overdue"] = rows.Count(r => r.Due.Overdue);
         totals["dueSoon"] = rows.Count(r => r.Due.DueSoon);

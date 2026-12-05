@@ -8,19 +8,21 @@ import { apiUrl } from '../app/paths';
 import { Field, ProblemText } from '../admin/common';
 import { query, useWork } from '../jobs/common';
 import { ShowSwitch } from '../jobs/SpecialJobsPart';
+import { DUE_KEYS, DueFilter, dueFromParams, dueParams, dueProblem, type DueValue } from '../jobs/DueFilter';
 import { Dialog, Icon } from '../ui/u1';
 import { FAC_KEY, FacUnavailable, KIND_LABEL, MODE_LABEL, STATUS_LABEL, dueText, photoSrc, useFacCommand, useFacLists, useFacRights } from './common';
 import { PhotoPicker, UpdateForm } from './UpdateForm';
 import type { FacJob, FacList, FacStatus } from './types';
 
 const COLUMNS: FacStatus[] = ['pending', 'inProgress', 'onHold', 'completed'];
-const FILTER_KEYS = ['view', 'layout', 'status', 'discipline', 'type', 'mode', 'pic', 'frequency', 'kind', 'state', 'q', 'flag', 'display', 'sort'] as const;
+const FILTER_KEYS = ['view', 'layout', 'status', 'discipline', 'type', 'mode', 'pic', 'frequency', 'kind', 'state', 'q', 'flag', 'display', 'sort', ...DUE_KEYS] as const;
 type FilterKey = (typeof FILTER_KEYS)[number];
 
 /** Query values used in links contain only [A-Za-z0-9_-] (D-20); free text is limited to the search box. */
 function clean(key: FilterKey, value: string | null): string {
   if (!value) return '';
   if (key === 'q') return value.slice(0, 200);
+  if (key === 'dueOverdue') return value === '1' ? '1' : '';
   return /^[A-Za-z0-9_,-]{1,64}$/.test(value) ? value : '';
 }
 
@@ -32,6 +34,9 @@ export function FacJobsPage() {
   const lists = useFacLists();
   const [params, setParams] = useSearchParams();
   const f = Object.fromEntries(FILTER_KEYS.map((k) => [k, clean(k, params.get(k))])) as Record<FilterKey, string>;
+  // Repair-U2ag (D-572): Due period, optional From / To and Include overdue; only valid values count.
+  const dueValue: DueValue = dueFromParams((k) => f[k as FilterKey] || null);
+  const dueBad = dueProblem(dueValue);
   // Prototype views: My work, Board, List (view=board|list); older links use view=all&layout=board|list.
   const seg: 'mywork' | 'board' | 'list' = f.view === 'board' || f.view === 'list' ? f.view : f.view === 'all' ? (f.layout === 'list' ? 'list' : 'board') : 'mywork';
   const view = seg === 'mywork' ? 'mywork' : 'all';
@@ -42,12 +47,12 @@ export function FacJobsPage() {
     setParams(p, { replace: true });
   };
   const [adding, setAdding] = useState(false);
-  const apiFilters = { view, status: seg === 'list' ? f.status : '', discipline: f.discipline, type: f.type, mode: f.mode, pic: f.pic, frequency: f.frequency, kind: f.kind, flag: f.flag, display: f.display, sort: f.sort, state: view === 'mywork' ? '' : f.state, q: f.q };
+  const apiFilters = { ...dueParams(dueValue), view, status: seg === 'list' ? f.status : '', discipline: f.discipline, type: f.type, mode: f.mode, pic: f.pic, frequency: f.frequency, kind: f.kind, flag: f.flag, display: f.display, sort: f.sort, state: view === 'mywork' ? '' : f.state, q: f.q };
   const qs = query({ ...apiFilters, limit: '200' });
-  const list = useInfiniteQuery({ queryKey: [...FAC_KEY, 'jobs', qs], initialPageParam: null as string | null, queryFn: ({ signal, pageParam }) => work!.get<FacList>(`/fac/jobs${query({ ...apiFilters, limit: '200', cursor: pageParam })}`, signal), getNextPageParam: (page) => page.nextCursor ?? undefined, enabled: !!work });
+  const list = useInfiniteQuery({ queryKey: [...FAC_KEY, 'jobs', qs], initialPageParam: null as string | null, queryFn: ({ signal, pageParam }) => work!.get<FacList>(`/fac/jobs${query({ ...apiFilters, limit: '200', cursor: pageParam })}`, signal), getNextPageParam: (page) => page.nextCursor ?? undefined, enabled: !!work && !dueBad });
   const data = list.data ? { ...list.data.pages[0]!, items: list.data.pages.flatMap((p) => p.items) } : undefined;
   const exportHref = apiUrl(`/exports/fac-jobs.xlsx${query({ ...apiFilters, view: view === 'mywork' ? 'mywork' : '' })}`);
-  const activeFilters = (['status', 'discipline', 'type', 'mode', 'pic', 'frequency', 'kind', 'state', 'q', 'flag'] as const).filter((k) => f[k]).length;
+  const activeFilters = (['status', 'discipline', 'type', 'mode', 'pic', 'frequency', 'kind', 'state', 'q', 'flag', 'due'] as const).filter((k) => f[k]).length;
   const wide = typeof window !== 'undefined' && (window.matchMedia?.('(min-width: 768px)').matches ?? true);
   const sel = (id: string, label: string, key: FilterKey, options: Array<[string, string]>, any: string) => (
     <div className="field"><label htmlFor={id}>{label}</label><SearchableSelect id={id} value={f[key]} onChange={(e) => set({ [key]: e.target.value })}><option value="">{any}</option>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</SearchableSelect></div>
@@ -68,6 +73,7 @@ export function FacJobsPage() {
               {sel('ff-f', 'Frequency', 'frequency', [['none', 'Not set'], ...(lists.data?.frequencies ?? []).map((x) => [x.code, x.label] as [string, string])], 'Any')}
               {sel('ff-k', 'Kind', 'kind', [['recurring', 'Recurring'], ['oneTime', 'One-time'], ['continuous', 'Continuous']], 'Any')}
               {seg === 'list' ? sel('ff-s', 'Status', 'status', COLUMNS.map((s) => [s, STATUS_LABEL[s]] as [string, string]), 'Any') : null}
+              <DueFilter id="ff" value={dueValue} onChange={(patch) => set(patch)} />
               {sel('ff-g', 'Flag', 'flag', [['overdue', 'Overdue'], ['dueSoon', 'Due soon']], 'Any')}
               {view === 'all' ? sel('ff-st', 'State', 'state', [['closed', 'Closed'], ['deactivated', 'Deactivated'], ['all', 'All']], 'Active') : null}
               <div className="field grow"><label htmlFor="fq">Search</label><input id="fq" type="search" value={f.q} maxLength={200} placeholder="Job, number or PIC" autoComplete="off" onChange={(e) => set({ q: e.target.value })} /></div>
@@ -83,13 +89,13 @@ export function FacJobsPage() {
             </div>
             {data ? <p className="small muted" style={{ margin: 0 }} aria-live="polite" title="Export uses the same filters.">{data.total ?? data.items.length} job(s) match.</p> : null}
             <div className="jobs-toolbar-actions">
-              {rights.export ? <a className="btn btn-sm" href={exportHref} download><Icon name="download" />Export to Excel</a> : null}
+              {rights.export ? (dueBad ? <button type="button" className="btn btn-sm" disabled title={dueBad}><Icon name="download" />Export to Excel</button> : <a className="btn btn-sm" href={exportHref} download><Icon name="download" />Export to Excel</a>) : null}
               {rights.oneTime ? <button type="button" className="btn-sm" onClick={() => setAdding(true)}><Icon name="plus" />{rights.master ? 'Add job' : 'Add one-time job'}</button> : null}
               {!rights.work ? <span className="tag gold">Read-only</span> : null}
             </div>
           </div>
           {adding ? <AddFacJob onClose={() => setAdding(false)} /> : null}
-          {list.isPending ? <LoadingState label="Loading FAC jobs" /> : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : (
+          {dueBad ? <div className="panel empty"><p>{dueBad} Change the Due dates to list jobs.</p></div> : list.isPending ? <LoadingState label="Loading FAC jobs" /> : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : (
             !data || data.items.length === 0 ? (
               seg === 'mywork' ? <div className="nonwork"><strong>Nothing needs attention</strong>No overdue, due-soon or in-progress job matches these filters.</div> : <div className="panel empty"><p>No FAC jobs match these filters.</p></div>
             ) : seg === 'mywork' ? (

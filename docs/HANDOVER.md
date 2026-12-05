@@ -1,5 +1,15 @@
 # Handover
 
+## Repair-U2ag (Due filter on FAC Jobs and EQ Jobs > Spare parts condition; U2-C77) · 6 December 2026
+
+**Runtime:** client "Claude Code subagent eq-build-sonnet-high", model claude-sonnet-5-5, effort high "(per agent definition)".
+
+**Outcome:** Complete, committed on main (Lane B). Run prompt [docs/runs/Repair-U2ag-due-date-filter-20261206.md](runs/Repair-U2ag-due-date-filter-20261206.md); report [evidence/Repair-U2ag/REPORT.md](evidence/Repair-U2ag/REPORT.md). Decisions D-572..D-574.
+
+**What changed:** a **Due** filter (Any, Next 1 / 3 / 6 / 12 months, Between two dates) with an **Include overdue** checkbox (off by default, additive, disabled while Due is Any) on FAC Jobs and on EQ Jobs > Spare parts condition. Query contract `due`, `dueFrom`, `dueTo`, `dueOverdue=1` on `GET /fac/jobs`, `GET /spare-parts` and both Excel exports (docs/API_CONTRACT.md). Windows start at the server business date. Server: `Infrastructure/Work/DueFilter.cs` (new), `FacQuery`, `SparePartRegister`, `ExportService`, `FacEndpoints`, `WorkEndpoints`. Web: `jobs/DueFilter.tsx` (new), `FacJobsPage`, `SparePartsPart`, `styles/u1/jobs.css`.
+
+**Open:** none blocking. The focused .NET test uses a seven-row register; the SQL predicate was not timed on the full QC/RTG registers (12,318 rows; it only adds a `WHERE` on the already computed prediction). Optional focused review. The LocalDB instance `EqU2agDue` (created for this run) can be deleted with `sqllocaldb stop EqU2agDue` and `sqllocaldb delete EqU2agDue`. U2 NOT APPROVED.
+
 ## Admin rearrangement Stage C (Org chart; U2-C71) · 5 December 2026
 
 **Runtime:** client "Claude Code subagent eq-build-sonnet-high", model claude-sonnet-5-5, effort high "(per agent definition)".

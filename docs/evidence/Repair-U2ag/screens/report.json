@@ -1,0 +1,49 @@
+{
+  "added": [
+    201,
+    201,
+    201,
+    201,
+    201,
+    201
+  ],
+  "facLoaded": true,
+  "facAll": "114 job(s) match.",
+  "fac3m": "22 job(s) match.",
+  "fac3mOverdue": "30 job(s) match.",
+  "facUrl": "?view=list&due=3m&dueOverdue=1",
+  "facExport": "/eq-maintenance/api/v1/exports/fac-jobs.xlsx?due=3m&dueOverdue=1",
+  "facRange": "9 job(s) match.",
+  "spareLoaded": true,
+  "spareTilesAny": [
+    "6\nRegi tered",
+    "1\nOverdue",
+    "2\nDue  oon",
+    "0\nNot recorded"
+  ],
+  "spareTiles12m": [],
+  "spareTiles12mOverdue": [
+    "6\nRegi tered",
+    "1\nOverdue",
+    "2\nDue  oon",
+    "0\nNot recorded"
+  ],
+  "spareUrl": "?due=12m&dueOverdue=1",
+  "spareExport": "/eq-maintenance/api/v1/exports/spare-parts.xlsx?due=12m&dueOverdue=1",
+  "spareWidths1440": {
+    "layout": 1440,
+    "content": 1440
+  },
+  "facWidths390": {
+    "layout": 390,
+    "content": 390
+  },
+  "spareWidths390": {
+    "layout": 390,
+    "content": 390
+  },
+  "stop": {
+    "dropped": true,
+    "storageRemoved": true
+  }
+}

@@ -223,7 +223,7 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     /// <param name="checkRows">Called with the number of rows the list returns before they are built (the export bound, D-517).</param>
     public async Task<object> ListAsync(Guid? equipmentId, string? type, string? flag, string? condition, string? q, bool includeRetired, CancellationToken ct,
         Guid? groupId = null, bool limitUnfiltered = true, Guid? mainId = null, Guid? subId = null, Guid? positionId = null, string? visibility = null,
-        Action<int>? checkRows = null)
+        Action<int>? checkRows = null, DueFilter? due = null)
     {
         if (flag is not (null or "" or "overdue" or "dueSoon" or "notRecorded")) throw EqProblemException.Validation("flag", "overdue, dueSoon or notRecorded.");
         if (visibility is not (null or "" or "all" or "shown" or "hidden")) throw EqProblemException.Validation("visibility", "all, shown or hidden.");
@@ -233,7 +233,7 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         if (equipmentId is null && (mainId is not null || subId is not null || positionId is not null))
             throw EqProblemException.Validation("equipmentId", "Choose equipment for the position scope.");
         var needle = q?.Trim();
-        var (classified, today, dueSoonDays, groupsByType, workbookAssets) = await ClassifyAsync(equipmentId, type, condition, needle, includeRetired, groupId, mainId, subId, positionId, null, ct);
+        var (classified, today, dueSoonDays, groupsByType, workbookAssets) = await ClassifyAsync(equipmentId, type, condition, needle, includeRetired, groupId, mainId, subId, positionId, null, ct, due);
 
         // One grouped read gives the tiles (after the Shown / Hidden filter) and the Shown / Hidden option counts (U2-C50).
         var grouped = await classified.GroupBy(x => new { x.Category, x.Shown })
@@ -272,7 +272,7 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
     /// SQL as overdue / dueSoon / notRecorded / ok and shown / hidden in the right card. Keep it in step with BuildAsync.
     /// </summary>
     private async Task<ClassifiedScope> ClassifyAsync(Guid? equipmentId, string? type, string? condition, string? needle, bool includeRetired, Guid? groupId,
-        Guid? mainId, Guid? subId, Guid? positionId, IReadOnlyCollection<Guid>? equipmentIds, CancellationToken ct)
+        Guid? mainId, Guid? subId, Guid? positionId, IReadOnlyCollection<Guid>? equipmentIds, CancellationToken ct, DueFilter? due = null)
     {
         var query = from p in db.PartPositions.AsNoTracking()
                     join e in db.Equipment on p.EquipmentId equals e.Id
@@ -338,6 +338,10 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
         var today = Today;
         var dueSoonDays = await DueSoonDaysAsync(ct);
         var dueSoonThrough = today.AddDays(dueSoonDays);
+        // Repair-U2ag (D-572): the Due filter on the next predicted replacement (DueFilter.Matches in SQL; no prediction never matches).
+        var dueActive = due is not null;
+        var (dueLower, dueUpper) = due?.Window(today) ?? (today, today);
+        var dueOverdue = due?.IncludeOverdue ?? false;
         // Keep this SQL prediction in step with Predict and BuildAsync, including the workbook due date.
         var classified = from x in matches
                          join c in db.SparePartConditions on x.p.Id equals c.PartPositionId into conditions
@@ -358,6 +362,7 @@ public sealed class SparePartRegister(EqDbContext db, IClock clock, Installation
                              : c.Condition == null || baseDate == null || life == null ? null
                              : life % 1 == 0 ? baseDate.Value.AddMonths((int)life.Value)
                              : baseDate.Value.AddDays((int)Math.Round(life.Value * DaysPerMonth)))
+                         where !dueActive || predicted != null && (predicted >= dueLower && predicted <= dueUpper || dueOverdue && predicted < today)
                          let category = predicted < today ? "overdue" : predicted <= dueSoonThrough ? "dueSoon" : c.Condition == null ? "notRecorded" : "ok"
                          // Keep this in step with ShownInRightCard (U2-C50, D-472, review M1).
                          let flagged = predicted <= dueSoonThrough

@@ -152,10 +152,10 @@ public sealed class ExportService(EqDbContext db, IClock clock, FacQuery fac, Jo
         "Mechanism", "Major Assembly", "Sub Assembly", "Qty", "Type / Spec",
     ];
 
-    public async Task<ExportFile> SparePartsAsync(ActorContext actor, Guid? equipmentId, string? type, string? flag, string? condition, string? q, bool includeRetired, CancellationToken ct, Guid? groupId = null)
+    public async Task<ExportFile> SparePartsAsync(ActorContext actor, Guid? equipmentId, string? type, string? flag, string? condition, string? q, bool includeRetired, CancellationToken ct, Guid? groupId = null, DueFilter? due = null)
     {
         var page = JsonSerializer.SerializeToElement(await register.ListAsync(equipmentId, type, flag, condition, q, includeRetired, ct, groupId, limitUnfiltered: false,
-            checkRows: n => { if (n > SpareMaxRows) throw TooLarge(n, SpareMaxRows); }), Json.Web);
+            checkRows: n => { if (n > SpareMaxRows) throw TooLarge(n, SpareMaxRows); }, due: due), Json.Web);
         var rows = page.GetProperty("rows").EnumerateArray().ToList();
         if (rows.Count > SpareMaxRows) throw TooLarge(rows.Count, SpareMaxRows);
         static string? S(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
@@ -176,7 +176,7 @@ public sealed class ExportService(EqDbContext db, IClock clock, FacQuery fac, Jo
                 S(p, "mechanism"), S(p, "majorAssembly"), S(p, "subAssembly"), p.GetProperty("quantity") is { ValueKind: JsonValueKind.Number } qty ? qty.GetDecimal() : null, S(p, "specification"),
             };
         }).ToList();
-        await AuditAsync(actor, "eq.jobs.view", "spare-parts", new { equipmentId, type, flag, condition, q, includeRetired, groupId }, data.Count, ct);
+        await AuditAsync(actor, "eq.jobs.view", "spare-parts", new { equipmentId, type, flag, condition, q, includeRetired, groupId, due }, data.Count, ct);
         return new ExportFile($"spare-parts-{Stamp()}.xlsx", XlsxWriter.Write("Spare parts", SpareHeaders, data), data.Count);
     }
 }

@@ -12,6 +12,7 @@ import type { PositionState, SparePartRegisterPage, SparePartRow, TargetLevel } 
 import { classifyBackdate, isEqLeader } from './backdate';
 import { AddMajorComponent } from './AddMajorComponent';
 import { canRegisterExistingPart, RegisterExistingPart } from './RegisterExistingPart';
+import { DueFilter, dueFromParams, dueParams, dueProblem } from './DueFilter';
 
 export function sparePartsLink(equipmentId: string, scope: TargetLevel | 'group', targetId: string | null): string {
   return `/eq/jobs/spare-parts${query({ equipment: equipmentId, ...(scope === 'equipment' ? {} : { [scope]: targetId }) })}`;
@@ -43,7 +44,9 @@ export function SparePartsPart() {
   const work = useWork();
   const rights = useWorkRights();
   const [params, setParams] = useSearchParams();
-  const filter = { equipmentId: params.get('equipment') ?? '', type: params.get('type') ?? '', flag: params.get('flag') ?? '', q: params.get('q') ?? '', vis: params.get('vis') ?? '' };
+  // Repair-U2ag (D-572): Due (next predicted replacement) is URL state like the other filters; only valid values count.
+  const filter = { equipmentId: params.get('equipment') ?? '', type: params.get('type') ?? '', flag: params.get('flag') ?? '', q: params.get('q') ?? '', vis: params.get('vis') ?? '', ...dueFromParams((k) => params.get(k)) };
+  const dueBad = dueProblem(filter);
   const mainId = params.get('main');
   const subId = params.get('sub');
   const partId = params.get('part');
@@ -59,12 +62,12 @@ export function SparePartsPart() {
     && (!filter.type || asset.type === filter.type) && (!filter.equipmentId || asset.id === filter.equipmentId));
   // U2-C50 (D-472): the Right card filter narrows the rows and the tiles on the server; exports stay unchanged (no visibility filter).
   const qs = query({ equipmentId: filter.equipmentId, type: filter.type, q: filter.q, groupId,
-    ...(scoped ? { mainId, subId, positionId: partId } : {}), visibility: filter.vis });
-  const exportQs = query({ equipmentId: filter.equipmentId, type: filter.type, q: filter.q, flag: filter.flag, groupId });
+    ...(scoped ? { mainId, subId, positionId: partId } : {}), visibility: filter.vis, ...dueParams(filter) });
+  const exportQs = query({ equipmentId: filter.equipmentId, type: filter.type, q: filter.q, flag: filter.flag, groupId, ...dueParams(filter) });
   const list = useQuery({
     queryKey: [...WORK_KEY, 'spare-parts', qs],
     queryFn: ({ signal }) => work!.get<SparePartRegisterPage>(`/spare-parts${qs}`, signal),
-    enabled: !!work,
+    enabled: !!work && !dueBad,
   });
   const visibility = useWorkCommand((w, x: { row: SparePartRow; shown: boolean }) =>
     w.command('PUT', `/equipment/${x.row.equipment.id}/positions/${x.row.position.id}/spare-part/visibility`, { shown: x.shown }));
@@ -100,7 +103,7 @@ export function SparePartsPart() {
             ]} />
           ) : null}
           <JobsFilterBar type={filter.type} equipmentId={filter.equipmentId} q={filter.q} placeholder="Part, hierarchy or equipment"
-            active={!!(filter.type || filter.equipmentId || filter.q || filter.flag || filter.vis || groupId)} onClear={() => setParams(new URLSearchParams())}
+            active={!!(filter.type || filter.equipmentId || filter.q || filter.flag || filter.vis || filter.due || groupId)} onClear={() => setParams(new URLSearchParams())}
             onChange={(patch) => setFilter({ ...filter, ...patch })}
             fields={<>
               <div className="field"><label htmlFor="spare-vis">Right card</label>
@@ -108,6 +111,7 @@ export function SparePartsPart() {
                   {visibilityChoices.map(([value, label]) => <option key={value} value={value}>{visibilityCounts ? `${label} (${visibilityCounts[value || 'all']})` : label}</option>)}
                 </select>
               </div>
+              <DueFilter id="spare" value={filter} onChange={(patch) => setFilter({ ...filter, ...patch })} />
               <div className="field"><label htmlFor="spare-flag">Flag</label>
                 <select id="spare-flag" aria-label="Filter spare parts by flag" title="Not recorded means no condition is recorded" value={filter.flag} onChange={event => setFilter({ ...filter, flag: event.target.value })}>
                   {flagChoices.map(([value, label]) => <option key={value} value={value}>{counts ? `${label} (${counts[value || 'total']})` : label}</option>)}
@@ -115,8 +119,8 @@ export function SparePartsPart() {
               </div>
             </>}
             actions={<>
-              {rights.export && (scoped || filter.flag === 'ok'
-                ? <button type="button" className="btn-sm" disabled title={scoped ? 'Export is not available for a component scope' : 'Export is not available for the OK filter'}><Icon name="download" />Export</button>
+              {rights.export && (scoped || filter.flag === 'ok' || dueBad
+                ? <button type="button" className="btn-sm" disabled title={scoped ? 'Export is not available for a component scope' : dueBad ?? 'Export is not available for the OK filter'}><Icon name="download" />Export</button>
                 : <a className="btn btn-sm" href={apiUrl(`/exports/spare-parts.xlsx${exportQs}`)} download title="Download matching register rows as a spreadsheet"><Icon name="download" />Export</a>)}
               {rights.write ? <>
                 {hasLegacyAssets ? <button type="button" className="btn-sm" onClick={() => setAdding('position')}>Register existing position</button> : null}
@@ -129,7 +133,7 @@ export function SparePartsPart() {
           {adding === 'position' ? <RegisterExistingPart equipmentId={filter.equipmentId} scope={scoped ? { mainId, subId, partId } : undefined} onDone={() => setAdding(null)} /> : null}
           {updating ? <RowPanel row={updating} onClose={() => setUpdating(null)} /> : null}
           <ProblemText error={visibility.error} fallback="The right card setting was not changed." />
-          {list.isPending ? <LoadingState label="Loading the spare-part register" /> : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : groups.length === 0 ? (
+          {dueBad ? <div className="panel empty"><p>{dueBad} Change the Due dates to list spare parts.</p></div> : list.isPending ? <LoadingState label="Loading the spare-part register" /> : list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : groups.length === 0 ? (
             <div className="panel empty"><Icon name="cube" /><p>No major spare parts match. {rights.write ? 'Use Add major component to register one.' : 'The EQ Team or an Admin adds them.'} Nothing is assumed original or healthy.</p></div>
           ) : (
             <div className="panel table-wrap">
