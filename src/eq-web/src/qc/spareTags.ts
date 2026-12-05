@@ -14,6 +14,8 @@ export interface SpareTagContext {
   inFocus: ((tag: SpareTag) => boolean) | null;
   areaOf: (tag: SpareTag) => SpareArea | null;
   summarise: boolean;
+  /** D-554: an area itself is selected (an area summary or label was clicked): other areas' labels are hidden in "Key parts". */
+  hideOtherAreas?: boolean;
 }
 
 /** U2-C32: name tags on overdue / due-soon parts, clickable like any label (selects the part). A part's own label gains the flag
@@ -21,16 +23,21 @@ export interface SpareTagContext {
  *  labels show no tags. Priority 60 sits above the normal labels (50) and below the selection (100).
  *  D-551: Overdue parts always keep their own tag. Due soon parts outside the current focus are counted on one summary per area
  *  ("Trolley" + "14 Due soon"); clicking it selects the area, where each Due soon part shows its own tag. An area with a single
- *  Due soon part shows that part's tag instead of a summary. */
+ *  Due soon part shows that part's tag instead of a summary.
+ *  D-554: with a focus (a selected area, the area of a selected part, an isolated area or container) only the parts inside it are
+ *  tagged, Overdue included, and a selected area hides the other areas' labels in "Key parts". */
 export function withSpareTags(cands: LabelCandidate[], tags: readonly SpareTag[], selectedPositionId: string | null, labelMode: LabelMode,
   context?: SpareTagContext): LabelCandidate[] {
-  if (labelMode === 'selected' || !tags.length) return cands;
-  const out = [...cands];
+  if (labelMode === 'selected') return cands;
+  const out = context?.hideOtherAreas && labelMode === 'key' ? cands.filter(c => c.selected || c.tier !== 1) : [...cands];
+  if (!tags.length) return out;
   const own: SpareTag[] = [];
   const byArea = new Map<string, { area: SpareArea; tags: SpareTag[] }>();
   for (const t of tags) {
     if (selectedPositionId === t.positionId) continue;
-    if (!context || t.flag === 'overdue' || context.inFocus?.(t)) { own.push(t); continue; }
+    // D-554: with a focus, only the focused area's own Overdue and Due soon parts are tagged; the rest of the crane has no tags.
+    if (context?.inFocus) { if (context.inFocus(t)) own.push(t); continue; }
+    if (!context || t.flag === 'overdue') { own.push(t); continue; }
     if (!context.summarise) continue;
     const area = context.areaOf(t);
     if (!area?.keys.length) { own.push(t); continue; }

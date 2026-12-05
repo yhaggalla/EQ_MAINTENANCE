@@ -63,7 +63,7 @@ export function workbookLabels(index: SceneIndex, groups: WorkbookGroup[], selec
   const selectedItem = branch?.items.find(item => isWorkbookSelection(item, selection));
   const groupLabel = (group: WorkbookGroup): Candidate => ({
     id: group.id, text: group.name, keys: workbookGroupKeys(index, group), next: { grp: group.id },
-    anchorKey: workbookGroupAnchor(index, group), tier: 1, allowHidden: true, priority: 50, selected: group.id === selection.targetId, work: 0,
+    anchorKey: workbookGroupAnchor(index, group), tier: 1, allowHidden: true, priority: group.id === selection.targetId ? 100 : 50, selected: group.id === selection.targetId, work: 0, // D-554: the selected area label is placed before its tags
   });
   const partLabel = (item: WorkbookItem): Candidate | null => {
     const selected = item === selectedItem;
@@ -114,7 +114,7 @@ export function spareTagContext(index: SceneIndex | null, groups: WorkbookGroup[
     };
     const branch = inArea ? undefined : workbookPath(groups, selection).at(-1);
     const ids = branch ? new Set(workbookItems(branch).map(item => item.positionId)) : null;
-    return { inFocus: inArea ?? (ids ? (t: SpareTag) => ids.has(t.positionId) : null), areaOf, summarise: !isoKey };
+    return { inFocus: inArea ?? (ids ? (t: SpareTag) => ids.has(t.positionId) : null), areaOf, summarise: !isoKey, hideOtherAreas: !inArea && selection.scope === 'group' && !!branch };
   }
   const areaOf = (t: SpareTag): SpareArea | null => {
     const main = scene.positions.get(t.positionId)?.main; if (!main) return null;
@@ -127,5 +127,5 @@ export function spareTagContext(index: SceneIndex | null, groups: WorkbookGroup[
     : selection.scope === 'sub' ? (t: SpareTag) => scene.positions.get(t.positionId)?.sub.instanceId === target
     : subOfPart ? (t: SpareTag) => scene.positions.get(t.positionId)?.sub.instanceId === subOfPart
     : null;
-  return { inFocus: inArea ?? inSelection, areaOf, summarise: !isoKey };
+  return { inFocus: inArea ?? inSelection, areaOf, summarise: !isoKey, hideOtherAreas: !inArea && selection.scope === 'main' && !!inSelection };
 }

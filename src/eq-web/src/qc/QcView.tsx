@@ -10,13 +10,15 @@ import { Icon } from '../ui/u1';
 import type { EquipmentData, Hierarchy, Selection } from '../fleet/types';
 import { isWorkbookSelection, workbookPath } from '../fleet/workbook';
 import { SearchableSelect } from '../ui/SearchableSelect';
-import { QcViewer, sha256Hex, webglAvailable, SPARE_TINTS, type LabelCandidate } from './viewerCore';
+import { QcViewer, sha256Hex, webglAvailable, SPARE_TINTS, type LabelCandidate, type SpareTintFlag } from './viewerCore';
 import {
   SceneVersionMismatch, buildIndex, checkManifest, containerContents, isDescendant, keysForSelection, labelCandidates, representation, resolvePick, workMarkers,
   type LabelMode, type Manifest, type SceneBinding, type SceneIndex, type SceneInfo,
 } from './sceneIndex';
 import { spareHighlights, spareTagContext, workbookGroupKeys, workbookItemNode, workbookLabels } from './workbookScene';
 import { withSpareTags } from './spareTags';
+
+const NO_FLAGS: ReadonlyMap<string, SpareTintFlag> = new Map();
 
 export interface QcViewProps {
   equipment: EquipmentData;
@@ -94,7 +96,10 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
   const partSelected = !!selection.targetId && (selection.scope === 'part' || selection.scope === 'item');
   const labelSelection = JSON.stringify([equipment.id, selection.scope, selection.targetId]);
   const [previousLabelSelection, setPreviousLabelSelection] = useState(labelSelection);
-  const [labelMode, setLabelMode] = useState<LabelMode>(partSelected ? 'selected' : 'key');
+  // D-554: "No flags" draws the Key parts labels without any Overdue / Due soon tag, summary or part colour.
+  const [labelMode, setLabelMode] = useState<LabelMode | 'noFlags'>(partSelected ? 'selected' : 'key');
+  const flagsOff = labelMode === 'noFlags';
+  const builderMode: LabelMode = flagsOff ? 'key' : labelMode;
   if (labelSelection !== previousLabelSelection) {
     setPreviousLabelSelection(labelSelection);
     if (partSelected) setLabelMode('selected');
@@ -227,7 +232,7 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
     if (v.mode !== mode) v.setMode(mode);
     if (v.isolate !== isoKey) v.setIsolate(isoKey);
     const quay = v.objByKey.get('gantry.quay.reference'); if (quay) quay.visible = false;
-    setSparesColoured(v.setSelection(keys, { container: containerKey, focus: false, spareFlags }) === true);
+    setSparesColoured(v.setSelection(keys, { container: containerKey, focus: false, spareFlags: flagsOff ? NO_FLAGS : spareFlags }) === true);
     const sig = JSON.stringify([equipment.id, selection.scope, selection.targetId, containerKey, mode, flat, isoKey, keys, revealSelection]);
     let message = '';
     if (sig !== signature.current) {
@@ -256,9 +261,9 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
     const useWorkbook = workbook && !containerKey && (selection.scope === 'item'
       || (!isoKey && (selection.scope === 'equipment' || selection.scope === 'group' || workbookPart)));
     v.setLabelCandidates(withSpareTags(useWorkbook
-      ? workbookLabels(index, workbook, selection, labelMode, work)
-      : labelCandidates(index, selection, { mode, labelMode, area: isoKey ? area : null, work, showWork }), spareTags, workbookPart?.positionId ?? (selection.scope === 'part' ? selection.targetId : null), labelMode, spareContext));
-  }, [phase.kind, index, keys, selection, containerKey, mode, flat, revealSelection, isoKey, area, labelMode, showWork, equipment.id, workbook, workbookPart, spareFlags, spareTags, spareContext]);
+      ? workbookLabels(index, workbook, selection, builderMode, work)
+      : labelCandidates(index, selection, { mode, labelMode: builderMode, area: isoKey ? area : null, work, showWork }), flagsOff ? [] : spareTags, workbookPart?.positionId ?? (selection.scope === 'part' ? selection.targetId : null), builderMode, spareContext));
+  }, [phase.kind, index, keys, selection, containerKey, mode, flat, revealSelection, isoKey, area, builderMode, flagsOff, showWork, equipment.id, workbook, workbookPart, spareFlags, spareTags, spareContext]);
 
   // U2-C11 (D-410, restoring D-177): Reset clears the selection, area and isolation through the page (URL), restores Key parts and returns
   // to the whole-equipment home framing of the active representation. With nothing selected the URL does not change, so the camera is
@@ -323,7 +328,7 @@ export function QcView({ equipment, hierarchy, selection, mode, flat = false, fo
         <div className="vp-display-tools">
           <label className="check" title="Show open-work markers"><input type="checkbox" aria-label="Open-work markers" checked={showWork} onChange={(e) => setShowWork(e.target.checked)} /> Open work</label>
           <div className="seg label-seg" role="group" aria-label="Labels"><span className="label-seg-title" aria-hidden="true">Labels</span>
-            {([['key', 'Key parts'], ['selection', 'Selection'], ['selected', 'Selected only']] as const).map(([m, t]) => <button key={m} type="button" aria-pressed={labelMode === m} onClick={() => setLabelMode(m)}>{t}</button>)}
+            {([['key', 'Key parts'], ['selection', 'Selection'], ['selected', 'Selected only'], ['noFlags', 'No flags']] as const).map(([m, t]) => <button key={m} type="button" aria-pressed={labelMode === m} onClick={() => setLabelMode(m)}>{t}</button>)}
           </div>
         </div>
         <div className="vp-camera-tools" role="group" aria-label="Camera controls">
