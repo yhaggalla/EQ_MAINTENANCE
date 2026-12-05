@@ -337,6 +337,12 @@ dialog > form, dialog > div.dlg { display: grid; grid-template-rows: auto minmax
 .subnav a { padding: .5rem .7rem; border-radius: .35rem; text-decoration: none; color: var(--ink); font-weight: 650; font-size: .88rem; display: flex; gap: .45rem; align-items: center; }
 .subnav a:hover { background: var(--blue-50); }
 .subnav a[aria-current="page"] { background: var(--blue-100); color: var(--navy-900); box-shadow: inset 3px 0 var(--navy-700); }
+.subnav-adv { display: grid; gap: .15rem; }
+.subnav-adv-toggle { min-height: 2.1rem; border: 0; background: none; justify-content: flex-start; padding: .35rem .7rem; font-size: .8rem; color: var(--ink-muted); font-weight: 650; }
+.subnav-adv-toggle:hover:not(:disabled) { background: var(--blue-50); border: 0; }
+.subnav-adv-list { display: grid; gap: .15rem; padding-left: .6rem; }
+.subnav-adv-list[hidden] { display: none; }
+.subnav-adv-list a { font-size: .85rem; }
 .matrix select { min-height: 2rem; padding: .15rem .35rem; font-size: .82rem; }
 .lock { color: var(--ink-muted); }
 
@@ -377,6 +383,10 @@ dialog > form, dialog > div.dlg { display: grid; grid-template-rows: auto minmax
   .admin-layout { grid-template-columns: minmax(0, 1fr); }
   .subnav { position: static; display: flex; overflow-x: auto; }
   .subnav a { white-space: nowrap; }
+  /* Narrow width: the menu is one scrolling row, so the Advanced group is flattened and its entries show as normal items. */
+  .subnav-adv { display: contents; }
+  .subnav-adv-toggle { display: none; }
+  .subnav-adv-list, .subnav-adv-list[hidden] { display: contents; }
 }
 @media (max-width: 767px) {
   .topbar { flex-wrap: wrap; }

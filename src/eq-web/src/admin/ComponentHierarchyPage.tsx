@@ -86,14 +86,14 @@ export function ComponentHierarchyPage() {
     return parent ? `${namePath(parent)} / ${group.name}` : group.name;
   }
   return <>
-    <div className="page-head"><div><h1>Component hierarchy</h1><p>Mechanisms, major assemblies and sub assemblies are shared by all assets of the same type.</p></div><Link className="btn" to="/admin/eq/equipment">Equipment register</Link></div>
+    <div className="page-head"><div><h1>Component hierarchy</h1><p>Mechanisms, major assemblies and sub assemblies are shared by all assets of the same type. The QC and RTG part workbook import is on this page: choose the equipment type, then Preview QC workbook or Preview RTG workbook.</p></div><Link className="btn" to="/admin/eq/equipment">Equipment register</Link></div>
     <section className="panel panel-pad stack" aria-label="Hierarchy controls">
       <div className="row"><Field label="Equipment type"><select value={type?.id ?? ''} onChange={event => { setTypeId(event.target.value); setResult(null); save.reset(); }}>
         {types.data?.map(item => <option key={item.id} value={item.id}>{item.code} — {item.name}</option>)}
       </select></Field>
       {LEVELS.map((level, index) => <button type="button" key={level} disabled={!type || (index > 0 && !groups.some(group => group.level === index && group.available))}
         onClick={() => { save.reset(); setEditor({ level: index + 1, name: '', parentId: '' }); }}>Add {level.toLowerCase()}</button>)}
-      {workbook ? <button type="button" className="primary" onClick={() => { apply.reset(); setShowPreview(true); }}>Preview {workbook} workbook</button> : null}</div>
+      {workbook ? <><span className="muted small" data-testid="workbook-import-label">{workbook} part workbook import:</span><button type="button" className="primary" onClick={() => { apply.reset(); setShowPreview(true); }}>Preview {workbook} workbook</button></> : null}</div>
       {result ? <p role="status">{workbook} import {result.outcome}. {result.equipment.length} cranes · {total(result.equipment, row => row.sourceRows)} workbook rows · {total(result.equipment, row => row.refreshed ?? 0)} refreshed · {result.preservedCurrentRecords} existing current records preserved.</p> : null}
       <ProblemText error={!editor ? save.error : null} />
     </section>

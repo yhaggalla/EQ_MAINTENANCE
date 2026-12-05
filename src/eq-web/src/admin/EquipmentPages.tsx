@@ -77,6 +77,9 @@ export function EquipmentListPage() {
                   <td>{e.openJobs}</td>
                   <td><div className="row">
                     {!e.model && e.lifecycle === 'active' ? <button type="button" className="btn-sm" onClick={() => { setDone(null); setAction({ kind: 'associate', e }); }}>Associate model...<span className="sr-only"> for {e.code}</span></button> : null}
+                    {/* Stage B (D-556): Main-part positions and Model bindings open from the row, for equipment the two pages can select (a verified model). */}
+                    {e.modelAssociation === 'verified' ? <Link className="btn btn-sm" to={`/admin/eq/positions?equipment=${encodeURIComponent(e.id)}`}>Main-part positions <span className="sr-only">for {e.code}</span></Link> : null}
+                    {e.modelAssociation === 'verified' ? <Link className="btn btn-sm" to={`/admin/eq/scene-bindings?equipment=${encodeURIComponent(e.id)}`}>Model bindings <span className="sr-only">for {e.code}</span></Link> : null}
                     {e.lifecycle === 'active' ? <button type="button" className="btn-sm danger-btn" onClick={() => { setDone(null); setAction({ kind: 'retire', e }); }}>Retire<span className="sr-only"> {e.code}</span></button> : null}
                   </div></td>
                 </tr>
@@ -213,7 +216,7 @@ export function EquipmentDetailPage() {
   );
 }
 
-/** Both U1 Admin entries open the existing equipment-scoped editors. */
+/** Main-part positions and Model bindings: the equipment-scoped editors, opened from the equipment row in Equipment (Stage B, D-556) or by their addresses. */
 export function EquipmentEditorPage({ editor }: { editor: 'positions' | 'bindings' }) {
   const admin = useAdmin();
   const [params, setParams] = useSearchParams();
@@ -232,6 +235,7 @@ export function EquipmentEditorPage({ editor }: { editor: 'positions' | 'binding
   const selected = requested ? choices.find(item => item.id === requested) : choices[0];
   return (
     <section className="admin-page" aria-labelledby="equipment-editor">
+      <p><Link to="/admin/eq/equipment">All equipment</Link></p>
       <h1 id="equipment-editor">{editor === 'positions' ? 'Main-part positions' : 'Model bindings'}</h1>
       <Field label="Equipment">
         <SearchableSelect value={selected?.id ?? ''} onChange={event => setParams({ equipment: event.target.value })}>

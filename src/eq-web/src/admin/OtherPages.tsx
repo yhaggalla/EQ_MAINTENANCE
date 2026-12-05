@@ -1,37 +1,91 @@
 import { SearchableSelect } from '../ui/SearchableSelect';
-import { useState, type FormEvent } from 'react';
-import { Link, Navigate, NavLink, Outlet, useOutletContext, useSearchParams } from 'react-router';
+import { useId, useState, type FormEvent } from 'react';
+import { Link, Navigate, Outlet, useLocation, useOutletContext, useSearchParams } from 'react-router';
 import { HierarchyPanel } from '../approvals/HierarchyPanel';
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
 import { AdminUnavailable, Field, Pill, ProblemText, ReasonAction, colombo, useAdmin, useCommand } from './common';
 import { Icon } from '../ui/u1';
 import type { AccessChange, AccessMatrix, AuditItem, Catalogue, EqSettings, MainDefinition, SparePartType, SubDefinition } from './types';
 
-/**
- * Admin section frame (DATA_CONTRACT s14.1) with the U1 navigation (prototype views-admin2.js NAV; Repair-U2c F6): EQ settings, FAC settings
- * (Master job list, Import preview, Lists and settings) and Access (Access matrix). The Admin audit log stays available from the Access page.
- */
-const ADMIN_NAV: Array<[string, Array<[string, string, string]>]> = [
-  ['EQ settings', [['/admin/eq/equipment', 'Equipment', 'list'], ['/admin/eq/component-hierarchy', 'Component hierarchy', 'tree'], ['/admin/eq/models', 'Models and applicability', 'cube'], ['/admin/eq/catalogue', 'Mechanism catalogue', 'tree'], ['/admin/eq/positions', 'Main-part positions', 'wrench'], ['/admin/eq/parameters', 'Specifications', 'file'], ['/admin/eq/scene-bindings', 'Model bindings', 'gear'], ['/admin/eq/spare-parts', 'Spare parts', 'cube']]],
-  ['FAC settings', [['/admin/fac/master-list', 'Master job list', 'list'], ['/admin/fac/import', 'Import preview', 'download'], ['/admin/fac/settings', 'Lists and settings', 'sliders']]],
-  ['Access', [['/admin/access', 'Access matrix', 'lock']]],
-];
+/** One Admin menu entry. `also` lists other path prefixes (pages opened from this entry) that keep it highlighted. */
+interface NavItem { to: string; label: string; icon: string; also?: string[] }
+interface NavGroup { label: string; items: NavItem[]; advanced?: NavItem[] }
 
 /**
- * Admin frame in the U1-approved layout (U2-C01): page head, side section navigation grouped EQ settings / FAC settings / Access, then
- * the section. Main-part positions and model bindings retain their equipment scope.
+ * Admin menu (Admin rearrangement Stage B, D-555): EQ setup, FAC setup and People & access. Main-part positions and Model bindings are no
+ * longer menu entries; they open from the equipment row in Equipment, so Equipment stays highlighted on those pages. The Mechanism
+ * catalogue sits in the "Advanced" sub-group, closed by default. Amends D-359 and D-375.
+ */
+export const ADMIN_NAV: NavGroup[] = [
+  { label: 'EQ setup', items: [
+    { to: '/admin/eq/equipment', label: 'Equipment', icon: 'list', also: ['/admin/eq/positions', '/admin/eq/scene-bindings', '/admin/eq/bindings'] },
+    { to: '/admin/eq/component-hierarchy', label: 'Component hierarchy', icon: 'tree' },
+    { to: '/admin/eq/models', label: 'Models and specifications', icon: 'cube', also: ['/admin/eq/parameters'] },
+    { to: '/admin/eq/spare-parts', label: 'Spare parts', icon: 'cube' },
+  ], advanced: [{ to: '/admin/eq/catalogue', label: 'Mechanism catalogue', icon: 'tree', also: ['/admin/eq/catalog'] }] },
+  { label: 'FAC setup', items: [
+    { to: '/admin/fac/master-list', label: 'Manage FAC jobs', icon: 'list' },
+    { to: '/admin/fac/settings', label: 'Lists and settings', icon: 'sliders', also: ['/admin/fac/lists'] },
+    { to: '/admin/fac/import', label: 'Advanced import and history', icon: 'download' },
+  ] },
+  { label: 'People & access', items: [
+    { to: '/admin/access', label: 'Access matrix', icon: 'lock' },
+    { to: '/admin/eq/audit', label: 'Audit history', icon: 'history' },
+  ] },
+];
+
+const ADVANCED_KEY = 'eq-admin-advanced-open';
+const isOn = (pathname: string, item: NavItem) => [item.to, ...(item.also ?? [])].some((p) => pathname === p || pathname.startsWith(`${p}/`));
+function readAdvancedOpen(): boolean {
+  try { return window.localStorage.getItem(ADVANCED_KEY) === '1'; } catch { return false; }
+}
+function writeAdvancedOpen(open: boolean) {
+  try { window.localStorage.setItem(ADVANCED_KEY, open ? '1' : '0'); } catch { /* storage unavailable: the choice is simply not remembered */ }
+}
+
+function NavEntry({ item, pathname }: { item: NavItem; pathname: string }) {
+  return <Link to={item.to} aria-current={isOn(pathname, item) ? 'page' : undefined}><Icon name={item.icon} />{item.label}</Link>;
+}
+
+/**
+ * "Advanced" sub-group. Remembers per browser that it was opened (local storage, optional); opens by itself while one of its pages is
+ * the current one. At narrow width the menu is one horizontal row, where the group is flattened (CSS) and its entries show as normal items.
+ */
+function AdvancedGroup({ items, pathname }: { items: NavItem[]; pathname: string }) {
+  const listId = useId();
+  const active = items.some((i) => isOn(pathname, i));
+  const [open, setOpen] = useState(() => active || readAdvancedOpen());
+  const [wasActive, setWasActive] = useState(active);
+  if (active !== wasActive) { setWasActive(active); if (active) setOpen(true); }
+  return (
+    <div className="subnav-adv">
+      <button type="button" className="subnav-adv-toggle" aria-expanded={open} aria-controls={listId} onClick={() => { writeAdvancedOpen(!open); setOpen(!open); }}>
+        <Icon name={open ? 'chevron-d' : 'chevron-r'} />Advanced
+      </button>
+      <div id={listId} className="subnav-adv-list" hidden={!open}>
+        {items.map((i) => <NavEntry key={i.to} item={i} pathname={pathname} />)}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Admin frame in the U1-approved layout (U2-C01), regrouped in Stage B (U2-C70): page head, side menu grouped EQ setup / FAC setup /
+ * People & access, then the section.
  */
 export function AdminLayout() {
   const session = useOutletContext();
+  const { pathname } = useLocation();
   return (
     <div className="page admin-shell">
       <div className="page-head"><div><p className="eyebrow">EQ &amp; FAC Asset Management Admin</p><p className="admin-title">Administration</p><p>Manage EQ, FAC and feature access here. User accounts and roles are managed in ENG Portal.</p></div></div>
       <div className="admin-layout">
         <nav className="panel subnav admin-subnav" aria-label="Admin sections">
-          {ADMIN_NAV.flatMap(([label, list]) => [
-            <h2 key={label} className="subnav-h">{label}</h2>,
-            ...list.map(([to, text, icon]) => <NavLink key={to} to={to}><Icon name={icon} />{text}</NavLink>),
+          {ADMIN_NAV.flatMap((group) => [
+            <h2 key={group.label} className="subnav-h">{group.label}</h2>,
+            ...group.items.map((item) => <NavEntry key={item.to} item={item} pathname={pathname} />),
+            ...(group.advanced ? [<AdvancedGroup key={`${group.label}-adv`} items={group.advanced} pathname={pathname} />] : []),
           ])}
         </nav>
         <div className="stack" style={{ minWidth: 0 }}><Outlet context={session} /></div>
@@ -40,15 +94,20 @@ export function AdminLayout() {
   );
 }
 
-/** Admin > Specifications: the source parameters of the model family (one family today; a choice when several have parameters). */
+/**
+ * Old address /admin/eq/parameters: opens the Specifications tab of one model family (U2-C04). `?model=<id>` names the model; without it
+ * the QC model (J526A) opens. The visible QC / RTG switcher is on the Specifications tab itself (Stage B, D-556).
+ */
 export function SpecificationsRedirect() {
   const admin = useAdmin();
+  const [params] = useSearchParams();
   const models = useQuery({ queryKey: ['admin', 'models', 'for-specifications'], queryFn: ({ signal }) => admin!.get<Array<{ id: string; code: string; name: string }> | { items: Array<{ id: string; code: string; name: string }> }>('/equipment-models', signal), enabled: !!admin });
   if (!admin) return <AdminUnavailable />;
   if (models.isPending) return <LoadingState label="Loading model families" />;
   if (models.isError) return <ErrorState error={models.error} onRetry={() => void models.refetch()} />;
   const list = Array.isArray(models.data) ? models.data : models.data.items;
-  const first = list.find((m) => /J526A/i.test(m.code)) ?? list[0];
+  const requested = params.get('model');
+  const first = (requested ? list.find((m) => m.id === requested) : undefined) ?? list.find((m) => /J526A/i.test(m.code)) ?? list[0];
   return first ? <Navigate to={`/admin/eq/models/${first.id}/parameters`} replace /> : <p className="placeholder">No model family is registered yet.</p>;
 }
 
@@ -160,6 +219,7 @@ export function SparePartsPage() {
   return (
     <section className="admin-page" aria-labelledby="sp-title">
       <h1 id="sp-title">Spare parts and EQ settings</h1>
+      <p className="muted small">This page holds the spare-part types and, below them, the EQ settings form (spare-part due-soon window and Fleet refresh).</p>
       <p className="muted">Spare-part types and expected lives are Admin decisions, not drawing facts; no list is seeded. Designate positions on each equipment page. Predictions use the replaced date or the equipment commissioning date plus the expected life and are never invented.</p>
       <div className="admin-card">
         <h2>Spare-part types</h2>
@@ -264,7 +324,12 @@ export function AccessPage() {
       </form>
       <div className="admin-card">
         <div className="row between"><h2>Change history</h2><Link to="/admin/eq/audit">Full Admin audit log</Link></div>
-        {changes.data?.items.length ? (
+        {changes.isPending ? <LoadingState label="Loading change history" /> : changes.isError ? (
+          <div className="stack" data-testid="access-changes-error">
+            <ProblemText error={changes.error} fallback="The change history could not be loaded." />
+            <div><button type="button" className="btn" onClick={() => void changes.refetch()}>Try again</button></div>
+          </div>
+        ) : changes.data.items.length ? (
           <table className="admin-table compact"><thead><tr><th>When</th><th>Who</th><th>Role</th><th>Feature</th><th>Change</th><th>Reason</th></tr></thead>
             <tbody>{changes.data.items.map((c) => (
               <tr key={c.id}><td>{colombo(c.occurredUtc)}</td><td>{c.actor.displayName}</td><td>{m.roles.find((r) => r.code === c.roleCode)?.label ?? c.roleCode}</td><td><code>{c.featureKey}</code></td><td>{c.oldIsOn ? 'On' : 'Off'} to {c.newIsOn ? 'On' : 'Off'}</td><td>{c.reason}</td></tr>
@@ -275,22 +340,61 @@ export function AccessPage() {
   );
 }
 
-/** Admin > Audit: raw audit entries, newest first (API_CONTRACT s4.15). */
+interface AuditPageData { items: AuditItem[]; nextCursor?: string | null }
+const AUDIT_PAGE_SIZE = 100;
+
+/**
+ * Admin > People & access > Audit history: audit entries, newest first (API_CONTRACT s4.15). Stage B (D-557): named loading, empty, error
+ * and retry states; "Load more" follows the server's nextCursor; the action filter is kept in the address (?action=).
+ */
 export function AuditPage() {
   const admin = useAdmin();
-  const [params] = useSearchParams();
-  const [action, setAction] = useState(() => params.get('action') ?? '');
-  const audit = useQuery({ queryKey: ['admin', 'audit', action], queryFn: ({ signal }) => admin!.get<{ items: AuditItem[] }>(`/admin/audit?limit=100${action ? `&action=${encodeURIComponent(action)}` : ''}`, signal), enabled: !!admin });
+  const [params, setParams] = useSearchParams();
+  const action = params.get('action') ?? '';
+  const [draft, setDraft] = useState(action);
+  const [seen, setSeen] = useState(action);
+  if (seen !== action) { setSeen(action); setDraft(action); } // the address changed (link, back button): the field follows it
+  const audit = useInfiniteQuery({
+    queryKey: ['admin', 'audit', action],
+    initialPageParam: '',
+    queryFn: ({ pageParam, signal }) => admin!.get<AuditPageData>(`/admin/audit?limit=${AUDIT_PAGE_SIZE}${action ? `&action=${encodeURIComponent(action)}` : ''}${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ''}`, signal),
+    getNextPageParam: (last) => last.nextCursor || undefined,
+    enabled: !!admin,
+  });
   if (!admin) return <AdminUnavailable />;
+  const apply = (value: string) => setParams(value ? { action: value } : {}, { replace: true });
+  const rows = audit.data?.pages.flatMap((p) => p.items) ?? [];
   return (
     <section className="admin-page" aria-labelledby="audit-title">
-      <h1 id="audit-title">Audit</h1>
-      <div className="admin-toolbar"><Field label="Action starts with"><input value={action} maxLength={64} onChange={(e) => setAction(e.target.value.replace(/[^A-Za-z0-9._-]/g, ''))} /></Field></div>
-      {audit.isPending ? <LoadingState /> : audit.isError ? <ErrorState error={audit.error} /> : (
-        <table className="admin-table compact"><thead><tr><th>When</th><th>Action</th><th>Entity</th><th>Actor</th><th>Reason</th><th>After</th></tr></thead>
-          <tbody>{audit.data.items.map((a) => (
-            <tr key={a.id}><td>{colombo(a.occurredUtc)}</td><td><code>{a.action}</code></td><td className="small">{a.entityType}</td><td>{a.actor?.displayName ?? <span className="muted">import / fixture</span>}</td><td className="small">{a.reason}</td><td className="small mono-wrap">{a.after}</td></tr>
-          ))}</tbody></table>
+      <h1 id="audit-title">Audit history</h1>
+      <p className="muted">Every Admin change and approval decision, newest first. Entries are read-only.</p>
+      <form className="admin-toolbar" role="search" onSubmit={(e) => { e.preventDefault(); apply(draft.trim()); }}>
+        <Field label="Action starts with"><input value={draft} maxLength={64} onChange={(e) => setDraft(e.target.value.replace(/[^A-Za-z0-9._-]/g, ''))} /></Field>
+        <button type="submit" className="btn">Apply filter</button>
+        {action ? <button type="button" className="btn" onClick={() => apply('')}>Clear filter</button> : null}
+      </form>
+      {audit.isPending ? <LoadingState label="Loading audit history" /> : audit.isError && !audit.data ? <ErrorState error={audit.error} onRetry={() => void audit.refetch()} /> : rows.length === 0 ? (
+        <div className="state state-empty" data-testid="audit-empty">
+          <p>{action ? <>No audit entries start with <code>{action}</code>.</> : 'No audit entries have been recorded yet.'}</p>
+          {action ? <button type="button" className="btn" onClick={() => apply('')}>Clear filter</button> : null}
+        </div>
+      ) : (
+        <>
+          <table className="admin-table compact" data-testid="audit-table"><thead><tr><th>When</th><th>Action</th><th>Entity</th><th>Actor</th><th>Reason</th><th>After</th></tr></thead>
+            <tbody>{rows.map((a) => (
+              <tr key={a.id}><td>{colombo(a.occurredUtc)}</td><td><code>{a.action}</code></td><td className="small">{a.entityType}</td><td>{a.actor?.displayName ?? <span className="muted">import / fixture</span>}</td><td className="small">{a.reason}</td><td className="small mono-wrap">{a.after}</td></tr>
+            ))}</tbody></table>
+          <div className="admin-actions" aria-live="polite">
+            <span className="muted small">{rows.length} {rows.length === 1 ? 'entry' : 'entries'} shown{audit.hasNextPage ? '; more are available' : '; this is the end of the history'}.</span>
+            {audit.hasNextPage ? <button type="button" className="btn" disabled={audit.isFetchingNextPage} onClick={() => void audit.fetchNextPage()}>{audit.isFetchingNextPage ? 'Loading more...' : 'Load more'}</button> : null}
+          </div>
+          {audit.isFetchNextPageError ? (
+            <div className="stack" data-testid="audit-more-error">
+              <ProblemText error={audit.error} fallback="More entries could not be loaded." />
+              <div><button type="button" className="btn" onClick={() => void audit.fetchNextPage()}>Try again</button></div>
+            </div>
+          ) : null}
+        </>
       )}
     </section>
   );

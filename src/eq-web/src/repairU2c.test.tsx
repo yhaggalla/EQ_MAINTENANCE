@@ -343,7 +343,7 @@ const adminRow = (id: string, code: string, model: unknown, lifecycle: string, o
   positions: { draft: 0, active: 388, deactivated: 0 }, dataOrigin: 'registered', lastActivityUtc: '2026-11-20T00:00:00Z', version: `ver-${code}`, openJobs });
 
 describe('Admin as in U1 (F6)', () => {
-  it('has the U1 navigation, register columns and inline Associate model... / Retire', async () => {
+  it('has the Stage B navigation, the U1 register columns and inline Associate model... / Retire', async () => {
     const command = vi.fn(async () => ({}));
     const admin = stub({
       '/admin/equipment': { items: [adminRow('e3', 'QC99', null, 'retired', 0), adminRow('e2', 'QC20', null, 'active', 0), adminRow('e1', 'QC01', { id: 'm1', code: 'CICT-J526A-STS', name: 'J526A', status: 'active' }, 'active', 2)], total: 3 },
@@ -351,7 +351,7 @@ describe('Admin as in U1 (F6)', () => {
     }, command);
     mount('/admin/eq/equipment', session(['eq-maintenance:admin'], ADMIN), undefined, admin);
     const nav = await screen.findByRole('navigation', { name: 'Admin sections' });
-    expect([...nav.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['Equipment', 'Component hierarchy', 'Models and applicability', 'Mechanism catalogue', 'Main-part positions', 'Specifications', 'Model bindings', 'Spare parts', 'Master job list', 'Import preview', 'Lists and settings', 'Access matrix']);
+    expect([...nav.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['Equipment', 'Component hierarchy', 'Models and specifications', 'Spare parts', 'Mechanism catalogue', 'Manage FAC jobs', 'Lists and settings', 'Advanced import and history', 'Access matrix', 'Audit history']); // Admin rearrangement Stage B (D-555)
     const table = await screen.findByTestId('equipment-table');
     expect([...table.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Code', 'Type', 'Model association', 'Status', 'Lifecycle', 'Open jobs', 'Actions']);
     expect([...table.querySelectorAll('tbody tr')].map((r) => r.getAttribute('data-equipment'))).toEqual(['QC01', 'QC20', 'QC99']); // U1 order: type, then code

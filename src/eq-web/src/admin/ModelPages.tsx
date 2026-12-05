@@ -9,7 +9,7 @@ import type { Applicability, ApplicabilityEntry, EquipmentModel, EquipmentType, 
 const MODELS_KEY = ['admin', 'models'] as const;
 const TYPES_KEY = ['admin', 'types'] as const;
 
-/** Admin > EQ settings > Types and models (S01). */
+/** Admin > EQ setup > Models and specifications (S01): equipment types, model families, and the way into each model's Specifications. */
 export function ModelsPage() {
   const admin = useAdmin();
   const types = useQuery({ queryKey: TYPES_KEY, queryFn: ({ signal }) => admin!.get<EquipmentType[]>('/equipment-types', signal), enabled: !!admin });
@@ -17,7 +17,8 @@ export function ModelsPage() {
   if (!admin) return <AdminUnavailable />;
   return (
     <section className="admin-page" aria-labelledby="models-title">
-      <h1 id="models-title">Equipment types and models</h1>
+      <h1 id="models-title">Models and specifications</h1>
+      <p className="muted">Equipment types and model families. Open a model for its position templates, applicability and Specifications (the source parameters from the drawings).</p>
       <div className="admin-card">
         <h2>Equipment types</h2>
         {types.isPending ? <LoadingState /> : types.isError ? <ErrorState error={types.error} /> : (
@@ -33,7 +34,7 @@ export function ModelsPage() {
         <p className="muted">A model holds applicability, position templates and drawing-family parameters. It is associated with equipment only by an explicit Admin action after review.</p>
         {models.isPending ? <LoadingState /> : models.isError ? <ErrorState error={models.error} /> : (
           <table className="admin-table" data-testid="models-table">
-            <thead><tr><th>Code</th><th>Type</th><th>Status</th><th>Templates</th><th>Applicable subs</th><th>Equipment</th></tr></thead>
+            <thead><tr><th>Code</th><th>Type</th><th>Status</th><th>Templates</th><th>Applicable subs</th><th>Equipment</th><th>Open</th></tr></thead>
             <tbody>{models.data.map((m) => (
               <tr key={m.id}>
                 <td><Link to={`/admin/eq/models/${m.id}/templates`}>{m.code}</Link><div className="muted small">{m.name}</div></td>
@@ -42,6 +43,7 @@ export function ModelsPage() {
                 <td>{m.counts.confirmedTemplates} confirmed, {m.counts.draftTemplates} draft</td>
                 <td>{m.counts.applicableSubs}</td>
                 <td>{m.counts.associatedEquipment}</td>
+                <td><Link to={`/admin/eq/models/${m.id}/parameters`}>Specifications <span className="sr-only">of {m.code}</span></Link></td>
               </tr>
             ))}</tbody>
           </table>
@@ -104,16 +106,16 @@ export function ModelDetailPage() {
   const m = model.data;
   return (
     <section className="admin-page" aria-labelledby="model-title">
-      <p><Link to="/admin/eq/models">Types and models</Link></p>
+      <p><Link to="/admin/eq/models">Models and specifications</Link></p>
       <h1 id="model-title">{m.code} <Pill tone={m.status === 'active' ? 'ok' : m.status === 'draft' ? 'warn' : 'muted'}>{m.status}</Pill></h1>
-      <p className="muted">{m.name}. Template revision {m.templateRevision}. {m.counts.associatedEquipment} equipment associated.</p>
+      <p className="muted">{m.type.name} model. {m.name}. Template revision {m.templateRevision}. {m.counts.associatedEquipment} equipment associated.</p>
       <ModelStatus m={m} />
-      <nav className="admin-subnav" aria-label="Model sections">
+      <nav className="subtabs model-tabs" aria-label="Model sections">
         <NavLink to={`/admin/eq/models/${m.id}/templates`}>Position templates</NavLink>
         <NavLink to={`/admin/eq/models/${m.id}/applicability`}>Applicability</NavLink>
-        <NavLink to={`/admin/eq/models/${m.id}/parameters`}>Source parameters</NavLink>
+        <NavLink to={`/admin/eq/models/${m.id}/parameters`}>Specifications</NavLink>
       </nav>
-      {part === 'applicability' ? <ApplicabilityEditor modelId={m.id} /> : part === 'parameters' ? <ParametersPanel modelId={m.id} /> : <TemplatesPanel m={m} />}
+      {part === 'applicability' ? <ApplicabilityEditor modelId={m.id} /> : part === 'parameters' ? <><ModelSwitcher modelId={m.id} /><ParametersPanel modelId={m.id} /></> : <TemplatesPanel m={m} />}
     </section>
   );
 }
@@ -271,6 +273,28 @@ function valueText(v: number | string | null, unit: string | null) {
   return v === null || v === undefined ? '-' : `${v}${unit ? ` ${unit}` : ''}`;
 }
 
+/**
+ * Explicit model switcher of the Specifications view (Stage B, D-556): one button per model family, labelled with its equipment type
+ * (QC / RTG). The current model is marked with aria-current; QC (J526A) is the default of the old Specifications address.
+ */
+function ModelSwitcher({ modelId }: { modelId: string }) {
+  const admin = useAdmin();
+  const models = useQuery({ queryKey: MODELS_KEY, queryFn: ({ signal }) => admin!.get<EquipmentModel[]>('/equipment-models', signal), enabled: !!admin });
+  if (models.isPending) return <LoadingState label="Loading model families" />;
+  if (models.isError) return <ErrorState error={models.error} onRetry={() => void models.refetch()} />;
+  const list = [...models.data].sort((a, b) => a.type.code.localeCompare(b.type.code) || a.code.localeCompare(b.code));
+  return (
+    <div className="model-switch" role="group" aria-label="Model for Specifications">
+      <span className="label">Model</span>
+      {list.map((m) => (
+        <Link key={m.id} to={`/admin/eq/models/${m.id}/parameters`} className="model-switch-item" aria-current={m.id === modelId ? 'true' : undefined}>
+          <strong>{m.type.code}</strong> {m.code}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 function ParametersPanel({ modelId }: { modelId: string }) {
   const admin = useAdmin();
   const key = [...MODELS_KEY, modelId, 'parameters'];
@@ -281,7 +305,7 @@ function ParametersPanel({ modelId }: { modelId: string }) {
   const items = data.data.items.filter((i) => only === 'all' || (only === 'conflicts' ? i.conflict : i.use === 'major'));
   return (
     <div className="admin-card">
-      <h2>Source parameters</h2>
+      <h2>Specifications (source parameters)</h2>
       <p className="muted">{data.data.note} {data.data.conflicts} unresolved source conflicts.</p>
       <div className="admin-toolbar">
         <Field label="Show">

@@ -18,6 +18,13 @@
 .subtabs a { padding: .55rem 1rem; text-decoration: none; color: var(--ink); font-weight: 700; border-bottom: 3px solid transparent; margin-bottom: -2px; min-height: 2.6rem; display: inline-flex; align-items: center; }
 .subtabs a:hover { background: var(--blue-50); }
 .subtabs a[aria-current="page"] { border-bottom-color: var(--navy-700); color: var(--navy-900); background: var(--blue-50); }
+.model-tabs { margin-bottom: .2rem; }
+.model-switch { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; margin-bottom: .7rem; }
+.model-switch .label { margin: 0; }
+.model-switch-item { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.3rem; padding: .3rem .8rem; border: 1px solid var(--border-strong); border-radius: .35rem; background: var(--surface); color: var(--navy-800); font-weight: 650; font-size: .88rem; text-decoration: none; }
+.model-switch-item:hover { background: var(--blue-50); }
+.model-switch-item[aria-current="true"] { background: var(--navy-800); border-color: var(--navy-800); color: #fff; }
+.admin-equipment-register td .row { flex-wrap: wrap; gap: .3rem; }
 .subnav-h { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-muted); padding: .5rem .7rem .15rem; }
 .noaccess { padding: 3rem 1rem; }
 .noaccess .strong { font-weight: 800; color: var(--navy-900); font-size: 1.1rem; }

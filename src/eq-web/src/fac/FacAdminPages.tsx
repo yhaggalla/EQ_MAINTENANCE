@@ -9,12 +9,12 @@ import { AddFacJob } from './FacJobsPage';
 
 const ADMIN_FAC = [...FAC_KEY, 'admin'] as const;
 
-/** Admin > FAC master list (SOW V2 5.7): add, edit, deactivate, reactivate; jobs are never deleted. */
+/** Admin > FAC setup > Manage FAC jobs (SOW V2 5.7; the former Master job list): add, edit, deactivate, reactivate; jobs are never deleted. */
 export function FacMasterListPage() {
   const [adding, setAdding] = useState(false);
   return (
     <section className="admin-page" aria-labelledby="fac-master-title">
-      <h1 id="fac-master-title">FAC master list</h1>
+      <h1 id="fac-master-title">Manage FAC jobs</h1>
       <p className="muted">Recurring, one-time and continuous jobs. Edit, deactivate or reactivate a job from its record; the FAC Jobs list shows every state.</p>
       <div className="admin-actions">
         <button type="button" className="btn btn-primary" onClick={() => setAdding(!adding)}>{adding ? 'Close' : 'Add job'}</button>
@@ -38,7 +38,7 @@ interface Preview {
   knownSourceIssues: Array<{ rows: number[]; issue: string }>; rows: PreviewRow[]; missingFromSource: Array<{ sourceRow: number; number: string; name: string }>;
 }
 
-/** Admin > FAC import (S23, FAC01/FAC02): preview every row's saved form and issues; nothing is saved until Admin confirms. */
+/** Admin > FAC setup > Advanced import and history (S23, FAC01/FAC02; the former Import preview, with the Confirmed imports history): preview every row's saved form and issues; nothing is saved until Admin confirms. */
 export function FacImportPage() {
   const admin = useAdmin();
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -57,7 +57,7 @@ export function FacImportPage() {
   if (!admin) return <AdminUnavailable />;
   return (
     <section className="admin-page" aria-labelledby="fac-import-title">
-      <h1 id="fac-import-title">FAC import</h1>
+      <h1 id="fac-import-title">Advanced import and history</h1>
       <p className="muted">Source: the bundled normalised facility job list (<code>fac-job-list.json</code> from <code>Facility- Dashboard.xlsx</code>). The preview writes nothing. The import can be repeated over the imported set until the first progress is recorded.</p>
       {batches.data ? (
         <div className="admin-card">
