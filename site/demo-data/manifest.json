@@ -1,0 +1,676 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-12-06T17:10:43.559Z",
+  "businessDate": "2026-12-06",
+  "mainCommit": "d94b2515ded695b367ea26378900e4f369cbbbce",
+  "source": {
+    "seedDemo": {
+      "outcome": "applied",
+      "seedDate": "2026-12-06",
+      "equipment": 67,
+      "statusEvents": 75,
+      "jobsByState": {
+        "cancelled": 2,
+        "completed": 8,
+        "current": 7,
+        "pending": 6
+      },
+      "spareParts": 12318,
+      "sparesByDueState": {
+        "none": 11062,
+        "dueSoon": 1108,
+        "overdue": 148
+      },
+      "sparesByCondition": {
+        "original": 10940,
+        "replaced": 1373,
+        "unrecorded": 5
+      },
+      "technicalValues": 3,
+      "eqEvidence": 1,
+      "facJobs": 114,
+      "facUpdates": 22,
+      "facCompletedCycles": 15,
+      "facHolds": 2,
+      "facProofPhotos": 15,
+      "facJobPictures": 29,
+      "demoHierarchyProfiles": 5,
+      "demoApprovals": {
+        "approved": 1,
+        "pending": 1,
+        "rejected": 1,
+        "selfAuthorised": 8
+      },
+      "demoApprovalHistoryRecorded": true,
+      "sceneBindings": {
+        "QC": 14,
+        "RTG": 46
+      }
+    },
+    "qcWorkbook": {
+      "sha256": "8b4125fb26a2f0feef558b2d05aaaac8e48490038221373a3cde42e1fcc65bd8",
+      "fileName": null,
+      "outcome": "unchanged"
+    },
+    "rtgWorkbook": {
+      "sha256": "4e2542999dd11f300091853a1056fb4d344b682991d3bbb4d9d63c6b2a5dee16",
+      "fileName": null,
+      "outcome": "unchanged"
+    }
+  },
+  "counts": {
+    "equipment": 67,
+    "qc": 14,
+    "rtg": 46,
+    "es": 7,
+    "spareParts": 12318,
+    "eqJobs": 23,
+    "facJobs": 114,
+    "responses": 86163,
+    "apiReads": 86316,
+    "nonOkReads": {
+      "403": 1
+    },
+    "slowestReadMs": 866,
+    "paritySamples": 80,
+    "snapshotGzipBytes": 12237200,
+    "sceneBytes": 12592628
+  },
+  "files": [
+    {
+      "file": "eq/01a24c54-15fd-7b35-975d-f632974be2f3.json.gz",
+      "responses": 10,
+      "pooled": 5,
+      "jsonBytes": 6490,
+      "gzipBytes": 1361
+    },
+    {
+      "file": "eq/01a24c54-1616-7997-be6f-ebe07fe57d32.json.gz",
+      "responses": 10,
+      "pooled": 4,
+      "jsonBytes": 5657,
+      "gzipBytes": 1174
+    },
+    {
+      "file": "eq/01a24c54-1635-7bbd-a094-33426cc738b3.json.gz",
+      "responses": 10,
+      "pooled": 4,
+      "jsonBytes": 5657,
+      "gzipBytes": 1173
+    },
+    {
+      "file": "eq/01a24c54-164e-7572-80e7-e4d46b0d3035.json.gz",
+      "responses": 10,
+      "pooled": 7,
+      "jsonBytes": 7991,
+      "gzipBytes": 1774
+    },
+    {
+      "file": "eq/01a24c54-1668-72cf-847f-e8fe1d32b129.json.gz",
+      "responses": 10,
+      "pooled": 4,
+      "jsonBytes": 5657,
+      "gzipBytes": 1177
+    },
+    {
+      "file": "eq/01a24c54-1682-77a5-9624-dfffbffc7dee.json.gz",
+      "responses": 10,
+      "pooled": 4,
+      "jsonBytes": 5657,
+      "gzipBytes": 1173
+    },
+    {
+      "file": "eq/01a24c54-169a-786b-90e9-7420aaa95182.json.gz",
+      "responses": 10,
+      "pooled": 4,
+      "jsonBytes": 5657,
+      "gzipBytes": 1175
+    },
+    {
+      "file": "eq/01a24c53-fc95-763b-a0cf-8d14f3585bd7.json.gz",
+      "responses": 2123,
+      "pooled": 3398,
+      "jsonBytes": 3253673,
+      "gzipBytes": 231129
+    },
+    {
+      "file": "eq/01a24c54-03b3-78f1-886e-ac294dc67369.json.gz",
+      "responses": 2123,
+      "pooled": 3387,
+      "jsonBytes": 3249629,
+      "gzipBytes": 228411
+    },
+    {
+      "file": "eq/01a24c54-075b-7617-b231-7ee13c4f9407.json.gz",
+      "responses": 2123,
+      "pooled": 3352,
+      "jsonBytes": 3229389,
+      "gzipBytes": 225420
+    },
+    {
+      "file": "eq/01a24c54-07f9-7c9f-914f-82ec8ff166f1.json.gz",
+      "responses": 2123,
+      "pooled": 3349,
+      "jsonBytes": 3226719,
+      "gzipBytes": 224317
+    },
+    {
+      "file": "eq/01a24c54-08a2-76bc-b1bf-38555a3d1bc4.json.gz",
+      "responses": 2123,
+      "pooled": 3344,
+      "jsonBytes": 3224263,
+      "gzipBytes": 223718
+    },
+    {
+      "file": "eq/01a24c54-0964-76a4-af65-4f002d80596d.json.gz",
+      "responses": 2123,
+      "pooled": 3338,
+      "jsonBytes": 3219682,
+      "gzipBytes": 222838
+    },
+    {
+      "file": "eq/01a24c54-0a16-76cc-9604-2a6cce833ddf.json.gz",
+      "responses": 2123,
+      "pooled": 3339,
+      "jsonBytes": 3221021,
+      "gzipBytes": 223940
+    },
+    {
+      "file": "eq/01a24c54-0ac3-744d-b402-7f9e95fe408f.json.gz",
+      "responses": 2123,
+      "pooled": 3357,
+      "jsonBytes": 3234812,
+      "gzipBytes": 224156
+    },
+    {
+      "file": "eq/01a24c54-0b74-7174-a36f-874859c4105f.json.gz",
+      "responses": 2123,
+      "pooled": 3342,
+      "jsonBytes": 3222880,
+      "gzipBytes": 222865
+    },
+    {
+      "file": "eq/01a24c54-0c26-776e-a764-957efc4111bc.json.gz",
+      "responses": 2123,
+      "pooled": 3331,
+      "jsonBytes": 3216308,
+      "gzipBytes": 224187
+    },
+    {
+      "file": "eq/01a24c54-0ce3-7b8a-a142-39b5858f1a87.json.gz",
+      "responses": 2123,
+      "pooled": 3345,
+      "jsonBytes": 3225786,
+      "gzipBytes": 223704
+    },
+    {
+      "file": "eq/01a24c54-0d90-7444-a69d-3e4f67c10a45.json.gz",
+      "responses": 2123,
+      "pooled": 3333,
+      "jsonBytes": 3217199,
+      "gzipBytes": 223431
+    },
+    {
+      "file": "eq/01a24c54-0e2e-7c2a-b7c5-303abe301e74.json.gz",
+      "responses": 2123,
+      "pooled": 3323,
+      "jsonBytes": 3207033,
+      "gzipBytes": 221916
+    },
+    {
+      "file": "eq/01a24c54-0eb9-7d93-976e-dc3303613211.json.gz",
+      "responses": 2123,
+      "pooled": 3319,
+      "jsonBytes": 3204341,
+      "gzipBytes": 221469
+    },
+    {
+      "file": "eq/01a24c54-0f0d-7874-9006-d733150992d1.json.gz",
+      "responses": 1213,
+      "pooled": 1698,
+      "jsonBytes": 1768709,
+      "gzipBytes": 136913
+    },
+    {
+      "file": "eq/01a24c54-0f5c-7406-a682-b948504357ff.json.gz",
+      "responses": 1213,
+      "pooled": 1691,
+      "jsonBytes": 1763305,
+      "gzipBytes": 134388
+    },
+    {
+      "file": "eq/01a24c54-0fa7-7b04-b643-8f195bdbb3de.json.gz",
+      "responses": 1213,
+      "pooled": 1698,
+      "jsonBytes": 1767283,
+      "gzipBytes": 135350
+    },
+    {
+      "file": "eq/01a24c54-0ff4-77a6-9a09-6a6a1e68bafe.json.gz",
+      "responses": 1213,
+      "pooled": 1693,
+      "jsonBytes": 1764541,
+      "gzipBytes": 134764
+    },
+    {
+      "file": "eq/01a24c54-103f-786d-b536-8a023ca12e1d.json.gz",
+      "responses": 1213,
+      "pooled": 1692,
+      "jsonBytes": 1763874,
+      "gzipBytes": 134601
+    },
+    {
+      "file": "eq/01a24c54-1082-7ae8-a204-c39558ccf68f.json.gz",
+      "responses": 1213,
+      "pooled": 1699,
+      "jsonBytes": 1769142,
+      "gzipBytes": 135906
+    },
+    {
+      "file": "eq/01a24c54-10c8-7b56-9527-7aabd62de945.json.gz",
+      "responses": 1213,
+      "pooled": 1695,
+      "jsonBytes": 1766777,
+      "gzipBytes": 135354
+    },
+    {
+      "file": "eq/01a24c54-1103-71a8-8146-be5d0850a1b8.json.gz",
+      "responses": 1213,
+      "pooled": 1691,
+      "jsonBytes": 1764091,
+      "gzipBytes": 134838
+    },
+    {
+      "file": "eq/01a24c54-113b-770c-865b-f571d5b12164.json.gz",
+      "responses": 1213,
+      "pooled": 1692,
+      "jsonBytes": 1764605,
+      "gzipBytes": 134480
+    },
+    {
+      "file": "eq/01a24c54-117b-763b-9485-eb4c839b99fa.json.gz",
+      "responses": 1213,
+      "pooled": 1691,
+      "jsonBytes": 1763734,
+      "gzipBytes": 134902
+    },
+    {
+      "file": "eq/01a24c54-11be-7752-8273-079560be2176.json.gz",
+      "responses": 1213,
+      "pooled": 1688,
+      "jsonBytes": 1761873,
+      "gzipBytes": 134844
+    },
+    {
+      "file": "eq/01a24c54-11fc-7501-bf2c-381f85cf5e63.json.gz",
+      "responses": 1213,
+      "pooled": 1689,
+      "jsonBytes": 1762214,
+      "gzipBytes": 135076
+    },
+    {
+      "file": "eq/01a24c54-123a-7417-908a-024d6ed51c27.json.gz",
+      "responses": 1213,
+      "pooled": 1692,
+      "jsonBytes": 1764744,
+      "gzipBytes": 134654
+    },
+    {
+      "file": "eq/01a24c54-126f-7d85-b39e-56b900b18b53.json.gz",
+      "responses": 1213,
+      "pooled": 1691,
+      "jsonBytes": 1763913,
+      "gzipBytes": 135096
+    },
+    {
+      "file": "eq/01a24c54-12ab-7f2e-97cf-3b0ceffd994b.json.gz",
+      "responses": 1213,
+      "pooled": 1685,
+      "jsonBytes": 1759888,
+      "gzipBytes": 135523
+    },
+    {
+      "file": "eq/01a24c54-12e0-7eb6-b74f-7289e38d9695.json.gz",
+      "responses": 1213,
+      "pooled": 1696,
+      "jsonBytes": 1767223,
+      "gzipBytes": 135739
+    },
+    {
+      "file": "eq/01a24c54-1302-7463-b7a4-412737101298.json.gz",
+      "responses": 1213,
+      "pooled": 1690,
+      "jsonBytes": 1763126,
+      "gzipBytes": 135443
+    },
+    {
+      "file": "eq/01a24c54-131d-7b41-b186-54d4ae366eed.json.gz",
+      "responses": 1213,
+      "pooled": 1691,
+      "jsonBytes": 1763750,
+      "gzipBytes": 134393
+    },
+    {
+      "file": "eq/01a24c54-1335-7d31-a70f-4ebd3452cc3c.json.gz",
+      "responses": 1213,
+      "pooled": 1690,
+      "jsonBytes": 1763879,
+      "gzipBytes": 134435
+    },
+    {
+      "file": "eq/01a24c54-134e-78e4-89b0-c0b6a2b61ee4.json.gz",
+      "responses": 1213,
+      "pooled": 1695,
+      "jsonBytes": 1766621,
+      "gzipBytes": 135380
+    },
+    {
+      "file": "eq/01a24c54-136b-792e-9e34-37385b6258f3.json.gz",
+      "responses": 1213,
+      "pooled": 1692,
+      "jsonBytes": 1764861,
+      "gzipBytes": 135107
+    },
+    {
+      "file": "eq/01a24c54-1382-7f57-a992-c533a2b567c7.json.gz",
+      "responses": 1213,
+      "pooled": 1691,
+      "jsonBytes": 1764116,
+      "gzipBytes": 135141
+    },
+    {
+      "file": "eq/01a24c54-139b-72c0-be21-a2f153fe12fe.json.gz",
+      "responses": 1213,
+      "pooled": 1692,
+      "jsonBytes": 1764368,
+      "gzipBytes": 134949
+    },
+    {
+      "file": "eq/01a24c54-13b5-7345-83cd-294bbef5f76c.json.gz",
+      "responses": 1213,
+      "pooled": 1686,
+      "jsonBytes": 1760425,
+      "gzipBytes": 135706
+    },
+    {
+      "file": "eq/01a24c54-13ce-7307-b45a-9d842d39d0c9.json.gz",
+      "responses": 1213,
+      "pooled": 1686,
+      "jsonBytes": 1760473,
+      "gzipBytes": 135414
+    },
+    {
+      "file": "eq/01a24c54-13e8-7f56-9a55-da08502bb384.json.gz",
+      "responses": 1213,
+      "pooled": 1687,
+      "jsonBytes": 1761094,
+      "gzipBytes": 135193
+    },
+    {
+      "file": "eq/01a24c54-1403-7b8e-a70d-769bfdcdd0b5.json.gz",
+      "responses": 1213,
+      "pooled": 1701,
+      "jsonBytes": 1770517,
+      "gzipBytes": 135345
+    },
+    {
+      "file": "eq/01a24c54-1418-7357-a8ce-ffa782456b48.json.gz",
+      "responses": 1213,
+      "pooled": 1687,
+      "jsonBytes": 1761092,
+      "gzipBytes": 134522
+    },
+    {
+      "file": "eq/01a24c54-1431-7e0a-8b3a-b74db66fd236.json.gz",
+      "responses": 1213,
+      "pooled": 1687,
+      "jsonBytes": 1761124,
+      "gzipBytes": 134027
+    },
+    {
+      "file": "eq/01a24c54-1449-7fce-b488-84d0b369c409.json.gz",
+      "responses": 1213,
+      "pooled": 1687,
+      "jsonBytes": 1761661,
+      "gzipBytes": 133802
+    },
+    {
+      "file": "eq/01a24c54-1461-75eb-a64b-4dff1690cd68.json.gz",
+      "responses": 1213,
+      "pooled": 1681,
+      "jsonBytes": 1757283,
+      "gzipBytes": 133904
+    },
+    {
+      "file": "eq/01a24c54-147c-7628-83c0-1e7488cb31cd.json.gz",
+      "responses": 1213,
+      "pooled": 1690,
+      "jsonBytes": 1763098,
+      "gzipBytes": 135192
+    },
+    {
+      "file": "eq/01a24c54-1496-776e-8350-f7184427751a.json.gz",
+      "responses": 1213,
+      "pooled": 1700,
+      "jsonBytes": 1770102,
+      "gzipBytes": 135356
+    },
+    {
+      "file": "eq/01a24c54-14b0-78d1-b1f7-e7f750eec2fe.json.gz",
+      "responses": 1213,
+      "pooled": 1688,
+      "jsonBytes": 1761830,
+      "gzipBytes": 134631
+    },
+    {
+      "file": "eq/01a24c54-14ce-7715-94ce-d595e3129375.json.gz",
+      "responses": 1213,
+      "pooled": 1694,
+      "jsonBytes": 1765957,
+      "gzipBytes": 135117
+    },
+    {
+      "file": "eq/01a24c54-14e8-7898-b9ae-8b19aa9022fe.json.gz",
+      "responses": 1213,
+      "pooled": 1689,
+      "jsonBytes": 1762487,
+      "gzipBytes": 134660
+    },
+    {
+      "file": "eq/01a24c54-1504-7924-8d0c-d208e5551473.json.gz",
+      "responses": 1213,
+      "pooled": 1686,
+      "jsonBytes": 1760380,
+      "gzipBytes": 134612
+    },
+    {
+      "file": "eq/01a24c54-151a-73df-aee4-98c7c15d3b18.json.gz",
+      "responses": 1213,
+      "pooled": 1683,
+      "jsonBytes": 1758449,
+      "gzipBytes": 133908
+    },
+    {
+      "file": "eq/01a24c54-1530-7fa3-ac76-612755ede7d7.json.gz",
+      "responses": 1213,
+      "pooled": 1687,
+      "jsonBytes": 1760973,
+      "gzipBytes": 135048
+    },
+    {
+      "file": "eq/01a24c54-1545-7563-922e-3170477a21ba.json.gz",
+      "responses": 1213,
+      "pooled": 1687,
+      "jsonBytes": 1761045,
+      "gzipBytes": 133678
+    },
+    {
+      "file": "eq/01a24c54-155a-7314-b068-6d2be0acc2d9.json.gz",
+      "responses": 1213,
+      "pooled": 1680,
+      "jsonBytes": 1754875,
+      "gzipBytes": 135010
+    },
+    {
+      "file": "eq/01a24c54-1573-708c-b276-7c0e75744c70.json.gz",
+      "responses": 1213,
+      "pooled": 1680,
+      "jsonBytes": 1754828,
+      "gzipBytes": 133691
+    },
+    {
+      "file": "eq/01a24c54-158b-7de8-b493-a57fa4db3c9b.json.gz",
+      "responses": 1213,
+      "pooled": 1679,
+      "jsonBytes": 1754312,
+      "gzipBytes": 134115
+    },
+    {
+      "file": "eq/01a24c54-15a5-72f4-a591-375470a70214.json.gz",
+      "responses": 1213,
+      "pooled": 1680,
+      "jsonBytes": 1755048,
+      "gzipBytes": 134129
+    },
+    {
+      "file": "eq/01a24c54-15be-7dcb-bfe8-770b07ddea4d.json.gz",
+      "responses": 1213,
+      "pooled": 1680,
+      "jsonBytes": 1755065,
+      "gzipBytes": 134363
+    },
+    {
+      "file": "eq/01a24c54-15db-7dd9-bfa6-29229a3f19f8.json.gz",
+      "responses": 1213,
+      "pooled": 1676,
+      "jsonBytes": 1752073,
+      "gzipBytes": 133757
+    },
+    {
+      "file": "role-admin.json.gz",
+      "responses": 3,
+      "pooled": 6,
+      "jsonBytes": 5424,
+      "gzipBytes": 1912
+    },
+    {
+      "file": "role-management.json.gz",
+      "responses": 3,
+      "pooled": 2,
+      "jsonBytes": 2607,
+      "gzipBytes": 1127
+    },
+    {
+      "file": "role-eq-team.json.gz",
+      "responses": 3,
+      "pooled": 8,
+      "jsonBytes": 6902,
+      "gzipBytes": 2088
+    },
+    {
+      "file": "role-fac-team.json.gz",
+      "responses": 3,
+      "pooled": 2,
+      "jsonBytes": 2554,
+      "gzipBytes": 1101
+    },
+    {
+      "file": "core.json.gz",
+      "responses": 32,
+      "pooled": 604,
+      "jsonBytes": 432567,
+      "gzipBytes": 50804
+    },
+    {
+      "file": "spares.json.gz",
+      "responses": 67,
+      "pooled": 23577,
+      "jsonBytes": 17613725,
+      "gzipBytes": 982216
+    },
+    {
+      "file": "fac.json.gz",
+      "responses": 231,
+      "pooled": 374,
+      "jsonBytes": 322087,
+      "gzipBytes": 27329
+    },
+    {
+      "file": "admin.json.gz",
+      "responses": 231,
+      "pooled": 30369,
+      "jsonBytes": 16733166,
+      "gzipBytes": 1817659
+    }
+  ],
+  "scene": [
+    {
+      "versionId": "01a24c54-28a5-7af7-a826-4d8c28f1cc45",
+      "modelCode": "cict-j526a-sts-scene",
+      "version": 4,
+      "revision": 24,
+      "assetBytes": 4406300,
+      "source": "artifacts/models/cict-j526a-sts-scene/4"
+    },
+    {
+      "versionId": "01a24c54-2b3c-76ad-8e4b-890984fe1b0e",
+      "modelCode": "cict-zp12-1874-rtg-provisional",
+      "version": 1,
+      "revision": null,
+      "assetBytes": 8186328,
+      "source": "artifacts/models/cict-zp12-1874-rtg-provisional/1"
+    }
+  ],
+  "roles": {
+    "admin": {
+      "profile": "Admin"
+    },
+    "management": {
+      "profile": "Management"
+    },
+    "eq-team": {
+      "profile": "EQ user"
+    },
+    "fac-team": {
+      "profile": "FAC user"
+    }
+  },
+  "privacy": {
+    "checked": 76,
+    "problems": [],
+    "namesReplaced": 410,
+    "tokensReplaced": 2,
+    "photosDropped": 108,
+    "pictureRefsDropped": 448,
+    "emailsBlanked": 0,
+    "drawingListsBlocked": 19404,
+    "sourcePeople": 12,
+    "roleNamesKept": [
+      "Fitter team"
+    ]
+  },
+  "approvalsAdded": [
+    {
+      "operation": "sparepart.changeNextReplacement",
+      "equipment": "QC02",
+      "part": "Trolley sheave 2",
+      "was": "2026-04-29",
+      "status": 202
+    },
+    {
+      "operation": "sparepart.changeNextReplacement",
+      "equipment": "RTG03",
+      "part": "Gantry tyre 01",
+      "was": "2026-04-21",
+      "status": 202
+    },
+    {
+      "operation": "job.edit",
+      "job": "EQJ-2026-000005",
+      "status": 202
+    }
+  ],
+  "partial": null,
+  "uncommittedSourceFiles": 6,
+  "durationSeconds": 459
+}
