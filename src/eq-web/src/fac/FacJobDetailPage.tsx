@@ -22,7 +22,7 @@ export function FacJobDetailPage({ dashboard = false }: { dashboard?: boolean })
   const detail = useQuery({ queryKey: [...FAC_KEY, 'job', jobId], queryFn: ({ signal }) => work!.get<FacDetail>(`/fac/jobs/${jobId}`, signal), enabled: !!work && /^[0-9a-f-]{36}$/i.test(jobId) });
   if (!work) return <FacUnavailable />;
   if (detail.isPending) return <LoadingState label="Loading FAC job" />;
-  if (detail.isError) return <ErrorState error={detail.error} onRetry={() => void detail.refetch()} />;
+  if (detail.isError) return <ErrorState error={detail.error} onRetry={() => void detail.refetch()} back={<Link className="btn" to="/fac/jobs">Back to FAC Jobs</Link>} />;
   const { job, timeline, previousCycles, moreCycles } = detail.data;
   const canEdit = rights.master || (rights.oneTime && job.kind === 'oneTime' && job.createdByProfileId === rights.profileId && !job.hasProgress);
   return (
@@ -40,7 +40,7 @@ export function FacJobDetailPage({ dashboard = false }: { dashboard?: boolean })
           <h2>Details</h2>
           <div className="fc-prog"><FacBar job={job} />{job.holdReason ? <div className="hold-reason">On hold: {job.holdReason}</div> : null}</div>
           <dl className="kv work-facts">
-            <dt>Number</dt><dd>{job.number}{job.sourceRow ? ` (sheet row ${job.sourceRow}${job.sourceSplitIndex !== null ? `, part ${job.sourceSplitIndex + 1}` : ''})` : ''}</dd>
+            <dt>Number</dt><dd>{job.number}{job.sourceRow ? ` (row ${job.sourceRow} of the FAC job list${job.sourceSplitIndex !== null ? `, part ${job.sourceSplitIndex + 1}` : ''})` : ''}</dd>
             <dt>Discipline / type</dt><dd>{job.discipline.name} · {job.type.name}</dd>
             <dt>Frequency</dt><dd>{job.frequency?.label ?? 'Not set'} · {KIND_LABEL[job.kind]}</dd>
             <dt>Quantity</dt><dd>{job.quantity}</dd>

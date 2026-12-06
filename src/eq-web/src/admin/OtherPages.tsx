@@ -294,13 +294,13 @@ export function AccessPage() {
     <section className="admin-page admin-access-page" aria-labelledby="acc-title">
       <h1 id="acc-title">Access</h1>
       <p className="muted">The Engineering hierarchy (HOD, Section Heads and users of each section) is edited in the <Link to="/admin/access/org-chart">Org chart</Link>.</p>
-      <p className="muted">The Portal role sets the ceiling. Only the switchable cells can change; Admin rights are fixed and no role can gain a right above its ceiling. Changes apply on the server within 15 seconds and in open browsers within 60 seconds. Matrix version {m.version}.</p>
+      <p className="muted">The Portal role sets the ceiling. Only the switchable cells can change; Admin rights are fixed and no role can gain a right above its ceiling. Changes apply on the server within 15 seconds and in open browsers within 60 seconds. Settings version {m.version}.</p>
       <form onSubmit={(e) => { e.preventDefault(); save.mutate({ version: m.version, changes: pending.map(([k, v]) => { const [roleCode, featureKey] = k.split('|'); return { roleCode, featureKey, isOn: v }; }), reason: reason || null }); }}>
         <table className="admin-table access-matrix" data-testid="access-matrix">
           <thead><tr><th>Feature</th>{m.roles.map((r) => <th key={r.code}>{r.label}</th>)}</tr></thead>
           <tbody>{m.features.map((f) => (
             <tr key={f.key}>
-              <th scope="row">{f.label}<div className="muted small"><code>{f.key}</code></div></th>
+              <th scope="row" title={`Feature key: ${f.key}`}>{f.label}</th>
               {m.roles.map((r) => {
                 const c = cell(r.code, f.key);
                 const k = `${r.code}|${f.key}`;
@@ -342,6 +342,47 @@ export function AccessPage() {
 }
 
 interface AuditPageData { items: AuditItem[]; nextCursor?: string | null }
+
+// UI-16 (D-586): audit rows read as words. The stored action code and the full values stay available (tooltip, "All values").
+const auditWords = (code: string) => { const text = code.replace(/[_-]/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase(); return text.charAt(0).toUpperCase() + text.slice(1); };
+const auditAction = (action: string) => { const [area, ...rest] = action.split('.'); return rest.length ? `${auditWords(area!)}: ${rest.map(auditWords).join(' ').toLowerCase()}` : auditWords(action); };
+const AUDIT_GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const AUDIT_NAME_KEYS = ['number', 'code', 'equipmentCode', 'jobNumber', 'displayName', 'name', 'label', 'title'];
+function auditObject(text: string | null): Record<string, unknown> | null {
+  if (!text) return null;
+  try { const value: unknown = JSON.parse(text); return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null; } catch { return null; }
+}
+function auditValue(value: unknown): string {
+  if (value == null || value === '') return 'not set';
+  if (typeof value === 'boolean') return value ? 'yes' : 'no';
+  if (Array.isArray(value)) return value.length ? `${value.length} item${value.length === 1 ? '' : 's'}` : 'none';
+  if (typeof value === 'object') return Object.keys(value).length ? 'details' : 'none';
+  const text = String(value);
+  return /^\d{4}-\d{2}-\d{2}T/.test(text) ? colombo(text) : /^[a-z]+([A-Z][a-z]*)+$/.test(text) ? auditWords(text) : text;
+}
+/** Readable facts of an audit snapshot: ids, versions and GUID values are left out. */
+function auditFacts(text: string | null): Array<[string, string]> {
+  const value = auditObject(text);
+  if (!value) return [];
+  return Object.entries(value).filter(([key, field]) => !/(^id$|Ids?$|^version$|Version$|^idempotencyKey$)/.test(key) && !(typeof field === 'string' && AUDIT_GUID.test(field)))
+    .map(([key, field]) => [auditWords(key), auditValue(field)]);
+}
+function auditName(a: AuditItem): string | null {
+  for (const source of [auditObject(a.after), auditObject(a.before)]) {
+    if (!source) continue;
+    for (const key of AUDIT_NAME_KEYS) { const found = source[key]; if (typeof found === 'string' && found && !AUDIT_GUID.test(found)) return found; }
+  }
+  return null;
+}
+function AuditAfter({ text }: { text: string | null }) {
+  if (!text) return <span className="muted">-</span>;
+  const facts = auditFacts(text);
+  if (!auditObject(text)) return <span className="small mono-wrap">{text}</span>;
+  if (!facts.length) return <span className="muted small">No readable values</span>;
+  const first = facts.slice(0, 3), rest = facts.slice(3);
+  return <div className="small">{first.map(([k, v]) => <div key={k}><span className="muted">{k}:</span> {v}</div>)}
+    {rest.length ? <details><summary>All values ({facts.length})</summary>{rest.map(([k, v]) => <div key={k}><span className="muted">{k}:</span> {v}</div>)}</details> : null}</div>;
+}
 const AUDIT_PAGE_SIZE = 100;
 
 /**
@@ -354,6 +395,7 @@ export function AuditPage() {
   const action = params.get('action') ?? '';
   const [draft, setDraft] = useState(action);
   const [seen, setSeen] = useState(action);
+  const [find, setFind] = useState('');
   if (seen !== action) { setSeen(action); setDraft(action); } // the address changed (link, back button): the field follows it
   const audit = useInfiniteQuery({
     queryKey: ['admin', 'audit', action],
@@ -364,29 +406,32 @@ export function AuditPage() {
   });
   if (!admin) return <AdminUnavailable />;
   const apply = (value: string) => setParams(value ? { action: value } : {}, { replace: true });
-  const rows = audit.data?.pages.flatMap((p) => p.items) ?? [];
+  const loaded = audit.data?.pages.flatMap((p) => p.items) ?? [];
+  const words = find.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const rows = words.length ? loaded.filter((a) => { const text = [a.action, auditAction(a.action), a.entityType, auditName(a), a.actor?.displayName, a.reason, colombo(a.occurredUtc)].join(' ').toLowerCase(); return words.every((w) => text.includes(w)); }) : loaded;
   return (
     <section className="admin-page" aria-labelledby="audit-title">
       <h1 id="audit-title">Audit history</h1>
       <p className="muted">Every Admin change and approval decision, newest first. Entries are read-only.</p>
       <form className="admin-toolbar" role="search" onSubmit={(e) => { e.preventDefault(); apply(draft.trim()); }}>
-        <Field label="Action starts with"><input value={draft} maxLength={64} onChange={(e) => setDraft(e.target.value.replace(/[^A-Za-z0-9._-]/g, ''))} /></Field>
+        <Field label="Action code starts with" hint="For example job, sparepart, status, approval. Read from the server."><input value={draft} maxLength={64} onChange={(e) => setDraft(e.target.value.replace(/[^A-Za-z0-9._-]/g, ''))} /></Field>
         <button type="submit" className="btn">Apply filter</button>
         {action ? <button type="button" className="btn" onClick={() => apply('')}>Clear filter</button> : null}
+        <Field label="Search the loaded entries" hint="Person, date, job number, equipment or reason."><input type="search" value={find} maxLength={100} autoComplete="off" onChange={(e) => setFind(e.target.value)} /></Field>
       </form>
-      {audit.isPending ? <LoadingState label="Loading audit history" /> : audit.isError && !audit.data ? <ErrorState error={audit.error} onRetry={() => void audit.refetch()} /> : rows.length === 0 ? (
+      {audit.isPending ? <LoadingState label="Loading audit history" /> : audit.isError && !audit.data ? <ErrorState error={audit.error} onRetry={() => void audit.refetch()} /> : loaded.length === 0 ? (
         <div className="state state-empty" data-testid="audit-empty">
           <p>{action ? <>No audit entries start with <code>{action}</code>.</> : 'No audit entries have been recorded yet.'}</p>
           {action ? <button type="button" className="btn" onClick={() => apply('')}>Clear filter</button> : null}
         </div>
       ) : (
         <>
-          <table className="admin-table compact" data-testid="audit-table"><thead><tr><th>When</th><th>Action</th><th>Entity</th><th>Actor</th><th>Reason</th><th>After</th></tr></thead>
+          <table className="admin-table compact" data-testid="audit-table"><thead><tr><th>When</th><th>Action</th><th>Record</th><th>Who</th><th>Reason</th><th>Values after</th></tr></thead>
             <tbody>{rows.map((a) => (
-              <tr key={a.id}><td>{colombo(a.occurredUtc)}</td><td><code>{a.action}</code></td><td className="small">{a.entityType}</td><td>{a.actor?.displayName ?? <span className="muted">import / fixture</span>}</td><td className="small">{a.reason}</td><td className="small mono-wrap">{a.after}</td></tr>
+              <tr key={a.id}><td>{colombo(a.occurredUtc)}</td><td title={`Action code: ${a.action}`}>{auditAction(a.action)}</td><td className="small">{auditWords(a.entityType)}{auditName(a) ? <> <strong>{auditName(a)}</strong></> : null}</td><td>{a.actor?.displayName ?? <span className="muted">Import / system</span>}</td><td className="small">{a.reason}</td><td><AuditAfter text={a.after} /></td></tr>
             ))}</tbody></table>
           <div className="admin-actions" aria-live="polite">
-            <span className="muted small">{rows.length} {rows.length === 1 ? 'entry' : 'entries'} shown{audit.hasNextPage ? '; more are available' : '; this is the end of the history'}.</span>
+            <span className="muted small">{words.length ? `${rows.length} of ${loaded.length} loaded entries match` : `${rows.length} ${rows.length === 1 ? 'entry' : 'entries'} shown`}{audit.hasNextPage ? '; more are available' : '; this is the end of the history'}.</span>
             {audit.hasNextPage ? <button type="button" className="btn" disabled={audit.isFetchingNextPage} onClick={() => void audit.fetchNextPage()}>{audit.isFetchingNextPage ? 'Loading more...' : 'Load more'}</button> : null}
           </div>
           {audit.isFetchNextPageError ? (

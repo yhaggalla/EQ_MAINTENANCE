@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ApiError } from '../api/errors';
 import type { AccessStatus } from '../api/portalSession';
-import { loginUrl, PORTAL_HOME } from './paths';
+import { BASE_PATH, loginUrl, PORTAL_HOME } from './paths';
 
 /** Shared loading, error and empty forms. Every state is text-first and keyboard reachable; none shows server internals. */
 export function LoadingState({ label = 'Loading' }: { label?: string }) {
@@ -23,13 +23,26 @@ export function StateCard({ title, children, tone = 'info', actions }: { title: 
   );
 }
 
-export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+/** UI-15 (D-586): the application start page (it opens the first tab the role can use). */
+const startLink = <a className="btn" href={`${BASE_PATH}/`}>Go to the start page</a>;
+
+/**
+ * UI-15 (D-586): `back` is the way out (for example a link to Fleet or Jobs). A 404 is "not found": no Try again, the way back
+ * (or the start page) instead.
+ */
+export function ErrorState({ error, onRetry, back }: { error: unknown; onRetry?: () => void; back?: ReactNode }) {
   const api = error instanceof ApiError ? error : null;
+  if (api?.status === 404) return (
+    <StateCard title="This record was not found" tone="warn" actions={back ?? startLink}>
+      <p role="alert">It may have been removed, or the address is not complete. Nothing was changed.</p>
+      {api.correlationId ? <p className="muted">Reference: <code>{api.correlationId}</code></p> : null}
+    </StateCard>
+  );
   return (
     <StateCard
       title="This page could not be loaded"
       tone="error"
-      actions={onRetry ? <button type="button" className="btn" onClick={onRetry}>Try again</button> : null}
+      actions={onRetry || back ? <>{onRetry ? <button type="button" className="btn" onClick={onRetry}>Try again</button> : null}{back}</> : null}
     >
       <p role="alert">{api ? api.message : 'Something went wrong. Try again.'}</p>
       {api?.correlationId ? <p className="muted">Reference: <code>{api.correlationId}</code></p> : null}
@@ -161,7 +174,7 @@ export function NotAvailableState() {
 
 export function NotFoundState() {
   return (
-    <StateCard title="Page not found" tone="info">
+    <StateCard title="Page not found" tone="info" actions={startLink}>
       <p>That address does not match a page in EQ &amp; FAC Asset Management.</p>
     </StateCard>
   );

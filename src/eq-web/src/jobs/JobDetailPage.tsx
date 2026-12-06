@@ -25,7 +25,7 @@ export function JobDetailPage() {
   const display = useWorkCommand((w, x: { version: string; show: boolean }) => w.command('PUT', `/jobs/${jobId}/display`, { version: x.version, showOnDashboard: x.show, reason: null }));
   if (!work) return <section className="page"><h1>Special job</h1><WorkUnavailable /></section>;
   if (job.isPending) return <LoadingState label="Loading the special job" />;
-  if (job.isError) return <ErrorState error={job.error} onRetry={() => void job.refetch()} />;
+  if (job.isError) return <ErrorState error={job.error} onRetry={() => void job.refetch()} back={<Link className="btn" to="/eq/jobs/special">Back to Jobs</Link>} />;
   const j = job.data;
   const open = !j.isCancelled && j.workStatus !== 'completed';
   const retiredPart = j.target.partState === 'deactivated';

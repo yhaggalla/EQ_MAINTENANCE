@@ -114,11 +114,11 @@ function AssociateDialog({ e, onClose, onDone }: { e: EquipmentRow; onClose: () 
   const [note, setNote] = useState('');
   const chosen = modelId || (eligible.length === 1 ? eligible[0]!.id : '');
   const save = useCommand((a, body: object) => a.command('POST', `/admin/equipment/${e.id}/model-association`, body), EQ_INVALIDATE,
-    () => onDone(`${e.code} is associated with ${eligible.find((m) => m.id === chosen)?.code ?? 'the model'}. Create its draft positions from Template instantiation on the record.`));
+    () => onDone(`${e.code} is associated with ${eligible.find((m) => m.id === chosen)?.code ?? 'the model'}. Create its draft positions under "Create positions from the model template" on the record.`));
   return (
     <Dialog title={`Verify model association - ${e.code}`} onClose={onClose} labelledBy="assoc-title"
       foot={<><button type="button" onClick={onClose}>Cancel</button><button type="button" className="primary" disabled={save.isPending || !chosen || !note.trim()} onClick={() => save.mutate({ version: e.version, equipmentModelId: chosen, note: note.trim() })}>{save.isPending ? 'Working...' : 'Verify association'}</button></>}>
-      <p style={{ margin: 0 }}>{models.isPending ? 'Loading models…' : eligible.length ? `Available ${e.type.code} models: ${eligible.map((m) => m.code).join(', ')}.` : `No active ${e.type.code} model is available yet.`} A verified association lets an Admin instantiate the model template as draft positions for review; nothing becomes active automatically.</p>
+      <p style={{ margin: 0 }}>{models.isPending ? 'Loading models…' : eligible.length ? `Available ${e.type.code} models: ${eligible.map((m) => m.code).join(', ')}.` : `No active ${e.type.code} model is available yet.`} A verified association lets an Admin create draft positions from the model template for review; nothing becomes active automatically.</p>
       <Field label="Model"><SearchableSelect value={chosen} onChange={(ev) => setModelId(ev.target.value)}><option value="">Choose a model</option>{eligible.map((m) => <option key={m.id} value={m.id}>{m.code}</option>)}</SearchableSelect></Field>
       <Field label="Verification note (who confirmed, from what source)"><textarea rows={2} value={note} maxLength={500} onChange={(ev) => setNote(ev.target.value)} /></Field>
       <ProblemText error={save.error} />
@@ -344,7 +344,7 @@ function Instantiation({ e }: { e: EquipmentRow }) {
   const plan = preview.data;
   return (
     <div className="admin-card">
-      <h2>Template instantiation</h2>
+      <h2>Create positions from the model template</h2>
       <p className="muted">Preview the additions from {e.model?.code}. Instantiation creates draft positions only; existing positions and history are never changed. Confirm the drafts below.</p>
       <button type="button" className="btn" onClick={() => preview.mutate({ templateRevision: 0, includeUnknownSubDefinitionIds: include })} disabled={preview.isPending}>Preview additions</button>
       <ProblemText error={preview.error} />
@@ -500,7 +500,7 @@ function BindingPanel({ e }: { e: EquipmentRow }) {
   return (
     <div className="admin-card">
       <h2>3D model binding</h2>
-      <p className="muted">Scene nodes are bound to this equipment's own positions by exact semantic key; shared geometry never shares history. Activation changes no position or history.</p>
+      <p className="muted">Parts of the 3D model are linked to this equipment's own positions by the position key. Equipment that share a model shape never share history. Activating a link set changes no position or history.</p>
       {versions.map((v) => (
         <button key={v.id} type="button" className="btn" disabled={validate.isPending} onClick={() => validate.mutate({ sceneModelVersionId: v.id })}>Validate against {v.sceneModelCode} v{v.version}{v.revision ? ` (rev ${v.revision})` : ''}</button>
       ))}
@@ -508,10 +508,10 @@ function BindingPanel({ e }: { e: EquipmentRow }) {
       {latest ? (
         <div data-testid="binding-report">
           <p>Latest: <Pill tone={latest.status === 'active' ? 'ok' : 'neutral'}>{latest.status}</Pill> {latest.report.ok ? 'all active positions accounted for' : 'needs attention'};
-            {' '}{latest.report.exactKeyProposals} exact-key matches, {latest.report.hotspots} hotspots,
-            {latest.report.defaultsApplied ? ` ${latest.report.carriedMappings ?? 0} carried mappings, ${latest.report.carriedNoVisual ?? 0} carried without visual, ${latest.report.workbookNoVisual ?? 0} workbook parts without own model part, ${latest.report.carriedSkippedCount ?? 0} carried mappings skipped,${latest.report.aliasMappings ? ` ${latest.report.aliasMappings} list parts shown on an existing model part,` : ''}` : ''}
-            {' '}{latest.report.unaccountedCount} unaccounted, {latest.report.errorCount} errors.</p>
-          {latest.report.unaccountedPositions.length > 0 ? <p className="muted">Unaccounted: {latest.report.unaccountedPositions.slice(0, 10).join(', ')}</p> : null}
+            {' '}{latest.report.exactKeyProposals} matched by position key, {latest.report.hotspots} hotspots,
+            {latest.report.defaultsApplied ? ` ${latest.report.carriedMappings ?? 0} links kept from the previous version, ${latest.report.carriedNoVisual ?? 0} kept without a model part, ${latest.report.workbookNoVisual ?? 0} list parts without their own model part, ${latest.report.carriedSkippedCount ?? 0} earlier links skipped,${latest.report.aliasMappings ? ` ${latest.report.aliasMappings} list parts shown on an existing model part,` : ''}` : ''}
+            {' '}{latest.report.unaccountedCount} not linked, {latest.report.errorCount} errors.</p>
+          {latest.report.unaccountedPositions.length > 0 ? <p className="muted">Not linked: {latest.report.unaccountedPositions.slice(0, 10).join(', ')}</p> : null}
           {latest.status === 'draft' && latest.report.ok ? <button type="button" className="btn btn-primary" disabled={activate.isPending} onClick={() => activate.mutate({ bindingId: latest.id, version: latest.version })}>Activate binding</button> : null}
         </div>
       ) : null}

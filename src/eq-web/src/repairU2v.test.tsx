@@ -127,7 +127,7 @@ describe('Jobs > Spare parts condition right card tick (U2-C50)', () => {
     fireEvent.change(filter, { target: { value: 'hidden' } });
     await waitFor(() => expect(Array.from(document.querySelectorAll('tr[data-pos]'), (item) => item.getAttribute('data-pos'))).toEqual(['missing']));
     expect(get).toHaveBeenCalledWith('/spare-parts?visibility=hidden', expect.anything());
-    expect(screen.getByRole('button', { name: /^Registered: 1/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Matching: 1/ })).toBeTruthy();
     // Exports stay unchanged: the export link carries no visibility filter.
     expect(new URL(screen.getByRole<HTMLAnchorElement>('link', { name: 'Export' }).href).searchParams.has('visibility')).toBe(false);
   });

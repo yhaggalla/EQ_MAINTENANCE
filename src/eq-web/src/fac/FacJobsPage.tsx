@@ -82,7 +82,7 @@ export function FacJobsPage() {
           </details>
           <div className="jobs-view-toolbar fac-viewbar">
             <div className="seg view-seg" role="group" aria-label="View">
-              {([['mywork', 'My work'], ['board', 'Board'], ['list', 'List']] as const).map(([v, l]) => (
+              {([['mywork', 'Needs attention'], ['board', 'Board'], ['list', 'List']] as const).map(([v, l]) => (
                 <button key={v} type="button" aria-pressed={seg === v} title={v === 'mywork' ? 'Overdue, due soon and in-progress jobs; your jobs come first. Jobs on hold are on the board.' : undefined}
                   onClick={() => set({ view: v === 'mywork' ? '' : v, layout: '', status: v === 'list' ? f.status : '' })}>{l}</button>
               ))}
@@ -99,7 +99,7 @@ export function FacJobsPage() {
             !data || data.items.length === 0 ? (
               seg === 'mywork' ? <div className="nonwork"><strong>Nothing needs attention</strong>No overdue, due-soon or in-progress job matches these filters.</div> : <div className="panel empty"><p>No FAC jobs match these filters.</p></div>
             ) : seg === 'mywork' ? (
-              <section aria-labelledby="mw-h"><h2 id="mw-h" className="sr-only">My work: {data.items.length}</h2><div className="fcards" data-testid="fac-mywork">{data.items.map((j) => <FacCard key={j.id} job={j} />)}</div></section>
+              <section aria-labelledby="mw-h"><h2 id="mw-h" className="sr-only">Needs attention: {data.items.length}</h2><div className="fcards" data-testid="fac-mywork">{data.items.map((j) => <FacCard key={j.id} job={j} />)}</div></section>
             ) : seg === 'board' ? (
               <div className="fboard fac-board" data-testid="fac-board">
                 {COLUMNS.map((s) => {

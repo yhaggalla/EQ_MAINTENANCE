@@ -4,7 +4,7 @@ import { ApiError } from '../api/errors';
 import type { AdminClient } from '../api/dataSource';
 import { useDataSource } from '../app/DataSourceContext';
 import type { OperationalStatus } from './types';
-import { Icon, StatusBadge as U1StatusBadge } from '../ui/u1';
+import { Icon, StatusBadge as U1StatusBadge, fmtInstant } from '../ui/u1';
 import { SearchableSelect } from '../ui/SearchableSelect';
 
 export function useAdmin(): AdminClient | null {
@@ -16,10 +16,9 @@ export const STATUS_LABEL: Record<OperationalStatus, string> = { readyForOps: 'R
 /** Display of an instant in Asia/Colombo (UTC+05:30, no daylight saving). Audit instants are UTC on the server. */
 export function colombo(utc: string | null | undefined): string {
   if (!utc) return '-';
-  const d = new Date(utc);
-  if (Number.isNaN(d.getTime())) return '-';
-  const local = new Date(d.getTime() + 330 * 60_000);
-  return `${local.toISOString().slice(0, 16).replace('T', ' ')} (Colombo)`;
+  if (Number.isNaN(new Date(utc).getTime())) return '-';
+  // UI-19 / UI-07 (D-586): the same form as the rest of the app ("26 Nov 2026 22:53", Asia/Colombo).
+  return fmtInstant(utc);
 }
 
 /** Server problem rendered as text: title, field errors and the correlation reference. Never server internals. */

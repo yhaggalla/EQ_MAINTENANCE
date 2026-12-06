@@ -239,3 +239,20 @@ The user approved the recommended set ("Do the fixes as your recommendations..")
 | UI-14 | Job page: "Change awaiting approval · view request" links to Approvals; the switch reads "Show on crane view"; "Scoped history" is "Work history". The tag does not yet name the waiting change (the pending-targets data has no label). |
 
 Checks: typecheck and lint clean; 403 web tests pass (two new: Return to Pending confirmation with plain labels, Record replacement needs its date). Browser at 1440 px on the local preview as Admin: `screens/15-after-history-tabs-1440.jpg`, `screens/16-after-approvals-1440.jpg`; Add special job from QC01 with "Short rail - right side" selected opened with Part position pre-filled; nothing was saved. Not checked: other roles, 390 px, a real save of each dialog.
+
+## Phase 3: second set of fixes (6 December 2026, U2-C83, D-586, Lane A)
+The user asked for UI-10 to UI-13 and UI-15 to UI-19 ("Fix below.."). Web source only (`src/eq-web`); no API, schema or data change.
+
+| Finding | What changed |
+| --- | --- |
+| UI-10 | Fleet card: "Ready for 3 d 22 h · 6 open jobs" and "7 parts overdue". The percentage tile is named "Share ready for OPS". An empty type with no filter set reads "No ES equipment registered." The two Ready tiles were not merged: the five-tile row is fixed by tests and the TV layout. |
+| UI-11 | The code above Condition reads "Mechanism 02 / 021". |
+| UI-12 | A list of more than 150 rows over several equipment items starts folded to one header per equipment (code, count, overdue, due soon) with Expand all / Collapse all; a search, a part scope or a single equipment opens the rows. The first tile reads "Matching" when a filter narrows the list. Unfiltered page at 1440 px: 43,850 px and 28,300 elements before, 900 px and 622 elements after. The server still sends the first 1,000 rows (paging is Lane B). |
+| UI-13 | Parameters are grouped by component group with folds (main parameters first and open), Expand all / Collapse all, a one-line legend for Use and State, "Adjust value" stays on one line. All parameters at 1440 px: 13,461 px before, about 2,500 px after. The model family name is data and is unchanged. |
+| UI-15 | An unknown job, equipment or FAC job shows "This record was not found" at once (4xx answers are no longer retried) with Back to Jobs / Back to Fleet / Back to FAC Jobs and no Try again. Other errors keep Try again and gain the back link. "Page not found" has "Go to the start page". |
+| UI-16 | Audit history: the action reads as words ("Job: start"; the code is the tooltip), Record shows the type and a number or code when the entry has one, "Values after" lists the first three values with "All values" folded (ids left out), and "Search the loaded entries" filters by person, date, number or reason. Job entries carry no job number in their stored values, so those rows still read "Job". Server-side date and person filters are Lane B. |
+| UI-17 | Admin wording: "Create positions from the model template" (was Template instantiation), model link text without "semantic key", "links kept from the previous version" (was carried mappings), "Settings version" (was Matrix version), feature keys moved to a tooltip, Yes / No and "Reference import" in the type list. |
+| UI-18 | Not changed. The two breakdowns (Mechanism catalogue for jobs, Component hierarchy for spare parts) follow earlier decisions and joining them is a data-model change (Lane B); it needs the user's decision. |
+| UI-19 | FAC Jobs view "Needs attention" (was My work); "FAC-00310 (row 80 of the FAC job list)"; FAC and Admin times use the app format "26 Nov 2026 22:53". |
+
+Checks: typecheck and lint clean; 404 web tests pass (one new: unknown job is not found with a link back; the audit test also checks the readable action). Browser at 1440 px on the local preview as Admin: `screens/17-after-fleet-1440.jpg`, `18-after-spare-parts-folded-1440.jpg`, `19-after-technical-1440.jpg`, `20-after-audit-1440.jpg`, and the not-found page for an unknown job. Nothing was saved. Not checked: other roles, 390 px, TV mode on a wall display, FAC pages in the browser.

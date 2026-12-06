@@ -57,7 +57,8 @@ export function FleetPage() {
   const overdueByType = perType((c) => c.sparePartsOverdue);
   const tiles: TileDef[] = [
     { k: 'total', n: d.totals.all, text: 'Active equipment', icon: 'list', extra: <TypeCounts counts={perType((c) => c.all)} />, title: 'Active equipment; retired items are excluded' },
-    { k: 'share', n: pct, text: 'Ready for OPS', icon: 'chart', title: `Ready for OPS: ${d.totals.readyForOps} of ${d.totals.all} active equipment` },
+    // UI-10 (D-586): the share tile has its own name (two tiles read "Ready for OPS"); the five-tile row is kept.
+    { k: 'share', n: pct, text: 'Share ready for OPS', icon: 'chart', title: `Ready for OPS: ${d.totals.readyForOps} of ${d.totals.all} active equipment` },
     statusTile('readyForOps', d.totals.readyForOps, 'Ready for OPS', 'check-circle'),
     statusTile('isolated', d.totals.isolated, 'Long term isolated EQ', 'octagon-x'),
     {
@@ -85,7 +86,7 @@ export function FleetPage() {
           </span>
           {g.type.code === 'ES' && !tv ? <span className="tag dashed">3D not available in stage 1</span> : null}
         </header>
-        {g.items.length === 0 ? <div className="panel empty">No {g.type.code} equipment matches these filters.</div>
+        {g.items.length === 0 ? <div className="panel empty">{type || status || flag || q || lifecycle !== 'active' ? `No ${g.type.code} equipment matches these filters.` : `No ${g.type.code} equipment registered.`}</div>
           : table ? <FleetTable items={g.items} type={g.type.code} />
             : <div className="card-grid" role={tv ? 'list' : undefined}>{g.items.map((e) => <EquipmentCard key={e.id} item={e} type={g.type.code} tv={tv} />)}</div>}
       </section>
@@ -202,26 +203,27 @@ function EquipmentCard({ item: e, type, tv }: { item: FleetItem; type: string; t
   const isolatedActive = e.lifecycle === 'active' && e.status.current === 'isolated';
   const open = e.openJobs.pending + e.openJobs.current;
   const over = e.lifecycle === 'active' ? e.overdueParts : 0;
-  const durTxt = `For ${duration(e.status.durationSeconds)}`;
+  const durTxt = `${e.status.current === 'isolated' ? 'Isolated' : 'Ready'} for ${duration(e.status.durationSeconds)}`;
+  const openTxt = `${open} open job${open === 1 ? '' : 's'}`;
   const label = `${e.code}, ${statusLabel(e.status.current)}${over ? `, ${partsTxt(over)} overdue` : ''}${e.lifecycle === 'retired' ? ', retired' : ''}`;
   const title = [e.name ?? e.code, `Since ${fmtInstant(e.status.sinceUtc)}`, e.status.reason && e.status.current === 'isolated' ? `Reason: ${e.status.reason}` : null, `Updated ${fmtInstant(e.lastActivityUtc)}`,
     e.has3dView ? 'Verified model binding' : type === 'QC' || type === 'RTG' ? 'No verified model binding' : 'No 3D in stage 1'].filter(Boolean).join(' · ');
   const cls = `eq-card equipment-card st-card-${e.status.current}${e.lifecycle === 'retired' ? ' retired' : ''}${isolatedActive ? ' active-isolated' : ''}`;
-  const overTag = over ? <span className="tag red spare-over" data-spare-overdue={over} title={`${partsTxt(over)} overdue for replacement`}><Icon name="alert" /> Overdue {over}</span> : null;
+  const overTag = over ? <span className="tag red spare-over" data-spare-overdue={over} title={`${partsTxt(over)} overdue for replacement`}><Icon name="alert" /> {over} part{over === 1 ? '' : 's'} overdue</span> : null;
   const thumb = <span className="thumb" aria-hidden="true" title={`${fleetArtName(type)} (illustration, not a model)`}><FleetArt type={type} /></span>;
   if (tv) return (
     <div className={cls} role="listitem" aria-label={label} title={title} data-eq={e.id}>
       {thumb}<span className="code">{e.code}</span>
       <span className="st-line"><StatusBadge status={e.status.current} large /><span className="dur">{durTxt}</span></span>
       <ApprovalBadge target={`equipment:${e.id}`} />
-      <span className="meta">{open} open</span>{overTag}
+      <span className="meta">{openTxt}</span>{overTag}
     </div>
   );
   return (
     <Link className={cls} to={`/eq/equipment/${e.id}`} aria-label={label} title={title} data-eq={e.id}>
       {thumb}
       <span className="code">{e.code}{e.lifecycle === 'retired' ? <span className="tag">Retired</span> : null}<StatusBadge status={e.status.current} /><ApprovalBadge target={`equipment:${e.id}`} /></span>
-      <span className="meta">{durTxt} · {open} open</span>{overTag}
+      <span className="meta">{durTxt} · {openTxt}</span>{overTag}
     </Link>
   );
 }

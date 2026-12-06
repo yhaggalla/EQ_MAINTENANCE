@@ -58,7 +58,7 @@ function TypeRow({ t }: { t: EquipmentType }) {
   const toggle = useCommand((a, reason: string) => a.command('POST', `/admin/equipment-types/${t.id}/${t.active ? 'deactivate' : 'activate'}`, { version: t.version, reason }), [TYPES_KEY]);
   return (
     <tr>
-      <td><code>{t.code}</code></td><td>{t.name}</td><td>{t.active ? 'yes' : 'no'}</td><td>{t.origin}</td>
+      <td><code>{t.code}</code></td><td>{t.name}</td><td>{t.active ? 'Yes' : 'No'}</td><td>{t.origin === 'referenceImport' ? 'Reference import' : t.origin === 'admin' ? 'Admin-added' : t.origin}</td>
       <td><ReasonAction label={t.active ? 'Deactivate' : 'Activate'} onSubmit={(r) => toggle.mutate(r)} />{toggle.error ? <ProblemText error={toggle.error} /> : null}</td>
     </tr>
   );
@@ -157,7 +157,7 @@ function TemplatesPanel({ m }: { m: EquipmentModel }) {
   return (
     <div className="admin-card">
       <h2>Position templates</h2>
-      <p className="muted">Templates are not installed positions. Generating from a registered scene version creates draft rows with the manifest node and drawing references for review; nothing is applied to equipment until an Admin confirms the template and instantiates it on an item.</p>
+      <p className="muted">Templates are not installed positions. Generating from a registered scene version creates draft rows with the manifest node and drawing references for review; nothing is applied to equipment until an Admin confirms the template and creates positions from it on an equipment item.</p>
       {validated.length === 0 ? <p className="muted">No validated scene version is registered for this model.</p> : validated.map((v) => (
         <button key={v.id} type="button" className="btn" disabled={generate.isPending} onClick={() => generate.mutate(v.id)}>Generate drafts from {v.sceneModelCode} v{v.version}{v.revision ? ` (manifest rev ${v.revision})` : ''}</button>
       ))}

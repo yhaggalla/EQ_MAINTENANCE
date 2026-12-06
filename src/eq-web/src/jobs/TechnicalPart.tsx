@@ -7,7 +7,7 @@ import { ApiError } from '../api/errors';
 import { ErrorState, LoadingState } from '../app/states';
 import { Field, ProblemText, useAdmin, useCommand } from '../admin/common';
 import { Dialog, Icon, Notice, fmtInstant, plural } from '../ui/u1';
-import { WORK_KEY, WorkUnavailable, useWork, useWorkCommand, useWorkRights, useWorkSession } from './common';
+import { WORK_KEY, WorkUnavailable, codeWords, useWork, useWorkCommand, useWorkRights, useWorkSession } from './common';
 import { JobsFrame } from './JobsFrame';
 
 interface ValueView { id: string; value: string | number | null; unit: string | null; basis: string; reason: string; sourceNote: string | null; by: { profileId: string; displayName: string }; utc: string; supersededUtc: string | null }
@@ -46,6 +46,8 @@ export function TechnicalPart() {
   const model = params.get('model') ?? '';
   const [show, setShow] = useState('all');
   const [search, setSearch] = useState('');
+  const [flipped, setFlipped] = useState<Set<string>>(() => new Set());
+  const flip = (key: string) => setFlipped((prev) => { const n = new Set(prev); if (n.has(key)) n.delete(key); else n.add(key); return n; });
   const [editing, setEditing] = useState<TechItem | null>(null);
   const [resolving, setResolving] = useState<TechItem | null>(null);
   const data = useQuery({ queryKey: [...WORK_KEY, 'technical-data', model], queryFn: ({ signal }) => work!.get<TechData>(`/eq/technical-data${model ? `?model=${model}` : ''}`, signal), enabled: !!work });
@@ -56,6 +58,20 @@ export function TechnicalPart() {
     : show === 'admin' ? p.origin === 'admin' : show === 'conflicts' ? p.conflict && !p.current : show === 'recorded' ? !!p.current : group ? group.parameterCodes.includes(p.code) : true)
     .filter((p) => { const text = [p.label, p.code, p.condition, p.unit, p.effective.value].join(' ').toLowerCase(); return terms.every((t) => text.includes(t)); });
   const write = rights.write;
+  // UI-13 (D-586): parameters are grouped by their component group (the first one that lists them; without groups, by main
+  // mechanism). A long list starts folded to the group headers; the main parameters stay open and a search opens all.
+  const techGroups: Array<{ key: string; title: string; items: TechItem[] }> = [];
+  for (const p of shown) {
+    const component = d?.groups.find((x) => x.parameterCodes.includes(p.code));
+    const key = component ? `c:${component.code}` : p.mechanismCode ? `m:${p.mechanismCode}` : '';
+    let g = techGroups.find((x) => x.key === key);
+    if (!g) { g = { key, title: component ? component.title : p.mechanismCode ? `Main mechanism ${p.mechanismCode}` : 'Main and family parameters', items: [] }; techGroups.push(g); }
+    g.items.push(p);
+  }
+  techGroups.sort((a, b) => Number(b.key === '') - Number(a.key === '')); // the main parameters first
+  const grouped = techGroups.length > 1;
+  const foldTech = grouped && shown.length > 60 && terms.length === 0;
+  const techFolded = (key: string) => (foldTech && key !== '') !== flipped.has(key);
   const cols = write ? 6 : 5;
 
   return (
@@ -81,28 +97,35 @@ export function TechnicalPart() {
             </div>
             <div className="field"><label htmlFor="tech-search">Search</label><input id="tech-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="off" /></div>
             <span className="small muted" role="status">{plural(shown.length, 'parameter')}</span>
+            {grouped ? <><button type="button" className="btn-sm" onClick={() => setFlipped(new Set(foldTech ? techGroups.map((g) => g.key).filter(Boolean) : []))}>Expand all</button><button type="button" className="btn-sm" onClick={() => setFlipped(new Set(foldTech ? [''] : techGroups.map((g) => g.key)))}>Collapse all</button></> : null}
           </div>
+          <p className="small muted" data-testid="tech-legend"><strong>Use:</strong> Major = a main parameter of the equipment; Technical = supporting detail. <strong>State:</strong> Source value = taken from the drawing or manual; Recorded value / Admin value = entered in this application; Unresolved conflict = the sources disagree and an Admin decides.</p>
           {shown.length === 0 ? <div className="panel empty"><p>No technical data matches.</p></div> : (
             <div className="panel table-wrap">
               <table data-testid="technical-data">
                 <caption className="sr-only">Source parameters of {d!.model.code}</caption>
                 <thead><tr>{['Parameter', 'Observations', 'Condition', 'Use', 'State', ...(write ? ['Action'] : [])].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
                 <tbody>
-                  {shown.flatMap((p) => {
+                  {techGroups.flatMap((g) => [grouped ? (
+                    <tr key={`g-${g.key}`} className="grp-row" data-tech-group={g.key}><th colSpan={cols} scope="colgroup">
+                      <button type="button" className="btn-sm grp-fold" aria-expanded={!techFolded(g.key)} aria-label={`${techFolded(g.key) ? 'Show' : 'Hide'} the parameters of ${g.title}`} onClick={() => flip(g.key)}><span aria-hidden="true">{techFolded(g.key) ? '▸' : '▾'}</span></button>
+                      {' '}{g.title} <span className="g-n">{g.items.length}</span>
+                    </th></tr>
+                  ) : null, ...(grouped && techFolded(g.key) ? [] : g.items).flatMap((p) => {
                     const res = p.current;
                     const rows = [
                       <tr key={p.code} data-param={p.code}>
                         <th scope="row">{p.label}{p.origin === 'admin' ? <div><span className="tag gold">Admin-entered</span></div> : null}</th>
                         <td>{p.origin === 'admin' && p.observations.length === 0 ? <span className="small muted">No drawing observation</span> : p.observations.map((o) => <div key={o.id}>{o.value}{unitOf(o.unit ?? p.unit)} <span className="small muted">{refText(o)}</span></div>)}</td>
                         <td className="small">{p.condition ?? ''}</td>
-                        <td>{p.use}{p.mechanismCode ? ` · main ${p.mechanismCode}` : ''}</td>
+                        <td>{codeWords(p.use)}{p.mechanismCode && !grouped ? ` · main ${p.mechanismCode}` : ''}</td>
                         <td>
                           {p.conflict && !res ? <span className="tag red">Unresolved conflict</span> : res ? <span className="tag green">{BASIS[res.basis] ?? res.basis}: {res.value}{unitOf(p.unit)}</span> : <span className="tag">Source value</span>}
                           <ApprovalBadge target={`parameter:${d!.model!.id}:${p.code}`} />
                           {res?.sourceNote ? <div className="small muted">Source: {res.sourceNote}</div> : null}
                           {res ? <div className="small muted">{res.by.displayName} · {fmtInstant(res.utc)}<div>{res.reason}</div></div> : null}
                         </td>
-                        {write ? <td>{p.conflict ? (isAdmin ? <button type="button" className="btn-sm" onClick={() => setResolving(p)}>{res ? 'Revise decision' : 'Resolve...'}<span className="sr-only"> for {p.label}</span></button> : <span className="small muted">Admin decision</span>)
+                        {write ? <td style={{ whiteSpace: 'nowrap' }}>{p.conflict ? (isAdmin ? <button type="button" className="btn-sm" onClick={() => setResolving(p)}>{res ? 'Revise decision' : 'Resolve...'}<span className="sr-only"> for {p.label}</span></button> : <span className="small muted">Admin decision</span>)
                           : <button type="button" className="btn-sm" onClick={() => setEditing(p)}>Adjust value<span className="sr-only"> of {p.label}</span></button>}</td> : null}
                       </tr>,
                     ];
@@ -114,7 +137,7 @@ export function TechnicalPart() {
                       </td></tr>,
                     );
                     return rows;
-                  })}
+                  })])}
                 </tbody>
               </table>
             </div>

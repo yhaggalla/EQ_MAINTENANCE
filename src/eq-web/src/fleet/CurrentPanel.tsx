@@ -336,7 +336,7 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
                       <Icon name="chevron-r" className="sp-chev" />
                     </button>
                     <div className="sp-detail" id={id} hidden={!open}>
-                      {r.sparePartType || r.position.mainCode ? <p className="sp-detail-meta">{[r.sparePartType?.name, `${r.position.mainCode} / ${r.position.subCode}`].filter(Boolean).join(' · ')}</p> : null}
+                      {r.sparePartType || r.position.mainCode ? <p className="sp-detail-meta">{[r.sparePartType?.name, `Mechanism ${r.position.mainCode} / ${r.position.subCode}`].filter(Boolean).join(' · ')}</p> : null}
                       {r.condition ? (
                         <dl className="kv">
                           <dt>Condition</dt><dd>{r.condition === 'original' ? 'Original' : r.replacedPartial ? 'Replaced (partial)' : 'Replaced'}</dd>

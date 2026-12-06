@@ -250,6 +250,7 @@ describe('Audit history', () => {
     release({ items: [audit(2), audit(1)], nextCursor: null });
     await screen.findByTestId('audit-table');
     expect(screen.getAllByRole('row').length).toBe(3);
+    expect(screen.getAllByText('Access: update')).toHaveLength(2); // UI-16 (D-586): the action reads as words, the code is the tooltip
     expect(screen.getByRole('heading', { level: 1, name: 'Audit history' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
     expect(screen.getByText(/this is the end of the history/)).toBeTruthy();
@@ -305,14 +306,14 @@ describe('Audit history', () => {
     const admin = stub({ '/admin/audit': (path: string) => ({ items: [audit(7, path.includes('action=approval') ? 'approval.decide' : 'access.update')], nextCursor: null }) });
     const { router } = mount('/admin/eq/audit?action=approval', admin);
     await screen.findByTestId('audit-table');
-    expect((screen.getByLabelText('Action starts with') as HTMLInputElement).value).toBe('approval');
+    expect((screen.getByLabelText(/^Action code starts with/) as HTMLInputElement).value).toBe('approval');
     expect(admin.get).toHaveBeenCalledWith('/admin/audit?limit=100&action=approval', expect.anything());
-    fireEvent.change(screen.getByLabelText('Action starts with'), { target: { value: 'access' } });
+    fireEvent.change(screen.getByLabelText(/^Action code starts with/), { target: { value: 'access' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apply filter' }));
     await waitFor(() => expect(router.state.location.search).toBe('?action=access'));
     await waitFor(() => expect(admin.get).toHaveBeenCalledWith('/admin/audit?limit=100&action=access', expect.anything()));
     await router.navigate('/admin/eq/audit?action=approval');
-    await waitFor(() => expect((screen.getByLabelText('Action starts with') as HTMLInputElement).value).toBe('approval'));
+    await waitFor(() => expect((screen.getByLabelText(/^Action code starts with/) as HTMLInputElement).value).toBe('approval'));
     fireEvent.click(screen.getByRole('button', { name: 'Clear filter' }));
     await waitFor(() => expect(router.state.location.search).toBe(''));
   });

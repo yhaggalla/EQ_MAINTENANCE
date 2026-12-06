@@ -17,7 +17,8 @@ export function createEqQueryClient(): QueryClient {
         if (error instanceof ApiError && error.code === 'feature_disabled') void client.invalidateQueries({ queryKey: SESSION_KEY });
       },
     }),
-    defaultOptions: { queries: { refetchOnWindowFocus: false } },
+    // UI-15 (D-586): a 4xx answer (not found, refused) is final, so it is shown at once instead of after three retries.
+    defaultOptions: { queries: { refetchOnWindowFocus: false, retry: (failures, error) => !(error instanceof ApiError && error.status >= 400 && error.status < 500) && failures < 3 } },
   });
   return client;
 }

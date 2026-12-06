@@ -57,6 +57,8 @@ export function SparePartsPart() {
   const [adding, setAdding] = useState<'component' | 'position' | null>(null);
   const [updating, setUpdating] = useState<SparePartRow | null>(null);
   const [historyOpen, setHistoryOpen] = useState<Set<string>>(() => new Set());
+  const [flipped, setFlipped] = useState<Set<string>>(() => new Set());
+  const flip = (id: string) => setFlipped((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const equipment = useEquipmentList();
   const hasLegacyAssets = equipment.data?.items.some(asset => canRegisterExistingPart(asset)
     && (!filter.type || asset.type === filter.type) && (!filter.equipmentId || asset.id === filter.equipmentId));
@@ -86,6 +88,11 @@ export function SparePartsPart() {
     if (!filter.flag || flagOf(row) === filter.flag) group.rows.push(row);
   }
   const groups = [...byEquipment.values()].filter(group => group.rows.length);
+  // UI-12 (D-586): a long list over several equipment items starts folded to each header (code, count, overdue, due soon) so the
+  // page is short; a search, a part scope, one equipment or up to 150 rows start open. `flipped` holds the groups the user toggled.
+  const foldByDefault = groups.length > 1 && rows.length > 150 && !filter.q && !partId && !subId && !mainId;
+  const isFolded = (id: string) => foldByDefault !== flipped.has(id);
+  const narrowed = !!(filter.equipmentId || filter.type || filter.q || filter.vis || filter.dueFrom || filter.dueTo || filter.due || scoped || groupId);
   for (const group of groups) group.rows.sort((first, second) => flagRank(first) - flagRank(second));
   const COLS = 9;
   const visibilityCounts = list.data?.visibilityCounts;
@@ -96,7 +103,7 @@ export function SparePartsPart() {
         <>
           {list.data && counts ? (
             <KpiTiles label="Spare-part flags (select to filter)" defs={[
-              { k: 'registered', n: counts.total, text: 'Registered', icon: 'list', pressed: !filter.flag, title: 'Show all registered major spare parts', onClick: pick('') },
+              { k: 'registered', n: counts.total, text: narrowed ? 'Matching' : 'Registered', icon: 'list', pressed: !filter.flag, title: narrowed ? 'Major spare parts that match the filters; select to clear the flag filter' : 'Show all registered major spare parts', onClick: pick('') },
               { k: 'overdue', n: counts.overdue, text: 'Overdue', icon: 'alert', pressed: filter.flag === 'overdue', title: `Next predicted replacement date has passed. ${RULE}`, onClick: pick('overdue') },
               { k: 'dueSoon', n: counts.dueSoon, text: 'Due soon', icon: 'clock', pressed: filter.flag === 'dueSoon', title: `Replacement predicted within ${list.data.dueSoonDays} days (Admin setting). ${RULE}`, onClick: pick('dueSoon') },
               { k: 'notRecorded', n: counts.notRecorded, text: 'Not recorded', icon: 'dashed', pressed: filter.flag === 'notRecorded', title: 'Condition not recorded yet, so there is no replacement estimate', onClick: pick('notRecorded') },
@@ -128,6 +135,7 @@ export function SparePartsPart() {
               </> : <span className="tag gold" title="Your role can view the register but not change it">Read-only</span>}
             </>} />
           {scoped ? <div className="row"><span className="small muted">{partId ? 'Selected part' : subId ? 'Selected submechanism' : 'Selected main mechanism'}</span><button type="button" className="btn-sm" onClick={() => setParams(withoutScope())}><Icon name="x" />Clear scope</button></div> : null}
+          {groups.length > 1 ? <div className="row"><span className="small muted">{groups.length} equipment items{foldByDefault ? '. Open one to see its parts.' : '.'}</span><button type="button" className="btn-sm" onClick={() => setFlipped(new Set(foldByDefault ? groups.map((g) => g.eq.id) : []))}>Expand all</button><button type="button" className="btn-sm" onClick={() => setFlipped(new Set(foldByDefault ? [] : groups.map((g) => g.eq.id)))}>Collapse all</button></div> : null}
           {list.data?.truncated ? <p className="small muted" role="status">Showing the first {rows.length.toLocaleString()} positions. Filter by equipment, type or search to see more.</p> : null}
           {adding === 'component' ? <AddMajorComponent equipmentId={filter.equipmentId} onDone={() => setAdding(null)} /> : null}
           {adding === 'position' ? <RegisterExistingPart equipmentId={filter.equipmentId} scope={scoped ? { mainId, subId, partId } : undefined} onDone={() => setAdding(null)} /> : null}
@@ -148,13 +156,14 @@ export function SparePartsPart() {
                     const over = g.rows.filter((r) => flagOf(r) === 'overdue').length, soon = g.rows.filter((r) => flagOf(r) === 'dueSoon').length;
                     return [
                       <tr key={`g-${g.eq.id}`} className="grp-row"><th colSpan={COLS} scope="colgroup">
+                        <button type="button" className="btn-sm grp-fold" aria-expanded={!isFolded(g.eq.id)} aria-label={`${isFolded(g.eq.id) ? 'Show' : 'Hide'} the parts of ${g.eq.code}`} onClick={() => flip(g.eq.id)}><span aria-hidden="true">{isFolded(g.eq.id) ? '▸' : '▾'}</span></button>
                         <span className="g-art" aria-hidden="true"><FleetArt type={g.eq.type} /></span>
                         <Link to={`/eq/equipment/${g.eq.id}`} className="grp-code">{g.eq.code}</Link>
                         <span className="g-n" title="Registered major spare parts shown">{g.rows.length}</span>
                         {over ? <span className="grp-flag over" title={`${over} overdue`}><Icon name="alert" />{over}</span> : null}
                         {soon ? <span className="grp-flag soon" title={`${soon} due soon`}><Icon name="clock" />{soon}</span> : null}
                       </th></tr>,
-                      ...g.rows.flatMap((r) => {
+                      ...(isFolded(g.eq.id) ? [] : g.rows).flatMap((r) => {
                         const open = historyOpen.has(r.position.id);
                         const days = r.nextPredictedReplacement && list.data ? daysBetween(list.data.businessDate, r.nextPredictedReplacement) : null;
                         const path = r.position.mechanism ? [r.position.mechanism, r.position.majorAssembly, r.position.subAssembly].filter(Boolean).join(' / ') : `${r.position.mainCode}/${r.position.subCode}`;

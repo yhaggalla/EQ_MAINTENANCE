@@ -237,7 +237,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
 
   if (!work) return <section className="page"><h1>Equipment</h1><WorkUnavailable /></section>;
   if (!detail.data) return detail.isError
-    ? <ErrorState error={detail.error} onRetry={() => void detail.refetch()} />
+    ? <ErrorState error={detail.error} onRetry={() => void detail.refetch()} back={<Link className="btn" to="/eq/fleet">Back to Fleet</Link>} />
     : <LoadingState label="Loading equipment" />;
 
   const e = detail.data;

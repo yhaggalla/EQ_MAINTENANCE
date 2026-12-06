@@ -317,6 +317,14 @@ describe('EQ Jobs: Special/Projects', () => {
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Complete...' }).disabled).toBe(true);
   });
 
+  // UI-15 (D-586): an unknown job is "not found" at once, with the way back and no Try again.
+  it('shows an unknown job as not found with a link back to Jobs', async () => {
+    mount('/eq/jobs/special/nope', client({}));
+    expect(await screen.findByRole('heading', { name: 'This record was not found' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Back to Jobs' }).getAttribute('href')).toBe('/eq/jobs/special');
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  });
+
   // UI-02 / UI-05 (D-585): plain labels in the timeline and Details, and Return to Pending asks first.
   it('shows plain labels and confirms Return to Pending before it is sent', async () => {
     const command = vi.fn(async () => ({}));
