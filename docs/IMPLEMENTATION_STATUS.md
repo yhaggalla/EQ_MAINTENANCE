@@ -1,3 +1,5 @@
+**6 December 2026 U2-C80 COMPLETE locally (Lane A).** D-577: the Approvals page shows each request as a card with the action and subject, who and when, the reason, a "What changes" table (Field / Current / Requested, only changed fields, date shift in days), the current record and, folded, the other request details; ids and JSON are no longer shown. Web-only. Web vitest 369/369, typecheck and lint pass; checked on a static render at 1440 and 390 px.
+
 **6 December 2026 U2-C79 COMPLETE locally (Lane A).** D-576: the floating "Awaiting approval. The live value has not changed." message now has a solid blue info background and sits above the side panels, so the card behind no longer shows through it. Web-only. Approval-flow web tests 24/24, typecheck and lint pass; no screenshot (preview needs a Portal sign-in).
 
 **6 December 2026 U2-C78 COMPLETE locally (Lane A).** D-575: Source documents in the right card show as stacked items (title, type / number / pages line, file name, View and Download) instead of a table; the Jobs history page keeps its table. Web-only. Web vitest 368/368, typecheck and lint pass; no screenshot. **U2 NOT APPROVED.**

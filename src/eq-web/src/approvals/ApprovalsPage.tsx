@@ -64,40 +64,118 @@ export function ApprovalsPage() {
 
 // Spare-part requests compared field by field (Repair-U2ac, D-528: back-dated register replacements too).
 const spareOperations = ['sparepart.changeNextReplacement', 'sparepart.amend', 'sparepart.recordReplacement', 'sparepart.add'];
+const stateTones: Record<ApprovalItem['state'], string> = { pending: 'gold', approved: 'green', rejected: 'red', withdrawn: '', selfAuthorised: 'green' };
 
+// U2-C80 (D-577): each request reads as action, subject, who / when, reason, a "What changes" table (current -> requested),
+// the current record and, folded, the other details sent with the request. Technical ids and JSON are not shown.
 function ApprovalCard({ item, children }: { item: ApprovalItem; children: React.ReactNode }) {
-  const spare = spareOperations.includes(item.operation);
-  return <article className="approval-card">
-    <h3>{item.label}</h3>
-    <p className="muted small">{item.section}{' \u00b7 '}{item.requester}{' \u00b7 '}{fmtInstant(item.requestedUtc)} <span className="tag">{stateLabels[item.state]}</span></p>
-    <p><strong>Reason:</strong> {item.reason}</p>
-    {item.decidedUtc ? <p className="muted small">{stateLabels[item.state]} by {item.decidedBy}{' \u00b7 '}{fmtInstant(item.decidedUtc)}{item.decisionReason ? ` \u00b7 ${item.decisionReason}` : ''}</p> : null}
-    <details open={spare ? true : undefined}><summary>Compare current and requested values</summary>
-      {spare ? <SpareChanges item={item} /> :
-      <div className="approval-values"><div><h4>At request time</h4><Values value={item.oldValue} /></div><div><h4>Requested</h4><Values value={item.requestedValue} /></div></div>
-      }
-    </details>
+  const cut = item.label.indexOf(': ');
+  const action = cut > 0 ? item.label.slice(0, cut) : item.label;
+  const subject = cut > 0 ? item.label.slice(cut + 2) : null;
+  const { changes, current, other } = describe(item);
+  return <article className="approval-card" aria-label={item.label}>
+    <header className="approval-head">
+      <div>
+        <p className="approval-action">{action}</p>
+        <h3>{subject ?? action}</h3>
+      </div>
+      <span className={`tag approval-state ${stateTones[item.state]}`}>{stateLabels[item.state]}</span>
+    </header>
+    <dl className="approval-meta">
+      <div><dt>Section</dt><dd>{item.section}</dd></div>
+      <div><dt>Requested by</dt><dd>{item.requester}</dd></div>
+      <div><dt>Requested on</dt><dd>{fmtInstant(item.requestedUtc)}</dd></div>
+      {item.decidedUtc ? <div><dt>{stateLabels[item.state]} by</dt><dd>{item.decidedBy}{' · '}{fmtInstant(item.decidedUtc)}</dd></div> : null}
+    </dl>
+    <div className="approval-reason"><span>Reason for the request</span><p>{item.reason || 'None given'}</p></div>
+    {item.decisionReason ? <div className="approval-reason is-decision"><span>Decision reason</span><p>{item.decisionReason}</p></div> : null}
+    <section className="approval-section" aria-label="What changes">
+      <h4>What changes</h4>
+      {changes.length ? <table className="approval-changes">
+        <thead><tr><th scope="col">Field</th><th scope="col">Current</th><th scope="col">Requested</th></tr></thead>
+        <tbody>{changes.map((row) => <tr key={row.key} className={row.changed ? 'is-changed' : undefined}>
+          <th scope="row">{row.label}</th>
+          <td data-label="Current">{row.current}</td>
+          <td data-label="Requested"><strong>{row.requested}</strong>{row.note ? <span className="approval-delta">{row.note}</span> : null}
+            {row.changed ? null : <span className="approval-same">No change</span>}</td>
+        </tr>)}</tbody>
+      </table> : <p className="approval-none">The change is the action itself: <strong>{action}</strong>.</p>}
+    </section>
+    {current.length ? <section className="approval-section" aria-label="Current record">
+      <h4>Current record</h4>
+      <dl className="approval-facts">{current.map((row) => <div key={row.key}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>
+    </section> : null}
+    {other.length ? <details className="approval-other"><summary>Other details in the request ({other.length})</summary>
+      <dl className="approval-facts">{other.map((row) => <div key={row.key}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>
+    </details> : null}
     {children ? <div className="row approval-actions">{children}</div> : null}
   </article>;
 }
 
-const spareLabels = { replacedOn: 'Replaced on (latest recorded → requested)', nextReplacementOn: 'Next replacement date', expectedLifeMonths: 'Expected life', currentItemOn: 'Replaced / fitted date',
+const spareLabels: Record<string, string> = { replacedOn: 'Replaced on (latest recorded → requested)', nextReplacementOn: 'Next replacement date', expectedLifeMonths: 'Expected life', currentItemOn: 'Replaced / fitted date',
   itemDescription: 'Item description', brand: 'Brand', modelOrPartNumber: 'Model / part number', serialNumber: 'Serial number' };
+const fieldLabels: Record<string, string> = { ...spareLabels, replacedOn: 'Replaced on', plannedOn: 'Due date (planned on)', dueOn: 'Due date', workStatus: 'Work status',
+  isCancelled: 'Cancelled', currentStatus: 'Status', lifecycle: 'Lifecycle', frequencyCode: 'Frequency', kind: 'Type', openingLastDoneOn: 'Last done on (opening)',
+  defaultExpectedLifeMonths: 'Default expected life', activeEquipmentCount: 'Active equipment of the type', workDate: 'Work date', workState: 'Work state',
+  replacementDates: 'Recorded replacement dates', responsiblePerson: 'Responsible person', remarks: 'Remarks', condition: 'Condition' };
+const enumKeys = new Set(['workStatus', 'kind', 'priority', 'state', 'condition', 'currentStatus', 'lifecycle', 'purpose', 'workState', 'level', 'status']);
+const enumWords: Record<string, string> = { readyForOps: 'Ready for OPS', isolated: 'Isolated', oneTime: 'One-time', inProgress: 'In progress' };
+const guid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 
-function SpareChanges({ item }: { item: ApprovalItem }) {
-  const values = (value: unknown): Record<string, unknown> => value && typeof value === 'object' ? value as Record<string, unknown> : {};
-  const old = values(item.oldValue);
-  const requested = values(item.requestedValue);
-  const display = (key: string, value: unknown) => value == null || value === '' ? 'Not recorded'
-    : key === 'expectedLifeMonths' ? `${String(value)} months`
-      : key === 'nextReplacementOn' || key === 'currentItemOn' || key === 'replacedOn' ? fmtDate(String(value)) : String(value);
-  return <dl>{Object.entries(spareLabels).filter(([key]) => requested[key] != null).map(([key, label]) =>
-    <div key={key}><dt>{label}</dt><dd>{display(key, old[key])} → <strong>{display(key, requested[key])}</strong></dd></div>)}</dl>;
+type Row = { key: string; label: string; current: string; requested: string; changed: boolean; note?: string };
+type Fact = { key: string; label: string; value: string };
+
+const record = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+const hidden = (key: string, value: unknown) => /^(id|reason|version|target|idempotencyKey)$/i.test(key) || /Ids?$/.test(key)
+  || (/^expected/.test(key) && !/LifeMonths$/.test(key)) || (typeof value === 'string' && guid.test(value));
+const words = (key: string) => { const text = key.replace(/([A-Z])/g, ' $1').toLowerCase(); return text.charAt(0).toUpperCase() + text.slice(1); };
+const labelOf = (key: string) => fieldLabels[key] ?? words(key);
+
+function show(key: string, value: unknown): string {
+  if (value == null || value === '') return 'Not recorded';
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'number') return /months$/i.test(key) ? `${value} months` : value.toLocaleString('en-GB');
+  if (Array.isArray(value)) return value.length ? value.map((entry) => show(key, entry)).join(', ') : 'None';
+  if (typeof value === 'object') return Object.entries(value).filter(([inner, field]) => !hidden(inner, field) && field != null)
+    .map(([inner, field]) => show(inner, field)).join(' ') || 'Not recorded';
+  const text = String(value);
+  if (isoDate.test(text)) return fmtDate(text);
+  if (/^\d{4}-\d{2}-\d{2}T/.test(text)) return fmtInstant(text);
+  if (enumWords[text]) return enumWords[text];
+  return enumKeys.has(key) && /^[a-z]+([A-Z][a-z]*)*$/.test(text) ? words(text) : text;
 }
 
-function Values({ value }: { value: unknown }) {
-  const entries = value && typeof value === 'object' ? Object.entries(value).filter(([key, field]) =>
-    field != null && !/^(reason|version|expected)/i.test(key)) : [];
-  return entries.length ? <dl>{entries.map(([key, field]) => <div key={key}><dt>{key.replace(/([A-Z])/g, ' $1')}</dt>
-    <dd>{field === 'readyForOps' ? 'Ready for OPS' : field === 'isolated' ? 'Isolated' : typeof field === 'object' ? JSON.stringify(field) : String(field)}</dd></div>)}</dl> : <p className="muted">None recorded</p>;
+function delta(before: unknown, after: unknown): string | undefined {
+  if (typeof before !== 'string' || typeof after !== 'string' || !isoDate.test(before) || !isoDate.test(after)) return undefined;
+  const days = Math.round((Date.parse(after) - Date.parse(before)) / 86_400_000);
+  return days === 0 ? undefined : `${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'} ${days > 0 ? 'later' : 'earlier'}`;
+}
+
+// Requests nest some values (job.correct `job`, fac.correction `cycle`): one level is lifted so they line up with the snapshot.
+function flatten(value: unknown): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, field] of Object.entries(record(value))) {
+    if (field && typeof field === 'object' && !Array.isArray(field) && key !== 'target') {
+      for (const [inner, innerField] of Object.entries(field)) if (!(inner in out)) out[inner] = innerField;
+    } else out[key] = field;
+  }
+  return out;
+}
+
+function describe(item: ApprovalItem): { changes: Row[]; current: Fact[]; other: Fact[] } {
+  const old = record(item.oldValue);
+  const requested = flatten(item.requestedValue);
+  const spare = spareOperations.includes(item.operation);
+  const keys = spare ? Object.keys(spareLabels).filter((key) => requested[key] != null)
+    : Object.keys(requested).filter((key) => key in old && !hidden(key, requested[key]));
+  const changes = keys.map((key): Row => ({ key, label: spare ? spareLabels[key]! : labelOf(key), current: show(key, old[key]), requested: show(key, requested[key]),
+    changed: show(key, old[key]) !== show(key, requested[key]), note: delta(old[key], requested[key]) }))
+    .filter((row) => spare || row.changed);
+  const used = new Set(spare ? keys : changes.map((row) => row.key));
+  const current = Object.entries(old).filter(([key, value]) => !used.has(key) && !hidden(key, value) && value != null)
+    .map(([key, value]): Fact => ({ key, label: labelOf(key), value: show(key, value) }));
+  const other = Object.entries(requested).filter(([key, value]) => !used.has(key) && !(key in old) && !hidden(key, value) && value != null && value !== '')
+    .map(([key, value]): Fact => ({ key, label: labelOf(key), value: show(key, value) }));
+  return { changes, current, other };
 }

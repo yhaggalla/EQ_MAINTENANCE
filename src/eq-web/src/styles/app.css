@@ -26,17 +26,47 @@
 .approval-page { width: min(100%, 72rem); margin: 1rem auto; padding-inline: .75rem; }
 .tag.approval-badge { white-space: normal; background: #fff0c0; color: #624603; }
 .approval-notice { position: fixed; inset: auto 1rem 1rem auto; z-index: 240; max-width: min(32rem, calc(100% - 2rem)); align-items: center; background: var(--blue-50, #eaf4fb); box-shadow: 0 4px 18px rgb(7 30 48 / 28%); }
-.approval-card { border-top: 1px solid var(--border); padding: .9rem 0; overflow-wrap: anywhere; }
-.approval-card h3 { margin: 0 0 .35rem; }
-.approval-card details { margin: .6rem 0; }
-.approval-card summary { cursor: pointer; font-weight: 600; }
-.approval-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-.approval-values dl, .approval-values dd { margin: 0; }
-.approval-values dt { font-weight: 600; text-transform: capitalize; }
-.approval-values dd { margin-bottom: .5rem; }
-.approval-actions { flex-wrap: wrap; }
+.approval-card { margin-top: .9rem; padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius-md, .5rem); background: #fff; overflow-wrap: anywhere; }
+.approval-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; padding-bottom: .65rem; border-bottom: 1px solid var(--border); }
+.approval-action { margin: 0 0 .15rem; font-size: .74rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; color: #4c6577; }
+.approval-head h3 { margin: 0; font-size: 1.1rem; }
+.approval-state { flex: 0 0 auto; font-size: .78rem; }
+.approval-meta { display: flex; flex-wrap: wrap; gap: .35rem 1.75rem; margin: .7rem 0 0; }
+.approval-meta div { min-width: 0; }
+.approval-meta dt, .approval-reason > span, .approval-facts dt { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #5b7182; }
+.approval-meta dd { margin: .1rem 0 0; font-weight: 600; color: var(--navy-900); }
+.approval-reason { margin-top: .8rem; padding: .55rem .75rem; border-left: .25rem solid #8fbdd6; border-radius: .3rem; background: var(--blue-50); }
+.approval-reason.is-decision { border-left-color: var(--border-strong); background: #f4f7f9; }
+.approval-reason p { margin: .15rem 0 0; white-space: pre-wrap; }
+.approval-section { margin-top: 1rem; }
+.approval-section h4, .approval-other summary { margin: 0 0 .4rem; font-size: .92rem; }
+.approval-changes { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.approval-changes th, .approval-changes td { padding: .5rem .65rem; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+.approval-changes thead th { background: #f1f5f8; font-size: .74rem; letter-spacing: .04em; text-transform: uppercase; color: #4c6577; }
+.approval-changes tbody th { width: 30%; font-weight: 600; color: var(--navy-900); }
+.approval-changes td:nth-child(2) { width: 30%; color: #4c6577; }
+.approval-changes tr.is-changed td:last-child { background: var(--warn-bg); }
+.approval-delta { display: inline-block; margin-left: .5rem; padding: .02rem .4rem; border-radius: .3rem; background: #fff; border: 1px solid #e0b84a; color: #5d4100; font-size: .74rem; font-weight: 700; }
+.approval-same { margin-left: .5rem; color: #5b7182; font-size: .78rem; font-style: italic; }
+.approval-changes tr:not(.is-changed) strong { font-weight: 600; color: #4c6577; }
+.approval-none { margin: 0; color: #4c6577; }
+.approval-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .55rem 1.25rem; margin: 0; }
+.approval-facts dd { margin: .1rem 0 0; }
+.approval-other { margin-top: .9rem; }
+.approval-other summary { cursor: pointer; font-weight: 600; color: var(--navy-800, #0c4268); }
+.approval-other[open] summary { margin-bottom: .55rem; }
+.approval-actions { flex-wrap: wrap; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--border); }
+@media (max-width: 560px) {
+  .approval-card { padding: .85rem; }
+  .approval-head { flex-direction: column; }
+  .approval-changes thead { display: none; }
+  .approval-changes, .approval-changes tbody, .approval-changes tr, .approval-changes th, .approval-changes td { display: block; width: auto; }
+  .approval-changes tr { margin-bottom: .5rem; border: 1px solid var(--border); border-radius: .3rem; }
+  .approval-changes th, .approval-changes td { border: 0; padding: .35rem .65rem; }
+  .approval-changes tbody th, .approval-changes td:nth-child(2) { width: auto; }
+  .approval-changes td::before { content: attr(data-label) ": "; font-weight: 700; color: #5b7182; }
+}
 .admin-access-page { grid-template-columns: minmax(0, 1fr); }
-@media (max-width: 560px) { .approval-values { grid-template-columns: 1fr; } }
 
 /* ---------------------------------------------------------------- P07 EQ Jobs (special jobs, status, spare parts) */
 
