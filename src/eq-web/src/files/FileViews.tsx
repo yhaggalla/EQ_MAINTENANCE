@@ -40,21 +40,46 @@ export function fileProblem(error: unknown): { title: string; text: string } {
   return { title: 'The file could not be loaded', text: api?.message ?? 'Check the connection and try again.' };
 }
 
-/** A list of technical files with View (protected preview page) and Download (protected content, attachment). */
-export function DrawingList({ items, empty, caption }: { items: DrawingItem[]; empty: string; caption: string }) {
+const citedPages = (d: DrawingItem) => { const pages = d.pages ?? d.referencedPages ?? []; return pages.length > 0 ? pages.slice(0, 12).join(', ') + (pages.length > 12 ? ' ...' : '') : null; };
+
+/**
+ * A list of technical files with View (protected preview page) and Download (protected content, attachment). U2-C78: layout="list" (the
+ * narrow right card) shows each file as a stacked item - title, one line of type / number / pages, the file name, then the actions - instead
+ * of a five-column table.
+ */
+export function DrawingList({ items, empty, caption, layout = 'table' }: { items: DrawingItem[]; empty: string; caption: string; layout?: 'table' | 'list' }) {
   if (items.length === 0) return <p className="muted">{empty}</p>;
+  if (layout === 'list') return (
+    <ul className="drawing-list" aria-label={caption} data-testid="drawing-list">
+      {items.map((d) => {
+        const name = d.title ?? d.fileName;
+        const pages = citedPages(d);
+        const facts = [KIND_TEXT[d.kind] ?? d.kind, d.drawingNumber, d.pageCount ? `${d.pageCount} p.` : null, pages ? `pages cited ${pages}` : null].filter(Boolean);
+        return (
+          <li key={d.id} className="drawing-item">
+            <strong className="drawing-title">{name}</strong>
+            <span className="drawing-meta small">{facts.join(' · ')}</span>
+            {name !== d.fileName ? <span className="drawing-file small muted">{d.fileName}</span> : null}
+            <span className="drawing-actions">
+              <Link className="btn btn-small" to={`/eq/files/${d.id}`}>View</Link>
+              <a className="btn btn-small" href={documentContentUrl(d.id, 'attachment')}>Download</a>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
   return (
     <table className="admin-table compact" data-testid="drawing-list">
       <caption className="sr-only">{caption}</caption>
       <thead><tr><th>Number</th><th>Title</th><th>Type</th><th>Pages cited</th><th><span className="sr-only">Actions</span></th></tr></thead>
       <tbody>{items.map((d) => {
-        const pages = d.pages ?? d.referencedPages ?? [];
         return (
           <tr key={d.id}>
             <td>{d.drawingNumber ?? '-'}</td>
             <td>{d.title ?? d.fileName}<div className="muted small">{d.fileName}</div></td>
             <td>{KIND_TEXT[d.kind] ?? d.kind}{d.pageCount ? `, ${d.pageCount} p.` : ''}</td>
-            <td className="small">{pages.length > 0 ? pages.slice(0, 12).join(', ') + (pages.length > 12 ? ' ...' : '') : '-'}</td>
+            <td className="small">{citedPages(d) ?? '-'}</td>
             <td className="nowrap">
               <Link className="btn btn-small" to={`/eq/files/${d.id}`}>View</Link>{' '}
               <a className="btn btn-small" href={documentContentUrl(d.id, 'attachment')}>Download</a>

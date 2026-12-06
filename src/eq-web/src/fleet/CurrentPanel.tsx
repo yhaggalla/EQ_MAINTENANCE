@@ -191,7 +191,7 @@ function TechnicalRecord({ data, term, rows, compact = false, caption }: { data:
             </div>
           ))}</dl> : <p className="small muted">{data.scope === 'part' ? 'No specifications recorded for this part.' : 'No verified specifications recorded for this selection.'}</p>) : null}
       {!searching || documents.length ? fold('documents', 'Source documents', compact && data.sourceReferences?.available ? plural(documents.length, 'document') : null,
-          data.sourceReferences?.available ? <DrawingList items={documents} empty="No source documents linked." caption={caption} /> : <p className="small muted">Source family is not verified for this equipment.</p>) : null}
+          data.sourceReferences?.available ? <DrawingList items={documents} empty="No source documents linked." caption={caption} layout="list" /> : <p className="small muted">Source family is not verified for this equipment.</p>) : null}
     </>
   );
 }

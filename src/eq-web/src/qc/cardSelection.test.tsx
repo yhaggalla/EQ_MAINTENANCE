@@ -475,7 +475,13 @@ describe('U2-C14 a Component positions line keeps the card list', () => {
     expect(fold('documents').querySelector('summary')!.textContent).toBe('Source documents1 document');
     fold('specifications').open = true; fold('documents').open = true;
     expect(detail.getByText('Tyre pressure')).toBeTruthy();
-    expect(detail.getByText('ZP12-044-02')).toBeTruthy();
+    // U2-C78: the documents are stacked items (title, one info line, file name, actions), not a table.
+    const docs = detail.getByRole('list', { name: 'Source references of Right front outer tyre' });
+    const item = within(within(docs).getByRole('listitem'));
+    expect(item.getByText('Tyre arrangement').tagName).toBe('STRONG');
+    expect(item.getByText('drawing · ZP12-044-02 · pages cited 3')).toBeTruthy();
+    expect(item.getByText('ZP12-044-02.pdf')).toBeTruthy();
+    expect(fold('documents').querySelector('table')).toBeNull();
     expect(detail.getByRole('link', { name: 'View' }).getAttribute('href')).toContain(`/eq/files/${D2}`);
     expect(detail.getByRole('link', { name: 'Download' })).toBeTruthy();
     expect(detail.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toBe(`/eq/jobs/special?equipment=${E}&scope=part&target=${P2}`);
