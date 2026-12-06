@@ -25,7 +25,7 @@
 .approval-count { min-width: 1.35rem; border-radius: 1rem; background: #f4ce67; color: #10243a; text-align: center; padding: .05rem .3rem; }
 .approval-page { width: min(100%, 72rem); margin: 1rem auto; padding-inline: .75rem; }
 .tag.approval-badge { white-space: normal; background: #fff0c0; color: #624603; }
-.approval-notice { position: fixed; inset: auto 1rem 1rem auto; z-index: 40; max-width: calc(100% - 2rem); box-shadow: 0 2px 14px rgb(7 30 48 / 18%); }
+.approval-notice { position: fixed; inset: auto 1rem 1rem auto; z-index: 240; max-width: min(32rem, calc(100% - 2rem)); align-items: center; background: var(--blue-50, #eaf4fb); box-shadow: 0 4px 18px rgb(7 30 48 / 28%); }
 .approval-card { border-top: 1px solid var(--border); padding: .9rem 0; overflow-wrap: anywhere; }
 .approval-card h3 { margin: 0 0 .35rem; }
 .approval-card details { margin: .6rem 0; }

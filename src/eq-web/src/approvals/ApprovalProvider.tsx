@@ -52,7 +52,7 @@ export function ApprovalProvider({ dataSource, children }: { dataSource: EqDataS
 
   return <DataSourceContext.Provider value={source}>
     {children}
-    {notice ? <div className="notice approval-notice" role="status">
+    {notice ? <div className="notice info approval-notice" role="status">
       <span>Awaiting approval. The live value has not changed.</span>
       <button type="button" className="btn-sm" onClick={() => setNotice(false)}>Dismiss</button>
     </div> : null}
