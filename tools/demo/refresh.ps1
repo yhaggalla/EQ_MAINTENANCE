@@ -68,6 +68,8 @@ try {
 
     Copy-Item -Recurse -Force $snapshot (Join-Path $site 'demo-data')
     New-Item -ItemType File -Force -Path (Join-Path $site '.nojekyll') | Out-Null
+    # Review-Demo-U2 finding 1: scan everything that will be public (data bundles, scene manifests, built JS / HTML); fails on any problem.
+    Invoke-Step 'privacy scan of the built site' { node tools/demo/privacy-scan.mjs $site }
     $bytes = (Get-ChildItem -Recurse -File $site | Measure-Object -Sum Length).Sum
     Write-Host ("== site {0} ({1:N1} MB)" -f $site, ($bytes / 1MB))
 
@@ -82,6 +84,8 @@ try {
         Write-Host "== copied into $target; review, then commit in the demo worktree (git -C $wt add -A; git -C $wt commit)."
     }
 } finally {
+    # Review-Demo-U2 finding 3: cleanup must not stop on a native-command error (for example an instance that was never created).
+    $ErrorActionPreference = 'Continue'
     foreach ($n in 'EQ_LOCALDB_INSTANCE', 'EQ_ARTIFACTS', 'EQ_DEMO_PORTAL_PORT', 'EQ_DEMO_HOST_PORT', 'EQ_DEMO_BASE', 'DEMO_SNAPSHOT', 'DEMO_PARITY') { Remove-Item "Env:$n" -ErrorAction SilentlyContinue }
     Write-Host "== stop and delete LocalDB $Instance"
     sqllocaldb stop $Instance -k 2>$null | Out-Null

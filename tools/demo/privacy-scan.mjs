@@ -16,3 +16,5 @@ for (const f of walk(site)) {
 }
 console.log(`Demo-U2 privacy scan of ${site} (tools/demo/privacy.mjs check; source people: ${p.people.length})`);
 console.log(JSON.stringify(res, null, 1));
+// Review-Demo-U2 finding 1: a non-zero exit code so tools/demo/refresh.ps1 stops before anything is copied to the demo branch.
+if (res.problems.length) process.exitCode = 1;
