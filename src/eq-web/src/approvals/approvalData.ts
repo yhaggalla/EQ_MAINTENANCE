@@ -17,6 +17,8 @@ export interface ApprovalItem {
   section: 'EQ' | 'FAC';
   state: 'pending' | 'approved' | 'rejected' | 'withdrawn' | 'selfAuthorised';
   operation: string;
+  /** e.g. job:<id>, equipment:<id>, position:<id>, fac-job:<id>. */
+  targetKey?: string;
   label: string;
   requestedUtc: string;
   requester: string;

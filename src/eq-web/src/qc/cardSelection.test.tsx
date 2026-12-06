@@ -226,7 +226,7 @@ describe('U2-C13 a click inside the right card keeps its list', () => {
     await within(panel).findByText('Fitted item');
     expect(panel.previousElementSibling).toBe(screen.getByRole('region', { name: 'QC interactive view for QC01' }));
     expect(document.activeElement).toBe(within(panel).getByRole('heading', { name: title }));
-    expect(within(panel).getAllByRole('columnheader').map(header => header.textContent)).toEqual(['Rev', 'When (Colombo)', 'Who', 'Source', 'Condition', 'Item', 'Brand', 'Model / part no.', 'Serial', 'Replaced date', 'Reason / job']);
+    expect(within(panel).getAllByRole('columnheader').map(header => header.textContent)).toEqual(['When (Colombo)', 'Who', 'Source', 'Condition', 'Item', 'Brand', 'Model / part no.', 'Serial', 'Replaced date', 'Reason / job']);
     fireEvent.keyDown(within(panel).getByRole('heading'), { key: 'Escape' });
     expect(panel.isConnected).toBe(false);
     expect(document.activeElement).toBe(opener);
@@ -285,7 +285,7 @@ describe('U2-C13 a click inside the right card keeps its list', () => {
     expect(cards()).toEqual([`${E}-j1`, `${E}-j3`, `${E}-j4`, `${E}-j5`]);
     expect(card().querySelector('.current-job-list')).toBe(listEl);
     expect(within(card()).getByRole('button', { name: /^Open/ }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('tab', { name: 'Projects/Special' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Special/Projects' }).getAttribute('aria-selected')).toBe('true');
     expect(cardOf(`${E}-j1`).classList.contains('is-selected')).toBe(true);
     expect(cardOf(`${E}-j1`).querySelector('.current-job-pick')!.getAttribute('aria-current')).toBe('true');
 
@@ -356,7 +356,7 @@ describe('U2-C13 a click inside the right card keeps its list', () => {
       const r = mount(`/eq/equipment/${E}?panel=special`, get);
       await waitFor(() => expect(card().querySelectorAll('.eq-current-card')).toHaveLength(5));
       expect(card().querySelector('.current-job-pick')).toBeNull(); // nothing to frame: job titles still open the job
-      fireEvent.click(screen.getByRole('tab', { name: 'Spare part status' }));
+      fireEvent.click(screen.getByRole('tab', { name: 'Spare parts condition' }));
       await waitFor(() => expect(lines()).toHaveLength(4));
       const before = r.state.location.search;
       fireEvent.click(line(/Main hoist motor A/));
@@ -460,7 +460,7 @@ describe('U2-C14 a Component positions line keeps the card list', () => {
     expect((within(card()).getByRole('searchbox', { name: 'Search technical data' }) as HTMLInputElement).value).toBe('front');
     expect(card().dataset.cardScope).toBe('group');
     expect(card().querySelector('.scope-context h2')!.textContent).toBe('Tyres (workbook)');
-    expect(screen.getByRole('tab', { name: 'Technical' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Technical data' }).getAttribute('aria-selected')).toBe('true');
     expect(toggle(P2).getAttribute('aria-expanded')).toBe('true');
     expect(toggle(P2).getAttribute('aria-current')).toBe('true');
     expect(component(P2).classList.contains('is-selected')).toBe(true);
@@ -610,7 +610,7 @@ describe('U2-C74 Technical follows the part picked in the right card', () => {
     await waitFor(() => expect(recorded.fit.at(-1)).toEqual([K2]));
     expect(search(router)).toEqual({ part: P2, focus: 'part', card: 'equipment' });
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Technical' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Technical data' }));
     expect(search(router)).toEqual({ part: P2, focus: 'part', panel: 'technical' }); // the card hold is released
     await waitFor(() => expect(card().dataset.cardTargetId).toBe(P2));
     expect(card().dataset.cardScope).toBe('part');
@@ -635,7 +635,7 @@ describe('U2-C74 Technical follows the part picked in the right card', () => {
   it('keeps the earlier behaviour without a card hold and for other tabs', async () => {
     const router = mount(`/eq/equipment/${E}`, workbookRoutes('QC'));
     await ready();
-    fireEvent.click(screen.getByRole('tab', { name: 'Technical' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Technical data' }));
     expect(search(router)).toEqual({ panel: 'technical' });
     await waitFor(() => expect(card().dataset.cardScope).toBe('equipment'));
 
@@ -643,7 +643,7 @@ describe('U2-C74 Technical follows the part picked in the right card', () => {
     await waitFor(() => expect(lines()).toEqual([P1, P2, M, U]));
     fireEvent.click(line(/Right front outer tyre/));
     await waitFor(() => expect(search(router).card).toBe('equipment'));
-    fireEvent.click(screen.getByRole('tab', { name: 'Projects/Special' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Special/Projects' }));
     expect(search(router)).toEqual({ part: P2, focus: 'part', card: 'equipment', panel: 'special' }); // Projects/Special keeps the list (D-412)
     expect(card().dataset.cardScope).toBe('equipment');
   });

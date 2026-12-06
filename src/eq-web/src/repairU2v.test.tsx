@@ -112,7 +112,7 @@ describe('Jobs > Spare parts condition right card tick (U2-C50)', () => {
     );
     return { get, command };
   }
-  const tick = (id: string) => screen.getByRole<HTMLInputElement>('checkbox', { name: `Show Part ${id} (QC01) in the right card` });
+  const tick = (id: string) => screen.getByRole<HTMLInputElement>('checkbox', { name: `Show Part ${id} (QC01) on the equipment page` });
 
   it('shows the tick column, the Hidden tag and the Right card filter with counts', async () => {
     const { get } = mount(EQ_TEAM);
@@ -122,7 +122,7 @@ describe('Jobs > Spare parts condition right card tick (U2-C50)', () => {
     expect(tick('missing').checked).toBe(false);
     expect(within(document.querySelector('tr[data-pos="missing"]') as HTMLElement).getByText('Hidden')).toBeTruthy();
     expect(within(document.querySelector('tr[data-pos="ok"]') as HTMLElement).queryByText('Hidden')).toBeNull();
-    const filter = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Filter spare parts by right card visibility' });
+    const filter = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Filter spare parts by whether they are listed on the equipment page' });
     expect(within(filter).getAllByRole('option').map((option) => option.textContent)).toEqual(['All (3)', 'Shown (2)', 'Hidden (1)']);
     fireEvent.change(filter, { target: { value: 'hidden' } });
     await waitFor(() => expect(Array.from(document.querySelectorAll('tr[data-pos]'), (item) => item.getAttribute('data-pos'))).toEqual(['missing']));

@@ -1,4 +1,5 @@
 import { useContext, useState } from 'react';
+import { Link } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Field, ProblemText } from '../admin/common';
 import { useDataSource } from '../app/DataSourceContext';
@@ -7,9 +8,21 @@ import { ErrorState, LoadingState, NoAccessState } from '../app/states';
 import { Dialog, fmtDate, fmtInstant } from '../ui/u1';
 import { PendingApprovalTargets, useApprovalInbox, type ApprovalItem } from './approvalData';
 
-export function ApprovalBadge({ target }: { target: string }) {
+// UI-14 (D-585): with `link` the badge says a change is waiting and opens Approvals, where the request is listed. Without it the
+// badge stays plain text (it sits inside links and table rows elsewhere).
+export function ApprovalBadge({ target, link }: { target: string; link?: boolean }) {
   const pending = useContext(PendingApprovalTargets);
-  return pending?.has(target) ? <span className="tag approval-badge">Awaiting approval</span> : null;
+  if (!pending?.has(target)) return null;
+  return link ? <Link className="tag approval-badge" to="/approvals" title="A requested change to this record is waiting for a decision. The record stays as it is until then.">Change awaiting approval · view request</Link>
+    : <span className="tag approval-badge">Awaiting approval</span>;
+}
+
+/** UI-06 (D-585): where the subject of a request opens, from its target key. Null when the app has no page for it. */
+export function approvalTargetLink(targetKey: string | undefined): string | null {
+  const [kind, id] = (targetKey ?? '').split(':');
+  if (!id) return null;
+  return kind === 'job' ? `/eq/jobs/special/${id}` : kind === 'equipment' ? `/eq/equipment/${id}` : kind === 'fac-job' ? `/fac/jobs/${id}`
+    : kind === 'position' ? `/eq/jobs/spare-parts?part=${id}` : null;
 }
 
 const stateLabels: Record<ApprovalItem['state'], string> = {
@@ -17,6 +30,7 @@ const stateLabels: Record<ApprovalItem['state'], string> = {
 };
 
 type Decision = 'approve' | 'reject' | 'withdraw';
+const DECIDED_FIRST = 10;
 const decisionLabels = { approve: 'Approve', reject: 'Reject', withdraw: 'Withdraw' };
 
 export function ApprovalsPage() {
@@ -27,6 +41,7 @@ export function ApprovalsPage() {
   const client = useQueryClient();
   const [selected, setSelected] = useState<{ item: ApprovalItem; decision: Decision } | null>(null);
   const [reason, setReason] = useState('');
+  const [more, setMore] = useState(false);
   const save = useMutation({ mutationFn: ({ item, decision }: NonNullable<typeof selected>) =>
     work!.command('POST', `/approvals/${item.id}/${decision}`, { reason: decision === 'reject' ? reason.trim() : null }),
     onSuccess: () => { setSelected(null); void client.invalidateQueries(); } });
@@ -35,6 +50,7 @@ export function ApprovalsPage() {
   if (inbox.isPending) return <LoadingState label="Loading approvals" />;
   if (inbox.isError) return <ErrorState error={inbox.error} onRetry={() => void inbox.refetch()} />;
   const close = () => { if (!save.isPending) setSelected(null); };
+  const decided = inbox.data.mine.filter((item) => item.state !== 'pending');
   return <section className="admin-page approval-page" aria-labelledby="approvals-title">
     <h1 id="approvals-title">Approvals</h1>
     <div className="admin-card">
@@ -46,9 +62,19 @@ export function ApprovalsPage() {
     </div>
     <div className="admin-card">
       <h2>My requests</h2>
-      {inbox.data.mine.length ? inbox.data.mine.map((item) => <ApprovalCard key={item.id} item={item}>
-        {item.state === 'pending' ? <button type="button" className="btn" onClick={() => open(item, 'withdraw')}>Withdraw</button> : null}
-      </ApprovalCard>) : <p className="muted">You have not raised any requests.</p>}
+      {inbox.data.mine.length ? null : <p className="muted">You have not raised any requests.</p>}
+      {inbox.data.mine.filter((item) => item.state === 'pending').map((item) => <ApprovalCard key={item.id} item={item}>
+        <button type="button" className="btn" onClick={() => open(item, 'withdraw')}>Withdraw</button>
+      </ApprovalCard>)}
+      {decided.length ? <>
+        <h3 className="approval-decided-title">Decided requests <span className="tag">{decided.length}</span></h3>
+        <p className="muted small">Newest first. Open a line to see the request.</p>
+        {decided.slice(0, more ? decided.length : DECIDED_FIRST).map((item) => <details key={item.id} className="approval-decided">
+          <summary><span className={`tag approval-state ${stateTones[item.state]}`}>{stateLabels[item.state]}</span> <span className="approval-decided-label">{item.label}</span> <span className="muted small">{fmtInstant(item.decidedUtc ?? item.requestedUtc)}</span></summary>
+          <ApprovalCard item={item}>{null}</ApprovalCard>
+        </details>)}
+        {decided.length > DECIDED_FIRST ? <button type="button" className="btn" onClick={() => setMore(!more)}>{more ? 'Show fewer' : `Show all ${decided.length} decided requests`}</button> : null}
+      </> : null}
     </div>
     {selected ? <Dialog title={`${decisionLabels[selected.decision]} request`} onClose={close}
       foot={<><button type="button" className="btn" onClick={close} disabled={save.isPending}>Back</button>
@@ -73,11 +99,13 @@ function ApprovalCard({ item, children }: { item: ApprovalItem; children: React.
   const action = cut > 0 ? item.label.slice(0, cut) : item.label;
   const subject = cut > 0 ? item.label.slice(cut + 2) : null;
   const { changes, current, other } = describe(item);
+  const to = approvalTargetLink(item.targetKey);
+  const decidedItem = item.state !== 'pending';
   return <article className="approval-card" aria-label={item.label}>
     <header className="approval-head">
       <div>
         <p className="approval-action">{action}</p>
-        <h3>{subject ?? action}</h3>
+        <h3>{to ? <Link to={to} title="Open this record">{subject ?? action}</Link> : subject ?? action}</h3>
       </div>
       <span className={`tag approval-state ${stateTones[item.state]}`}>{stateLabels[item.state]}</span>
     </header>
@@ -92,17 +120,18 @@ function ApprovalCard({ item, children }: { item: ApprovalItem; children: React.
     <section className="approval-section" aria-label="What changes">
       <h4>What changes</h4>
       {changes.length ? <table className="approval-changes">
-        <thead><tr><th scope="col">Field</th><th scope="col">Current</th><th scope="col">Requested</th></tr></thead>
+        <thead><tr><th scope="col">Field</th><th scope="col">{decidedItem ? 'When requested' : 'Current'}</th><th scope="col">Requested</th></tr></thead>
         <tbody>{changes.map((row) => <tr key={row.key} className={row.changed ? 'is-changed' : undefined}>
           <th scope="row">{row.label}</th>
-          <td data-label="Current">{row.current}</td>
+          <td data-label={decidedItem ? 'When requested' : 'Current'}>{row.current}</td>
           <td data-label="Requested"><strong>{row.requested}</strong>{row.note ? <span className="approval-delta">{row.note}</span> : null}
             {row.changed ? null : <span className="approval-same">No change</span>}</td>
         </tr>)}</tbody>
       </table> : <p className="approval-none">The change is the action itself: <strong>{action}</strong>.</p>}
     </section>
-    {current.length ? <section className="approval-section" aria-label="Current record">
-      <h4>Current record</h4>
+    {current.length ? <section className="approval-section" aria-label={decidedItem ? 'Record when requested' : 'Current record'}>
+      <h4>{decidedItem ? 'Record when requested' : 'Current record'}</h4>
+      {decidedItem ? <p className="muted small">The values at the time of the request. They may have changed since.</p> : null}
       <dl className="approval-facts">{current.map((row) => <div key={row.key}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>
     </section> : null}
     {other.length ? <details className="approval-other"><summary>Other details in the request ({other.length})</summary>

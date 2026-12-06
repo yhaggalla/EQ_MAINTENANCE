@@ -91,7 +91,7 @@ export function HistoryPart({ onAdd }: { onAdd: ((target: Target) => void) | nul
   return (
     <section className="panel panel-pad stack" aria-labelledby="scoped-history-title">
       <div className="row between">
-        <h2 id="scoped-history-title">{label ? `History of ${label}` : 'Scoped history'}</h2>
+        <h2 id="scoped-history-title">{label ? `History of ${label}` : 'Work history'}</h2>
         <div className="row">
           {onAdd && current?.equipment.lifecycle === 'active' ? <button type="button" className="btn-sm" onClick={() => onAdd({ level: scope, main: crumbs.find(crumb => crumb.level === 'main')?.id ?? '', sub: crumbs.find(crumb => crumb.level === 'sub')?.id ?? '', part: scope === 'part' ? targetId : '' })}><Icon name="plus" />Add special job here</button> : null}
           <Link className="btn btn-sm" to={{ search: clear.toString() }}><Icon name="x" />Clear scope</Link>

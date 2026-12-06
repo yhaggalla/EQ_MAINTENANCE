@@ -6,7 +6,7 @@ import { ErrorState, LoadingState } from '../app/states';
 import { apiUrl } from '../app/paths';
 import { Field, ProblemText } from '../admin/common';
 import { Dialog, FleetArt, Icon, KpiTiles, Notice, fmtDate, fmtInstant } from '../ui/u1';
-import { WORK_KEY, WorkUnavailable, query, useEquipmentList, useWork, useWorkCommand, useWorkRights, useWorkSession } from './common';
+import { SPARE_SOURCE_LABEL, WORK_KEY, WorkUnavailable, codeWords, query, useEquipmentList, useWork, useWorkCommand, useWorkRights, useWorkSession } from './common';
 import { JobsFrame, JobsFilterBar } from './JobsFrame';
 import type { PositionState, SparePartRegisterPage, SparePartRow, TargetLevel } from './types';
 import { classifyBackdate, isEqLeader } from './backdate';
@@ -106,8 +106,8 @@ export function SparePartsPart() {
             active={!!(filter.type || filter.equipmentId || filter.q || filter.flag || filter.vis || filter.due || groupId)} onClear={() => setParams(new URLSearchParams())}
             onChange={(patch) => setFilter({ ...filter, ...patch })}
             fields={<>
-              <div className="field"><label htmlFor="spare-vis">Right card</label>
-                <select id="spare-vis" aria-label="Filter spare parts by right card visibility" title="Shown: listed in the Spare part status tab of the equipment page. Hidden: not listed there." value={filter.vis} onChange={event => setFilter({ ...filter, vis: event.target.value })}>
+              <div className="field"><label htmlFor="spare-vis">On equipment page</label>
+                <select id="spare-vis" aria-label="Filter spare parts by whether they are listed on the equipment page" title="Shown: listed in the Spare parts condition tab of the equipment page. Hidden: not listed there." value={filter.vis} onChange={event => setFilter({ ...filter, vis: event.target.value })}>
                   {visibilityChoices.map(([value, label]) => <option key={value} value={value}>{visibilityCounts ? `${label} (${visibilityCounts[value || 'all']})` : label}</option>)}
                 </select>
               </div>
@@ -164,7 +164,7 @@ export function SparePartsPart() {
                             <th scope="row" title={tip}>
                               {r.position.displayName} <ApprovalBadge target={`position:${r.position.id}`} />
                               {r.remarks ? <span className="rem-ic" tabIndex={0} role="img" aria-label={`Remarks: ${r.remarks}`} title={r.remarks}><Icon name="file" /></span> : null}
-                              {r.shownInRightCard === false ? <span className="tag dashed card-hidden" title="Not listed in the Spare part status tab of the equipment page. 3D, Fleet, Jobs, history and exports are unchanged.">Hidden</span> : null}
+                              {r.shownInRightCard === false ? <span className="tag dashed card-hidden" title="Not listed in the Spare parts condition tab of the equipment page. 3D, Fleet, Jobs, history and exports are unchanged.">Hidden</span> : null}
                             </th>
                             <td>{r.condition ? <span className={`tag ${r.condition === 'replaced' ? 'green' : ''}`}>{r.condition === 'replaced' ? (r.replacedPartial ? 'Replaced (partial)' : 'Replaced') : 'Original'}</span> : <span className="tag dashed">Not recorded</span>}</td>
                             <td title={r.condition ? `Serial: ${r.serialNumber ?? 'unknown'}${r.itemDescription ? ` · ${r.itemDescription}` : ''}` : undefined}>{r.condition ? <>{r.brand ?? 'Unknown brand'}{r.modelOrPartNumber ? <span className="muted"> · {r.modelOrPartNumber}</span> : null}</> : r.brand ?? '—'}</td>
@@ -195,7 +195,7 @@ export function SparePartsPart() {
   );
 }
 
-const CARD_RULE = 'Card: listed in the Spare part status tab of the equipment page (right card). Not recorded parts start hidden. An untick ends when the first condition is recorded, the part becomes Overdue or Due soon, or its next replacement date changes. Selecting a part in 3D or the tree always shows it.';
+const CARD_RULE = 'On equipment page: listed in the Spare parts condition tab of the equipment page. Not recorded parts start hidden. An untick ends when the first condition is recorded, the part becomes Overdue or Due soon, or its next replacement date changes. Selecting a part in 3D or the tree always shows it.';
 
 /**
  * U2-C50 (D-472): the right-card tick of one register row. EQ writers and Admin change it; an Overdue / Due soon part that is shown can be
@@ -214,11 +214,11 @@ function CardTick({ row, write, admin, busy, onChange }: { row: SparePartRow; wr
     : card?.basis === 'default' ? (row.condition ? 'Default for recorded parts: shown.' : 'Default for Not recorded parts: hidden.') : null;
   const who = card?.changedUtc ? `Last changed by ${card.changedBy?.displayName ?? 'Unknown profile'} on ${fmtInstant(card.changedUtc)}.` : null;
   const limit = !write ? 'Read-only for your role.' : !active ? 'Retired equipment accepts no changes.'
-    : locked ? 'Overdue and Due soon parts stay in the right card. Only an Admin can hide them.' : null;
-  const note = [shown ? 'Shown in the Spare part status tab of the equipment page.' : 'Hidden from the Spare part status tab of the equipment page.', why, who, limit].filter(Boolean).join(' ');
+    : locked ? 'Overdue and Due soon parts stay listed on the equipment page. Only an Admin can hide them.' : null;
+  const note = [shown ? 'Shown in the Spare parts condition tab of the equipment page.' : 'Hidden from the Spare parts condition tab of the equipment page.', why, who, limit].filter(Boolean).join(' ');
   return (
     <label className="card-tick" title={note}>
-      <input type="checkbox" checked={shown} disabled={!canSet || busy} aria-label={`Show ${row.position.displayName} (${row.equipment.code}) in the right card`}
+      <input type="checkbox" checked={shown} disabled={!canSet || busy} aria-label={`Show ${row.position.displayName} (${row.equipment.code}) on the equipment page`}
         aria-describedby={`card-note-${row.position.id}`} onChange={(event) => onChange(event.target.checked)} />
       <span className="sr-only" id={`card-note-${row.position.id}`}>{note}</span>
     </label>
@@ -238,28 +238,38 @@ export function SpareHistory({ row, onEmpty }: { row: SparePartRow; onEmpty?: ()
     queryFn: ({ signal }) => work!.get<SpareHistoryData>(`/equipment/${row.equipment.id}/positions/${row.position.id}/spare-part/history`, signal),
     enabled: !!work,
   });
+  const rights = useWorkRights();
+  const [setupShown, setSetupShown] = useState(false);
   const empty = history.data?.history.length === 0;
   useEffect(() => { if (empty) onEmpty?.(); }, [empty, onEmpty]);
   if (history.isPending) return <LoadingState label="Loading history" />;
   if (history.isError) return <ErrorState error={history.error} onRetry={() => void history.refetch()} />;
   if (!history.data.history.length) return <p className="small muted">No register changes recorded.</p>;
+  // UI-03 (D-585): rows written when the part list was set up carry no condition ("Not recorded"); they fold away while a real
+  // entry exists. Rows keep the server order (newest first by date), so the revision number is not shown as a column.
+  const isSetup = (h: HistoryRow) => h.source === 'designation' && !h.after?.condition;
+  const setupCount = history.data.history.filter(isSetup).length;
+  const foldable = setupCount > 0 && setupCount < history.data.history.length;
+  const rows = foldable && !setupShown ? history.data.history.filter(h => !isSetup(h)) : history.data.history;
+  const workbook = (h: HistoryRow) => h.source === 'rtgWorkbook' || h.source === 'qcWorkbook';
   return (
     <div className="stack spare-history">
       <div className="table-wrap spare-history-table" role="region" aria-label="Part register changes" tabIndex={0}>
         <table data-testid="spare-history">
-          <thead><tr>{['Rev', 'When (Colombo)', 'Who', 'Source', 'Condition', 'Item', 'Brand', 'Model / part no.', 'Serial', row.equipment.type === 'RTG' ? 'Fitted date' : 'Replaced date', row.equipment.type === 'RTG' ? 'Reference / job' : 'Reason / job'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
-          <tbody>{history.data.history.map(h => {
+          <thead><tr>{['When (Colombo)', 'Who', 'Source', 'Condition', 'Item', 'Brand', 'Model / part no.', 'Serial', row.equipment.type === 'RTG' ? 'Fitted date' : 'Replaced date', row.equipment.type === 'RTG' ? 'Reference / job' : 'Reason / job'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+          <tbody>{rows.map(h => {
             const item = h.after;
             const condition = item?.condition === 'replaced' ? (item.replacedPartial ? 'Replaced (partial)' : 'Replaced') : item?.condition === 'original' ? 'Original' : item?.condition ?? 'Not recorded';
             const schedule = h.source === 'registerSchedule' ? [item?.manualNextReplacementOn ? `Fixed date: ${fmtDate(item.manualNextReplacementOn)}` : null,
               item?.effectiveLifeMonths != null ? `Expected life: ${item.effectiveLifeMonths} months` : null] : [];
-            const reason = [h.reason, h.job?.number, ...schedule, item?.remarks ? `Remarks: ${item.remarks}` : null].filter(Boolean).join(' · ');
-            return <tr key={h.id}><td>{h.revision}</td><td>{h.source === 'rtgWorkbook' || h.source === 'qcWorkbook' ? fmtDate(item?.fittedOn ?? item?.replacedOn) : fmtInstant(h.occurredUtc)}</td><td>{h.actor?.displayName ?? '—'}</td><td>{h.source}</td>
+            const reason = [workbook(h) && !rights.admin ? null : h.reason, h.job?.number, ...schedule, item?.remarks ? `Remarks: ${item.remarks}` : null].filter(Boolean).join(' · ');
+            return <tr key={h.id} data-rev={h.revision}><td>{workbook(h) ? fmtDate(item?.fittedOn ?? item?.replacedOn) : fmtInstant(h.occurredUtc)}</td><td>{h.actor?.displayName ?? '—'}</td><td title={`Entry ${h.revision}`}>{SPARE_SOURCE_LABEL[h.source] ?? codeWords(h.source)}</td>
               <td>{condition}</td><td>{item?.itemDescription || row.position.displayName}</td><td>{item?.brand ?? '—'}</td><td>{item?.modelOrPartNumber ?? '—'}</td>
               <td>{item?.serialNumber ?? '—'}</td><td>{fmtDate(item?.fittedOn ?? item?.replacedOn)}</td><td>{reason || '—'}</td></tr>;
           })}</tbody>
         </table>
       </div>
+      {foldable ? <p className="small spare-history-setup"><button type="button" className="btn-sm" aria-expanded={setupShown} onClick={() => setSetupShown(!setupShown)}>{setupShown ? 'Hide part list setup entries' : `Show ${setupCount} part list setup ${setupCount === 1 ? 'entry' : 'entries'}`}</button></p> : null}
     </div>
   );
 }
@@ -327,18 +337,28 @@ export function RowPanel({ row, onClose }: { row: SparePartRow; onClose: () => v
     else cmd.mutate({ path: 'void-latest', body: { version: v, reason: f.reason || null } });
   };
   const actions = [['replacement', 'Record replacement', true], ['schedule', 'Change next replacement', true], ['amend', 'Edit current data', true], ['remarks', 'Edit remarks only', true], ['void', 'Void latest entry (Admin)', rights.admin && !!row.condition], ['original', 'Record Original', !row.condition]] as const;
-  const invalid = (reasonRequired && !f.reason.trim()) || (action === 'replacement' && !!replacedError) || (action === 'schedule' && (schedule.mode === 'date' ? !schedule.date || !!dateError : !validLife))
+  // UI-04 (D-585): the save button is named after the action, a replacement needs its date, and one line says what is still missing.
+  const saveLabel = needsApproval ? 'Send for approval' : action === 'replacement' ? 'Record replacement' : action === 'schedule' ? 'Save next replacement' : action === 'amend' ? 'Save changes'
+    : action === 'remarks' ? 'Save remarks' : action === 'void' ? 'Void latest entry' : 'Record Original';
+  const missing = [
+    action === 'replacement' && !f.replacedOn ? 'enter the Replaced on date' : null,
+    action === 'schedule' && schedule.mode === 'date' && !schedule.date ? 'enter the new next replacement date' : null,
+    action === 'schedule' && schedule.mode === 'life' && !validLife ? 'enter the expected life (1 to 600 months)' : null,
+    action === 'amend' && Object.keys(amendment).length === 0 ? 'change at least one value' : null,
+    reasonRequired && !f.reason.trim() ? 'give a reason' : null,
+  ].filter(Boolean).join(', ');
+  const invalid = (action === 'replacement' && !f.replacedOn) || (reasonRequired && !f.reason.trim()) || (action === 'replacement' && !!replacedError) || (action === 'schedule' && (schedule.mode === 'date' ? !schedule.date || !!dateError : !validLife))
     || (action === 'amend' && (Object.keys(amendment).length === 0 || (row.currentInstallationId != null && !amend.itemDescription.trim())
       || (!!current.currentItemOn && !amend.currentItemOn) || amend.currentItemOn > rights.today));
   return (
     <Dialog title={`Update condition - ${title}`} onClose={onClose} labelledBy="spare-update-title"
-      foot={<><button type="button" onClick={onClose}>Cancel</button><button type="button" className="primary" disabled={cmd.isPending || invalid} onClick={submit}>{cmd.isPending ? 'Working...' : needsApproval ? 'Send for approval' : 'Save condition'}</button></>}>
+      foot={<>{invalid && missing ? <span className="small muted" role="status" data-testid="spare-missing" style={{ marginRight: 'auto' }}>To {needsApproval ? 'send this' : 'save'}: {missing}.</span> : null}<button type="button" onClick={onClose}>Cancel</button><button type="button" className="primary" disabled={cmd.isPending || invalid} onClick={submit}>{cmd.isPending ? 'Working...' : saveLabel}</button></>}>
       <Notice tone="info"><p>Current: {row.condition ? `${row.condition === 'replaced' ? `Replaced ${fmtDate(row.replacedOn)}` : 'Original'}, ${row.brand ?? 'unknown brand'}` : 'Condition not recorded'}. <ApprovalBadge target={`position:${row.position.id}`} /></p>
         <p>Next replacement: {row.nextPredictedReplacement ? fmtDate(row.nextPredictedReplacement) : 'Not set'}{row.predictionSource === 'manual' ? ' (set manually)' : ''} · Expected life: {row.expectedLifeMonths == null ? 'Not set' : `${row.expectedLifeMonths} months${row.expectedLifeSource === 'override' || row.expectedLifeSource === 'position' ? '*' : ''}`}</p></Notice>
       <fieldset><legend>Action *</legend><div className="stack">
         {actions.filter((a) => a[2]).map(([v, label]) => <label key={v} className="check"><input type="radio" name="sp-action" checked={action === v} onChange={() => setAction(v)} />{label}</label>)}
       </div></fieldset>
-      {action === 'replacement' ? <Field label="Replaced on" hint={floor.eventFloorOn && floor.eventFloorOn === floor.latestRecordedOn ? 'Business date, not in the future, not before the latest recorded replacement or fitted date.'
+      {action === 'replacement' ? <Field label="Replaced on *" hint={floor.eventFloorOn && floor.eventFloorOn === floor.latestRecordedOn ? 'Business date, not in the future, not before the latest recorded replacement or fitted date.'
         : 'Business date, not in the future. A date before the latest recorded date needs a reason and approval.'} error={replacedError}><input type="date" min={floor.eventFloorOn || undefined} max={rights.today} value={f.replacedOn} onChange={(e) => setF({ ...f, replacedOn: e.target.value })} /></Field> : null}
       {backdated ? <Notice tone="warn"><p data-testid="backdated-note">Earlier than the latest recorded date ({fmtDate(floor.latestRecordedOn)}). {direct
         ? 'You save this back-dated replacement directly; the reason is recorded (self-authorised).'
@@ -348,8 +368,8 @@ export function RowPanel({ row, onClose }: { row: SparePartRow; onClose: () => v
       {action === 'replacement' && !row.currentInstallationId && f.removedKnown ? <Field label="Removed item description"><input value={f.removedDescription} onChange={(e) => setF({ ...f, removedDescription: e.target.value })} /></Field> : null}
       {action === 'schedule' ? <>
         <Field label="Change by"><select value={schedule.mode} onChange={(event) => setSchedule({ ...schedule, mode: event.target.value })}><option value="date">Fixed date for the current item</option><option value="life">Expected life for this position</option></select></Field>
-        {schedule.mode === 'date' ? <Field label="New next replacement date" hint="Clears when the next replacement is recorded." error={dateError}><input type="date" min={current.currentItemOn || undefined} value={schedule.date} onChange={(event) => setSchedule({ ...schedule, date: event.target.value })} /></Field>
-          : <Field label="Expected life (months)" hint="The override stays for future replacements."><input type="number" min={1} max={600} step={1} value={schedule.life} onChange={(event) => setSchedule({ ...schedule, life: event.target.value })} /></Field>}
+        {schedule.mode === 'date' ? <Field label="New next replacement date *" hint="Clears when the next replacement is recorded." error={dateError}><input type="date" min={current.currentItemOn || undefined} value={schedule.date} onChange={(event) => setSchedule({ ...schedule, date: event.target.value })} /></Field>
+          : <Field label="Expected life (months) *" hint="The override stays for future replacements."><input type="number" min={1} max={600} step={1} value={schedule.life} onChange={(event) => setSchedule({ ...schedule, life: event.target.value })} /></Field>}
       </> : null}
       {action === 'amend' ? <>
         <Field label={row.condition === 'replaced' ? 'Current replaced date' : 'Current fitted date'} hint="Not in the future or before the previous recorded replacement."><input type="date" max={rights.today} value={amend.currentItemOn} onChange={(event) => setAmend({ ...amend, currentItemOn: event.target.value })} /></Field>

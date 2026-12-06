@@ -19,7 +19,7 @@ import { isWorkbookSelection, workbookItems, workbookPath } from './workbook';
 
 // Fleet and other pages never download the QC viewer or start WebGL (VIS10).
 const QcView = lazy(() => import('../qc/QcView').then(m => ({ default: m.QcView })));
-const panelTabs = [['spareParts', 'Spare part status'], ['special', 'Projects/Special'], ['technical', 'Technical']] as const;
+const panelTabs = [['spareParts', 'Spare parts condition'], ['special', 'Special/Projects'], ['technical', 'Technical data']] as const;
 type ComponentPath = { m: TreeMain; s?: TreeSub; p?: TreePosition };
 type Select = (scope: Selection['scope'], targetId: string | null, patch?: Record<string, string | null>) => void;
 
@@ -263,7 +263,10 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const eyebrow = list.scope === 'item' ? 'Listed item' : list.scope === 'part' ? 'Part position' : list.scope === 'group' ? 'Assembly' : list.scope === 'sub' ? 'Submechanism' : list.scope === 'main' ? 'Main mechanism' : params.get('container') ? 'Physical area' : 'Equipment';
   const statusItem = { equipment: { id: e.id, code: e.code, name: e.name, type: e.type }, status: { ...e.status, relatedJob: null, changedBy: null, source: 'manual' as const }, isolated: e.status.current === 'isolated' };
   const addJobPrefill: Target | null = listPath && jobScope !== 'equipment' ? { level: jobScope, main: listPath.m.instanceId, sub: jobScope !== 'main' ? listPath.s?.instanceId ?? '' : '', part: jobScope === 'part' ? listPath.p?.id ?? '' : '' } : null;
-  const searchLabel = panel === 'spareParts' ? 'Search spare parts' : panel === 'technical' ? 'Search technical data' : 'Search projects/special';
+  // UI-01 (D-585): the header "Add special job" starts from the part selected in the tree / 3D view; the target stays editable.
+  const selectedScope = selection.scope === 'group' || selection.scope === 'item' ? 'equipment' : selection.scope;
+  const headerJobPrefill: Target | null = path && selectedScope !== 'equipment' && (selectedScope !== 'part' || path.p) ? { level: selectedScope, main: path.m.instanceId, sub: selectedScope !== 'main' ? path.s?.instanceId ?? '' : '', part: selectedScope === 'part' ? path.p?.id ?? '' : '' } : null;
+  const searchLabel = panel === 'spareParts' ? 'Search spare parts' : panel === 'technical' ? 'Search technical data' : 'Search special jobs and projects';
   const spareRows = panel === 'spareParts' && valid && data.tab === 'spare-parts' ? data.rows : undefined;
   const selectionKey = `${equipmentId}|${selection.scope}|${selection.targetId ?? ''}`;
   const historyTarget = spareHistory?.selectionKey === selectionKey ? spareHistory.positionId : selection.scope === 'part' ? selection.targetId : null;
@@ -422,7 +425,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
         </aside>
       </div>
       {dialog === 'status' ? <StatusDialog item={statusItem} onClose={() => { setDialog(null); void detail.refetch(); }} /> : null}
-      {dialog === 'job' ? <JobFormDialog equipmentId={e.id} onClose={() => setDialog(null)} /> : null}
+      {dialog === 'job' ? <JobFormDialog equipmentId={e.id} prefill={headerJobPrefill} onClose={() => setDialog(null)} /> : null}
       {dialog === 'jobHere' ? <JobFormDialog equipmentId={e.id} prefill={addJobPrefill} onClose={() => setDialog(null)} /> : null}
     </section>
   );

@@ -70,6 +70,13 @@ export function WorkUnavailable() {
 
 export const KIND_LABEL: Record<string, string> = { repair: 'Repair', replacement: 'Replacement', project: 'Project' };
 export const WORK_LABEL: Record<string, string> = { pending: 'Pending', current: 'Current', completed: 'Completed' };
+// UI-02 (D-585): stored codes are shown as plain words; an unknown code falls back to its words ("someNewCode" -> "Some new code").
+export const codeWords = (code: string) => { const text = code.replace(/([A-Z])/g, ' $1').toLowerCase(); return text.charAt(0).toUpperCase() + text.slice(1); };
+export const PRIORITY_LABEL: Record<string, string> = { low: 'Low', normal: 'Normal', high: 'High' };
+export const JOB_EVENT_LABEL: Record<string, string> = { created: 'Created', started: 'Started', returnedToPending: 'Returned to Pending', completed: 'Completed', reopened: 'Reopened (Admin)',
+  cancelled: 'Cancelled', edited: 'Details edited', corrected: 'Corrected (Admin)', displayShown: 'Shown on the crane view', displayHidden: 'Hidden from the crane view', progressUpdated: 'Progress updated' };
+export const SPARE_SOURCE_LABEL: Record<string, string> = { designation: 'Part list setup', registerOriginal: 'Original recorded', registerReplacement: 'Replacement recorded', registerAmend: 'Data corrected',
+  registerRemarks: 'Remarks edited', registerSchedule: 'Next replacement changed', registerAdd: 'Part added', qcWorkbook: 'QC list', rtgWorkbook: 'RTG list', jobCompletion: 'Job completed', job: 'Job' };
 
 /** Recorded duration, from the actual manual event only (never invented). */
 export function duration(seconds: number): string {

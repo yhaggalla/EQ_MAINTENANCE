@@ -258,11 +258,11 @@ describe('QC view in the equipment page', () => {
     fireEvent.change(screen.getByLabelText('Search spare parts'), { target: { value: 'ser-a' } });
     expect(screen.queryByText('Spare Beta')).toBeNull();
     expect(screen.getByText('Spare Alpha', { selector: '.sp-line-name' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Projects/Special' }));
-    fireEvent.change(await screen.findByLabelText('Search projects/special'), { target: { value: 'EQ-02' } }); // U1-C39: one compact search below the tabs
+    fireEvent.click(screen.getByRole('tab', { name: 'Special/Projects' }));
+    fireEvent.change(await screen.findByLabelText('Search special jobs and projects'), { target: { value: 'EQ-02' } }); // U1-C39: one compact search below the tabs
     expect(screen.queryByText('Inspect couplings')).toBeNull();
     expect(screen.getByText('Change oil')).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Technical' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Technical data' }));
     fireEvent.change(await screen.findByLabelText('Search technical data'), { target: { value: 'trolley' } });
     expect(screen.queryByText('Hoist speed')).toBeNull();
     expect(screen.queryByText('Brake motor')).toBeNull();
@@ -298,7 +298,7 @@ describe('QC view in the equipment page', () => {
     expect(document.querySelectorAll('canvas').length).toBe(0);
     expect(screen.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toBe(`/eq/jobs/spare-parts?equipment=${E}&part=${E}-pa`);
     // U1-C21/C51: "Add special job here" in the Projects/Special tab opens the add dialog pre-filled with the selected part.
-    fireEvent.click(screen.getByRole('tab', { name: 'Projects/Special' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Special/Projects' }));
     fireEvent.click((await screen.findByText('Add special job here', {}, { timeout: 3000 })).closest('button')!);
     expect((within(await screen.findByRole('dialog', { name: 'Add special job' })).getByRole('radio', { name: 'Part position' }) as HTMLInputElement).checked).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
@@ -306,7 +306,7 @@ describe('QC view in the equipment page', () => {
     fireEvent.click(screen.getByRole('button', { name: '011 Hoist drive' }));
     await waitFor(() => expect(router.state.location.search).toContain(`sub=${E}-s011`));
     expect(router.state.location.search).not.toContain('part=');
-    fireEvent.click(screen.getByRole('tab', { name: 'Projects/Special' })); // a new selection reopens the default Spare part status tab
+    fireEvent.click(screen.getByRole('tab', { name: 'Special/Projects' })); // a new selection reopens the default Spare part status tab
     fireEvent.click((await screen.findByText('Add special job here', {}, { timeout: 3000 })).closest('button')!);
     expect((within(await screen.findByRole('dialog', { name: 'Add special job' })).getByRole('radio', { name: 'Submechanism' }) as HTMLInputElement).checked).toBe(true);
     expect(calls.mock.calls.every(([p]) => !p.includes('/history'))).toBe(true);

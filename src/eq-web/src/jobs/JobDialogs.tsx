@@ -130,11 +130,11 @@ export function JobFormDialog({ job, equipmentId = '', typeCode = '', prefill, o
       {editing ? <Notice tone="info"><p>Editing {job!.number}. Equipment scope, number and creator cannot change.</p></Notice> : null}
       <div className="grid-2">
         <Field label="EQ type *" id="jf-type">{editing ? <select disabled><option>{type}</option></select> : (
-          <SearchableSelect value={type} onChange={(e) => { setF({ ...f, type: e.target.value, equipmentId: '' }); setTarget(NO_TARGET); setErrors({}); }}><option value="">Choose EQ type</option>{types.map((t) => <option key={t} value={t}>{t}</option>)}</SearchableSelect>
+          <SearchableSelect value={type} onChange={(e) => { setF({ ...f, type: e.target.value, equipmentId: '' }); setTarget(NO_TARGET); setErrors({}); }}><option value="">{equipment.isPending ? 'Loading equipment...' : 'Choose EQ type'}</option>{types.map((t) => <option key={t} value={t}>{t}</option>)}</SearchableSelect>
         )}</Field>
         <Field label="Equipment *" id="jf-equipment" error={errors.equipmentId}>{editing ? <select disabled><option>{job!.equipment ? job!.equipment.code : `All ${job!.equipmentTypeCode} equipment`}</option></select> : (
           <SearchableSelect value={f.equipmentId} onChange={(e) => { const picked = items.find((x) => x.id === e.target.value); setF({ ...f, equipmentId: e.target.value, type: picked?.type ?? type }); setTarget(NO_TARGET); setErrors({}); }}>
-            <option value="">Choose equipment</option>
+            <option value="">{equipment.isPending ? 'Loading equipment...' : 'Choose equipment'}</option>
             {type ? <option value="all">All {type} equipment</option> : null}
             {eqOptions.map((x) => <option key={x.id} value={x.id}>{x.code}{x.model ? '' : ' (no verified model)'}</option>)}
           </SearchableSelect>
@@ -155,7 +155,7 @@ export function JobFormDialog({ job, equipmentId = '', typeCode = '', prefill, o
           {(['pending', 'current'] as const).map((s) => <label key={s} className="check"><input type="radio" name="jf-init" checked={f.initialStatus === s} onChange={() => setF({ ...f, initialStatus: s })} />{s === 'pending' ? 'Pending' : 'Current (started)'}</label>)}
         </div></fieldset> : null}
       </div>
-      <p className="muted small">Creating or completing a job never changes the equipment's Ready for OPS / Isolated status; update it in EQ status.</p>
+      <p className="muted small">Creating or completing a job never changes the equipment's Ready for OPS / Isolated status; change it with Update status on the equipment page or in EQ Jobs › EQ status.</p>
       {editing ? <Conflict error={edit.error} jobId={job!.id} /> : <ProblemText error={create.error} />}
       {confirmClose ? <DiscardDialog onKeep={() => setConfirmClose(false)} onDiscard={onClose} /> : null}
     </Dialog>

@@ -5,14 +5,14 @@ import { useQuery } from '@tanstack/react-query';
 import { ErrorState, LoadingState } from '../app/states';
 import { Field, ProblemText } from '../admin/common';
 import { Dialog, Icon, Notice, fmtDate, fmtInstant } from '../ui/u1';
-import { KIND_LABEL, WORK_KEY, WORK_LABEL, WorkUnavailable, useWork, useWorkCommand, useWorkRights } from './common';
+import { JOB_EVENT_LABEL, KIND_LABEL, PRIORITY_LABEL, WORK_KEY, WORK_LABEL, codeWords, WorkUnavailable, useWork, useWorkCommand, useWorkRights } from './common';
 import { EvidencePart } from './EvidencePart';
 import { historyLink } from './HistoryPart';
 import { JobFormDialog, ProgressDialog, ReasonDialog, targetText } from './JobDialogs';
 import { ShowSwitch } from './SpecialJobsPart';
 import type { JobDetail } from './types';
 
-type Panel = 'none' | 'edit' | 'progress' | 'complete' | 'cancel' | 'reopen' | 'correct';
+type Panel = 'none' | 'return' | 'edit' | 'progress' | 'complete' | 'cancel' | 'reopen' | 'correct';
 
 /** One special job in the U1-approved record layout: summary header with actions, progress, details, timeline, lines and evidence (S08, S09, S13). */
 export function JobDetailPage() {
@@ -41,14 +41,14 @@ export function JobDetailPage() {
       <nav aria-label="Breadcrumb"><ol className="breadcrumb" style={{ marginBottom: '.6rem' }}><li><Link to="/eq/jobs/special">Jobs</Link></li><li><span aria-current="page">{j.number}</span></li></ol></nav>
       <header className="panel eq-head">
         <div><p className="eyebrow">{KIND_LABEL[j.kind]} job</p><h1 id="page-title">{j.number} {statusTag}{!j.showOnDashboard ? <span className="tag dashed" title="Hidden from the crane view (flat and 3D) and the fleet cards; it stays in Jobs, history and exports">Hidden</span> : null}</h1></div>
-        <div className="facts"><strong>{j.title}</strong> <ApprovalBadge target={`job:${j.id}`} /></div>
+        <div className="facts"><strong>{j.title}</strong> <ApprovalBadge target={`job:${j.id}`} link /></div>
         <div className="actions" role="group" aria-label="Job actions">
-          <ShowSwitch id={`vis-${j.id}`} shown={j.showOnDashboard} canSet={rights.write && !j.isCancelled} busy={display.isPending} name={j.number} where="the crane view (flat and 3D), its labels and the fleet cards" hiddenNote="it stays in Jobs, history and exports" onChange={(show) => display.mutate({ version: j.version, show })} />
+          <ShowSwitch id={`vis-${j.id}`} shown={j.showOnDashboard} canSet={rights.write && !j.isCancelled} busy={display.isPending} name={j.number} label="Show on crane view" where="the crane view (flat and 3D), its labels and the fleet cards" hiddenNote="it stays in Jobs, history and exports" onChange={(show) => display.mutate({ version: j.version, show })} />
           {rights.write && open ? <>
             <button type="button" className="btn-sm" onClick={() => setPanel('edit')}><Icon name="edit" />Edit</button>
             <button type="button" className="btn-sm primary" onClick={() => setPanel('progress')}><Icon name="plus" />Update progress</button>
             {j.workStatus === 'pending' ? <button type="button" className="btn-sm" disabled={move.isPending} onClick={() => move.mutate({ to: 'start', version: j.version })}>Start</button>
-              : <button type="button" className="btn-sm" disabled={move.isPending} onClick={() => move.mutate({ to: 'return-to-pending', version: j.version })}>Return to Pending</button>}
+              : <button type="button" className="btn-sm" disabled={move.isPending} onClick={() => setPanel('return')}>Return to Pending...</button>}
             <button type="button" className="btn-sm" disabled={retiredPart && j.kind === 'replacement'} onClick={() => setPanel('complete')}><Icon name="check-circle" />Complete...</button>
             <button type="button" className="btn-sm danger-btn" aria-disabled={canCancel ? undefined : true} title={canCancel ? 'Cancel job' : 'Cancel unavailable: EQ Team can cancel only jobs they created, and never a reopened (previously completed) job.'} onClick={() => { if (canCancel) setPanel('cancel'); }}><Icon name="cancel" />Cancel...</button>
           </> : null}
@@ -59,6 +59,7 @@ export function JobDetailPage() {
       </header>
       {rights.write && open && !canCancel ? <p className="small muted">Cancel unavailable: EQ Team can cancel only jobs they created, and never a reopened (previously completed) job.</p> : null}
       <ProblemText error={move.error ?? display.error} />
+      {move.isSuccess && !move.error ? <p className="small" role="status" data-testid="job-moved">{j.workStatus === 'pending' ? 'Returned to Pending.' : 'Started: the job is now Current.'} The change is in the history below.</p> : null}
       <section className="panel panel-pad" aria-label="Job progress" style={{ marginTop: '.7rem' }}>
         <div className={`eq-job-progress${pct === 100 ? ' is-complete' : ''}`} data-progress={known ? pct : 'unknown'}>
           <div className="prog"><span className="bar" role="progressbar" aria-label={`${j.title} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={known ? pct : undefined} aria-valuetext={known ? `${pct} percent` : 'Not recorded'}><i style={{ width: `${known ? pct : 0}%` }} /></span><span className="qty">{known ? `${pct} %` : '—'}</span></div>
@@ -71,21 +72,21 @@ export function JobDetailPage() {
           <h2>Details</h2>
           {kv([
             ['Equipment', j.equipment ? <Link to={`/eq/equipment/${j.equipment.id}`}>{j.equipment.code}</Link> : <div className="stack"><strong>All {j.equipmentTypeCode} equipment</strong><span className="small muted">Includes equipment added later. One shared progress and completion.</span>{(j.members ?? []).map((m) => <Link key={m.id} to={`/eq/equipment/${m.id}`}>{m.code}</Link>)}</div>],
-            ['Target', <>{targetText(j)}{retiredPart ? <> <span className="tag dashed">Retired part · Read-only</span></> : null}{j.equipment ? <> · <Link to={historyLink(j.equipment.id, j.target.level, j.target.partPositionId ?? j.target.subInstanceId ?? j.target.mainInstanceId)}>Scoped history</Link></> : null}</>],
-            ['Kind', KIND_LABEL[j.kind]], ['Priority', j.priority ?? 'Not set'], ['Planned', j.plannedOn ? fmtDate(j.plannedOn) : 'Not set'], ['Responsible', j.responsiblePerson ?? 'Not set'],
+            ['Target', <>{targetText(j)}{retiredPart ? <> <span className="tag dashed">Retired part · Read-only</span></> : null}{j.equipment ? <> · <Link to={historyLink(j.equipment.id, j.target.level, j.target.partPositionId ?? j.target.subInstanceId ?? j.target.mainInstanceId)}>Work history of this target</Link></> : null}</>],
+            ['Kind', KIND_LABEL[j.kind]], ['Priority', j.priority ? PRIORITY_LABEL[j.priority] ?? codeWords(j.priority) : 'Not set'], ['Planned', j.plannedOn ? fmtDate(j.plannedOn) : 'Not set'], ['Responsible', j.responsiblePerson ?? 'Not set'],
             ['Created', `${fmtInstant(j.createdUtc)} by ${j.createdBy.displayName}`],
             j.completion ? [j.completion.previouslyCompleted ? 'Previously completed' : 'Completed on', `${fmtDate(j.completion.completedOn)} (business date) · recorded ${fmtInstant(j.completion.completedUtc)} by ${j.completion.completedBy?.displayName ?? '—'}`] : null,
             j.completion?.completionNote ? ['Completion note', j.completion.completionNote] : null,
             j.description ? ['Description', j.description] : null,
             j.cancellation ? ['Cancelled', `${fmtInstant(j.cancellation.utc)} by ${j.cancellation.by.displayName}: ${j.cancellation.reason}`] : null,
           ])}
-          <Notice tone="info"><p>{j.equipment ? `${j.equipment.code} operational status is independent of this job; it changes only in EQ status.` : 'Equipment statuses are independent of this shared job.'}</p></Notice>
+          <Notice tone="info"><p>{j.equipment ? `${j.equipment.code} operational status is independent of this job; it changes only with Update status on the equipment page or in EQ Jobs › EQ status.` : 'Equipment statuses are independent of this shared job.'}</p></Notice>
         </section>
         <section className="panel panel-pad stack">
           <h2>Progress and corrections</h2>
           <ul className="tl work-timeline">{[...j.progress].reverse().map((e) => (
             <li key={e.id} className="status">
-              <strong>{e.kind === 'progressUpdated' ? `Progress updated · ${e.percent} %` : e.kind}{e.fromStatus && e.toStatus && e.fromStatus !== e.toStatus ? ` · ${e.fromStatus} → ${e.toStatus}` : ''}</strong>
+              <strong>{e.kind === 'progressUpdated' ? `Progress updated · ${e.percent} %` : JOB_EVENT_LABEL[e.kind] ?? codeWords(e.kind)}{e.fromStatus && e.toStatus && e.fromStatus !== e.toStatus ? ` · ${WORK_LABEL[e.fromStatus] ?? codeWords(e.fromStatus)} → ${WORK_LABEL[e.toStatus] ?? codeWords(e.toStatus)}` : ''}</strong>
               <span className="when">{fmtInstant(e.occurredUtc)} by {e.actor.displayName}{e.businessDate ? ` · Work date ${fmtDate(e.businessDate)}` : ''}</span>
               {e.reason ? <span>{e.reason}</span> : null}
             </li>
@@ -123,6 +124,10 @@ export function JobDetailPage() {
       {panel === 'edit' ? <JobFormDialog job={j} onClose={close} /> : null}
       {panel === 'progress' || panel === 'complete' ? <ProgressDialog jobId={j.id} complete={panel === 'complete'} onClose={close} /> : null}
       {panel === 'cancel' || panel === 'reopen' ? <ReasonDialog job={j} path={panel} onClose={close} /> : null}
+      {panel === 'return' ? <Dialog title={`Return ${j.number} to Pending?`} onClose={close}
+        foot={<><button type="button" onClick={close}>Keep as Current</button><button type="button" className="primary" disabled={move.isPending} onClick={() => { move.mutate({ to: 'return-to-pending', version: j.version }); close(); }}>Return to Pending</button></>}>
+        <p>The job moves from Current back to Pending for everyone. Its progress ({known ? `${pct} %` : 'not recorded'}) and notes stay, and the change is added to the job history.</p>
+      </Dialog> : null}
       {panel === 'correct' ? <CorrectDialog job={j} onClose={close} /> : null}
     </section>
   );

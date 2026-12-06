@@ -45,7 +45,7 @@ body:has(.equipment-page) { background: var(--pa-page); }
   /* U2-C33 (D-447): every asset page has the QC layout, with no "Records for" summary under the model. */
   .equipment-page .equipment-record-view { grid-template-rows: minmax(0,1fr); min-height: 0; }
   .equipment-page .equipment-model-slot > :is(.viewport, .unified-qc, .model-area-pending):not(.is-full) { height: 100%; }
-  .equipment-page .equipment-model-slot.with-history { min-height: 0; grid-template-rows: minmax(0, 1fr) minmax(0, min(36%, 260px)); }
+  .equipment-page .equipment-model-slot.with-history { min-height: 0; grid-template-rows: minmax(0, 1fr) minmax(0, min(46%, 360px)); }
   .equipment-page .equipment-model-slot > .unified-qc:not(.is-full) > .unified-qc-stage { flex: 1; height: auto; min-height: 0; }
   .equipment-page .equipment-model-slot > .unified-qc:not(.is-full) > :not(.unified-qc-stage) { flex-shrink: 0; }
   .equipment-page .model-area-pending > .unified-qc-stage { height: 100%; }
@@ -228,7 +228,7 @@ body:has(.equipment-page) { background: var(--pa-page); }
 
 /* U1-C69: spare-part replacement history, a floating panel over the model stage; the model stays visible and usable beside it.
    Plain rows and dividers, no coloured edge strips. */
-.equipment-history { display: flex; flex-direction: column; min-width: 0; min-height: 0; max-height: 260px; overflow: hidden; font-size: 12.5px; }
+.equipment-history { display: flex; flex-direction: column; min-width: 0; min-height: 0; max-height: min(440px, 55vh); overflow: hidden; font-size: 12.5px; }
 .equipment-history-head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--pa-line); }
 .equipment-history-head h2 { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
 .equipment-history-head h2:focus { outline: none; }
@@ -248,7 +248,8 @@ body:has(.equipment-page) { background: var(--pa-page); }
 .qc-label.spare-dueSoon .qc-flag { background: #F6D27A; color: #5a3d00; }
 .spare-model-legend i { width: 9px; height: 9px; border: 1px solid rgb(0 0 0 / 18%); border-radius: 50%; }
 .spare-history { grid-template-columns: minmax(0, 1fr); }
-.spare-history-table td { overflow-wrap: anywhere; }
+.spare-history-table td { overflow-wrap: break-word; }
+.spare-history-setup { margin: 0; padding: 6px 12px; }
 .sp-specs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; margin: 0; }
 .sp-specs dt { color: var(--pa-muted); }
 .sp-specs dd { margin: 0; }
@@ -285,6 +286,9 @@ body:has(.equipment-page) { background: var(--pa-page); }
 .equipment-page .side-panel .sp-body, .equipment-page .side-panel:not([data-tab="special"]) .sp-body { margin-top: 0; padding: 4px 14px 14px; background: #fff; border: 1px solid var(--sp-line); border-top: 0; border-radius: 0 0 8px 8px; }
 .equipment-page .side-panel .tabs.three { margin: 0; padding: 0 8px; gap: 0; border-bottom: 1px solid var(--sp-line); }
 .equipment-page .side-panel .tabs.three button { min-height: 44px; margin-bottom: -1px; padding: 8px 6px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--sp-muted); font-size: 13px; font-weight: 500; }
+/* UI-07 (D-585): the tabs carry the Jobs names; columns follow the text so "Spare parts condition" stays on one line when it fits. */
+.equipment-page .side-panel .tabs.three { grid-template-columns: auto auto auto; justify-content: space-between; }
+.equipment-page .side-panel .tabs.three button { padding: 8px 4px; font-size: 12.5px; }
 .equipment-page .side-panel .tabs.three button:hover { color: var(--pa-ink); }
 .equipment-page .side-panel .tabs.three button[aria-selected="true"] { color: var(--pa-ink); font-weight: 600; border-bottom-color: var(--sp-navy); }
 .equipment-page .side-panel .panel-search input { border-radius: 6px; }

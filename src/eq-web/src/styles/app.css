@@ -53,6 +53,14 @@
 .approval-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .55rem 1.25rem; margin: 0; }
 .approval-facts dd { margin: .1rem 0 0; }
 .approval-other { margin-top: .9rem; }
+/* UI-06 (D-585): decided requests fold to one line each. */
+.approval-decided-title { margin: 1.2rem 0 .2rem; font-size: 1rem; }
+.approval-decided { border-top: 1px solid var(--border); }
+.approval-decided > summary { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; padding: .55rem .2rem; cursor: pointer; }
+.approval-decided-label { flex: 1 1 16rem; min-width: 0; font-weight: 600; }
+.approval-decided > .approval-card { margin: 0 0 .8rem; }
+.approval-head h3 a { color: inherit; text-decoration: underline; }
+a.tag.approval-badge { text-decoration: underline; }
 .approval-other summary { cursor: pointer; font-weight: 600; color: var(--navy-800, #0c4268); }
 .approval-other[open] summary { margin-bottom: .55rem; }
 .approval-actions { flex-wrap: wrap; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--border); }

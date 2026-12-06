@@ -78,7 +78,7 @@ function UploadForm({ job, max }: { job: JobDetail; max: number }) {
     if (!f) { setHint(null); return; }
     const ext = f.name.slice(f.name.lastIndexOf('.')).toLowerCase();
     if (!ALLOWED.includes(ext)) setHint('Only JPG, PNG or PDF files can be attached.');
-    else if (f.size > max) setHint(`The file is larger than ${Math.floor(max / (1024 * 1024))} MiB.`);
+    else if (f.size > max) setHint(`The file is larger than ${Math.floor(max / (1024 * 1024))} MB.`);
     else setHint(null);
   };
   const submit = (e: FormEvent) => {
@@ -93,7 +93,7 @@ function UploadForm({ job, max }: { job: JobDetail; max: number }) {
 
   return (
     <form className="admin-form" onSubmit={submit} aria-label="Attach work evidence">
-      <Field label="File (JPG, PNG or PDF)" hint={`Up to ${Math.floor(max / (1024 * 1024))} MiB. Photos from a phone camera can be chosen directly.`}>
+      <Field label="File (JPG, PNG or PDF)" hint={`Up to ${Math.floor(max / (1024 * 1024))} MB. Photos from a phone camera can be chosen directly.`}>
         <input ref={input} type="file" accept={ACCEPT} onChange={(e) => choose(e.target.files?.[0] ?? null)} />
       </Field>
       <Field label="Caption (optional)"><input value={caption} maxLength={500} onChange={(e) => { setCaption(e.target.value); setKey(newIdempotencyKey()); }} /></Field>

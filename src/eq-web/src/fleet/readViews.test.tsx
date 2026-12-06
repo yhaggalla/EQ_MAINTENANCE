@@ -57,9 +57,9 @@ it('uses a real record fallback, collapsed mechanisms and the scoped Jobs destin
   expect(screen.queryByRole('group', { name: 'Equipment view' })).toBeNull(); expect(screen.queryByRole('heading', { name: /^Records for / })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Open in Jobs' })).toBeNull(); cleanup();
   const get = vi.fn(async path => equipmentGet(path)); mount(`/eq/equipment/${E}?part=${P}`, get, undefined, ['eq-maintenance:eq-team']); await screen.findByText('No verified model association');
-  expect((document.getElementById('equipment-mechanisms') as HTMLElement).hidden).toBe(true); expect(screen.getByRole('button', { name: 'Mechanisms' }).getAttribute('aria-expanded')).toBe('false'); expect(screen.getByRole('tab', { name: 'Spare part status' }).getAttribute('aria-selected')).toBe('true');
+  expect((document.getElementById('equipment-mechanisms') as HTMLElement).hidden).toBe(true); expect(screen.getByRole('button', { name: 'Mechanisms' }).getAttribute('aria-expanded')).toBe('false'); expect(screen.getByRole('tab', { name: 'Spare parts condition' }).getAttribute('aria-selected')).toBe('true');
   expect(screen.getByRole('link', { name: 'Open in Jobs' }).getAttribute('href')).toBe(`/eq/jobs/spare-parts?equipment=${E}&part=${P}`);
-  fireEvent.click(screen.getByRole('tab', { name: 'Projects/Special' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Special/Projects' }));
   expect((await screen.findByRole('link', { name: 'View in Jobs' })).getAttribute('href')).toBe(`/eq/jobs/special?equipment=${E}&scope=part&target=${P}`);
   expect(get.mock.calls.every(([path]) => !path.includes('/history'))).toBe(true);
 });
@@ -69,9 +69,9 @@ it('never renders an echoed current response for another selected part', async (
 });
 it('current-only Fleet readers get no history/writer link and removed panels fall back to Spare', async () => {
   mount(`/eq/equipment/${E}?panel=maintenance`, async path => equipmentGet(path), ['eq.fleet.view'], ['eq-maintenance:eq-team']); await screen.findByText('No verified model association');
-  expect(screen.queryByRole('link', { name: 'Open in Jobs' })).toBeNull(); expect(screen.queryByRole('link', { name: 'Update status' })).toBeNull(); expect(screen.getByRole('tab', { name: 'Spare part status' }).getAttribute('aria-selected')).toBe('true');
+  expect(screen.queryByRole('link', { name: 'Open in Jobs' })).toBeNull(); expect(screen.queryByRole('link', { name: 'Update status' })).toBeNull(); expect(screen.getByRole('tab', { name: 'Spare parts condition' }).getAttribute('aria-selected')).toBe('true');
   expect(screen.getByText(/The EQ Jobs tab is not available for your role/)).toBeTruthy();
-  fireEvent.click(screen.getByRole('tab', { name: 'Projects/Special' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Special/Projects' }));
   await screen.findByText('No special jobs');
   expect(screen.queryByRole('link', { name: 'View in Jobs' })).toBeNull();
   expect(screen.getByText(/The EQ Jobs tab is not available for your role/)).toBeTruthy();

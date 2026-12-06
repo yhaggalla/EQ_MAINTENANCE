@@ -85,7 +85,7 @@ describe('Work evidence on the job record', () => {
     fireEvent.change(input, { target: { files: [new File(['x'], 'tool.exe')] } });
     expect(await screen.findByText('Only JPG, PNG or PDF files can be attached.')).toBeTruthy();
     fireEvent.change(input, { target: { files: [new File([new Uint8Array(1024 * 1024 + 1)], 'big.pdf')] } });
-    expect(await screen.findByText('The file is larger than 1 MiB.')).toBeTruthy();
+    expect(await screen.findByText('The file is larger than 1 MB.')).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Attach' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(input, { target: { files: [new File(['%PDF-1.4'], 'ok.pdf', { type: 'application/pdf' })] } });
     fireEvent.change(screen.getByLabelText('Caption (optional)'), { target: { value: 'After repair' } });
@@ -171,7 +171,7 @@ describe('Scoped history in EQ Jobs', () => {
     fireEvent.click(within(panel).getByRole('link', { name: 'Clear scope' }));
     await waitFor(() => expect(screen.queryByTestId('history-body')).toBeNull());
     expect(router.state.location.search).toBe(`?equipment=${E1}&kind=repair`);
-    fireEvent.click(screen.getByRole('link', { name: 'Scoped history' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Work history' }));
     await waitFor(() => expect(router.state.location.search).toBe(`?equipment=${E1}&kind=repair&scope=equipment`));
   });
 

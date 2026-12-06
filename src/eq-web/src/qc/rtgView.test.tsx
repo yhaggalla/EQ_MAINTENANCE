@@ -228,7 +228,7 @@ describe('U2-C10 / U2-C11 viewer selection', () => {
     await waitFor(() => expect(recorded.fit.at(-1)).toEqual([item.anchorKey]));
     expect(recorded.labels.at(-1)).toEqual(expect.arrayContaining([expect.objectContaining({ id: item.key, selected: true, badge: 'At unit' })]));
     expect(screen.getByText(/There is no part-position record/)).toBeTruthy();
-    expect(screen.queryByRole('tab', { name: 'Spare part status' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Spare parts condition' })).toBeNull();
     expect(get.mock.calls.filter(([path]) => path.includes('/current-state/')).every(([path]) => path.endsWith('?scope=equipment'))).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
     await waitFor(() => expect(search(router).has('item')).toBe(false));

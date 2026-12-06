@@ -8,6 +8,7 @@ import { apiUrl } from '../app/paths';
 import { Icon, KpiTiles, fmtDate, plural } from '../ui/u1';
 import { KIND_LABEL, WORK_KEY, WorkUnavailable, query, useWork, useWorkCommand, useWorkRights } from './common';
 import { HistoryPart } from './HistoryPart';
+import { Dialog } from '../ui/u1';
 import { JobFormDialog, ProgressDialog, ReasonDialog, targetBody, targetText, type Target } from './JobDialogs';
 import { JobsFrame, JobsFilterBar } from './JobsFrame';
 import type { JobSummary, TargetLevel } from './types';
@@ -94,7 +95,7 @@ export function SpecialJobsPart() {
                 <div className="field" title="Pending and Current jobs: planned date. Completed jobs: completion date."><label htmlFor="flt-to">To</label><input id="flt-to" type="date" value={filter.to} onChange={(e) => set({ to: e.target.value })} /></div>
               </>}
               actions={<>
-                <Link className="btn btn-sm" to={{ search: historyParams.toString() }} title="Work history of one equipment, mechanism or part"><Icon name="history" />Scoped history</Link>
+                <Link className="btn btn-sm" to={{ search: historyParams.toString() }} title="Work history of one equipment, mechanism or part"><Icon name="history" />Work history</Link>
                 {rights.export ? <a className="btn btn-sm" href={apiUrl(`/exports/eq-special-jobs.xlsx${exportQs}`)} download title="Download the rows shown as a spreadsheet"><Icon name="download" />Export</a> : null}
                 {rights.write ? <button type="button" className="btn-sm primary" onClick={() => setOpen({ kind: 'add', prefill: null })}><Icon name="plus" />Add special job</button> : <span className="tag gold" title="Your role can view jobs but not change them">Read-only</span>}
               </>} />
@@ -130,10 +131,10 @@ export function SpecialJobsPart() {
 }
 
 /** Shared visibility switch (U1-C26/C41/C42/C79): an eye icon on EQ cards; read-only roles see the state as text. */
-export function ShowSwitch({ shown, canSet, name, where, hiddenNote, onChange, busy, eye, id }: { shown: boolean; canSet: boolean; name: string; where: string; hiddenNote: string; onChange: (show: boolean) => void; busy?: boolean; eye?: boolean; id: string }) {
+export function ShowSwitch({ shown, canSet, name, where, hiddenNote, onChange, busy, eye, id, label = 'Show' }: { shown: boolean; canSet: boolean; name: string; where: string; hiddenNote: string; onChange: (show: boolean) => void; busy?: boolean; eye?: boolean; id: string; label?: string }) {
   const note = `Show ${name} on ${where} for everyone. Turn off to hide it; ${hiddenNote}. Shared setting; changes are audited.${canSet ? '' : ' Read-only for your role.'}`;
-  const word = eye ? <Icon name="eye" /> : <span>Show</span>;
-  if (!canSet) return <span className={`vis-switch vis-state${eye ? ' vis-eye' : ''}`} tabIndex={0} aria-describedby={`${id}-note`}>{eye ? word : 'Show: '}<strong>{shown ? 'On' : 'Off'}</strong><span className="vis-help" role="tooltip" id={`${id}-note`}>{note}</span></span>;
+  const word = eye ? <Icon name="eye" /> : <span>{label}</span>;
+  if (!canSet) return <span className={`vis-switch vis-state${eye ? ' vis-eye' : ''}`} tabIndex={0} aria-describedby={`${id}-note`}>{eye ? word : `${label}: `}<strong>{shown ? 'On' : 'Off'}</strong><span className="vis-help" role="tooltip" id={`${id}-note`}>{note}</span></span>;
   return (
     <label className={`check vis-switch${eye ? ' vis-eye' : ''}`} htmlFor={id}>
       <input type="checkbox" role="switch" id={id} checked={shown} disabled={busy} aria-label={`Show ${name}`} aria-describedby={`${id}-note`} onChange={(e) => onChange(e.target.checked)} />
@@ -146,6 +147,7 @@ function JobCard({ job: j, onOpen }: { job: JobSummary; onOpen: (o: Open) => voi
   const rights = useWorkRights();
   const display = useWorkCommand((w, show: boolean) => w.command('PUT', `/jobs/${j.id}/display`, { version: j.version, showOnDashboard: show, reason: null }));
   const move = useWorkCommand((w, to: 'start' | 'return-to-pending') => w.command('POST', `/jobs/${j.id}/${to}`, { version: j.version }));
+  const [confirmReturn, setConfirmReturn] = useState(false);
   const done = j.workStatus === 'completed';
   const live = !j.isCancelled && !done;
   const canCancel = live && (rights.admin || (j.createdBy.profileId === rights.profileId && j.reopenCount === 0));
@@ -156,7 +158,7 @@ function JobCard({ job: j, onOpen }: { job: JobSummary; onOpen: (o: Open) => voi
   if (live && rights.write) {
     items.push(['edit', 'Edit details', () => onOpen({ kind: 'edit', job: j })]);
     if (j.workStatus === 'pending') items.push(['play', 'Start', () => move.mutate('start')]);
-    else items.push(['history', 'Return to Pending', () => move.mutate('return-to-pending')]);
+    else items.push(['history', 'Return to Pending...', () => setConfirmReturn(true)]);
     items.push(['check-circle', 'Complete...', () => onOpen({ kind: 'complete', job: j })]);
     items.push(['cancel', 'Cancel...', () => { if (canCancel) onOpen({ kind: 'cancel', job: j }); }, !canCancel]);
   }
@@ -187,6 +189,10 @@ function JobCard({ job: j, onOpen }: { job: JobSummary; onOpen: (o: Open) => voi
         <div className="prog"><span className="bar" role="progressbar" aria-label={`${j.title} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={known ? pct : undefined} aria-valuetext={known ? `${pct} percent` : 'Not recorded'}><i style={{ width: `${known ? pct : 0}%` }} /></span><span className="qty">{known ? `${pct} %` : '—'}</span></div>
       </div>
       {primary ? <div className="acts">{primary}{menu}</div> : null}
+      {confirmReturn ? <Dialog title={`Return ${j.number} to Pending?`} onClose={() => setConfirmReturn(false)}
+        foot={<><button type="button" onClick={() => setConfirmReturn(false)}>Keep as Current</button><button type="button" className="primary" onClick={() => { move.mutate('return-to-pending'); setConfirmReturn(false); }}>Return to Pending</button></>}>
+        <p>The job moves from Current back to Pending for everyone. Its progress and notes stay, and the change is added to the job history.</p>
+      </Dialog> : null}
       {display.error || move.error ? <span className="small" role="alert" style={{ color: 'var(--danger)' }}>{(display.error ?? move.error) instanceof Error ? (display.error ?? move.error)!.message : 'The change was refused.'}</span> : null}
     </article>
   );

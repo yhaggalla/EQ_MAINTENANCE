@@ -49,7 +49,8 @@ function openRow(role: Parameters<typeof session>[0], part = row, dateFloor?: { 
 
 const choose = (label: string) => fireEvent.click(screen.getByRole('radio', { name: label }));
 const enter = (label: string | RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
-const save = (label = 'Save condition') => screen.getByRole<HTMLButtonElement>('button', { name: label });
+// UI-04 (D-585): the save button is named after the chosen action.
+const save = (label: string | RegExp = /^(Record replacement|Save next replacement|Save changes|Save remarks|Void latest entry|Record Original)$/) => screen.getByRole<HTMLButtonElement>('button', { name: label });
 
 afterEach(cleanup);
 
@@ -62,6 +63,19 @@ it('keeps the documented action order and offers Void only to Admin', () => {
   expect(actions()).toEqual(['Record replacement', 'Change next replacement', 'Edit current data', 'Edit remarks only', 'Record Original']);
 });
 
+// UI-04 (D-585): a replacement needs its date; the button is named after the action and one line says what is missing.
+it('keeps Record replacement disabled until the Replaced on date is entered and says so', () => {
+  openRow('admin');
+  expect(save('Record replacement').disabled).toBe(true);
+  expect(screen.getByTestId('spare-missing').textContent).toContain('enter the Replaced on date');
+  enter(/^Replaced on/, '2026-12-03');
+  expect(save('Record replacement').disabled).toBe(false);
+  expect(screen.queryByTestId('spare-missing')).toBeNull();
+  choose('Void latest entry (Admin)');
+  expect(save('Void latest entry').disabled).toBe(true);
+  expect(screen.getByTestId('spare-missing').textContent).toContain('give a reason');
+});
+
 it.each(['member', 'sectionHead', 'admin'] as const)('detects a later date and shows the right action for %s', (role) => {
   openRow(role);
   choose('Change next replacement');
@@ -69,7 +83,7 @@ it.each(['member', 'sectionHead', 'admin'] as const)('detects a later date and s
   expect(save().disabled).toBe(false);
   expect(screen.queryByLabelText(/^Reason \(required\)/)).toBeNull();
   enter(/^New next replacement date/, '2026-11-01');
-  const button = save(role === 'member' ? 'Send for approval' : 'Save condition');
+  const button = save(role === 'member' ? 'Send for approval' : 'Save next replacement');
   expect(button.disabled).toBe(true);
   enter(/^Reason \(required\)/, 'Window confirmed');
   expect(button.disabled).toBe(false);
@@ -154,7 +168,7 @@ it.each(['admin', 'sectionHead'] as const)('lets %s save an earlier replacement 
   enter('Item description', 'Bearing');
   enter(/^Replaced on/, '2026-04-29');
   expect(screen.getByTestId('backdated-note').textContent).toContain('You save this back-dated replacement directly; the reason is recorded (self-authorised).');
-  const button = save('Save condition');
+  const button = save();
   expect(button.disabled).toBe(true);
   enter(/^Reason \(required\)/, 'Record found');
   expect(button.disabled).toBe(false);

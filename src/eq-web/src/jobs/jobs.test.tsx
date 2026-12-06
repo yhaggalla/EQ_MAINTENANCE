@@ -313,8 +313,25 @@ describe('EQ Jobs: Special/Projects', () => {
         breadcrumb: [{ level: 'equipment', id: 'e1', code: 'QC01', name: 'QC01' }, { level: 'part', id: 'p1', code: null, name: 'Old motor' }] },
     }) }));
     expect(await screen.findByText('Retired part · Read-only')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Scoped history' }).getAttribute('href')).toContain('p1');
+    expect(screen.getByRole('link', { name: 'Work history of this target' }).getAttribute('href')).toContain('p1');
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Complete...' }).disabled).toBe(true);
+  });
+
+  // UI-02 / UI-05 (D-585): plain labels in the timeline and Details, and Return to Pending asks first.
+  it('shows plain labels and confirms Return to Pending before it is sent', async () => {
+    const command = vi.fn(async () => ({}));
+    mount('/eq/jobs/special/j1', client({ '/jobs/j1': job({ workStatus: 'current', priority: 'high',
+      progress: [{ id: 'ev1', kind: 'started', fromStatus: 'pending', toStatus: 'current', reason: null, businessDate: null, percent: null, previousPercent: null, actor, occurredUtc: '2026-11-22T03:00:00Z' }] }) }, command));
+    expect(await screen.findByText('Started · Pending → Current')).toBeTruthy();
+    expect(screen.getByText('High')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Return to Pending...' }));
+    expect(command).not.toHaveBeenCalled();
+    const dialog = screen.getByRole('dialog', { name: 'Return EQJ-2026-000001 to Pending?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Keep as Current' }));
+    expect(command).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Return to Pending...' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Return to Pending' }));
+    await waitFor(() => expect(command).toHaveBeenCalledWith('POST', '/jobs/j1/return-to-pending', { version: 'jv1' }));
   });
 
   it('lists Pending, Current and Completed columns and keeps cancelled jobs out unless Include cancelled', async () => {
