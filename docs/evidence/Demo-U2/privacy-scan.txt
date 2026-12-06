@@ -1,0 +1,10 @@
+Demo-U2 privacy scan of tmp/demo-u2/site (tools/demo/privacy.mjs check; source people: 12)
+{
+ "dataFiles": 83,
+ "codeFiles": 3,
+ "glbSkipped": 2,
+ "problems": []
+}
+
+Recorder privacy check (manifest.privacy):
+{"checked":76,"problems":[],"namesReplaced":410,"tokensReplaced":2,"photosDropped":108,"pictureRefsDropped":448,"emailsBlanked":0,"drawingListsBlocked":19404,"sourcePeople":12,"roleNamesKept":["Fitter team"]}

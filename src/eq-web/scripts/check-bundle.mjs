@@ -7,6 +7,8 @@ const dist = resolve(process.argv[2] ?? '../Cict.EqMaintenance.Api/wwwroot');
 const forbidden = [
   { re: /Prototype - synthetic data/, why: 'prototype banner text' },
   { re: /prototype\.user/, why: 'prototype fixture user' },
+  // Demo-U2 (D-581): the static demo's banner, read-only message and snapshot folder belong to the prototype build only.
+  { re: /Demo - data as of|Demo: changes are not saved|demo-data\//, why: 'demo build code' },
   { re: /zmms\.lk/i, why: 'withdrawn CMMS host' },
   { re: /src=["']https?:\/\//i, why: 'external script or image source' },
   { re: /href=["']https?:\/\/(?!www\.w3\.org)/i, why: 'external link/stylesheet in the shell' },

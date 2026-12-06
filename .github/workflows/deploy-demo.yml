@@ -23,10 +23,17 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
 
+      # Demo-U2 (D-582): the management demo of the current app (built site + recorded data) lives on the orphan `demo` branch.
+      - name: Check out the demo branch
+        uses: actions/checkout@v6
+        with:
+          ref: demo
+          path: demo-branch
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Package app and 3D viewer
+      - name: Package the demo site and the U1 prototype
         shell: bash
         run: |
           python3 - <<'PY'
@@ -34,28 +41,35 @@ jobs:
           import os
           import shutil
 
+          out = Path(os.environ.get('PAGES_OUTPUT', '_site'))
+          if out.exists():
+              raise SystemExit(f'{out} already exists')
+
+          # Demo-U2: the current app with recorded data at the site root (index.html, 404.html for deep links, assets, demo-data).
+          demo = Path('demo-branch/site')
+          for name in ('index.html', '404.html', 'demo-data/manifest.json'):
+              if not (demo / name).is_file():
+                  raise SystemExit(f'demo branch: site/{name} missing')
+          shutil.copytree(demo, out)
+
+          # U1 prototype under /u1/, packaged as before (p02-ui + shared QC viewer + model v1); relative URLs keep working there.
           app = Path('artifacts/prototypes/p02-ui')
           viewer = Path('artifacts/prototypes/p03-qc-model')
           model = Path('artifacts/models/cict-j526a-sts-scene/1')
-          out = Path(os.environ.get('PAGES_OUTPUT', '_site'))
-          out.mkdir(parents=True, exist_ok=False)
-
-          # Keep the application assets at one level so relative URLs work.
+          u1 = out / 'u1'
+          u1.mkdir(parents=True, exist_ok=False)
           for folder in ('css', 'js', 'img'):
-              shutil.copytree(app / folder, out / folder)
-          # U1-T01 REMOVE (21 November 2026): the temporary Portal entry is gone; the site root is the app.
-          shutil.copyfile(app / 'index.html', out / 'index.html')
-
-          # Publish the shared renderer, its licensed library and active model.
-          (out / 'qc/js').mkdir(parents=True)
-          shutil.copyfile(viewer / 'js/viewer.mjs', out / 'qc/js/viewer.mjs')
-          shutil.copytree(viewer / 'vendor', out / 'qc/vendor')
-          target = out / 'models/cict-j526a-sts-scene/1'
+              shutil.copytree(app / folder, u1 / folder)
+          shutil.copyfile(app / 'index.html', u1 / 'index.html')
+          (u1 / 'qc/js').mkdir(parents=True)
+          shutil.copyfile(viewer / 'js/viewer.mjs', u1 / 'qc/js/viewer.mjs')
+          shutil.copytree(viewer / 'vendor', u1 / 'qc/vendor')
+          target = u1 / 'models/cict-j526a-sts-scene/1'
           target.mkdir(parents=True)
           for name in ('scene.glb', 'manifest.json'):
               shutil.copyfile(model / name, target / name)
           (out / '.nojekyll').write_text('', encoding='utf-8')
-          print('Packaged', len(list(out.rglob('*'))), 'demo entries')
+          print('Packaged', len(list(out.rglob('*'))), 'entries')
           PY
 
       - name: Upload demo website

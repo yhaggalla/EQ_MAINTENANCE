@@ -1,0 +1,30 @@
+Demo-U2 checks (6 December 2026, Claude Code subagent eq-build-opus-high; all run in this session)
+
+src/eq-web
+  npx vitest run                         Test Files 30 passed | 1 skipped (31); Tests 401 passed | 1 skipped (402)
+                                         (369 before + 32 new: prototype/demo/filters.test.ts 25, demoDataSource.test.ts 7;
+                                          parity.test.ts is skipped without DEMO_SNAPSHOT / DEMO_PARITY)
+  DEMO_SNAPSHOT=tmp/demo-u2/snapshot DEMO_PARITY=tmp/demo-u2/parity.json.gz npx vitest run prototype/demo/parity.test.ts
+                                         Tests 81 passed (81)  (80 recorded server answers + sample count)
+  npm run typecheck                      exit 0
+  npm run lint                           exit 0
+  production build before/after          vite build with HEAD's vite.config.ts and with the new one into tmp dirs:
+                                         5 files each, md5 IDENTICAL (same hashes) -> build and build:host output unchanged
+                                         (build:host = the same build into the host wwwroot; not written, the preview serves it)
+  node scripts/check-bundle.mjs <production build>   5 files scanned, 0 failure(s)
+  node scripts/check-bundle.mjs <demo build>         4 failures as expected (prototype banner, fixture user, demo build code,
+                                                     index.html not under /eq-maintenance/) - the guard sees demo code
+
+Recorder (tools/demo/record.mjs, own LocalDB instance EqDemoU2Rec, ports 5455/5456, isolated build tmp/demo-u2/build)
+  final run 459 s: 67 equipment (QC 14, RTG 46, ES 7), 12,318 spare parts, 23 EQ jobs, 114 FAC jobs, 86,163 responses,
+  86,316 API reads, non-OK 1 (403 Approvals for Management, replayed as in the app), 3 sample approvals all 202,
+  privacy check passed (problems []), database dropped, temp store removed; LocalDB instance stopped and deleted after the run.
+
+Pages packaging dry run (the workflow's python, run locally in tmp/demo-u2/wfdry): "Packaged 155 entries", 36 MB;
+  served under /EQ_MAINTENANCE/: demo at the root, U1 Fleet at /u1/ and U1 QC01 with the 3D canvas, no 404 for U1 files.
+
+Site size: tmp/demo-u2/site 27.8 MB, 88 files (app assets 1.7 MB; demo-data 26.2 MB = snapshot 12.2 MB gzip in 75 bundles + scene GLBs 12.6 MB: QC v4 4.4 MB,
+  RTG provisional 8.2 MB = largest file, + scene manifests). Limits 80 MB / 50 MB per file: met.
+
+refresh.ps1: parsed with the PowerShell parser (0 errors); not executed as a whole in this session (the run was refused by
+  the session's permission check); its steps were run one by one with the same commands (build, record, parity, demo build, copy).

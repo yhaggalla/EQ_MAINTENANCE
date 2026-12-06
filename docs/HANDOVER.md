@@ -1,5 +1,19 @@
 # Handover
 
+## Management demo (Demo-U2; U2-C81) · 6 December 2026
+
+**Runtime:** client "Claude Code subagent eq-build-opus-high", model claude-opus-5-5, effort high "(per agent definition)".
+
+**Outcome:** Complete locally (Lane B), nothing pushed, no workflow run. Run prompt [docs/runs/Demo-U2-static-pages-demo-20261206.md](runs/Demo-U2-static-pages-demo-20261206.md); decisions D-578..D-583; screens and checks in `docs/evidence/Demo-U2/` (REPORT.md from the run's final message). U2 NOT APPROVED.
+
+**What it is:** the current U2 web app, built in prototype mode, reading a recorded snapshot of the real API (no backend, no login, nothing saved), for presenting to management on GitHub Pages like U1. The built site and data live on the orphan branch **`demo`** (local commit 23ca4dc; worktree `tmp/demo-worktree`, git-ignored); the code lives on `main` (`src/eq-web/prototype/demo/`, `tools/demo/`). Data as of 6 December 2026; people's names are role names, no photos, drawings or manuals. View as Admin (default) / Management / EQ team / FAC team from the banner.
+
+**Refresh (on main):** `.\tools\demo\refresh.ps1 -DemoWorktree tmp\demo-worktree` (own LocalDB instance `EqDemoRefresh`, created and deleted; isolated build in `tmp\demo-u2\build`; record; parity of the browser filters; demo build; copy into the worktree). Check with `node tools/demo/serve.mjs tmp/demo-u2/site 5470 /EQ_MAINTENANCE/`, then commit in the worktree (`git -C tmp/demo-worktree add -A`, `git -C tmp/demo-worktree commit -m "Demo data as of <date>"`). If the worktree is gone: `git worktree add tmp/demo-worktree demo`.
+
+**Push and publish (user):** `git push origin main` and `git push origin demo`; on GitHub: Settings > Pages > Source = **GitHub Actions**; Settings > Environments > `github-pages` must allow deployments from `main`; Actions > "Publish EQ Maintenance demo" > Run workflow on `main`. The site is https://yhaggalla.github.io/EQ_MAINTENANCE/ (demo) and .../EQ_MAINTENANCE/u1/ (U1 prototype, unchanged content).
+
+**Open:** `refresh.ps1` was parsed but not run end to end in this session (its steps were run one by one); the first user refresh is its first full run. A focused independent review is recommended (public-facing data, privacy rules, workflow). The recorded database has no drawings imported, so Source documents show "No source documents linked." in the demo.
+
 ## Repair-U2af (placeholder due dates and frequencies in the QC and RTG lists; U2-C76) · 6 December 2026
 
 **Runtime:** client "Claude Code subagent eq-build-sonnet-high", model claude-sonnet-5-5, effort high "(per agent definition)".

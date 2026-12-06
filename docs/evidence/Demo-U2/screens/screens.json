@@ -1,0 +1,172 @@
+[
+  {
+    "name": "01-fleet-1440",
+    "file": "docs/evidence/Demo-U2/screens/01-fleet-1440.png",
+    "url": "/EQ_MAINTENANCE/eq/fleet?role=admin",
+    "title": "EQ & FAC Asset Management (prototype build)",
+    "banner": "Demo - data as of 6 December 2026. Changes are not saved. View as: Admin Management EQ team FAC team",
+    "h1": "EQ Fleet",
+    "errorCards": [],
+    "notices": [],
+    "text": "EQ Fleet Refreshed 22:45:42 Asia/Colombo Refresh Pause TV mode 67 QC 14 RTG 46 ES 7 Active equipment 91 % Ready for OPS 61 QC 11 RTG 44 ES 6 Ready for OPS 6 QC 3 RTG 2 ES 1 Long term isolated EQ 148 QC 109 RTG 39 ES 0 Spare parts overdue Equipment type All types QC RTG ES Search equipment Include retired Layout Cards Table Register equipment Quay cranes (QC) 14 11 3 QC01 Isolated For 2 d 4 h · 6 o",
+    "consoleErrors": []
+  },
+  {
+    "name": "02-fleet-390",
+    "file": "docs/evidence/Demo-U2/screens/02-fleet-390.png",
+    "url": "/EQ_MAINTENANCE/eq/fleet",
+    "title": "EQ & FAC Asset Management (prototype build)",
+    "banner": "Demo - data as of 6 December 2026. Changes are not saved. View as: Admin Management EQ team FAC team",
+    "h1": "EQ Fleet",
+    "errorCards": [],
+    "notices": [],
+    "text": "EQ Fleet Refreshed 22:45:47 Asia/Colombo Refresh Pause TV mode 67 QC 14 RTG 46 ES 7 Active equipment 91 % Ready for OPS 61 QC 11 RTG 44 ES 6 Ready for OPS 6 QC 3 RTG 2 ES 1 Long term isolated EQ 148 QC 109 RTG 39 ES 0 Spare parts overdue Equipment type All types QC RTG ES Search equipment Include retired Layout Cards Table Register equipment Quay cranes (QC) 14 11 3 QC01 Isolated For 2 d 4 h · 6 o",
+    "consoleErrors": []
+  },
+  {
+    "name": "03-qc01-3d-1440",
+    "file": "docs/evidence/Demo-U2/screens/03-qc01-3d-1440.png",
+    "url": "/EQ_MAINTENANCE/eq/equipment/01a24c53-fc95-763b-a0cf-8d14f3585bd7",
+    "title": "EQ & FAC Asset Management (prototype build)",
+    "banner": "Demo - data as of 6 December 2026. Changes are not saved. View as: Admin Management EQ team FAC team",
+    "h1": "QC01 Quay crane Isolated",
+    "errorCards": [],
+    "notices": [],
+    "text": "QC01 Quay crane Isolated Reason: Isolated for planned component work ‹ QC14 QC02 › Fleet Update status Add special job Overall Technical Area ▾ Trolley44 Due soon M House (Machinery House)14 Due soon Gantry7 Due soon ↖Boom & Apex27 Due soon Rear catenary wheel bearing 3Overdue Trolley sheave 1Overdue SCR Bollard damperOverdue Trolley sheave 2Overdue Trolley Wheel Bearing 04Overdue Rear catenary wh",
+    "consoleErrors": [],
+    "canvas": true
+  },
+  {
+    "name": "04-qc01-part-technical-1440",
+    "file": "docs/evidence/Demo-U2/screens/04-qc01-part-technical-1440.png",
+    "url": "/EQ_MAINTENANCE/eq/equipment/01a24c53-fc95-763b-a0cf-8d14f3585bd7?part=01a24c53-ff89-706f-a14a-19e348c84568&focus=part&mode=technical&panel=technical",
+    "title": "EQ & FAC Asset Management (prototype build)",
+    "banner": "Demo - data as of 6 December 2026. Changes are not saved. View as: Admin Management EQ team FAC team",
+    "h1": "QC01 Quay crane Isolated",
+    "errorCards": [],
+    "notices": [],
+    "text": "QC01 Quay crane Isolated Reason: Isolated for planned component work ‹ QC14 QC02 › Fleet Update status Add special job QC01 Boom & Apex Catenary System Catenary trolley Rear catenary wheel bearing 3 Overall Technical Area ▾ Rear catenary wheel bearing 3Approx. Overdue Due soon Open work Labels Key parts Selection Selected only No flags Fit − + Reset Full screen Rear catenary wheel bearing 3 · Appr",
+    "consoleErrors": [],
+    "picked": "Catenary SystemRear catenary wheel bearing 3Overdue",
+    "technicalTabs": 1,
+    "canvas": true
+  },
+  {
+    "name": "05-spare-parts-due-1440",
+    "file": "docs/evidence/Demo-U2/screens/05-spare-parts-due-1440.png",
+    "url": "/EQ_MAINTENANCE/eq/jobs/spare-parts?due=3m&dueOverdue=1",
+    "title": "EQ & FAC Asset Management (prototype build)",
+    "banner": "Demo - data as of 6 December 2026. Changes are not saved. View as: Admin Management EQ team FAC team",
+    "h1": "Spare parts condition",
+    "errorCards": [],
+    "notices": [],
+    "text": "Spare parts condition Spare parts condition Special/Projects EQ status Technical data 1256 Registered 148 Overdue 1108 Due soon 0 Not recorded Type All QC RTG ES Equipment ▾ Right card All (1256) Shown (1256) Hidden (0) Due Any Next 1 month Next 3 months Next 6 months Next 12 months Between two dates Include overdue Flag All (1256) Overdue (148) Due soon (1108) OK (0) Not recorded (0) Search Clear",
+    "consoleErrors": []
+  },
+  {
+    "name": "06-fac-dashboard-1440",
+    "file": "docs/evidence/Demo-U2/screens/06-fac-dashboard-1440.png",
+    "url": "/EQ_MAINTENANCE/fac/dashboard",
+    "title": "EQ & FAC Asset Management (prototype build)",
+    "banner": "Demo - data as of 6 December 2026. Changes are not saved. View as: Admin Management EQ team FAC team",
+    "h1": "FAC Dashboard",
+    "errorCards": [],
+    "notices": [],
+    "text": "FAC Dashboard Updated 22:46 Asia/Colombo · refreshes every 60 s Export Refresh TV mode Active jobs 113 Master list In progress 7 Current cycle On hold 2 Paused work Overdue 8 Past due date Due in 7 d 19 Excludes daily / weekly checks On time, 30 d 77.8 % 7 of 9 cycles Today's checks 4 of 14 Daily jobs completed 5.6% Electrical 18 shown · 18 active jobs Deisel generators Overdue Service · Annually ",
+    "consoleErrors": []
+  },
+  {
+    "name": "07-fac-jobs-1440",
+    "file": "docs/evidence/Demo-U2/screens/07-fac-jobs-1440.png",
+    "url": "/EQ_MAINTENANCE/fac/jobs",
+    "title": "EQ & FAC Asset Management (prototype build)",
+    "banner": "Demo - data as of 6 December 2026. Changes are not saved. View as: Admin Management EQ team FAC team",
+    "h1": "FAC Jobs",
+    "errorCards": [],
+    "notices": [],
+    "text": "FAC Jobs Filters Discipline All Electrical Mechanical Civil Type All Inspection Service In-house / Outsource All In-house Outsource Not set PIC Everyone Unassigned FAC Section Head FAC user EQ and FAC team FAC team FAC team PIC Frequency ▾ Kind Any Recurring One-time Continuous Due Any Next 1 month Next 3 months Next 6 months Next 12 months Between two dates Include overdue Flag Any Overdue Due so",
+    "consoleErrors": []
+  },
+  {
+    "name": "08-approvals-1440",
+    "file": "docs/evidence/Demo-U2/screens/08-approvals-1440.png",
+    "url": "/EQ_MAINTENANCE/approvals",
+    "title": "EQ & FAC Asset Management (prototype build)",
+    "banner": "Demo - data as of 6 December 2026. Changes are not saved. View as: Admin Management EQ team FAC team",
+    "h1": "Approvals",
+    "errorCards": [],
+    "notices": [],
+    "text": "Approvals For your decision 4 SET READY FOR OPS ES04 Awaiting approval SECTION EQ REQUESTED BY EQ user REQUESTED ON 06 Dec 2026 22:38 REASON FOR THE REQUEST Demo readiness check complete WHAT CHANGES The change is the action itself: Set Ready for OPS. CURRENT RECORD STATUS Isolated LIFECYCLE Active Other details in the request (1) Approve Reject EXTEND NEXT REPLACEMENT QC02 · Trolley sheave 2 Awai",
+    "consoleErrors": []
+  },
+  {
+    "name": "09-deep-link-reload-1440",
+    "file": "docs/evidence/Demo-U2/screens/09-deep-link-reload-1440.png",
+    "url": "/EQ_MAINTENANCE/eq/jobs/special",
+    "title": "EQ & FAC Asset Management (prototype build)",
+    "banner": "Demo - data as of 6 December 2026. Changes are not saved. View as: Admin Management EQ team FAC team",
+    "h1": "Special/Projects",
+    "errorCards": [],
+    "notices": [],
+    "text": "Special/Projects Spare parts condition Special/Projects EQ status Technical data 6 Pending 7 Current 8 Completed 1 High priority (open) 2 Cancelled Type All QC RTG ES Equipment ▾ Kind All kinds Repair Replacement Project Mechanism All mechanisms 01 Hoist 02 Trolley 03 Boom 04 Gantry 08 PLC From To Search Scoped history Export Add special job Pending 6 Inspect trolley wheel wear Awaiting approval R",
+    "consoleErrors": [],
+    "httpStatusOfDeepLink": 404
+  },
+  {
+    "name": "10-save-attempt-1440",
+    "file": "docs/evidence/Demo-U2/screens/10-save-attempt-1440.png",
+    "url": "/EQ_MAINTENANCE/eq/equipment/01a24c53-fc95-763b-a0cf-8d14f3585bd7",
+    "title": "EQ & FAC Asset Management (prototype build)",
+    "banner": "Demo - data as of 6 December 2026. Changes are not saved. View as: Admin Management EQ team FAC team",
+    "h1": "QC01 Quay crane Isolated",
+    "errorCards": [],
+    "notices": [
+      "Current: Isolated since 04 Dec 2026 18:38. The status stays until the next manual change; jobs never change it.",
+      "Demo: changes are not saved. (demo_read_only)"
+    ],
+    "text": "QC01 Quay crane Isolated Reason: Isolated for planned component work ‹ QC14 QC02 › Fleet Update status Add special job Overall Technical Area ▾ Trolley44 Due soon M House (Machinery House)14 Due soon Gantry7 Due soon ↖Boom & Apex27 Due soon Rear catenary wheel bearing 3Overdue Trolley sheave 1Overdue SCR Bollard damperOverdue Trolley sheave 2Overdue Trolley Wheel Bearing 04Overdue Rear catenary wh",
+    "consoleErrors": [],
+    "dialogText": "Update status - QC01 Current: Isolated since 04 Dec 2026 18:38. The status stays until the next manual change; jobs never change it. New status * Ready for OPS Reason (required) Related special job (optional) ▾ Demo: changes are not saved. (demo_read_only) Cancel Save status",
+    "saidNotSaved": true
+  },
+  {
+    "name": "11-export-not-available-1440",
+    "file": "docs/evidence/Demo-U2/screens/11-export-not-available-1440.png",
+    "url": "/EQ_MAINTENANCE/fac/jobs",
+    "title": "EQ & FAC Asset Management (prototype build)",
+    "banner": "Demo - data as of 6 December 2026. Changes are not saved. View as: Admin Management EQ team FAC team",
+    "h1": "FAC Jobs",
+    "errorCards": [],
+    "notices": [
+      "Not available in the demo. Excel exports, photos and file downloads need the working application."
+    ],
+    "text": "FAC Jobs Filters Discipline All Electrical Mechanical Civil Type All Inspection Service In-house / Outsource All In-house Outsource Not set PIC Everyone Unassigned FAC Section Head FAC user EQ and FAC team FAC team FAC team PIC Frequency ▾ Kind Any Recurring One-time Continuous Due Any Next 1 month Next 3 months Next 6 months Next 12 months Between two dates Include overdue Flag Any Overdue Due so",
+    "consoleErrors": [],
+    "exportHref": "/EQ_MAINTENANCE/api/v1/exports/fac-jobs.xlsx?view=mywork",
+    "toast": "Not available in the demo. Excel exports, photos and file downloads need the working application."
+  },
+  {
+    "name": "12-fleet-management-1440",
+    "file": "docs/evidence/Demo-U2/screens/12-fleet-management-1440.png",
+    "url": "/EQ_MAINTENANCE/eq/fleet?role=management",
+    "title": "EQ & FAC Asset Management (prototype build)",
+    "banner": "Demo - data as of 6 December 2026. Changes are not saved. View as: Admin Management EQ team FAC team",
+    "h1": "EQ Fleet",
+    "errorCards": [],
+    "notices": [],
+    "text": "EQ Fleet Refreshed 22:46:25 Asia/Colombo Refresh Pause TV mode 67 QC 14 RTG 46 ES 7 Active equipment 91 % Ready for OPS 61 QC 11 RTG 44 ES 6 Ready for OPS 6 QC 3 RTG 2 ES 1 Long term isolated EQ 148 QC 109 RTG 39 ES 0 Spare parts overdue Equipment type All types QC RTG ES Search equipment Include retired Layout Cards Table Quay cranes (QC) 14 11 3 QC01 Isolated For 2 d 4 h · 6 open Overdue 7 QC02 ",
+    "consoleErrors": []
+  },
+  {
+    "name": "13-fac-dashboard-fac-team-1440",
+    "file": "docs/evidence/Demo-U2/screens/13-fac-dashboard-fac-team-1440.png",
+    "url": "/EQ_MAINTENANCE/fac/dashboard?role=fac-team",
+    "title": "EQ & FAC Asset Management (prototype build)",
+    "banner": "Demo - data as of 6 December 2026. Changes are not saved. View as: Admin Management EQ team FAC team",
+    "h1": "FAC Dashboard",
+    "errorCards": [],
+    "notices": [],
+    "text": "FAC Dashboard Updated 22:46 Asia/Colombo · refreshes every 60 s Export Refresh TV mode Active jobs 113 Master list In progress 7 Current cycle On hold 2 Paused work Overdue 8 Past due date Due in 7 d 19 Excludes daily / weekly checks On time, 30 d 77.8 % 7 of 9 cycles Today's checks 4 of 14 Daily jobs completed 5.6% Electrical 18 shown · 18 active jobs Deisel generators Overdue Service · Annually ",
+    "consoleErrors": []
+  }
+]
