@@ -256,3 +256,12 @@ The user asked for UI-10 to UI-13 and UI-15 to UI-19 ("Fix below.."). Web source
 | UI-19 | FAC Jobs view "Needs attention" (was My work); "FAC-00310 (row 80 of the FAC job list)"; FAC and Admin times use the app format "26 Nov 2026 22:53". |
 
 Checks: typecheck and lint clean; 404 web tests pass (one new: unknown job is not found with a link back; the audit test also checks the readable action). Browser at 1440 px on the local preview as Admin: `screens/17-after-fleet-1440.jpg`, `18-after-spare-parts-folded-1440.jpg`, `19-after-technical-1440.jpg`, `20-after-audit-1440.jpg`, and the not-found page for an unknown job. Nothing was saved. Not checked: other roles, 390 px, TV mode on a wall display, FAC pages in the browser.
+
+## Follow-up: all equipment listed over the row limit (7 December 2026, U2-C84, D-587, Lane A)
+The user saw only QC01, QC02 and QC03 on Jobs > Spare parts condition after the UI-12 fold. Cause: the server returns the first 1,000 positions (341 + 341 + 318), so the folded headers showed three cranes and a cut-off count for QC03. The 1,000 limit is older than UI-12; the fold made it look like the whole fleet.
+
+Fix (web source only): when the selection is over the limit and no equipment is chosen, every equipment item of the selection (Type filter applied) is listed as a folded header, and its parts are loaded when it is opened, with the same filters, one request per equipment. A header shows its part, overdue and due-soon counts once loaded. Opening shows "Loading the parts of ...", an error with Try again, or "No major spare parts of ... match". "Expand all" is not offered in this mode (it would load the whole register); "Collapse all" is. The tiles still count the whole selection.
+
+Limits: a folded header has no counts before it is opened, and with a Flag filter an equipment with no matching part is still listed (both need per-equipment totals from the server, Lane B).
+
+Checks: typecheck and lint clean; 405 web tests pass (one new for the over-limit list; the older cap test updated). The browser check was not done: the local Portal refused the sign-in from the review browser (POST /auth/session/login 403), so this change is covered by tests only. The preview bundle is rebuilt.

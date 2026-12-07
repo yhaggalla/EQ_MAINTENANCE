@@ -275,10 +275,10 @@ describe('EQ Jobs: Spare parts condition', () => {
     expect(screen.getByRole('option', { name: 'Due soon (38)' })).toBeTruthy();
     expect(screen.getByRole('option', { name: 'OK (4000)' })).toBeTruthy();
     expect(screen.getByRole('option', { name: 'Not recorded (652)' })).toBeTruthy();
-    expect(screen.getByText(/Showing the first 1 positions/)).toBeTruthy();
+    expect(screen.getByTestId('spare-lazy').textContent).toContain('1 equipment item. Open one to load its parts.'); // U2-C84 (D-587): over the limit every equipment is listed, parts load on open
     fireEvent.click(within(screen.getByRole('group', { name: 'Type' })).getByRole('button', { name: 'QC' }));
     await screen.findByRole('option', { name: 'OK (1)' });
-    expect(screen.queryByText(/Showing the first/)).toBeNull();
+    expect(screen.queryByTestId('spare-lazy')).toBeNull();
   });
 
   it('shows register rows with honest prediction states and offers writer actions only to writers', async () => {
@@ -303,6 +303,29 @@ describe('EQ Jobs: Spare parts condition', () => {
     const history = within(partRow.nextElementSibling as HTMLElement).getByRole('region', { name: historyLabel });
     expect(await within(history).findByText('Fitted hoist motor')).toBeTruthy();
     expect(within(history).queryByText(historyLabel)).toBeNull();
+  });
+});
+
+// U2-C84 (D-587): the server cuts the register at 1,000 positions; then every equipment is listed and loads its parts when opened.
+describe('EQ Jobs: Spare parts condition over the row limit', () => {
+  it('lists every equipment as a folded header and loads the parts of the one that is opened', async () => {
+    const e2 = { id: 'e2', code: 'QC02', type: 'QC', lifecycle: 'active', commissionedOn: null };
+    const response = { dueSoonDays: 90, businessDate: '2026-11-22' };
+    const work = client({
+      '/spare-parts?equipmentId=e2': { ...response, truncated: false, rows: [row({ equipment: e2, position: { ...row({}).position, id: 'p2', displayName: 'Boom motor' }, flag: 'overdue', nextPredictedReplacement: '2026-10-01' })], counts: { total: 1, overdue: 1, dueSoon: 0, ok: 0, notRecorded: 0 } },
+      '/spare-parts': { ...response, truncated: true, rows: [row({})], counts: { total: 2000, overdue: 1, dueSoon: 0, ok: 0, notRecorded: 0 } },
+      '/equipment': { items: [row({}).equipment, e2] },
+    });
+    mount('/eq/jobs/spare-parts', work);
+    expect((await screen.findByTestId('spare-lazy')).textContent).toContain('2 equipment items. Open one to load its parts.');
+    expect(document.querySelectorAll('tr[data-pos]')).toHaveLength(0); // the cut-off first page is not shown as if it were complete
+    expect(screen.getByRole('link', { name: 'QC01' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Show the parts of QC02' }));
+    expect(await screen.findByText('Boom motor')).toBeTruthy();
+    expect(work.get).toHaveBeenCalledWith('/spare-parts?equipmentId=e2', expect.anything());
+    expect(Array.from(document.querySelectorAll('tr[data-pos]'), (item) => item.getAttribute('data-pos'))).toEqual(['p2']);
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
+    expect(document.querySelectorAll('tr[data-pos]')).toHaveLength(0);
   });
 });
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ApprovalBadge } from '../approvals/ApprovalsPage';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
 import { ErrorState, LoadingState } from '../app/states';
 import { apiUrl } from '../app/paths';
@@ -58,7 +58,7 @@ export function SparePartsPart() {
   const [updating, setUpdating] = useState<SparePartRow | null>(null);
   const [historyOpen, setHistoryOpen] = useState<Set<string>>(() => new Set());
   const [flipped, setFlipped] = useState<Set<string>>(() => new Set());
-  const flip = (id: string) => setFlipped((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const [opened, setOpened] = useState<Set<string>>(() => new Set());
   const equipment = useEquipmentList();
   const hasLegacyAssets = equipment.data?.items.some(asset => canRegisterExistingPart(asset)
     && (!filter.type || asset.type === filter.type) && (!filter.equipmentId || asset.id === filter.equipmentId));
@@ -76,22 +76,35 @@ export function SparePartsPart() {
   const busyTick = visibility.isPending ? visibility.variables?.row.position.id : undefined;
   const toggleHistory = (id: string) => setHistoryOpen((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const pick = (flag: string) => () => setFilter({ ...filter, flag: flag && filter.flag === flag ? '' : flag });
-  const rows = list.data?.rows ?? [];
+  // U2-C84 (D-587): the server returns at most 1,000 positions. When the whole selection does not fit, every equipment item of the
+  // selection is listed as a folded header and its parts are loaded when it is opened (one request per equipment, same filters),
+  // so no equipment is missing and no count is cut off.
+  const lazy = !!list.data?.truncated && !filter.equipmentId && !!equipment.data;
+  const openedIds = lazy ? [...opened] : [];
+  const qsFor = (id: string) => query({ equipmentId: id, type: filter.type, q: filter.q, groupId, visibility: filter.vis, ...dueParams(filter) });
+  const perEquipment = useQueries({ queries: openedIds.map((id) => ({
+    queryKey: [...WORK_KEY, 'spare-parts', qsFor(id)], queryFn: ({ signal }: { signal: AbortSignal }) => work!.get<SparePartRegisterPage>(`/spare-parts${qsFor(id)}`, signal), enabled: !!work,
+  })) });
+  const loadOf = (id: string) => { const index = openedIds.indexOf(id); return index < 0 ? undefined : perEquipment[index]; };
+  const flip = (id: string) => (lazy ? setOpened : setFlipped)((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const rows = lazy ? perEquipment.flatMap((one) => one.data?.rows ?? []) : list.data?.rows ?? [];
   const counts = list.data?.counts;
   const byEquipment = new Map<string, { eq: SparePartRow['equipment']; rows: SparePartRow[] }>();
+  if (lazy) for (const item of equipment.data!.items) if (!filter.type || item.type === filter.type) byEquipment.set(item.id, { eq: { id: item.id, code: item.code, type: item.type, lifecycle: item.lifecycle, commissionedOn: null }, rows: [] });
   for (const row of rows) {
     let group = byEquipment.get(row.equipment.id);
     if (!group) {
       group = { eq: row.equipment, rows: [] };
       byEquipment.set(row.equipment.id, group);
     }
+    group.eq = row.equipment;
     if (!filter.flag || flagOf(row) === filter.flag) group.rows.push(row);
   }
-  const groups = [...byEquipment.values()].filter(group => group.rows.length);
+  const groups = [...byEquipment.values()].filter(group => lazy || group.rows.length);
   // UI-12 (D-586): a long list over several equipment items starts folded to each header (code, count, overdue, due soon) so the
   // page is short; a search, a part scope, one equipment or up to 150 rows start open. `flipped` holds the groups the user toggled.
   const foldByDefault = groups.length > 1 && rows.length > 150 && !filter.q && !partId && !subId && !mainId;
-  const isFolded = (id: string) => foldByDefault !== flipped.has(id);
+  const isFolded = (id: string) => lazy ? !opened.has(id) : foldByDefault !== flipped.has(id);
   const narrowed = !!(filter.equipmentId || filter.type || filter.q || filter.vis || filter.dueFrom || filter.dueTo || filter.due || scoped || groupId);
   for (const group of groups) group.rows.sort((first, second) => flagRank(first) - flagRank(second));
   const COLS = 9;
@@ -135,8 +148,9 @@ export function SparePartsPart() {
               </> : <span className="tag gold" title="Your role can view the register but not change it">Read-only</span>}
             </>} />
           {scoped ? <div className="row"><span className="small muted">{partId ? 'Selected part' : subId ? 'Selected submechanism' : 'Selected main mechanism'}</span><button type="button" className="btn-sm" onClick={() => setParams(withoutScope())}><Icon name="x" />Clear scope</button></div> : null}
-          {groups.length > 1 ? <div className="row"><span className="small muted">{groups.length} equipment items{foldByDefault ? '. Open one to see its parts.' : '.'}</span><button type="button" className="btn-sm" onClick={() => setFlipped(new Set(foldByDefault ? groups.map((g) => g.eq.id) : []))}>Expand all</button><button type="button" className="btn-sm" onClick={() => setFlipped(new Set(foldByDefault ? [] : groups.map((g) => g.eq.id)))}>Collapse all</button></div> : null}
-          {list.data?.truncated ? <p className="small muted" role="status">Showing the first {rows.length.toLocaleString()} positions. Filter by equipment, type or search to see more.</p> : null}
+          {lazy ? <div className="row" data-testid="spare-lazy"><span className="small muted" role="status">{groups.length} equipment {groups.length === 1 ? 'item' : 'items'}. Open one to load its parts.</span>{opened.size ? <button type="button" className="btn-sm" onClick={() => setOpened(new Set())}>Collapse all</button> : null}</div>
+          : groups.length > 1 ? <div className="row"><span className="small muted">{groups.length} equipment items{foldByDefault ? '. Open one to see its parts.' : '.'}</span><button type="button" className="btn-sm" onClick={() => setFlipped(new Set(foldByDefault ? groups.map((g) => g.eq.id) : []))}>Expand all</button><button type="button" className="btn-sm" onClick={() => setFlipped(new Set(foldByDefault ? [] : groups.map((g) => g.eq.id)))}>Collapse all</button></div> : null}
+          {list.data?.truncated && !lazy ? <p className="small muted" role="status">Showing the first {rows.length.toLocaleString()} positions. Filter by equipment, type or search to see more.</p> : null}
           {adding === 'component' ? <AddMajorComponent equipmentId={filter.equipmentId} onDone={() => setAdding(null)} /> : null}
           {adding === 'position' ? <RegisterExistingPart equipmentId={filter.equipmentId} scope={scoped ? { mainId, subId, partId } : undefined} onDone={() => setAdding(null)} /> : null}
           {updating ? <RowPanel row={updating} onClose={() => setUpdating(null)} /> : null}
@@ -154,15 +168,23 @@ export function SparePartsPart() {
                 <tbody>
                   {groups.flatMap((g) => {
                     const over = g.rows.filter((r) => flagOf(r) === 'overdue').length, soon = g.rows.filter((r) => flagOf(r) === 'dueSoon').length;
+                    const load = lazy ? loadOf(g.eq.id) : undefined;
+                    const known = !lazy || !!load?.data;
+                    const note = !lazy || isFolded(g.eq.id) ? null
+                      : load?.isError ? <><ProblemText error={load.error} fallback={`The parts of ${g.eq.code} could not be loaded.`} /> <button type="button" className="btn-sm" onClick={() => void load.refetch()}>Try again</button></>
+                      : !load?.data ? <span role="status">Loading the parts of {g.eq.code}...</span>
+                      : g.rows.length === 0 ? <span className="muted">No major spare parts of {g.eq.code} match.</span>
+                      : load.data.truncated ? <span className="muted">Showing the first {g.rows.length.toLocaleString()} positions of {g.eq.code}. Search to narrow the list.</span> : null;
                     return [
                       <tr key={`g-${g.eq.id}`} className="grp-row"><th colSpan={COLS} scope="colgroup">
                         <button type="button" className="btn-sm grp-fold" aria-expanded={!isFolded(g.eq.id)} aria-label={`${isFolded(g.eq.id) ? 'Show' : 'Hide'} the parts of ${g.eq.code}`} onClick={() => flip(g.eq.id)}><span aria-hidden="true">{isFolded(g.eq.id) ? '▸' : '▾'}</span></button>
                         <span className="g-art" aria-hidden="true"><FleetArt type={g.eq.type} /></span>
                         <Link to={`/eq/equipment/${g.eq.id}`} className="grp-code">{g.eq.code}</Link>
-                        <span className="g-n" title="Registered major spare parts shown">{g.rows.length}</span>
+                        {known ? <span className="g-n" title="Registered major spare parts shown">{g.rows.length}</span> : null}
                         {over ? <span className="grp-flag over" title={`${over} overdue`}><Icon name="alert" />{over}</span> : null}
                         {soon ? <span className="grp-flag soon" title={`${soon} due soon`}><Icon name="clock" />{soon}</span> : null}
                       </th></tr>,
+                      note ? <tr key={`n-${g.eq.id}`} className="grp-note"><td colSpan={COLS} className="small">{note}</td></tr> : null,
                       ...(isFolded(g.eq.id) ? [] : g.rows).flatMap((r) => {
                         const open = historyOpen.has(r.position.id);
                         const days = r.nextPredictedReplacement && list.data ? daysBetween(list.data.businessDate, r.nextPredictedReplacement) : null;
