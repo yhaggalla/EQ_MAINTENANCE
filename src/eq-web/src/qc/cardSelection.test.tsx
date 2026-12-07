@@ -83,7 +83,7 @@ function routes(type: string, scene = true, history = false) {
   return vi.fn(async (path: string) => {
     if (path.endsWith('/scene')) return binding;
     if (path.endsWith('/hierarchy')) return tree;
-    if (path.endsWith('/spare-part/history')) return { history: path.includes(`/positions/${U}/`) ? [] : [{ id: path, revision: 1, source: 'registerAdd', occurredUtc: '2026-11-22T04:00:00Z',
+    if (path.endsWith('/spare-part/history')) return { history: path.includes(`/positions/${U}/`) ? [] : [{ id: path, revision: 1, source: 'registerReplacement', occurredUtc: '2026-11-22T04:00:00Z',
       actor: { displayName: 'Test actor' }, after: { condition: 'original', itemDescription: 'Fitted item', brand: 'Test brand', modelOrPartNumber: 'PN-12', serialNumber: 'SN-34' }, reason: 'Recorded', job: null }] };
     if (path.includes('/current-state/')) {
       currentCalls.push(path);
@@ -215,13 +215,42 @@ describe('U2-C13 a click inside the right card keeps its list', () => {
     expect(partScopedReads()).toEqual([]);
   });
 
-  // U2-C86 (D-590): the right card has no History button; a part's history is in Jobs > Spare parts condition.
-  it('offers no History button in the right card and reads no part history', async () => {
+  it('opens a full revision table below the model and closes it with focus restored', async () => {
     recorded.webgl = false;
-    const get = routes('QC', true, true);
-    mount(`/eq/equipment/${E}`, get);
+    mount(`/eq/equipment/${E}`, routes('QC', true, true));
     fireEvent.click(await screen.findByRole('button', { name: /^Left front outer tyre/ }));
-    expect(within(card()).queryByRole('button', { name: /history/i })).toBeNull();
+    const opener = within(card()).getByRole('button', { name: 'Replacement history of Left front outer tyre' });
+    fireEvent.click(opener);
+    const title = 'History of Left front outer tyre (QC01)';
+    const panel = await screen.findByRole('region', { name: title });
+    await within(panel).findByText('Fitted item');
+    // U2-C88 (D-592): the panel lists replacements only and offers no Show changes button.
+    expect(within(panel).queryByRole('button', { name: /changes/i })).toBeNull();
+    expect(panel.previousElementSibling).toBe(screen.getByRole('region', { name: 'QC interactive view for QC01' }));
+    expect(document.activeElement).toBe(within(panel).getByRole('heading', { name: title }));
+    expect(within(panel).getAllByRole('columnheader').map(header => header.textContent)).toEqual(['When (Colombo)', 'Who', 'Source', 'Condition', 'Item', 'Brand', 'Model / part no.', 'Serial', 'Replaced date', 'Reason / job']);
+    fireEvent.keyDown(within(panel).getByRole('heading'), { key: 'Escape' });
+    expect(panel.isConnected).toBe(false);
+    expect(document.activeElement).toBe(opener);
+    fireEvent.click(opener);
+    fireEvent.click(await screen.findByRole('button', { name: 'Close history' }));
+    expect(screen.queryByRole('region', { name: title })).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('keeps the panel with the selected spare and closes it when the next spare has no history', async () => {
+    recorded.webgl = false;
+    mount(`/eq/equipment/${E}`, routes('QC', true, true));
+    fireEvent.click(await screen.findByRole('button', { name: /^Left front outer tyre/ }));
+    fireEvent.click(within(card()).getByRole('button', { name: 'Replacement history of Left front outer tyre' }));
+    const panel = await screen.findByRole('region', { name: 'History of Left front outer tyre (QC01)' });
+    await within(panel).findByText('Fitted item');
+    fireEvent.click(line(/^Right front outer tyre/));
+    await screen.findByRole('region', { name: 'History of Right front outer tyre (QC01)' });
+    expect(panel.isConnected).toBe(false);
+    fireEvent.click(line(/Records-only tyre set/));
+    await waitFor(() => expect(screen.queryByRole('region', { name: /^History of/ })).toBeNull());
+    fireEvent.click(line(/^Left front outer tyre/));
     expect(screen.queryByRole('region', { name: /^History of/ })).toBeNull();
   });
 

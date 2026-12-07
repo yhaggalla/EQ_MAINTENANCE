@@ -46,7 +46,7 @@ describe('Right card Spare part status list (U2-C50)', () => {
       <MemoryRouter>
         <CurrentPanel data={{ equipmentId: 'e1', equipmentType: 'QC', tab: 'spare-parts', scope: 'equipment', targetId: null, rows, ...data } as CurrentState} term="" canJobs canWrite={false}
           managementOnly={false} today="2026-12-02" jobsLink={() => '/eq/jobs/spare-parts'} partJobsLink={() => '/eq/jobs/history'} onAddJob={null}
-          picked={picked} />
+          onHistory={() => undefined} historyOpen={null} picked={picked} />
       </MemoryRouter>
     </QueryClientProvider>,
   );

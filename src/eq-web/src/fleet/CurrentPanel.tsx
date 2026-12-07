@@ -125,18 +125,18 @@ export function WorkbookReferenceNote() {
   return <div className="sp-body" id="current-state"><p className="muted">Listed in the workbook. There is no part-position record, spare status or history for this item yet.</p></div>;
 }
 
-export function CurrentPanel({ data, term, canJobs, canWrite, managementOnly, today, jobsLink, partJobsLink, refreshMs, onSelectPart, onOpenSpare, onSelectJob, jobSelection, picked = null, resetSignal = 0, onAddJob, jobTarget }: {
+export function CurrentPanel({ data, term, canJobs, canWrite, managementOnly, today, jobsLink, partJobsLink, refreshMs, onSelectPart, onOpenSpare, onSelectJob, jobSelection, picked = null, resetSignal = 0, onAddJob, onHistory, historyOpen, jobTarget }: {
   data: CurrentState; term: string; canJobs: boolean; canWrite: boolean; managementOnly: boolean; today: string; jobTarget?: (job: CurrentJob) => string | null;
   jobsLink: (tab: 'spare-parts' | 'special') => string; partJobsLink: (positionId: string) => string; refreshMs?: number; onAddJob: (() => void) | null;
   onSelectPart?: (id: string) => void; onSelectJob?: (target: Selection) => void; jobSelection?: (job: CurrentJob) => Selection | null; picked?: Selection | null; resetSignal?: number;
-  onOpenSpare?: (row: SparePartRow) => void;
+  onHistory: (row: SparePartRow, button: HTMLButtonElement) => void; onOpenSpare?: (row: SparePartRow) => void; historyOpen: string | null;
 }) {
   const noMatches = <p className="panel-search-empty small muted" role="status">No matches in this selection.</p>;
   const openInJobs = (tab: 'spare-parts' | 'special') => managementOnly ? null : canJobs
     ? <Link className="btn btn-sm" to={jobsLink(tab)}><Icon name="ext" />{(picked ?? data).scope === 'group' ? 'Open equipment in Jobs' : 'Open in Jobs'}</Link>
     : jobsUnavailable;
 
-  if (data.tab === 'spare-parts') return <SparePanel data={data} term={term} canJobs={canJobs} canWrite={canWrite && !data.readOnly} today={today} footer={openInJobs('spare-parts')} onSelectPart={onSelectPart} onOpenSpare={onOpenSpare} picked={picked} resetSignal={resetSignal} noMatches={noMatches} />;
+  if (data.tab === 'spare-parts') return <SparePanel data={data} term={term} canJobs={canJobs} canWrite={canWrite && !data.readOnly} today={today} footer={openInJobs('spare-parts')} onSelectPart={onSelectPart} onOpenSpare={onOpenSpare} picked={picked} resetSignal={resetSignal} onHistory={onHistory} historyOpen={historyOpen} noMatches={noMatches} />;
 
   if (data.tab === 'special') return <SpecialPanel data={data} term={term} canJobs={canJobs} managementOnly={managementOnly} jobsLink={jobsLink('special')} onAddJob={data.readOnly ? null : onAddJob} noMatches={noMatches} jobTarget={jobTarget} onSelectJob={onSelectJob} jobSelection={jobSelection} picked={picked} />;
 
@@ -278,8 +278,8 @@ function TechnicalPanel({ data, term, noMatches, onSelectPart, picked, resetSign
   );
 }
 
-function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart, onOpenSpare, picked, resetSignal, noMatches }: {
-  data: CurrentState; term: string; canJobs: boolean; canWrite: boolean; today: string; footer: ReactNode; noMatches: ReactNode;
+function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart, onOpenSpare, picked, resetSignal, onHistory, historyOpen, noMatches }: {
+  data: CurrentState; term: string; canJobs: boolean; canWrite: boolean; today: string; footer: ReactNode; onHistory: (row: SparePartRow, button: HTMLButtonElement) => void; historyOpen: string | null; noMatches: ReactNode;
   onSelectPart?: (id: string) => void; onOpenSpare?: (row: SparePartRow) => void; picked: Selection | null; resetSignal: number;
 }) {
   const registered = [...(data.rows ?? [])].map((r, i) => [r, i] as const).sort((a, b) => (RANK[a[0].flag ?? ''] ?? 2) - (RANK[b[0].flag ?? ''] ?? 2) || a[1] - b[1]).map(([r]) => r);
@@ -291,7 +291,7 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
   const all = registered.filter((r) => r.shownInRightCard !== false || r.position.id === selectedPart || r.position.id === pickedPart);
   const hiddenCount = registered.length - all.length;
   const listed = (id: string | null) => !!id && all.some((r) => r.position.id === id);
-  const [openPos, setOpenPos] = useOpenLine(pickedPart, listed, () => (listed(pickedPart ?? selectedPart) ? (pickedPart ?? selectedPart)! : ''), resetSignal);
+  const [openPos, setOpenPos] = useOpenLine(pickedPart, listed, () => historyOpen ?? (listed(pickedPart ?? selectedPart) ? (pickedPart ?? selectedPart)! : ''), resetSignal);
   const [updating, setUpdating] = useState<SparePartRow | null>(null);
   const [adding, setAdding] = useState(false);
   const rows = all.filter((r) => matchesSearch(term, r.position.displayName, r.position.majorAssembly, r.position.semanticKey, r.position.mainCode, r.position.subCode, spareStatus(r)[0],
@@ -311,6 +311,7 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
                 const equipmentLife = r.expectedLifeSource === 'position' || r.expectedLifeSource === 'override';
                 const life = r.expectedLifeMonths == null ? 'Expected life not set' : `${r.expectedLifeMonths} months${equipmentLife ? '*' : ''} (${r.expectedLifeSource === 'workbook' ? `${r.equipment.type} workbook` : equipmentLife ? 'set for this equipment' : 'part type default'})`;
                 const next = r.nextPredictedReplacement ? `${fmtDate(r.nextPredictedReplacement)}${d !== null ? (d < 0 ? ` (${Math.abs(d)} d ago)` : ` (in ${d} d)`) : ''}${r.predictionSource === 'manual' ? ' · Set manually' : ''}` : WHY[r.predictionUnavailableReason ?? ''] ?? 'No prediction';
+                const showHistory = canJobs && !!r.hasHistory;
                 const label = spareLineName(r.position.displayName);
                 const major = r.position.majorAssembly?.trim() || null;
                 const marked = pickedPart === r.position.id;
@@ -351,10 +352,10 @@ function SparePanel({ data, term, canJobs, canWrite, today, footer, onSelectPart
                         <dt>Expected life</dt><dd>{life}</dd>
                         <dt title={r.predictionNote}>Next predicted replacement</dt><dd>{next}</dd></dl>}
                       {r.remarks ? <p className="sp-remarks">Remarks: {r.remarks}</p> : null}
-                      {/* U2-C86 (D-590): no History button here; a part's history is in Jobs > Spare parts condition. */}
-                      {canWrite && canJobs ? (
+                      {(canWrite && canJobs) || showHistory ? (
                         <div className="row spare-actions">
-                          <button type="button" className="btn-sm" aria-label={`Update condition for ${r.position.displayName}`} onClick={() => setUpdating(r)}><Icon name="edit" />Update condition</button>
+                          {canWrite && canJobs ? <button type="button" className="btn-sm" aria-label={`Update condition for ${r.position.displayName}`} onClick={() => setUpdating(r)}><Icon name="edit" />Update condition</button> : null}
+                          {showHistory ? <button type="button" className="btn-sm" aria-label={`Replacement history of ${r.position.displayName}`} aria-controls={historyOpen === r.position.id ? 'equipment-history' : undefined} aria-expanded={historyOpen === r.position.id} onClick={event => onHistory(r, event.currentTarget)}><Icon name="history" />History</button> : null}
                         </div>
                       ) : null}
                     </div>

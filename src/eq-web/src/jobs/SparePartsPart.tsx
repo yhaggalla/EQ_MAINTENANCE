@@ -264,7 +264,8 @@ interface SpareHistoryData { history: HistoryRow[] }
 const EDIT_SOURCES = new Set(['registerSchedule', 'registerAmend', 'registerRemarks', 'registerAdd', 'designation']);
 
 /** The history table of one part in Jobs > Spare parts condition. */
-export function SpareHistory({ row, onEmpty }: { row: SparePartRow; onEmpty?: () => void }) {
+// `changes` false (U2-C88, the equipment page): edits are never listed and no Show changes button is offered.
+export function SpareHistory({ row, onEmpty, changes = true }: { row: SparePartRow; onEmpty?: () => void; changes?: boolean }) {
   const work = useWork();
   const history = useQuery({
     queryKey: [...WORK_KEY, 'spare-history', row.equipment.id, row.position.id],
@@ -284,8 +285,8 @@ export function SpareHistory({ row, onEmpty }: { row: SparePartRow; onEmpty?: ()
   const isEdit = (h: HistoryRow) => EDIT_SOURCES.has(h.source);
   const editCount = history.data.history.filter(isEdit).length;
   const rows = editsShown ? history.data.history : history.data.history.filter(h => !isEdit(h));
-  const editsButton = editCount ? <div className="row spare-history-tools"><button type="button" className="btn-sm" aria-pressed={editsShown} title="Edits of the record: next replacement changed, data corrected, remarks edited, part added, part list setup" onClick={() => setEditsShown(!editsShown)}>{editsShown ? 'Hide changes' : `Show changes (${editCount})`}</button></div> : null;
-  if (!rows.length) return <div className="row spare-history spare-history-empty"><p className="small muted">No replacement history recorded. {editCount} {editCount === 1 ? 'change is' : 'changes are'} hidden.</p>{editsButton}</div>;
+  const editsButton = changes && editCount ? <div className="row spare-history-tools"><button type="button" className="btn-sm" aria-pressed={editsShown} title="Edits of the record: next replacement changed, data corrected, remarks edited, part added, part list setup" onClick={() => setEditsShown(!editsShown)}>{editsShown ? 'Hide changes' : `Show changes (${editCount})`}</button></div> : null;
+  if (!rows.length) return <div className="row spare-history spare-history-empty"><p className="small muted">No replacement history recorded.{changes ? ` ${editCount} ${editCount === 1 ? 'change is' : 'changes are'} hidden.` : ''}</p>{editsButton}</div>;
   const workbook = (h: HistoryRow) => h.source === 'rtgWorkbook' || h.source === 'qcWorkbook';
   return (
     <div className="stack spare-history">
