@@ -6,9 +6,9 @@ import { ErrorState, LoadingState } from '../app/states';
 import { WORK_KEY, WorkUnavailable, duration, query, useWork, useWorkSession } from '../jobs/common';
 import { historyLink } from '../jobs/HistoryPart';
 import { JobFormDialog, type Target } from '../jobs/JobDialogs';
-import { SpareHistory, sparePartsLink } from '../jobs/SparePartsPart';
+import { sparePartsLink } from '../jobs/SparePartsPart';
 import { StatusDialog } from '../jobs/StatusPart';
-import type { SparePartRow, TargetLevel } from '../jobs/types';
+import type { TargetLevel } from '../jobs/types';
 import { Icon, Notice, StatusBadge, fmtInstant } from '../ui/u1';
 import { ModelAreaPending, useReducedMotion } from './common';
 import { CurrentPanel, SpareFlags, WorkbookReferenceNote, currentJobSelection, currentJobTarget, type CurrentJob } from './CurrentPanel';
@@ -22,19 +22,6 @@ const QcView = lazy(() => import('../qc/QcView').then(m => ({ default: m.QcView 
 const panelTabs = [['spareParts', 'Spare parts condition'], ['special', 'Special/Projects'], ['technical', 'Technical data']] as const;
 type ComponentPath = { m: TreeMain; s?: TreeSub; p?: TreePosition };
 type Select = (scope: Selection['scope'], targetId: string | null, patch?: Record<string, string | null>) => void;
-
-function EquipmentHistory({ row, onClose, onEmpty }: { row: SparePartRow; onClose: () => void; onEmpty: () => void }) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus(); }, []);
-  return <section className="panel equipment-history" id="equipment-history" aria-labelledby="equipment-history-title"
-    onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); onClose(); } }}>
-    <div className="equipment-history-head">
-      <h2 id="equipment-history-title" ref={heading} tabIndex={-1}>History of {row.position.displayName} ({row.equipment.code})</h2>
-      <button type="button" className="btn-sm" aria-label="Close history" onClick={onClose}><Icon name="x" />Close</button>
-    </div>
-    <SpareHistory row={row} onEmpty={onEmpty} />
-  </section>;
-}
 
 /** A saved code or semantic key resolves only within this equipment's register. */
 export function selectionFromUrl(params: URLSearchParams, hierarchy?: Hierarchy): Selection {
@@ -120,8 +107,6 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const detailsToggle = useRef<HTMLButtonElement>(null);
   const detailsClose = useRef<HTMLButtonElement>(null);
-  const historyOpener = useRef<HTMLButtonElement | null>(null);
-  const returnFromHistory = useRef(false);
   function closeDetails() {
     setDetailsOpen(false);
     detailsToggle.current?.focus();
@@ -130,9 +115,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   // and returns focus to Details, unless a dialog is open or a control inside handled Escape itself (the panel search clears first).
   useEffect(() => {
     if (!detailsOpen) return;
-    const target = returnFromHistory.current && historyOpener.current?.isConnected ? historyOpener.current : detailsClose.current;
-    returnFromHistory.current = false;
-    target?.focus();
+    detailsClose.current?.focus();
     const key = (ev: KeyboardEvent) => {
       if (ev.key !== 'Escape' || ev.defaultPrevented || document.querySelector('dialog[open]')) return;
       ev.preventDefault(); setDetailsOpen(false); detailsToggle.current?.focus();
@@ -143,7 +126,6 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   // U1 prototype (views-equipment.js panelSearch): one remembered search per selection and tab, so switching tab shows that tab's own term.
   const [terms, setTerms] = useState<Record<string, string>>({});
   const [dialog, setDialog] = useState<'status' | 'job' | 'jobHere' | null>(null);
-  const [spareHistory, setSpareHistory] = useState<{ positionId: string; selectionKey: string } | null>(null);
   const reducedMotion = useReducedMotion();
   const motionOff = reducedMotion || params.get('motion') === 'off';
   const [panel, panelLabel] = panelTabs.find(([value]) => value === params.get('panel')) ?? panelTabs[0];
@@ -227,10 +209,9 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   // of the selected part (or job sub/main); a click inside Technical itself still keeps its list (D-415). Other tab changes keep the list.
   const showTab = (value: typeof panel) => setView(value === 'technical' && panel !== 'technical' && params.has('card') ? { panel: value, card: null } : { panel: value });
   // U2-C11 (D-410): the viewer's Reset returns the whole page to the whole equipment: no selection, area, isolation or focus, Key parts
-  // labels (in the viewer), initial tree folds and filter, spare history closed. The active tab, Overall/Technical and Flat/3D are kept.
+  // labels (in the viewer), initial tree folds and filter. The active tab, Overall/Technical and Flat/3D are kept.
   function resetView() {
     setSearch('');
-    setSpareHistory(null);
     setTreeReset((previous) => previous + 1);
     select('equipment', null, { area: null, panel: params.get('panel'), mode: viewMode === 'technical' ? 'technical' : null });
   }
@@ -268,25 +249,6 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   const headerJobPrefill: Target | null = path && selectedScope !== 'equipment' && (selectedScope !== 'part' || path.p) ? { level: selectedScope, main: path.m.instanceId, sub: selectedScope !== 'main' ? path.s?.instanceId ?? '' : '', part: selectedScope === 'part' ? path.p?.id ?? '' : '' } : null;
   const searchLabel = panel === 'spareParts' ? 'Search spare parts' : panel === 'technical' ? 'Search technical data' : 'Search special jobs and projects';
   const spareRows = panel === 'spareParts' && valid && data.tab === 'spare-parts' ? data.rows : undefined;
-  const selectionKey = `${equipmentId}|${selection.scope}|${selection.targetId ?? ''}`;
-  const historyTarget = spareHistory?.selectionKey === selectionKey ? spareHistory.positionId : selection.scope === 'part' ? selection.targetId : null;
-  const historyRow = spareHistory && canJobs ? spareRows?.find(row => row.position.id === historyTarget && row.hasHistory) : undefined;
-  if (spareHistory && (!canJobs || panel !== 'spareParts' || !historyTarget || (valid && !historyRow))) {
-    setSpareHistory(null);
-  } else if (spareHistory && historyTarget && spareHistory.selectionKey !== selectionKey) {
-    setSpareHistory({ positionId: historyTarget, selectionKey });
-  }
-  const historyFor = (row: SparePartRow) => row.hasHistory ? { positionId: row.position.id, selectionKey } : null;
-  const closeHistory = () => {
-    setSpareHistory(null);
-    const target = document.querySelector<HTMLButtonElement>('#equipment-details button[aria-controls="equipment-history"]') ?? historyOpener.current;
-    if (!detailsOpen && target?.isConnected && detailsToggle.current?.getClientRects().length) {
-      historyOpener.current = target;
-      returnFromHistory.current = true;
-      setDetailsOpen(true);
-    } else if (target?.isConnected) target.focus();
-    else document.getElementById('tab-spareParts')?.focus();
-  };
   const jobTarget = (j: CurrentJob) => currentJobTarget(j, e.code, tree.data);
   const jobSelection = (j: CurrentJob) => currentJobSelection(j, tree.data);
   // focus=part (client-only, D-409/D-412): the selected item is revealed as an opened spare is (Technical for internals, an unrelated
@@ -380,9 +342,8 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
           </aside>
         </div>
         <div className={`stack equipment-record-view${hasViewer ? ' has-viewer' : ''}`} data-equipment-id={e.id} data-scope={selection.scope} data-target-id={selection.targetId ?? ''} data-scene-version={e.scene.versionId ?? ''}>
-          <div className={`equipment-model-slot${historyRow ? ' with-history' : ''}`}>
+          <div className="equipment-model-slot">
             {viewer}
-            {historyRow ? <EquipmentHistory key={historyRow.position.id} row={historyRow} onClose={closeHistory} onEmpty={() => setSpareHistory(null)} /> : null}
           </div>
         </div>
         <div className={`scrim${detailsOpen || treeOpen ? ' on' : ''}`} aria-hidden="true" onClick={() => { if (detailsOpen) closeDetails(); else closeMechanisms(); }} />
@@ -412,13 +373,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
                 onAddJob={writer && canJobs && jobScope !== 'equipment' ? () => setDialog('jobHere') : null}
                 onSelectPart={cardSelects ? (id) => selectFromCard({ scope: 'part', targetId: id }) : undefined}
                 onSelectJob={cardSelects ? selectFromCard : undefined} jobSelection={jobSelection} picked={holding ? selection : null}
-                onHistory={(row, button) => {
-                  historyOpener.current = button;
-                  const next = historyRow?.position.id === row.position.id ? null : historyFor(row);
-                  setSpareHistory(next);
-                  if (next && detailsOpen && detailsToggle.current?.getClientRects().length) setDetailsOpen(false);
-                }}
-                onOpenSpare={(row) => setSpareHistory(previous => previous ? historyFor(row) : null)} historyOpen={historyRow?.position.id ?? null} jobTarget={jobTarget} />
+                jobTarget={jobTarget} />
               : <LoadingState label="Loading current selection" />}
           </div>
           <p className="current-state-note small muted">Current record updated {fmtInstant(e.lastActivityUtc)} (Asia/Colombo). Work history is available in Jobs.</p></>}

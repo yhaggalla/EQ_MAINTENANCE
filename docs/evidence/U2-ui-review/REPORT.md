@@ -265,3 +265,13 @@ Fix (web source only): when the selection is over the limit and no equipment is 
 Limits: a folded header has no counts before it is opened, and with a Flag filter an equipment with no matching part is still listed (both need per-equipment totals from the server, Lane B).
 
 Checks: typecheck and lint clean; 405 web tests pass (one new for the over-limit list; the older cap test updated). The browser check was not done: the local Portal refused the sign-in from the review browser (POST /auth/session/login 403), so this change is covered by tests only. The preview bundle is rebuilt.
+
+## Follow-up: edits hidden in the part history (7 December 2026, U2-C86, D-590, Lane A)
+
+User instruction, with three answers given before the work:
+
+- Jobs > Spare parts condition, history of a part: edits of the record are hidden by default (Next replacement changed, Data corrected, Remarks edited, Part added, Part list setup). Replacements, the original record, QC / RTG list rows and completed jobs stay visible.
+- A button at the right above the history table shows them: `Show changes (n)`, then `Hide changes`. Everyone who can open the page may press it. If a part has only edits, the panel says how many are hidden.
+- Equipment (3D) page, right card: the History button and its panel are removed. History is read in Jobs > Spare parts condition.
+
+Checks: typecheck, lint and 404 web tests pass (tests updated in `jobs.test.tsx` and `cardSelection.test.tsx`). Browser check not done: the local Portal asked for sign-in.

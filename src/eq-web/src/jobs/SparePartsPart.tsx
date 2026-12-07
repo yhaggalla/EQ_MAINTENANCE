@@ -261,7 +261,9 @@ type HistorySnapshot = Pick<SparePartRow, 'condition' | 'replacedPartial' | 'ite
 interface HistoryRow { id: string; revision: number; source: string; after: Partial<HistorySnapshot> | null; reason: string | null; job: { id: string; number: string } | null; actor: { displayName: string } | null; occurredUtc: string }
 interface SpareHistoryData { history: HistoryRow[] }
 
-/** One revision table shared by EQ Jobs and the equipment history drawer. */
+const EDIT_SOURCES = new Set(['registerSchedule', 'registerAmend', 'registerRemarks', 'registerAdd', 'designation']);
+
+/** The history table of one part in Jobs > Spare parts condition. */
 export function SpareHistory({ row, onEmpty }: { row: SparePartRow; onEmpty?: () => void }) {
   const work = useWork();
   const history = useQuery({
@@ -270,21 +272,24 @@ export function SpareHistory({ row, onEmpty }: { row: SparePartRow; onEmpty?: ()
     enabled: !!work,
   });
   const rights = useWorkRights();
-  const [setupShown, setSetupShown] = useState(false);
+  const [editsShown, setEditsShown] = useState(false);
   const empty = history.data?.history.length === 0;
   useEffect(() => { if (empty) onEmpty?.(); }, [empty, onEmpty]);
   if (history.isPending) return <LoadingState label="Loading history" />;
   if (history.isError) return <ErrorState error={history.error} onRetry={() => void history.refetch()} />;
   if (!history.data.history.length) return <p className="small muted">No register changes recorded.</p>;
-  // UI-03 (D-585): rows written when the part list was set up carry no condition ("Not recorded"); they fold away while a real
-  // entry exists. Rows keep the server order (newest first by date), so the revision number is not shown as a column.
-  const isSetup = (h: HistoryRow) => h.source === 'designation' && !h.after?.condition;
-  const setupCount = history.data.history.filter(isSetup).length;
-  const foldable = setupCount > 0 && setupCount < history.data.history.length;
-  const rows = foldable && !setupShown ? history.data.history.filter(h => !isSetup(h)) : history.data.history;
+  // U2-C86 (D-590, replaces the UI-03 setup fold): the list shows the part's real history (original, replacements, list rows,
+  // completed jobs). Edits of the record (next replacement changed, data corrected, remarks edited, part added, part list setup)
+  // are hidden until "Show changes" is pressed; any role may press it. Rows keep the server order (newest first by date).
+  const isEdit = (h: HistoryRow) => EDIT_SOURCES.has(h.source);
+  const editCount = history.data.history.filter(isEdit).length;
+  const rows = editsShown ? history.data.history : history.data.history.filter(h => !isEdit(h));
+  const editsButton = editCount ? <div className="row spare-history-tools"><button type="button" className="btn-sm" aria-pressed={editsShown} title="Edits of the record: next replacement changed, data corrected, remarks edited, part added, part list setup" onClick={() => setEditsShown(!editsShown)}>{editsShown ? 'Hide changes' : `Show changes (${editCount})`}</button></div> : null;
+  if (!rows.length) return <div className="stack spare-history">{editsButton}<p className="small muted">No replacement history recorded. {editCount} {editCount === 1 ? 'change is' : 'changes are'} hidden.</p></div>;
   const workbook = (h: HistoryRow) => h.source === 'rtgWorkbook' || h.source === 'qcWorkbook';
   return (
     <div className="stack spare-history">
+      {editsButton}
       <div className="table-wrap spare-history-table" role="region" aria-label="Part register changes" tabIndex={0}>
         <table data-testid="spare-history">
           <thead><tr>{['When (Colombo)', 'Who', 'Source', 'Condition', 'Item', 'Brand', 'Model / part no.', 'Serial', row.equipment.type === 'RTG' ? 'Fitted date' : 'Replaced date', row.equipment.type === 'RTG' ? 'Reference / job' : 'Reason / job'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
@@ -300,7 +305,6 @@ export function SpareHistory({ row, onEmpty }: { row: SparePartRow; onEmpty?: ()
           })}</tbody>
         </table>
       </div>
-      {foldable ? <p className="small spare-history-setup"><button type="button" className="btn-sm" aria-expanded={setupShown} onClick={() => setSetupShown(!setupShown)}>{setupShown ? 'Hide part list setup entries' : `Show ${setupCount} part list setup ${setupCount === 1 ? 'entry' : 'entries'}`}</button></p> : null}
     </div>
   );
 }

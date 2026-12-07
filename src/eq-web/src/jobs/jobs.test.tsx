@@ -301,7 +301,11 @@ describe('EQ Jobs: Spare parts condition', () => {
     fireEvent.click(within(partRow).getByRole('button', { name: 'History' }));
     const historyLabel = 'History of Hoist motor A (QC01)';
     const history = within(partRow.nextElementSibling as HTMLElement).getByRole('region', { name: historyLabel });
+    // U2-C86 (D-590): edits of the record ("Part added" here) are hidden until Show changes is pressed.
+    expect(await within(history).findByText('No replacement history recorded. 1 change is hidden.')).toBeTruthy();
+    fireEvent.click(within(history).getByRole('button', { name: 'Show changes (1)' }));
     expect(await within(history).findByText('Fitted hoist motor')).toBeTruthy();
+    expect(within(history).getByRole('button', { name: 'Hide changes' }).getAttribute('aria-pressed')).toBe('true');
     expect(within(history).queryByText(historyLabel)).toBeNull();
   });
 });
