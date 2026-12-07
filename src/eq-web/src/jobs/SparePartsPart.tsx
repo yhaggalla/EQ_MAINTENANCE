@@ -285,7 +285,7 @@ export function SpareHistory({ row, onEmpty }: { row: SparePartRow; onEmpty?: ()
   const editCount = history.data.history.filter(isEdit).length;
   const rows = editsShown ? history.data.history : history.data.history.filter(h => !isEdit(h));
   const editsButton = editCount ? <div className="row spare-history-tools"><button type="button" className="btn-sm" aria-pressed={editsShown} title="Edits of the record: next replacement changed, data corrected, remarks edited, part added, part list setup" onClick={() => setEditsShown(!editsShown)}>{editsShown ? 'Hide changes' : `Show changes (${editCount})`}</button></div> : null;
-  if (!rows.length) return <div className="stack spare-history">{editsButton}<p className="small muted">No replacement history recorded. {editCount} {editCount === 1 ? 'change is' : 'changes are'} hidden.</p></div>;
+  if (!rows.length) return <div className="row spare-history spare-history-empty"><p className="small muted">No replacement history recorded. {editCount} {editCount === 1 ? 'change is' : 'changes are'} hidden.</p>{editsButton}</div>;
   const workbook = (h: HistoryRow) => h.source === 'rtgWorkbook' || h.source === 'qcWorkbook';
   return (
     <div className="stack spare-history">
