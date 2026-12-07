@@ -22,25 +22,26 @@ public sealed class PlaceholderDueDateListTests
     private static readonly DateOnly From = new(2027, 4, 1), To = new(2027, 6, 30);
     private static readonly DateOnly Epoch = new(1899, 12, 30);
 
-    private sealed record Spec(string Kind, string Sheet, string Old, string New, string Resource, int Parts, int Cranes, int Remark, int Due, int Life,
+    private sealed record Spec(string Kind, string Sheet, string Old, string New, string Embedded, string Resource, int Parts, int Cranes, int Remark, int Due, int Life,
         int Derived, int? Fitted, int Untouched, int Filled);
 
-    private static readonly Spec Qc = new("QC", "All QCs", "assets/reference/qc-selected-part-list-history-20261203.xlsx", "assets/reference/qc-selected-part-list-history-20261206.xlsx",
+    private static readonly Spec Qc = new("QC", "All QCs", "assets/reference/qc-selected-part-list-history-20261203.xlsx", "assets/reference/qc-selected-part-list-history-20261206.xlsx", "assets/reference/qc-selected-part-list-history-20261207.xlsx",
         "Cict.EqMaintenance.QcPartRegister.xlsx", 341, 14, 9, 10, 11, 14, null, 2715, 2059);
-    private static readonly Spec Rtg = new("RTG", "All RTGs", "assets/reference/rtg-selected-part-list-final-20261203.xlsx", "assets/reference/rtg-selected-part-list-final-20261206.xlsx",
+    private static readonly Spec Rtg = new("RTG", "All RTGs", "assets/reference/rtg-selected-part-list-final-20261203.xlsx", "assets/reference/rtg-selected-part-list-final-20261206.xlsx", "assets/reference/rtg-selected-part-list-final-20261206.xlsx",
         "Cict.EqMaintenance.RtgPartRegister.xlsx", 164, 46, 10, 11, 12, -1, 15, 5288, 2256);
 
     public static TheoryData<string> Kinds => new() { "QC", "RTG" };
 
     [Theory, MemberData(nameof(Kinds))]
-    public void The_app_embeds_the_06_12_list(string kind)
+    public void The_app_embeds_the_current_list(string kind)
     {
         var spec = kind == "QC" ? Qc : Rtg;
         var infrastructure = typeof(PartWorkbookImporter).Assembly;
         using var stream = infrastructure.GetManifestResourceStream(spec.Resource)!;
         using var bytes = new MemoryStream();
         stream.CopyTo(bytes);
-        Assert.Equal(Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(P06Database.Ref(spec.New)))), Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
+        // QC: the 07_12 list (Repair-U2ah, Long rail life 180 months); RTG: the 06_12 list. The 06_12 QC list stays as the baseline of the data test below.
+        Assert.Equal(Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(P06Database.Ref(spec.Embedded)))), Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
         Assert.NotEqual(Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(P06Database.Ref(spec.Old)))), Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
     }
 

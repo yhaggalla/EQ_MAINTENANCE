@@ -1,5 +1,17 @@
 # Handover
 
+## Repair-U2ah (Long rail life 180 months on every QC; U2-C85) · 7 December 2026
+
+**Runtime:** client "Claude Code subagent eq-build-sonnet-high", model claude-sonnet-5-5, effort high "(per agent definition)".
+
+**Outcome:** Complete locally (Lane B), committed on main, not pushed. Run prompt [docs/runs/Repair-U2ah-long-rail-life-20261207.md](runs/Repair-U2ah-long-rail-life-20261207.md); decisions D-588, D-589; evidence `docs/evidence/Repair-U2ah/` (checks.txt, probe.json; REPORT.md is the run's final message, to be saved by the orchestrator because the harness refuses report files from a subagent). U2 NOT APPROVED.
+
+**What changed:** the QC list the app embeds is now `assets/reference/qc-selected-part-list-history-20261207.xlsx` (SHA-256 `bd1452a1d15457320022420e6ab88eb6196f4a1857c6529d2ad1f8c97daeade4`), a copy of `outputs/QC Selected Part List - All QCs 07_12_2026 - long rail 180.xlsx`. Only the 28 Long rail left / right rows (QC01-QC14) differ from 06_12: life 180, next replacement fitted date + 180 months (2028-02-01 QC01-12, 2034-02-01 QC13-14). The RTG list is unchanged (06_12). Rebuild with `python -I tools/repair-u2ah/make_07_12_qc_list.py`, check with `python -I tools/repair-u2ah/verify_07_12_qc_list.py`.
+
+**For the user's preview:** restart the host with the new build (no migration), then as Admin: Component hierarchy > Preview QC workbook > Confirm (28 rows refreshed). For the management demo: `tools/demo/refresh.ps1`, commit in the demo worktree, push `demo`, Run workflow.
+
+**Open:** `tools/p11/qc-register-reconcile.mjs` and `tools/repair-u2z/workbook-coverage.mjs` were repointed to the 07_12 list but not run (their LocalDB instance guards reject a task-owned instance). The Excel file was read back with openpyxl and the app's OpenXML reader only, not opened in Excel. `outputs/` files stay untracked like the earlier lists; the committed copy is the one in `assets/reference/`.
+
 ## Management demo (Demo-U2; U2-C81) · 6 December 2026
 
 **Runtime:** client "Claude Code subagent eq-build-opus-high", model claude-opus-5-5, effort high "(per agent definition)".

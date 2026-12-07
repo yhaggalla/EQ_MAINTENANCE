@@ -87,7 +87,7 @@ WHERE h.Source IN ('qcWorkbook', 'rtgWorkbook') AND p.ComponentWorkbookRow IS NO
 `;
 const clean = (value) => (value == null ? '' : String(value).trim().replace(/\s+/g, ' '));
 // Repair-U2y step 2 (U2-C58, D-504): the 03_12 lists embedded in the build.
-const source = JSON.parse(execFileSync('python', ['-I', '-c', reader, path.join(root, 'assets/reference/qc-selected-part-list-history-20261206.xlsx'),
+const source = JSON.parse(execFileSync('python', ['-I', '-c', reader, path.join(root, 'assets/reference/qc-selected-part-list-history-20261207.xlsx'),
   path.join(root, 'assets/reference/rtg-selected-part-list-final-20261206.xlsx')], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
 assert.equal(source.QC.length, 14 * 341);
 assert.equal(source.RTG.length, 46 * 164);

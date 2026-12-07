@@ -22,9 +22,9 @@ internal sealed record PartWorkbook(string FileName, string Sha256, IReadOnlyLis
     private static readonly string[] Hierarchy = ["Mechanism", "Major Assembly", "Sub Assembly", "Major Component"];
     private static readonly string[] Current = ["Qty", "Type / Spec", "Last Replacement", "Current Component Brand"];
     private static readonly string[] Forecast = ["Remark", "Next Due Replacement", "Average Lifetime (months)"];
-    // Repair-U2y step 2 (U2-C58, D-504): the 3 December 2026 lists (commissioning Originals, D-487..D-495 as amended); Repair-U2af (U2-C76, D-568..D-571): the 6 December 2026 versions with placeholder due dates.
+    // Repair-U2y step 2 (U2-C58, D-504): the 3 December 2026 lists (commissioning Originals, D-487..D-495 as amended); Repair-U2af (U2-C76, D-568..D-571): the 6 December 2026 versions with placeholder due dates; Repair-U2ah: the QC list is the 7 December 2026 version (Long rail life 180 months).
     private static readonly Lazy<PartWorkbook> Qc = new(() => Read("QC", "All QCs", "QcPartRegister",
-        "QC Selected Part List - All QCs 06_12_2026 - placeholder due dates.xlsx", 14, 341));
+        "QC Selected Part List - All QCs 07_12_2026 - long rail 180.xlsx", 14, 341));
     private static readonly Lazy<PartWorkbook> Rtg = new(() => Read("RTG", "All RTGs", "RtgPartRegister",
         "RTG Selected Part List - All RTGs 06_12_2026 - placeholder due dates.xlsx", 46, 164));
 

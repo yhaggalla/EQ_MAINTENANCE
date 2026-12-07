@@ -52,7 +52,7 @@ WHERE p.ComponentWorkbookRow IS NOT NULL AND e.NormalizedCode LIKE 'QC%' AND i.S
 const clean = value => value == null ? null : String(value).trim() || null;
 const name = value => clean(value)?.replace(/\s+/g, ' ');
 // Repair-U2y step 2 (U2-C58, D-504): the 3 December 2026 list (commissioning Original events, D-487 as amended).
-const sourcePath = path.join(root, 'assets', 'reference', 'qc-selected-part-list-history-20261206.xlsx');
+const sourcePath = path.join(root, 'assets', 'reference', 'qc-selected-part-list-history-20261207.xlsx');
 
 function predictedDate(replacedOn, months) {
   if (months == null) return null;

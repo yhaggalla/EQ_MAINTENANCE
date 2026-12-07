@@ -1,0 +1,946 @@
+{
+  "before": {
+    "positions": [
+      {
+        "crane": "QC01",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC01",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC02",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC02",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC03",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC03",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC04",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC04",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC05",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC05",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC06",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC06",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC07",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC07",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC08",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC08",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC09",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC09",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC10",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC10",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC11",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC11",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC12",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC12",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2027-02-01",
+        "source": "workbook",
+        "flag": "dueSoon",
+        "remarks": "Due floor (user 3 Dec 2026)"
+      },
+      {
+        "crane": "QC13",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2019-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2032-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": null
+      },
+      {
+        "crane": "QC13",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2019-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2032-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": null
+      },
+      {
+        "crane": "QC14",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2019-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2032-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": null
+      },
+      {
+        "crane": "QC14",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2019-02-01",
+        "lifeMonths": 156,
+        "lifeSource": "workbook",
+        "next": "2032-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": null
+      }
+    ],
+    "counts": {
+      "QC01": {
+        "rows": 341,
+        "overdue": 7,
+        "dueSoon": 92,
+        "ok": 242,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC02": {
+        "rows": 341,
+        "overdue": 9,
+        "dueSoon": 91,
+        "ok": 241,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC03": {
+        "rows": 341,
+        "overdue": 11,
+        "dueSoon": 84,
+        "ok": 246,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC04": {
+        "rows": 341,
+        "overdue": 8,
+        "dueSoon": 87,
+        "ok": 246,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC05": {
+        "rows": 341,
+        "overdue": 5,
+        "dueSoon": 85,
+        "ok": 251,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC06": {
+        "rows": 341,
+        "overdue": 5,
+        "dueSoon": 92,
+        "ok": 244,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC07": {
+        "rows": 341,
+        "overdue": 10,
+        "dueSoon": 83,
+        "ok": 247,
+        "noDueDate": 0,
+        "notRecorded": 1
+      },
+      "QC08": {
+        "rows": 341,
+        "overdue": 9,
+        "dueSoon": 81,
+        "ok": 251,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC09": {
+        "rows": 341,
+        "overdue": 5,
+        "dueSoon": 94,
+        "ok": 242,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC10": {
+        "rows": 341,
+        "overdue": 9,
+        "dueSoon": 93,
+        "ok": 239,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC11": {
+        "rows": 341,
+        "overdue": 12,
+        "dueSoon": 82,
+        "ok": 247,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC12": {
+        "rows": 341,
+        "overdue": 5,
+        "dueSoon": 95,
+        "ok": 241,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC13": {
+        "rows": 341,
+        "overdue": 7,
+        "dueSoon": 23,
+        "ok": 309,
+        "noDueDate": 0,
+        "notRecorded": 2
+      },
+      "QC14": {
+        "rows": 341,
+        "overdue": 7,
+        "dueSoon": 24,
+        "ok": 308,
+        "noDueDate": 0,
+        "notRecorded": 2
+      }
+    }
+  },
+  "newHost": "Cict.EqMaintenance.Api.dll",
+  "refresh": {
+    "qc": {
+      "sha256": "bd1452a1d15457320022420e6ab88eb6196f4a1857c6529d2ad1f8c97daeade4",
+      "fileName": null,
+      "preview": {
+        "outcome": "preview",
+        "newHistoryEvents": 0,
+        "refreshed": 28,
+        "held": 0,
+        "created": 0
+      },
+      "confirm": {
+        "outcome": "imported",
+        "newHistoryEvents": 0,
+        "refreshed": 28,
+        "held": 0,
+        "created": 0
+      },
+      "previewAfter": {
+        "outcome": "preview",
+        "newHistoryEvents": 0,
+        "refreshed": 0,
+        "held": 0,
+        "created": 0
+      },
+      "repeatConfirm": {
+        "outcome": "unchanged",
+        "newHistoryEvents": 0,
+        "refreshed": 0,
+        "held": 0,
+        "created": 0
+      }
+    }
+  },
+  "after": {
+    "positions": [
+      {
+        "crane": "QC01",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC01",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC02",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC02",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC03",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC03",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC04",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC04",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC05",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC05",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC06",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC06",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC07",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC07",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC08",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC08",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC09",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC09",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC10",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC10",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC11",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC11",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC12",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC12",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2013-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2028-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC13",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2019-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2034-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC13",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2019-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2034-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC14",
+        "part": "Long rail - left side",
+        "condition": "original",
+        "fittedOn": "2019-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2034-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      },
+      {
+        "crane": "QC14",
+        "part": "Long rail - right side",
+        "condition": "original",
+        "fittedOn": "2019-02-01",
+        "lifeMonths": 180,
+        "lifeSource": "workbook",
+        "next": "2034-02-01",
+        "source": "workbook",
+        "flag": null,
+        "remarks": "Life 180 months (user 7 Dec 2026)"
+      }
+    ],
+    "counts": {
+      "QC01": {
+        "rows": 341,
+        "overdue": 7,
+        "dueSoon": 90,
+        "ok": 244,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC02": {
+        "rows": 341,
+        "overdue": 9,
+        "dueSoon": 89,
+        "ok": 243,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC03": {
+        "rows": 341,
+        "overdue": 11,
+        "dueSoon": 82,
+        "ok": 248,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC04": {
+        "rows": 341,
+        "overdue": 8,
+        "dueSoon": 85,
+        "ok": 248,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC05": {
+        "rows": 341,
+        "overdue": 5,
+        "dueSoon": 83,
+        "ok": 253,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC06": {
+        "rows": 341,
+        "overdue": 5,
+        "dueSoon": 90,
+        "ok": 246,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC07": {
+        "rows": 341,
+        "overdue": 10,
+        "dueSoon": 81,
+        "ok": 249,
+        "noDueDate": 0,
+        "notRecorded": 1
+      },
+      "QC08": {
+        "rows": 341,
+        "overdue": 9,
+        "dueSoon": 79,
+        "ok": 253,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC09": {
+        "rows": 341,
+        "overdue": 5,
+        "dueSoon": 92,
+        "ok": 244,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC10": {
+        "rows": 341,
+        "overdue": 9,
+        "dueSoon": 91,
+        "ok": 241,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC11": {
+        "rows": 341,
+        "overdue": 12,
+        "dueSoon": 80,
+        "ok": 249,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC12": {
+        "rows": 341,
+        "overdue": 5,
+        "dueSoon": 93,
+        "ok": 243,
+        "noDueDate": 0,
+        "notRecorded": 0
+      },
+      "QC13": {
+        "rows": 341,
+        "overdue": 7,
+        "dueSoon": 23,
+        "ok": 309,
+        "noDueDate": 0,
+        "notRecorded": 2
+      },
+      "QC14": {
+        "rows": 341,
+        "overdue": 7,
+        "dueSoon": 24,
+        "ok": 308,
+        "noDueDate": 0,
+        "notRecorded": 2
+      }
+    }
+  },
+  "ok": true
+}

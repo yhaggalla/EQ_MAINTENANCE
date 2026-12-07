@@ -1,0 +1,29 @@
+Repair-U2ah checks (7 December 2026, Claude subagent eq-build-sonnet-high, task LocalDB EqU2ah1 / EqU2ah2, isolated outputs tmp/u2ah/)
+
+== python -I tools/repair-u2ah/verify_07_12_qc_list.py
+56 Long rail rows changed (All QCs + per-QC sheets), 238 change lines, sha256 bd1452a1d15457320022420e6ab88eb6196f4a1857c6529d2ad1f8c97daeade4
+PASS 0
+exit=0
+
+== make_07_12_qc_list.py, run twice more: identical SHA-256
+sha256 bd1452a1d15457320022420e6ab88eb6196f4a1857c6529d2ad1f8c97daeade4
+sha256 bd1452a1d15457320022420e6ab88eb6196f4a1857c6529d2ad1f8c97daeade4
+
+== 06_12 / 03_12 baselines unchanged
+8b4125fb26a2f0feef558b2d05aaaac8e48490038221373a3cde42e1fcc65bd8 *assets/reference/qc-selected-part-list-history-20261206.xlsx
+c6c94b73eb14754b2f1fede83cec95427a8dbd5756bf9296c26c5750a2729815 *assets/reference/qc-selected-part-list-history-20261203.xlsx
+?? assets/reference/qc-selected-part-list-history-20261207.xlsx
+
+== dotnet test, filter RepairU2ah|RepairU2af (EQ_REQUIRE_SQL=1, EqU2ah1): total 6, failed 0, succeeded 6, skipped 0
+
+== dotnet test Cict.EqMaintenance.sln, EQ_REQUIRE_SQL=1, EqU2ah1
+  total: 490
+  failed: 0
+  succeeded: 489
+  skipped: 1
+  duration: 13m 57s 996ms
+
+== probe (docs/evidence/Repair-U2ah/probe.json): base build 06_12 -> new build 07_12 on EqU2ah2
+{"sha256": "bd1452a1d15457320022420e6ab88eb6196f4a1857c6529d2ad1f8c97daeade4", "fileName": null, "preview": {"outcome": "preview", "newHistoryEvents": 0, "refreshed": 28, "held": 0, "created": 0}, "confirm": {"outcome": "imported", "newHistoryEvents": 0, "refreshed": 28, "held": 0, "created": 0}, "previewAfter": {"outcome": "preview", "newHistoryEvents": 0, "refreshed": 0, "held": 0, "created": 0}, "repeatConfirm": {"outcome": "unchanged", "newHistoryEvents": 0, "refreshed": 0, "held": 0, "created": 0}}
+QC01 before {'rows': 341, 'overdue': 7, 'dueSoon': 92, 'ok': 242, 'noDueDate': 0, 'notRecorded': 0} after {'rows': 341, 'overdue': 7, 'dueSoon': 90, 'ok': 244, 'noDueDate': 0, 'notRecorded': 0}
+QC13 before {'rows': 341, 'overdue': 7, 'dueSoon': 23, 'ok': 309, 'noDueDate': 0, 'notRecorded': 2} after {'rows': 341, 'overdue': 7, 'dueSoon': 23, 'ok': 309, 'noDueDate': 0, 'notRecorded': 2}
