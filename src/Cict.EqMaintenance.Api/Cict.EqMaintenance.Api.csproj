@@ -6,6 +6,8 @@
   <ItemGroup>
     <PackageReference Include="CictEng.Auth" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <!-- Direct pin of a vulnerable transitive (D-593); flows to the projects that reference the Api. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Cict.EqMaintenance.Application\Cict.EqMaintenance.Application.csproj" />
