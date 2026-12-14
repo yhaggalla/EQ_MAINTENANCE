@@ -1,3 +1,5 @@
+**14 December 2026 U2-C90 COMPLETE locally (Lane A, inline).** D-595: the demo's data requests carry the recording time (`?v=`), so a browser cache can no longer mix old and new demo data after a refresh; demo site rebuilt.
+
 **14 December 2026 NuGet security pin COMPLETE locally (Lane B, inline).** D-593: `Microsoft.Bcl.Cryptography` pinned to 10.0.16 (GHSA-jhxf-6qff-p2jg / CVE-2026-128145, NU1903 broke the build through `Microsoft.IdentityModel.Tokens` 8.19.2); security exception to the D-13 14-day rule; System.Text.Json / System.Formats.Cbor are not package dependencies. Solution builds with no NU190x errors; full .NET 490: 488 passed, 1 opt-in skip, 1 unnamed failure in the API integration project under load; that project re-run alone passed 362/362. No independent review run. U2 NOT APPROVED.
 
 **14 December 2026 U2-C89 COMPLETE locally (Lane B, inline).** D-594: the management demo is recorded from a COPY_ONLY copy of the preview database (`tools/demo/refresh.ps1 -FromDatabase EqMaintenanceDisposable_Local`), so it shows the same data as the preview; demo branch refreshed (data as of 14 December 2026).

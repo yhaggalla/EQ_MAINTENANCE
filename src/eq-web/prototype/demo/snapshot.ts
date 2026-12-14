@@ -82,6 +82,10 @@ export class Snapshot {
   private readonly bundles = new Map<string, Promise<SnapshotBundle | null>>();
   constructor(readonly baseUrl: string, readonly manifest: DemoManifest) {}
 
+  /** U2-C90 (D-595): file names stay the same across refreshes and GitHub Pages lets browsers keep them for 10 minutes, so every
+   * request carries the recording time; a refresh can then never mix old and new bundles. */
+  private url(file: string): string { return `${this.baseUrl}${file}?v=${encodeURIComponent(this.manifest.recordedUtc ?? '')}`; }
+
   static async load(baseUrl: string): Promise<Snapshot | null> {
     try {
       const r = await fetch(`${baseUrl}manifest.json`, { cache: 'no-cache' });
@@ -100,7 +104,7 @@ export class Snapshot {
     let p = this.bundles.get(name);
     if (!p) {
       p = this.has(name)
-        ? fetch(`${this.baseUrl}${name}.json.gz`).then(async (r) => (r.ok ? SnapshotBundle.fromJson(await readJsonMaybeGzip(r)) : null))
+        ? fetch(this.url(`${name}.json.gz`)).then(async (r) => (r.ok ? SnapshotBundle.fromJson(await readJsonMaybeGzip(r)) : null))
         : Promise.resolve(null);
       p.catch(() => this.bundles.delete(name));
       this.bundles.set(name, p);
@@ -109,7 +113,7 @@ export class Snapshot {
   }
 
   async bytes(file: string, signal?: AbortSignal): Promise<ArrayBuffer | null> {
-    const r = await fetch(`${this.baseUrl}${file}`, { signal: signal ?? null });
+    const r = await fetch(this.url(file), { signal: signal ?? null });
     return r.ok ? r.arrayBuffer() : null;
   }
 }
