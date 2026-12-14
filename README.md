@@ -26,6 +26,8 @@ prototype (p02-ui) under `/u1/`.
 ## Refresh (on `main`)
 
 1. On `main`, from the repository root: `.\tools\demo\refresh.ps1 -DemoWorktree tmp\demo-worktree`
+   To show the same data as the preview, add `-FromDatabase EqMaintenanceDisposable_Local` (D-594: records a copy-only backup of the
+   preview database instead of seeded data; used since 14 December 2026).
    (creates a task-owned LocalDB instance, records, checks the browser filters against the server, builds the site, copies it here and
    deletes the LocalDB instance). Without `-DemoWorktree` the site is left in `tmp\demo-u2\site`.
    The refresh stops if the privacy scan of the built site finds a problem. The automatic check knows the people in the seed data;
