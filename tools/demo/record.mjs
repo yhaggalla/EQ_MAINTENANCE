@@ -1,6 +1,7 @@
 // Demo-U2 recorder (D-578..D-582): records a read-only snapshot of the current app for the static management demo (GitHub Pages).
 // It starts the real EQ host on a task-owned disposable LocalDB database (tools/p11/harness.mjs: create, migrate, reference imports),
-// seeds it like the user's preview (promote-scene-assets, seed-fixtures, seed-demo), refreshes the embedded 06_12 QC and RTG workbooks
+// seeds it like the user's preview (promote-scene-assets, seed-fixtures, seed-demo) or, with EQ_DEMO_SOURCE_BACKUP, restores a copy of the
+// preview database instead (D-594), refreshes the embedded QC and RTG workbooks
 // through the Admin API (preview, then confirm with the preview's SHA-256, as the Admin page does), adds three sample approval requests,
 // walks every read endpoint the screens use and writes gzip JSON bundles plus a manifest. People's names become role names and photo /
 // file references are dropped (tools/demo/privacy.mjs); the run fails if the privacy check finds anything. The database is dropped and
@@ -24,7 +25,29 @@ const CONCURRENCY = Number(process.env.EQ_DEMO_CONCURRENCY ?? 8);
 const started = Date.now();
 const log = (...a) => console.log(`[${((Date.now() - started) / 1000).toFixed(0)}s]`, ...a);
 const privacy = createPrivacy(root);
-const env = await startEnv({ tag: 'DemoU2', portalPort: PORTAL, hostPort: HOST, displaySuffix: ' Demo-Recorder-User' });
+// D-594 (U2-C89): EQ_DEMO_SOURCE_BACKUP = a COPY_ONLY backup of the user's preview database (tools/demo/refresh.ps1 -FromDatabase).
+// The task-owned database is replaced by that copy before migrate, so the demo shows the same data as the preview: no seeding, no
+// workbook refresh and no sample approval requests. The copy keeps the disposable marker under its new name and is dropped at the end.
+const SOURCE_BACKUP = process.env.EQ_DEMO_SOURCE_BACKUP ? path.resolve(process.env.EQ_DEMO_SOURCE_BACKUP) : null;
+if (SOURCE_BACKUP) assert(fs.existsSync(SOURCE_BACKUP), `source backup ${SOURCE_BACKUP} missing`);
+function sql(query, database = 'master') {
+  const r = spawnSync('sqlcmd', ['-S', `(localdb)\\${process.env.EQ_LOCALDB_INSTANCE}`, '-E', '-b', '-d', database, '-h', '-1', '-W', '-s', '|', '-Q', `SET NOCOUNT ON; ${query}`], { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`sqlcmd failed (${r.status}): ${(r.stdout + r.stderr).slice(0, 400)}`);
+  return r.stdout.trim().split(/\r?\n/).filter(Boolean).map((line) => line.split('|'));
+}
+async function restoreSourceCopy({ connection }) {
+  const db = /Database=([^;]+)/.exec(connection)[1];
+  assert(/^EqMaintenanceDisposable_P11DemoU2_\d+$/.test(db), `unexpected target database ${db}`);
+  const target = sql(`SELECT type_desc, physical_name FROM sys.master_files WHERE database_id = DB_ID(N'${db}')`);
+  const dataFile = target.find((f) => f[0] === 'ROWS')?.[1];
+  const logFile = target.find((f) => f[0] === 'LOG')?.[1];
+  assert(dataFile && logFile, 'target database files not found');
+  const files = sql(`RESTORE FILELISTONLY FROM DISK = N'${SOURCE_BACKUP}'`);
+  const move = files.map((f) => `MOVE N'${f[0]}' TO N'${f[2] === 'L' ? logFile : dataFile}'`).join(', ');
+  sql(`ALTER DATABASE [${db}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; RESTORE DATABASE [${db}] FROM DISK = N'${SOURCE_BACKUP}' WITH REPLACE, ${move}; ALTER DATABASE [${db}] SET MULTI_USER;`);
+  sql(`UPDATE eq.__DisposableMarker SET DatabaseName = N'${db}'; EXEC sp_updatestats;`, db);
+}
+const env = await startEnv({ tag: 'DemoU2', portalPort: PORTAL, hostPort: HOST, displaySuffix: ' Demo-Recorder-User', beforeMigrate: SOURCE_BACKUP ? restoreSourceCopy : undefined });
 
 const bundles = {};
 const bundle = (name) => (bundles[name] ??= new Bundle(name));
@@ -90,12 +113,25 @@ try {
   // ------------------------------------------------------------------ seed like the user's preview
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
-  log('seeding');
-  env.cli('promote-scene-assets');
-  env.cli('seed-fixtures');
-  manifest.source.seedDemo = env.cli('seed-demo');
+  if (SOURCE_BACKUP) {
+    manifest.source.previewCopy = { database: process.env.EQ_DEMO_SOURCE_NAME ?? null, backupBytes: fs.statSync(SOURCE_BACKUP).size };
+    log('recording a copy of the preview database', JSON.stringify(manifest.source.previewCopy));
+    // A freshly restored copy starts with a cold cache: warm the heaviest read until it answers (each try logged with its time).
+    for (let i = 1; ; i++) {
+      const t0 = Date.now();
+      const r = await env.api('admin', 'GET', '/fleet?lifecycle=all');
+      log(`warm-up ${i}: /fleet ${r.status} in ${Date.now() - t0} ms`);
+      if (r.status === 200) break;
+      if (i === 4) throw new Error('the restored copy does not answer /fleet');
+    }
+  } else {
+    log('seeding');
+    env.cli('promote-scene-assets');
+    env.cli('seed-fixtures');
+    manifest.source.seedDemo = env.cli('seed-demo');
+  }
   // The current app's refresh path for the embedded 06_12 workbooks: Admin preview, then confirm with the preview's SHA-256.
-  for (const kind of ['qc', 'rtg']) {
+  for (const kind of SOURCE_BACKUP ? [] : ['qc', 'rtg']) {
     const preview = await env.need('admin', 'GET', `/admin/${kind}-parts/import-preview`);
     const confirm = await env.need('admin', 'POST', `/admin/${kind}-parts/import`, { sourceSha256: preview.sourceSha256 });
     manifest.source[`${kind}Workbook`] = { sha256: preview.sourceSha256, fileName: preview.fileName ?? preview.sourceFileName ?? null, outcome: confirm.outcome ?? null };
@@ -114,7 +150,7 @@ try {
   const fleet0 = await env.need('admin', 'GET', '/fleet?lifecycle=all');
   const items0 = fleet0.groups.flatMap((g) => g.items);
   const later = (days) => { const d = new Date(Date.now() + 330 * 60000); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); };
-  for (const [code, reason] of [['QC02', 'Replacement part ordered; delivery confirmed for next quarter'], ['RTG03', 'Tyre wear measured within limits; replacement moved to the next planned stop']]) {
+  for (const [code, reason] of SOURCE_BACKUP ? [] : [['QC02', 'Replacement part ordered; delivery confirmed for next quarter'], ['RTG03', 'Tyre wear measured within limits; replacement moved to the next planned stop']]) {
     const e = items0.find((x) => x.code === code);
     const rows = (await env.need('admin', 'GET', `/spare-parts?equipmentId=${e.id}`)).rows;
     const row = rows.find((r) => r.flag === 'overdue' && r.version) ?? rows.find((r) => r.flag === 'dueSoon' && r.version);
@@ -123,7 +159,7 @@ try {
       { version: row.version, nextReplacementOn: later(90), expectedLifeMonths: null, reason });
     manifest.approvalsAdded.push({ operation: 'sparepart.changeNextReplacement', equipment: code, part: row.position.displayName, was: row.nextPredictedReplacement, status: r.status });
   }
-  const pendingJob = (await env.need('admin', 'GET', '/jobs?status=pending&limit=200')).items.find((j) => j.plannedOn && j.equipment);
+  const pendingJob = SOURCE_BACKUP ? null : (await env.need('admin', 'GET', '/jobs?status=pending&limit=200')).items.find((j) => j.plannedOn && j.equipment);
   if (pendingJob) {
     const d = await env.need('admin', 'GET', `/jobs/${pendingJob.id}`);
     const body = { version: d.version, target: { level: d.target.level, mainInstanceId: d.target.mainInstanceId, subInstanceId: d.target.subInstanceId, partPositionId: d.target.partPositionId },

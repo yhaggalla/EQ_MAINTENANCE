@@ -1,3 +1,5 @@
+**14 December 2026 U2-C89 COMPLETE locally (Lane B, inline).** D-594: the management demo is recorded from a COPY_ONLY copy of the preview database (`tools/demo/refresh.ps1 -FromDatabase EqMaintenanceDisposable_Local`), so it shows the same data as the preview; demo branch refreshed (data as of 14 December 2026).
+
 **7 December 2026 U2-C88 COMPLETE locally (Lane A, inline).** D-592: the History button and panel of the equipment (3D) page right card are restored (revises the removal in D-590); the panel lists replacements, the original record, list rows and completed jobs only, with no `Show changes` button. Web source only; typecheck, lint and 405 web tests pass; browser check not done (local Portal needs sign-in). U2 NOT APPROVED.
 
 **7 December 2026 U2-C87 COMPLETE locally (Lane A, inline).** D-591: the `Show changes (n)` button of the part history sits at the right end of the table header row, not on a row of its own. CSS and one markup line; typecheck, lint and Jobs web tests pass; browser check not done (local Portal needs sign-in). U2 NOT APPROVED.

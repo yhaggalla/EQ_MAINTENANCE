@@ -13,12 +13,17 @@
   Nothing is pushed, deployed or published. Run from the repository root on main:
       .\tools\demo\refresh.ps1                                  # site in tmp\demo-u2\site
       .\tools\demo\refresh.ps1 -DemoWorktree tmp\demo-worktree  # also refresh the demo branch worktree (then commit there)
+      .\tools\demo\refresh.ps1 -FromDatabase EqMaintenanceDisposable_Local -DemoWorktree tmp\demo-worktree
+          # D-594: record a COPY_ONLY backup of the user's preview database instead of seeding (same data as the preview);
+          # the preview database is only read by BACKUP, the copy lives in the task-owned instance and is dropped.
 #>
 [CmdletBinding()]
 param(
     [string]$Instance = 'EqDemoRefresh',
     [string]$Base = '/EQ_MAINTENANCE/',
     [string]$DemoWorktree = '',
+    [string]$FromDatabase = '',
+    [string]$FromServer = '(localdb)\MSSQLLocalDB',
     [int]$PortalPort = 5455,
     [int]$HostPort = 5456
 )
@@ -33,6 +38,9 @@ $build = Join-Path $work 'build'
 $snapshot = Join-Path $work 'snapshot'
 $parity = Join-Path $work 'parity.json.gz'
 $site = Join-Path $work 'site'
+$sourceBackup = Join-Path $work 'preview-copy.bak'
+if ($FromDatabase -and $FromDatabase -notmatch '^EqMaintenanceDisposable_[A-Za-z0-9_]+$') { throw 'Use -FromDatabase with a disposable EqMaintenanceDisposable_* database.' }
+if ($FromServer -notmatch '^\(localdb\)\\[A-Za-z0-9_.-]+$') { throw 'Use -FromServer with a local (localdb)\<instance>.' }
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 
 function Invoke-Step([string]$name, [scriptblock]$block) {
@@ -45,6 +53,13 @@ try {
     $existing = (& sqllocaldb info) -split "`r?`n" | Where-Object { $_ -eq $Instance }
     if (-not $existing) { Invoke-Step "create LocalDB $Instance" { sqllocaldb create $Instance -s | Out-Null } }
     else { Invoke-Step "start LocalDB $Instance" { sqllocaldb start $Instance | Out-Null } }
+
+    if ($FromDatabase) {
+        if (Test-Path $sourceBackup) { Remove-Item -Force $sourceBackup }
+        Invoke-Step "copy-only backup of $FromDatabase" { sqlcmd -S $FromServer -E -b -Q "BACKUP DATABASE [$FromDatabase] TO DISK = N'$sourceBackup' WITH COPY_ONLY, INIT" | Out-Null }
+        $env:EQ_DEMO_SOURCE_BACKUP = $sourceBackup
+        $env:EQ_DEMO_SOURCE_NAME = $FromDatabase
+    }
 
     Invoke-Step 'isolated dotnet build' { dotnet build Cict.EqMaintenance.sln --artifacts-path $build -v quiet -nologo }
 
@@ -86,8 +101,9 @@ try {
 } finally {
     # Review-Demo-U2 finding 3: cleanup must not stop on a native-command error (for example an instance that was never created).
     $ErrorActionPreference = 'Continue'
-    foreach ($n in 'EQ_LOCALDB_INSTANCE', 'EQ_ARTIFACTS', 'EQ_DEMO_PORTAL_PORT', 'EQ_DEMO_HOST_PORT', 'EQ_DEMO_BASE', 'DEMO_SNAPSHOT', 'DEMO_PARITY') { Remove-Item "Env:$n" -ErrorAction SilentlyContinue }
+    foreach ($n in 'EQ_LOCALDB_INSTANCE', 'EQ_ARTIFACTS', 'EQ_DEMO_PORTAL_PORT', 'EQ_DEMO_HOST_PORT', 'EQ_DEMO_BASE', 'DEMO_SNAPSHOT', 'DEMO_PARITY', 'EQ_DEMO_SOURCE_BACKUP', 'EQ_DEMO_SOURCE_NAME') { Remove-Item "Env:$n" -ErrorAction SilentlyContinue }
     Write-Host "== stop and delete LocalDB $Instance"
     sqllocaldb stop $Instance -k 2>$null | Out-Null
     sqllocaldb delete $Instance 2>$null | Out-Null
+    if (Test-Path $sourceBackup) { Remove-Item -Force $sourceBackup }
 }
